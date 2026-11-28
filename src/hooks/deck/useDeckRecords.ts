@@ -2,6 +2,7 @@ import { logger } from '../../utils/logger';
 import { useTranslation } from 'react-i18next';
 import { Deck, DeckRelatedToken } from '../../types/Deck';
 import { db } from '../../db/database';
+import { discardDeckWrite } from '../../store/deckAutosave';
 import { dispatchToast } from '../../utils/toastHelper';
 import { newId } from '../../utils/id';
 import { saveDeckSnapshot } from '../../services/deckVersionService';
@@ -35,6 +36,9 @@ export function useDeckRecords({ onDeckDeleted }: DeckRecordsArgs) {
         const deckToDelete = await db.decks.get(deckId);
         if (!deckToDelete) return undefined;
 
+        // A deck open in the editor may still have an autosave waiting; it must not bring the
+        // deck back a moment after it is gone.
+        discardDeckWrite(deckId);
         await db.decks.delete(deckId);
         onDeckDeleted(deckId);
 
