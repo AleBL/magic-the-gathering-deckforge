@@ -30,7 +30,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             handleNextTurn();
           }}
           disabled={isMulliganPhase}
-          className="ripple-container bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-xs py-2 px-5 rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
+          className="ripple-container primary-button text-xs py-2 px-5 disabled:opacity-40 disabled:cursor-not-allowed gap-1.5"
           title={`${t('playtest.nextTurn')} (T)`}
         >
           <LuArrowRight className="text-[10px]" />
@@ -111,7 +111,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             createRipple(event);
             startSimulation();
           }}
-          className="ripple-container bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs py-2 px-5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+          className="ripple-container secondary-button text-xs py-2 px-5 gap-1.5"
         >
           <LuUndo2 className="text-[10px]" />
           {t('playtest.resetSimulator')}

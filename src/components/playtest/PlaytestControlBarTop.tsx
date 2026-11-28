@@ -16,8 +16,6 @@ import { usePlaytestContext } from './PlaytestContext';
 export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const {
-    handleUntapAll,
-    handleNextTurn,
     handleUndo,
     handleRedo,
     canUndo,
@@ -41,21 +39,8 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
     <div className="relative bg-surface-1 border-b border-line p-2 sm:p-4 shrink-0 shadow-sm z-50">
       <div className="flex justify-between items-center max-w-7xl mx-auto w-full pr-8">
         <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
-          <button
-            type="button"
-            onClick={handleUntapAll}
-            className="bg-surface-3 hover:bg-surface-3 text-fg text-[11px] sm:text-xs font-semibold px-2 sm:px-4 py-1.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-lg transition shadow-sm hover:shadow active:scale-95"
-          >
-            {t('playtest.untapAll')}
-          </button>
-          <button
-            type="button"
-            onClick={handleNextTurn}
-            className="bg-primary hover:bg-primary-hover text-on-primary text-[11px] sm:text-xs font-semibold px-2 sm:px-4 py-1.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-lg transition shadow-sm hover:shadow active:scale-95"
-          >
-            {t('playtest.nextTurn')}
-          </button>
-
+          {/* Untap all and Next turn live in the bottom bar (and on U and T); having them in
+              both bars made two places to look for the same thing. */}
           <div className="flex items-center gap-1">
             <button
               type="button"
