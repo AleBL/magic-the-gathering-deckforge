@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuBan, LuEllipsis, LuInbox, LuInfo, LuRefreshCw, LuSkull } from 'react-icons/lu';
-import cardBack from '../../assets/card-back.jpg';
+import cardBack from '../../assets/card-back.svg';
 import { usePlaytestContext } from './PlaytestContext';
 import { Card } from '../../types/Card';
 import { PlaytestCard, PlaytestDragData } from '../../types/Playtest';

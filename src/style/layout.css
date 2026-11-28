@@ -362,7 +362,7 @@ html.dark .panel-header-sticky {
 }
 
 .app-brand-logo-image {
-  @apply relative w-7 h-7 object-contain dark:invert;
+  @apply relative w-7 h-7 text-fg;
 }
 
 /* The product name in the display face, solid ink: no gradient, glow or

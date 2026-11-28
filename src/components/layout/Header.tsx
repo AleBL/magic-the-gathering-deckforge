@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LuLayers, LuPackageOpen, LuSearch } from 'react-icons/lu';
-import pwLogo from '../../assets/pw-logo.svg';
+import { BrandMark } from './BrandMark';
 import ProfileMenu from './ProfileMenu';
 import MobilePageMenu from './MobilePageMenu';
 import EditingDeckBanner from '../deck/EditingDeckBanner';
@@ -27,7 +27,7 @@ function Header({ activeTab, setActiveTab, editingDeck, onCancelEdit, isDarkMode
       <div className="header-toolbar">
         <div className="app-brand">
           <div className="app-brand-logo-wrapper">
-            <img src={pwLogo} alt="MTG Deck Forge Logo" className="app-brand-logo-image" />
+            <BrandMark className="app-brand-logo-image" />
           </div>
           <h1 className="app-brand-title">{t('common.appTitle')}</h1>
         </div>
