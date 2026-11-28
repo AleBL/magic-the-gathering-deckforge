@@ -14,7 +14,9 @@ export function CardDetailActions({ card, isDeckCard, isToken, onAddCardToDeck }
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-row items-center justify-between w-full mt-auto pt-4 md:pt-6 border-t border-line">
+    // Sticky on phones: the card sheet scrolls through art, text and legality, and "Add to deck"
+    // used to be the last thing in it, under the toast.
+    <div className="flex flex-row items-center justify-between w-full mt-auto pt-4 md:pt-6 border-t border-line max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:bg-surface-1 max-sm:pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
       <div className="flex gap-2">
         <a
           href={card.scryfall_uri}
