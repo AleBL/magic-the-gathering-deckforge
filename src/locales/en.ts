@@ -630,6 +630,8 @@ const en = {
       players: 'Players',
       startingLife: 'Starting life',
       newGame: 'New game',
+      confirmRestart: 'Start a new game? Every life total and counter goes back to the start',
+      keepPlaying: 'Keep playing',
       out: 'Out',
       playerName: 'Player {{number}}',
       playerCount_one: '{{count}} player',

@@ -8,6 +8,7 @@ import { useWakeLock } from '../../hooks/useWakeLock';
 import {
   adjust,
   adjustCommanderDamage,
+  isGameInProgress,
   isOut,
   isTableGame,
   newGame,
@@ -79,7 +80,12 @@ function PlayerPanel({
         >
           <LuMinus className="ml-4 text-2xl text-fg-muted" aria-hidden="true" />
         </button>
-        <span className="pointer-events-none select-none font-serif text-7xl font-semibold text-fg" aria-live="polite">
+        {/* Above the two halves: their hover fill (sticky after a tap on touch screens) painted
+            over the number. */}
+        <span
+          className="pointer-events-none relative z-10 select-none font-serif text-7xl font-semibold text-fg"
+          aria-live="polite"
+        >
           {player.life}
         </span>
         <button
@@ -165,8 +171,19 @@ function LifeCounter({ onClose }: LifeCounterProps) {
     }
   }, [game]);
 
-  const restart = (playerCount = game.players.length, startingLife = game.startingLife) =>
+  // Changing the player count or starting life starts a new game. Mid-game that wipes every
+  // total, so it waits for a yes; before anything has moved it just happens.
+  const [pendingRestart, setPendingRestart] = useState<{ playerCount: number; startingLife: number } | null>(null);
+
+  const restart = (playerCount: number, startingLife: number) => {
     setGame(newGame(playerCount, startingLife, playerName));
+    setPendingRestart(null);
+  };
+
+  const requestRestart = (playerCount = game.players.length, startingLife = game.startingLife) => {
+    if (isGameInProgress(game)) setPendingRestart({ playerCount, startingLife });
+    else restart(playerCount, startingLife);
+  };
 
   return (
     <div
@@ -193,7 +210,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             <span className="sr-only">{t('lifeCounter.players')}</span>
             <select
               value={game.players.length}
-              onChange={(event) => restart(Number(event.target.value))}
+              onChange={(event) => requestRestart(Number(event.target.value))}
               className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg"
             >
               {PLAYER_COUNT_OPTIONS.map((count) => (
@@ -207,7 +224,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             <span className="sr-only">{t('lifeCounter.startingLife')}</span>
             <select
               value={game.startingLife}
-              onChange={(event) => restart(game.players.length, Number(event.target.value))}
+              onChange={(event) => requestRestart(game.players.length, Number(event.target.value))}
               className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg"
             >
               {STARTING_LIFE_OPTIONS.map((life) => (
@@ -217,7 +234,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
               ))}
             </select>
           </label>
-          <button type="button" className="secondary-button" onClick={() => restart()}>
+          <button type="button" className="secondary-button" onClick={() => requestRestart()}>
             <LuRotateCcw aria-hidden="true" />
             {t('lifeCounter.newGame')}
           </button>
@@ -228,6 +245,28 @@ function LifeCounter({ onClose }: LifeCounterProps) {
           </div>
         </div>
       </header>
+
+      {pendingRestart ? (
+        <div
+          role="group"
+          aria-label={t('lifeCounter.newGame')}
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface-1 px-3 py-2 text-sm text-fg"
+        >
+          <p className="flex-1 min-w-[16rem]">{t('lifeCounter.confirmRestart')}</p>
+          <div className="flex items-center gap-2">
+            <button type="button" className="ghost-button" onClick={() => setPendingRestart(null)}>
+              {t('lifeCounter.keepPlaying')}
+            </button>
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => restart(pendingRestart.playerCount, pendingRestart.startingLife)}
+            >
+              {t('lifeCounter.newGame')}
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       <div
         className={`grid min-h-0 flex-1 gap-3 ${game.players.length === 2 ? 'grid-rows-2 sm:grid-rows-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}

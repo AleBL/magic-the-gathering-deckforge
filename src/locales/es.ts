@@ -636,6 +636,8 @@ const es = {
       players: 'Jugadores',
       startingLife: 'Vida inicial',
       newGame: 'Nueva partida',
+      confirmRestart: '¿Empezar una partida nueva? Todas las vidas y contadores vuelven al inicio',
+      keepPlaying: 'Seguir jugando',
       out: 'Eliminado',
       playerName: 'Jugador {{number}}',
       playerCount_one: '{{count}} jugador',

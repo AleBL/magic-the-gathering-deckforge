@@ -632,6 +632,8 @@ const pt = {
       players: 'Jogadores',
       startingLife: 'Vida inicial',
       newGame: 'Nova partida',
+      confirmRestart: 'Começar uma nova partida? Todos os pontos de vida e marcadores voltam ao início',
+      keepPlaying: 'Continuar partida',
       out: 'Fora',
       playerName: 'Jogador {{number}}',
       playerCount_one: '{{count}} jogador',
