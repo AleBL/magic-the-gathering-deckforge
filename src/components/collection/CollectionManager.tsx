@@ -298,7 +298,7 @@ function CollectionManager() {
                     value={nameQuery}
                     onChange={(event) => setNameQuery(event.target.value)}
                     placeholder={t('collection.searchPlaceholder')}
-                    className="flex-1 min-w-0 rounded-lg border border-line-strong bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-fg placeholder:font-normal placeholder:text-gray-400"
+                    className="flex-1 min-w-0 rounded-lg border border-line-strong bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-fg placeholder:font-normal placeholder:text-fg-muted"
                   />
                 </label>
                 <label className="flex items-center justify-between sm:justify-start gap-2 text-xs font-semibold text-fg-secondary">

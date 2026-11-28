@@ -338,5 +338,5 @@ html.dark .import-export-dropdown {
 }
 
 .stat-tile-label {
-  @apply text-[11px] text-gray-400 block font-semibold;
+  @apply text-[11px] text-fg-muted block font-semibold;
 }
