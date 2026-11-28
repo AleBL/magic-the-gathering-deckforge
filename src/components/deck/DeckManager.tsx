@@ -23,7 +23,7 @@ import { useSuggestedLands } from '../../hooks/useSuggestedLands';
 import { useCardSizePreference } from '../../hooks/useCardSizePreference';
 import { useDeckInfoEditor } from '../../hooks/useDeckInfoEditor';
 import { useSelectedDeckSync } from '../../hooks/useSelectedDeckSync';
-import { usePendingAction } from '../../hooks/usePendingAction';
+import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingAction';
 import { flushDeckWrite, snapshotDeck } from '../../store/deckAutosave';
 import { newId } from '../../utils/id';
 import DeckSaveDialog from './DeckSaveDialog';
@@ -354,6 +354,19 @@ function DeckManager({ showToast }: DeckManagerProps) {
     setNewDeckDraft(null);
   }, [newDeckDraft, setSelectedDeck, onLoadDeckToEdit, t]);
 
+  // On a phone the deck sits under the saved-decks list, so opening one used to look like
+  // nothing happened. Opening a deck folds the list away and brings the deck to the top.
+  const handleSelectDeck = useCallback(
+    (deck: Deck | null) => {
+      setSelectedDeck(deck);
+      if (deck && window.matchMedia('(max-width: 639px)').matches) {
+        setIsMobileDeckListOpen(false);
+        requestAnimationFrame(() => document.querySelector('.workspace-body')?.scrollTo({ top: 0 }));
+      }
+    },
+    [setSelectedDeck]
+  );
+
   // Keyboard shortcuts, command palette and the mobile page menu all arrive here.
   usePendingAction({
     'save-deck': handleSaveVersion,
@@ -494,7 +507,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
             editingDeckId={editingDeckId}
             isMobileDeckListOpen={isMobileDeckListOpen}
             onToggleMobileDeckList={() => setIsMobileDeckListOpen((open) => !open)}
-            onSelectDeck={setSelectedDeck}
+            onSelectDeck={handleSelectDeck}
             onEditDeck={handleEditDeck}
             onExportDeck={(deck) => setDeckToExport(deck)}
             onDuplicateDeck={handleDuplicateDeck}
@@ -506,6 +519,28 @@ function DeckManager({ showToast }: DeckManagerProps) {
             deckPreview={deckPreviewElement}
           />
         )}
+
+        {/* Phones: the deck's two main actions stay in reach of the thumb instead of behind the
+            page menu. The toolbars that carry them are hidden below `sm`. */}
+        {selectedDeck && !editingDeckId ? (
+          <div className="sm:hidden sticky bottom-0 z-[var(--z-raised)] flex gap-2 border-t border-line bg-surface-0 px-4 py-2">
+            <button
+              type="button"
+              className="secondary-button flex-1 h-11"
+              onClick={() => dispatchPendingAction('edit-selected-deck')}
+            >
+              {t('common.edit')}
+            </button>
+            <button
+              type="button"
+              className="primary-button flex-1 h-11"
+              onClick={() => dispatchPendingAction('playtest-deck')}
+              disabled={selectedDeck.cards.length === 0}
+            >
+              {t('playtest.playtest')}
+            </button>
+          </div>
+        ) : null}
       </div>
 
       {newDeckDraft ? (
