@@ -3,20 +3,6 @@ import { CardSize } from '../../types';
 import locales from '../../locales';
 import { scryfallNamedImageUrl, scryfallPrintingUrl } from '../../constants/urls';
 
-export const getGlowColor = (rarity: string | undefined): string => {
-  switch (rarity?.toLowerCase()) {
-    case 'mythic':
-      return 'rgba(249, 115, 22, 0.4)'; // orange
-    case 'rare':
-      return 'rgba(245, 158, 11, 0.4)'; // amber
-    case 'uncommon':
-      return 'rgba(148, 163, 184, 0.4)'; // slate
-    case 'common':
-    default:
-      return 'rgba(255, 255, 255, 0.2)'; // white/subtle
-  }
-};
-
 type LocaleTranslations = (typeof locales)['en']['translations'];
 type BasicLandKey = keyof LocaleTranslations['land'];
 
