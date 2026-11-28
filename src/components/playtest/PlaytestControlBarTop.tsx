@@ -82,19 +82,17 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={() => setLifeTotal((prev: number) => prev - 1)}
-              className="w-11 h-11 sm:w-5 sm:h-5 rounded bg-danger-soft text-danger border border-danger/40 flex items-center justify-center hover:bg-danger hover:text-on-danger transition text-xs font-semibold cursor-pointer"
+              className="w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-surface-1 text-fg-secondary border border-line flex items-center justify-center hover:bg-surface-3 hover:text-fg transition text-xs font-semibold cursor-pointer"
             >
-              <LuMinus className="text-[11px] sm:text-[8px]" />
+              <LuMinus className="text-sm" />
             </button>
-            <span className="text-sm font-semibold text-fg w-6 text-center select-none font-mono drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]">
-              {lifeTotal}
-            </span>
+            <span className="text-sm font-semibold text-fg w-6 text-center select-none font-mono">{lifeTotal}</span>
             <button
               type="button"
               onClick={() => setLifeTotal((prev: number) => prev + 1)}
-              className="w-11 h-11 sm:w-5 sm:h-5 rounded bg-success-soft text-success border border-success/40 flex items-center justify-center hover:bg-success hover:text-on-success transition text-xs font-semibold cursor-pointer"
+              className="w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-surface-1 text-fg-secondary border border-line flex items-center justify-center hover:bg-surface-3 hover:text-fg transition text-xs font-semibold cursor-pointer"
             >
-              <LuPlus className="text-[11px] sm:text-[8px]" />
+              <LuPlus className="text-sm" />
             </button>
           </div>
 

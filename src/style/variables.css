@@ -249,12 +249,14 @@ html.dark {
    assignment rationale. Kept outside @theme since these aren't
    Tailwind utility namespaces, just runtime custom properties. */
 :root {
-  --chart-surface: #fcfcfb;
-  --chart-text-primary: #0b0b0b;
-  --chart-text-secondary: #52514e;
-  --chart-text-muted: #898781;
-  --chart-grid: #e1e0d9;
-  --chart-axis: #c3c2b7;
+  /* Surfaces, text and rules come from the roles, so charts sit on the same paper and
+     graphite as the rest of the app in both themes. */
+  --chart-surface: var(--color-surface-1);
+  --chart-text-primary: var(--color-fg);
+  --chart-text-secondary: var(--color-fg-secondary);
+  --chart-text-muted: var(--color-fg-muted);
+  --chart-grid: var(--color-line);
+  --chart-axis: var(--color-line-strong);
 
   /* Fixed-order categorical series (never cycled/reassigned by rank) */
   --chart-series-1: #2a78d6; /* blue */
@@ -266,17 +268,18 @@ html.dark {
   --chart-series-7: #e87ba4; /* magenta */
   --chart-series-8: #eb6834; /* orange */
 
-  /* Sequential/ordinal blue ramp — low -> high magnitude */
-  --chart-sequential-1: #86b6ef;
-  --chart-sequential-2: #3987e5;
-  --chart-sequential-3: #1c5cab;
-  --chart-sequential-4: #0d366b;
+  /* Sequential/ordinal ramp, low -> high magnitude, in graphite: blue means mana here. */
+  --chart-sequential-1: #cfc7b9;
+  --chart-sequential-2: #a39b8e;
+  --chart-sequential-3: #7d7468;
+  --chart-sequential-4: #3d3832;
 
-  /* Status palette — reserved, never reused as a generic series */
-  --chart-status-good: #0ca30c;
-  --chart-status-warning: #fab219;
-  --chart-status-serious: #ec835a;
-  --chart-status-critical: #d03b3b;
+  /* Status palette — reserved, never reused as a generic series. The app's status roles, so a
+     chart's "good" is the same green as a valid deck's. */
+  --chart-status-good: var(--color-success);
+  --chart-status-warning: var(--color-warning);
+  --chart-status-serious: var(--color-warning);
+  --chart-status-critical: var(--color-danger);
 
   /* MTG mana-color identity — fixed W/U/B/R/G/C mapping, always
      paired with the mana-symbol icon so identity never rests on
@@ -290,12 +293,6 @@ html.dark {
 }
 
 html.dark {
-  --chart-surface: #1a1a19;
-  --chart-text-primary: #ffffff;
-  --chart-text-secondary: #c3c2b7;
-  --chart-text-muted: #898781;
-  --chart-grid: #2c2c2a;
-  --chart-axis: #383835;
 
   --chart-series-1: #3987e5;
   --chart-series-2: #199e70;
@@ -306,15 +303,11 @@ html.dark {
   --chart-series-7: #d55181;
   --chart-series-8: #d95926;
 
-  --chart-sequential-1: #184f95;
-  --chart-sequential-2: #2a78d6;
-  --chart-sequential-3: #6da7ec;
-  --chart-sequential-4: #b7d3f6;
+  --chart-sequential-1: #3d3832;
+  --chart-sequential-2: #5e564b;
+  --chart-sequential-3: #a39b8e;
+  --chart-sequential-4: #cfc7b9;
 
-  --chart-status-good: #0ca30c;
-  --chart-status-warning: #fab219;
-  --chart-status-serious: #ec835a;
-  --chart-status-critical: #d03b3b;
 
   /* --chart-mana-b uses #7c3aed here, not the light mode's #4a3aa7:
      the palette's stock dark violet (#9085e9) sits at ΔE 2.5 from
