@@ -113,14 +113,14 @@ export function CardCollectionControls({
           were constant, so editing lives in the detail panel — but the count itself is the
           point of the collection tab, so it shows read-only. */}
       {totalOwned > 0 ? (
-        <span className="sm:hidden pointer-events-none rounded-full bg-black/70 backdrop-blur-md border border-white/20 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums shadow-md">
+        <span className="sm:hidden pointer-events-none rounded-full bg-black/70 border border-white/20 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums shadow-md">
           {quantity > 0 ? `${quantity}x` : t('collection.ownsOtherPrinting', { count: totalOwned })}
         </span>
       ) : null}
 
       <div className="hidden sm:flex flex-col items-start gap-1.5">
         {quantity > 0 ? (
-          <div className="flex items-center gap-1 bg-black/65 backdrop-blur-md rounded-full shadow-md border border-white/20 p-1 pointer-events-auto">
+          <div className="flex items-center gap-1 bg-black/65 rounded-full shadow-md border border-white/20 p-1 pointer-events-auto">
             <button
               type="button"
               onClick={(e) => {
@@ -158,7 +158,7 @@ export function CardCollectionControls({
             }}
             title={t('collection.markOwned')}
             aria-label={t('collection.markOwned')}
-            className="flex items-center gap-1.5 h-8 sm:h-7 pl-2.5 pr-3 rounded-full bg-black/65 text-white text-[11px] sm:text-[10px] font-semibold shadow-md backdrop-blur-md border border-white/20 hover:bg-primary hover:text-on-primary transition-colors pointer-events-auto"
+            className="flex items-center gap-1.5 h-8 sm:h-7 pl-2.5 pr-3 rounded-full bg-black/65 text-white text-[11px] sm:text-[10px] font-semibold shadow-md border border-white/20 hover:bg-primary hover:text-on-primary transition-colors pointer-events-auto"
           >
             <LuPlus className="text-[9px] shrink-0" />
             {t('collection.tab')}
@@ -174,7 +174,7 @@ export function CardCollectionControls({
           aria-pressed={wishlist}
           title={t('collection.wishlist')}
           aria-label={t('collection.wishlist')}
-          className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shadow-md backdrop-blur-md border transition-colors pointer-events-auto ${
+          className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shadow-md border transition-colors pointer-events-auto ${
             wishlist
               ? 'bg-danger text-on-danger border-danger'
               : 'bg-black/65 text-white/90 border-white/20 hover:bg-danger hover:text-on-danger'

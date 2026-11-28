@@ -37,7 +37,7 @@ export function CardItemHoverControls({
   const AddIcon = showRemoveButton ? LuPlus : LuListPlus;
 
   return (
-    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-row gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity z-30 pointer-events-none items-center justify-center bg-black/40 backdrop-blur-md p-1.5 rounded-full shadow-lg border border-white/10">
+    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-row gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity z-30 pointer-events-none items-center justify-center bg-black/65 p-1.5 rounded-full shadow-lg border border-white/10">
       {showRemoveButton && onRemoveFromDeck && (
         <button
           type="button"

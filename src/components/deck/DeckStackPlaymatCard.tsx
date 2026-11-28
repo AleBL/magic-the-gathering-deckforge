@@ -151,7 +151,7 @@ export function DeckStackPlaymatCard({
 
         {isRemovable ? (
           <div className="absolute top-1.5 right-1.5 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity z-20 items-end">
-            <div className="flex gap-1.5 bg-black/40 backdrop-blur-md p-1 rounded-full border border-white/10 shadow-lg">
+            <div className="flex gap-1.5 bg-black/65 p-1 rounded-full border border-white/10 shadow-lg">
               <button
                 type="button"
                 onClick={(e) => {
@@ -177,7 +177,7 @@ export function DeckStackPlaymatCard({
             </div>
 
             {onUpdateCardZone && card.zone ? (
-              <div className="flex gap-1 bg-black/40 backdrop-blur-md p-1 rounded-full border border-white/10 shadow-lg pointer-events-auto mt-1 flex-col items-center">
+              <div className="flex gap-1 bg-black/65 p-1 rounded-full border border-white/10 shadow-lg pointer-events-auto mt-1 flex-col items-center">
                 <button
                   type="button"
                   onClick={(e) => {
