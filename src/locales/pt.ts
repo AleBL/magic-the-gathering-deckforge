@@ -199,6 +199,12 @@ const pt = {
       xlarge: 'Extra grande'
     },
     deck: {
+      newDeck: 'Novo deck',
+      createDeck: 'Criar deck',
+      cardCount_one: '{{count}} carta',
+      cardCount_other: '{{count}} cartas',
+      noDeckOpen: 'Nenhum deck aberto',
+      closeDeck: 'Fechar deck',
       printFilters: {
         main: 'Deck principal',
         sideboard: 'Sideboard',
@@ -489,6 +495,13 @@ const pt = {
       vintage: 'Vintage'
     },
     cardDetails: {
+      add: 'Adicionar',
+      addToNamedDeck: 'Adicionar {{card}} a {{deck}}',
+      addToNewDeck: 'Adicionar {{card}} a um deck novo',
+      addPlaysetHint: 'Shift+clique adiciona quatro cópias',
+      inDeckCount_one: 'No deck: {{count}}',
+      inDeckCount_other: 'No deck: {{count}}',
+      addedToDeck: '{{card}} adicionada a {{deck}} ({{count}})',
       copiesAndArt: 'Cópias e Arte',
       copyCountPlural: 'cópias',
       copyCountSingular: 'cópia',

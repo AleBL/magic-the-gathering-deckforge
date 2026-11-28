@@ -63,7 +63,6 @@ export default function RootLayout({
     { layer: 'app' }
   );
 
-  const currentDeckLength = useDeckStore((state) => state.currentDeck.length);
   const editingDeck = useDeckStore((state) => state.editingDeck);
   const cancelEdit = useDeckStore((state) => state.cancelEdit);
   const [isLifeCounterOpen, setIsLifeCounterOpen] = useState(false);
@@ -77,7 +76,6 @@ export default function RootLayout({
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        currentDeckLength={currentDeckLength}
         editingDeck={editingDeck}
         onCancelEdit={cancelEdit}
         isDarkMode={isDarkMode}
@@ -106,9 +104,6 @@ export default function RootLayout({
         >
           <LuLayers className="bottom-tab-button-icon" />
           <span>{t('common.decksTab')}</span>
-          {currentDeckLength > 0 && (
-            <span className="count-badge absolute top-1 right-[calc(50%-22px)]">{currentDeckLength}</span>
-          )}
         </button>
         <button
           type="button"

@@ -25,6 +25,7 @@ import DeckPreviewOverlays from './DeckPreviewOverlays';
 import DeckStatsModal from './DeckStatsModal';
 import { DeckPreviewNoteTabs } from './DeckPreviewNoteTabs';
 import { DeckPreviewZoneCards } from './DeckPreviewZoneCards';
+import { useDeckStore } from '../../store/useDeckStore';
 
 const DeckStats = lazy(() => import('../stats/DeckStats'));
 
@@ -83,6 +84,7 @@ function DeckPreview({
   onEditInfo
 }: DeckPreviewProps) {
   const { t } = useTranslation();
+  const editingDeckName = useDeckStore((state) => state.editingDeck.deckName);
   // While editing, the deck lives in a narrow pane, so stats open in a wide
   // modal instead of the cramped inline tab.
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
@@ -236,7 +238,11 @@ function DeckPreview({
         selectedDeck ? (
           <SavedDeckHeader deck={selectedDeck} onEditInfo={onEditInfo} />
         ) : (
-          <WorkingDeckHeader isEditing={Boolean(editingDeckId)} cardCount={activeCards.length} />
+          <WorkingDeckHeader
+            isEditing={Boolean(editingDeckId)}
+            cardCount={activeCards.length}
+            deckName={editingDeckName}
+          />
         )
       }
       controls={

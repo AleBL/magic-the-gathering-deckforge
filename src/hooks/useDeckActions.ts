@@ -71,7 +71,16 @@ export function useDeckActions(showToast: ShowToastFn) {
   const handleAddToDeck = useCallback(
     async (card: Card) => {
       addCard(card);
-      showToast(`${card.name}: ${t('cardDetails.cardAdded')}`);
+      // Name the deck and its new size: with autosave the first add starts a deck, and the
+      // toast is the only place that says which one the card went into.
+      const { editingDeck, currentDeck } = useDeckStore.getState();
+      showToast(
+        t('cardDetails.addedToDeck', {
+          card: card.name,
+          deck: editingDeck.deckName || t('deck.unnamedDeck'),
+          count: currentDeck.length
+        })
+      );
 
       // The card is in the deck either way. An error toast here used to replace the
       // confirmation, which read as a failed add.

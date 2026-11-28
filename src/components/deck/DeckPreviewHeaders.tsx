@@ -54,10 +54,12 @@ interface WorkingDeckHeaderProps {
   /** Set while a saved deck is open for editing; drives the "editing" wording. */
   isEditing: boolean;
   cardCount: number;
+  /** The open deck's name; the header shows it instead of a bare card count. */
+  deckName?: string;
 }
 
 /** The deck being built: either editing a saved deck, or an unnamed temporary one. */
-export function WorkingDeckHeader({ isEditing, cardCount }: WorkingDeckHeaderProps) {
+export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDeckHeaderProps) {
   const { t } = useTranslation();
 
   if (isEditing) {
@@ -69,27 +71,22 @@ export function WorkingDeckHeader({ isEditing, cardCount }: WorkingDeckHeaderPro
             {t('deck.activeEditingMode')}
           </span>
         </div>
-        {cardCount > 0 ? (
-          <h3 className="text-fg text-xl font-semibold transition-colors duration-300 text-left truncate">
-            {cardCount} {t('common.cards')}
-          </h3>
-        ) : (
-          <p className="text-sm text-fg-muted text-left leading-snug">{t('deck.addCardsMessage')}</p>
-        )}
+        <h3 className="text-fg text-xl font-serif font-semibold transition-colors duration-300 text-left truncate">
+          {deckName || t('deck.unnamedDeck')}
+        </h3>
+        <p className="text-sm text-fg-muted text-left leading-snug">
+          {cardCount > 0 ? t('deck.cardCount', { count: cardCount }) : t('deck.addCardsMessage')}
+        </p>
       </>
     );
   }
 
   return (
     <>
+      {/* Autosave: a workspace with cards is always a deck, so this is only the empty state. */}
       <h3 className="text-fg text-xl font-serif font-semibold transition-colors duration-300 text-left">
-        {t('deck.draft')}
+        {t('deck.noDeckOpen')}
       </h3>
-      {cardCount > 0 ? (
-        <span className="unsaved-deck-chip">
-          <span>{t('deck.draftNotSaved')}</span>
-        </span>
-      ) : null}
     </>
   );
 }
