@@ -16,9 +16,19 @@ interface CardCollectionControlsProps {
    * wishlisted, since then the badge is the information, not a control.
    */
   revealOnHover?: boolean;
+  /**
+   * Overlay only: show how many copies are owned, with no controls. The deck editor uses it, where
+   * a "– N +" on a result reads as the quantity in the deck while it changes the collection.
+   */
+  readOnly?: boolean;
 }
 
-export function CardCollectionControls({ card, variant = 'overlay', revealOnHover }: CardCollectionControlsProps) {
+export function CardCollectionControls({
+  card,
+  variant = 'overlay',
+  revealOnHover,
+  readOnly = false
+}: CardCollectionControlsProps) {
   const { t } = useTranslation();
   const { quantity, totalOwned, wishlist, increment, decrement, toggleWishlist } = useCardCollection(card);
 
@@ -76,6 +86,15 @@ export function CardCollectionControls({ card, variant = 'overlay', revealOnHove
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (readOnly) {
+    if (totalOwned === 0) return null;
+    return (
+      <span className="absolute bottom-2 left-2 z-30 pointer-events-none rounded-full bg-black/70 border border-white/20 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums shadow-md">
+        {t('collection.ownedCount', { count: totalOwned })}
+      </span>
     );
   }
 

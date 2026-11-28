@@ -539,6 +539,10 @@ function DeckManager({ showToast }: DeckManagerProps) {
                 activeFormat={activeFormat}
                 enableAddDrag
                 defaultCardSize="small"
+                // A "– N +" on a result here reads as the deck quantity, but it would edit the
+                // collection. The editor shows what is owned and leaves the editing to the
+                // card detail and the Collection tab.
+                collectionReadOnly
               />
             }
             deck={deckPreviewElement}
