@@ -37,6 +37,9 @@ export const sortCards = (cardsList: Card[], sortCriteria: SortCriteria): Card[]
   });
 };
 
+/** A decklist's own order for type groups: spells first, lands last. */
+const TYPE_GROUP_ORDER = ['creature', 'planeswalker', 'instant', 'sorcery', 'artifact', 'enchantment', 'other', 'land'];
+
 export const groupCards = (
   cardsList: Card[],
   groupCriteria: GroupCriteria,
@@ -98,6 +101,16 @@ export const groupCards = (
       const numB = parseInt(b.title.replace(/\D/g, '')) || 0;
       return numA - numB;
     });
+  }
+
+  // Type groups follow a decklist's own order (spells first, lands last), not the alphabet,
+  // which put Land between Instant and Sorcery.
+  if (groupCriteria === GroupCriteria.TYPE) {
+    const rank = (title: string) => {
+      const index = TYPE_GROUP_ORDER.indexOf(title);
+      return index === -1 ? TYPE_GROUP_ORDER.length : index;
+    };
+    return orderedGroups.sort((a, b) => rank(a.title) - rank(b.title));
   }
 
   return orderedGroups.sort((a, b) => a.title.localeCompare(b.title));

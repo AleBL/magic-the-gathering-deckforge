@@ -63,6 +63,18 @@ describe('groupCards', () => {
     expect(byTitle.other).toEqual(['Mystery']);
   });
 
+  it('orders type groups like a decklist, with lands last', () => {
+    const cards = [
+      makeCard({ name: 'Wastes', type_line: 'Basic Land' }),
+      makeCard({ name: 'Ponder', type_line: 'Sorcery' }),
+      makeCard({ name: 'Bolt', type_line: 'Instant' }),
+      makeCard({ name: 'Bear', type_line: 'Creature — Bear' }),
+      makeCard({ name: 'Ring', type_line: 'Artifact' })
+    ];
+    const titles = groupCards(cards, GroupCriteria.TYPE, SortCriteria.NAME).map((group) => group.title);
+    expect(titles).toEqual(['creature', 'instant', 'sorcery', 'artifact', 'land']);
+  });
+
   it('groups by CMC and orders buckets numerically with a 7+ bucket', () => {
     const cards = [
       makeCard({ name: 'Big', cmc: 8 }),
