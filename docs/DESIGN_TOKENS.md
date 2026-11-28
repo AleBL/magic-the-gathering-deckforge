@@ -78,6 +78,10 @@ Hover is a colour step and press a small scale; no lift, glow or coloured shadow
 > The namespace is `--font-*` (Tailwind v4), **not** `--font-family-*` (v3). Using the
 > old key left `font-serif` silently falling back to Georgia.
 
+> Both faces ship with the app (`@fontsource-variable/inter`, `@fontsource-variable/crimson-pro`,
+> imported in `src/main.tsx`) as the `Inter Variable` and `Crimson Pro Variable` families. They
+> are not loaded from Google Fonts: offline, the app would fall back to system faces.
+
 ### Type scale
 
 Semantic size rungs on the Tailwind v4 `--text-*` namespace, each carrying a paired
