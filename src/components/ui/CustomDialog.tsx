@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { LuCircleCheck, LuInfo, LuTriangleAlert, LuX } from 'react-icons/lu';
 import { AlertVariant } from '../../types';
-import { WindowWithElectronAPI } from '../../types/electron';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
@@ -36,29 +35,13 @@ function CustomDialog({
   useEffect(() => {
     if (!isOpen) return;
 
-    // Show native OS notification
-    const safeWindow = window as unknown as WindowWithElectronAPI;
-    if (safeWindow.electronAPI) {
-      safeWindow.electronAPI.send('show-notification', { title, body: message });
-    } else if (window.Notification) {
-      if (Notification.permission === 'granted') {
-        new Notification(title, { body: message });
-      } else if (Notification.permission !== 'denied') {
-        Notification.requestPermission().then((permission) => {
-          if (permission === 'granted') {
-            new Notification(title, { body: message });
-          }
-        });
-      }
-    }
-
     // Focus the primary button (overrides useFocusTrap's default first-element focus)
     if (type === 'confirm') {
       confirmBtnRef.current?.focus();
     } else {
       alertBtnRef.current?.focus();
     }
-  }, [isOpen, title, message, type]);
+  }, [isOpen, type]);
 
   if (!isOpen) return null;
 

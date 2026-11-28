@@ -6,7 +6,7 @@ import { LuLayers, LuPackageOpen, LuSearch } from 'react-icons/lu';
 import { AppTab } from '../../types';
 import Header from './Header';
 import OfflineIndicator from '../ui/OfflineIndicator';
-import Toast from '../ui/Toast';
+import ToastStack from '../ui/Toast';
 import CustomDialog from '../ui/CustomDialog';
 import CommandPalette from '../ui/CommandPalette';
 import AppShortcutsOverlay from '../ui/AppShortcutsOverlay';
@@ -14,15 +14,14 @@ import useDarkMode from '../../hooks/useDarkMode';
 import { useDeckStore } from '../../store/useDeckStore';
 import useDialog from '../../hooks/useDialog';
 import { useShortcutHandler } from '../../hooks/useShortcutHandler';
-import { ToastAction, ToastVariant } from '../../types/Toast';
+import { ToastItem } from '../../types/Toast';
 
 interface RootLayoutProps {
   children: ReactNode;
   activeTab: AppTab;
   setActiveTab: (tab: AppTab) => void;
-  toastMessage: string | null;
-  toastVariant: ToastVariant;
-  toastAction: ToastAction | undefined;
+  toasts: ToastItem[];
+  onDismissToast: (id: number) => void;
   isOnline: boolean;
 }
 
@@ -30,9 +29,8 @@ export default function RootLayout({
   children,
   activeTab,
   setActiveTab,
-  toastMessage,
-  toastVariant,
-  toastAction,
+  toasts,
+  onDismissToast,
   isOnline
 }: RootLayoutProps) {
   const { t } = useTranslation();
@@ -117,7 +115,7 @@ export default function RootLayout({
         </button>
       </nav>
 
-      {toastMessage && <Toast message={toastMessage} variant={toastVariant} action={toastAction} />}
+      <ToastStack toasts={toasts} onDismiss={onDismissToast} />
       <CustomDialog
         isOpen={dialogState.isOpen}
         type={dialogState.type}

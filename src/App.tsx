@@ -33,7 +33,7 @@ function App() {
   const { motionEnabled } = useVisualEffects();
   useGlobalRipple();
   const [activeTab, setActiveTab] = useState<AppTab>('search');
-  const { toastMessage, toastVariant, toastAction, showToast } = useToast();
+  const { toasts, showToast, dismissToast } = useToast();
   const isOnline = useOnlineStatus();
 
   const editingDeck = useDeckStore((state) => state.editingDeck);
@@ -127,9 +127,8 @@ function App() {
     <RootLayout
       activeTab={activeTab}
       setActiveTab={setActiveTab}
-      toastMessage={toastMessage}
-      toastVariant={toastVariant}
-      toastAction={toastAction}
+      toasts={toasts}
+      onDismissToast={dismissToast}
       isOnline={isOnline}
     >
       {/* h-full keeps the h-full/flex chain from .page-container intact so each

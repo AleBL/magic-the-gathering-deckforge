@@ -79,7 +79,11 @@ export function useDeckActions(showToast: ShowToastFn) {
           card: card.name,
           deck: editingDeck.deckName || t('deck.unnamedDeck'),
           count: currentDeck.length
-        })
+        }),
+        'success',
+        undefined,
+        // Adds update one toast ("…(37)", "…(38)") rather than stacking a copy per click.
+        { key: 'deck-add' }
       );
 
       // The card is in the deck either way. An error toast here used to replace the
@@ -124,15 +128,21 @@ export function useDeckActions(showToast: ShowToastFn) {
 
       const count = batch.cards.length;
       const message = count > 1 ? t('cardDetails.copiesRemoved', { count }) : t('cardDetails.cardRemoved');
-      showToast(`${cardToRemove.name}: ${message}`, 'info', {
-        label: t('common.undo'),
-        onClick: () => {
-          batch.cards.forEach((card) => addCard(card));
-          showToast(`${cardToRemove.name}: ${t('cardDetails.cardAdded')}`);
-          // Removing the last copy drops the card's tokens; putting it back brings them back.
-          void loadRelatedTokens(cardToRemove);
-        }
-      });
+      showToast(
+        `${cardToRemove.name}: ${message}`,
+        'info',
+        {
+          label: t('common.undo'),
+          onClick: () => {
+            batch.cards.forEach((card) => addCard(card));
+            showToast(`${cardToRemove.name}: ${t('cardDetails.cardAdded')}`);
+            // Removing the last copy drops the card's tokens; putting it back brings them back.
+            void loadRelatedTokens(cardToRemove);
+          }
+        },
+        // One toast per row being emptied: each copy's removal updates it.
+        { key: `remove:${cardToRemove.id}` }
+      );
     },
     [addCard, loadRelatedTokens, removeCard, showToast, t]
   );

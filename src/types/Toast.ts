@@ -5,10 +5,17 @@ export interface ToastAction {
   onClick: () => void;
 }
 
-export interface ToastState {
-  message: string | null;
-  variant: ToastVariant;
-  action?: ToastAction;
+export interface ToastOptions {
+  /** A toast with the same key replaces the one on screen instead of stacking under it. */
+  key?: string;
 }
 
-export type ShowToastFn = (text: string, variant?: ToastVariant, action?: ToastAction) => void;
+export interface ToastItem {
+  id: number;
+  message: string;
+  variant: ToastVariant;
+  action?: ToastAction;
+  key?: string;
+}
+
+export type ShowToastFn = (text: string, variant?: ToastVariant, action?: ToastAction, options?: ToastOptions) => void;
