@@ -144,7 +144,7 @@ test.describe('collection tab', () => {
     await expect(appPage.getByText('Importing collection')).toBeVisible();
     await expect(appPage.getByText(/of 1 rows processed/)).toBeVisible();
 
-    await expect(appPage.getByRole('alert')).toContainText(/cards imported/i);
+    await expect(appPage.getByRole('status').filter({ hasText: /cards imported/i })).toBeVisible();
     await expect(appPage.getByText('Importing collection')).toBeHidden();
   });
 
@@ -177,11 +177,11 @@ test.describe('collection tab', () => {
     const input = appPage.locator('input[type="file"][accept*="csv"]');
 
     await input.setInputFiles(file);
-    await expect(appPage.getByRole('alert')).toContainText(/1 cards imported/i);
+    await expect(appPage.getByRole('status').filter({ hasText: /1 cards imported/i })).toBeVisible();
     await expect(appPage.getByText('2', { exact: true }).first()).toBeVisible();
 
     await input.setInputFiles(file);
-    await expect(appPage.getByRole('alert')).toContainText(/already in your collection/i);
+    await expect(appPage.getByRole('status').filter({ hasText: /already in your collection/i })).toBeVisible();
     // The second run asked Scryfall nothing, and the count stayed at two copies.
     expect(requests).toBe(1);
     await expect(appPage.getByText('4', { exact: true })).toHaveCount(0);

@@ -45,6 +45,7 @@ function Header({
             id="nav-search-btn"
             onClick={() => setActiveTab('search')}
             className={`tab-button ${activeTab === 'search' ? 'tab-button-active' : ''}`}
+            aria-current={activeTab === 'search' ? 'page' : undefined}
             aria-label={t('common.searchTab')}
           >
             <LuSearch className="tab-button-icon" />
@@ -53,6 +54,7 @@ function Header({
           <button
             onClick={() => setActiveTab('deck')}
             className={`tab-button ${activeTab === 'deck' ? 'tab-button-active' : ''}`}
+            aria-current={activeTab === 'deck' ? 'page' : undefined}
             aria-label={t('common.decksTab')}
           >
             <LuLayers className="tab-button-icon" />
@@ -66,6 +68,7 @@ function Header({
           <button
             onClick={() => setActiveTab('collection')}
             className={`tab-button ${activeTab === 'collection' ? 'tab-button-active' : ''}`}
+            aria-current={activeTab === 'collection' ? 'page' : undefined}
             aria-label={t('collection.title')}
           >
             <LuPackageOpen className="tab-button-icon" />
