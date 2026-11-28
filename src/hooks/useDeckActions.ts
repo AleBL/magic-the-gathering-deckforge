@@ -1,5 +1,5 @@
 import { logger } from '../utils/logger';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as Scry from 'scryfall-sdk';
 import { Card } from '../types/Card';
@@ -51,22 +51,34 @@ export function useDeckActions(showToast: ShowToastFn) {
   const removeCard = useDeckStore((state) => state.removeCard);
   const setCurrentDeckRelatedTokens = useDeckStore((state) => state.setCurrentDeckRelatedTokens);
 
-  const handleAddToDeck = useCallback(
+  /** Resolves to false when the lookup failed, so the caller can say so. */
+  const loadRelatedTokens = useCallback(
     async (card: Card) => {
-      addCard(card);
-      showToast(`${card.name}: ${t('cardDetails.cardAdded')}`);
-
       try {
         const newTokens = await fetchRelatedTokens(card, i18n.language || 'en');
         if (newTokens.length > 0) {
           setCurrentDeckRelatedTokens((previous) => [...previous, ...withoutKnownTokens(previous, newTokens)]);
         }
+        return true;
       } catch (error) {
         logger.error('Failed to fetch related tokens for added card:', error);
-        showToast(t('common.relatedTokensLoadError'), 'error');
+        return false;
       }
     },
-    [addCard, i18n.language, setCurrentDeckRelatedTokens, showToast, t]
+    [i18n.language, setCurrentDeckRelatedTokens]
+  );
+
+  const handleAddToDeck = useCallback(
+    async (card: Card) => {
+      addCard(card);
+      showToast(`${card.name}: ${t('cardDetails.cardAdded')}`);
+
+      // The card is in the deck either way. An error toast here used to replace the
+      // confirmation, which read as a failed add.
+      const tokensLoaded = await loadRelatedTokens(card);
+      if (!tokensLoaded) showToast(`${card.name}: ${t('cardDetails.cardAddedTokensLater')}`, 'info');
+    },
+    [addCard, loadRelatedTokens, showToast, t]
   );
 
   const handleAddTokenToDeck = useCallback(
@@ -82,19 +94,38 @@ export function useDeckActions(showToast: ShowToastFn) {
     [setCurrentDeckRelatedTokens, showToast, t]
   );
 
+  // A row's delete button removes every copy, one call per copy. Calls for the same card in the
+  // same tick are folded into one toast, so its Undo puts back all of them and not just the last.
+  const pendingRemoval = useRef<{ id: string; cards: Card[] } | null>(null);
+
   const handleRemoveFromDeckWithToast = useCallback(
     (cardToRemove: Card) => {
       const removedCard = removeCard(cardToRemove.id);
-      if (removedCard) {
-        showToast(`${cardToRemove.name}: ${t('cardDetails.cardRemoved')}`, 'info', {
-          label: t('common.undo'),
-          onClick: () => {
-            handleAddToDeck(cardToRemove);
-          }
+      if (!removedCard) return;
+
+      const current = pendingRemoval.current;
+      const batch = current?.id === cardToRemove.id ? current : { id: cardToRemove.id, cards: [] as Card[] };
+      batch.cards.push(cardToRemove);
+      if (batch !== current) {
+        pendingRemoval.current = batch;
+        queueMicrotask(() => {
+          if (pendingRemoval.current === batch) pendingRemoval.current = null;
         });
       }
+
+      const count = batch.cards.length;
+      const message = count > 1 ? t('cardDetails.copiesRemoved', { count }) : t('cardDetails.cardRemoved');
+      showToast(`${cardToRemove.name}: ${message}`, 'info', {
+        label: t('common.undo'),
+        onClick: () => {
+          batch.cards.forEach((card) => addCard(card));
+          showToast(`${cardToRemove.name}: ${t('cardDetails.cardAdded')}`);
+          // Removing the last copy drops the card's tokens; putting it back brings them back.
+          void loadRelatedTokens(cardToRemove);
+        }
+      });
     },
-    [handleAddToDeck, removeCard, showToast, t]
+    [addCard, loadRelatedTokens, removeCard, showToast, t]
   );
 
   return {
