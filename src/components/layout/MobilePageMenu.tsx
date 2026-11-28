@@ -7,16 +7,15 @@ import {
   LuFileOutput,
   LuHistory,
   LuLayers,
+  LuCheck,
+  LuCopy,
   LuMenu,
-  LuPlus,
   LuPrinter,
   LuSave,
-  LuSquarePen,
-  LuTrash2
+  LuSquarePen
 } from 'react-icons/lu';
 import { PendingAction, useDeckStore } from '../../store/useDeckStore';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
-import { deckActionLabels } from '../../utils/deckActionLabels';
 import BottomSheet from '../ui/BottomSheet';
 import { AppTab } from '../../types';
 
@@ -51,7 +50,6 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
 
   const hasDeckCards = currentDeckLength > 0;
   const isEditing = editingDeck.deckId !== null;
-  const { saveLabel, clearLabel } = deckActionLabels(t, editingDeck.deckId, editingDeck.deckName);
 
   // The on-screen toolbars (DeckManagerToolbar, DeckActionBar) are hidden
   // below `sm`, so every action they offer must be reachable from here. Items
@@ -90,19 +88,32 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
     ];
   } else {
     items = [
-      { key: 'save', label: saveLabel, icon: <LuSave />, action: 'save-deck', disabled: !hasDeckCards },
+      // Autosave: the deck being edited is already saved, so the menu offers leaving the
+      // editor, a version for the history and a copy, not Save, Save as new and Clear.
       ...(isEditing
         ? [
             {
-              key: 'save-as-new',
-              label: t('deck.saveAsNew'),
-              icon: <LuPlus />,
+              key: 'done',
+              label: t('deck.finishEditing'),
+              icon: <LuCheck />,
+              action: 'finish-editing' as PendingAction
+            },
+            { key: 'version', label: t('deck.saveVersion'), icon: <LuSave />, action: 'save-deck' as PendingAction },
+            {
+              key: 'history',
+              label: t('deck.versionHistory'),
+              icon: <LuHistory />,
+              action: 'open-history' as PendingAction
+            },
+            {
+              key: 'duplicate',
+              label: t('deck.duplicateDeck'),
+              icon: <LuCopy />,
               action: 'save-deck-as-new' as PendingAction,
               disabled: !hasDeckCards
             }
           ]
         : []),
-      { key: 'clear', label: clearLabel, icon: <LuTrash2 />, action: 'clear-deck', disabled: !hasDeckCards },
       {
         key: 'playtest',
         label: t('playtest.playtest'),

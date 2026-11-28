@@ -5,7 +5,6 @@ interface ShortcutOptions {
   onEscape?: () => void;
   onSaveDeck?: () => void;
   onPlaytest?: () => void;
-  onClearDeck?: () => void;
 }
 
 /** Read at dispatch time: the platform check has to see the event that just fired. */
@@ -19,7 +18,7 @@ function isModifierKeyPressed(event: KeyboardEvent): boolean {
  * The app-wide bindings, on the registry's bottom layer: a modal or the playtest above
  * them takes the key first, and only what neither of them claimed lands here.
  */
-export function useShortcuts({ onSearchFocus, onEscape, onSaveDeck, onPlaytest, onClearDeck }: ShortcutOptions) {
+export function useShortcuts({ onSearchFocus, onEscape, onSaveDeck, onPlaytest }: ShortcutOptions) {
   useShortcutHandler(
     (event) => {
       const hasModifierKey = isModifierKeyPressed(event);
@@ -46,12 +45,6 @@ export function useShortcuts({ onSearchFocus, onEscape, onSaveDeck, onPlaytest, 
       if (hasModifierKey && pressedKey === 'p' && onPlaytest) {
         event.preventDefault();
         onPlaytest();
-        return true;
-      }
-
-      if (hasModifierKey && event.shiftKey && pressedKey === 'n' && onClearDeck) {
-        event.preventDefault();
-        onClearDeck();
         return true;
       }
 

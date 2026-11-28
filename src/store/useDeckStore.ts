@@ -80,7 +80,7 @@ export type PendingAction =
   | 'open-search-filters'
   | 'save-deck'
   | 'save-deck-as-new'
-  | 'clear-deck'
+  | 'finish-editing'
   | 'playtest-deck'
   | 'print-proxies'
   | 'export-deck'

@@ -56,11 +56,6 @@ function App() {
     dispatchPendingAction('playtest-deck');
   }, []);
 
-  const handleClearDeck = useCallback(() => {
-    setActiveTab('deck');
-    dispatchPendingAction('clear-deck');
-  }, []);
-
   const handleEscape = useCallback(() => {
     emitAppEvent(APP_EVENTS.escape);
   }, []);
@@ -69,8 +64,7 @@ function App() {
     onSearchFocus: handleSearchFocus,
     onEscape: handleEscape,
     onSaveDeck: handleSaveDeck,
-    onPlaytest: handlePlaytest,
-    onClearDeck: handleClearDeck
+    onPlaytest: handlePlaytest
   });
 
   // On startup, a `?deck=` share link hands its payload to the deck manager and
@@ -128,22 +122,6 @@ function App() {
       showToast(t('common.backOnline'), 'success');
     }
   }, [isOnline, showToast, t]);
-
-  useEffect(() => {
-    const safeWindow = window as unknown as {
-      electronAPI?: {
-        on: (channel: string, listener: () => void) => () => void;
-      };
-    };
-
-    const ipc = safeWindow.electronAPI;
-    if (ipc) {
-      const unsubscribe = ipc.on('menu-clear-deck', handleClearDeck);
-      return () => {
-        if (unsubscribe) unsubscribe();
-      };
-    }
-  }, [handleClearDeck]);
 
   return (
     <RootLayout

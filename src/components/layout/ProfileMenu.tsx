@@ -46,8 +46,7 @@ function ProfileMenu({ isDarkMode, setIsDarkMode }: ProfileMenuProps) {
   const shortcuts = [
     { keys: ['Ctrl', 'F'], label: t('strategy.shortcutSearch') },
     { keys: ['Ctrl', 'S'], label: t('strategy.shortcutSave') },
-    { keys: ['Ctrl', 'P'], label: t('strategy.shortcutPlaytest') },
-    { keys: ['Ctrl', 'Shift', 'N'], label: t('strategy.shortcutClear') }
+    { keys: ['Ctrl', 'P'], label: t('strategy.shortcutPlaytest') }
   ];
 
   const handleToggle = () => {

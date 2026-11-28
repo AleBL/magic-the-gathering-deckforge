@@ -12,7 +12,6 @@ import {
   LuSave,
   LuSearch,
   LuSun,
-  LuTrash2,
   LuSwords
 } from 'react-icons/lu';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
@@ -91,7 +90,7 @@ export default function CommandPalette({
         label: t('commandPalette.saveDeck'),
         hint: 'Ctrl+S',
         icon: <LuSave />,
-        keywords: 'save salvar guardar deck',
+        keywords: 'save salvar guardar deck version versão versión history',
         run: () => {
           setActiveTab('deck');
           dispatchPendingAction('save-deck');
@@ -106,17 +105,6 @@ export default function CommandPalette({
         run: () => {
           setActiveTab('deck');
           dispatchPendingAction('playtest-deck');
-        }
-      },
-      {
-        id: 'clear',
-        label: t('commandPalette.clearDeck'),
-        hint: 'Ctrl+Shift+N',
-        icon: <LuTrash2 />,
-        keywords: 'clear limpar limpiar deck reset',
-        run: () => {
-          setActiveTab('deck');
-          dispatchPendingAction('clear-deck');
         }
       },
       {
