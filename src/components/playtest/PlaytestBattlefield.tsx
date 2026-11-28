@@ -73,7 +73,7 @@ const PlaytestBattlefieldCard = memo(
                 <span className="text-[11px] font-semibold text-white bg-black/50 p-1 rounded leading-tight line-clamp-3 shadow-md">
                   {card.printed_name || card.name}
                 </span>
-                <span className="text-[9px] font-semibold text-slate-400 capitalize">
+                <span className="text-[11px] font-semibold text-slate-400 capitalize">
                   {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
                 </span>
               </div>

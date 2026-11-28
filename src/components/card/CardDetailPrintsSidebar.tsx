@@ -108,11 +108,11 @@ export function CardDetailPrintsSidebar({
             }`}
           >
             <span className="text-[11px] uppercase font-semibold tracking-tight leading-none">{printCard.set}</span>
-            <span className="text-[9px] font-semibold select-none mt-0.5 leading-none opacity-80">
+            <span className="text-[11px] font-semibold select-none mt-0.5 leading-none">
               #{printCard.collector_number || ''}
             </span>
             {printCard.lang ? (
-              <span className="mt-0.5 rounded bg-black/10 dark:bg-white/10 px-1 text-[8px] font-semibold uppercase leading-none">
+              <span className="mt-0.5 rounded bg-black/10 dark:bg-white/10 px-1 text-[10px] font-semibold uppercase leading-none">
                 {printCard.lang}
               </span>
             ) : null}
