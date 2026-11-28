@@ -200,6 +200,7 @@ const es = {
       xlarge: 'Extra grande'
     },
     deck: {
+      deleteDeckAction: 'Borrar mazo',
       newDeck: 'Nuevo mazo',
       createDeck: 'Crear mazo',
       cardCount_one: '{{count}} carta',
@@ -334,6 +335,9 @@ const es = {
       draftNotSaved: 'Aún no guardado como mazo'
     },
     collection: {
+      moreActions: 'Más',
+      clearConfirmAction_one: 'Borrar {{count}} carta',
+      clearConfirmAction_other: 'Borrar {{count}} cartas',
       quickAddLabel: 'Agregar por set y número',
       quickAddPlaceholder: 'mh3 123',
       quickAddButton: 'Agregar',

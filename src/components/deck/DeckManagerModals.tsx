@@ -145,6 +145,7 @@ export function DeckManagerModals({
           onConfirm={dialogState.onConfirm}
           onCancel={onCloseDialog}
           variant={dialogState.variant}
+          confirmLabel={dialogState.confirmLabel}
         />
       ) : null}
 

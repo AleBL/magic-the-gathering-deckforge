@@ -199,6 +199,7 @@ const pt = {
       xlarge: 'Extra grande'
     },
     deck: {
+      deleteDeckAction: 'Apagar deck',
       newDeck: 'Novo deck',
       createDeck: 'Criar deck',
       cardCount_one: '{{count}} carta',
@@ -333,6 +334,9 @@ const pt = {
       draftNotSaved: 'Ainda não salvo como deck'
     },
     collection: {
+      moreActions: 'Mais',
+      clearConfirmAction_one: 'Apagar {{count}} carta',
+      clearConfirmAction_other: 'Apagar {{count}} cartas',
       quickAddLabel: 'Adicionar por coleção e número',
       quickAddPlaceholder: 'mh3 123',
       quickAddButton: 'Adicionar',

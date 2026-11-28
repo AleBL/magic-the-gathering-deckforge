@@ -9,6 +9,8 @@ export interface DialogState {
   message: string;
   onConfirm: () => void;
   variant: SupportedDialogVariant;
+  /** The confirm button's verb ("Delete 15 cards"); a bare "Confirm" says nothing about what happens. */
+  confirmLabel?: string;
 }
 
 const INITIAL_DIALOG_STATE: DialogState = {
@@ -42,7 +44,13 @@ export default function useDialog() {
   );
 
   const showConfirm = useCallback(
-    (title: string, message: string, onConfirmAction: () => void, variant: SupportedDialogVariant = 'warning') => {
+    (
+      title: string,
+      message: string,
+      onConfirmAction: () => void,
+      variant: SupportedDialogVariant = 'warning',
+      confirmLabel?: string
+    ) => {
       setDialogState({
         isOpen: true,
         type: 'confirm',
@@ -52,7 +60,8 @@ export default function useDialog() {
           onConfirmAction();
           closeDialog();
         },
-        variant
+        variant,
+        confirmLabel
       });
     },
     [closeDialog]

@@ -124,6 +124,7 @@ export default function RootLayout({
         onConfirm={dialogState.onConfirm}
         onCancel={closeDialog}
         variant={dialogState.variant}
+        confirmLabel={dialogState.confirmLabel}
       />
 
       <CommandPalette

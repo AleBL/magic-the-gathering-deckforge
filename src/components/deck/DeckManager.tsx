@@ -217,7 +217,8 @@ function DeckManager({ showToast }: DeckManagerProps) {
           });
         }
       },
-      'danger'
+      'danger',
+      t('deck.deleteDeckAction')
     );
   };
 

@@ -199,6 +199,7 @@ const en = {
       xlarge: 'Extra large'
     },
     deck: {
+      deleteDeckAction: 'Delete deck',
       newDeck: 'New deck',
       createDeck: 'Create deck',
       cardCount_one: '{{count}} card',
@@ -333,6 +334,9 @@ const en = {
       draftNotSaved: 'Not saved as a deck yet'
     },
     collection: {
+      moreActions: 'More',
+      clearConfirmAction_one: 'Delete {{count}} card',
+      clearConfirmAction_other: 'Delete {{count}} cards',
       quickAddLabel: 'Add by set and number',
       quickAddPlaceholder: 'mh3 123',
       quickAddButton: 'Add',

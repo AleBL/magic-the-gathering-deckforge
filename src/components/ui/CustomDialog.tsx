@@ -14,6 +14,8 @@ interface CustomDialogProps {
   onConfirm: () => void;
   onCancel: () => void;
   variant?: AlertVariant;
+  /** The confirm button's verb; falls back to "Confirm". */
+  confirmLabel?: string;
 }
 
 function CustomDialog({
@@ -23,7 +25,8 @@ function CustomDialog({
   message,
   onConfirm,
   onCancel,
-  variant = AlertVariant.INFO
+  variant = AlertVariant.INFO,
+  confirmLabel
 }: CustomDialogProps) {
   const { t } = useTranslation();
 
@@ -122,7 +125,7 @@ function CustomDialog({
                         : 'primary-button'
                 } py-2 px-4 text-sm font-medium`}
               >
-                {t('common.confirm')}
+                {confirmLabel ?? t('common.confirm')}
               </button>
             </>
           ) : (
