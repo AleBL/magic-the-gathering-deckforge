@@ -559,6 +559,7 @@ const en = {
       wastes: 'Wastes'
     },
     stats: {
+      moreAnalysis: 'More analysis',
       sampleHand: 'Sample hand',
       sampleHandSummary: '{{cards}} cards, {{lands}} lands',
       sampleHandDrawn_one: '+{{count}} drawn',

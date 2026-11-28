@@ -560,6 +560,7 @@ const pt = {
       wastes: 'Ermo'
     },
     stats: {
+      moreAnalysis: 'Mais análises',
       sampleHand: 'Mão de teste',
       sampleHandSummary: '{{cards}} cartas, {{lands}} terrenos',
       sampleHandDrawn_one: '+{{count}} comprada',
