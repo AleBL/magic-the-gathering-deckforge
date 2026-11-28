@@ -31,6 +31,8 @@ interface CardItemProps {
   isEditMode?: boolean;
   /** Shows the own/wishlist overlay controls (search results & collection view). */
   showCollectionControls?: boolean;
+  /** Turns those controls into a read-only owned count (the deck editor's search pane). */
+  collectionReadOnly?: boolean;
   /** Set code, plus language when not English — two printings differ only by art otherwise. */
   showPrintingBadge?: boolean;
   /** Lets a (non-deck) search result be dragged into the deck editor. Emits the
@@ -57,6 +59,7 @@ function CardItem({
   isEditMode = false,
   onUpdateCardZone,
   showCollectionControls = false,
+  collectionReadOnly = false,
   showPrintingBadge = false,
   isAddDraggable = false
 }: CardItemProps) {
@@ -230,7 +233,12 @@ function CardItem({
       )}
 
       {showCollectionControls && !isToken && (
-        <CardCollectionControls card={card} variant="overlay" revealOnHover={size === 'small' || size === 'medium'} />
+        <CardCollectionControls
+          card={card}
+          variant="overlay"
+          revealOnHover={size === 'small' || size === 'medium'}
+          readOnly={collectionReadOnly}
+        />
       )}
 
       {showPrintingBadge && card.set ? (

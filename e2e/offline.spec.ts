@@ -39,7 +39,7 @@ async function goOffline(page: Page) {
 async function openTokensTab(page: Page, cardName: string) {
   await page.getByRole('combobox', { name: 'Search cards...' }).fill(cardName);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await page.getByRole('button', { name: 'Add copy' }).first().click();
+  await page.getByRole('button', { name: 'Add to deck' }).first().click();
   await page.getByRole('button', { name: 'My Decks' }).click();
   await page.getByRole('button', { name: /^Tokens \(/ }).click();
 }
@@ -81,7 +81,7 @@ test.describe('offline', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await appPage.getByRole('button', { name: 'Add copy' }).first().click();
+    await appPage.getByRole('button', { name: 'Add to deck' }).first().click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
 
     // The row's own interactive element, not the wrapper around it. `.deck-list-compact > *`

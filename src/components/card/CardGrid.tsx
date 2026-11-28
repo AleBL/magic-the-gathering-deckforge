@@ -22,6 +22,7 @@ interface CardGridProps {
   onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
   stackDuplicates?: boolean;
   showCollectionControls?: boolean;
+  collectionReadOnly?: boolean;
   showPrintingBadge?: boolean;
   isAddDraggable?: boolean;
 }
@@ -49,6 +50,7 @@ function CardGrid({
   onUpdateCardZone,
   stackDuplicates = false,
   showCollectionControls = false,
+  collectionReadOnly = false,
   showPrintingBadge = false,
   isAddDraggable = false
 }: CardGridProps) {
@@ -86,6 +88,7 @@ function CardGrid({
               isEditMode={isEditMode}
               onUpdateCardZone={onUpdateCardZone}
               showCollectionControls={showCollectionControls}
+              collectionReadOnly={collectionReadOnly}
               showPrintingBadge={showPrintingBadge}
               isAddDraggable={isAddDraggable}
             />

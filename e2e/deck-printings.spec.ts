@@ -29,7 +29,7 @@ test.describe('printings inside a deck', () => {
 
   test('two copies of one printing stack, and changing one copy splits them', async ({ appPage }) => {
     // Two copies of the same printing: the first result is the Unfinity Island.
-    const addCopy = appPage.getByRole('button', { name: 'Add copy' }).first();
+    const addCopy = appPage.getByRole('button', { name: 'Add to deck' }).first();
     await addCopy.click();
     await addCopy.click();
 

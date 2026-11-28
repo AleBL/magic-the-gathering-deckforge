@@ -217,7 +217,7 @@ export default function CommandPalette({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('commandPalette.placeholder')}
-            className="flex-1 bg-transparent text-sm text-fg placeholder-gray-400 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
+            className="flex-1 bg-transparent text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
           />
           <kbd className="text-[10px] font-mono font-semibold text-gray-400 bg-surface-2 border border-line rounded px-1.5 py-0.5">
             ESC

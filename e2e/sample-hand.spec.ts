@@ -5,7 +5,7 @@ test.describe('sample hand', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    const addCopy = appPage.getByRole('button', { name: 'Add copy' }).first();
+    const addCopy = appPage.getByRole('button', { name: 'Add to deck' }).first();
     for (let copy = 0; copy < 10; copy += 1) await addCopy.click();
 
     await appPage.getByRole('button', { name: 'My decks' }).click();

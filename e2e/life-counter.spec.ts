@@ -14,7 +14,15 @@ test.describe('life counter', () => {
     await counter.getByRole('button', { name: 'Player 1 gains 1 life' }).click();
     await expect(first.getByText('21', { exact: true })).toBeVisible();
 
+    // Mid-game, a new setup waits for a yes instead of wiping the totals.
     await counter.getByRole('combobox').first().selectOption('4');
+    const confirmRestart = counter.getByRole('group', { name: 'New game' });
+    await expect(confirmRestart).toBeVisible();
+    await expect(counter.getByRole('region')).toHaveCount(2);
+    await confirmRestart.getByRole('button', { name: 'New game' }).click();
+    await expect(confirmRestart).toBeHidden();
+
+    // Nothing has moved in the new game yet, so this change applies straight away.
     await counter.getByRole('combobox').nth(1).selectOption('40');
     await expect(counter.getByRole('region')).toHaveCount(4);
     await counter.getByRole('button', { name: 'Player 2 takes 1 commander damage from Player 1' }).click();

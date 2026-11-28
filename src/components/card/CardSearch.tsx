@@ -28,6 +28,8 @@ interface CardSearchProps {
   /** Initial card size — the editor embeds this in a narrow pane, so it opts
    *  into a denser default. */
   defaultCardSize?: CardSize;
+  /** Shows the owned count without the collection stepper (the deck editor's pane). */
+  collectionReadOnly?: boolean;
 }
 
 function CardSearch({
@@ -35,7 +37,8 @@ function CardSearch({
   onAddTokenToDeck,
   activeFormat,
   enableAddDrag = false,
-  defaultCardSize = 'medium'
+  defaultCardSize = 'medium',
+  collectionReadOnly = false
 }: CardSearchProps) {
   const { i18n, t } = useTranslation();
   const [cardSize, setCardSize] = useState<CardSize>(defaultCardSize);
@@ -259,6 +262,7 @@ function CardSearch({
                 // Offered at every size: at S/M the overlay fades in on hover instead of
                 // covering the art, which is why it used to be withheld there entirely.
                 showCollectionControls
+                collectionReadOnly={collectionReadOnly}
                 isAddDraggable={enableAddDrag}
               />
             </div>

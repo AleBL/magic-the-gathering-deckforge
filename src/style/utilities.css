@@ -70,17 +70,17 @@
 }
 
 .deck-card-status-chip-banned {
-  @apply text-[9px] font-semibold bg-danger-soft text-danger border border-danger/40;
+  @apply text-[11px] font-semibold bg-danger-soft text-danger border border-danger/40;
 }
 
 /* Violet, not red or amber: "this card cannot be in this deck at all" is a different problem
    from a ban list or a copy limit, and reading them as the same thing hides which is which. */
 .deck-card-status-chip-invalid {
-  @apply text-[9px] font-semibold bg-accent-soft text-accent border border-line-strong;
+  @apply text-[11px] font-semibold bg-accent-soft text-accent border border-line-strong;
 }
 
 .deck-card-status-chip-restricted {
-  @apply text-[9px] font-semibold bg-warning-soft text-warning border border-warning/40;
+  @apply text-[11px] font-semibold bg-warning-soft text-warning border border-warning/40;
 }
 
 .deck-quick-action-commander,
