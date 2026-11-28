@@ -9,7 +9,7 @@ test.describe('modal accessibility', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await appPage.getByRole('button', { name: 'Add to deck' }).click();
+    await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
 
     // The deck saves itself; leaving the editor shows it, and its name opens the info dialog.
@@ -65,7 +65,7 @@ test.describe('card detail scrolling', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await appPage.getByRole('button', { name: 'Lightning Bolt' }).first().click();
+    await appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).first().click();
 
     const dialog = appPage.getByRole('dialog');
     await expect(dialog).toBeVisible();
@@ -86,7 +86,7 @@ test.describe('card detail scrolling', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await appPage.getByRole('button', { name: 'Lightning Bolt' }).first().click();
+    await appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).first().click();
 
     const dialog = appPage.getByRole('dialog');
     await expect(dialog).toBeVisible();

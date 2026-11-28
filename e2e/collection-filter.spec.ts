@@ -7,7 +7,7 @@ test.describe('collection filter on search', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
     // Search only overlays the collection controls at the larger card sizes — at S/M
     // they would swallow a card that is already hard to read.
     await appPage.getByRole('radio', { name: 'Large', exact: true }).click();
@@ -21,7 +21,7 @@ test.describe('collection filter on search', () => {
     // Scoped to the group: the rarity filter also offers an "All" option.
     const collection = appPage.getByRole('radiogroup', { name: 'Collection' });
     await expect(collection.getByRole('radio', { name: 'All' })).toHaveAttribute('aria-checked', 'true');
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
   });
 
   test('hides a card once it is owned and the filter asks for what is missing', async ({ appPage }) => {
@@ -30,7 +30,7 @@ test.describe('collection filter on search', () => {
 
     await appPage.getByRole('radiogroup', { name: 'Collection' }).getByRole('radio', { name: "Don't own" }).click();
 
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' })).toBeHidden();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeHidden();
   });
 
   test('keeps an owned card when the filter asks for what is owned', async ({ appPage }) => {
@@ -39,13 +39,13 @@ test.describe('collection filter on search', () => {
 
     await appPage.getByRole('radiogroup', { name: 'Collection' }).getByRole('radio', { name: 'Owned' }).click();
 
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
   });
 
   test('shows nothing under "owned" while the collection is empty', async ({ appPage }) => {
     await openCollectionFilter(appPage);
     await appPage.getByRole('radiogroup', { name: 'Collection' }).getByRole('radio', { name: 'Owned' }).click();
 
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' })).toBeHidden();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeHidden();
   });
 });
