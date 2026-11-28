@@ -52,7 +52,7 @@ test('an open modal does not overflow the narrowest phone', async ({ appPage }) 
   await appPage.goto('/');
   await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
   await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-  await appPage.getByRole('button', { name: 'Add copy' }).click();
+  await appPage.getByRole('button', { name: 'Add to deck' }).click();
 
   await appPage.getByRole('button', { name: 'My Decks' }).click();
 

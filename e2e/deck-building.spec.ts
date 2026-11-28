@@ -24,7 +24,7 @@ test.describe('deck building', () => {
   });
 
   test('a searched card can be added to the deck and saved', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Add copy' }).click();
+    await appPage.getByRole('button', { name: 'Add to deck' }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
 
     // The card count in the button label is the deck's own report of what it holds.
@@ -47,7 +47,7 @@ test.describe('deck building', () => {
 
   // The draft lives in localStorage: closing the window before saving must not lose it.
   test('a draft survives a reload before it is saved', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Add copy' }).click();
+    await appPage.getByRole('button', { name: 'Add to deck' }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await expect(appPage.getByRole('button', { name: /Save deck \(1 cards?\)/i })).toBeEnabled();
 
@@ -58,7 +58,7 @@ test.describe('deck building', () => {
   });
 
   test('a saved deck survives a reload', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Add copy' }).click();
+    await appPage.getByRole('button', { name: 'Add to deck' }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await appPage.getByRole('button', { name: /Save deck \(1 cards?\)/i }).click();
 

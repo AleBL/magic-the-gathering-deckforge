@@ -9,7 +9,7 @@ test.describe('modal accessibility', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await appPage.getByRole('button', { name: 'Add copy' }).click();
+    await appPage.getByRole('button', { name: 'Add to deck' }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
 
     const opener = appPage.getByRole('button', { name: /Save deck \(1 cards?\)/i });
