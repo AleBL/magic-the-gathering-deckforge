@@ -215,7 +215,7 @@ export function PlaytestBattlefield() {
         }
       }}
     >
-      <div className="text-xs font-semibold text-slate-500 mb-3 flex items-center justify-between select-none">
+      <div className="text-xs font-semibold text-fg-muted mb-3 flex items-center justify-between select-none">
         <div>{t('playtest.battlefield')}</div>
       </div>
 

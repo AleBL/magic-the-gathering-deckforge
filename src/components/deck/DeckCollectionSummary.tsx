@@ -57,7 +57,8 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
                 value: formatCurrency(gap.missingValue, currency)
               })}
         </span>
-        <span className="text-xs text-fg-muted">
+        {/* fg-muted drops under 4.5:1 on the dark warning tint; secondary holds on both. */}
+        <span className="text-xs text-fg-secondary">
           {t('collection.deckOwnedOf', { owned: gap.totalOwned, total: gap.totalNeeded })}
         </span>
         {!complete && missingRows.length > 0 ? (
