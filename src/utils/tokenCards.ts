@@ -34,6 +34,17 @@ export function isTokenCard(card: Card): boolean {
   return /^token\b/i.test(card.type_line?.trim() ?? '');
 }
 
+/**
+ * Whether an `all_parts` entry is a token or an emblem the card makes. Scryfall lists every
+ * related object there: meld halves, the other pieces of a combo, and on a token the cards
+ * that create it. Only `component: 'token'` belongs in a deck's tokens, plus emblems, which
+ * Scryfall files as combo pieces.
+ */
+export function isTokenPart(part: { component?: string; type_line?: string }): boolean {
+  if (part.component === 'token') return true;
+  return /\bemblem\b/i.test(part.type_line ?? '');
+}
+
 export const uniqueTokenId = (seed?: string): string =>
   `token-${seed || Math.random().toString(36).substring(2, 9)}-${Math.random().toString(36).substring(2, 9)}`;
 

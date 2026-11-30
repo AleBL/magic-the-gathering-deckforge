@@ -4,6 +4,7 @@ import { DeckFormat, DeckRelatedToken } from '../types/Deck';
 import { DeckFormatType, DeckZone } from '../types/enums';
 import { deckEntryId, newDeckEntryId, withDeckEntryIds } from '../utils/deckEntry';
 import { newId } from '../utils/id';
+import { isTokenCard } from '../utils/tokenCards';
 import i18n from '../plugins/i18n';
 import { flushDraft, readDraft, StoredDraft, writeDraft } from './draftStorage';
 import { flushDeckWrite, scheduleDeckWrite, snapshotDeck, WorkingDeck } from './deckAutosave';
@@ -226,7 +227,9 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
     set({
       editingDeck: { deckId: id, deckName: name, deckFormat: format, deckNotes: notes || '' },
       currentDeck: withDeckEntryIds(cards),
-      currentDeckRelatedTokens: relatedTokens || []
+      // Decks saved before the token lookup checked `component` hold meld halves and combo
+      // pieces as tokens. They drop out here, and autosave writes the cleaned list back.
+      currentDeckRelatedTokens: (relatedTokens || []).filter((token) => isTokenCard(token.tokenCard))
     })
 }));
 

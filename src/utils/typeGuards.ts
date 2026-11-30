@@ -20,7 +20,8 @@ export const isCardLike = (value: unknown): value is Card =>
 
 export const toCardList = (value: unknown): Card[] => (Array.isArray(value) ? value.filter(isCardLike) : []);
 
-export type ScryfallPartRef = Pick<ScryfallCardPart, 'id' | 'name'>;
+export type ScryfallPartRef = Pick<ScryfallCardPart, 'id' | 'name'> &
+  Partial<Pick<ScryfallCardPart, 'component' | 'type_line'>>;
 
 const isPartRef = (value: unknown): value is ScryfallPartRef =>
   isRecord(value) && isNonEmptyString(value.id) && isNonEmptyString(value.name);

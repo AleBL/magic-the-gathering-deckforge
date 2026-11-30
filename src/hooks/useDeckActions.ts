@@ -7,7 +7,7 @@ import { DeckRelatedToken } from '../types/Deck';
 import { ShowToastFn } from '../types/Toast';
 import { useDeckStore } from '../store/useDeckStore';
 import { translateCards } from '../utils/translationHelper';
-import { mentionsTokenCreation, uniqueTokenId, withoutKnownTokens } from '../utils/tokenCards';
+import { isTokenPart, mentionsTokenCreation, uniqueTokenId, withoutKnownTokens } from '../utils/tokenCards';
 
 /**
  * The tokens a card makes, translated. Cards added from a search carry no `all_parts`, so the
@@ -21,7 +21,7 @@ async function fetchRelatedTokens(card: Card, language: string): Promise<DeckRel
     allParts = fullCard.all_parts || [];
   }
 
-  const tokenParts = allParts.filter((part) => part.id !== card.id && part.name !== card.name);
+  const tokenParts = allParts.filter((part) => isTokenPart(part) && part.id !== card.id && part.name !== card.name);
   const tokens: DeckRelatedToken[] = [];
 
   await Promise.all(
