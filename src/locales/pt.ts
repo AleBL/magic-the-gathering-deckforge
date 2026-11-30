@@ -270,7 +270,6 @@ const pt = {
       deleted: 'deletado',
       editingDeck: 'Editando o Deck',
       emptyDeck: 'Seu deck está vazio',
-      exitEditMode: 'Sair da Edição',
       export: 'Exportar',
       exportAllDecks: 'Exportar Todos os Decks',
       groupBy: 'Agrupar por',

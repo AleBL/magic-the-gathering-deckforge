@@ -269,7 +269,6 @@ const en = {
       deleted: 'Deleted',
       editingDeck: 'Editing deck',
       emptyDeck: 'Your deck is empty',
-      exitEditMode: 'Exit editing mode',
       export: 'Export',
       exportAllDecks: 'Export all decks',
       groupBy: 'Group by',

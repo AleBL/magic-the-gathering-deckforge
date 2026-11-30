@@ -271,7 +271,6 @@ const es = {
       deleted: 'eliminado',
       editingDeck: 'Editando el Mazo',
       emptyDeck: 'Tu mazo está vacío',
-      exitEditMode: 'Salir del Modo de Edición',
       export: 'Exportar',
       exportAllDecks: 'Exportar Todos los Mazos',
       groupBy: 'Agrupar por',
