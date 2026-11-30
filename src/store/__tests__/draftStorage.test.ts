@@ -59,20 +59,31 @@ describe('the deck store draft', () => {
     vi.useRealTimers();
   });
 
-  it('stores cards added to the draft and clears them once the draft becomes a saved deck', async () => {
+  // Autosave: a deck exists from its first card, and the session remembers which deck is open
+  // so a reload reopens it instead of starting a second untitled deck.
+  it('stores the open deck with its working copy and forgets it when editing ends', async () => {
     const { useDeckStore } = await import('../useDeckStore');
     useDeckStore.getState().cancelEdit();
     useDeckStore.getState().addCard(bolt);
     vi.runAllTimers();
-    expect(readDraft().cards).toHaveLength(1);
+    const started = readDraft();
+    expect(started.cards).toHaveLength(1);
+    expect(started.deck?.id).toBe(useDeckStore.getState().editingDeck.deckId);
+    expect(started.deck?.id).toBeTruthy();
 
-    useDeckStore.getState().loadDeckToEdit('deck-1', 'Burn', 'modern', [bolt]);
+    useDeckStore.getState().loadDeckToEdit('deck-1', 'Burn', 'modern', [bolt, { ...bolt, id: 'bolt-2' } as Card]);
     vi.runAllTimers();
-    expect(readDraft().cards).toHaveLength(0);
+    expect(readDraft()).toMatchObject({ deck: { id: 'deck-1', name: 'Burn', format: 'modern' } });
+    expect(readDraft().cards).toHaveLength(2);
 
-    // Edits to the saved deck never leak into the draft.
-    useDeckStore.getState().addCard({ ...bolt, id: 'bolt-2' } as Card);
+    useDeckStore.getState().cancelEdit();
     vi.runAllTimers();
-    expect(readDraft().cards).toHaveLength(0);
+    expect(readDraft()).toEqual({ cards: [], relatedTokens: [] });
+  });
+
+  it('reads a draft stored before autosave, which has no deck, as cards only', () => {
+    localStorage.setItem(STORAGE_KEYS.draftDeck, JSON.stringify({ cards: [bolt], relatedTokens: [] }));
+
+    expect(readDraft()).toEqual({ cards: [bolt], relatedTokens: [] });
   });
 });

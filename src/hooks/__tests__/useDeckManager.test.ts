@@ -80,57 +80,6 @@ describe('useDeckManager', () => {
     resolveList.mockReset();
   });
 
-  describe('saveDeck', () => {
-    it('refuses a blank name and writes nothing', async () => {
-      const { result } = setup();
-      let outcome;
-      await act(async () => {
-        outcome = await result.current.saveDeck('   ', DeckFormatType.FREEFORM, [makeCard()]);
-      });
-
-      expect(outcome).toMatchObject({ success: false, errorKey: 'deckNamePlaceholder' });
-      expect(putSpy).not.toHaveBeenCalled();
-    });
-
-    it('refuses an empty deck and writes nothing', async () => {
-      const { result } = setup();
-      let outcome;
-      await act(async () => {
-        outcome = await result.current.saveDeck('Empty', DeckFormatType.FREEFORM, []);
-      });
-
-      expect(outcome).toMatchObject({ success: false, errorKey: 'addCardsMessage' });
-      expect(putSpy).not.toHaveBeenCalled();
-    });
-
-    it('persists the deck and hands back what it created', async () => {
-      const { result } = setup();
-      const cards = [makeCard({ name: 'Lightning Bolt' })];
-      let outcome: { success: boolean; createdDeck?: Deck } | undefined;
-      await act(async () => {
-        outcome = await result.current.saveDeck('  Burn  ', DeckFormatType.MODERN, cards);
-      });
-
-      expect(outcome!.success).toBe(true);
-      // Trimmed: a trailing space would show up in the deck list and in exports.
-      expect(outcome!.createdDeck).toMatchObject({ name: 'Burn', format: DeckFormatType.MODERN });
-      expect(decks.get(outcome!.createdDeck!.id)?.cards).toEqual(cards);
-    });
-
-    it('reports a write failure instead of claiming success', async () => {
-      putSpy.mockImplementationOnce(() => {
-        throw new Error('QuotaExceededError');
-      });
-      const { result } = setup();
-      let outcome;
-      await act(async () => {
-        outcome = await result.current.saveDeck('Burn', DeckFormatType.FREEFORM, [makeCard()]);
-      });
-
-      expect(outcome).toMatchObject({ success: false, errorKey: 'deck.saveError' });
-    });
-  });
-
   describe('saveEditedDeck', () => {
     it('merges the edit into the stored deck without touching what was not sent', async () => {
       decks.set('a', { ...aDeck('a', 'Burn'), notes: 'sideboard notes', relatedTokens: [] });

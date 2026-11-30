@@ -86,7 +86,7 @@ window.addEventListener('message', (ev: MessageEvent<unknown>) => {
 // ── WHITELIST: Only expose specific channels ──
 const ALLOWED_SEND_CHANNELS = ['message', 'show-notification'] as const;
 
-const ALLOWED_RECEIVE_CHANNELS = ['message', 'menu-clear-deck'] as const;
+const ALLOWED_RECEIVE_CHANNELS = ['message'] as const;
 
 type SendChannel = (typeof ALLOWED_SEND_CHANNELS)[number];
 type ReceiveChannel = (typeof ALLOWED_RECEIVE_CHANNELS)[number];

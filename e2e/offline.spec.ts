@@ -87,7 +87,10 @@ test.describe('offline', () => {
     // The row's own interactive element, not the wrapper around it. `.deck-list-compact > *`
     // resolves to the div carrying the list's enter/leave animation, which is replaced as the
     // animation settles — Playwright kept losing it mid-click and retrying until the timeout.
-    const deckRow = appPage.getByRole('button', { name: 'Lightning Bolt' }).first();
+    const deckRow = appPage
+      .getByRole('region', { name: 'Current deck' })
+      .getByRole('button', { name: 'Lightning Bolt' })
+      .first();
     await expect(deckRow).toBeVisible();
 
     // Open and close the modal once while still online. Under `vite dev` its modules arrive as

@@ -56,12 +56,11 @@ test('an open modal does not overflow the narrowest phone', async ({ appPage }) 
 
   await appPage.getByRole('button', { name: 'My Decks' }).click();
 
-  // Below `sm` the on-screen toolbars are replaced entirely by the navbar's page menu,
-  // so this is the *only* route to the save dialog on a phone — which is exactly why it
-  // is worth asserting on.
+  // Below `sm` the on-screen toolbars are replaced entirely by the navbar's page menu, so
+  // this is the only route to the version history on a phone.
   await appPage.getByRole('button', { name: 'Page actions' }).click();
   await appPage
-    .getByRole('button', { name: /save deck/i })
+    .getByRole('button', { name: /version history/i })
     .first()
     .click();
 
@@ -69,7 +68,7 @@ test('an open modal does not overflow the narrowest phone', async ({ appPage }) 
   await expect(dialog).toBeVisible();
 
   const overflow = await horizontalOverflow(appPage);
-  expect(overflow, `the page overflows by ${overflow}px with the save dialog open`).toBeLessThanOrEqual(1);
+  expect(overflow, `the page overflows by ${overflow}px with the history open`).toBeLessThanOrEqual(1);
 
   // Not just "the page does not scroll" — the dialog itself has to fit and start on-screen.
   const box = await dialog.boundingBox();
