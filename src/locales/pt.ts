@@ -163,7 +163,7 @@ const pt = {
       common: 'Comum',
       creature: 'Criatura',
       enchantment: 'Encantamento',
-      error: 'Erro ao carregar cartas',
+      error: 'Não foi possível carregar as cartas. Tente de novo.',
       filteredCards: 'Cartas filtradas',
       green: 'Verde',
       instant: 'Instantânea',
@@ -183,6 +183,8 @@ const pt = {
       scryfallUnavailable: 'O Scryfall está indisponível agora. Tente de novo em alguns minutos.',
       scryfallSlow: 'O Scryfall demorou demais para responder. Tente de novo.',
       noConnection: 'Sem conexão. Verifique sua internet e tente de novo.',
+      unreachable:
+        'Não foi possível acessar a busca de cartas. Seus decks e sua coleção continuam funcionando offline.',
       searchButton: 'Buscar',
       searchForCards: 'Buscar por Cartas',
       searchPlaceholder: 'Buscar cartas...',

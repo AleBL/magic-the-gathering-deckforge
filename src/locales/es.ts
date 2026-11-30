@@ -164,7 +164,7 @@ const es = {
       common: 'Común',
       creature: 'Criatura',
       enchantment: 'Encantamiento',
-      error: 'Error al cargar las cartas',
+      error: 'No se pudieron cargar las cartas. Inténtalo de nuevo.',
       filteredCards: 'Cartas filtradas',
       green: 'Verde',
       instant: 'Instantáneo',
@@ -184,6 +184,8 @@ const es = {
       scryfallUnavailable: 'Scryfall no está disponible ahora. Inténtalo de nuevo en unos minutos.',
       scryfallSlow: 'Scryfall tardó demasiado en responder. Inténtalo de nuevo.',
       noConnection: 'Sin conexión. Revisa tu internet e inténtalo de nuevo.',
+      unreachable:
+        'No se pudo acceder a la búsqueda de cartas. Tus mazos y tu colección siguen funcionando sin conexión.',
       searchButton: 'Buscar',
       searchForCards: 'Buscar cartas',
       searchPlaceholder: 'Buscar cartas...',
