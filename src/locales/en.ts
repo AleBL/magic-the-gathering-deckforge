@@ -199,6 +199,13 @@ const en = {
       xlarge: 'Extra large'
     },
     deck: {
+      deleteDeckAction: 'Delete deck',
+      newDeck: 'New deck',
+      createDeck: 'Create deck',
+      cardCount_one: '{{count}} card',
+      cardCount_other: '{{count}} cards',
+      noDeckOpen: 'No deck open',
+      closeDeck: 'Close deck',
       printFilters: {
         main: 'Main deck',
         sideboard: 'Sideboard',
@@ -327,6 +334,9 @@ const en = {
       draftNotSaved: 'Not saved as a deck yet'
     },
     collection: {
+      moreActions: 'More',
+      clearConfirmAction_one: 'Delete {{count}} card',
+      clearConfirmAction_other: 'Delete {{count}} cards',
       quickAddLabel: 'Add by set and number',
       quickAddPlaceholder: 'mh3 123',
       quickAddButton: 'Add',
@@ -488,6 +498,13 @@ const en = {
       vintage: 'Vintage'
     },
     cardDetails: {
+      add: 'Add',
+      addToNamedDeck: 'Add {{card}} to {{deck}}',
+      addToNewDeck: 'Add {{card}} to a new deck',
+      addPlaysetHint: 'Shift+click adds four copies',
+      inDeckCount_one: 'In deck: {{count}}',
+      inDeckCount_other: 'In deck: {{count}}',
+      addedToDeck: '{{card}} added to {{deck}} ({{count}})',
       copiesAndArt: 'Copies & art',
       copyCountPlural: 'copies',
       copyCountSingular: 'copy',

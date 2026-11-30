@@ -24,6 +24,6 @@ test.describe('collection quick add', () => {
     await appPage.getByRole('button', { name: 'Add', exact: true }).click();
 
     await expect(appPage.getByRole('status').filter({ hasText: 'Added 4 cards' })).toContainText('MH3 999');
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' }).first()).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).first()).toBeVisible();
   });
 });

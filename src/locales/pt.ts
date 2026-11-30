@@ -199,6 +199,13 @@ const pt = {
       xlarge: 'Extra grande'
     },
     deck: {
+      deleteDeckAction: 'Apagar deck',
+      newDeck: 'Novo deck',
+      createDeck: 'Criar deck',
+      cardCount_one: '{{count}} carta',
+      cardCount_other: '{{count}} cartas',
+      noDeckOpen: 'Nenhum deck aberto',
+      closeDeck: 'Fechar deck',
       printFilters: {
         main: 'Deck principal',
         sideboard: 'Sideboard',
@@ -327,6 +334,9 @@ const pt = {
       draftNotSaved: 'Ainda não salvo como deck'
     },
     collection: {
+      moreActions: 'Mais',
+      clearConfirmAction_one: 'Apagar {{count}} carta',
+      clearConfirmAction_other: 'Apagar {{count}} cartas',
       quickAddLabel: 'Adicionar por coleção e número',
       quickAddPlaceholder: 'mh3 123',
       quickAddButton: 'Adicionar',
@@ -489,6 +499,13 @@ const pt = {
       vintage: 'Vintage'
     },
     cardDetails: {
+      add: 'Adicionar',
+      addToNamedDeck: 'Adicionar {{card}} a {{deck}}',
+      addToNewDeck: 'Adicionar {{card}} a um deck novo',
+      addPlaysetHint: 'Shift+clique adiciona quatro cópias',
+      inDeckCount_one: 'No deck: {{count}}',
+      inDeckCount_other: 'No deck: {{count}}',
+      addedToDeck: '{{card}} adicionada a {{deck}} ({{count}})',
       copiesAndArt: 'Cópias e Arte',
       copyCountPlural: 'cópias',
       copyCountSingular: 'cópia',

@@ -9,7 +9,6 @@ import { AppTab } from '../../types';
 interface HeaderProps {
   activeTab: AppTab;
   setActiveTab: (tab: AppTab) => void;
-  currentDeckLength: number;
   editingDeck: {
     deckId: string | null;
     deckName: string;
@@ -20,15 +19,7 @@ interface HeaderProps {
   setIsDarkMode: (val: boolean) => void;
 }
 
-function Header({
-  activeTab,
-  setActiveTab,
-  currentDeckLength,
-  editingDeck,
-  onCancelEdit,
-  isDarkMode,
-  setIsDarkMode
-}: HeaderProps) {
+function Header({ activeTab, setActiveTab, editingDeck, onCancelEdit, isDarkMode, setIsDarkMode }: HeaderProps) {
   const { t } = useTranslation();
 
   return (
@@ -59,11 +50,6 @@ function Header({
           >
             <LuLayers className="tab-button-icon" />
             <span>{t('common.decksTab')}</span>
-            {currentDeckLength > 0 && (
-              <span key={currentDeckLength} className="count-badge animate-pop relative">
-                {currentDeckLength}
-              </span>
-            )}
           </button>
           <button
             onClick={() => setActiveTab('collection')}

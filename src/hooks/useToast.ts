@@ -1,56 +1,53 @@
-import { logger } from '../utils/logger';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { TOAST_DURATION_MS } from '../constants';
-import { ToastState, ToastVariant, ToastAction } from '../types/Toast';
+import { ShowToastFn, ToastItem } from '../types/Toast';
 
+/** More than this and the stack covers the page it is reporting on. */
+const MAX_TOASTS = 3;
+
+let nextToastId = 1;
+
+/**
+ * In-app toasts, stacked: a new one no longer wipes the one before it, so an Undo stays
+ * reachable while other messages arrive. A toast passed a `key` replaces the visible one with
+ * that key instead, for a message that updates (adding several copies, removing a whole row).
+ *
+ * No OS notifications: the user is looking at the app when it confirms an action, and a
+ * permission prompt on the first add to a deck was an interruption with nothing to gain.
+ */
 export default function useToast() {
-  const [toastState, setToastState] = useState<ToastState>({ message: null, variant: 'success' });
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+
+  const dismissToast = useCallback((id: number) => {
+    setToasts((list) => list.filter((toast) => toast.id !== id));
+    const timer = timers.current.get(id);
+    if (timer) clearTimeout(timer);
+    timers.current.delete(id);
+  }, []);
+
+  const showToast = useCallback<ShowToastFn>(
+    (text, variant = 'success', action, options) => {
+      const id = nextToastId++;
+      const key = options?.key;
+      setToasts((list) => {
+        const kept = key ? list.filter((toast) => toast.key !== key) : list;
+        return [...kept, { id, message: text, variant, action, key }].slice(-MAX_TOASTS);
+      });
+      // An Undo needs time to read and reach, so its toast stays twice as long.
+      const duration = action ? TOAST_DURATION_MS * 2 : TOAST_DURATION_MS;
+      timers.current.set(
+        id,
+        setTimeout(() => dismissToast(id), duration)
+      );
+    },
+    [dismissToast]
+  );
 
   useEffect(() => {
-    if (!toastState.message) return undefined;
-
-    const timer = setTimeout(() => {
-      setToastState((prev) => ({ ...prev, message: null }));
-    }, TOAST_DURATION_MS);
-
-    return () => clearTimeout(timer);
-  }, [toastState.message]);
-
-  const showToast = useCallback((text: string, variant: ToastVariant = 'success', action?: ToastAction) => {
-    setToastState({ message: text, variant, action });
-
-    // Guarded: on mobile browsers `new Notification()` throws, since page-context
-    // notifications are not allowed there, and that must not take the in-app toast down.
-    try {
-      if ('Notification' in window) {
-        if (Notification.permission === 'granted') {
-          new Notification('MTG Deck Forge', { body: text, silent: false });
-        } else if (Notification.permission !== 'denied') {
-          Notification.requestPermission().then((permission) => {
-            if (permission === 'granted') {
-              try {
-                new Notification('MTG Deck Forge', { body: text, silent: false });
-              } catch {
-                // Mobile: constructor unsupported — toast already shown.
-              }
-            }
-          });
-        }
-      }
-    } catch (error) {
-      logger.error('OS notification failed:', error);
-    }
+    const pending = timers.current;
+    return () => pending.forEach((timer) => clearTimeout(timer));
   }, []);
 
-  const dismissToast = useCallback(() => {
-    setToastState((prev) => ({ ...prev, message: null }));
-  }, []);
-
-  return {
-    toastMessage: toastState.message,
-    toastVariant: toastState.variant,
-    toastAction: toastState.action,
-    showToast,
-    dismissToast
-  };
+  return { toasts, showToast, dismissToast };
 }

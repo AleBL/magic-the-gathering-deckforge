@@ -52,7 +52,7 @@ test('an open modal does not overflow the narrowest phone', async ({ appPage }) 
   await appPage.goto('/');
   await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
   await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-  await appPage.getByRole('button', { name: 'Add to deck' }).click();
+  await appPage.getByRole('button', { name: /^Add .+ to / }).click();
 
   await appPage.getByRole('button', { name: 'My Decks' }).click();
 
@@ -104,7 +104,7 @@ test('search results reflow without overflow on the narrowest phone', async ({ a
   await appPage.goto('/');
   await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
   await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-  await expect(appPage.getByRole('button', { name: 'Lightning Bolt' })).toBeVisible();
+  await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
 
   const overflow = await horizontalOverflow(appPage);
   expect(overflow, `search results overflow by ${overflow}px at 320px`).toBeLessThanOrEqual(1);

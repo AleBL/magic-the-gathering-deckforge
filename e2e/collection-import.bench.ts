@@ -122,7 +122,7 @@ async function countStoredCopies(page: Page) {
 /** Opens the collection tab and hands back the (hidden) CSV input. */
 async function openImport(page: Page) {
   await page.getByRole('button', { name: 'Collection' }).click();
-  await expect(page.getByRole('button', { name: 'Import CSV' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'More' })).toBeVisible();
   return page.locator('input[type="file"][accept*="csv"]');
 }
 

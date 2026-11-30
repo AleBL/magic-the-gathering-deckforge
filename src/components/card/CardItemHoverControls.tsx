@@ -7,6 +7,8 @@ interface CardItemHoverControlsProps {
   readonly card: Card;
   readonly showRemoveButton: boolean;
   readonly onAddToDeck?: (card: Card) => void;
+  /** A search result with the add bar under it: the bar is the add, not a hover "+". */
+  readonly hideAdd?: boolean;
   readonly onRemoveFromDeck?: (card: Card) => void;
   readonly onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
 }
@@ -18,11 +20,13 @@ interface CardItemHoverControlsProps {
 export function CardItemHoverControls({
   card,
   showRemoveButton,
-  onAddToDeck,
+  onAddToDeck: onAddProp,
+  hideAdd = false,
   onRemoveFromDeck,
   onUpdateCardZone
 }: CardItemHoverControlsProps) {
   const { t } = useTranslation();
+  const onAddToDeck = hideAdd ? undefined : onAddProp;
 
   if (!onAddToDeck && !onRemoveFromDeck && !onUpdateCardZone) return null;
 
@@ -33,7 +37,7 @@ export function CardItemHoverControls({
   const AddIcon = showRemoveButton ? LuPlus : LuListPlus;
 
   return (
-    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-row gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity z-30 pointer-events-none items-center justify-center bg-black/40 backdrop-blur-md p-1.5 rounded-full shadow-lg border border-white/10">
+    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-row gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity z-30 pointer-events-none items-center justify-center bg-black/65 p-1.5 rounded-full shadow-lg border border-white/10">
       {showRemoveButton && onRemoveFromDeck && (
         <button
           type="button"
@@ -61,6 +65,7 @@ export function CardItemHoverControls({
                 : 'bg-slate-700/80 text-gray-300 hover:bg-surface-3 hover:text-white'
             }`}
             title={t('deck.printFilters.main')}
+            aria-label={t('deck.printFilters.main')}
           >
             M
           </button>
@@ -76,6 +81,7 @@ export function CardItemHoverControls({
                 : 'bg-slate-700/80 text-gray-300 hover:bg-surface-3 hover:text-white'
             }`}
             title={t('deck.printFilters.sideboard')}
+            aria-label={t('deck.printFilters.sideboard')}
           >
             S
           </button>
@@ -91,6 +97,7 @@ export function CardItemHoverControls({
                 : 'bg-slate-700/80 text-gray-300 hover:bg-warning hover:text-on-warning'
             }`}
             title={t('deck.printFilters.maybeboard')}
+            aria-label={t('deck.printFilters.maybeboard')}
           >
             ?
           </button>

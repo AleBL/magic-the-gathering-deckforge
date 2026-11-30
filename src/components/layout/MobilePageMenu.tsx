@@ -10,6 +10,7 @@ import {
   LuCheck,
   LuCopy,
   LuMenu,
+  LuPlus,
   LuPrinter,
   LuSave,
   LuSquarePen
@@ -113,7 +114,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
               disabled: !hasDeckCards
             }
           ]
-        : []),
+        : [{ key: 'new-deck', label: t('deck.newDeck'), icon: <LuPlus />, action: 'new-deck' as PendingAction }]),
       {
         key: 'playtest',
         label: t('playtest.playtest'),

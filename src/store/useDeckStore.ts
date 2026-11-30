@@ -81,6 +81,7 @@ export type PendingAction =
   | 'save-deck'
   | 'save-deck-as-new'
   | 'finish-editing'
+  | 'new-deck'
   | 'playtest-deck'
   | 'print-proxies'
   | 'export-deck'

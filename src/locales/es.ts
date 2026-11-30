@@ -200,6 +200,13 @@ const es = {
       xlarge: 'Extra grande'
     },
     deck: {
+      deleteDeckAction: 'Borrar mazo',
+      newDeck: 'Nuevo mazo',
+      createDeck: 'Crear mazo',
+      cardCount_one: '{{count}} carta',
+      cardCount_other: '{{count}} cartas',
+      noDeckOpen: 'Ningún mazo abierto',
+      closeDeck: 'Cerrar mazo',
       printFilters: {
         main: 'Mazo principal',
         sideboard: 'Banquillo',
@@ -328,6 +335,9 @@ const es = {
       draftNotSaved: 'Aún no guardado como mazo'
     },
     collection: {
+      moreActions: 'Más',
+      clearConfirmAction_one: 'Borrar {{count}} carta',
+      clearConfirmAction_other: 'Borrar {{count}} cartas',
       quickAddLabel: 'Agregar por set y número',
       quickAddPlaceholder: 'mh3 123',
       quickAddButton: 'Agregar',
@@ -493,6 +503,13 @@ const es = {
       vintage: 'Vintage'
     },
     cardDetails: {
+      add: 'Añadir',
+      addToNamedDeck: 'Añadir {{card}} a {{deck}}',
+      addToNewDeck: 'Añadir {{card}} a un mazo nuevo',
+      addPlaysetHint: 'Mayús+clic añade cuatro copias',
+      inDeckCount_one: 'En el mazo: {{count}}',
+      inDeckCount_other: 'En el mazo: {{count}}',
+      addedToDeck: '{{card}} añadida a {{deck}} ({{count}})',
       copiesAndArt: 'Copias y Arte',
       copyCountPlural: 'copias',
       copyCountSingular: 'copia',

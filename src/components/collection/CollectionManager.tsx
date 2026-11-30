@@ -8,7 +8,8 @@ import {
   LuHeart,
   LuLoaderCircle,
   LuPackageOpen,
-  LuTrash2
+  LuTrash2,
+  LuEllipsis
 } from 'react-icons/lu';
 import { SearchFilters } from '../../types';
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
@@ -18,6 +19,7 @@ import { useCollectionImportExport } from '../../hooks/useCollectionImportExport
 import { useCollectionSettings } from '../../store/useCollectionSettings';
 import { matchesFilters } from '../../utils/collectionFilter';
 import { clearCollection } from '../../services/collectionService';
+import { MenuButton } from '../ui/MenuButton';
 import CardFilterBar from '../card/CardFilterBar';
 import SearchFiltersPanel from '../card/SearchFilters';
 import CardDetailModal from '../card/CardDetailModal';
@@ -120,7 +122,13 @@ function CollectionManager() {
   };
 
   const handleClear = () => {
-    showConfirm(t('collection.clearTitle'), t('collection.clearConfirm'), () => clearCollection(), 'danger');
+    showConfirm(
+      t('collection.clearTitle'),
+      t('collection.clearConfirm'),
+      () => clearCollection(),
+      'danger',
+      t('collection.clearConfirmAction', { count: entries.length })
+    );
   };
 
   const viewTab = (value: CollectionView, icon: React.ReactNode, label: string, count: number) => (
@@ -168,32 +176,37 @@ function CollectionManager() {
                 here rather than in the filter panel, so collapsing the panel cannot strand
                 someone inside the binder with no way back to the grid. */}
             <div className="grid grid-cols-3 gap-2 w-full md:w-auto md:flex md:items-center">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isImporting}
-                className="flex items-center justify-center gap-2 px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 transition-colors disabled:opacity-50"
-              >
-                <LuFileInput className="text-xs shrink-0" />
-                <span className="truncate">{isImporting ? t('collection.importing') : t('collection.importCsv')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={exportCsv}
-                className="flex items-center justify-center gap-2 px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 transition-colors"
-              >
-                <LuFileOutput className="text-xs shrink-0" />
-                <span className="truncate">{t('collection.exportCsv')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleClear}
-                disabled={entries.length === 0}
-                className="flex items-center justify-center gap-2 px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold bg-surface-1 text-danger border border-line hover:bg-danger-soft transition-colors disabled:opacity-50"
-              >
-                <LuTrash2 className="text-xs shrink-0" />
-                <span className="truncate">{t('collection.clear')}</span>
-              </button>
+              {/* Import, export and clearing share one menu: the destructive one is out of the
+                  toolbar (DESIGN.md) and still asks, naming how much it deletes. */}
+              <MenuButton
+                label={t('collection.moreActions')}
+                icon={<LuEllipsis className="text-xs shrink-0" aria-hidden="true" />}
+                buttonClassName="w-full flex items-center justify-center gap-2 px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 transition-colors"
+                labelClassName="truncate"
+                items={[
+                  {
+                    key: 'import',
+                    label: isImporting ? t('collection.importing') : t('collection.importCsv'),
+                    icon: <LuFileInput className="shrink-0" aria-hidden="true" />,
+                    onSelect: () => fileInputRef.current?.click(),
+                    disabled: isImporting
+                  },
+                  {
+                    key: 'export',
+                    label: t('collection.exportCsv'),
+                    icon: <LuFileOutput className="shrink-0" aria-hidden="true" />,
+                    onSelect: exportCsv
+                  },
+                  {
+                    key: 'clear',
+                    label: t('collection.clearTitle'),
+                    icon: <LuTrash2 className="shrink-0" aria-hidden="true" />,
+                    onSelect: handleClear,
+                    disabled: entries.length === 0,
+                    danger: true
+                  }
+                ]}
+              />
 
               <CollectionViewOptions
                 viewMode={viewMode}
@@ -398,6 +411,7 @@ function CollectionManager() {
           onConfirm={dialogState.onConfirm}
           onCancel={closeDialog}
           variant={dialogState.variant}
+          confirmLabel={dialogState.confirmLabel}
         />
       ) : null}
     </div>

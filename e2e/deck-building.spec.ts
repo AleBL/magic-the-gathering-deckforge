@@ -13,24 +13,27 @@ test.describe('deck building', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: search }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
   });
 
   // Autosave: there is no Save step. The first card starts a deck, and the deck saves itself.
   test('adding a searched card starts a deck that saves itself', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Add to deck' }).click();
+    await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
 
     await expectSaved(appPage);
     await expect(
-      appPage.getByRole('region', { name: 'Current deck' }).getByRole('button', { name: 'Lightning Bolt' }).first()
+      appPage
+        .getByRole('region', { name: 'Current deck' })
+        .getByRole('button', { name: 'Lightning Bolt', exact: true })
+        .first()
     ).toBeVisible();
     await expect(appPage.getByRole('button', { name: /save deck/i })).toHaveCount(0);
   });
 
   // The session remembers the open deck: a reload reopens it instead of starting a second one.
   test('the deck being edited survives a reload', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Add to deck' }).click();
+    await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await expectSaved(appPage);
 
@@ -38,12 +41,39 @@ test.describe('deck building', () => {
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await expectSaved(appPage);
     await expect(
-      appPage.getByRole('region', { name: 'Current deck' }).getByRole('button', { name: 'Lightning Bolt' }).first()
+      appPage
+        .getByRole('region', { name: 'Current deck' })
+        .getByRole('button', { name: 'Lightning Bolt', exact: true })
+        .first()
     ).toBeVisible();
   });
 
+  // One workspace: "New deck" asks for a name and a format and opens the same editor, so the
+  // format's rules apply from the first card instead of after a later save.
+  test('a new deck gets its name and format first, then opens in the editor', async ({ appPage }) => {
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await appPage.getByRole('button', { name: 'New deck' }).first().click();
+
+    const dialog = appPage.getByRole('dialog', { name: 'New deck' });
+    await dialog.getByRole('textbox').first().fill('Burn');
+    await dialog.getByRole('button', { name: 'Create deck' }).click();
+    await expect(dialog).toBeHidden();
+
+    const deckPane = appPage.getByRole('region', { name: 'Current deck' });
+    await expect(deckPane.getByRole('heading', { name: 'Burn' })).toBeVisible();
+    await expect(appPage.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+
+    // The editor's own search pane adds to it, and each result counts what the deck holds.
+    const searchPane = appPage.getByRole('region', { name: 'Search' });
+    await searchPane.getByRole('combobox', { name: search }).fill('bolt');
+    await searchPane.getByRole('button', { name: 'Search', exact: true }).click();
+    await searchPane.getByRole('button', { name: 'Add Lightning Bolt to Burn' }).click();
+    await expect(searchPane.getByText('In deck: 1')).toBeVisible();
+    await expect(deckPane.getByRole('button', { name: 'Lightning Bolt', exact: true }).first()).toBeVisible();
+  });
+
   test('a deck stays in the library after the editor closes and the app reloads', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Add to deck' }).click();
+    await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await expectSaved(appPage);
     await appPage.getByRole('button', { name: 'Done' }).click();

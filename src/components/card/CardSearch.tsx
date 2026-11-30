@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { SearchSuggestInput } from './SearchSuggestInput';
 import { rememberSearch } from '../../utils/recentSearches';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +18,7 @@ import { useCollectionOwnership, OwnershipFilter } from '../../hooks/useCollecti
 import ErrorState from '../ui/ErrorState';
 import EmptyState from '../ui/EmptyState';
 import { APP_EVENTS, onAppEvent } from '../../constants/appEvents';
+import { useDeckStore } from '../../store/useDeckStore';
 
 interface CardSearchProps {
   onAddToDeck?: (card: Card) => void;
@@ -28,8 +29,6 @@ interface CardSearchProps {
   /** Initial card size — the editor embeds this in a narrow pane, so it opts
    *  into a denser default. */
   defaultCardSize?: CardSize;
-  /** Shows the owned count without the collection stepper (the deck editor's pane). */
-  collectionReadOnly?: boolean;
 }
 
 function CardSearch({
@@ -37,10 +36,22 @@ function CardSearch({
   onAddTokenToDeck,
   activeFormat,
   enableAddDrag = false,
-  defaultCardSize = 'medium',
-  collectionReadOnly = false
+  defaultCardSize = 'medium'
 }: CardSearchProps) {
   const { i18n, t } = useTranslation();
+
+  // While a deck is open, results add to it: each card says how many copies it holds, and the
+  // collection shows read-only (a "– N +" beside "Add" read as the deck quantity). With no deck
+  // open the first add starts one, and ownership can be edited here.
+  const openDeckId = useDeckStore((state) => state.editingDeck.deckId);
+  const openDeckName = useDeckStore((state) => state.editingDeck.deckName);
+  const openDeckCards = useDeckStore((state) => state.currentDeck);
+  const inDeckCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const card of openDeckCards) counts.set(card.name, (counts.get(card.name) ?? 0) + 1);
+    return counts;
+  }, [openDeckCards]);
+  const addTargetName = openDeckId ? openDeckName || t('deck.unnamedDeck') : null;
   const [cardSize, setCardSize] = useState<CardSize>(defaultCardSize);
 
   const {
@@ -262,7 +273,10 @@ function CardSearch({
                 // Offered at every size: at S/M the overlay fades in on hover instead of
                 // covering the art, which is why it used to be withheld there entirely.
                 showCollectionControls
-                collectionReadOnly={collectionReadOnly}
+                collectionReadOnly={Boolean(openDeckId)}
+                showAddBar={Boolean(onAddToDeck)}
+                inDeckCounts={inDeckCounts}
+                addTargetName={addTargetName}
                 isAddDraggable={enableAddDrag}
               />
             </div>

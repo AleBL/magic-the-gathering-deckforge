@@ -8,6 +8,7 @@ import {
   LuHistory,
   LuCheck,
   LuLightbulb,
+  LuPlus,
   LuWandSparkles
 } from 'react-icons/lu';
 import { Deck } from '../../types/Deck';
@@ -24,6 +25,8 @@ interface DeckManagerToolbarProps {
   setShowImportExportDropdown: (value: boolean) => void;
   /** Leaves the editor. The deck is already saved, so nothing is asked. */
   onFinishEditing: () => void;
+  /** Asks for a name and a format, then opens the new deck in the editor. */
+  onNewDeck: () => void;
   onOpenTextImport: () => void;
   onImportFile: (event: ChangeEvent<HTMLInputElement>) => void;
   onExportAll: () => void;
@@ -42,6 +45,7 @@ export function DeckManagerToolbar({
   showImportExportDropdown,
   setShowImportExportDropdown,
   onFinishEditing,
+  onNewDeck,
   onOpenTextImport,
   onImportFile,
   onExportAll,
@@ -139,6 +143,20 @@ export function DeckManagerToolbar({
                     <span className={labelClasses}>{t('deck.finishEditing')}</span>
                   </button>
                 </>
+              ) : null}
+
+              {!editingDeckId ? (
+                <button
+                  id="new-deck-btn"
+                  type="button"
+                  onClick={onNewDeck}
+                  className={`primary-button text-xs py-1.5 px-3 ${responsiveActionClasses}`}
+                  aria-label={t('deck.newDeck')}
+                  title={t('deck.newDeck')}
+                >
+                  <LuPlus className="text-xs shrink-0" />
+                  <span className={labelClasses}>{t('deck.newDeck')}</span>
+                </button>
               ) : null}
 
               {/* Import/Export is for assembling decks, not mid-edit — hide it while editing. */}

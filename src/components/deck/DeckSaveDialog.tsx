@@ -14,6 +14,8 @@ interface DeckSaveDialogProps {
   onCancel: () => void;
   /** Heading override — defaults to "Save Deck"; reused for editing deck info. */
   title?: string;
+  /** Confirm button label — defaults to "Save"; "Create deck" when starting one. */
+  confirmLabel?: string;
 }
 
 const DECK_FORMATS: { value: DeckFormat; labelKey: string }[] = [
@@ -32,7 +34,8 @@ function DeckSaveDialog({
   onDeckFormatChange,
   onSave,
   onCancel,
-  title
+  title,
+  confirmLabel
 }: DeckSaveDialogProps) {
   const { t } = useTranslation();
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
@@ -103,7 +106,7 @@ function DeckSaveDialog({
               className="flex-1 px-4 py-2 bg-primary hover:bg-primary-hover text-on-primary rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
             >
               <LuCheck />
-              {t('deck.save')}
+              {confirmLabel ?? t('deck.save')}
             </button>
           </div>
         </div>

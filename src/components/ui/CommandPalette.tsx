@@ -9,6 +9,7 @@ import {
   LuKeyboard,
   LuMoon,
   LuPackageOpen,
+  LuPlus,
   LuSave,
   LuSearch,
   LuSun,
@@ -94,6 +95,16 @@ export default function CommandPalette({
         run: () => {
           setActiveTab('deck');
           dispatchPendingAction('save-deck');
+        }
+      },
+      {
+        id: 'new-deck',
+        label: t('deck.newDeck'),
+        icon: <LuPlus />,
+        keywords: 'new novo nuevo deck mazo create criar crear',
+        run: () => {
+          setActiveTab('deck');
+          dispatchPendingAction('new-deck');
         }
       },
       {

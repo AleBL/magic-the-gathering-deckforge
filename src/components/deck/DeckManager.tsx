@@ -25,6 +25,8 @@ import { useDeckInfoEditor } from '../../hooks/useDeckInfoEditor';
 import { useSelectedDeckSync } from '../../hooks/useSelectedDeckSync';
 import { usePendingAction } from '../../hooks/usePendingAction';
 import { flushDeckWrite, snapshotDeck } from '../../store/deckAutosave';
+import { newId } from '../../utils/id';
+import DeckSaveDialog from './DeckSaveDialog';
 
 interface DeckManagerProps {
   readonly showToast: ShowToastFn;
@@ -59,6 +61,8 @@ function DeckManager({ showToast }: DeckManagerProps) {
   const { handleAddToDeck, handleAddTokenToDeck, handleRemoveFromDeckWithToast } = useDeckActions(showToast);
 
   const [isTextImportOpen, setIsTextImportOpen] = useState(false);
+  // "New deck": name and format first, then the same editor every other deck opens in.
+  const [newDeckDraft, setNewDeckDraft] = useState<{ name: string; format: DeckFormat } | null>(null);
   const [textImportInitial, setTextImportInitial] = useState('');
 
   const { dialogState, showAlert, showConfirm, closeDialog } = useDialog();
@@ -213,7 +217,8 @@ function DeckManager({ showToast }: DeckManagerProps) {
           });
         }
       },
-      'danger'
+      'danger',
+      t('deck.deleteDeckAction')
     );
   };
 
@@ -338,11 +343,23 @@ function DeckManager({ showToast }: DeckManagerProps) {
     await handleDuplicateDeck({ ...stored, ...buildEditingDeckSnapshot(editingDeckFormat) });
   }, [editingDeckId, savedDecks, handleDuplicateDeck, buildEditingDeckSnapshot, editingDeckFormat]);
 
+  const openNewDeckDialog = useCallback(() => setNewDeckDraft({ name: '', format: DeckFormatType.FREEFORM }), []);
+
+  // Opening the new deck in the editor is what creates it: autosave writes it (empty, named, in
+  // its format) and legality applies from the first card.
+  const handleCreateDeck = useCallback(() => {
+    if (!newDeckDraft) return;
+    setSelectedDeck(null);
+    onLoadDeckToEdit(newId(), newDeckDraft.name.trim() || t('deck.unnamedDeck'), newDeckDraft.format, [], '', []);
+    setNewDeckDraft(null);
+  }, [newDeckDraft, setSelectedDeck, onLoadDeckToEdit, t]);
+
   // Keyboard shortcuts, command palette and the mobile page menu all arrive here.
   usePendingAction({
     'save-deck': handleSaveVersion,
     'save-deck-as-new': handleDuplicateEditingDeck,
     'finish-editing': handleFinishEditing,
+    'new-deck': openNewDeckDialog,
     'export-deck': () => {
       // Export the deck on screen: the saved deck being viewed, else the
       // deck being worked on (saved deck when editing / temporary snapshot).
@@ -432,6 +449,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
         showImportExportDropdown={showImportExportDropdown}
         setShowImportExportDropdown={setShowImportExportDropdown}
         onFinishEditing={handleFinishEditing}
+        onNewDeck={openNewDeckDialog}
         onOpenTextImport={openTextImport}
         onImportFile={handleImportDeck}
         onExportAll={exportAllDecks}
@@ -463,10 +481,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
                 activeFormat={activeFormat}
                 enableAddDrag
                 defaultCardSize="small"
-                // A "– N +" on a result here reads as the deck quantity, but it would edit the
-                // collection. The editor shows what is owned and leaves the editing to the
-                // card detail and the Collection tab.
-                collectionReadOnly
               />
             }
             deck={deckPreviewElement}
@@ -493,6 +507,19 @@ function DeckManager({ showToast }: DeckManagerProps) {
           />
         )}
       </div>
+
+      {newDeckDraft ? (
+        <DeckSaveDialog
+          title={t('deck.newDeck')}
+          confirmLabel={t('deck.createDeck')}
+          deckName={newDeckDraft.name}
+          deckFormat={newDeckDraft.format}
+          onDeckNameChange={(name) => setNewDeckDraft((draft) => (draft ? { ...draft, name } : draft))}
+          onDeckFormatChange={(format) => setNewDeckDraft((draft) => (draft ? { ...draft, format } : draft))}
+          onSave={handleCreateDeck}
+          onCancel={() => setNewDeckDraft(null)}
+        />
+      ) : null}
 
       <DeckManagerModals
         showToast={showToast}

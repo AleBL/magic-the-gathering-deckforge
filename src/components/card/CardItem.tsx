@@ -31,8 +31,10 @@ interface CardItemProps {
   isEditMode?: boolean;
   /** Shows the own/wishlist overlay controls (search results & collection view). */
   showCollectionControls?: boolean;
-  /** Turns those controls into a read-only owned count (the deck editor's search pane). */
+  /** Turns those controls into a read-only owned count (while a deck is open). */
   collectionReadOnly?: boolean;
+  /** Search results with the add bar under them (CardGrid) drop the hover "+". */
+  hideHoverAdd?: boolean;
   /** Set code, plus language when not English — two printings differ only by art otherwise. */
   showPrintingBadge?: boolean;
   /** Lets a (non-deck) search result be dragged into the deck editor. Emits the
@@ -60,6 +62,7 @@ function CardItem({
   onUpdateCardZone,
   showCollectionControls = false,
   collectionReadOnly = false,
+  hideHoverAdd,
   showPrintingBadge = false,
   isAddDraggable = false
 }: CardItemProps) {
@@ -223,7 +226,7 @@ function CardItem({
             e.stopPropagation();
             setIsFlipped((prev) => !prev);
           }}
-          className={`flip-toggle-btn absolute bottom-2 left-2 z-30 w-9 h-9 sm:w-7 sm:h-7 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 ${isFlipped ? 'is-flipped' : ''}`}
+          className={`flip-toggle-btn absolute bottom-2 left-2 z-30 w-9 h-9 sm:w-7 sm:h-7 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 ${isFlipped ? 'is-flipped' : ''}`}
           title={t('cardDetails.flipAction')}
           aria-label={t('cardDetails.flipAction')}
           aria-pressed={isFlipped}
@@ -242,7 +245,7 @@ function CardItem({
       )}
 
       {showPrintingBadge && card.set ? (
-        <span className="absolute bottom-2 right-2 z-30 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+        <span className="absolute bottom-2 right-2 z-30 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">
           {card.set}
           {card.lang && card.lang !== 'en' ? ` · ${card.lang}` : ''}
         </span>
@@ -252,6 +255,7 @@ function CardItem({
         card={card}
         showRemoveButton={showRemoveButton}
         onAddToDeck={onAddToDeck}
+        hideAdd={hideHoverAdd}
         onRemoveFromDeck={onRemoveFromDeck}
         onUpdateCardZone={onUpdateCardZone}
       />

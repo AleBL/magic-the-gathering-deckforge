@@ -5,12 +5,12 @@
   "heavyWeights": 0,
   "uppercase": 4,
   "wideTracking": 0,
-  "backdropBlur": 37,
+  "backdropBlur": 26,
   "hoverMotion": 6,
   "gradients": 8,
   "loopAnimations": 3,
   "coloredShadows": 0,
   "jsUppercase": 0,
   "inkOnOwnFill": 0,
-  "tinyText": 126
+  "tinyText": 121
 }

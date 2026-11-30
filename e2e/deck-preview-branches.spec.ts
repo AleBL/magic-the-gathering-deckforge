@@ -12,7 +12,10 @@ import type { Page } from '@playwright/test';
 async function searchAndAdd(page: Page) {
   await page.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await page.getByRole('button', { name: 'Add to deck' }).first().click();
+  await page
+    .getByRole('button', { name: /^Add .+ to / })
+    .first()
+    .click();
 }
 
 test.describe('DeckPreview — working deck branch', () => {
@@ -30,7 +33,7 @@ test.describe('DeckPreview — working deck branch', () => {
     // Shared furniture that must survive the merge.
     const deckPane = appPage.getByRole('region', { name: 'Current deck' });
     await expect(deckPane.getByRole('button', { name: /View Mode|Display/i }).first()).toBeVisible();
-    await expect(deckPane.getByRole('button', { name: 'Lightning Bolt' }).first()).toBeVisible();
+    await expect(deckPane.getByRole('button', { name: 'Lightning Bolt', exact: true }).first()).toBeVisible();
   });
 
   test('offers an empty state before any card is added', async ({ appPage }) => {
@@ -93,7 +96,7 @@ test.describe('DeckPreview — saved deck branch', () => {
 
     // Shared furniture, again — the merge must keep it on this side too.
     await expect(appPage.getByRole('button', { name: /View Mode|Display/i }).first()).toBeVisible();
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' }).first()).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).first()).toBeVisible();
   });
 
   test('keeps the sticky header pinned while its card list scrolls', async ({ appPage }) => {

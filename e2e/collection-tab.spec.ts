@@ -10,7 +10,7 @@ test.describe('collection tab', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('a');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
     // Search only overlays the collection controls at the larger card sizes — at S/M
     // they would swallow a card that is already hard to read.
     await appPage.getByRole('radio', { name: 'Large', exact: true }).click();
@@ -36,13 +36,13 @@ test.describe('collection tab', () => {
     await appPage.getByRole('button', { name: 'Mark as owned' }).last().click();
 
     await appPage.getByRole('button', { name: 'My Collection' }).click();
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' })).toBeVisible();
-    await expect(appPage.getByRole('button', { name: 'Counterspell' })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Counterspell', exact: true })).toBeVisible();
 
     await appPage.getByPlaceholder(/card name/i).fill('counter');
 
-    await expect(appPage.getByRole('button', { name: 'Counterspell' })).toBeVisible();
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' })).toBeHidden();
+    await expect(appPage.getByRole('button', { name: 'Counterspell', exact: true })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeHidden();
   });
 
   test('says nothing matched when the name filter excludes everything', async ({ appPage }) => {
@@ -51,7 +51,7 @@ test.describe('collection tab', () => {
 
     await appPage.getByPlaceholder(/card name/i).fill('zzzzz');
 
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' })).toBeHidden();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeHidden();
   });
 
   // Seeded directly: the UI can only mark whichever printing the search returned.

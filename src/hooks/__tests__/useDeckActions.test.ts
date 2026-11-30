@@ -37,7 +37,10 @@ describe('useDeckActions', () => {
     await act(async () => result.current.handleAddToDeck(card));
 
     expect(useDeckStore.getState().currentDeck.map((c) => c.name)).toEqual(['Lightning Bolt']);
-    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('Lightning Bolt'));
+    // Keyed, so a run of adds updates one toast instead of stacking a copy per click.
+    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('Lightning Bolt'), 'success', undefined, {
+      key: 'deck-add'
+    });
   });
 
   it('removes a card and offers an undo action', async () => {
