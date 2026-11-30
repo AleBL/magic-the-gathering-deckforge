@@ -19,9 +19,13 @@ test.describe('card rulings', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).first().click({ force: true });
-
+    // A click that lands while the result grid is still being swapped in opens nothing; retry
+    // until the detail is up rather than racing the render.
     const dialog = appPage.getByRole('dialog');
+    await expect(async () => {
+      await appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).first().click({ force: true });
+      await expect(dialog).toBeVisible({ timeout: 2000 });
+    }).toPass();
     await expect(dialog.getByRole('button', { name: /Rulings/ })).toBeVisible();
     expect(requests, 'opening the card detail alone should not fetch rulings').toBe(0);
 

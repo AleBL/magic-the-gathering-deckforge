@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LuBan, LuSkull } from 'react-icons/lu';
-import cardBack from '../../assets/card-back.jpg';
+import cardBack from '../../assets/card-back.svg';
 import { usePlaytestContext } from './PlaytestContext';
 import { PlaytestDragData } from '../../types/Playtest';
 import { PLAYTEST_PILE_SIZE_CLASSES } from '../../constants';

@@ -61,7 +61,7 @@ export function ColorDistributionPanel({
   return (
     <div className="space-y-4 relative z-10 min-w-0">
       <h4 className="font-semibold text-sm text-fg-secondary flex items-center gap-2">
-        <LuPalette className="text-purple-500" />
+        <LuPalette className="text-fg-muted" />
         {t('stats.colorsDistribution')}
       </h4>
 

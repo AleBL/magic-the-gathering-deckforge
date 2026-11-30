@@ -13,7 +13,7 @@ import { CardItemHoverControls } from './CardItemHoverControls';
 import { getCardFaceImages } from '../../utils/cardFaces';
 import { useVisualEffects } from '../../hooks/useVisualEffects';
 import { cardFormatStatus } from '../../utils/deckValidator';
-import { getGlowColor, getCardItemImageUrl } from './cardItemImage';
+import { getCardItemImageUrl } from './cardItemImage';
 
 interface CardItemProps {
   card: Card;
@@ -116,18 +116,18 @@ function CardItem({
 
   const imageClassName = `card-image-content transition duration-300 ${
     isToken && card.isActive === false
-      ? 'opacity-40 grayscale-[40%] brightness-[75%] shadow-[0_0_10px_rgba(30,41,59,0.3)] rounded-[4.5%]'
+      ? 'opacity-40 grayscale-[40%] brightness-[75%] rounded-[4.5%]'
       : isBanned
-        ? 'opacity-50 grayscale-[40%] brightness-[75%] border-2 border-danger shadow-[0_0_10px_rgba(239,68,68,0.5)] rounded-[4.5%]'
+        ? 'opacity-50 grayscale-[40%] brightness-[75%] border-2 border-danger rounded-[4.5%]'
         : isRestricted
-          ? 'border-2 border-warning shadow-[0_0_10px_rgba(245,158,11,0.4)] rounded-[4.5%]'
+          ? 'border-2 border-warning rounded-[4.5%]'
           : 'rounded-[4.5%]'
   }`;
 
   const imageStyle = {
     boxShadow:
       glare.opacity > 0
-        ? `0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 0 20px 2px ${getGlowColor(card.rarity)}`
+        ? '0 20px 25px -5px rgba(0, 0, 0, 0.4)'
         : '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
   };
 

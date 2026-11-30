@@ -115,8 +115,8 @@ export async function renderDeckImage(deck: Deck): Promise<Blob> {
 
   // Backdrop
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#0b1220');
-  bg.addColorStop(1, '#131c33');
+  bg.addColorStop(0, '#141312');
+  bg.addColorStop(1, '#1c1a18');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
@@ -153,7 +153,7 @@ export async function renderDeckImage(deck: Deck): Promise<Blob> {
   const title = deck.name.length > 26 ? `${deck.name.slice(0, 25)}…` : deck.name;
   ctx.fillText(title, x, 92);
 
-  ctx.fillStyle = '#93a4c3';
+  ctx.fillStyle = '#a39b8e';
   ctx.font = '20px sans-serif';
   ctx.fillText(`${deck.format} · ${deck.cards.length} ${i18n.t('common.cards')}`, x, 126);
 
@@ -177,27 +177,27 @@ export async function renderDeckImage(deck: Deck): Promise<Blob> {
   const barGap = 12;
   const barW = (contentW - barGap * 7) / 8;
 
-  ctx.fillStyle = '#93a4c3';
+  ctx.fillStyle = '#a39b8e';
   ctx.font = 'bold 15px sans-serif';
   ctx.fillText(i18n.t('stats.manaCurve'), x, chartY - 18);
 
   curve.forEach((count, cmc) => {
     const bx = x + cmc * (barW + barGap);
     const bh = Math.round((count / peak) * chartH);
-    ctx.fillStyle = 'rgba(148,163,184,0.16)';
+    ctx.fillStyle = 'rgba(239,233,222,0.12)';
     roundedRect(ctx, bx, chartY, barW, chartH, 6);
     ctx.fill();
     if (bh > 0) {
-      ctx.fillStyle = '#3b82f6';
+      ctx.fillStyle = '#d6ae62';
       roundedRect(ctx, bx, chartY + chartH - bh, barW, bh, 6);
       ctx.fill();
     }
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = '#7d7468';
     ctx.font = '13px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(cmc === 7 ? '7+' : String(cmc), bx + barW / 2, chartY + chartH + 22);
     if (count > 0) {
-      ctx.fillStyle = '#cbd5e1';
+      ctx.fillStyle = '#cfc7b9';
       ctx.font = 'bold 13px sans-serif';
       ctx.fillText(String(count), bx + barW / 2, chartY + chartH - bh - 8);
     }
@@ -214,13 +214,13 @@ export async function renderDeckImage(deck: Deck): Promise<Blob> {
     ctx.fillStyle = 'rgba(148,163,184,0.14)';
     roundedRect(ctx, typeX, 470, boxW, 34, 17);
     ctx.fill();
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = '#cfc7b9';
     ctx.fillText(label, typeX + 13, 492);
     typeX += boxW + 10;
   });
 
   // Footer
-  ctx.fillStyle = '#5a6b8a';
+  ctx.fillStyle = '#5e564b';
   ctx.font = '15px sans-serif';
   ctx.fillText(`${i18n.t('common.generatedBy')} ${i18n.t('common.appTitle')}`, x, H - 40);
 

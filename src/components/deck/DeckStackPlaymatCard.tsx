@@ -83,11 +83,7 @@ export function DeckStackPlaymatCard({
         tabIndex={0}
         aria-label={card.printed_name || card.name}
         className={`deck-stack-main-card ${
-          isBanned
-            ? 'border-danger shadow-[0_0_10px_rgba(239,68,68,0.5)]'
-            : isRestricted
-              ? 'border-warning shadow-[0_0_10px_rgba(245,158,11,0.4)]'
-              : 'border-line-strong hover:border-accent/50'
+          isBanned ? 'border-danger' : isRestricted ? 'border-warning' : 'border-line-strong hover:border-accent/50'
         }`}
         data-has-stack={count > 1 ? 'true' : 'false'}
         onClick={() => onSelectCard(card)}
