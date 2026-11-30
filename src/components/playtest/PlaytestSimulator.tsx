@@ -110,7 +110,7 @@ function PlaytestSimulatorContent({
   );
 
   return (
-    <div className="modal-overlay p-2 sm:p-4 !z-[var(--z-playtest)]" style={{ zIndex: 'var(--z-playtest)' }}>
+    <div className="modal-overlay p-0 sm:p-4 !z-[var(--z-playtest)]" style={{ zIndex: 'var(--z-playtest)' }}>
       {/* The simulator hosts its own dialogs (scry/surveil, tokens, shortcuts…), each with
           its own trap. Nesting works because the inner container's keydown handler runs
           first and stops the Tab there; this outer trap only catches focus that would
@@ -120,7 +120,7 @@ function PlaytestSimulatorContent({
         role="dialog"
         aria-modal="true"
         aria-label={t('playtest.playtestSimulator')}
-        className="bg-surface-2 border border-line text-fg rounded-2xl w-full h-full max-w-none shadow-2xl flex flex-col overflow-hidden transition duration-300"
+        className="bg-surface-2 sm:border border-line text-fg sm:rounded-2xl w-full h-full max-w-none shadow-2xl flex flex-col overflow-hidden transition duration-300"
       >
         <PlaytestControlBarTop onClose={onClose} />
 
@@ -178,7 +178,11 @@ function PlaytestSimulatorContent({
 
             <PlaytestHand />
 
-            <PlaytestControlBarBottom deckCards={deckCards} />
+            {/* Phones: the turn controls stay at the thumb while the board scrolls above them;
+                they used to fall below the fold under the hand. */}
+            <div className="max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:-mx-3 max-sm:-mb-3 max-sm:px-3 max-sm:py-2 max-sm:bg-surface-2 max-sm:border-t max-sm:border-line">
+              <PlaytestControlBarBottom deckCards={deckCards} />
+            </div>
           </div>
 
           <PlaytestLog />

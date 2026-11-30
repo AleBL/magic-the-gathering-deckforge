@@ -479,9 +479,10 @@ test.describe('collection header layout', () => {
       await expect(owned).toBeVisible();
       await expect(wishlist).toBeVisible();
 
-      // Switching still works from the new position.
+      // Switching still works from the new position. The tab's own state says so: on a phone
+      // the summary that names the view starts folded away.
       await wishlist.click();
-      await expect(appPage.getByText(/Cards wanted/i)).toBeVisible();
+      await expect(wishlist).toHaveAttribute('aria-pressed', 'true');
     });
   }
 

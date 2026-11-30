@@ -57,7 +57,11 @@ function CollectionManager() {
    */
   const [areToolsOpen, setAreToolsOpen] = useState(() => {
     try {
-      return localStorage.getItem(STORAGE_KEYS.collectionToolsOpen) !== 'false';
+      const stored = localStorage.getItem(STORAGE_KEYS.collectionToolsOpen);
+      if (stored !== null) return stored !== 'false';
+      // First visit on a phone: the summary, quick add and filters filled the first screen and
+      // no card showed above the fold. They start folded there; one tap opens them.
+      return !window.matchMedia('(max-width: 639px)').matches;
     } catch {
       return true;
     }
