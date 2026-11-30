@@ -564,6 +564,7 @@ const es = {
       wastes: 'Yermos'
     },
     stats: {
+      moreAnalysis: 'Más análisis',
       sampleHand: 'Mano de prueba',
       sampleHandSummary: '{{cards}} cartas, {{lands}} tierras',
       sampleHandDrawn_one: '+{{count}} robada',
