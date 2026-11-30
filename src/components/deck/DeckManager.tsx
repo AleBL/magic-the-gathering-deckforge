@@ -575,6 +575,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
           // Restoring replaces the working deck, so what it held goes into the history first.
           await snapshotDeck(version.deckId);
           handleEditDeck(version.deckId, version.name, version.format, version.cards, undefined, version.relatedTokens);
+          showToast(t('deck.versionRestored'));
         }}
         onCloseHistory={() => setIsHistoryOpen(false)}
         isSuggestionsOpen={isSuggestionsOpen}
