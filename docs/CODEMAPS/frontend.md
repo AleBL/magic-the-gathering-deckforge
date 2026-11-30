@@ -69,7 +69,7 @@ DeckStoreState {
     deckFormat: DeckFormat
     deckNotes?: string
   }
-  pendingAction: string | null ('save-deck' | 'playtest-deck' | 'clear-deck' | null)
+  pendingAction: PendingAction | null  // 'save-deck' | 'finish-editing' | 'playtest-deck' | … (union in useDeckStore.ts)
   
   // Mutations
   setCurrentDeck()
