@@ -69,7 +69,7 @@ export function CollectionChecklistView({ entries, onSelectCard }: CollectionChe
           </span>
           <span
             className={`shrink-0 w-8 text-right text-xs font-semibold tabular-nums ${
-              entry.quantity > 0 ? 'text-fg ' : 'text-gray-300 dark:text-slate-600'
+              entry.quantity > 0 ? 'text-fg ' : 'text-fg-secondary'
             }`}
           >
             {entry.quantity}

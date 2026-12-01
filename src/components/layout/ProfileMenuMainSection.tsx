@@ -117,7 +117,7 @@ export function ProfileMenuMainSection({
         <div className="flex items-center gap-1.5">
           <img src={currentLang.iconPath} alt={currentLang.label} className="w-4 h-4 rounded-full object-cover" />
           <span className="text-xs text-fg-muted">{currentLang.label}</span>
-          <LuChevronDown className="text-gray-400 text-xs -rotate-90" />
+          <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
         </div>
       </button>
 
@@ -137,7 +137,7 @@ export function ProfileMenuMainSection({
           <LuShield className="text-fg-muted text-sm shrink-0" />
           <span>{t('backup.title')}</span>
         </div>
-        <LuChevronDown className="text-gray-400 text-xs -rotate-90" />
+        <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
       </button>
 
       <button type="button" className="profile-menu-item" onClick={onOpenAbout} role="menuitem">
@@ -145,7 +145,7 @@ export function ProfileMenuMainSection({
           <LuInfo className="text-fg-muted text-sm shrink-0" />
           <span>{t('strategy.aboutApp')}</span>
         </div>
-        <LuChevronDown className="text-gray-400 text-xs -rotate-90" />
+        <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
       </button>
 
       <button type="button" className="profile-menu-item" onClick={onOpenLifeCounter} role="menuitem">
@@ -162,7 +162,7 @@ export function ProfileMenuMainSection({
           <LuKeyboard className="text-fg-muted text-sm shrink-0" />
           <span>{t('common.help')}</span>
         </div>
-        <LuChevronDown className="text-gray-400 text-xs -rotate-90" />
+        <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
       </button>
 
       <a
@@ -176,7 +176,7 @@ export function ProfileMenuMainSection({
           <LuGithub className="text-fg-secondary text-sm shrink-0" />
           <span>{t('strategy.gitHub')}</span>
         </div>
-        <span className="text-xs text-gray-400">↗</span>
+        <span className="text-xs text-fg-muted">↗</span>
       </a>
     </>
   );

@@ -57,7 +57,7 @@ export function ProxyPrintSettingsBar({
   return (
     <div className="proxy-settings-bar flex-wrap">
       <div className="flex items-center gap-2 pr-2 border-r border-line mr-2">
-        <LuSettings className="text-gray-400 text-sm shrink-0" />
+        <LuSettings className="text-fg-muted text-sm shrink-0" />
         <label className="flex items-center gap-1.5 cursor-pointer select-none">
           <input
             type="checkbox"

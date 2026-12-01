@@ -87,7 +87,7 @@ function CustomDialog({
         <button
           type="button"
           onClick={onCancel}
-          className="absolute top-4 right-4 text-gray-400 hover:text-fg-secondary transition-colors"
+          className="absolute top-4 right-4 text-fg-muted hover:text-fg-secondary transition-colors"
           aria-label={t('common.close')}
         >
           <LuX className="text-base" />

@@ -142,7 +142,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                         type="button"
                         onClick={() => handleDelete(version.id)}
                         aria-label={t('deck.deleteVersion')}
-                        className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center p-2 rounded-lg text-gray-400 hover:text-danger hover:bg-danger-soft transition cursor-pointer"
+                        className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center p-2 rounded-lg text-fg-muted hover:text-danger hover:bg-danger-soft transition cursor-pointer"
                       >
                         <LuTrash2 className="text-xs" />
                       </button>

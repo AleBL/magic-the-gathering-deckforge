@@ -254,7 +254,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
               <span className="text-[11px] font-semibold text-fg block">{t('search.advancedFilters')}</span>
               <button
                 onClick={() => setIsExpanded(false)}
-                className="text-gray-400 hover:text-fg-secondary transition-colors cursor-pointer"
+                className="text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <LuX />
@@ -282,7 +282,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
             // `-mr-2` is deliberately absent: it pushed the button 8px past the sheet's right
             // edge, which is the horizontal scroll. The other three keep the 44px tap target
             // from changing the row's layout.
-            className="text-gray-400 hover:text-fg-secondary transition-colors cursor-pointer p-2 -my-2 -ml-2"
+            className="text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer p-2 -my-2 -ml-2"
             aria-label={t('common.close')}
           >
             <LuX />

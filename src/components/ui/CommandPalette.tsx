@@ -247,7 +247,7 @@ export default function CommandPalette({
         onKeyDown={handleKeyDown}
       >
         <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
-          <LuSearch className="text-gray-400 shrink-0 text-sm" />
+          <LuSearch className="text-fg-muted shrink-0 text-sm" />
           <input
             type="text"
             value={query}
@@ -255,14 +255,14 @@ export default function CommandPalette({
             placeholder={t('commandPalette.placeholder')}
             className="flex-1 bg-transparent text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
           />
-          <kbd className="text-[10px] font-mono font-semibold text-gray-400 bg-surface-2 border border-line rounded px-1.5 py-0.5">
+          <kbd className="text-[10px] font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
             ESC
           </kbd>
         </div>
 
         <div className="max-h-[50vh] overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-8">{t('commandPalette.noResults')}</p>
+            <p className="text-sm text-fg-muted text-center py-8">{t('commandPalette.noResults')}</p>
           ) : (
             filtered.map((command, index) => (
               <button
@@ -277,7 +277,7 @@ export default function CommandPalette({
                 <span className="text-sm shrink-0 opacity-80">{command.icon}</span>
                 <span className="flex-1 text-sm font-medium">{command.label}</span>
                 {command.hint && (
-                  <kbd className="text-[10px] font-mono font-semibold text-gray-400 bg-surface-2 border border-line rounded px-1.5 py-0.5">
+                  <kbd className="text-[10px] font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
                     {command.hint}
                   </kbd>
                 )}

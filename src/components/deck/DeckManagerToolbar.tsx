@@ -193,13 +193,13 @@ export function DeckManagerToolbar({
                           }}
                           className="import-export-dropdown-item"
                         >
-                          <LuFileInput className="text-gray-400 shrink-0" />
+                          <LuFileInput className="text-fg-muted shrink-0" />
                           {t('deck.importTextList')}
                         </button>
                         <label className="import-export-dropdown-item">
-                          <LuFileInput className="text-gray-400 shrink-0" />
+                          <LuFileInput className="text-fg-muted shrink-0" />
                           {t('deck.importDeck')}{' '}
-                          <span className="text-[10px] text-gray-400 font-mono ml-auto">.json / .dec</span>
+                          <span className="text-[10px] text-fg-muted font-mono ml-auto">.json / .dec</span>
                           <input
                             id="deck-import-file-input"
                             type="file"
@@ -224,7 +224,7 @@ export function DeckManagerToolbar({
                               className="import-export-dropdown-item"
                             >
                               {t('deck.exportAllDecks')}{' '}
-                              <span className="text-[10px] text-gray-400 font-mono ml-auto">.json</span>
+                              <span className="text-[10px] text-fg-muted font-mono ml-auto">.json</span>
                             </button>
                           </>
                         ) : null}

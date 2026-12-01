@@ -38,7 +38,7 @@ function SavedDecksPanel({ savedDeckCount, isMobileOpen, onToggleMobileOpen, ...
           <span className="count-badge">{savedDeckCount}</span>
         </span>
         <LuChevronDown
-          className={`text-xs text-gray-400 transition-transform duration-200 ${isMobileOpen ? 'rotate-180' : ''}`}
+          className={`text-xs text-fg-muted transition-transform duration-200 ${isMobileOpen ? 'rotate-180' : ''}`}
         />
       </button>
       <div

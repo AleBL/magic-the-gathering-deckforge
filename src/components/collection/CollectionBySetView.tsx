@@ -71,7 +71,7 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
                 {t('collection.ownedCount', { count: group.owned })}
               </span>
               <LuChevronDown
-                className={`text-[10px] text-gray-400 transition-transform shrink-0 ${isOpen ? 'rotate-180' : ''}`}
+                className={`text-[10px] text-fg-muted transition-transform shrink-0 ${isOpen ? 'rotate-180' : ''}`}
               />
             </button>
 

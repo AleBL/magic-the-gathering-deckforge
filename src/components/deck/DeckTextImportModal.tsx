@@ -53,7 +53,7 @@ function DeckTextImportModal({
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="text-gray-400 hover:text-fg-secondary p-1 rounded-lg hover:bg-surface-2 transition"
+            className="text-fg-muted hover:text-fg-secondary p-1 rounded-lg hover:bg-surface-2 transition"
           >
             <LuX />
           </button>
