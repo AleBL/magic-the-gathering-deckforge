@@ -1,0 +1,59 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import i18n from '../../../plugins/i18n';
+import { DeckCardListItem } from '../DeckCardListItem';
+import { makeCard } from '../../../test/factories';
+
+const renderRow = (overrides: Partial<Parameters<typeof DeckCardListItem>[0]> = {}) => {
+  const props = {
+    card: makeCard({ name: 'Lightning Bolt', printed_name: 'Lightning Bolt' }),
+    count: 4,
+    isRemovable: true,
+    isTokenZone: false,
+    onToggleCommander: vi.fn(),
+    onAddToDeck: vi.fn(),
+    onRemoveFromDeck: vi.fn(),
+    onSelectCard: vi.fn(),
+    onHoverEnter: vi.fn(),
+    onHoverMove: vi.fn(),
+    onHoverLeave: vi.fn(),
+    ...overrides
+  };
+  render(<DeckCardListItem {...props} />);
+  return props;
+};
+
+describe('DeckCardListItem', () => {
+  // A row that is itself a button swallowed its quick actions for a screen reader.
+  it('keeps the quick actions out of the button that opens the card', () => {
+    renderRow();
+
+    const open = screen.getByRole('button', { name: 'Lightning Bolt' });
+    expect(within(open).queryAllByRole('button')).toHaveLength(0);
+    expect(open).toHaveAccessibleDescription(i18n.t('cardDetails.copiesInDeck', { count: 4 }));
+  });
+
+  it('names each quick action after the card it acts on', async () => {
+    const user = userEvent.setup();
+    const props = renderRow();
+
+    await user.click(screen.getByRole('button', { name: i18n.t('cardDetails.addCopyOf', { name: 'Lightning Bolt' }) }));
+    await user.click(
+      screen.getByRole('button', { name: i18n.t('cardDetails.removeCopyOf', { name: 'Lightning Bolt' }) })
+    );
+
+    expect(props.onAddToDeck).toHaveBeenCalledTimes(1);
+    expect(props.onRemoveFromDeck).toHaveBeenCalledTimes(1);
+    expect(props.onSelectCard).not.toHaveBeenCalled();
+  });
+
+  it('opens the card from its name', async () => {
+    const user = userEvent.setup();
+    const props = renderRow();
+
+    await user.click(screen.getByRole('button', { name: 'Lightning Bolt' }));
+
+    expect(props.onSelectCard).toHaveBeenCalledWith(props.card);
+  });
+});
