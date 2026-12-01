@@ -253,6 +253,8 @@ const es = {
       tabCards: 'Cartas',
       tabAnalysis: 'Análisis',
       tabNotes: 'Notas',
+      zonesLabel: 'Zonas del mazo',
+      sectionsLabel: 'Secciones del mazo',
       searchDecks: 'Buscar mazos',
       sortDecks: 'Ordenar mazos',
       sortRecent: 'Recientes',

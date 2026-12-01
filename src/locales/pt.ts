@@ -252,6 +252,8 @@ const pt = {
       tabCards: 'Cartas',
       tabAnalysis: 'Análise',
       tabNotes: 'Notas',
+      zonesLabel: 'Zonas do deck',
+      sectionsLabel: 'Seções do deck',
       searchDecks: 'Buscar decks',
       sortDecks: 'Ordenar decks',
       sortRecent: 'Recentes',

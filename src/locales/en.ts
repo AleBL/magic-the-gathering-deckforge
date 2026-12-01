@@ -251,6 +251,8 @@ const en = {
       tabCards: 'Cards',
       tabAnalysis: 'Analysis',
       tabNotes: 'Notes',
+      zonesLabel: 'Deck zones',
+      sectionsLabel: 'Deck sections',
       searchDecks: 'Search decks',
       sortDecks: 'Sort decks',
       sortRecent: 'Recent',
