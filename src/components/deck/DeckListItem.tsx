@@ -1,5 +1,15 @@
-import { memo, useState, useRef, useEffect, useMemo, type MouseEvent as ReactMouseEvent } from 'react';
-import { useDropDirection } from '../../hooks/useDropDirection';
+import {
+  memo,
+  useState,
+  useRef,
+  useEffect,
+  useMemo,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent
+} from 'react';
+import { createPortal } from 'react-dom';
+import { useMenuPosition } from '../../hooks/useMenuPosition';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useTranslation } from 'react-i18next';
 import {
   LuCopyPlus,
@@ -22,8 +32,25 @@ import { getSymbolUrl } from '../../utils/symbolHelper';
 import DeckValidationBadge from './DeckValidationBadge';
 
 const COLOR_ORDER = ['W', 'U', 'B', 'R', 'G'];
-const MENU_ITEM =
-  'w-full flex items-center gap-2 px-3 py-2 text-sm text-left text-fg-secondary hover:bg-surface-2 hover:text-fg';
+const MENU_ITEM_BASE =
+  'w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left focus-visible:outline-none [&>svg]:text-base';
+const MENU_ITEM = `${MENU_ITEM_BASE} text-fg hover:bg-surface-2 focus-visible:bg-surface-2 [&>svg]:text-fg-muted`;
+const MENU_ITEM_DANGER = `${MENU_ITEM_BASE} text-danger hover:bg-danger-soft focus-visible:bg-danger-soft`;
+
+/** Arrow keys, Home and End move between the items of an open menu, which loops. */
+function moveMenuFocus(event: ReactKeyboardEvent<HTMLElement>) {
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+  if (items.length === 0) return;
+  const current = items.indexOf(document.activeElement as HTMLElement);
+  let next: number | null = null;
+  if (event.key === 'ArrowDown') next = (current + 1) % items.length;
+  else if (event.key === 'ArrowUp') next = (current - 1 + items.length) % items.length;
+  else if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = items.length - 1;
+  if (next === null) return;
+  event.preventDefault();
+  items[next].focus();
+}
 
 interface DeckListItemProps {
   deck: Deck;
@@ -68,10 +95,28 @@ export const DeckListItem = memo(function DeckListItem({
   const [showExportMenu, setShowExportMenu] = useState(false);
   const exportMenuRef = useRef<HTMLDivElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
-  // ~5 items plus padding. Enough to decide the direction; the menu is not measured because
-  // it does not exist until it is open.
-  const dropDirection = useDropDirection(menuTriggerRef, showExportMenu, 240);
+  const menuRef = useRef<HTMLDivElement>(null);
+  // In a portal, outside every scroller: drawn in the row, the sidebar lane and the all-decks
+  // dialog clipped it.
+  const menuStyle = useMenuPosition(menuTriggerRef, menuRef, showExportMenu);
   const boxRef = useRef<HTMLDivElement>(null);
+
+  const closeMenu = (restoreFocus: boolean) => {
+    setShowExportMenu(false);
+    if (restoreFocus) menuTriggerRef.current?.focus();
+  };
+  useEscapeKey(() => closeMenu(true), showExportMenu);
+
+  // Opening from the keyboard puts focus on the first item, as a menu does. A click made by
+  // Enter or Space reports `detail` 0; a pointer click counts its presses. Only once the menu
+  // is placed: it stays hidden until then, and a hidden element takes no focus.
+  const openedByKeyboardRef = useRef(false);
+  const isMenuPlaced = showExportMenu && menuStyle.visibility !== 'hidden';
+  useEffect(() => {
+    if (!isMenuPlaced || !openedByKeyboardRef.current) return;
+    openedByKeyboardRef.current = false;
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }, [isMenuPlaced]);
 
   // Bring the selected deck into view when it becomes the selection. Without this, picking a
   // deck in the all-decks modal left the sidebar scrolled wherever it happened to be, so the
@@ -93,9 +138,9 @@ export const DeckListItem = memo(function DeckListItem({
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (exportMenuRef.current && !exportMenuRef.current.contains(event.target as Node)) {
-        setShowExportMenu(false);
-      }
+      const target = event.target as Node;
+      if (exportMenuRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      setShowExportMenu(false);
     }
     if (showExportMenu) {
       document.addEventListener('mousedown', handleClickOutside);
@@ -127,6 +172,9 @@ export const DeckListItem = memo(function DeckListItem({
       onClick={() => onSelect(deck)}
       onDoubleClick={() => onActivate?.(deck)}
       onKeyDown={(e) => {
+        // Only the row's own keys: Enter on the menu button inside used to select the deck
+        // instead of opening the menu.
+        if (e.target !== e.currentTarget) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           // Enter is the keyboard equivalent of the double-click shortcut; Space just selects.
@@ -134,7 +182,7 @@ export const DeckListItem = memo(function DeckListItem({
           else onSelect(deck);
         }
       }}
-      className={`deck-box cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-focus ${isSelected ? 'deck-box-active' : 'deck-box-inactive'} ${showExportMenu ? 'z-50' : 'z-0'}`}
+      className={`deck-box cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-focus ${isSelected ? 'deck-box-active' : 'deck-box-inactive'}`}
     >
       {/* A small crop of the cover keeps each deck recognisable while the whole library fits
           on screen; below lg the row drops it and stays text only. */}
@@ -180,6 +228,7 @@ export const DeckListItem = memo(function DeckListItem({
           type="button"
           onClick={(e) => {
             e.stopPropagation();
+            openedByKeyboardRef.current = e.detail === 0;
             setShowExportMenu((open) => !open);
           }}
           aria-haspopup="menu"
@@ -190,77 +239,111 @@ export const DeckListItem = memo(function DeckListItem({
         >
           <LuEllipsis className="text-base" />
         </button>
-        {showExportMenu ? (
-          <div
-            role="menu"
-            className={`absolute right-0 z-[var(--z-dropdown)] min-w-[200px] rounded-lg border border-line bg-surface-1 shadow-lg py-1 ${
-              dropDirection === 'up' ? 'bottom-full mb-1' : 'top-full mt-1'
-            }`}
-          >
-            <button
-              type="button"
-              role="menuitem"
-              onClick={runFromMenu(() =>
-                onEdit(
-                  deck.id,
-                  deck.name,
-                  deck.format || DeckFormatType.FREEFORM,
-                  deck.cards,
-                  deck.notes,
-                  deck.relatedTokens
-                )
-              )}
-              className={MENU_ITEM}
-            >
-              <LuSquarePen className="shrink-0" />
-              {t('common.edit')}
-            </button>
-            <button type="button" role="menuitem" onClick={runFromMenu(() => onExport(deck))} className={MENU_ITEM}>
-              <LuDownload className="shrink-0" />
-              {t('deck.export')}
-            </button>
-            <button type="button" role="menuitem" onClick={runFromMenu(() => onDuplicate(deck))} className={MENU_ITEM}>
-              <LuCopyPlus className="shrink-0" />
-              {t('deck.duplicateDeck')}
-            </button>
-            <button type="button" role="menuitem" onClick={runFromMenu(() => onNewFrom(deck))} className={MENU_ITEM}>
-              <LuPlus className="shrink-0" />
-              {t('deck.newDeckFromThis')}
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={runFromMenu(() => onChangeCover(deck))}
-              className={MENU_ITEM}
-            >
-              <LuImage className="shrink-0" />
-              {t('deck.setCover')}
-            </button>
-            {onEditTags ? (
-              <button type="button" role="menuitem" onClick={runFromMenu(() => onEditTags(deck))} className={MENU_ITEM}>
-                <LuTag className="shrink-0" />
-                {t('deckTags.edit')}
-              </button>
-            ) : null}
-            {onCompare ? (
-              <button type="button" role="menuitem" onClick={runFromMenu(() => onCompare(deck))} className={MENU_ITEM}>
-                <LuGitCompareArrows className="shrink-0" />
-                {t('deckCompare.compareWith')}
-              </button>
-            ) : null}
-            {/* Destructive, so it sits apart at the end and asks for confirmation upstream. */}
-            <div className="my-1 h-px bg-line" role="separator" />
-            <button
-              type="button"
-              role="menuitem"
-              onClick={runFromMenu(() => onDelete(deck))}
-              className={`${MENU_ITEM} text-danger hover:text-danger`}
-            >
-              <LuTrash2 className="shrink-0" />
-              {t('deck.delete')}
-            </button>
-          </div>
-        ) : null}
+        {showExportMenu
+          ? createPortal(
+              // Events from a portal still bubble through React to the row: without stopping them
+              // a click between items, or Enter on one, selected the deck behind the menu.
+              <div
+                ref={menuRef}
+                role="menu"
+                tabIndex={-1}
+                aria-label={`${t('common.moreActions')} ${deck.name}`}
+                style={menuStyle}
+                onClick={(event) => event.stopPropagation()}
+                onDoubleClick={(event) => event.stopPropagation()}
+                onKeyDown={(event) => {
+                  event.stopPropagation();
+                  if (event.key === 'Tab') closeMenu(false);
+                  else moveMenuFocus(event);
+                }}
+                className="z-(--z-dialog) w-64 overflow-y-auto overscroll-contain rounded-xl border border-line-strong bg-surface-1 py-1.5 shadow-xl animate-fadeIn"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={runFromMenu(() =>
+                    onEdit(
+                      deck.id,
+                      deck.name,
+                      deck.format || DeckFormatType.FREEFORM,
+                      deck.cards,
+                      deck.notes,
+                      deck.relatedTokens
+                    )
+                  )}
+                  className={MENU_ITEM}
+                >
+                  <LuSquarePen className="shrink-0" />
+                  {t('common.edit')}
+                </button>
+                <button type="button" role="menuitem" onClick={runFromMenu(() => onExport(deck))} className={MENU_ITEM}>
+                  <LuDownload className="shrink-0" />
+                  {t('deck.export')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={runFromMenu(() => onDuplicate(deck))}
+                  className={MENU_ITEM}
+                >
+                  <LuCopyPlus className="shrink-0" />
+                  {t('deck.duplicateDeck')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={runFromMenu(() => onNewFrom(deck))}
+                  className={MENU_ITEM}
+                >
+                  <LuPlus className="shrink-0" />
+                  {t('deck.newDeckFromThis')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={runFromMenu(() => onChangeCover(deck))}
+                  className={MENU_ITEM}
+                >
+                  <LuImage className="shrink-0" />
+                  {t('deck.setCover')}
+                </button>
+                {onEditTags ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={runFromMenu(() => onEditTags(deck))}
+                    className={MENU_ITEM}
+                  >
+                    <LuTag className="shrink-0" />
+                    {t('deckTags.edit')}
+                  </button>
+                ) : null}
+                {onCompare ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={runFromMenu(() => onCompare(deck))}
+                    className={MENU_ITEM}
+                  >
+                    <LuGitCompareArrows className="shrink-0" />
+                    {t('deckCompare.compareWith')}
+                  </button>
+                ) : null}
+                {/* Destructive, so it sits apart at the end and asks for confirmation upstream. */}
+                <div className="my-1 h-px bg-line" role="separator" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={runFromMenu(() => onDelete(deck))}
+                  className={MENU_ITEM_DANGER}
+                >
+                  <LuTrash2 className="shrink-0" />
+                  {t('deck.delete')}
+                </button>
+              </div>,
+              document.body
+            )
+          : null}
       </div>
     </div>
   );
