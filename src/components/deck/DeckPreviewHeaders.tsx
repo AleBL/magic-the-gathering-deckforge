@@ -1,5 +1,7 @@
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuFileText, LuPencil, LuZap } from 'react-icons/lu';
+import { useDeckStore } from '../../store/useDeckStore';
 import { Deck } from '../../types/Deck';
 import { formatLabelKey } from '../../utils/formatLabel';
 import { AutosaveIndicator } from './AutosaveIndicator';
@@ -30,7 +32,7 @@ export function SavedDeckHeader({ deck, onEditInfo }: SavedDeckHeaderProps) {
           <button
             type="button"
             onClick={() => onEditInfo(deck)}
-            className="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg text-gray-400 hover:text-accent hover:bg-accent-soft transition cursor-pointer"
+            className="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg text-fg-muted hover:text-accent hover:bg-accent-soft transition cursor-pointer"
             title={t('deck.editDeckInfo')}
             aria-label={t('deck.editDeckInfo')}
           >
@@ -43,11 +45,73 @@ export function SavedDeckHeader({ deck, onEditInfo }: SavedDeckHeaderProps) {
           {t('validation.format')}: <span className="font-semibold text-fg">{t(formatLabelKey(deck.format))}</span>
         </span>
         <span className="text-muted">•</span>
-        <span className="text-muted">
-          {deck.cards.length} {t('common.cards')}
-        </span>
+        <span className="text-muted">{t('deck.cardCount', { count: deck.cards.length })}</span>
       </div>
     </>
+  );
+}
+
+/**
+ * The open deck's name, renamed in place. Every deck starts as "Unnamed deck" on its first
+ * card, and renaming used to mean leaving the editor for the library's edit dialog, so the
+ * library filled with decks of the same name. Autosave stores the new name like any change.
+ */
+function EditableDeckName({ name }: { name: string }) {
+  const { t } = useTranslation();
+  const updateDeckName = useDeckStore((state) => state.updateDeckName);
+  const [draft, setDraft] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const isEditing = draft !== null;
+
+  useEffect(() => {
+    if (isEditing) inputRef.current?.select();
+  }, [isEditing]);
+
+  if (isEditing) {
+    const commit = () => {
+      const next = draft.trim();
+      if (next && next !== name) updateDeckName(next);
+      setDraft(null);
+    };
+    return (
+      <input
+        ref={inputRef}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            commit();
+          } else if (event.key === 'Escape') {
+            // Cancels the rename only, not whatever else Escape closes.
+            event.preventDefault();
+            event.stopPropagation();
+            setDraft(null);
+          }
+        }}
+        aria-label={t('deck.deckNamePlaceholder')}
+        maxLength={80}
+        className="w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-xl font-serif font-semibold text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
+      />
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-1 min-w-0">
+      <h3 className="text-fg text-xl font-serif font-semibold transition-colors duration-300 text-left truncate">
+        {name}
+      </h3>
+      <button
+        type="button"
+        onClick={() => setDraft(name)}
+        className="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg text-fg-muted hover:text-accent hover:bg-accent-soft transition cursor-pointer"
+        title={t('deck.renameDeck')}
+        aria-label={t('deck.renameDeck')}
+      >
+        <LuPencil className="text-xs" aria-hidden="true" />
+      </button>
+    </div>
   );
 }
 
@@ -76,9 +140,7 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDec
             <AutosaveIndicator />
           </span>
         </div>
-        <h3 className="text-fg text-xl font-serif font-semibold transition-colors duration-300 text-left truncate">
-          {deckName || t('deck.unnamedDeck')}
-        </h3>
+        <EditableDeckName name={deckName || t('deck.unnamedDeck')} />
         <p className="text-sm text-fg-muted text-left leading-snug">
           {cardCount > 0 ? t('deck.cardCount', { count: cardCount }) : t('deck.addCardsMessage')}
         </p>

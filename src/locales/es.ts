@@ -270,6 +270,7 @@ const es = {
       deckGoneError: 'Este mazo ya no existe. Puede que se haya eliminado en otra pestaña.',
       deckManager: 'Gestor de Mazos',
       deckNamePlaceholder: 'Nombre del mazo',
+      renameDeck: 'Renombrar mazo',
       deckSaved: 'Mazo guardado',
       delete: 'Eliminar',
       deleteError: 'No se pudo eliminar el mazo. Inténtalo de nuevo.',

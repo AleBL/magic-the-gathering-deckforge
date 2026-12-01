@@ -269,6 +269,7 @@ const pt = {
       deckGoneError: 'Este deck não existe mais. Ele pode ter sido excluído em outra aba.',
       deckManager: 'Gerenciador de Decks',
       deckNamePlaceholder: 'Nome do deck',
+      renameDeck: 'Renomear deck',
       deckSaved: 'Deck salvo',
       delete: 'Excluir',
       deleteError: 'Falha ao excluir o deck. Tente novamente.',

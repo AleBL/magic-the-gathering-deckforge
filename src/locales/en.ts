@@ -268,6 +268,7 @@ const en = {
       deckGoneError: 'This deck no longer exists. It may have been deleted in another tab.',
       deckManager: 'Deck manager',
       deckNamePlaceholder: 'Deck name',
+      renameDeck: 'Rename deck',
       deckSaved: 'Deck saved',
       delete: 'Delete',
       deleteError: 'Failed to delete the deck. Please try again.',
