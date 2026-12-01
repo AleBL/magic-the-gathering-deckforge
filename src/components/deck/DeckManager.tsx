@@ -383,6 +383,9 @@ function DeckManager({ showToast }: DeckManagerProps) {
       }
     },
     'export-all-decks': exportAllDecks,
+    'open-suggestions': () => {
+      if (editingDeckId && currentDeck.length > 0) setIsSuggestionsOpen(true);
+    },
     'import-deck-text': openTextImport,
     'import-sample-deck': openSampleImport,
     'import-deck-file': () => menuImportFileInputRef.current?.click(),

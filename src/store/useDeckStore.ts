@@ -93,6 +93,7 @@ export type PendingAction =
   | 'edit-selected-deck'
   | 'show-saved-decks'
   | 'open-history'
+  | 'open-suggestions'
   | 'toggle-deck-list';
 
 const INITIAL_EDITING_STATE: EditingDeckState = {
