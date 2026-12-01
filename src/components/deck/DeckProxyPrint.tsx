@@ -203,7 +203,7 @@ function DeckProxyPrint({
           {/* Footer */}
           <div className="modal-footer-container">
             <span className="text-xs text-fg-muted flex-1 text-left">
-              {facesToPrint.length} {t('common.cards')} &bull; {t('print.estimatedPages')}{' '}
+              {t('deck.cardCount', { count: facesToPrint.length })} &bull; {t('print.estimatedPages')}{' '}
               <span className="font-semibold text-fg-secondary">{estimatedPages}</span>
             </span>
             <button

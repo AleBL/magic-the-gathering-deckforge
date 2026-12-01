@@ -131,7 +131,11 @@ function CollectionManager() {
       t('collection.clearConfirm'),
       () => clearCollection(),
       'danger',
-      t('collection.clearConfirmAction', { count: entries.length })
+      // Copies, the number the collection shows, not printings: two Bolts of one printing said
+      // "Delete 1 card". A wishlisted card with no copies still counts once.
+      t('collection.clearConfirmAction', {
+        count: entries.reduce((total, entry) => total + Math.max(entry.quantity, 1), 0)
+      })
     );
   };
 
