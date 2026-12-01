@@ -91,7 +91,10 @@ export function ProfileMenuMainSection({
 
       <div className="profile-menu-row">
         <div className="flex items-center gap-2 text-fg-secondary">
-          <LuWandSparkles className={`text-sm ${effectsEnabled ? 'text-accent' : 'text-fg-muted'}`} aria-hidden="true" />
+          <LuWandSparkles
+            className={`text-sm ${effectsEnabled ? 'text-accent' : 'text-fg-muted'}`}
+            aria-hidden="true"
+          />
           <span className="text-sm font-medium">{t('common.visualEffects')}</span>
         </div>
         <button
