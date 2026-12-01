@@ -36,7 +36,7 @@
 
 /* Compact variant for Group By and Sort By (smaller padding) */
 .option-toggle-btn-compact {
-  @apply py-2 px-1 text-[10px] truncate font-semibold rounded-xl border transition cursor-pointer text-center bg-surface-1 border-line text-fg-secondary hover:text-fg hover:bg-surface-2 hover:border-line-strong shadow-sm;
+  @apply py-2 px-1 text-[11px] truncate font-semibold rounded-xl border transition cursor-pointer text-center bg-surface-1 border-line text-fg-secondary hover:text-fg hover:bg-surface-2 hover:border-line-strong shadow-sm;
 }
 
 .option-toggle-btn-compact-active {
@@ -328,7 +328,7 @@ html.dark .import-export-dropdown {
 }
 
 .token-card-add-btn {
-  @apply mt-3 w-full justify-center bg-accent-soft text-accent border border-line-strong hover:bg-surface-3 hover:text-white rounded-lg py-1 text-[10px] font-semibold transition flex items-center gap-1 shadow-sm;
+  @apply mt-3 w-full justify-center bg-accent-soft text-accent border border-line-strong hover:bg-surface-3 hover:text-fg rounded-lg py-1 text-[11px] font-semibold transition flex items-center gap-1 shadow-sm;
 }
 
 /* Stat panels (budget / deck doctor / mana base) share one tile + label treatment.

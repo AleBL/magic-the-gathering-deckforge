@@ -83,10 +83,10 @@ export default function DeckCoverModal({ deck, onSelect, onClose }: DeckCoverMod
                   />
                   {isActive && (
                     <span className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-surface-3 text-fg shadow">
-                      <LuCheck className="text-[10px]" />
+                      <LuCheck className="text-[11px]" />
                     </span>
                   )}
-                  <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-1.5 py-1 text-[10px] font-semibold text-white">
+                  <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-1.5 py-1 text-[11px] font-semibold text-white">
                     {card.printed_name || card.name}
                   </span>
                 </button>

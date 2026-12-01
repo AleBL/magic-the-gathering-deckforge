@@ -32,7 +32,7 @@ export function CardDetailActions({ card, isDeckCard, isToken, onAddCardToDeck }
             onError={(e) => (e.currentTarget.style.display = 'none')}
           />
           {t('export.scryfall')}
-          <LuExternalLink className="text-[9px] opacity-60" />
+          <LuExternalLink className="text-[11px] opacity-60" />
         </a>
         {card.related_uris?.gatherer && (
           <a
@@ -48,7 +48,7 @@ export function CardDetailActions({ card, isDeckCard, isToken, onAddCardToDeck }
               className="w-3 h-3 opacity-70"
               onError={(e) => (e.currentTarget.style.display = 'none')}
             />
-            <LuExternalLink className="text-[10px] opacity-60" />
+            <LuExternalLink className="text-[11px] opacity-60" />
             {t('export.gatherer')}
           </a>
         )}

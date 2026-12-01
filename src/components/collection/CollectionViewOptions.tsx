@@ -88,7 +88,7 @@ export function CollectionViewOptions({
         <LuSlidersHorizontal className="text-xs shrink-0 text-accent" />
         <span>{activeLabel}</span>
         <span
-          className="text-[9px] opacity-60 transition-transform duration-200"
+          className="text-[11px] opacity-60 transition-transform duration-200"
           style={{ transform: isOpen ? 'rotate(180deg)' : 'none' }}
         >
           ▼
@@ -124,7 +124,7 @@ export function CollectionViewOptions({
                         title={label}
                       >
                         <Icon className="text-sm" />
-                        <span className="text-[10px] leading-none">{label}</span>
+                        <span className="text-[11px] leading-none">{label}</span>
                       </button>
                     ))}
                   </div>

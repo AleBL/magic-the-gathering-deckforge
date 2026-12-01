@@ -39,7 +39,7 @@ function EditingDeckBanner({ deckName, deckFormat, onCancelEdit }: EditingDeckBa
         <div className="flex flex-col min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-0.5 min-w-0">
             <span className="text-[11px] font-semibold text-warning flex items-center gap-1 leading-none shrink-0">
-              <LuZap className="text-[8px] shrink-0" />
+              <LuZap className="text-[11px] shrink-0" />
               {t('deck.editingDeck')}
             </span>
             <AutosaveIndicator />

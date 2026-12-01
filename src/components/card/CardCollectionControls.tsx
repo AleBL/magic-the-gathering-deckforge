@@ -72,7 +72,7 @@ export function CardCollectionControls({
               aria-label={t('collection.decrement')}
               className="w-8 h-8 rounded-full flex items-center justify-center text-fg-secondary hover:bg-gray-100 dark:hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              <LuMinus className="text-[10px]" />
+              <LuMinus className="text-[11px]" />
             </button>
             <span className="min-w-[2ch] text-center text-sm font-semibold text-fg tabular-nums">{quantity}</span>
             <button
@@ -81,7 +81,7 @@ export function CardCollectionControls({
               aria-label={t('collection.increment')}
               className="w-8 h-8 rounded-full flex items-center justify-center bg-primary text-on-primary hover:bg-primary-hover transition-colors"
             >
-              <LuPlus className="text-[10px]" />
+              <LuPlus className="text-[11px]" />
             </button>
           </div>
         </div>
@@ -131,7 +131,7 @@ export function CardCollectionControls({
               aria-label={t('collection.decrement')}
               className="w-7 h-7 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-colors"
             >
-              <LuMinus className="text-[9px]" />
+              <LuMinus className="text-[11px]" />
             </button>
             <span className="min-w-[2ch] text-center text-xs font-semibold text-white tabular-nums">{quantity}</span>
             <button
@@ -144,7 +144,7 @@ export function CardCollectionControls({
               aria-label={t('collection.increment')}
               className="w-7 h-7 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-primary text-on-primary hover:bg-primary-hover transition-colors"
             >
-              <LuPlus className="text-[9px]" />
+              <LuPlus className="text-[11px]" />
             </button>
           </div>
         ) : (
@@ -158,9 +158,9 @@ export function CardCollectionControls({
             }}
             title={t('collection.markOwned')}
             aria-label={t('collection.markOwned')}
-            className="flex items-center gap-1.5 h-8 sm:h-7 pl-2.5 pr-3 rounded-full bg-black/65 text-white text-[11px] sm:text-[10px] font-semibold shadow-md border border-white/20 hover:bg-primary hover:text-on-primary transition-colors pointer-events-auto"
+            className="flex items-center gap-1.5 h-8 sm:h-7 pl-2.5 pr-3 rounded-full bg-black/65 text-white text-[11px] font-semibold shadow-md border border-white/20 hover:bg-primary hover:text-on-primary transition-colors pointer-events-auto"
           >
-            <LuPlus className="text-[9px] shrink-0" />
+            <LuPlus className="text-[11px] shrink-0" />
             {t('collection.tab')}
           </button>
         )}

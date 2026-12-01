@@ -53,7 +53,7 @@ function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
         <LuDices className="text-accent" />
         {t('stats.consistency')}
       </span>
-      <p className="text-[10px] text-fg-muted mb-2">{t('stats.consistencyDesc')}</p>
+      <p className="text-[11px] text-fg-muted mb-2">{t('stats.consistencyDesc')}</p>
       <ChartFrame height="h-40">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={distribution} margin={{ top: 8, right: 4, left: 4, bottom: 0 }} barCategoryGap="20%">
@@ -96,7 +96,7 @@ function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
           </BarChart>
         </ResponsiveContainer>
       </ChartFrame>
-      <p className="text-[10px] text-fg-muted mt-1">
+      <p className="text-[11px] text-fg-muted mt-1">
         {t('stats.consistencyBasis', { lands: landCount, total: deckSize })}
       </p>
     </div>
@@ -275,7 +275,7 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
                 <LuFish className="text-accent" />
                 {t('deckDoctor.openingHands')}
               </span>
-              <p className="text-[10px] text-fg-muted mb-2">
+              <p className="text-[11px] text-fg-muted mb-2">
                 {t('deckDoctor.handsSimulated', { count: openingHands.iterations })}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

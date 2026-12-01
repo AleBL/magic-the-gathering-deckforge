@@ -72,11 +72,11 @@ export function CollectionListView({ entries, currency, onSelectCard }: Collecti
       >
         {label}
         {sort.key !== key ? (
-          <LuArrowUpDown className="text-[8px] opacity-40" />
+          <LuArrowUpDown className="text-[11px] opacity-40" />
         ) : sort.asc ? (
-          <LuArrowUp className="text-[8px]" />
+          <LuArrowUp className="text-[11px]" />
         ) : (
-          <LuArrowDown className="text-[8px]" />
+          <LuArrowDown className="text-[11px]" />
         )}
       </button>
     </th>

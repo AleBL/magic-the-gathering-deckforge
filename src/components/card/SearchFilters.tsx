@@ -73,7 +73,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
           placeholder={t('search.containsTextPlaceholder')}
           className={FIELD_CLASS}
         />
-        <p className="mt-1 text-[10px] leading-snug text-fg-muted">{t('search.textLanguageHint')}</p>
+        <p className="mt-1 text-[11px] leading-snug text-fg-muted">{t('search.textLanguageHint')}</p>
       </div>
 
       <div>
@@ -120,7 +120,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
             </option>
           ))}
         </select>
-        <p className="mt-1 text-[10px] leading-snug text-fg-muted">{t('search.oracleTagHint')}</p>
+        <p className="mt-1 text-[11px] leading-snug text-fg-muted">{t('search.oracleTagHint')}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -200,7 +200,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
           className="w-full flex items-center justify-between gap-2 text-[11px] font-semibold text-fg-muted py-1 cursor-pointer hover:text-fg-secondary transition-colors"
         >
           <span>{t('search.textAndStats')}</span>
-          <LuChevronDown className={`text-[9px] transition-transform ${showTextFields ? 'rotate-180' : ''}`} />
+          <LuChevronDown className={`text-[11px] transition-transform ${showTextFields ? 'rotate-180' : ''}`} />
         </button>
         {showTextFields ? <div className="pt-3">{renderTextFields(wide)}</div> : null}
       </div>

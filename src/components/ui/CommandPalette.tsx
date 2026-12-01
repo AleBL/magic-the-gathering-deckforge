@@ -255,7 +255,7 @@ export default function CommandPalette({
             placeholder={t('commandPalette.placeholder')}
             className="flex-1 bg-transparent text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
           />
-          <kbd className="text-[10px] font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
+          <kbd className="text-[11px] font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
             ESC
           </kbd>
         </div>
@@ -277,7 +277,7 @@ export default function CommandPalette({
                 <span className="text-sm shrink-0 opacity-80">{command.icon}</span>
                 <span className="flex-1 text-sm font-medium">{command.label}</span>
                 {command.hint && (
-                  <kbd className="text-[10px] font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
+                  <kbd className="text-[11px] font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
                     {command.hint}
                   </kbd>
                 )}

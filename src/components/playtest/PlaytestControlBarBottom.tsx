@@ -33,7 +33,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           className="ripple-container primary-button text-xs py-2 px-5 disabled:opacity-40 disabled:cursor-not-allowed gap-1.5"
           title={`${t('playtest.nextTurn')} (T)`}
         >
-          <LuArrowRight className="text-[10px]" />
+          <LuArrowRight className="text-[11px]" />
           {t('playtest.nextTurn')}
         </button>
 
@@ -47,7 +47,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           className="ripple-container bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-xs py-2 px-5 rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
           title={`${t('playtest.drawCard')} (D)`}
         >
-          <LuLayers className="text-[10px]" />
+          <LuLayers className="text-[11px]" />
           {t('playtest.drawCard')}
         </button>
 
@@ -61,7 +61,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           className="ripple-container secondary-button text-xs py-2 px-5 disabled:opacity-40 disabled:cursor-not-allowed gap-1.5"
           title={`${t('playtest.shuffle')} (S)`}
         >
-          <LuDices className="text-[10px]" />
+          <LuDices className="text-[11px]" />
           {t('playtest.shuffle')}
         </button>
 
@@ -74,7 +74,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           disabled={battlefield.length === 0 || isMulliganPhase}
           className="ripple-container secondary-button text-xs py-2 px-5 disabled:opacity-40 disabled:cursor-not-allowed gap-1.5"
         >
-          <LuRefreshCw className="text-[10px]" />
+          <LuRefreshCw className="text-[11px]" />
           {t('playtest.untapAll')}
         </button>
 
@@ -87,7 +87,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           disabled={isMulliganPhase}
           className="ripple-container secondary-button text-xs py-2 px-5 disabled:opacity-40 disabled:cursor-not-allowed gap-1.5"
         >
-          <LuPlus className="text-[10px]" />
+          <LuPlus className="text-[11px]" />
           {t('tokens.summonToken')}
         </button>
       </div>
@@ -102,7 +102,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           disabled={deckCards.length === 0 || isMulliganPhase}
           className="ripple-container bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-xs py-2 px-5 rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
         >
-          <LuUndo2 className="text-[10px] rotate-90" />
+          <LuUndo2 className="text-[11px] rotate-90" />
           {t('playtest.mulligan')}
         </button>
         <button
@@ -113,7 +113,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           }}
           className="ripple-container secondary-button text-xs py-2 px-5 gap-1.5"
         >
-          <LuUndo2 className="text-[10px]" />
+          <LuUndo2 className="text-[11px]" />
           {t('playtest.resetSimulator')}
         </button>
       </div>

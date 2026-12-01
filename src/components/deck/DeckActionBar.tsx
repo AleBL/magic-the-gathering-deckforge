@@ -169,7 +169,7 @@ function DeckActionBar({
                 <LuFileOutput className="text-sm shrink-0" />
                 <span className="hidden lg:inline">{t('deck.export')}</span>
                 <LuChevronDown
-                  className={`text-[10px] transition-transform duration-200 ${showExportMenu ? 'rotate-180' : ''}`}
+                  className={`text-[11px] transition-transform duration-200 ${showExportMenu ? 'rotate-180' : ''}`}
                 />
               </button>
               {!showExportMenu && <ActionTooltip label={t('deck.export')} />}

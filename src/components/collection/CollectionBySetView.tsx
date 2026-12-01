@@ -66,12 +66,12 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
             >
               <LuLayers className="text-accent text-xs shrink-0" />
               <span className="font-semibold text-sm text-fg truncate">{group.name}</span>
-              <span className="text-[10px] uppercase text-fg-muted shrink-0">{group.code}</span>
+              <span className="text-[11px] uppercase text-fg-muted shrink-0">{group.code}</span>
               <span className="ml-auto text-xs font-semibold text-fg-muted tabular-nums shrink-0">
                 {t('collection.ownedCount', { count: group.owned })}
               </span>
               <LuChevronDown
-                className={`text-[10px] text-fg-muted transition-transform shrink-0 ${isOpen ? 'rotate-180' : ''}`}
+                className={`text-[11px] text-fg-muted transition-transform shrink-0 ${isOpen ? 'rotate-180' : ''}`}
               />
             </button>
 
@@ -84,7 +84,7 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
                       onClick={() => onSelectCard(entry.card)}
                       className="w-full flex items-center gap-2 px-3 py-1.5 text-left hover:bg-surface-2 transition-colors"
                     >
-                      <span className="w-10 shrink-0 text-[10px] tabular-nums text-fg-muted">
+                      <span className="w-10 shrink-0 text-[11px] tabular-nums text-fg-muted">
                         {entry.card.collector_number ? `#${entry.card.collector_number}` : ''}
                       </span>
                       <span className="flex-1 min-w-0 truncate text-sm text-fg">

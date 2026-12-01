@@ -128,7 +128,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                         className="min-h-11 sm:min-h-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-fg-secondary hover:bg-surface-2 text-xs font-semibold transition cursor-pointer"
                       >
                         {t('deck.versionChanges')}
-                        <LuChevronDown className={`text-[10px] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                        <LuChevronDown className={`text-[11px] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                       </button>
                       <button
                         type="button"
