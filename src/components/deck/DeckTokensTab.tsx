@@ -69,7 +69,7 @@ function DeckTokensTab({
             <button
               type="button"
               onClick={handleAnalyzeDeck}
-              className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs py-1.5 px-3 rounded-lg transition cursor-pointer"
+              className="flex items-center gap-1.5 bg-surface-2 hover:bg-surface-3 text-fg border border-line-strong font-semibold text-xs py-1.5 px-3 rounded-lg transition cursor-pointer"
               title={t('deck.analyzeDeck')}
             >
               <LuRefreshCw className="text-[10px]" />
@@ -141,9 +141,9 @@ function DeckTokensTab({
                         loading="lazy"
                       />
                     ) : (
-                      <div className="flex flex-col items-center justify-center gap-1.5 p-1 text-center w-full h-full bg-slate-900 border border-slate-800 rounded-lg">
+                      <div className="flex flex-col items-center justify-center gap-1.5 p-1 text-center w-full h-full bg-surface-1 border border-line rounded-lg">
                         <LuPalette className="text-accent text-xs shrink-0" />
-                        <span className="text-[8px] text-gray-400 font-semibold leading-tight break-words line-clamp-3 select-none">
+                        <span className="text-[8px] text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
                           {tokenCard.name}
                         </span>
                       </div>

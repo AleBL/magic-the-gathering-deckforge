@@ -69,18 +69,18 @@ const PlaytestBattlefieldCard = memo(
                 loading="lazy"
               />
             ) : (
-              <div className="w-full h-full p-2 flex flex-col justify-between text-left bg-slate-800">
+              <div className="w-full h-full p-2 flex flex-col justify-between text-left bg-surface-2">
                 <span className="text-[11px] font-semibold text-white bg-black/50 p-1 rounded leading-tight line-clamp-3 shadow-md">
                   {card.printed_name || card.name}
                 </span>
-                <span className="text-[11px] font-semibold text-slate-400 capitalize">
+                <span className="text-[11px] font-semibold text-fg-secondary capitalize">
                   {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
                 </span>
               </div>
             )}
 
             {isTapped && (
-              <div className="absolute top-1.5 right-1.5 bg-warning text-slate-950 text-[6px] font-semibold px-1 rounded shadow">
+              <div className="absolute top-1.5 right-1.5 bg-warning text-on-warning text-[6px] font-semibold px-1 rounded shadow">
                 {t('playtest.tapped')}
               </div>
             )}
@@ -92,7 +92,7 @@ const PlaytestBattlefieldCard = memo(
           </div>
         </div>
 
-        <div className="absolute -top-5 sm:-top-4 left-1/2 -translate-x-1/2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition duration-200 flex items-center gap-1 sm:gap-1.5 z-30 bg-slate-900/95 border border-slate-700/80 rounded-full px-1.5 sm:px-2 py-1 shadow-2xl backdrop-blur-sm no-active-scale">
+        <div className="absolute -top-5 sm:-top-4 left-1/2 -translate-x-1/2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition duration-200 flex items-center gap-1 sm:gap-1.5 z-30 bg-surface-1/95 border border-line-strong/80 rounded-full px-1.5 sm:px-2 py-1 shadow-2xl backdrop-blur-sm no-active-scale">
           <button
             type="button"
             onClick={(event) => {
@@ -100,7 +100,7 @@ const PlaytestBattlefieldCard = memo(
               onShowDetails(card);
             }}
             title={t('cardDetails.viewCardDetails')}
-            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-slate-800 text-accent border border-slate-700 hover:bg-surface-3 hover:text-white transition text-[10px] sm:text-[9px] cursor-pointer"
+            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-surface-2 text-accent border border-line-strong hover:bg-surface-3 hover:text-fg transition text-[10px] sm:text-[9px] cursor-pointer"
           >
             <LuInfo />
           </button>
@@ -111,7 +111,7 @@ const PlaytestBattlefieldCard = memo(
               onTap(playtestId);
             }}
             title={t('playtest.tapUntap')}
-            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-slate-800 text-warning border border-slate-700 hover:bg-warning hover:text-slate-950 transition text-[10px] sm:text-[9px] cursor-pointer"
+            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-surface-2 text-warning border border-line-strong hover:bg-warning hover:text-on-warning transition text-[10px] sm:text-[9px] cursor-pointer"
           >
             <LuRefreshCw />
           </button>
@@ -122,7 +122,7 @@ const PlaytestBattlefieldCard = memo(
               onReturnToHand(playtestId, 'battlefield');
             }}
             title={t('playtest.returnToHand')}
-            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-slate-800 text-accent border border-slate-700 hover:bg-surface-3 hover:text-white transition text-[10px] sm:text-[9px] cursor-pointer"
+            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-surface-2 text-accent border border-line-strong hover:bg-surface-3 hover:text-fg transition text-[10px] sm:text-[9px] cursor-pointer"
           >
             <LuInbox />
           </button>
@@ -133,7 +133,7 @@ const PlaytestBattlefieldCard = memo(
               onSendToGraveyard(playtestId);
             }}
             title={t('playtest.sendToGraveyard')}
-            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-slate-800 text-danger border border-slate-700 hover:bg-danger hover:text-on-danger transition text-[10px] sm:text-[9px] cursor-pointer"
+            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-surface-2 text-danger border border-line-strong hover:bg-danger hover:text-on-danger transition text-[10px] sm:text-[9px] cursor-pointer"
           >
             <LuSkull />
           </button>
@@ -144,7 +144,7 @@ const PlaytestBattlefieldCard = memo(
               onSendToExile(playtestId);
             }}
             title={t('playtest.moveToExile')}
-            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-slate-800 text-gray-300 border border-slate-700 hover:bg-gray-500 hover:text-white transition text-[10px] sm:text-[9px] cursor-pointer"
+            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-surface-2 text-fg-secondary border border-line-strong hover:bg-surface-3 hover:text-fg transition text-[10px] sm:text-[9px] cursor-pointer"
           >
             <LuBan />
           </button>
@@ -155,7 +155,7 @@ const PlaytestBattlefieldCard = memo(
               onContextMenu(event, playtestId);
             }}
             title={t('common.moreActions')}
-            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-600 hover:text-white transition text-[10px] sm:text-[9px] cursor-pointer"
+            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-surface-2 text-fg-secondary border border-line-strong hover:bg-surface-3 hover:text-fg transition text-[10px] sm:text-[9px] cursor-pointer"
           >
             <LuEllipsis />
           </button>
@@ -222,7 +222,7 @@ export function PlaytestBattlefield() {
       {battlefield.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center text-center p-6 pointer-events-none w-full mx-auto">
           <p className="text-sm text-fg-secondary font-medium">{t('playtest.emptyBattlefieldMessage')}</p>
-          <p className="text-xs text-slate-600 mt-1">{t('playtest.playCardsHint')}</p>
+          <p className="text-xs text-fg-muted mt-1">{t('playtest.playCardsHint')}</p>
         </div>
       ) : (
         <div className="w-full h-full flex flex-wrap gap-4 items-center justify-center p-2 relative z-10">

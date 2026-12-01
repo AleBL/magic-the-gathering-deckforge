@@ -68,7 +68,7 @@ export function PlaytestFaceChoiceModal() {
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center p-2 text-center text-xs font-semibold text-slate-500">
+                    <div className="w-full h-full flex items-center justify-center p-2 text-center text-xs font-semibold text-fg-muted">
                       {face.printed_name || face.name}
                     </div>
                   )}

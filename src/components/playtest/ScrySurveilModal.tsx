@@ -81,7 +81,7 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
           <button
             onClick={onClose}
             aria-label={t('common.close')}
-            className="p-2 text-slate-400 hover:text-fg-secondary hover:bg-surface-2 rounded-lg transition-colors cursor-pointer"
+            className="p-2 text-fg-secondary hover:text-fg-secondary hover:bg-surface-2 rounded-lg transition-colors cursor-pointer"
           >
             <LuX className="w-5 h-5" />
           </button>
@@ -137,7 +137,7 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
               {otherZoneName} <span className="text-sm font-normal text-fg-muted">({t('playtest.leftIsTop')})</span>
             </h3>
             <div className="flex flex-wrap gap-4 min-h-[16rem] items-center">
-              {otherCards.length === 0 && <p className="text-slate-500 w-full text-center">{t('playtest.noCards')}</p>}
+              {otherCards.length === 0 && <p className="text-fg-muted w-full text-center">{t('playtest.noCards')}</p>}
               {otherCards.map((card, i) => (
                 <div key={card.playtestId} className="flex flex-col items-center gap-2 w-32">
                   <button
