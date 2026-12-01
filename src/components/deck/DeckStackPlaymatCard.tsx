@@ -102,6 +102,8 @@ export function DeckStackPlaymatCard({
           <img
             src={imageUrl}
             alt={card.name}
+            loading="lazy"
+            decoding="async"
             className={`w-full h-full object-cover pointer-events-none select-none transition duration-300 ${
               isBanned ? 'opacity-50 grayscale-[40%] brightness-[75%]' : ''
             }`}
