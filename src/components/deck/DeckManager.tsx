@@ -21,7 +21,6 @@ import { DeckManagerDeckListLayout } from '../deck/DeckManagerDeckListLayout';
 import { useDeckTextImport } from '../../hooks/useDeckTextImport';
 import { useSuggestedLands } from '../../hooks/useSuggestedLands';
 import { useCardSizePreference } from '../../hooks/useCardSizePreference';
-import { useDeckInfoEditor } from '../../hooks/useDeckInfoEditor';
 import { useSelectedDeckSync } from '../../hooks/useSelectedDeckSync';
 import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingAction';
 import { flushDeckWrite, snapshotDeck } from '../../store/deckAutosave';
@@ -97,17 +96,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
   const [deckForCover, setDeckForCover] = useState<Deck | null>(null);
   const [deckToCompare, setDeckToCompare] = useState<Deck | null>(null);
   const [deckForTags, setDeckForTags] = useState<Deck | null>(null);
-  // Deck whose name/format is being edited via the reused save dialog.
-  const {
-    deckInfoEdit,
-    infoName,
-    infoFormat,
-    setInfoName,
-    setInfoFormat,
-    openDeckInfoEditor,
-    closeDeckInfoEditor,
-    handleSaveDeckInfo
-  } = useDeckInfoEditor({ saveEditedDeck, setSelectedDeck, showToast, showAlert });
 
   // Always-mounted file input for the mobile page menu's "import deck" item:
   // the toolbar's own input lives inside a dropdown that is hidden below `sm`.
@@ -462,7 +450,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
       onUpdateCard={onUpdateCard}
       onSaveTokens={handleSaveTokens}
       deckRelatedTokens={selectedDeck ? selectedDeck.relatedTokens : deckRelatedTokens}
-      onEditInfo={openDeckInfoEditor}
     />
   );
 
@@ -573,14 +560,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
 
       <DeckManagerModals
         showToast={showToast}
-        editDeckInfoTitle={t('deck.editDeckInfo')}
-        deckInfoEdit={deckInfoEdit}
-        infoName={infoName}
-        infoFormat={infoFormat}
-        onInfoNameChange={setInfoName}
-        onInfoFormatChange={setInfoFormat}
-        onSaveDeckInfo={handleSaveDeckInfo}
-        onCloseDeckInfoEditor={closeDeckInfoEditor}
         dialogState={dialogState}
         onCloseDialog={closeDialog}
         isHistoryOpen={isHistoryOpen}

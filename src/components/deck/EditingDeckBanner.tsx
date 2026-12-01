@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuCheck, LuZap } from 'react-icons/lu';
 import { useDeckStore } from '../../store/useDeckStore';
 import { DeckFormat } from '../../types/Deck';
-import { DeckFormatType } from '../../types/enums';
+import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { formatLabelKey } from '../../utils/formatLabel';
 import { AutosaveIndicator } from './AutosaveIndicator';
 
@@ -89,12 +89,11 @@ function EditingDeckBanner({ deckName, deckFormat, onCancelEdit }: EditingDeckBa
                 }}
                 className="bg-surface-1 text-fg text-xs font-semibold border border-line-strong rounded px-1 py-0.5 focus:outline-none focus:border-focus focus:ring-1 focus:ring-focus/40 cursor-pointer"
               >
-                <option value="standard">{t('validation.standard')}</option>
-                <option value="modern">{t('validation.modern')}</option>
-                <option value="commander">{t('validation.commander')}</option>
-                <option value="vintage">{t('validation.vintage')}</option>
-                <option value="pauper">{t('validation.pauper')}</option>
-                <option value={DeckFormatType.FREEFORM}>{t('validation.freeform')}</option>
+                {DECK_FORMAT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t(option.labelKey)}
+                  </option>
+                ))}
               </select>
             ) : (
               <button

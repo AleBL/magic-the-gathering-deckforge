@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuFileText, LuPencil, LuZap } from 'react-icons/lu';
 import { useDeckStore } from '../../store/useDeckStore';
-import { Deck } from '../../types/Deck';
+import { Deck, DeckFormat } from '../../types/Deck';
+import { DeckFormatType } from '../../types/enums';
+import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { formatLabelKey } from '../../utils/formatLabel';
 import { AutosaveIndicator } from './AutosaveIndicator';
 
@@ -14,11 +16,14 @@ import { AutosaveIndicator } from './AutosaveIndicator';
 
 interface SavedDeckHeaderProps {
   deck: Deck;
-  onEditInfo?: (deck: Deck) => void;
 }
 
-/** A stored deck: its name, an edit affordance, and the format/size it was saved with. */
-export function SavedDeckHeader({ deck, onEditInfo }: SavedDeckHeaderProps) {
+/**
+ * A stored deck: its name and the format/size it was saved with. Nothing here edits it: name,
+ * format and cards all change in the editor behind the one Edit button. A pencil that opened
+ * a name/format dialog sat beside that button, two ways to "edit" one deck.
+ */
+export function SavedDeckHeader({ deck }: SavedDeckHeaderProps) {
   const { t } = useTranslation();
 
   return (
@@ -28,17 +33,6 @@ export function SavedDeckHeader({ deck, onEditInfo }: SavedDeckHeaderProps) {
           <LuFileText className="text-accent shrink-0" />
           <span className="truncate">{deck.name}</span>
         </h3>
-        {onEditInfo ? (
-          <button
-            type="button"
-            onClick={() => onEditInfo(deck)}
-            className="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg text-fg-muted hover:text-accent hover:bg-accent-soft transition cursor-pointer"
-            title={t('deck.editDeckInfo')}
-            aria-label={t('deck.editDeckInfo')}
-          >
-            <LuPencil className="text-xs" />
-          </button>
-        ) : null}
       </div>
       <div className="flex items-center gap-2 mt-1">
         <span className="text-muted">
@@ -115,6 +109,32 @@ function EditableDeckName({ name }: { name: string }) {
   );
 }
 
+/** The open deck's format, changed in place beside its name, where the rest of it is edited. */
+function DeckFormatPicker() {
+  const { t } = useTranslation();
+  const format = useDeckStore((state) => state.editingDeck.deckFormat);
+  const updateDeckFormat = useDeckStore((state) => state.updateDeckFormat);
+  const id = useId();
+
+  return (
+    <span className="flex items-center gap-1.5">
+      <label htmlFor={id}>{t('validation.format')}:</label>
+      <select
+        id={id}
+        value={format || DeckFormatType.FREEFORM}
+        onChange={(event) => updateDeckFormat(event.target.value as DeckFormat)}
+        className="cursor-pointer rounded-md border border-line-strong bg-surface-1 py-0.5 pl-2 pr-1 text-sm font-semibold text-fg hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+      >
+        {DECK_FORMAT_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {t(option.labelKey)}
+          </option>
+        ))}
+      </select>
+    </span>
+  );
+}
+
 interface WorkingDeckHeaderProps {
   /** Set while a saved deck is open for editing; drives the "editing" wording. */
   isEditing: boolean;
@@ -141,9 +161,11 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDec
           </span>
         </div>
         <EditableDeckName name={deckName || t('deck.unnamedDeck')} />
-        <p className="text-sm text-fg-muted text-left leading-snug">
-          {cardCount > 0 ? t('deck.cardCount', { count: cardCount }) : t('deck.addCardsMessage')}
-        </p>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted leading-snug">
+          <DeckFormatPicker />
+          <span aria-hidden="true">•</span>
+          <span>{cardCount > 0 ? t('deck.cardCount', { count: cardCount }) : t('deck.addCardsMessage')}</span>
+        </div>
       </>
     );
   }

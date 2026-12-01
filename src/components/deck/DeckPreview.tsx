@@ -57,7 +57,6 @@ interface DeckPreviewProps {
   onUpdateCard?: (updatedCard: Card) => void;
   onSaveTokens?: (deckId: string, tokens: DeckRelatedToken[]) => void;
   deckRelatedTokens?: DeckRelatedToken[];
-  onEditInfo?: (deck: Deck) => void;
 }
 
 function DeckPreview({
@@ -80,8 +79,7 @@ function DeckPreview({
   onApplySuggestedLands,
   onUpdateCard,
   onSaveTokens,
-  deckRelatedTokens,
-  onEditInfo
+  deckRelatedTokens
 }: DeckPreviewProps) {
   const { t } = useTranslation();
   const editingDeckName = useDeckStore((state) => state.editingDeck.deckName);
@@ -241,7 +239,7 @@ function DeckPreview({
     <DeckPreviewShell
       header={
         selectedDeck ? (
-          <SavedDeckHeader deck={selectedDeck} onEditInfo={onEditInfo} />
+          <SavedDeckHeader deck={selectedDeck} />
         ) : (
           <WorkingDeckHeader
             isEditing={Boolean(editingDeckId)}

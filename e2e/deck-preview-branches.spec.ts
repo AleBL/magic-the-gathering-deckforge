@@ -80,7 +80,7 @@ test.describe('DeckPreview — saved deck branch', () => {
     await page.getByRole('button', { name: 'My Decks' }).click();
   };
 
-  test('shows the deck name, its format and card count, and the edit-info control', async ({ appPage }) => {
+  test('shows the deck name, its format and card count, and the one way to edit it', async ({ appPage }) => {
     await appPage.setViewportSize({ width: 1440, height: 900 });
     await withSavedDeck(appPage, 'Branch Test Deck');
 
@@ -89,9 +89,11 @@ test.describe('DeckPreview — saved deck branch', () => {
       .first()
       .click();
 
-    // Identity of this branch: a named deck with its metadata and an edit affordance.
+    // Identity of this branch: a named deck with its metadata and a single Edit, which covers
+    // name and format as well as cards (a second "edit info" pencil used to sit beside it).
     await expect(appPage.getByRole('heading', { name: /Branch Test Deck/ })).toBeVisible();
-    await expect(appPage.getByRole('button', { name: /Edit deck info/i })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: /Edit deck info/i })).toHaveCount(0);
     await expect(appPage.getByText('1 card', { exact: true }).first()).toBeVisible();
 
     // Shared furniture, again — the merge must keep it on this side too.

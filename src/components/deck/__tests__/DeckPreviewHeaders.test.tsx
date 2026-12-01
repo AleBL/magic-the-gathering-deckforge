@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from '../../../plugins/i18n';
-import { WorkingDeckHeader } from '../DeckPreviewHeaders';
+import { SavedDeckHeader, WorkingDeckHeader } from '../DeckPreviewHeaders';
 import { useDeckStore } from '../../../store/useDeckStore';
 
 describe('WorkingDeckHeader', () => {
@@ -36,5 +36,28 @@ describe('WorkingDeckHeader', () => {
     await user.keyboard('{Enter}');
 
     expect(useDeckStore.getState().editingDeck.deckName).toBe('Unnamed deck');
+  });
+
+  // Name and format are edited where the cards are: the saved-deck view no longer has its own
+  // dialog for them, so the editor has to offer the format too.
+  it('changes the open deck’s format in place', async () => {
+    const user = userEvent.setup();
+    render(<WorkingDeckHeader isEditing cardCount={3} deckName="Unnamed deck" />);
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: new RegExp(i18n.t('validation.format')) }),
+      i18n.t('validation.modern')
+    );
+
+    expect(useDeckStore.getState().editingDeck.deckFormat).toBe('modern');
+  });
+});
+
+describe('SavedDeckHeader', () => {
+  it('offers no editing of its own, leaving that to the one Edit button', () => {
+    render(<SavedDeckHeader deck={{ id: 'd1', name: 'Burn', format: 'modern', cards: [], createdAt: '2026-01-01' }} />);
+
+    expect(screen.getByRole('heading', { name: /Burn/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });
