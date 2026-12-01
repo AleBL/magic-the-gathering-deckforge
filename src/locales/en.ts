@@ -431,7 +431,9 @@ const en = {
     },
     commandPalette: {
       title: 'Command palette',
-      placeholder: 'Type a command…',
+      placeholder: 'Type a command, deck or card…',
+      openDeck: 'Open deck: {{name}}',
+      searchCardsFor: 'Search cards for “{{query}}”',
       noResults: 'No commands found',
       goToSearch: 'Search cards',
       goToDecks: 'My decks',

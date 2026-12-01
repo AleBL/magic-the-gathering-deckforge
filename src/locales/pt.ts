@@ -432,8 +432,10 @@ const pt = {
       deckGapToggle: 'Mostrar resumo de cartas faltantes'
     },
     commandPalette: {
-      title: 'Paleta de Comandos',
-      placeholder: 'Digite um comando…',
+      title: 'Paleta de comandos',
+      placeholder: 'Digite um comando, deck ou carta…',
+      openDeck: 'Abrir deck: {{name}}',
+      searchCardsFor: 'Buscar cartas por “{{query}}”',
       noResults: 'Nenhum comando encontrado',
       goToSearch: 'Buscar cartas',
       goToDecks: 'Meus decks',

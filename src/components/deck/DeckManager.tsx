@@ -367,6 +367,18 @@ function DeckManager({ showToast }: DeckManagerProps) {
     [setSelectedDeck]
   );
 
+  // A deck picked in the command palette. The palette switched to this tab first, so the
+  // request may arrive before the saved decks have loaded: it waits for them, and a deck that
+  // no longer exists is dropped once they have.
+  const pendingOpenDeckId = useDeckStore((state) => state.pendingOpenDeckId);
+  const setPendingOpenDeckId = useDeckStore((state) => state.setPendingOpenDeckId);
+  useEffect(() => {
+    if (!pendingOpenDeckId || savedDecks.length === 0) return;
+    setPendingOpenDeckId(null);
+    const deck = savedDecks.find((candidate) => candidate.id === pendingOpenDeckId);
+    if (deck) handleSelectDeck(deck);
+  }, [pendingOpenDeckId, savedDecks, setPendingOpenDeckId, handleSelectDeck]);
+
   // Keyboard shortcuts, command palette and the mobile page menu all arrive here.
   usePendingAction({
     'save-deck': handleSaveVersion,

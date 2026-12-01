@@ -432,8 +432,10 @@ const es = {
       deckGapToggle: 'Mostrar resumen de cartas faltantes'
     },
     commandPalette: {
-      title: 'Paleta de Comandos',
-      placeholder: 'Escribe un comando…',
+      title: 'Paleta de comandos',
+      placeholder: 'Escribe un comando, mazo o carta…',
+      openDeck: 'Abrir mazo: {{name}}',
+      searchCardsFor: 'Buscar cartas por «{{query}}»',
       noResults: 'No se encontraron comandos',
       goToSearch: 'Buscar cartas',
       goToDecks: 'Mis mazos',

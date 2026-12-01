@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,8 @@ import {
   LuSwords
 } from 'react-icons/lu';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
+import { db } from '../../db/database';
+import { useDeckStore } from '../../store/useDeckStore';
 import { SUPPORTED_LANGUAGES } from '../../constants';
 import { AppTab } from '../../types';
 import { useMountTransition } from '../../hooks/useMountTransition';
@@ -54,6 +57,13 @@ export default function CommandPalette({
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const setPendingOpenDeckId = useDeckStore((state) => state.setPendingOpenDeckId);
+  const setPendingSearchQuery = useDeckStore((state) => state.setPendingSearchQuery);
+  // Names only, read while the palette is open: decks are found by name, never by their cards.
+  const deckNames = useLiveQuery(
+    async () => (isOpen ? (await db.decks.toArray()).map(({ id, name }) => ({ id, name })) : []),
+    [isOpen]
+  );
 
   const run = (action: () => void) => {
     action();
@@ -153,11 +163,38 @@ export default function CommandPalette({
     return [...base, ...languageCommands];
   }, [t, i18n, isDarkMode, setActiveTab, setIsDarkMode, onShowShortcuts]);
 
+  // Beyond its commands the palette finds a saved deck by name and hands anything typed to card
+  // search, so it is one place to go for all three instead of only for commands.
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const raw = query.trim();
+    const q = raw.toLowerCase();
     if (!q) return commands;
-    return commands.filter((c) => `${c.label} ${c.keywords}`.toLowerCase().includes(q));
-  }, [commands, query]);
+    const matchingCommands = commands.filter((c) => `${c.label} ${c.keywords}`.toLowerCase().includes(q));
+    const matchingDecks: Command[] = (deckNames ?? [])
+      .filter((deck) => deck.name.toLowerCase().includes(q))
+      .slice(0, 6)
+      .map((deck) => ({
+        id: `deck-${deck.id}`,
+        label: t('commandPalette.openDeck', { name: deck.name }),
+        icon: <LuBook />,
+        keywords: deck.name,
+        run: () => {
+          setActiveTab('deck');
+          setPendingOpenDeckId(deck.id);
+        }
+      }));
+    const searchCards: Command = {
+      id: 'search-cards-for',
+      label: t('commandPalette.searchCardsFor', { query: raw }),
+      icon: <LuSearch />,
+      keywords: raw,
+      run: () => {
+        setActiveTab('search');
+        setPendingSearchQuery(raw);
+      }
+    };
+    return [...matchingCommands, ...matchingDecks, searchCards];
+  }, [commands, deckNames, query, setActiveTab, setPendingOpenDeckId, setPendingSearchQuery, t]);
 
   useEffect(() => {
     if (isOpen) {

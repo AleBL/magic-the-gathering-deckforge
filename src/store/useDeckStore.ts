@@ -63,6 +63,16 @@ interface DeckStoreState {
    */
   pendingSharedDeck: string | null;
   setPendingSharedDeck: (encoded: string | null) => void;
+
+  /**
+   * A saved deck the command palette asked to open, and a card search it asked to run. The
+   * deck and search tabs mount only while shown, so the palette parks the request here and
+   * the tab consumes it once mounted, the same hand-off as `pendingSharedDeck`.
+   */
+  pendingOpenDeckId: string | null;
+  setPendingOpenDeckId: (deckId: string | null) => void;
+  pendingSearchQuery: string | null;
+  setPendingSearchQuery: (query: string | null) => void;
 }
 
 export interface SelectedDeckSummary {
@@ -130,6 +140,11 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
   setPendingAction: (action) => set({ pendingAction: action }),
 
   setPendingSharedDeck: (encoded) => set({ pendingSharedDeck: encoded }),
+
+  pendingOpenDeckId: null,
+  setPendingOpenDeckId: (deckId) => set({ pendingOpenDeckId: deckId }),
+  pendingSearchQuery: null,
+  setPendingSearchQuery: (query) => set({ pendingSearchQuery: query }),
 
   setSelectedDeckSummary: (summary) => set({ selectedDeckSummary: summary }),
 
