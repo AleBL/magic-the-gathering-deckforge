@@ -68,6 +68,14 @@ function PlaytestSimulatorContent({
         return false;
       }
 
+      // Last in line: a menu, prompt or panel open inside the simulator takes Escape first on
+      // the layer above, so only a bare board closes, the same as the close button.
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return true;
+      }
+
       const ctrl = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
 
