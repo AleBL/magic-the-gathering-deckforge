@@ -33,6 +33,12 @@ export default function DeckImportProgressModal({
   const percentage = progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : 0;
   const isComplete = !progress.isImporting && !errorMsg;
   const hasMissing = missingCards.length > 0;
+  // The last progress message is the one sent before the final batch ("Searching for cards
+  // (0 of 11)"), so the finished state said it was still at zero beside a full bar.
+  const statusLabel =
+    isComplete && progress.total > 0
+      ? t('deck.importFoundCards', { found: Math.max(progress.total - missingCards.length, 0), total: progress.total })
+      : progress.message || t('common.loading');
 
   return (
     // Backdrop click is a mouse-only convenience; the close button provides the keyboard-equivalent action (when dismissible).
@@ -77,8 +83,13 @@ export default function DeckImportProgressModal({
                 : t('deck.importComplete')}
           </h2>
           {!progress.isImporting && (
-            <button onClick={onClose} className="text-slate-400 hover:text-fg-secondary transition-colors">
-              <LuX size={20} />
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-fg-muted hover:text-fg transition-colors"
+              aria-label={t('common.close')}
+            >
+              <LuX size={20} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -91,7 +102,7 @@ export default function DeckImportProgressModal({
           <>
             <div className="mb-6">
               <div className="flex justify-between text-sm mb-2 font-medium text-fg-secondary">
-                <span>{progress.message || t('common.loading')}</span>
+                <span>{statusLabel}</span>
                 <span>{percentage}%</span>
               </div>
               <div className="w-full bg-surface-3 rounded-full h-3 overflow-hidden">
@@ -127,14 +138,15 @@ export default function DeckImportProgressModal({
 
         {!progress.isImporting && (
           <div className="flex justify-end mt-4">
+            {/* The ordinary primary action: green is the status colour, and the check beside the
+                title already says the import worked. */}
             <button
+              type="button"
               onClick={() => {
                 onClose();
                 if (onFinish && !errorMsg) onFinish();
               }}
-              className={`px-5 py-2.5 rounded-xl font-semibold transition shadow-sm ${
-                errorMsg ? 'bg-surface-3 hover:bg-surface-3 text-fg ' : 'bg-success hover:bg-success text-on-success '
-              }`}
+              className={errorMsg ? 'secondary-button' : 'primary-button'}
             >
               {errorMsg ? t('common.close') : t('common.continue')}
             </button>

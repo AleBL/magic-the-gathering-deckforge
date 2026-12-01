@@ -225,6 +225,7 @@ const pt = {
       translatingCards: 'Traduzindo cartas...',
       importingDeck: 'Importando deck…',
       importComplete: 'Importação concluída',
+      importFoundCards: '{{found}} de {{total}} cartas encontradas',
       importMissingCards: 'Algumas cartas não puderam ser encontradas:',
       importMissingExplanation: 'Verifique a grafia ou se a carta existe no Scryfall',
       unnamedDeck: 'Deck sem nome',

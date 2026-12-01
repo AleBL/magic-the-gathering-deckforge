@@ -224,6 +224,7 @@ const en = {
       translatingCards: 'Translating cards...',
       importingDeck: 'Importing deck…',
       importComplete: 'Import complete',
+      importFoundCards: 'Found {{found}} of {{total}} cards',
       importMissingCards: 'Some cards could not be found:',
       importMissingExplanation: 'Check the spelling or verify if the card exists on Scryfall.',
       unnamedDeck: 'Unnamed deck',
