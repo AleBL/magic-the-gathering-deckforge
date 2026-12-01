@@ -92,7 +92,7 @@ test.describe('DeckPreview — saved deck branch', () => {
     // Identity of this branch: a named deck with its metadata and an edit affordance.
     await expect(appPage.getByRole('heading', { name: /Branch Test Deck/ })).toBeVisible();
     await expect(appPage.getByRole('button', { name: /Edit deck info/i })).toBeVisible();
-    await expect(appPage.getByText(/1 Cards|1 cards/i).first()).toBeVisible();
+    await expect(appPage.getByText('1 card', { exact: true }).first()).toBeVisible();
 
     // Shared furniture, again — the merge must keep it on this side too.
     await expect(appPage.getByRole('button', { name: /View Mode|Display/i }).first()).toBeVisible();
