@@ -81,9 +81,9 @@
      AA contrast in both themes. Pair with a --shadow-* elevation. */
   --glass-blur: 16px;
   --glass-fill-light: rgb(253 251 247 / 0.86);
-  --glass-fill-dark: rgb(28 26 24 / 0.88);
+  --glass-fill-dark: rgb(36 33 30 / 0.9);
   --glass-border-light: rgb(31 27 22 / 0.1);
-  --glass-border-dark: rgb(239 233 222 / 0.09);
+  --glass-border-dark: rgb(246 241 232 / 0.12);
 
   /* ── Action and state colours ───────────────────────────
      Primary is ink: near-black on paper, near-white on graphite, with
@@ -191,18 +191,22 @@
 
 /* Dark values for the semantic roles. Utilities read var(--color-*), so the
    swap re-themes every role-based class without a `dark:` pair. */
+/* Lifted in 0.11: the first graphite put page and panel 1.07:1 apart and hairlines at 9%,
+   so panels dissolved into the page, and muted text sat at 4.2:1 on a raised row. Each step
+   now reads (1.13-1.21:1), lines are visible, and the text roles hold 10/6.6/4.7:1 even on
+   the most raised surface. */
 html.dark {
-  --color-surface-0: #141312;
-  --color-surface-1: #1c1a18;
-  --color-surface-2: #262421;
-  --color-surface-3: #302d29;
-  --color-fg: #efe9de;
-  --color-fg-secondary: #b0a99d;
-  --color-fg-muted: #948d82;
-  --color-line: rgb(239 233 222 / 0.09);
-  --color-line-strong: rgb(239 233 222 / 0.16);
+  --color-surface-0: #181614;
+  --color-surface-1: #24211e;
+  --color-surface-2: #2f2c28;
+  --color-surface-3: #3c3933;
+  --color-fg: #f6f1e8;
+  --color-fg-secondary: #cbc4b8;
+  --color-fg-muted: #aca598;
+  --color-line: rgb(246 241 232 / 0.12);
+  --color-line-strong: rgb(246 241 232 / 0.21);
 
-  --color-primary: #efe9de;
+  --color-primary: #f6f1e8;
   --color-primary-hover: #ffffff;
   --color-on-primary: #161513;
   --color-accent: #d6ae62;
@@ -212,10 +216,10 @@ html.dark {
   --color-success-hover: #6fd3a3;
   --color-success-soft: rgb(76 195 138 / 0.14);
   --color-on-success: #161513;
-  --color-danger: #f06a6a;
-  --color-danger-hover: #f58a8a;
+  --color-danger: #f47c7c;
+  --color-danger-hover: #f79a9a;
   --color-on-danger: #161513;
-  --color-danger-soft: rgb(240 106 106 / 0.14);
+  --color-danger-soft: rgb(244 124 124 / 0.15);
   --color-warning: #e0a43a;
   --color-warning-hover: #ebb85c;
   --color-on-warning: #161513;

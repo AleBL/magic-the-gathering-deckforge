@@ -36,27 +36,27 @@ leftover raw grey inside the palette.
 
 | Token                  | Utilities                               | Light     | Dark      | Usage                                         |
 | ---------------------- | --------------------------------------- | --------- | --------- | --------------------------------------------- |
-| `--color-surface-0`    | `bg-surface-0`                          | `#f7f4ee` | `#141312` | Page background                               |
-| `--color-surface-1`    | `bg-surface-1`                          | `#fdfbf7` | `#1c1a18` | Cards, panels, modals                         |
-| `--color-surface-2`    | `bg-surface-2`                          | `#f1ece3` | `#262421` | Raised: inputs, hover, active row, tab track  |
-| `--color-surface-3`    | `bg-surface-3`                          | `#e7e0d4` | `#302d29` | Pressed, selected, neutral chips              |
-| `--color-fg`           | `text-fg`                               | `#1f1b16` | `#efe9de` | Primary text                                  |
-| `--color-fg-secondary` | `text-fg-secondary`                     | `#5e554a` | `#b0a99d` | Secondary text, inactive tabs                 |
-| `--color-fg-muted`     | `text-fg-muted`                         | `#6c6357` | `#948d82` | Meta, captions, icons (AA on surfaces 0 to 2) |
-| `--color-line`         | `border-line` `divide-line` `ring-line` | fg at 11% | fg at 9%  | Hairlines                                     |
-| `--color-line-strong`  | `border-line-strong`                    | fg at 20% | fg at 16% | Control borders, dashed drop zones            |
+| `--color-surface-0`    | `bg-surface-0`                          | `#f7f4ee` | `#181614` | Page background                               |
+| `--color-surface-1`    | `bg-surface-1`                          | `#fdfbf7` | `#24211e` | Cards, panels, modals                         |
+| `--color-surface-2`    | `bg-surface-2`                          | `#f1ece3` | `#2f2c28` | Raised: inputs, hover, active row, tab track  |
+| `--color-surface-3`    | `bg-surface-3`                          | `#e7e0d4` | `#3c3933` | Pressed, selected, neutral chips              |
+| `--color-fg`           | `text-fg`                               | `#1f1b16` | `#f6f1e8` | Primary text                                  |
+| `--color-fg-secondary` | `text-fg-secondary`                     | `#5e554a` | `#cbc4b8` | Secondary text, inactive tabs                 |
+| `--color-fg-muted`     | `text-fg-muted`                         | `#6c6357` | `#aca598` | Meta, captions, icons (AA on surfaces 0 to 2) |
+| `--color-line`         | `border-line` `divide-line` `ring-line` | fg at 11% | fg at 12% | Hairlines                                     |
+| `--color-line-strong`  | `border-line-strong`                    | fg at 20% | fg at 21% | Control borders, dashed drop zones            |
 
 ## Color — action and state roles
 
 | Token                                      | Light                 | Dark                  | Usage                                                                 |
 | ------------------------------------------ | --------------------- | --------------------- | --------------------------------------------------------------------- |
-| `--color-primary` / `-hover`               | `#1f1b16` / `#3a332a` | `#efe9de` / `#ffffff` | Ink: the one primary action per screen                                |
+| `--color-primary` / `-hover`               | `#1f1b16` / `#3a332a` | `#f6f1e8` / `#ffffff` | Ink: the one primary action per screen                                |
 | `--color-on-primary`                       | `#fdfbf7`             | `#161513`             | Text and icons on primary                                             |
 | `--color-accent`                           | `#7d5e24`             | `#d6ae62`             | Brass: selection, active state, links. AA as text on surfaces 0 and 1 |
 | `--color-accent-soft`                      | brass at 14%          | brass at 16%          | Selected background, text selection                                   |
 | `--color-focus`                            | `#a4782a`             | `#d6ae62`             | Keyboard focus ring (3:1 per WCAG 2.2 SC 1.4.11)                      |
 | `--color-success` / `-soft` / `on-success` | `#2f7d4f`             | `#4cc38a`             | Valid, owned, positive change                                         |
-| `--color-danger` / `-soft` / `on-danger`   | `#b91c1c`             | `#f06a6a`             | Errors, banned, destructive confirmation                              |
+| `--color-danger` / `-soft` / `on-danger`   | `#b91c1c`             | `#f47c7c`             | Errors, banned, destructive confirmation                              |
 | `--color-warning` / `-soft` / `on-warning` | `#92580a`             | `#e0a43a`             | Editing, unsaved, missing cards, commander tags                       |
 
 Blue, red, green, yellow and purple already mean mana, so the chrome never uses them as
@@ -147,9 +147,9 @@ solid `surface-1`. The `.surface-glass` helper class (in
 | ---------------------- | ------------------------- | ---------------------------- |
 | `--glass-blur`         | `16px`                    | Backdrop blur radius         |
 | `--glass-fill-light`   | `rgb(253 251 247 / 0.86)` | Panel fill, light theme      |
-| `--glass-fill-dark`    | `rgb(28 26 24 / 0.88)`    | Panel fill, dark theme       |
+| `--glass-fill-dark`    | `rgb(36 33 30 / 0.9)`     | Panel fill, dark theme       |
 | `--glass-border-light` | `rgb(31 27 22 / 0.1)`     | Hairline border, light theme |
-| `--glass-border-dark`  | `rgb(239 233 222 / 0.09)` | Hairline border, dark theme  |
+| `--glass-border-dark`  | `rgb(246 241 232 / 0.12)` | Hairline border, dark theme  |
 
 ## Spacing
 
