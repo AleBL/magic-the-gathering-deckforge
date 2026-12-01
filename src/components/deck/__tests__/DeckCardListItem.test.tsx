@@ -48,6 +48,16 @@ describe('DeckCardListItem', () => {
     expect(props.onSelectCard).not.toHaveBeenCalled();
   });
 
+  // The row stays a mouse target, without being a button around the others.
+  it('opens the card from a click elsewhere on the row', async () => {
+    const user = userEvent.setup();
+    const props = renderRow();
+
+    await user.click(screen.getByText('4'));
+
+    expect(props.onSelectCard).toHaveBeenCalledWith(props.card);
+  });
+
   it('opens the card from its name', async () => {
     const user = userEvent.setup();
     const props = renderRow();

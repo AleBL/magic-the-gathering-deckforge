@@ -61,8 +61,10 @@ export const DeckCardListItem = memo(function DeckCardListItem({
   return (
     <div className={isLeaving ? 'motion-row-leaving' : 'animate-fadeIn'}>
       {/* The row is not itself a button: it holds the quick actions, and a button inside a
-          button is announced as one control with the others lost. The name is the button, and
-          its hit area is stretched over the row so a click anywhere still opens the card. */}
+          button is announced as one control with the others lost. The name is the button for
+          keyboards and screen readers; a mouse click anywhere else on the row still opens the
+          card, which is a convenience on top of that button, not a second control. */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
       <div
         className={`group relative overflow-hidden transition duration-200 h-11 border-b border-line-strong cursor-pointer ${
           isBanned
@@ -80,6 +82,11 @@ export const DeckCardListItem = memo(function DeckCardListItem({
             // you're dragging onto.
             onHoverLeave();
           }
+        }}
+        onClick={(e) => {
+          // The buttons inside handle their own clicks, the name's included.
+          if ((e.target as HTMLElement).closest('button')) return;
+          onSelectCard(card);
         }}
         onMouseEnter={(e) => onHoverEnter(card, e)}
         onMouseMove={onHoverMove}
@@ -122,9 +129,11 @@ export const DeckCardListItem = memo(function DeckCardListItem({
               type="button"
               onClick={() => onSelectCard(card)}
               aria-describedby={countId}
-              className={`min-w-0 truncate text-left font-semibold text-sm hover:text-accent transition-colors drop-shadow-sm focus-visible:outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus ${isBanned ? 'text-danger' : 'text-fg'}`}
+              // The ::after only draws the focus ring round the whole row; clicks pass through it
+              // to the row. No filter or overflow here, or it would shrink to the name's box.
+              className={`flex min-w-0 text-left font-semibold text-sm hover:text-accent transition-colors focus-visible:outline-none after:pointer-events-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus ${isBanned ? 'text-danger' : 'text-fg'}`}
             >
-              {displayName}
+              <span className="truncate drop-shadow-sm">{displayName}</span>
             </button>
 
             {card.isCommander && (
