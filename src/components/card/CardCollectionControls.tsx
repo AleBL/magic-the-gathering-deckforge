@@ -99,9 +99,9 @@ export function CardCollectionControls({
   }
 
   return (
-    // sm+: always visible — hidden-until-hover controls were the main reason
-    // adding to the collection felt undiscoverable. Bottom strip: the card's
-    // name runs along the top edge.
+    // sm+: always visible on large cards, and on small and medium ones once the card is owned
+    // or wishlisted. An unowned small card shows them on hover or keyboard focus, where a
+    // permanent strip would cover most of its art. Bottom strip: the name runs along the top.
     <div
       className={`absolute bottom-2 left-2 z-30 flex flex-col items-start gap-1.5 ${
         revealOnHover && quantity === 0 && !wishlist

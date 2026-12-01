@@ -98,7 +98,9 @@ Current owners: `CardSearch` (`focus-search`), `SearchFilters` (`open-search-fil
 
 **File**: `src/db/database.ts`
 
-**Schema** (v4 — the indexed keys; every other field rides along unindexed):
+**Schema** (v5 — the indexed keys; every other field rides along unindexed. v5 changed no
+store: its upgrade repairs card ids that old imports suffixed with a uuid, in decks and in
+version snapshots):
 ```javascript
 decks:        'id, name, format, createdAt'
 collection:   'id, oracleId, name, set, rarity, updatedAt'
@@ -106,7 +108,9 @@ deckVersions: 'id, deckId, createdAt'
 matches:      'id, deckId, playedAt'
 ```
 
-A deck row carries its `cards` (`Card[]`) and `tokens` inline as JSON. A collection row is
+A deck row carries its `cards` (`Card[]`) and `tokens` inline as JSON. A card's `id` is
+always its Scryfall printing, shared by every copy of that printing; `instanceId` tells the
+copies apart. The list groups by `id`, so a copy with its own `id` shows as a separate row. A collection row is
 **one printing**, keyed by the Scryfall card id, with `oracleId` indexed so every printing of
 the same card can be found in one query — that index is what lets a card's badge show both
 "this printing" and "all printings" without a second read per card.
