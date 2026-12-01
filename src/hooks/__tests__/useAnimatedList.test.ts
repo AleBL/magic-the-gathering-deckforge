@@ -137,6 +137,43 @@ describe('useAnimatedList', () => {
     expect(result.current.find((entry) => entry.key === 'b')?.isLeaving).toBe(false);
   });
 
+  // A new sort hands over the same keys in a new order. The list kept the order rows first
+  // appeared in, so sorting a deck by mana value or rarity changed nothing on screen.
+  it('follows a new order of the same items', () => {
+    const { result, rerender } = renderHook(({ items }: { items: Row[] }) => useAnimatedList(items, getKey), {
+      initialProps: { items: rows('a', 'b', 'c') }
+    });
+
+    rerender({ items: rows('c', 'a', 'b') });
+
+    expect(keysOf(result.current)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('keeps a leaving row next to the row that preceded it', () => {
+    const { result, rerender } = renderHook(({ items }: { items: Row[] }) => useAnimatedList(items, getKey, 200), {
+      initialProps: { items: rows('a', 'b', 'c') }
+    });
+
+    rerender({ items: rows('a', 'c') });
+
+    expect(keysOf(result.current)).toEqual(['a', 'b', 'c']);
+    expect(result.current[1].isLeaving).toBe(true);
+  });
+
+  it('does not let the old exit timer drop a row that came back', () => {
+    const { result, rerender } = renderHook(({ items }: { items: Row[] }) => useAnimatedList(items, getKey, 200), {
+      initialProps: { items: rows('a', 'b') }
+    });
+
+    rerender({ items: rows('a') });
+    rerender({ items: rows('a', 'b') });
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+
+    expect(keysOf(result.current)).toEqual(['a', 'b']);
+  });
+
   // Matched on the id of the exit timer itself, not on "clearTimeout ran at all": a list
   // unmounted mid-exit leaves a timer holding a setState on a tree that is gone, and any
   // other cleared timeout would satisfy a bare call count.

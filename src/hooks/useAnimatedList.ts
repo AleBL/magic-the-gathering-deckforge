@@ -27,44 +27,54 @@ export function useAnimatedList<T>(items: T[], getKey: (item: T) => string, exit
   exitMsRef.current = exitMs;
 
   useEffect(() => {
-    const remaining = new Map(items.map((item) => [getKeyRef.current(item), item]));
-
     setEntries((current) => {
-      const next: AnimatedEntry<T>[] = [];
-      let changed = false;
+      const previous = new Map(current.map((entry) => [entry.key, entry]));
+      const timeouts = timeoutsRef.current;
 
-      for (const entry of current) {
-        const item = remaining.get(entry.key);
-        if (item !== undefined) {
-          if (item === entry.item && !entry.isLeaving) {
-            next.push(entry);
-          } else {
-            next.push({ key: entry.key, item, isLeaving: false });
-            changed = true;
-          }
-          remaining.delete(entry.key);
-        } else if (entry.isLeaving) {
-          next.push(entry);
-        } else if (!prefersReducedMotion) {
-          next.push({ ...entry, isLeaving: true });
-          changed = true;
-          const timeoutId = window.setTimeout(() => {
-            setEntries((curr) => curr.filter((e) => e.key !== entry.key));
-            timeoutsRef.current.delete(entry.key);
-          }, exitMsRef.current);
-          timeoutsRef.current.set(entry.key, timeoutId);
-        } else {
-          // Reduced motion: dropped immediately (not pushed to next).
-          changed = true;
+      // The order is the order of `items`. Walking the current entries instead kept every row
+      // where it first appeared, so changing the sort reordered nothing: the keys were all the
+      // same, only their order had changed.
+      const next: AnimatedEntry<T>[] = items.map((item) => {
+        const key = getKeyRef.current(item);
+        const entry = previous.get(key);
+        if (entry?.isLeaving) {
+          // Back before its exit finished: its timer would drop it again.
+          window.clearTimeout(timeouts.get(key));
+          timeouts.delete(key);
         }
-      }
+        return entry && entry.item === item && !entry.isLeaving ? entry : { key, item, isLeaving: false };
+      });
+      const present = new Set(next.map((entry) => entry.key));
 
-      for (const item of remaining.values()) {
-        next.push({ key: getKeyRef.current(item), item, isLeaving: false });
-        changed = true;
-      }
+      // A row on its way out stays where it was, after the row that preceded it.
+      current.forEach((entry, index) => {
+        if (present.has(entry.key)) return;
+        if (!entry.isLeaving && prefersReducedMotion) return;
+
+        let leaving = entry;
+        if (!entry.isLeaving) {
+          leaving = { ...entry, isLeaving: true };
+          const timeoutId = window.setTimeout(() => {
+            setEntries((curr) => curr.filter((e) => !(e.key === entry.key && e.isLeaving)));
+            timeouts.delete(entry.key);
+          }, exitMsRef.current);
+          timeouts.set(entry.key, timeoutId);
+        }
+
+        let insertAt = 0;
+        for (let before = index - 1; before >= 0; before -= 1) {
+          const at = next.findIndex((candidate) => candidate.key === current[before].key);
+          if (at !== -1) {
+            insertAt = at + 1;
+            break;
+          }
+        }
+        next.splice(insertAt, 0, leaving);
+        present.add(entry.key);
+      });
 
       // Same reference when nothing changed, since `items` is often rebuilt every render.
+      const changed = next.length !== current.length || next.some((entry, index) => entry !== current[index]);
       return changed ? next : current;
     });
   }, [items, prefersReducedMotion]);
