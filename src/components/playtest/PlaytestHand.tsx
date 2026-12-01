@@ -175,7 +175,7 @@ export function PlaytestHand() {
         }
       }}
     >
-      <div className="flex items-center justify-between mb-2 sm:mb-3 text-[11px] sm:text-xs font-semibold text-slate-500 select-none">
+      <div className="flex items-center justify-between mb-2 sm:mb-3 text-[11px] sm:text-xs font-semibold text-fg-muted select-none">
         <span>
           {t('playtest.hand')} ({hand.length})
         </span>

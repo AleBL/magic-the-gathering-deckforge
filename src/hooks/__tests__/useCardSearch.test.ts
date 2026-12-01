@@ -106,6 +106,12 @@ const resetSearchStub = () => {
   emitted.length = 0;
   script.respond = null;
   vi.clearAllMocks();
+  // An empty result is explained with one direct request to Scryfall. By default it answers
+  // 404, "nothing matches", which is what the empty-result tests mean.
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ status: 404 }) as Response)
+  );
 };
 
 describe('useCardSearch results', () => {
@@ -153,6 +159,24 @@ describe('useCardSearch results', () => {
   it('leaves an empty result unexplained when the connection is fine', async () => {
     const result = await withResults([]);
     expect(result.current.error).toBeNull();
+  });
+
+  // The SDK ends a request that never got an answer the same way it ends a query nothing
+  // matches, so the grid told people to fix a query that was fine.
+  it('says card search could not be reached when an empty result hides a failed request', async () => {
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    const result = await withResults([]);
+
+    expect(result.current.error).toBe(i18n.t('search.unreachable'));
+  });
+
+  it('names an outage when Scryfall answers the lookup with a server error', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({ status: 503 } as Response);
+
+    const result = await withResults([]);
+
+    expect(result.current.error).toBe(i18n.t('search.scryfallUnavailable'));
   });
 
   // Losing the connection mid-scroll used to just stop the list growing, silently.

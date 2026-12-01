@@ -1,6 +1,6 @@
 {
   "rawHue": 30,
-  "rawNeutral": 312,
+  "rawNeutral": 287,
   "transitionAll": 0,
   "heavyWeights": 0,
   "uppercase": 4,
@@ -12,5 +12,5 @@
   "coloredShadows": 0,
   "jsUppercase": 0,
   "inkOnOwnFill": 0,
-  "tinyText": 119
+  "tinyText": 117
 }

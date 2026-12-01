@@ -107,7 +107,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
                         className="w-full aspect-[63/88] object-cover"
                       />
                     ) : (
-                      <span className="w-full aspect-[63/88] flex items-center justify-center p-2 text-xs text-center text-gray-500">
+                      <span className="w-full aspect-[63/88] flex items-center justify-center p-2 text-xs text-center text-fg-muted">
                         {localizedCardName(card)}
                       </span>
                     )}

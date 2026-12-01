@@ -25,12 +25,15 @@ React Component
 
 ### **Example: Adding a Card to Deck**
 
-1. User clicks "Add to Deck" in CardDetailsModal
+1. User clicks "Add" under a card in the search grid (`CardAddBar`) or "Add to deck" in the card detail
 2. `useDeckActions.handleAddToDeck(card)` is invoked
-3. `useDeckStore.addCard(card)` updates state
-4. `useDeckManager.saveDeck()` writes to Dexie
-5. `useDeckTokens` auto-populates related tokens
-6. `useToast` shows success message
+3. `useDeckStore.addCard(card)` updates state; with no deck open, the store gives the workspace
+   a new id and the "Unnamed deck" name, so a deck exists from its first card
+4. The store subscriber writes the session to localStorage (`draftStorage`) and schedules an
+   autosave of the deck (`deckAutosave.scheduleDeckWrite`) — see [Autosave](#autosave)
+5. `fetchRelatedTokens` adds the card's tokens: only `all_parts` entries that are tokens
+   (`component: 'token'`) or emblems (`isTokenPart`)
+6. `useToast` names the card and the deck it went into
 
 ## State Management: Zustand
 
@@ -61,7 +64,7 @@ that command runs it and clears the channel.
 Both halves live in `src/hooks/usePendingAction.ts`:
 
 ```typescript
-usePendingAction({ 'clear-deck': clearDeckWithConfirm })  // receive
+usePendingAction({ 'finish-editing': handleFinishEditing })  // receive
 dispatchPendingAction('focus-search')                     // send
 ```
 
@@ -95,11 +98,12 @@ Current owners: `CardSearch` (`focus-search`), `SearchFilters` (`open-search-fil
 
 **File**: `src/db/database.ts`
 
-**Schema** (v3 — the indexed keys; every other field rides along unindexed):
+**Schema** (v4 — the indexed keys; every other field rides along unindexed):
 ```javascript
 decks:        'id, name, format, createdAt'
 collection:   'id, oracleId, name, set, rarity, updatedAt'
 deckVersions: 'id, deckId, createdAt'
+matches:      'id, deckId, playedAt'
 ```
 
 A deck row carries its `cards` (`Card[]`) and `tokens` inline as JSON. A collection row is
@@ -108,11 +112,29 @@ the same card can be found in one query — that index is what lets a card's bad
 "this printing" and "all printings" without a second read per card.
 
 **Usage**:
-- `useDeckManager` loads/saves decks to IndexedDB
+- `useDeckManager` loads the library and runs its actions; the editor's writes go through `deckAutosave`
 - Full offline support: once a deck is saved, it's available without internet
 - Auto-migrations handled by Dexie version bumps; unlisted stores survive an upgrade untouched
 - `profileBackup.ts` exports/imports all three tables as one envelope, restoring inside a
   single `rw` transaction so a failed merge leaves nothing half-written
+
+### Autosave
+
+**Files**: `src/store/deckAutosave.ts`, `src/store/draftStorage.ts`
+
+The deck open in the editor *is* the stored deck; there is no Save button and no unsaved state.
+
+- Every change to the working copy schedules one write to `decks` 500 ms later; quick changes
+  (a playset added in four clicks) fold into one write of the latest copy. The write keeps the
+  library's fields (cover, tags, created date) and names an empty deck "Unnamed deck".
+- `useAutosaveStatus` (`idle | saving | saved | error`) drives `AutosaveIndicator`, shown in the
+  desktop toolbar, in the editor header on phones and in the Search tab's editing banner.
+- A snapshot goes into `deckVersions` when a deck is opened, when it is left (Done, another deck
+  opened, deleted), on "Save a version" (Ctrl+S), and before a version is restored.
+  `snapshotDeck` lands the waiting write first and skips a snapshot identical to the last one.
+- `draftStorage` keeps the session (which deck is open, and its working copy) in localStorage,
+  written synchronously on `pagehide`, so a reload or a crash reopens the same deck.
+- Deleting a deck calls `discardDeckWrite` first, so a write still waiting cannot bring it back.
 
 **Why Dexie?**:
 - Thin wrapper over IndexedDB API
@@ -292,7 +314,7 @@ migrating them means reading the legacy key as a fallback, not editing a literal
 Components update UI immediately, then save in background:
 ```typescript
 store.addCard(card);           // Instant UI update
-manager.saveDeck();            // Async DB write
+// nothing else to call: the store subscriber schedules the autosave write
 ```
 
 ### **Error Boundaries**

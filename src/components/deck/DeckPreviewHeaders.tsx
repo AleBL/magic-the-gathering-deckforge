@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { LuFileText, LuPencil, LuZap } from 'react-icons/lu';
 import { Deck } from '../../types/Deck';
 import { formatLabelKey } from '../../utils/formatLabel';
+import { AutosaveIndicator } from './AutosaveIndicator';
 
 /**
  * The two deck-preview headers. They stay separate on purpose: beyond sitting in the same slot
@@ -69,6 +70,10 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDec
           <span className="editing-mode-badge">
             <LuZap className="text-[9px] shrink-0" />
             {t('deck.activeEditingMode')}
+          </span>
+          {/* The toolbar that says "saved" on wider screens is hidden on phones. */}
+          <span className="sm:hidden">
+            <AutosaveIndicator />
           </span>
         </div>
         <h3 className="text-fg text-xl font-serif font-semibold transition-colors duration-300 text-left truncate">

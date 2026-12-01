@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
 import {
   deduplicateCards,
+  explainEmptySearch,
   isBrowserOffline,
   mergeLanguageResults,
   scryfallSearchErrorKey
@@ -64,11 +65,13 @@ export function useCardSearchPaging(language: string) {
         const { cards: results, hasMore: more } = await fetchPage(query, 1);
         if (searchId !== latestSearchIdRef.current) return;
 
-        // With no connection the SDK's emitter ends as `done` with zero results instead of
-        // erroring, which is indistinguishable from a query nothing matches: the grid said
-        // "No cards found" and offered to adjust filters that were never the problem.
-        if (results.length === 0 && isBrowserOffline()) {
-          setError(t('search.noConnection'));
+        // A failed request reaches here as `done` with zero results, the same as a query
+        // nothing matches: the grid said "No cards found" and offered to adjust filters that
+        // were never the problem. The reason is looked up before the empty grid is shown.
+        if (results.length === 0) {
+          const reason = isBrowserOffline() ? 'search.noConnection' : await explainEmptySearch(`${query} lang:en`, 1);
+          if (searchId !== latestSearchIdRef.current) return;
+          if (reason) setError(t(reason));
         }
 
         setCards(deduplicateCards(results, language));
@@ -99,11 +102,13 @@ export function useCardSearchPaging(language: string) {
       if (searchId !== latestSearchIdRef.current) return;
 
       if (results.length === 0) {
-        // Same silent ending as the first page: with no connection the emitter completes
-        // empty, and the list simply stopped growing with nothing said about why.
-        if (isBrowserOffline()) {
-          setError(t('search.noConnection'));
-        }
+        // Same silent ending as the first page: a failed request completes empty, and the
+        // list simply stopped growing with nothing said about why.
+        const reason = isBrowserOffline()
+          ? 'search.noConnection'
+          : await explainEmptySearch(`${activeQuery} lang:en`, currentPage);
+        if (searchId !== latestSearchIdRef.current) return;
+        if (reason) setError(t(reason));
         setHasMore(false);
         return;
       }

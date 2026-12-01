@@ -6,7 +6,7 @@ import { CardWithScryfallMetadata, ScryfallCardPart } from '../../types/Scryfall
 import { RelatedToken } from '../useCardRelatedTokens';
 import { translateCards } from '../../utils/translationHelper';
 import { dispatchToast } from '../../utils/toastHelper';
-import { findTokenGenerators, withImageFallback, withoutKnownTokens } from '../../utils/tokenCards';
+import { findTokenGenerators, isTokenPart, withImageFallback, withoutKnownTokens } from '../../utils/tokenCards';
 import { isBrowserOffline } from '../../utils/scryfallSearch';
 import { RequestPacer, createPacer, fetchWithRateLimitRetry } from '../../services/scryfallPacing';
 import { SCRYFALL_API } from '../../constants/urls';
@@ -89,7 +89,7 @@ async function collectTokenPartIds(
     const allParts = ((source as CardWithScryfallMetadata | undefined)?.all_parts ?? []) as ScryfallCardPart[];
 
     allParts
-      .filter((part) => part.component === 'token' && part.id !== generator.id && part.name !== generator.name)
+      .filter((part) => isTokenPart(part) && part.id !== generator.id && part.name !== generator.name)
       .forEach((part) => {
         if (!partIdToGenerator.has(part.id)) {
           partIdToGenerator.set(part.id, generator.printed_name || generator.name);

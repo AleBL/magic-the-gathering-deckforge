@@ -4,6 +4,7 @@ import i18n from '../../plugins/i18n';
 import { useDeckActions } from '../useDeckActions';
 import { useDeckStore } from '../../store/useDeckStore';
 import { makeCard } from '../../test/factories';
+import * as Scry from 'scryfall-sdk';
 
 // The add path fans out to Scryfall to look for related tokens; that is not what these
 // tests are about, so the SDK is stubbed to find nothing.
@@ -104,6 +105,43 @@ describe('useDeckActions', () => {
       `Raise the Alarm: ${i18n.t('cardDetails.cardAddedTokensLater')}`,
       'info'
     );
+  });
+
+  // The reported bug: all_parts also lists the real cards a card combos with, and those landed
+  // in the tokens zone next to the token it actually makes.
+  it('adds only the tokens among the related parts, not the cards it combos with', async () => {
+    vi.mocked(Scry.Cards.byId).mockResolvedValueOnce(
+      makeCard({ id: 'elf-token', name: 'Elf Warrior', layout: 'token', oracle_id: undefined }) as never
+    );
+    const card = makeCard({
+      name: 'Elvish Promenade',
+      all_parts: [
+        {
+          id: 'elf-token',
+          object: 'related_card',
+          component: 'token',
+          name: 'Elf Warrior',
+          type_line: 'Token Creature — Elf Warrior',
+          uri: ''
+        },
+        {
+          id: 'alchemist',
+          object: 'related_card',
+          component: 'combo_piece',
+          name: 'Gilt-Leaf Alchemist',
+          type_line: 'Creature — Elf Shaman',
+          uri: ''
+        }
+      ]
+    });
+    const { result } = setup();
+
+    await act(async () => result.current.handleAddToDeck(card));
+
+    expect(Scry.Cards.byId).toHaveBeenCalledTimes(1);
+    expect(useDeckStore.getState().currentDeckRelatedTokens.map((token) => token.tokenCard.name)).toEqual([
+      'Elf Warrior'
+    ]);
   });
 
   // The row's delete button removes a 4-of with four calls. Undo used to bring back one copy.

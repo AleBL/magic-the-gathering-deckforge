@@ -168,7 +168,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                                 </span>
                                 <span className="text-fg-secondary"> — {change.name}</span>
                               </span>
-                              <span className="tabular-nums text-gray-500 shrink-0">{changeDetail(change)}</span>
+                              <span className="tabular-nums text-fg-muted shrink-0">{changeDetail(change)}</span>
                             </li>
                           ))}
                         </ul>
