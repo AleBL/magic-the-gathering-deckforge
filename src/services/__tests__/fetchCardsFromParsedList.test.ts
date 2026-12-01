@@ -86,6 +86,17 @@ describe('fetchCardsFromParsedList', () => {
     expect(calls[0].identifiers).toHaveLength(2);
   });
 
+  // The list groups copies by printing id. A suffixed id per copy showed a playset of four
+  // as four rows of one, and broke every lookup that sends the id to Scryfall.
+  it('keeps the printing id on every copy and gives each copy its own entry id', async () => {
+    stubFetch(() => reply(200, { data: [card('Lightning Bolt')], not_found: [] }));
+
+    const { cards } = await runImport([{ name: 'Lightning Bolt', quantity: 4 }]);
+
+    expect(cards.map((c) => c.id)).toEqual(['Lightning Bolt', 'Lightning Bolt', 'Lightning Bolt', 'Lightning Bolt']);
+    expect(new Set(cards.map((c) => c.instanceId)).size).toBe(4);
+  });
+
   it('splits more than 75 cards into separate requests', async () => {
     stubFetch(() => reply(200, { data: [card('Filler')], not_found: [] }));
     const parsed = Array.from({ length: 80 }, (_, i) => ({ name: `Card ${i}`, quantity: 1 }));

@@ -3,6 +3,7 @@ import { STORAGE_KEYS, StorageKey } from '../constants/storage';
 import { Deck, DeckVersion, MatchRecord } from '../types/Deck';
 import { CollectionEntry } from '../types/Collection';
 import { newId } from '../utils/id';
+import { withPrintingIds } from '../utils/deckEntry';
 
 // There is no backend: decks, collection and version history live in one IndexedDB on one
 // machine, and the per-deck JSON and collection CSV exports carry neither settings nor
@@ -96,9 +97,13 @@ export function parseProfileBackup(content: string): ProfileBackup | null {
     format: BACKUP_FORMAT,
     version: parsed.version,
     exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : new Date().toISOString(),
-    decks,
+    // A backup taken before the v5 repair still carries suffixed card ids; restoring it
+    // as-is would bring them back after the database upgrade already ran.
+    decks: decks.map((deck) => ({ ...deck, cards: withPrintingIds(deck.cards) })),
     collection,
-    deckVersions: parsed.deckVersions as DeckVersion[],
+    deckVersions: (parsed.deckVersions as DeckVersion[]).map((version) =>
+      Array.isArray(version?.cards) ? { ...version, cards: withPrintingIds(version.cards) } : version
+    ),
     matches: Array.isArray(parsed.matches)
       ? (parsed.matches as MatchRecord[]).filter((match) => isRecord(match) && typeof match.deckId === 'string')
       : [],
