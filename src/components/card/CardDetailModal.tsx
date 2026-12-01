@@ -351,28 +351,30 @@ function CardDetailModal({
                   handleIncrementCopies={handleIncrementCopies}
                   handleConfirmArtChange={handleConfirmArtChange}
                 />
-
-                {/* Action buttons (e.g., Add to Deck) */}
-                <CardDetailActions
-                  card={card}
-                  isDeckCard={isDeckCard}
-                  isToken={isToken}
-                  onAddCardToDeck={
-                    (isToken && onAddTokenToDeck) || onAddToDeck
-                      ? () => {
-                          if (isToken && onAddTokenToDeck) {
-                            onAddTokenToDeck(card);
-                          } else if (onAddToDeck) {
-                            onAddToDeck(card);
-                          }
-                          requestClose();
-                        }
-                      : undefined
-                  }
-                />
               </div>
             </div>
           </div>
+
+          {/* Outside the scroller, so "Add to deck" stays on screen however long the card's text
+              is. As a sticky footer inside it, it only held within its own short wrapper and
+              ended up below the fold on a phone. */}
+          <CardDetailActions
+            card={card}
+            isDeckCard={isDeckCard}
+            isToken={isToken}
+            onAddCardToDeck={
+              (isToken && onAddTokenToDeck) || onAddToDeck
+                ? () => {
+                    if (isToken && onAddTokenToDeck) {
+                      onAddTokenToDeck(card);
+                    } else if (onAddToDeck) {
+                      onAddToDeck(card);
+                    }
+                    requestClose();
+                  }
+                : undefined
+            }
+          />
         </div>
       </div>
 
