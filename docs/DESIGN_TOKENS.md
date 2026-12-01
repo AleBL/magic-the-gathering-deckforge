@@ -190,17 +190,16 @@ chart re-themes with the dark-mode toggle automatically, no JS branching needed.
 Palette derived from the dataviz skill's reference instance; run
 `validate_palette.js` again before changing any hue.
 
-| Token group                                         | Purpose                                                                                                                                                    |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--chart-surface` / `--chart-grid` / `--chart-axis` | Chart chrome (frame bg, gridlines, axis line)                                                                                                              |
-| `--chart-text-primary` / `-secondary` / `-muted`    | Tick labels, tooltip/legend ink                                                                                                                            |
-| `--chart-series-1..8`                               | Fixed-order categorical palette — assign by entity identity, never by rank (e.g. card type in `TypesBreakdownPanel`)                                       |
-| `--chart-sequential-1..4`                           | Single-hue blue ramp, low→high magnitude — ordinal ranks (`RarityPanel`) or plain magnitude (`ManaCurvePanel`, `ConsistencyPanel`, `BudgetEstimatorPanel`) |
-| `--chart-status-good/-warning/-serious/-critical`   | Reserved status meaning (e.g. "keepable hand" in `ConsistencyPanel`, "lands available" in `ManaPipAnalysisPanel`) — never reused as a generic series       |
-| `--chart-mana-w/-u/-b/-r/-g/-c`                     | Fixed MTG mana-color identity, always paired with the mana-symbol icon (`parseTextWithSymbols`) so identity never rests on hue alone                       |
+| Token group                                         | Purpose                                                                                                                                                                               |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--chart-surface` / `--chart-grid` / `--chart-axis` | Chart chrome (frame bg, gridlines, axis line)                                                                                                                                         |
+| `--chart-text-primary` / `-secondary` / `-muted`    | Tick labels, tooltip/legend ink                                                                                                                                                       |
+| `--chart-sequential-1..4`                           | Single-hue graphite ramp, low→high magnitude — ordinal ranks (`RarityPanel`) or plain magnitude (`ManaCurvePanel`, `TypesBreakdownPanel`, `ConsistencyPanel`, `BudgetEstimatorPanel`) |
+| `--chart-status-good/-warning/-serious/-critical`   | Reserved status meaning (e.g. "keepable hand" in `ConsistencyPanel`, "lands available" in `ManaPipAnalysisPanel`) — never reused as a generic series                                  |
+| `--chart-mana-w/-u/-b/-r/-g/-c`                     | Fixed MTG mana-color identity, always paired with the mana-symbol icon (`parseTextWithSymbols`) so identity never rests on hue alone                                                  |
 
 **Mana-color mapping** (`MANA_CHART_COLOR` in `chartTheme.ts`): W→yellow slot,
-U→blue slot, R→red slot, G→green slot (all reused from the categorical set), B→a
+U→blue slot, R→red slot, G→green slot, B→a
 dedicated violet **not shared with the light-mode value** — the palette's stock dark
 violet (`#9085e9`) sits at ΔE 2.5 from dark-mode blue under protanopia simulation
 (below the CVD floor), which matters here because W/U/B/R/G are always adjacent in

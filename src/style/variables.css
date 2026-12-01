@@ -245,7 +245,7 @@ html.dark {
    presentation attributes resolve CSS custom properties, so charts
    re-theme automatically with the html.dark toggle — no JS branching
    needed). Values follow the dataviz skill's reference palette;
-   see docs/DESIGN_TOKENS.md for the categorical/sequential/mana
+   see docs/DESIGN_TOKENS.md for the sequential/mana
    assignment rationale. Kept outside @theme since these aren't
    Tailwind utility namespaces, just runtime custom properties. */
 :root {
@@ -257,16 +257,6 @@ html.dark {
   --chart-text-muted: var(--color-fg-muted);
   --chart-grid: var(--color-line);
   --chart-axis: var(--color-line-strong);
-
-  /* Fixed-order categorical series (never cycled/reassigned by rank) */
-  --chart-series-1: #2a78d6; /* blue */
-  --chart-series-2: #1baf7a; /* aqua */
-  --chart-series-3: #eda100; /* yellow */
-  --chart-series-4: #008300; /* green */
-  --chart-series-5: #4a3aa7; /* violet */
-  --chart-series-6: #e34948; /* red */
-  --chart-series-7: #e87ba4; /* magenta */
-  --chart-series-8: #eb6834; /* orange */
 
   /* Sequential/ordinal ramp, low -> high magnitude, in graphite: blue means mana here. */
   --chart-sequential-1: #cfc7b9;
@@ -293,21 +283,10 @@ html.dark {
 }
 
 html.dark {
-
-  --chart-series-1: #3987e5;
-  --chart-series-2: #199e70;
-  --chart-series-3: #c98500;
-  --chart-series-4: #008300;
-  --chart-series-5: #9085e9;
-  --chart-series-6: #e66767;
-  --chart-series-7: #d55181;
-  --chart-series-8: #d95926;
-
   --chart-sequential-1: #3d3832;
   --chart-sequential-2: #5e564b;
   --chart-sequential-3: #a39b8e;
   --chart-sequential-4: #cfc7b9;
-
 
   /* --chart-mana-b uses #7c3aed here, not the light mode's #4a3aa7:
      the palette's stock dark violet (#9085e9) sits at ΔE 2.5 from
