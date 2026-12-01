@@ -275,25 +275,25 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
                 <LuFish className="text-accent" />
                 {t('deckDoctor.openingHands')}
               </span>
-              <p className="text-[11px] text-fg-muted mb-2">
-                {t('deckDoctor.handsSimulated', { count: openingHands.iterations })}
-              </p>
+              {/* Exact odds, the same numbers the advice quotes: the simulated rates drifted a few
+                  points from them ("Flood 40%" beside advice saying 44%). */}
+              <p className="text-[11px] text-fg-muted mb-2">{t('deckDoctor.handOdds')}</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <StatTile
                   label={t('deckDoctor.playableHands')}
-                  value={percent(openingHands.playableRate)}
+                  value={percent(landOdds.keepableProb)}
                   tone="text-accent"
                 />
                 <StatTile label={t('deckDoctor.avgCurve')} value={openingHands.avgCurve.toFixed(1)} />
                 <StatTile
                   label={t('deckDoctor.noLander')}
-                  value={percent(openingHands.noLandRate)}
-                  tone={openingHands.noLandRate > 0.1 ? 'text-danger' : undefined}
+                  value={percent(landOdds.noLandProb)}
+                  tone={landOdds.noLandProb > 0.1 ? 'text-danger' : undefined}
                 />
                 <StatTile
                   label={t('deckDoctor.floodRisk')}
-                  value={percent(openingHands.floodRate)}
-                  tone={openingHands.floodRate > 0.15 ? 'text-warning' : undefined}
+                  value={percent(landOdds.floodProb)}
+                  tone={landOdds.floodProb > 0.15 ? 'text-warning' : undefined}
                 />
               </div>
             </div>
@@ -301,8 +301,7 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
             {/* Land odds by turn — hypergeometric, on the play */}
             <div>
               <span className="text-xs text-fg-secondary block font-semibold mb-1.5">{t('deckDoctor.landOdds')}</span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <StatTile label={t('deckDoctor.keepable')} value={percent(landOdds.keepableProb)} />
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <StatTile
                   label={t('stats.avgLandsInHand')}
                   value={((HAND_SIZE * stats.totalLands) / Math.max(1, stats.totalCards)).toFixed(1)}
