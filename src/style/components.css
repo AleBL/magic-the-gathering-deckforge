@@ -66,7 +66,8 @@
 }
 
 .display-settings-dropdown {
-  @apply absolute right-0 mt-2 w-72 rounded-2xl border border-line p-4 space-y-4;
+  /* w-80: at w-72 the three sort options were 80px each and "Valor de mana" lost its end. */
+  @apply absolute right-0 mt-2 w-80 rounded-2xl border border-line p-4 space-y-4;
   background-color: var(--glass-fill-light);
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
