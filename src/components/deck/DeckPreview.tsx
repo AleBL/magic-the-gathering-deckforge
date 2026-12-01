@@ -239,7 +239,6 @@ function DeckPreview({
 
   return (
     <DeckPreviewShell
-      accent={!selectedDeck && Boolean(editingDeckId)}
       header={
         selectedDeck ? (
           <SavedDeckHeader deck={selectedDeck} onEditInfo={onEditInfo} />

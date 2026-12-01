@@ -66,7 +66,7 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDec
   if (isEditing) {
     return (
       <>
-        <div className="flex items-center gap-2 mb-0.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-0.5">
           <span className="editing-mode-badge">
             <LuZap className="text-[9px] shrink-0" />
             {t('deck.activeEditingMode')}

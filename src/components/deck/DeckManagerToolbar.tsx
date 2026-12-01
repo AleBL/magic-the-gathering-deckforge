@@ -59,8 +59,12 @@ export function DeckManagerToolbar({
   const responsiveActionClasses = 'max-sm:w-11 max-sm:h-11 max-sm:p-0 max-sm:justify-center';
   const labelClasses = 'hidden sm:inline-block sm:max-w-56 truncate';
 
+  // On a phone the editor's own header already names the deck and says it is being edited, and
+  // every action here is in the page menu: the title band only pushed the list down.
+  const hideOnPhone = Boolean(editingDeckId) && !selectedDeck;
+
   return (
-    <div className="workspace-header">
+    <div className={`workspace-header ${hideOnPhone ? 'max-sm:hidden' : ''}`}>
       <div className="manager-title-row">
         <h2 className="text-fg text-xl lg:text-2xl font-serif font-semibold transition-colors duration-300 flex items-center gap-2">
           <LuBook className="text-accent text-xl shrink-0" />

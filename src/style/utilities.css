@@ -97,6 +97,19 @@
   @apply hover:text-danger;
 }
 
+/* A phone row keeps one stepper, grown to a thumb-sized target: changing the art and removing
+   every copy live in the card's sheet, and four 32px circles left the name a few letters.
+   Written here, after the rules above, because a `max-sm:` utility loses to them. */
+@media (width < 40rem) {
+  .deck-quick-action-phone-hidden {
+    display: none;
+  }
+
+  .deck-quick-action-stepper {
+    @apply w-10 h-10;
+  }
+}
+
 @utility scrollbar-hide {
   scrollbar-width: none;
 

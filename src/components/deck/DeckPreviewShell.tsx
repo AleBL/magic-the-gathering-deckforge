@@ -1,11 +1,6 @@
 import { ReactNode } from 'react';
 
 interface DeckPreviewShellProps {
-  /**
-   * Amber rail down the left edge, marking the working deck as "you are editing a saved deck".
-   * Easy to lose in a merge, so it lives here rather than in a caller's class string.
-   */
-  accent?: boolean;
   /** Deck identity: a name and its metadata, or the editing/unsaved state. */
   header: ReactNode;
   /** View options and the action bar. Omitted when there is nothing to act on. */
@@ -22,12 +17,15 @@ interface DeckPreviewShellProps {
  * keeps the two headers free to be different without the surrounding chrome being written out
  * twice and drifting apart.
  */
-export function DeckPreviewShell({ accent, header, controls, children }: DeckPreviewShellProps) {
+export function DeckPreviewShell({ header, controls, children }: DeckPreviewShellProps) {
+  // No rail down the edge while editing: the editing badge and the banner above already say
+  // it, and a stripe down one side of a panel is decoration the design system rules out.
   return (
-    <div className={`deck-preview-section relative ${accent ? 'border-l-4 border-warning pl-3' : ''}`}>
-      <div className="panel-header panel-header-sticky relative">
-        {/* `min-w-0` so a long deck name truncates instead of pushing the controls off. */}
-        <div className="min-w-0">{header}</div>
+    <div className="deck-preview-section relative">
+      <div className="panel-header panel-header-inline panel-header-sticky relative">
+        {/* `min-w-0` so a long deck name truncates instead of pushing the controls off. On a
+            phone it also takes the free width, so the one control there stays beside it. */}
+        <div className="min-w-0 max-sm:flex-1">{header}</div>
         {controls ? <div className="flex flex-wrap gap-2 items-center">{controls}</div> : null}
       </div>
       {children}

@@ -192,7 +192,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                       onUpdateCard(card);
                     }}
                     // On a phone the row keeps one stepper; art and removal are in the card's sheet.
-                    className="deck-quick-action-art max-sm:hidden"
+                    className="deck-quick-action-art deck-quick-action-phone-hidden"
                     title={t('cardDetails.changeArt')}
                     aria-label={t('cardDetails.changeArtOf', { name: displayName })}
                   >
@@ -203,7 +203,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                 <button
                   type="button"
                   onClick={() => onAddToDeck(card)}
-                  className="deck-quick-action-add max-sm:w-10 max-sm:h-10"
+                  className="deck-quick-action-add deck-quick-action-stepper"
                   title={t('cardDetails.addCopy')}
                   aria-label={t('cardDetails.addCopyOf', { name: displayName })}
                 >
@@ -214,7 +214,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                   <button
                     type="button"
                     onClick={() => onRemoveFromDeck(card)}
-                    className="deck-quick-action-remove max-sm:w-10 max-sm:h-10"
+                    className="deck-quick-action-remove deck-quick-action-stepper"
                     title={t('cardDetails.removeCopy')}
                     aria-label={t('cardDetails.removeCopyOf', { name: displayName })}
                   >
@@ -234,7 +234,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                     }
                   }}
                   // Tokens have no minus button, so on a phone their delete stays.
-                  className={`deck-quick-action-delete ${isTokenZone ? '' : 'max-sm:hidden'}`}
+                  className={`deck-quick-action-delete ${isTokenZone ? '' : 'deck-quick-action-phone-hidden'}`}
                   title={isTokenZone ? t('tokens.deleteToken') : t('cardDetails.deleteCard')}
                   aria-label={
                     isTokenZone
