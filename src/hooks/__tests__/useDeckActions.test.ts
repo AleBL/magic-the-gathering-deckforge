@@ -37,7 +37,10 @@ describe('useDeckActions', () => {
     await act(async () => result.current.handleAddToDeck(card));
 
     expect(useDeckStore.getState().currentDeck.map((c) => c.name)).toEqual(['Lightning Bolt']);
-    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('Lightning Bolt'));
+    // Keyed, so a run of adds updates one toast instead of stacking a copy per click.
+    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('Lightning Bolt'), 'success', undefined, {
+      key: 'deck-add'
+    });
   });
 
   it('removes a card and offers an undo action', async () => {
@@ -85,6 +88,43 @@ describe('useDeckActions', () => {
     await act(async () => undo.onClick());
 
     expect(useDeckStore.getState().currentDeck.map((c) => c.name)).toEqual(['Brainstorm']);
+  });
+
+  // A failed token lookup used to replace "added" with a red error, which read as a failed add.
+  it('keeps the card and says so when its token lookup fails', async () => {
+    const card = makeCard({ name: 'Raise the Alarm', oracle_text: 'Create two 1/1 white Soldier creature tokens.' });
+    const { showToast, result } = setup();
+
+    await act(async () => result.current.handleAddToDeck(card));
+
+    expect(useDeckStore.getState().currentDeck.map((c) => c.name)).toEqual(['Raise the Alarm']);
+    const variants = showToast.mock.calls.map((call) => call[1]);
+    expect(variants).not.toContain('error');
+    expect(showToast).toHaveBeenLastCalledWith(
+      `Raise the Alarm: ${i18n.t('cardDetails.cardAddedTokensLater')}`,
+      'info'
+    );
+  });
+
+  // The row's delete button removes a 4-of with four calls. Undo used to bring back one copy.
+  it('puts every copy back when undoing a whole-row removal', async () => {
+    const card = makeCard({ name: 'Ponder' });
+    const { showToast, result } = setup();
+    for (let copy = 0; copy < 4; copy++) {
+      await act(async () => result.current.handleAddToDeck(card));
+    }
+    showToast.mockClear();
+
+    act(() => {
+      for (let copy = 0; copy < 4; copy++) result.current.handleRemoveFromDeckWithToast(card);
+    });
+
+    expect(useDeckStore.getState().currentDeck).toHaveLength(0);
+    expect(showToast.mock.calls.at(-1)![0]).toBe(`Ponder: ${i18n.t('cardDetails.copiesRemoved', { count: 4 })}`);
+    const undo = showToast.mock.calls.at(-1)![2] as { onClick: () => void };
+    await act(async () => undo.onClick());
+
+    expect(useDeckStore.getState().currentDeck.map((c) => c.name)).toEqual(['Ponder', 'Ponder', 'Ponder', 'Ponder']);
   });
 
   it('says nothing when removing a card the deck does not hold', () => {

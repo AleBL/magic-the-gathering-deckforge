@@ -70,45 +70,31 @@
 }
 
 .deck-card-status-chip-banned {
-  @apply text-[9px] font-semibold bg-danger-soft text-danger border border-danger/40;
+  @apply text-[11px] font-semibold bg-danger-soft text-danger border border-danger/40;
 }
 
 /* Violet, not red or amber: "this card cannot be in this deck at all" is a different problem
    from a ban list or a copy limit, and reading them as the same thing hides which is which. */
 .deck-card-status-chip-invalid {
-  @apply text-[9px] font-semibold bg-accent-soft text-accent border border-line-strong;
+  @apply text-[11px] font-semibold bg-accent-soft text-accent border border-line-strong;
 }
 
 .deck-card-status-chip-restricted {
-  @apply text-[9px] font-semibold bg-warning-soft text-warning border border-warning/40;
+  @apply text-[11px] font-semibold bg-warning-soft text-warning border border-warning/40;
 }
 
+/* Row actions are neutral: colour already means mana here, and a green/amber/red trio per row
+   read as status. 32px keeps them a real target; the label is each button's aria-label. */
 .deck-quick-action-commander,
 .deck-quick-action-art,
 .deck-quick-action-add,
 .deck-quick-action-remove,
 .deck-quick-action-delete {
-  @apply w-6 h-6 rounded-full flex items-center justify-center transition duration-200 font-semibold shadow-sm;
-}
-
-.deck-quick-action-commander {
-  @apply bg-warning-soft border border-warning/40 text-warning hover:bg-warning-soft;
-}
-
-.deck-quick-action-art {
-  @apply bg-accent-soft border border-line-strong text-accent hover:bg-surface-3 hover:text-white;
-}
-
-.deck-quick-action-add {
-  @apply bg-success-soft border border-success/40 text-success dark:text-success hover:bg-success hover:text-on-success;
-}
-
-.deck-quick-action-remove {
-  @apply bg-warning-soft border border-warning/40 text-warning dark:text-warning hover:bg-warning hover:text-on-warning;
+  @apply w-8 h-8 rounded-full flex items-center justify-center transition-colors duration-150 bg-surface-2 border border-line text-fg-secondary hover:bg-surface-3 hover:text-fg;
 }
 
 .deck-quick-action-delete {
-  @apply bg-danger-soft border border-danger/40 text-danger dark:text-danger hover:bg-danger hover:text-on-danger;
+  @apply hover:text-danger;
 }
 
 @utility scrollbar-hide {

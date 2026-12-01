@@ -3,16 +3,9 @@ import type { Page } from '@playwright/test';
 
 const search = 'Search cards...';
 
-/**
- * Saving pops a "Deck saved successfully" confirmation over the page. Asserting on the
- * deck list while it is still up reads the screen mid-flow and races the dismissal, so
- * do what a user does: acknowledge it, then look at the list.
- */
-async function confirmSaved(page: Page) {
-  const success = page.getByRole('dialog');
-  await expect(success).toContainText(/saved/i);
-  await success.getByRole('button', { name: /^ok$/i }).click();
-  await expect(success).toBeHidden();
+/** Autosave reports in the editor toolbar; "All changes saved" means the write landed. */
+async function expectSaved(page: Page) {
+  await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
 }
 
 test.describe('deck building', () => {
@@ -20,59 +13,75 @@ test.describe('deck building', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: search }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
   });
 
-  test('a searched card can be added to the deck and saved', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Add copy' }).click();
+  // Autosave: there is no Save step. The first card starts a deck, and the deck saves itself.
+  test('adding a searched card starts a deck that saves itself', async ({ appPage }) => {
+    await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
 
-    // The card count in the button label is the deck's own report of what it holds.
-    const saveButton = appPage.getByRole('button', { name: /Save deck \(1 cards?\)/i });
-    await expect(saveButton).toBeEnabled();
-    await saveButton.click();
-
-    const dialog = appPage.getByRole('dialog');
-    await expect(dialog).toBeVisible();
-    await dialog.getByRole('textbox').first().fill('E2E Test Deck');
-    await dialog.getByRole('button', { name: /save/i }).click();
-
-    await confirmSaved(appPage);
-
-    // Saving hands the new deck straight to the editor, so the saved-decks list is no
-    // longer on screen — the toolbar switching to "Save Deck <name>" is what says the
-    // deck now exists and is open. (Persistence itself is the next test's job.)
-    await expect(appPage.getByRole('button', { name: /Save deck "E2E Test Deck"/ })).toBeVisible();
+    await expectSaved(appPage);
+    await expect(
+      appPage
+        .getByRole('region', { name: 'Current deck' })
+        .getByRole('button', { name: 'Lightning Bolt', exact: true })
+        .first()
+    ).toBeVisible();
+    await expect(appPage.getByRole('button', { name: /save deck/i })).toHaveCount(0);
   });
 
-  // The draft lives in localStorage: closing the window before saving must not lose it.
-  test('a draft survives a reload before it is saved', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Add copy' }).click();
+  // The session remembers the open deck: a reload reopens it instead of starting a second one.
+  test('the deck being edited survives a reload', async ({ appPage }) => {
+    await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
-    await expect(appPage.getByRole('button', { name: /Save deck \(1 cards?\)/i })).toBeEnabled();
+    await expectSaved(appPage);
 
     await appPage.reload();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
-    await expect(appPage.getByRole('button', { name: /Save deck \(1 cards?\)/i })).toBeEnabled();
-    await expect(appPage.getByText(/Not saved as a deck yet/i).first()).toBeVisible();
+    await expectSaved(appPage);
+    await expect(
+      appPage
+        .getByRole('region', { name: 'Current deck' })
+        .getByRole('button', { name: 'Lightning Bolt', exact: true })
+        .first()
+    ).toBeVisible();
   });
 
-  test('a saved deck survives a reload', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Add copy' }).click();
+  // One workspace: "New deck" asks for a name and a format and opens the same editor, so the
+  // format's rules apply from the first card instead of after a later save.
+  test('a new deck gets its name and format first, then opens in the editor', async ({ appPage }) => {
     await appPage.getByRole('button', { name: 'My Decks' }).click();
-    await appPage.getByRole('button', { name: /Save deck \(1 cards?\)/i }).click();
+    await appPage.getByRole('button', { name: 'New deck' }).first().click();
 
-    const dialog = appPage.getByRole('dialog');
-    await dialog.getByRole('textbox').first().fill('Persisted Deck');
-    await dialog.getByRole('button', { name: /save/i }).click();
-    await confirmSaved(appPage);
+    const dialog = appPage.getByRole('dialog', { name: 'New deck' });
+    await dialog.getByRole('textbox').first().fill('Burn');
+    await dialog.getByRole('button', { name: 'Create deck' }).click();
+    await expect(dialog).toBeHidden();
 
-    // Decks live in IndexedDB, not component state — a reload is the only thing that
-    // actually proves the write landed rather than the UI just echoing the input back.
-    // It also drops the in-memory editing state, so the saved-decks list comes back.
+    const deckPane = appPage.getByRole('region', { name: 'Current deck' });
+    await expect(deckPane.getByRole('heading', { name: 'Burn' })).toBeVisible();
+    await expect(appPage.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+
+    // The editor's own search pane adds to it, and each result counts what the deck holds.
+    const searchPane = appPage.getByRole('region', { name: 'Search' });
+    await searchPane.getByRole('combobox', { name: search }).fill('bolt');
+    await searchPane.getByRole('button', { name: 'Search', exact: true }).click();
+    await searchPane.getByRole('button', { name: 'Add Lightning Bolt to Burn' }).click();
+    await expect(searchPane.getByText('In deck: 1')).toBeVisible();
+    await expect(deckPane.getByRole('button', { name: 'Lightning Bolt', exact: true }).first()).toBeVisible();
+  });
+
+  test('a deck stays in the library after the editor closes and the app reloads', async ({ appPage }) => {
+    await appPage.getByRole('button', { name: /^Add .+ to / }).click();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await expectSaved(appPage);
+    await appPage.getByRole('button', { name: 'Done' }).click();
+
+    // Decks live in IndexedDB, not component state: a reload is what proves the write landed.
     await appPage.reload();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await expect(appPage.getByRole('heading', { name: /Saved decks \(1\)/ })).toBeVisible();
-    await expect(appPage.getByText('Persisted Deck')).toBeVisible();
+    await expect(appPage.getByText('Unnamed deck').first()).toBeVisible();
   });
 });

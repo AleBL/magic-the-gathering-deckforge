@@ -105,10 +105,10 @@ function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
 
 const percent = (value: number): string => `${Math.round(value * 100)}%`;
 
-/** Score band → gauge/status color (green → indigo → amber → red). */
+/** Score band → gauge colour: success, then ink (not blue, which means mana), warning, danger. */
 function scoreColor(total: number): string {
   if (total >= 80) return CHART_STATUS.good;
-  if (total >= 60) return 'var(--chart-series-1)';
+  if (total >= 60) return 'var(--color-fg)';
   if (total >= 40) return CHART_STATUS.warning;
   return CHART_STATUS.critical;
 }

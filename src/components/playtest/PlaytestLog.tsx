@@ -75,7 +75,7 @@ export function PlaytestLog() {
             </button>
           </div>
         </div>
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-2 font-mono text-[10px] select-text">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-2 text-xs tabular-nums select-text">
           {gameLog.length === 0 ? (
             <p className="text-fg-muted text-center py-8 select-none">{t('playtest.playtestLogEmpty')}</p>
           ) : (

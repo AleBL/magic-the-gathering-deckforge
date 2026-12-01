@@ -13,7 +13,7 @@ import { CardItemHoverControls } from './CardItemHoverControls';
 import { getCardFaceImages } from '../../utils/cardFaces';
 import { useVisualEffects } from '../../hooks/useVisualEffects';
 import { cardFormatStatus } from '../../utils/deckValidator';
-import { getGlowColor, getCardItemImageUrl } from './cardItemImage';
+import { getCardItemImageUrl } from './cardItemImage';
 
 interface CardItemProps {
   card: Card;
@@ -31,6 +31,10 @@ interface CardItemProps {
   isEditMode?: boolean;
   /** Shows the own/wishlist overlay controls (search results & collection view). */
   showCollectionControls?: boolean;
+  /** Turns those controls into a read-only owned count (while a deck is open). */
+  collectionReadOnly?: boolean;
+  /** Search results with the add bar under them (CardGrid) drop the hover "+". */
+  hideHoverAdd?: boolean;
   /** Set code, plus language when not English — two printings differ only by art otherwise. */
   showPrintingBadge?: boolean;
   /** Lets a (non-deck) search result be dragged into the deck editor. Emits the
@@ -57,6 +61,8 @@ function CardItem({
   isEditMode = false,
   onUpdateCardZone,
   showCollectionControls = false,
+  collectionReadOnly = false,
+  hideHoverAdd,
   showPrintingBadge = false,
   isAddDraggable = false
 }: CardItemProps) {
@@ -110,18 +116,18 @@ function CardItem({
 
   const imageClassName = `card-image-content transition duration-300 ${
     isToken && card.isActive === false
-      ? 'opacity-40 grayscale-[40%] brightness-[75%] shadow-[0_0_10px_rgba(30,41,59,0.3)] rounded-[4.5%]'
+      ? 'opacity-40 grayscale-[40%] brightness-[75%] rounded-[4.5%]'
       : isBanned
-        ? 'opacity-50 grayscale-[40%] brightness-[75%] border-2 border-danger shadow-[0_0_10px_rgba(239,68,68,0.5)] rounded-[4.5%]'
+        ? 'opacity-50 grayscale-[40%] brightness-[75%] border-2 border-danger rounded-[4.5%]'
         : isRestricted
-          ? 'border-2 border-warning shadow-[0_0_10px_rgba(245,158,11,0.4)] rounded-[4.5%]'
+          ? 'border-2 border-warning rounded-[4.5%]'
           : 'rounded-[4.5%]'
   }`;
 
   const imageStyle = {
     boxShadow:
       glare.opacity > 0
-        ? `0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 0 20px 2px ${getGlowColor(card.rarity)}`
+        ? '0 20px 25px -5px rgba(0, 0, 0, 0.4)'
         : '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
   };
 
@@ -220,7 +226,7 @@ function CardItem({
             e.stopPropagation();
             setIsFlipped((prev) => !prev);
           }}
-          className={`flip-toggle-btn absolute bottom-2 left-2 z-30 w-9 h-9 sm:w-7 sm:h-7 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 ${isFlipped ? 'is-flipped' : ''}`}
+          className={`flip-toggle-btn absolute bottom-2 left-2 z-30 w-9 h-9 sm:w-7 sm:h-7 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 ${isFlipped ? 'is-flipped' : ''}`}
           title={t('cardDetails.flipAction')}
           aria-label={t('cardDetails.flipAction')}
           aria-pressed={isFlipped}
@@ -230,11 +236,16 @@ function CardItem({
       )}
 
       {showCollectionControls && !isToken && (
-        <CardCollectionControls card={card} variant="overlay" revealOnHover={size === 'small' || size === 'medium'} />
+        <CardCollectionControls
+          card={card}
+          variant="overlay"
+          revealOnHover={size === 'small' || size === 'medium'}
+          readOnly={collectionReadOnly}
+        />
       )}
 
       {showPrintingBadge && card.set ? (
-        <span className="absolute bottom-2 right-2 z-30 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+        <span className="absolute bottom-2 right-2 z-30 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">
           {card.set}
           {card.lang && card.lang !== 'en' ? ` · ${card.lang}` : ''}
         </span>
@@ -244,6 +255,7 @@ function CardItem({
         card={card}
         showRemoveButton={showRemoveButton}
         onAddToDeck={onAddToDeck}
+        hideAdd={hideHoverAdd}
         onRemoveFromDeck={onRemoveFromDeck}
         onUpdateCardZone={onUpdateCardZone}
       />

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LuBan, LuSkull } from 'react-icons/lu';
-import cardBack from '../../assets/card-back.jpg';
+import cardBack from '../../assets/card-back.svg';
 import { usePlaytestContext } from './PlaytestContext';
 import { PlaytestDragData } from '../../types/Playtest';
 import { PLAYTEST_PILE_SIZE_CLASSES } from '../../constants';
@@ -79,7 +79,7 @@ export function PlaytestLibraryGraveyard() {
             <span className="absolute bottom-3 text-[11px] font-semibold text-white bg-slate-950/70 px-2 py-0.5 rounded backdrop-blur-xs group-hover:bg-slate-950/90 transition-colors shadow shadow-black/30">
               {t('playtest.draw')}
             </span>
-            <div className="absolute -top-2 -right-2 bg-surface-3 text-fg font-semibold text-[9px] w-5 h-5 rounded-full flex items-center justify-center border border-slate-900 shadow z-10">
+            <div className="absolute -top-2 -right-2 bg-surface-3 text-fg font-semibold text-[11px] w-5 h-5 rounded-full flex items-center justify-center border border-slate-900 shadow z-10">
               {library.length}
             </div>
           </>
@@ -139,7 +139,7 @@ export function PlaytestLibraryGraveyard() {
               <LuSkull className="text-danger text-lg mb-1 transition-transform" />
               <span className="text-[11px] font-semibold text-slate-350">{t('playtest.graveyard')}</span>
             </div>
-            <div className="absolute -top-2 -right-2 bg-slate-800 text-slate-300 font-semibold text-[9px] w-5 h-5 rounded-full flex items-center justify-center border border-slate-900 shadow">
+            <div className="absolute -top-2 -right-2 bg-slate-800 text-slate-300 font-semibold text-[11px] w-5 h-5 rounded-full flex items-center justify-center border border-slate-900 shadow">
               {graveyard.length}
             </div>
           </>
@@ -199,7 +199,7 @@ export function PlaytestLibraryGraveyard() {
               <LuBan className="text-gray-500/70 text-lg mb-1 transition-transform" />
               <span className="text-[11px] font-semibold text-slate-350">{t('playtest.exile')}</span>
             </div>
-            <div className="absolute -top-2 -right-2 bg-slate-800 text-slate-300 font-semibold text-[9px] w-5 h-5 rounded-full flex items-center justify-center border border-slate-900 shadow">
+            <div className="absolute -top-2 -right-2 bg-slate-800 text-slate-300 font-semibold text-[11px] w-5 h-5 rounded-full flex items-center justify-center border border-slate-900 shadow">
               {exile.length}
             </div>
           </>

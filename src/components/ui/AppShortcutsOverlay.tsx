@@ -19,7 +19,6 @@ const SHORTCUTS: ShortcutRow[] = [
   { keys: ['Ctrl', 'F'], labelKey: 'commandPalette.goToSearch' },
   { keys: ['Ctrl', 'S'], labelKey: 'commandPalette.saveDeck' },
   { keys: ['Ctrl', 'P'], labelKey: 'commandPalette.playtest' },
-  { keys: ['Ctrl', 'Shift', 'N'], labelKey: 'commandPalette.clearDeck' },
   { keys: ['?'], labelKey: 'commandPalette.shortcuts' }
 ];
 

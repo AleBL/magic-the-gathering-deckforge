@@ -291,12 +291,12 @@ function DeckActionBar({
             type="button"
             onClick={onDeselectDeck}
             className={`${BAR_BUTTON} ${BAR_GHOST}`}
-            aria-label={t('common.cancel')}
+            aria-label={t('deck.closeDeck')}
           >
             <LuX className="text-sm shrink-0" />
-            <span className="hidden lg:inline">{t('common.cancel')}</span>
+            <span className="hidden lg:inline">{t('deck.closeDeck')}</span>
           </button>
-          <ActionTooltip label={t('common.cancel')} />
+          <ActionTooltip label={t('deck.closeDeck')} />
         </div>
       )}
     </div>

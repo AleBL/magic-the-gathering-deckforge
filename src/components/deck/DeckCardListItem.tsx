@@ -177,8 +177,9 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                     onClick={() => onToggleCommander(card)}
                     className="deck-quick-action-commander"
                     title={card.isCommander ? t('cardDetails.removeAsCommander') : t('cardDetails.setAsCommander')}
+                    aria-label={card.isCommander ? t('cardDetails.removeAsCommander') : t('cardDetails.setAsCommander')}
                   >
-                    <LuCrown className="text-[10px]" />
+                    <LuCrown className="text-xs" />
                   </button>
                 )}
 
@@ -191,8 +192,9 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                     }}
                     className="deck-quick-action-art"
                     title={t('cardDetails.changeArt')}
+                    aria-label={t('cardDetails.changeArt')}
                   >
-                    <LuPalette className="text-[9px]" />
+                    <LuPalette className="text-xs" />
                   </button>
                 )}
 
@@ -201,8 +203,9 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                   onClick={() => onAddToDeck(card)}
                   className="deck-quick-action-add"
                   title={t('cardDetails.addCopy')}
+                  aria-label={t('cardDetails.addCopy')}
                 >
-                  <LuPlus className="text-[8px]" />
+                  <LuPlus className="text-xs" />
                 </button>
 
                 {!isTokenZone && (
@@ -211,8 +214,9 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                     onClick={() => onRemoveFromDeck(card)}
                     className="deck-quick-action-remove"
                     title={t('cardDetails.removeCopy')}
+                    aria-label={t('cardDetails.removeCopy')}
                   >
-                    <LuMinus className="text-[8px]" />
+                    <LuMinus className="text-xs" />
                   </button>
                 )}
 
@@ -229,8 +233,9 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                   }}
                   className="deck-quick-action-delete"
                   title={isTokenZone ? t('tokens.deleteToken') : t('cardDetails.deleteCard')}
+                  aria-label={isTokenZone ? t('tokens.deleteToken') : t('cardDetails.deleteCard')}
                 >
-                  <LuTrash2 className="text-[8px]" />
+                  <LuTrash2 className="text-xs" />
                 </button>
               </div>
             )}

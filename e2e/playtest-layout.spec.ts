@@ -12,7 +12,7 @@ test.describe('playtest layout', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await appPage.getByRole('button', { name: 'Add copy' }).click();
+    await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await appPage
       .getByRole('button', { name: /playtest/i })

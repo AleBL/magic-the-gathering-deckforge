@@ -12,22 +12,28 @@ import type { Page } from '@playwright/test';
 async function searchAndAdd(page: Page) {
   await page.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await page.getByRole('button', { name: 'Add copy' }).first().click();
+  await page
+    .getByRole('button', { name: /^Add .+ to / })
+    .first()
+    .click();
 }
 
 test.describe('DeckPreview — working deck branch', () => {
-  test('shows the unsaved chip and the view controls, with no deck name header', async ({ appPage }) => {
+  // Autosave: the first card makes a deck, so the working deck is never "not saved yet". It opens
+  // in the editor with the autosave status where the Save button used to be.
+  test('a new deck opens in the editor, already saved, with the view controls', async ({ appPage }) => {
     await appPage.setViewportSize({ width: 1440, height: 900 });
     await appPage.goto('/');
     await searchAndAdd(appPage);
     await appPage.getByRole('button', { name: 'My Decks' }).click();
 
-    // Identity of this branch: it is a deck-in-progress, not a named deck.
-    await expect(appPage.getByText(/Not saved as a deck yet/i).first()).toBeVisible();
+    await expect(appPage.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+    await expect(appPage.getByText(/Not saved as a deck yet/i)).toHaveCount(0);
 
     // Shared furniture that must survive the merge.
-    await expect(appPage.getByRole('button', { name: /View Mode|Display/i }).first()).toBeVisible();
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' }).first()).toBeVisible();
+    const deckPane = appPage.getByRole('region', { name: 'Current deck' });
+    await expect(deckPane.getByRole('button', { name: /View Mode|Display/i }).first()).toBeVisible();
+    await expect(deckPane.getByRole('button', { name: 'Lightning Bolt', exact: true }).first()).toBeVisible();
   });
 
   test('offers an empty state before any card is added', async ({ appPage }) => {
@@ -90,7 +96,7 @@ test.describe('DeckPreview — saved deck branch', () => {
 
     // Shared furniture, again — the merge must keep it on this side too.
     await expect(appPage.getByRole('button', { name: /View Mode|Display/i }).first()).toBeVisible();
-    await expect(appPage.getByRole('button', { name: 'Lightning Bolt' }).first()).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).first()).toBeVisible();
   });
 
   test('keeps the sticky header pinned while its card list scrolls', async ({ appPage }) => {

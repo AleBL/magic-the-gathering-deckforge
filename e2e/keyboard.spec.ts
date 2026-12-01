@@ -6,7 +6,7 @@ async function withOneCardDeck(page: Page) {
   await page.goto('/');
   await page.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await page.getByRole('button', { name: 'Add copy' }).click();
+  await page.getByRole('button', { name: /^Add .+ to / }).click();
   await page.getByRole('button', { name: 'My Decks' }).click();
 }
 

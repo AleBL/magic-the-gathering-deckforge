@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adjust, adjustCommanderDamage, isOut, isTableGame, newGame } from '../lifeCounter';
+import { adjust, adjustCommanderDamage, isGameInProgress, isOut, isTableGame, newGame } from '../lifeCounter';
 
 const game = () => newGame(4, 40, (index) => `Player ${index + 1}`);
 
@@ -38,5 +38,14 @@ describe('lifeCounter', () => {
     expect(isTableGame(game())).toBe(true);
     expect(isTableGame({ players: 'x' })).toBe(false);
     expect(isTableGame(null)).toBe(false);
+  });
+
+  // Changing players or starting life mid-game wipes the totals, so the counter asks first.
+  it('treats a game as in progress once any counter has moved', () => {
+    expect(isGameInProgress(game())).toBe(false);
+    expect(isGameInProgress(adjust(game(), 2, 'life', -1))).toBe(true);
+    expect(isGameInProgress(adjust(game(), 0, 'poison', 1))).toBe(true);
+    expect(isGameInProgress(adjust(game(), 1, 'energy', 1))).toBe(true);
+    expect(isGameInProgress(adjustCommanderDamage(game(), 0, 1, 1))).toBe(true);
   });
 });

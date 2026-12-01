@@ -17,19 +17,13 @@ export default function useDeckManager(
   onCancelEdit: () => void
 ) {
   const savedDecks = useLiveQuery(() => db.decks.toArray()) || [];
-  const [deckName, setDeckName] = useState('');
-  const [deckFormat, setDeckFormat] = useState<DeckFormat>(DeckFormatType.FREEFORM);
-  const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [selectedDeck, setSelectedDeck] = useState<Deck | null>(null);
 
-  const deckValidation = useDeckValidation(currentDeck, editingDeckId, editingDeckFormat, deckFormat);
+  // Autosave gives every non-empty working deck an id, so the fallback format only applies
+  // to an empty workspace.
+  const deckValidation = useDeckValidation(currentDeck, editingDeckId, editingDeckFormat, DeckFormatType.FREEFORM);
 
-  const saving = useDeckSaving({
-    onDeckSaved: () => {
-      setDeckName('');
-      setShowSaveDialog(false);
-    }
-  });
+  const saving = useDeckSaving();
 
   const records = useDeckRecords({
     onDeckDeleted: (deckId) => {
@@ -47,17 +41,10 @@ export default function useDeckManager(
 
   return {
     savedDecks,
-    deckName,
-    setDeckName,
-    deckFormat,
-    setDeckFormat,
-    showSaveDialog,
-    setShowSaveDialog,
     selectedDeck,
     setSelectedDeck,
     deckValidation,
     importProgress: fileImport.importProgress,
-    saveDeck: saving.saveDeck,
     saveEditedDeck: saving.saveEditedDeck,
     deleteDeck: records.deleteDeck,
     exportDeck: deckExport.exportDeck,

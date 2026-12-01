@@ -87,6 +87,14 @@ const SIGNALS = {
     why: 'coloured glows'
   },
   /**
+   * Arbitrary sizes under 11px. They also match icon sizes, which a regex cannot tell apart from
+   * text, so this is a ratchet towards a floor, not a hard rule.
+   */
+  tinyText: {
+    pattern: /\btext-\[(?:[0-9]|10)px\]/g,
+    why: 'text set below the 11px floor'
+  },
+  /**
    * A status fill whose text is the same role (`text-warning bg-warning`) or plain white. The
    * status roles turn light in dark mode, so both read as blank or below AA there. Text on a
    * status fill takes its `on-*` role. Only unprefixed classes count, so a `hover:bg-danger`

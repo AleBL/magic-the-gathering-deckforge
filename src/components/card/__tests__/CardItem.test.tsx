@@ -19,10 +19,19 @@ describe('CardItem', () => {
 
     render(<CardItem card={card} size="small" onAddToDeck={onAddToDeck} />);
 
-    await user.click(screen.getByRole('button', { name: i18n.t('cardDetails.addCopy') }));
+    // A search result names the deck: the collection stepper on the same tile owns the bare "+".
+    await user.click(screen.getByRole('button', { name: i18n.t('cardDetails.addToDeck') }));
 
     expect(onAddToDeck).toHaveBeenCalledTimes(1);
     expect(onAddToDeck).toHaveBeenCalledWith(card);
+  });
+
+  it('calls the button on a deck card "add copy"', () => {
+    const card = makeCard({ name: 'Llanowar Elves' });
+
+    render(<CardItem card={card} size="small" onAddToDeck={vi.fn()} onRemoveFromDeck={vi.fn()} showRemoveButton />);
+
+    expect(screen.getByRole('button', { name: i18n.t('cardDetails.addCopy') })).toBeInTheDocument();
   });
 
   it('shows a commander badge for a designated commander', () => {

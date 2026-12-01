@@ -9,10 +9,10 @@ import {
   LuKeyboard,
   LuMoon,
   LuPackageOpen,
+  LuPlus,
   LuSave,
   LuSearch,
   LuSun,
-  LuTrash2,
   LuSwords
 } from 'react-icons/lu';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
@@ -91,10 +91,20 @@ export default function CommandPalette({
         label: t('commandPalette.saveDeck'),
         hint: 'Ctrl+S',
         icon: <LuSave />,
-        keywords: 'save salvar guardar deck',
+        keywords: 'save salvar guardar deck version versão versión history',
         run: () => {
           setActiveTab('deck');
           dispatchPendingAction('save-deck');
+        }
+      },
+      {
+        id: 'new-deck',
+        label: t('deck.newDeck'),
+        icon: <LuPlus />,
+        keywords: 'new novo nuevo deck mazo create criar crear',
+        run: () => {
+          setActiveTab('deck');
+          dispatchPendingAction('new-deck');
         }
       },
       {
@@ -106,17 +116,6 @@ export default function CommandPalette({
         run: () => {
           setActiveTab('deck');
           dispatchPendingAction('playtest-deck');
-        }
-      },
-      {
-        id: 'clear',
-        label: t('commandPalette.clearDeck'),
-        hint: 'Ctrl+Shift+N',
-        icon: <LuTrash2 />,
-        keywords: 'clear limpar limpiar deck reset',
-        run: () => {
-          setActiveTab('deck');
-          dispatchPendingAction('clear-deck');
         }
       },
       {
@@ -217,7 +216,7 @@ export default function CommandPalette({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('commandPalette.placeholder')}
-            className="flex-1 bg-transparent text-sm text-fg placeholder-gray-400 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
+            className="flex-1 bg-transparent text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
           />
           <kbd className="text-[10px] font-mono font-semibold text-gray-400 bg-surface-2 border border-line rounded px-1.5 py-0.5">
             ESC

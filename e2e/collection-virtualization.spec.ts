@@ -180,7 +180,7 @@ test.describe('collection filters', () => {
     expect(before).toBeGreaterThan(0);
 
     await appPage.getByRole('button', { name: 'Advanced Filters' }).click();
-    const cmc = appPage.getByLabel(/Converted Mana Cost/i);
+    const cmc = appPage.getByLabel(/^Mana value/i);
     await expect(cmc).toBeVisible();
     await cmc.fill('3');
     await appPage.keyboard.press('Escape');
@@ -204,7 +204,7 @@ test.describe('collection filters', () => {
     await appPage.getByRole('button', { name: 'Advanced Filters' }).click();
     await expect(appPage.getByLabel('Function', { exact: true })).toBeHidden();
     // The rest of the panel is there, so this is an omission and not a missing panel.
-    await expect(appPage.getByLabel(/Converted Mana Cost/i)).toBeVisible();
+    await expect(appPage.getByLabel(/^Mana value/i)).toBeVisible();
   });
 });
 
@@ -479,9 +479,10 @@ test.describe('collection header layout', () => {
       await expect(owned).toBeVisible();
       await expect(wishlist).toBeVisible();
 
-      // Switching still works from the new position.
+      // Switching still works from the new position. The tab's own state says so: on a phone
+      // the summary that names the view starts folded away.
       await wishlist.click();
-      await expect(appPage.getByText(/Cards wanted/i)).toBeVisible();
+      await expect(wishlist).toHaveAttribute('aria-pressed', 'true');
     });
   }
 

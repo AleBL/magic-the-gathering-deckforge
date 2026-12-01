@@ -334,9 +334,9 @@ html.dark .import-export-dropdown {
 /* Stat panels (budget / deck doctor / mana base) share one tile + label treatment.
    Repeated verbatim across all three before this. */
 .stat-tile {
-  @apply bg-surface-1/80 p-2.5 rounded-lg border border-line shadow-sm;
+  @apply bg-surface-2 p-2.5 rounded-lg;
 }
 
 .stat-tile-label {
-  @apply text-[11px] text-gray-400 block font-semibold;
+  @apply text-[11px] text-fg-muted block font-semibold;
 }

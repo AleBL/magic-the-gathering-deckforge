@@ -6,7 +6,7 @@ import { LuLayers, LuPackageOpen, LuSearch } from 'react-icons/lu';
 import { AppTab } from '../../types';
 import Header from './Header';
 import OfflineIndicator from '../ui/OfflineIndicator';
-import Toast from '../ui/Toast';
+import ToastStack from '../ui/Toast';
 import CustomDialog from '../ui/CustomDialog';
 import CommandPalette from '../ui/CommandPalette';
 import AppShortcutsOverlay from '../ui/AppShortcutsOverlay';
@@ -14,15 +14,14 @@ import useDarkMode from '../../hooks/useDarkMode';
 import { useDeckStore } from '../../store/useDeckStore';
 import useDialog from '../../hooks/useDialog';
 import { useShortcutHandler } from '../../hooks/useShortcutHandler';
-import { ToastAction, ToastVariant } from '../../types/Toast';
+import { ToastItem } from '../../types/Toast';
 
 interface RootLayoutProps {
   children: ReactNode;
   activeTab: AppTab;
   setActiveTab: (tab: AppTab) => void;
-  toastMessage: string | null;
-  toastVariant: ToastVariant;
-  toastAction: ToastAction | undefined;
+  toasts: ToastItem[];
+  onDismissToast: (id: number) => void;
   isOnline: boolean;
 }
 
@@ -30,9 +29,8 @@ export default function RootLayout({
   children,
   activeTab,
   setActiveTab,
-  toastMessage,
-  toastVariant,
-  toastAction,
+  toasts,
+  onDismissToast,
   isOnline
 }: RootLayoutProps) {
   const { t } = useTranslation();
@@ -63,7 +61,6 @@ export default function RootLayout({
     { layer: 'app' }
   );
 
-  const currentDeckLength = useDeckStore((state) => state.currentDeck.length);
   const editingDeck = useDeckStore((state) => state.editingDeck);
   const cancelEdit = useDeckStore((state) => state.cancelEdit);
   const [isLifeCounterOpen, setIsLifeCounterOpen] = useState(false);
@@ -77,7 +74,6 @@ export default function RootLayout({
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        currentDeckLength={currentDeckLength}
         editingDeck={editingDeck}
         onCancelEdit={cancelEdit}
         isDarkMode={isDarkMode}
@@ -106,9 +102,6 @@ export default function RootLayout({
         >
           <LuLayers className="bottom-tab-button-icon" />
           <span>{t('common.decksTab')}</span>
-          {currentDeckLength > 0 && (
-            <span className="count-badge absolute top-1 right-[calc(50%-22px)]">{currentDeckLength}</span>
-          )}
         </button>
         <button
           type="button"
@@ -122,7 +115,7 @@ export default function RootLayout({
         </button>
       </nav>
 
-      {toastMessage && <Toast message={toastMessage} variant={toastVariant} action={toastAction} />}
+      <ToastStack toasts={toasts} onDismiss={onDismissToast} />
       <CustomDialog
         isOpen={dialogState.isOpen}
         type={dialogState.type}
@@ -131,6 +124,7 @@ export default function RootLayout({
         onConfirm={dialogState.onConfirm}
         onCancel={closeDialog}
         variant={dialogState.variant}
+        confirmLabel={dialogState.confirmLabel}
       />
 
       <CommandPalette

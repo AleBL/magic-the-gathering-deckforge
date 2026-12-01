@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Maskable PWA icon: full-bleed graphite, the mark inside the central 60% safe zone. -->
+  <rect width="512" height="512" fill="#1c1a18"/>
+  <g transform="translate(102 102) scale(4.8)"><rect x="16" y="4" width="32" height="42" rx="5" fill="none" stroke="#efe9de" stroke-width="4"/><path d="M6 48H58V53H46L42 57V60H22V57L18 53H6Z" fill="#efe9de"/><path d="M32 14L37.5 25L32 36L26.5 25Z" fill="#d6ae62"/></g>
+</svg>

@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuBan, LuEllipsis, LuInbox, LuInfo, LuRefreshCw, LuSkull } from 'react-icons/lu';
-import cardBack from '../../assets/card-back.jpg';
+import cardBack from '../../assets/card-back.svg';
 import { usePlaytestContext } from './PlaytestContext';
 import { Card } from '../../types/Card';
 import { PlaytestCard, PlaytestDragData } from '../../types/Playtest';
@@ -73,7 +73,7 @@ const PlaytestBattlefieldCard = memo(
                 <span className="text-[11px] font-semibold text-white bg-black/50 p-1 rounded leading-tight line-clamp-3 shadow-md">
                   {card.printed_name || card.name}
                 </span>
-                <span className="text-[9px] font-semibold text-slate-400 capitalize">
+                <span className="text-[11px] font-semibold text-slate-400 capitalize">
                   {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
                 </span>
               </div>

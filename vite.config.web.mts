@@ -23,11 +23,12 @@ export default defineConfig({
         enabled: true
       },
       manifest: {
-        name: 'DeckForge',
-        short_name: 'DeckForge',
+        name: 'MTG Deck Forge',
+        short_name: 'Deck Forge',
         description: 'Magic: The Gathering card search, deck builder, and playtest simulator.',
-        theme_color: '#2563eb',
-        background_color: '#0f172a',
+        // The graphite of the dark theme (surface-1 / surface-0): blue means mana in this app.
+        theme_color: '#1c1a18',
+        background_color: '#141312',
         display: 'standalone',
         orientation: 'any',
         start_url: '/',

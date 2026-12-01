@@ -35,20 +35,17 @@ describe('useShortcuts', () => {
     const handlers = {
       onSearchFocus: vi.fn(),
       onSaveDeck: vi.fn(),
-      onPlaytest: vi.fn(),
-      onClearDeck: vi.fn()
+      onPlaytest: vi.fn()
     };
     renderHook(() => useShortcuts(handlers));
 
     press('f', { ctrlKey: true });
     press('s', { ctrlKey: true });
     press('p', { ctrlKey: true });
-    press('n', { ctrlKey: true, shiftKey: true });
 
     expect(handlers.onSearchFocus).toHaveBeenCalledTimes(1);
     expect(handlers.onSaveDeck).toHaveBeenCalledTimes(1);
     expect(handlers.onPlaytest).toHaveBeenCalledTimes(1);
-    expect(handlers.onClearDeck).toHaveBeenCalledTimes(1);
   });
 
   it('ignores the letters without their modifier', () => {
@@ -63,13 +60,12 @@ describe('useShortcuts', () => {
     expect(onSaveDeck).not.toHaveBeenCalled();
   });
 
-  it('does not fire clear-deck without Shift, which would collide with new-window', () => {
-    const onClearDeck = vi.fn();
-    renderHook(() => useShortcuts({ onClearDeck }));
+  // Clear deck had Ctrl+Shift+N, which Chrome keeps for a private window. Autosave removed the
+  // action, and the combination now belongs to the browser alone.
+  it('leaves Ctrl+Shift+N to the browser', () => {
+    renderHook(() => useShortcuts({ onSearchFocus: vi.fn(), onSaveDeck: vi.fn(), onPlaytest: vi.fn() }));
 
-    press('n', { ctrlKey: true });
-
-    expect(onClearDeck).not.toHaveBeenCalled();
+    expect(press('n', { ctrlKey: true, shiftKey: true }).defaultPrevented).toBe(false);
   });
 
   // Suppressing the browser's own Ctrl+F when nothing handles it would leave the user with

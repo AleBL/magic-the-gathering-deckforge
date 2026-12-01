@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LuLayers, LuPackageOpen, LuSearch } from 'react-icons/lu';
-import pwLogo from '../../assets/pw-logo.svg';
+import { BrandMark } from './BrandMark';
 import ProfileMenu from './ProfileMenu';
 import MobilePageMenu from './MobilePageMenu';
 import EditingDeckBanner from '../deck/EditingDeckBanner';
@@ -9,7 +9,6 @@ import { AppTab } from '../../types';
 interface HeaderProps {
   activeTab: AppTab;
   setActiveTab: (tab: AppTab) => void;
-  currentDeckLength: number;
   editingDeck: {
     deckId: string | null;
     deckName: string;
@@ -20,15 +19,7 @@ interface HeaderProps {
   setIsDarkMode: (val: boolean) => void;
 }
 
-function Header({
-  activeTab,
-  setActiveTab,
-  currentDeckLength,
-  editingDeck,
-  onCancelEdit,
-  isDarkMode,
-  setIsDarkMode
-}: HeaderProps) {
+function Header({ activeTab, setActiveTab, editingDeck, onCancelEdit, isDarkMode, setIsDarkMode }: HeaderProps) {
   const { t } = useTranslation();
 
   return (
@@ -36,7 +27,7 @@ function Header({
       <div className="header-toolbar">
         <div className="app-brand">
           <div className="app-brand-logo-wrapper">
-            <img src={pwLogo} alt="MTG Deck Forge Logo" className="app-brand-logo-image" />
+            <BrandMark className="app-brand-logo-image" />
           </div>
           <h1 className="app-brand-title">{t('common.appTitle')}</h1>
         </div>
@@ -45,6 +36,7 @@ function Header({
             id="nav-search-btn"
             onClick={() => setActiveTab('search')}
             className={`tab-button ${activeTab === 'search' ? 'tab-button-active' : ''}`}
+            aria-current={activeTab === 'search' ? 'page' : undefined}
             aria-label={t('common.searchTab')}
           >
             <LuSearch className="tab-button-icon" />
@@ -53,19 +45,16 @@ function Header({
           <button
             onClick={() => setActiveTab('deck')}
             className={`tab-button ${activeTab === 'deck' ? 'tab-button-active' : ''}`}
+            aria-current={activeTab === 'deck' ? 'page' : undefined}
             aria-label={t('common.decksTab')}
           >
             <LuLayers className="tab-button-icon" />
             <span>{t('common.decksTab')}</span>
-            {currentDeckLength > 0 && (
-              <span key={currentDeckLength} className="count-badge animate-pop relative">
-                {currentDeckLength}
-              </span>
-            )}
           </button>
           <button
             onClick={() => setActiveTab('collection')}
             className={`tab-button ${activeTab === 'collection' ? 'tab-button-active' : ''}`}
+            aria-current={activeTab === 'collection' ? 'page' : undefined}
             aria-label={t('collection.title')}
           >
             <LuPackageOpen className="tab-button-icon" />

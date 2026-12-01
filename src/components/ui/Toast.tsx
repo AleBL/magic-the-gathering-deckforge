@@ -1,53 +1,76 @@
-import { LuCircleCheck, LuInfo, LuTriangleAlert } from 'react-icons/lu';
-import type { ToastVariant, ToastAction } from '../../types/Toast';
+import { LuCircleCheck, LuInfo, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { useTranslation } from 'react-i18next';
+import type { ToastItem } from '../../types/Toast';
 
-interface ToastProps {
-  message: string;
-  variant?: ToastVariant;
-  action?: ToastAction;
+interface ToastStackProps {
+  toasts: ToastItem[];
+  onDismiss: (id: number) => void;
 }
 
-function Toast({ message, variant = 'success', action }: ToastProps) {
-  const iconMap = {
-    success: <LuCircleCheck className="text-lg shrink-0 text-success" />,
-    error: <LuTriangleAlert className="text-lg shrink-0 text-danger" />,
-    warning: <LuTriangleAlert className="text-lg shrink-0 text-warning" />,
-    info: <LuInfo className="text-lg shrink-0 text-accent" />
-  };
+const ICONS = {
+  success: <LuCircleCheck className="text-lg shrink-0 text-success" aria-hidden="true" />,
+  error: <LuTriangleAlert className="text-lg shrink-0 text-danger" aria-hidden="true" />,
+  warning: <LuTriangleAlert className="text-lg shrink-0 text-warning" aria-hidden="true" />,
+  info: <LuInfo className="text-lg shrink-0 text-fg-muted" aria-hidden="true" />
+};
 
-  const borderMap = {
-    success: 'border-l-success',
-    error: 'border-l-danger',
-    warning: 'border-l-warning',
-    info: 'border-l-accent/50'
-  };
+/**
+ * Solid cards, not glass, and the variant shows as its icon rather than a coloured side stripe.
+ * z-[var(--z-toast)] keeps the stack above the phone's bottom tab bar and any open sheet, and
+ * the bottom offset clears that bar (about 56px plus the safe area) below `sm`.
+ */
+function ToastStack({ toasts, onDismiss }: ToastStackProps) {
+  const { t } = useTranslation();
+  if (toasts.length === 0) return null;
 
   return (
-    <div
-      // z-[var(--z-toast)]: without an explicit z-index this sits in default
-      // paint order, which puts it BEHIND the mobile bottom-tab-bar
-      // (--z-sticky) and any open sheet/dialog — invisible exactly when a
-      // save/error toast is most likely to fire. The bottom offset clears
-      // the tab bar's own height (~56px) plus the safe-area inset below `sm`,
-      // where that bar exists; sm: and up it's hidden, so bottom-5 is enough.
-      className={`fixed bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] sm:bottom-5 right-5 left-5 md:left-auto w-auto md:w-full max-w-[calc(100vw-40px)] md:max-w-sm overflow-hidden rounded-xl shadow-2xl ring-1 ring-line animate-toast-enter transition duration-300 backdrop-blur-md bg-surface-1/80 border border-white/20 dark:border-white/5 border-l-4 z-[var(--z-toast)] ${borderMap[variant]}`}
-    >
-      <div className="p-4 flex items-center justify-between gap-3" role="alert" aria-live="assertive">
-        <div className="flex items-center gap-3">
-          {iconMap[variant]}
-          <span className="text-sm font-semibold text-fg">{message}</span>
-        </div>
-        {action ? (
-          <button
-            onClick={action.onClick}
-            className="shrink-0 px-3 py-1 text-xs font-semibold rounded-md bg-surface-1/20 hover:bg-surface-1/30 text-accent transition-colors"
+    <div className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] sm:bottom-5 right-5 left-5 md:left-auto md:w-full md:max-w-sm z-[var(--z-toast)] flex flex-col gap-2 pointer-events-none">
+      {toasts.map((toast) => {
+        // Only errors and warnings interrupt a screen reader. Every add to a deck confirms with a
+        // toast, and an assertive one cut off whatever was being read each time.
+        const urgent = toast.variant === 'error' || toast.variant === 'warning';
+        return (
+          <div
+            key={toast.id}
+            className="pointer-events-auto rounded-xl border border-line bg-surface-1 shadow-lg animate-toast-enter"
           >
-            {action.label}
-          </button>
-        ) : null}
-      </div>
+            <div
+              className="p-3.5 flex items-center justify-between gap-3"
+              role={urgent ? 'alert' : 'status'}
+              aria-live={urgent ? 'assertive' : 'polite'}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                {ICONS[toast.variant]}
+                <span className="text-sm font-medium text-fg">{toast.message}</span>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                {toast.action ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      toast.action?.onClick();
+                      onDismiss(toast.id);
+                    }}
+                    className="ghost-button px-2.5 py-1 text-xs"
+                  >
+                    {toast.action.label}
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => onDismiss(toast.id)}
+                  className="ghost-button p-1.5"
+                  aria-label={t('common.close')}
+                >
+                  <LuX aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-export default Toast;
+export default ToastStack;

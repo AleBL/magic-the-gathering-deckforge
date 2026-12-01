@@ -35,6 +35,17 @@ export function newGame(playerCount: number, startingLife: number, names: (index
   };
 }
 
+/** True once any counter has moved from where a new game starts it. */
+export function isGameInProgress(game: TableGame): boolean {
+  return game.players.some(
+    (player) =>
+      player.life !== game.startingLife ||
+      player.poison !== 0 ||
+      player.energy !== 0 ||
+      Object.values(player.commanderDamage).some((damage) => damage !== 0)
+  );
+}
+
 type Counter = 'life' | 'poison' | 'energy';
 
 export function adjust(game: TableGame, playerId: number, counter: Counter, delta: number): TableGame {

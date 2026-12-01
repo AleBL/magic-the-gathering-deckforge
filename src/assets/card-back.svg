@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880">
+  <!-- The library pile's card back: a matte sleeve in ink with a brass rule and the app mark.
+       It replaced the official Magic card back, a Wizards of the Coast trademark. -->
+  <defs>
+    <pattern id="weave" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="14" stroke="#262421" stroke-width="6"/>
+    </pattern>
+  </defs>
+  <rect width="630" height="880" rx="34" fill="#1c1a18"/>
+  <rect x="22" y="22" width="586" height="836" rx="22" fill="url(#weave)"/>
+  <rect x="22" y="22" width="586" height="836" rx="22" fill="none" stroke="#d6ae62" stroke-width="6"/>
+  <rect x="44" y="44" width="542" height="792" rx="14" fill="none" stroke="#d6ae62" stroke-opacity="0.45" stroke-width="2"/>
+  <g transform="translate(155 280) scale(5)"><rect x="16" y="4" width="32" height="42" rx="5" fill="none" stroke="#efe9de" stroke-width="4"/><path d="M6 48H58V53H46L42 57V60H22V57L18 53H6Z" fill="#efe9de"/><path d="M32 14L37.5 25L32 36L26.5 25Z" fill="#d6ae62"/></g>
+</svg>

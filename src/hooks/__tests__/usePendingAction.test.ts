@@ -12,9 +12,9 @@ describe('usePendingAction', () => {
 
   it('runs the handler for the dispatched command and clears the channel', () => {
     const onClear = vi.fn();
-    renderHook(() => usePendingAction({ 'clear-deck': onClear }));
+    renderHook(() => usePendingAction({ 'export-deck': onClear }));
 
-    act(() => dispatchPendingAction('clear-deck'));
+    act(() => dispatchPendingAction('export-deck'));
 
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(pending()).toBeNull();
@@ -22,7 +22,7 @@ describe('usePendingAction', () => {
 
   it('ignores commands it has no handler for', () => {
     const onClear = vi.fn();
-    renderHook(() => usePendingAction({ 'clear-deck': onClear }));
+    renderHook(() => usePendingAction({ 'export-deck': onClear }));
 
     act(() => dispatchPendingAction('playtest-deck'));
 
@@ -32,7 +32,7 @@ describe('usePendingAction', () => {
   // The channel is shared: each command is owned by exactly one mounted component.
   // Clearing a command nobody here handles would swallow it before its owner ran.
   it('leaves an unhandled command on the channel for its owner', () => {
-    renderHook(() => usePendingAction({ 'clear-deck': vi.fn() }));
+    renderHook(() => usePendingAction({ 'export-deck': vi.fn() }));
 
     act(() => dispatchPendingAction('focus-search'));
 
@@ -55,12 +55,12 @@ describe('usePendingAction', () => {
   it('runs the handler from the most recent render', () => {
     const stale = vi.fn();
     const fresh = vi.fn();
-    const { rerender } = renderHook(({ handler }) => usePendingAction({ 'clear-deck': handler }), {
+    const { rerender } = renderHook(({ handler }) => usePendingAction({ 'export-deck': handler }), {
       initialProps: { handler: stale }
     });
 
     rerender({ handler: fresh });
-    act(() => dispatchPendingAction('clear-deck'));
+    act(() => dispatchPendingAction('export-deck'));
 
     expect(stale).not.toHaveBeenCalled();
     expect(fresh).toHaveBeenCalledTimes(1);
@@ -68,9 +68,9 @@ describe('usePendingAction', () => {
 
   it('runs the handler once per dispatch, not once per re-render', () => {
     const onClear = vi.fn();
-    const { rerender } = renderHook(() => usePendingAction({ 'clear-deck': onClear }));
+    const { rerender } = renderHook(() => usePendingAction({ 'export-deck': onClear }));
 
-    act(() => dispatchPendingAction('clear-deck'));
+    act(() => dispatchPendingAction('export-deck'));
     rerender();
     rerender();
 

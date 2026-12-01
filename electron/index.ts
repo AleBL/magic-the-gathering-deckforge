@@ -24,13 +24,13 @@ app.commandLine.appendSwitch('log-level', '3');
 // renderer ever calls. Trade-off: style-src still keeps 'unsafe-inline', now for a single
 // reason — useProxyPrint appends a <style id="proxy-print-override"> whose @page rule is
 // built from the chosen paper size, and Chromium refuses to apply it without the keyword.
-// The boot spinner no longer needs it (its CSS is bundled in src/style/loader.css), and
-// Google Fonts never did: a remote stylesheet link costs an origin here, not 'unsafe-inline'.
+// The boot spinner no longer needs it (its CSS is bundled in src/style/loader.css). The fonts
+// are bundled too (@fontsource-variable), so no font origin is allowed.
 const CSP_DEV = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   "img-src 'self' data: https:",
   "connect-src 'self' https: ws:"
 ].join('; ');
@@ -38,8 +38,8 @@ const CSP_DEV = [
 const CSP_PROD = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   "img-src 'self' data: https:",
   "connect-src 'self' https://api.scryfall.com",
   "object-src 'none'",

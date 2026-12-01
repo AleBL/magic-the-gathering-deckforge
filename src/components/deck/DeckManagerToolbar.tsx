@@ -6,33 +6,27 @@ import {
   LuColumns2,
   LuFileInput,
   LuHistory,
+  LuCheck,
   LuLightbulb,
   LuPlus,
-  LuSave,
-  LuTrash2,
-  LuWandSparkles,
-  LuX
+  LuWandSparkles
 } from 'react-icons/lu';
 import { Deck } from '../../types/Deck';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
-import { deckActionLabels } from '../../utils/deckActionLabels';
+import { AutosaveIndicator } from './AutosaveIndicator';
 
 interface DeckManagerToolbarProps {
   selectedDeck: Deck | null;
   showDeckList: boolean;
   onToggleDeckList: () => void;
   editingDeckId: string | null;
-  /** Name of the deck being edited — used to make save/clear targets explicit. */
-  editingDeckName: string;
-  currentDeckCount: number;
   hasSavedDecks: boolean;
   showImportExportDropdown: boolean;
   setShowImportExportDropdown: (value: boolean) => void;
-  onSaveChanges: () => void;
-  onSaveAsNew: () => void;
-  onCancelEdit: () => void;
-  onOpenSaveDialog: () => void;
-  onClearDeck: () => void;
+  /** Leaves the editor. The deck is already saved, so nothing is asked. */
+  onFinishEditing: () => void;
+  /** Asks for a name and a format, then opens the new deck in the editor. */
+  onNewDeck: () => void;
   onOpenTextImport: () => void;
   onImportFile: (event: ChangeEvent<HTMLInputElement>) => void;
   onExportAll: () => void;
@@ -41,22 +35,17 @@ interface DeckManagerToolbarProps {
   onOpenSuggestions?: () => void;
 }
 
-/** Header for the deck manager: title, info tooltip, and the save/clear/import-export toolbar. */
+/** Header for the deck manager: title, info tooltip, and the editing/import-export toolbar. */
 export function DeckManagerToolbar({
   selectedDeck,
   showDeckList,
   onToggleDeckList,
   editingDeckId,
-  editingDeckName,
-  currentDeckCount,
   hasSavedDecks,
   showImportExportDropdown,
   setShowImportExportDropdown,
-  onSaveChanges,
-  onSaveAsNew,
-  onCancelEdit,
-  onOpenSaveDialog,
-  onClearDeck,
+  onFinishEditing,
+  onNewDeck,
   onOpenTextImport,
   onImportFile,
   onExportAll,
@@ -66,10 +55,6 @@ export function DeckManagerToolbar({
   const { t } = useTranslation();
   useEscapeKey(() => setShowImportExportDropdown(false), showImportExportDropdown);
 
-  // Make the save/clear targets explicit: name the deck being edited, or call
-  // out that the unsaved deck is temporary. On small screens the buttons
-  // collapse to icons and these strings become their accessible names.
-  const { saveLabel, clearLabel } = deckActionLabels(t, editingDeckId, editingDeckName);
   // Icon-only on small screens, but keep a >=44px hit area.
   const responsiveActionClasses = 'max-sm:w-11 max-sm:h-11 max-sm:p-0 max-sm:justify-center';
   const labelClasses = 'hidden sm:inline-block sm:max-w-56 truncate';
@@ -132,69 +117,47 @@ export function DeckManagerToolbar({
                 </button>
               ) : null}
 
+              {/* Every change is already saved: the editor offers the history as its undo and a
+                  plain "Done" to leave, instead of Save, Save as new, Cancel and Clear. */}
               {editingDeckId ? (
                 <>
+                  <AutosaveIndicator />
                   <button
-                    id="save-changes-btn"
                     type="button"
-                    onClick={onSaveChanges}
+                    onClick={onOpenHistory}
+                    className="deck-toolbar-btn"
+                    title={t('deck.versionHistory')}
+                  >
+                    <LuHistory className="text-xs shrink-0" />
+                    <span className="hidden sm:inline">{t('deck.versionHistory')}</span>
+                  </button>
+                  <button
+                    id="finish-editing-btn"
+                    type="button"
+                    onClick={onFinishEditing}
                     className={`primary-button text-xs py-1.5 px-3 ${responsiveActionClasses}`}
-                    aria-label={saveLabel}
-                    title={saveLabel}
+                    aria-label={t('deck.finishEditing')}
+                    title={t('deck.finishEditing')}
                   >
-                    <LuSave className="text-xs shrink-0" />
-                    <span className={labelClasses}>{saveLabel}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onSaveAsNew}
-                    className={`secondary-button text-xs py-1.5 px-3 ${responsiveActionClasses}`}
-                    aria-label={t('deck.saveAsNew')}
-                    title={t('deck.saveAsNew')}
-                  >
-                    <LuPlus className="text-xs shrink-0" />
-                    <span className={labelClasses}>{t('deck.saveAsNew')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onCancelEdit}
-                    className={`ghost-button text-xs py-1.5 px-3 ${responsiveActionClasses}`}
-                    aria-label={t('common.cancel')}
-                    title={t('common.cancel')}
-                  >
-                    <LuX className="text-xs shrink-0" />
-                    <span className={labelClasses}>{t('common.cancel')}</span>
+                    <LuCheck className="text-xs shrink-0" />
+                    <span className={labelClasses}>{t('deck.finishEditing')}</span>
                   </button>
                 </>
-              ) : (
-                <button
-                  id="save-deck-btn"
-                  type="button"
-                  onClick={onOpenSaveDialog}
-                  disabled={currentDeckCount === 0}
-                  className={`primary-button text-xs py-1.5 px-3 ${responsiveActionClasses}`}
-                  aria-label={`${saveLabel} (${currentDeckCount} ${t('common.cards')})`}
-                  title={`${saveLabel} (${currentDeckCount} ${t('common.cards')})`}
-                >
-                  <LuSave className="text-xs shrink-0" />
-                  <span className={labelClasses}>
-                    {saveLabel} ({currentDeckCount} {t('common.cards')})
-                  </span>
-                </button>
-              )}
+              ) : null}
 
-              <button
-                id="clear-deck-btn"
-                type="button"
-                onClick={onClearDeck}
-                disabled={currentDeckCount === 0}
-                className={`secondary-button text-xs py-1.5 px-3 text-danger hover:text-danger ${responsiveActionClasses}`}
-                aria-label={clearLabel}
-                title={clearLabel}
-              >
-                <LuTrash2 className="text-xs shrink-0" />
-                <span className={labelClasses}>{clearLabel}</span>
-              </button>
+              {!editingDeckId ? (
+                <button
+                  id="new-deck-btn"
+                  type="button"
+                  onClick={onNewDeck}
+                  className={`primary-button text-xs py-1.5 px-3 ${responsiveActionClasses}`}
+                  aria-label={t('deck.newDeck')}
+                  title={t('deck.newDeck')}
+                >
+                  <LuPlus className="text-xs shrink-0" />
+                  <span className={labelClasses}>{t('deck.newDeck')}</span>
+                </button>
+              ) : null}
 
               {/* Import/Export is for assembling decks, not mid-edit — hide it while editing. */}
               {!editingDeckId ? (

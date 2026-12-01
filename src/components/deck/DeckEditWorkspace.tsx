@@ -64,16 +64,24 @@ export default function DeckEditWorkspace({ search, deck, onDropCard }: DeckEdit
         </button>
       </div>
 
+      {/* Named regions: the same card can show in both panes, and a screen reader (or a test)
+          needs to tell the search results from the deck. */}
       <div className="deck-edit-panes">
-        <div className={`deck-edit-pane-search ${mobileView === 'search' ? '' : 'hidden md:block'}`}>{search}</div>
-        <div
+        <section
+          aria-label={t('search.searchButton')}
+          className={`deck-edit-pane-search ${mobileView === 'search' ? '' : 'hidden md:block'}`}
+        >
+          {search}
+        </section>
+        <section
+          aria-label={t('deck.currentDeck')}
           className={`deck-edit-pane-deck ${isDropTarget ? 'deck-edit-pane-deck-drop' : ''} ${mobileView === 'deck' ? '' : 'hidden md:block'}`}
           onDragOver={handleDragOver}
           onDragLeave={() => setIsDropTarget(false)}
           onDrop={handleDrop}
         >
           {deck}
-        </div>
+        </section>
       </div>
     </div>
   );

@@ -16,14 +16,6 @@ interface DeckManagerModalsProps {
   readonly showToast: ShowToastFn;
   readonly editDeckInfoTitle: string;
 
-  readonly showSaveDialog: boolean;
-  readonly deckName: string;
-  readonly deckFormat: DeckFormat;
-  readonly onDeckNameChange: (name: string) => void;
-  readonly onDeckFormatChange: (format: DeckFormat) => void;
-  readonly onSaveDeck: () => void;
-  readonly onCancelSaveDialog: () => void;
-
   readonly deckInfoEdit: Deck | null;
   readonly infoName: string;
   readonly infoFormat: DeckFormat;
@@ -37,6 +29,8 @@ interface DeckManagerModalsProps {
 
   readonly isHistoryOpen: boolean;
   readonly selectedDeck: Deck | null;
+  /** The deck whose history opens: the one being viewed, or the one being edited. */
+  readonly historyDeck: Deck | null;
   readonly onRestoreVersion: (version: {
     deckId: string;
     name: string;
@@ -85,13 +79,6 @@ interface DeckManagerModalsProps {
 export function DeckManagerModals({
   showToast,
   editDeckInfoTitle,
-  showSaveDialog,
-  deckName,
-  deckFormat,
-  onDeckNameChange,
-  onDeckFormatChange,
-  onSaveDeck,
-  onCancelSaveDialog,
   deckInfoEdit,
   infoName,
   infoFormat,
@@ -103,6 +90,7 @@ export function DeckManagerModals({
   onCloseDialog,
   isHistoryOpen,
   selectedDeck,
+  historyDeck,
   onRestoreVersion,
   onCloseHistory,
   isSuggestionsOpen,
@@ -136,17 +124,6 @@ export function DeckManagerModals({
 }: DeckManagerModalsProps) {
   return (
     <>
-      {showSaveDialog ? (
-        <DeckSaveDialog
-          deckName={deckName}
-          deckFormat={deckFormat}
-          onDeckNameChange={onDeckNameChange}
-          onDeckFormatChange={onDeckFormatChange}
-          onSave={onSaveDeck}
-          onCancel={onCancelSaveDialog}
-        />
-      ) : null}
-
       {deckInfoEdit ? (
         <DeckSaveDialog
           deckName={infoName}
@@ -168,12 +145,13 @@ export function DeckManagerModals({
           onConfirm={dialogState.onConfirm}
           onCancel={onCloseDialog}
           variant={dialogState.variant}
+          confirmLabel={dialogState.confirmLabel}
         />
       ) : null}
 
-      {isHistoryOpen && selectedDeck ? (
+      {isHistoryOpen && historyDeck ? (
         <DeckVersionHistoryModal
-          deck={selectedDeck}
+          deck={historyDeck}
           onRestore={(version) => {
             onRestoreVersion(version);
             onCloseHistory();

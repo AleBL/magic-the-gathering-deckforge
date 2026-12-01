@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { LuMinus, LuPlus } from 'react-icons/lu';
+import { LuListPlus, LuMinus, LuPlus } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { DeckZone } from '../../types/enums';
 
@@ -7,24 +7,37 @@ interface CardItemHoverControlsProps {
   readonly card: Card;
   readonly showRemoveButton: boolean;
   readonly onAddToDeck?: (card: Card) => void;
+  /** A search result with the add bar under it: the bar is the add, not a hover "+". */
+  readonly hideAdd?: boolean;
   readonly onRemoveFromDeck?: (card: Card) => void;
   readonly onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
 }
 
-/** The hover-only bottom bar: remove, zone move, and add-copy buttons. */
+/**
+ * The bottom bar: remove, zone move, and add buttons. It fades in on hover and on keyboard
+ * focus, so Tab never lands on a control nobody can see.
+ */
 export function CardItemHoverControls({
   card,
   showRemoveButton,
-  onAddToDeck,
+  onAddToDeck: onAddProp,
+  hideAdd = false,
   onRemoveFromDeck,
   onUpdateCardZone
 }: CardItemHoverControlsProps) {
   const { t } = useTranslation();
+  const onAddToDeck = hideAdd ? undefined : onAddProp;
 
   if (!onAddToDeck && !onRemoveFromDeck && !onUpdateCardZone) return null;
 
+  // On a deck card the button adds one more copy. On a search result it adds the card to the
+  // deck, so it gets its own name and the list icon: the collection stepper beside it already
+  // owns the bare "+".
+  const addLabel = showRemoveButton ? t('cardDetails.addCopy') : t('cardDetails.addToDeck');
+  const AddIcon = showRemoveButton ? LuPlus : LuListPlus;
+
   return (
-    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-row gap-2 opacity-0 group-hover:opacity-100 transition-opacity z-30 pointer-events-none items-center justify-center bg-black/40 backdrop-blur-md p-1.5 rounded-full shadow-lg border border-white/10">
+    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-row gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity z-30 pointer-events-none items-center justify-center bg-black/65 p-1.5 rounded-full shadow-lg border border-white/10">
       {showRemoveButton && onRemoveFromDeck && (
         <button
           type="button"
@@ -52,6 +65,7 @@ export function CardItemHoverControls({
                 : 'bg-slate-700/80 text-gray-300 hover:bg-surface-3 hover:text-white'
             }`}
             title={t('deck.printFilters.main')}
+            aria-label={t('deck.printFilters.main')}
           >
             M
           </button>
@@ -67,6 +81,7 @@ export function CardItemHoverControls({
                 : 'bg-slate-700/80 text-gray-300 hover:bg-surface-3 hover:text-white'
             }`}
             title={t('deck.printFilters.sideboard')}
+            aria-label={t('deck.printFilters.sideboard')}
           >
             S
           </button>
@@ -82,6 +97,7 @@ export function CardItemHoverControls({
                 : 'bg-slate-700/80 text-gray-300 hover:bg-warning hover:text-on-warning'
             }`}
             title={t('deck.printFilters.maybeboard')}
+            aria-label={t('deck.printFilters.maybeboard')}
           >
             ?
           </button>
@@ -94,10 +110,11 @@ export function CardItemHoverControls({
             e.stopPropagation();
             onAddToDeck(card);
           }}
-          className="w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs sm:text-[10px] font-semibold shadow-md hover:bg-primary-hover transition pointer-events-auto"
-          title={t('cardDetails.addCopy')}
+          className="w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-sm sm:text-xs font-semibold shadow-md hover:bg-primary-hover transition pointer-events-auto"
+          title={addLabel}
+          aria-label={addLabel}
         >
-          <LuPlus />
+          <AddIcon />
         </button>
       )}
     </div>

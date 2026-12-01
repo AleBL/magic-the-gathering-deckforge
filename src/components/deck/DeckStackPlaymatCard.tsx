@@ -83,11 +83,7 @@ export function DeckStackPlaymatCard({
         tabIndex={0}
         aria-label={card.printed_name || card.name}
         className={`deck-stack-main-card ${
-          isBanned
-            ? 'border-danger shadow-[0_0_10px_rgba(239,68,68,0.5)]'
-            : isRestricted
-              ? 'border-warning shadow-[0_0_10px_rgba(245,158,11,0.4)]'
-              : 'border-line-strong hover:border-accent/50'
+          isBanned ? 'border-danger' : isRestricted ? 'border-warning' : 'border-line-strong hover:border-accent/50'
         }`}
         data-has-stack={count > 1 ? 'true' : 'false'}
         onClick={() => onSelectCard(card)}
@@ -151,7 +147,7 @@ export function DeckStackPlaymatCard({
 
         {isRemovable ? (
           <div className="absolute top-1.5 right-1.5 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity z-20 items-end">
-            <div className="flex gap-1.5 bg-black/40 backdrop-blur-md p-1 rounded-full border border-white/10 shadow-lg">
+            <div className="flex gap-1.5 bg-black/65 p-1 rounded-full border border-white/10 shadow-lg">
               <button
                 type="button"
                 onClick={(e) => {
@@ -177,7 +173,7 @@ export function DeckStackPlaymatCard({
             </div>
 
             {onUpdateCardZone && card.zone ? (
-              <div className="flex gap-1 bg-black/40 backdrop-blur-md p-1 rounded-full border border-white/10 shadow-lg pointer-events-auto mt-1 flex-col items-center">
+              <div className="flex gap-1 bg-black/65 p-1 rounded-full border border-white/10 shadow-lg pointer-events-auto mt-1 flex-col items-center">
                 <button
                   type="button"
                   onClick={(e) => {

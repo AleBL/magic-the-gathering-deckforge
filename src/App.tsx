@@ -33,7 +33,7 @@ function App() {
   const { motionEnabled } = useVisualEffects();
   useGlobalRipple();
   const [activeTab, setActiveTab] = useState<AppTab>('search');
-  const { toastMessage, toastVariant, toastAction, showToast } = useToast();
+  const { toasts, showToast, dismissToast } = useToast();
   const isOnline = useOnlineStatus();
 
   const editingDeck = useDeckStore((state) => state.editingDeck);
@@ -56,11 +56,6 @@ function App() {
     dispatchPendingAction('playtest-deck');
   }, []);
 
-  const handleClearDeck = useCallback(() => {
-    setActiveTab('deck');
-    dispatchPendingAction('clear-deck');
-  }, []);
-
   const handleEscape = useCallback(() => {
     emitAppEvent(APP_EVENTS.escape);
   }, []);
@@ -69,8 +64,7 @@ function App() {
     onSearchFocus: handleSearchFocus,
     onEscape: handleEscape,
     onSaveDeck: handleSaveDeck,
-    onPlaytest: handlePlaytest,
-    onClearDeck: handleClearDeck
+    onPlaytest: handlePlaytest
   });
 
   // On startup, a `?deck=` share link hands its payload to the deck manager and
@@ -129,29 +123,12 @@ function App() {
     }
   }, [isOnline, showToast, t]);
 
-  useEffect(() => {
-    const safeWindow = window as unknown as {
-      electronAPI?: {
-        on: (channel: string, listener: () => void) => () => void;
-      };
-    };
-
-    const ipc = safeWindow.electronAPI;
-    if (ipc) {
-      const unsubscribe = ipc.on('menu-clear-deck', handleClearDeck);
-      return () => {
-        if (unsubscribe) unsubscribe();
-      };
-    }
-  }, [handleClearDeck]);
-
   return (
     <RootLayout
       activeTab={activeTab}
       setActiveTab={setActiveTab}
-      toastMessage={toastMessage}
-      toastVariant={toastVariant}
-      toastAction={toastAction}
+      toasts={toasts}
+      onDismissToast={dismissToast}
       isOnline={isOnline}
     >
       {/* h-full keeps the h-full/flex chain from .page-container intact so each

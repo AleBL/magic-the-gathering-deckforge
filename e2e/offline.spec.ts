@@ -39,7 +39,10 @@ async function goOffline(page: Page) {
 async function openTokensTab(page: Page, cardName: string) {
   await page.getByRole('combobox', { name: 'Search cards...' }).fill(cardName);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await page.getByRole('button', { name: 'Add copy' }).first().click();
+  await page
+    .getByRole('button', { name: /^Add .+ to / })
+    .first()
+    .click();
   await page.getByRole('button', { name: 'My Decks' }).click();
   await page.getByRole('button', { name: /^Tokens \(/ }).click();
 }
@@ -81,13 +84,19 @@ test.describe('offline', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await appPage.getByRole('button', { name: 'Add copy' }).first().click();
+    await appPage
+      .getByRole('button', { name: /^Add .+ to / })
+      .first()
+      .click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
 
     // The row's own interactive element, not the wrapper around it. `.deck-list-compact > *`
     // resolves to the div carrying the list's enter/leave animation, which is replaced as the
     // animation settles — Playwright kept losing it mid-click and retrying until the timeout.
-    const deckRow = appPage.getByRole('button', { name: 'Lightning Bolt' }).first();
+    const deckRow = appPage
+      .getByRole('region', { name: 'Current deck' })
+      .getByRole('button', { name: 'Lightning Bolt', exact: true })
+      .first();
     await expect(deckRow).toBeVisible();
 
     // Open and close the modal once while still online. Under `vite dev` its modules arrive as

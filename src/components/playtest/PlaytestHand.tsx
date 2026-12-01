@@ -76,7 +76,7 @@ const PlaytestHandCard = memo(
               <span className="text-[11px] font-semibold text-white bg-black/50 p-1 rounded leading-tight line-clamp-3 shadow-md">
                 {card.printed_name || card.name}
               </span>
-              <span className="text-[9px] font-semibold text-slate-400 capitalize">
+              <span className="text-[11px] font-semibold text-slate-400 capitalize">
                 {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
               </span>
             </div>
@@ -180,7 +180,7 @@ export function PlaytestHand() {
           {t('playtest.hand')} ({hand.length})
         </span>
         {!isMulliganPhase && hand.length > 0 ? (
-          <span className="text-[9px] sm:text-[10px] text-fg-muted normal-case font-normal">
+          <span className="text-[11px] sm:text-xs text-fg-muted normal-case font-normal">
             {t('playtest.clickCardHint')}
           </span>
         ) : null}

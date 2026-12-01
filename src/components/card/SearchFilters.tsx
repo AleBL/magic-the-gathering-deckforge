@@ -34,7 +34,7 @@ interface SearchFiltersProps {
 const MOBILE_QUERY = '(max-width: 639px)';
 
 const FIELD_CLASS =
-  'w-full px-3 py-2.5 bg-surface-2 border border-line rounded-xl text-sm font-semibold text-fg-secondary focus:ring-2 focus:ring-focus focus:border-accent/50 transition placeholder:font-normal placeholder:text-gray-400 shadow-inner dark:shadow-none hover:bg-surface-2';
+  'w-full px-3 py-2.5 bg-surface-2 border border-line rounded-xl text-sm font-semibold text-fg-secondary focus:ring-2 focus:ring-focus focus:border-accent/50 transition placeholder:font-normal placeholder:text-fg-muted shadow-inner dark:shadow-none hover:bg-surface-2';
 
 function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOracleTag }: SearchFiltersProps) {
   const { t } = useTranslation();
@@ -185,7 +185,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
             value={filters.cmc}
             onChange={(e) => setCmc(e.target.value)}
             placeholder={t('search.cmcPlaceholder')}
-            className="w-full px-3 py-2.5 bg-surface-2 border border-line rounded-xl text-sm font-semibold text-fg-secondary focus:ring-2 focus:ring-focus focus:border-accent/50 transition placeholder:font-normal placeholder:text-gray-400 shadow-inner dark:shadow-none hover:bg-surface-2"
+            className="w-full px-3 py-2.5 bg-surface-2 border border-line rounded-xl text-sm font-semibold text-fg-secondary focus:ring-2 focus:ring-focus focus:border-accent/50 transition placeholder:font-normal placeholder:text-fg-muted shadow-inner dark:shadow-none hover:bg-surface-2"
           />
         </div>
       </div>

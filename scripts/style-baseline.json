@@ -1,15 +1,16 @@
 {
-  "rawHue": 31,
-  "rawNeutral": 330,
+  "rawHue": 30,
+  "rawNeutral": 312,
   "transitionAll": 0,
   "heavyWeights": 0,
   "uppercase": 4,
   "wideTracking": 0,
-  "backdropBlur": 42,
+  "backdropBlur": 26,
   "hoverMotion": 6,
   "gradients": 8,
   "loopAnimations": 3,
   "coloredShadows": 0,
   "jsUppercase": 0,
-  "inkOnOwnFill": 0
+  "inkOnOwnFill": 0,
+  "tinyText": 119
 }

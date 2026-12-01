@@ -19,25 +19,28 @@ export function CardItemStatusBadges({
 }: CardItemStatusBadgesProps) {
   const { t } = useTranslation();
 
+  // The badges sit at the top of the art box, not on the frame's top bar: there they covered the
+  // card name and the mana cost, the two things a player reads first. The fills are solid, so
+  // they carry no backdrop blur.
   return (
     <>
       {isCommander && (
-        <div className="absolute top-2 left-2 z-10 bg-warning dark:bg-warning/90 backdrop-blur-sm text-on-warning px-2 py-0.5 rounded-full text-[10px] font-semibold shadow-lg border border-warning flex items-center gap-1 select-none">
-          <LuCrown className="text-xs shrink-0" />
+        <div className="absolute top-[12%] left-2 z-10 bg-warning text-on-warning px-2 py-0.5 rounded-full text-xs font-semibold shadow-md border border-warning flex items-center gap-1 select-none">
+          <LuCrown className="shrink-0" aria-hidden="true" />
           {t('cardDetails.commanderBadge')}
         </div>
       )}
 
       {isBanned && (
-        <div className="absolute top-2 right-2 z-10 bg-danger backdrop-blur-sm text-on-danger px-2.5 py-0.5 rounded-full text-[9px] font-semibold shadow-lg border border-danger flex items-center gap-1 select-none">
-          <LuBan className="text-[9px] shrink-0 animate-spin-slow" />
+        <div className="absolute top-[12%] right-2 z-10 bg-danger text-on-danger px-2 py-0.5 rounded-full text-[11px] font-semibold shadow-md border border-danger flex items-center gap-1 select-none">
+          <LuBan className="shrink-0" aria-hidden="true" />
           {t('cardDetails.banned')}
         </div>
       )}
 
       {isRestricted && (
-        <div className="absolute top-2 right-2 z-10 bg-warning dark:bg-warning/90 backdrop-blur-sm text-on-warning px-2.5 py-0.5 rounded-full text-[9px] font-semibold shadow-lg border border-warning flex items-center gap-1 select-none">
-          <LuTriangleAlert className="text-[9px] shrink-0" />
+        <div className="absolute top-[12%] right-2 z-10 bg-warning text-on-warning px-2 py-0.5 rounded-full text-[11px] font-semibold shadow-md border border-warning flex items-center gap-1 select-none">
+          <LuTriangleAlert className="shrink-0" aria-hidden="true" />
           {t('cardDetails.restricted')}
         </div>
       )}
@@ -45,15 +48,15 @@ export function CardItemStatusBadges({
       {isInvalid && (
         <div
           title={t('cardDetails.invalidInFormatHint')}
-          className="absolute top-2 right-2 z-10 bg-surface-3 backdrop-blur-sm text-fg px-2.5 py-0.5 rounded-full text-[9px] font-semibold shadow-lg border border-accent/50 flex items-center gap-1 select-none"
+          className="absolute top-[12%] right-2 z-10 bg-surface-3 text-fg px-2 py-0.5 rounded-full text-[11px] font-semibold shadow-md border border-accent/50 flex items-center gap-1 select-none"
         >
-          <LuCircleX className="text-[9px] shrink-0" />
+          <LuCircleX className="shrink-0" aria-hidden="true" />
           {t('cardDetails.invalidInFormat')}
         </div>
       )}
 
       {isInactiveToken && (
-        <div className="absolute top-2 left-2 z-10 bg-slate-800/95 dark:bg-slate-900/95 backdrop-blur-sm text-slate-350 dark:text-slate-400 px-2 py-0.5 rounded-md text-[9px] font-semibold shadow-md border border-slate-700/60 flex items-center gap-1 select-none">
+        <div className="absolute top-[12%] left-2 z-10 bg-slate-800/95 dark:bg-slate-900/95 text-slate-350 dark:text-slate-400 px-2 py-0.5 rounded-md text-[11px] font-semibold shadow-md border border-slate-700/60 flex items-center gap-1 select-none">
           <span className="w-1 h-1 rounded-full bg-slate-400" />
           {t('common.inactive')}
         </div>

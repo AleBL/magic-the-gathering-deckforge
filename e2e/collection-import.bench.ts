@@ -122,7 +122,7 @@ async function countStoredCopies(page: Page) {
 /** Opens the collection tab and hands back the (hidden) CSV input. */
 async function openImport(page: Page) {
   await page.getByRole('button', { name: 'Collection' }).click();
-  await expect(page.getByRole('button', { name: 'Import CSV' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'More' })).toBeVisible();
   return page.locator('input[type="file"][accept*="csv"]');
 }
 
@@ -141,7 +141,7 @@ test.describe('collection CSV import at scale', () => {
 
     // The progress panel is the thing that was missing: a 10k import is tens of seconds long.
     await expect(appPage.getByText(/rows processed/i)).toBeVisible({ timeout: 30_000 });
-    await expect(appPage.getByRole('alert')).toContainText(/cards imported/i, { timeout: 570_000 });
+    await expect(appPage.getByRole('status').filter({ hasText: /cards imported/i })).toBeVisible({ timeout: 570_000 });
     const totalMs = Date.now() - startedAt;
 
     // eslint-disable-next-line no-console
@@ -198,7 +198,7 @@ test.describe('collection CSV import at scale', () => {
 
     const resumedAt = Date.now();
     await resumeInput.setInputFiles(CSV);
-    await expect(appPage.getByRole('alert')).toContainText(/cards imported/i, { timeout: 570_000 });
+    await expect(appPage.getByRole('status').filter({ hasText: /cards imported/i })).toBeVisible({ timeout: 570_000 });
 
     const resume = {
       scryfallRequests: stub.requests,

@@ -5,6 +5,7 @@ import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
 import { DeckFormat } from '../../types/Deck';
 import { groupCardsByUnique } from '../../utils/deckGrouping';
+import { CardAddBar } from './CardAddBar';
 
 interface CardGridProps {
   cards: Card[];
@@ -22,6 +23,12 @@ interface CardGridProps {
   onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
   stackDuplicates?: boolean;
   showCollectionControls?: boolean;
+  collectionReadOnly?: boolean;
+  /** Search results: the labelled add bar under each card (see CardItem). */
+  showAddBar?: boolean;
+  /** Copies per card name in the open deck. */
+  inDeckCounts?: ReadonlyMap<string, number>;
+  addTargetName?: string | null;
   showPrintingBadge?: boolean;
   isAddDraggable?: boolean;
 }
@@ -49,6 +56,10 @@ function CardGrid({
   onUpdateCardZone,
   stackDuplicates = false,
   showCollectionControls = false,
+  collectionReadOnly = false,
+  showAddBar = false,
+  inDeckCounts,
+  addTargetName = null,
   showPrintingBadge = false,
   isAddDraggable = false
 }: CardGridProps) {
@@ -86,11 +97,21 @@ function CardGrid({
               isEditMode={isEditMode}
               onUpdateCardZone={onUpdateCardZone}
               showCollectionControls={showCollectionControls}
+              collectionReadOnly={collectionReadOnly}
+              hideHoverAdd={showAddBar}
               showPrintingBadge={showPrintingBadge}
               isAddDraggable={isAddDraggable}
             />
             {count > 1 ? <span className="deck-stack-count-badge">{count}x</span> : null}
           </div>
+          {showAddBar && onAddToDeck ? (
+            <CardAddBar
+              card={card}
+              onAdd={onAddToDeck}
+              inDeckCount={inDeckCounts?.get(card.name) ?? 0}
+              targetName={addTargetName}
+            />
+          ) : null}
         </div>
       ))}
     </div>

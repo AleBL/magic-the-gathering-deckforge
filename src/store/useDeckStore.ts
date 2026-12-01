@@ -3,7 +3,10 @@ import { Card } from '../types/Card';
 import { DeckFormat, DeckRelatedToken } from '../types/Deck';
 import { DeckFormatType, DeckZone } from '../types/enums';
 import { deckEntryId, newDeckEntryId, withDeckEntryIds } from '../utils/deckEntry';
-import { flushDraft, readDraft, writeDraft } from './draftStorage';
+import { newId } from '../utils/id';
+import i18n from '../plugins/i18n';
+import { flushDraft, readDraft, StoredDraft, writeDraft } from './draftStorage';
+import { flushDeckWrite, scheduleDeckWrite, snapshotDeck, WorkingDeck } from './deckAutosave';
 
 interface EditingDeckState {
   deckId: string | null;
@@ -77,7 +80,8 @@ export type PendingAction =
   | 'open-search-filters'
   | 'save-deck'
   | 'save-deck-as-new'
-  | 'clear-deck'
+  | 'finish-editing'
+  | 'new-deck'
   | 'playtest-deck'
   | 'print-proxies'
   | 'export-deck'
@@ -97,12 +101,25 @@ const INITIAL_EDITING_STATE: EditingDeckState = {
   deckNotes: ''
 };
 
-const initialDraft = readDraft();
+const initialSession = readDraft();
+
+/**
+ * The session reopens the deck that was open. A draft stored before autosave has cards but no
+ * deck: it becomes a new deck, named on its first write (i18n may not be ready this early).
+ */
+const initialEditingDeck = (session: StoredDraft): EditingDeckState => {
+  if (session.deck) {
+    const { id, name, format, notes } = session.deck;
+    return { deckId: id, deckName: name, deckFormat: format, deckNotes: notes ?? '' };
+  }
+  if (session.cards.length > 0) return { ...INITIAL_EDITING_STATE, deckId: newId() };
+  return INITIAL_EDITING_STATE;
+};
 
 export const useDeckStore = create<DeckStoreState>((set) => ({
-  currentDeck: withDeckEntryIds(initialDraft.cards),
-  currentDeckRelatedTokens: initialDraft.relatedTokens,
-  editingDeck: INITIAL_EDITING_STATE,
+  currentDeck: withDeckEntryIds(initialSession.cards),
+  currentDeckRelatedTokens: initialSession.relatedTokens,
+  editingDeck: initialEditingDeck(initialSession),
   pendingAction: null,
   selectedDeckSummary: null,
   savedDeckCount: 0,
@@ -213,32 +230,74 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
     })
 }));
 
-/**
- * Only the draft is persisted, and storage mirrors memory: opening a saved deck in the editor
- * (which includes saving the draft as a new deck) replaces the working list, so the stored
- * draft is cleared with it rather than coming back on the next reload.
- */
-const draftOf = (state: DeckStoreState) => ({
+/** The editing session as stored in localStorage (see draftStorage). */
+const sessionOf = (state: DeckStoreState): StoredDraft => {
+  const { deckId, deckName, deckFormat, deckNotes } = state.editingDeck;
+  return {
+    cards: state.currentDeck,
+    relatedTokens: state.currentDeckRelatedTokens,
+    ...(deckId ? { deck: { id: deckId, name: deckName, format: deckFormat, notes: deckNotes } } : {})
+  };
+};
+
+const workingDeckOf = (state: DeckStoreState, deckId: string): WorkingDeck => ({
+  id: deckId,
+  name: state.editingDeck.deckName,
+  format: state.editingDeck.deckFormat,
+  notes: state.editingDeck.deckNotes,
   cards: state.currentDeck,
   relatedTokens: state.currentDeckRelatedTokens
 });
 
+/**
+ * Persistence. The working deck is autosaved to IndexedDB (deckAutosave) and the session is
+ * mirrored to localStorage, so a reload reopens the same deck.
+ */
 useDeckStore.subscribe((state, previous) => {
-  if (state.editingDeck.deckId) {
-    if (!previous.editingDeck.deckId) writeDraft({ cards: [], relatedTokens: [] });
+  const { editingDeck } = state;
+
+  // A deck exists from its first card: adding to an empty workspace starts a new deck. This
+  // also covers a list loaded without an id ("new deck from this", importing into no deck).
+  if (!editingDeck.deckId && state.currentDeck.length > 0) {
+    useDeckStore.setState({
+      editingDeck: { ...editingDeck, deckId: newId(), deckName: editingDeck.deckName || i18n.t('deck.unnamedDeck') }
+    });
     return;
   }
+
   const unchanged =
     state.currentDeck === previous.currentDeck &&
     state.currentDeckRelatedTokens === previous.currentDeckRelatedTokens &&
     state.editingDeck === previous.editingDeck;
   if (unchanged) return;
-  writeDraft(draftOf(state));
+
+  const deckId = editingDeck.deckId;
+  const previousId = previous.editingDeck.deckId;
+  // Leaving a deck (done, another deck opened, or deleted): land its last changes and keep a
+  // version of where the session ended. snapshotDeck flushes the waiting write first.
+  if (previousId && previousId !== deckId) void snapshotDeck(previousId);
+
+  writeDraft(sessionOf(state));
+  if (!deckId) return;
+
+  // Opening a stored deck: keep a version of it as it was before this session's edits. A deck
+  // created a moment ago has nothing stored yet, and the snapshot is skipped.
+  if (deckId !== previousId) void snapshotDeck(deckId);
+  scheduleDeckWrite(workingDeckOf(state, deckId));
 });
+
+// The session restored on boot may hold changes that never reached IndexedDB (the window
+// closed inside the write delay), and a pre-autosave draft has never been written at all.
+{
+  const state = useDeckStore.getState();
+  if (state.editingDeck.deckId) scheduleDeckWrite(workingDeckOf(state, state.editingDeck.deckId));
+}
 
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', () => {
-    const state = useDeckStore.getState();
-    if (!state.editingDeck.deckId) flushDraft(draftOf(state));
+    // localStorage is synchronous, so the session survives even if the IndexedDB write below
+    // does not finish before the page is gone.
+    flushDraft(sessionOf(useDeckStore.getState()));
+    void flushDeckWrite();
   });
 }
