@@ -21,7 +21,6 @@ import { DeckManagerDeckListLayout } from '../deck/DeckManagerDeckListLayout';
 import { useDeckTextImport } from '../../hooks/useDeckTextImport';
 import { useSuggestedLands } from '../../hooks/useSuggestedLands';
 import { useCardSizePreference } from '../../hooks/useCardSizePreference';
-import { useDeckInfoEditor } from '../../hooks/useDeckInfoEditor';
 import { useSelectedDeckSync } from '../../hooks/useSelectedDeckSync';
 import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingAction';
 import { flushDeckWrite, snapshotDeck } from '../../store/deckAutosave';
@@ -97,17 +96,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
   const [deckForCover, setDeckForCover] = useState<Deck | null>(null);
   const [deckToCompare, setDeckToCompare] = useState<Deck | null>(null);
   const [deckForTags, setDeckForTags] = useState<Deck | null>(null);
-  // Deck whose name/format is being edited via the reused save dialog.
-  const {
-    deckInfoEdit,
-    infoName,
-    infoFormat,
-    setInfoName,
-    setInfoFormat,
-    openDeckInfoEditor,
-    closeDeckInfoEditor,
-    handleSaveDeckInfo
-  } = useDeckInfoEditor({ saveEditedDeck, setSelectedDeck, showToast, showAlert });
 
   // Always-mounted file input for the mobile page menu's "import deck" item:
   // the toolbar's own input lives inside a dropdown that is hidden below `sm`.
@@ -367,6 +355,18 @@ function DeckManager({ showToast }: DeckManagerProps) {
     [setSelectedDeck]
   );
 
+  // A deck picked in the command palette. The palette switched to this tab first, so the
+  // request may arrive before the saved decks have loaded: it waits for them, and a deck that
+  // no longer exists is dropped once they have.
+  const pendingOpenDeckId = useDeckStore((state) => state.pendingOpenDeckId);
+  const setPendingOpenDeckId = useDeckStore((state) => state.setPendingOpenDeckId);
+  useEffect(() => {
+    if (!pendingOpenDeckId || savedDecks.length === 0) return;
+    setPendingOpenDeckId(null);
+    const deck = savedDecks.find((candidate) => candidate.id === pendingOpenDeckId);
+    if (deck) handleSelectDeck(deck);
+  }, [pendingOpenDeckId, savedDecks, setPendingOpenDeckId, handleSelectDeck]);
+
   // Keyboard shortcuts, command palette and the mobile page menu all arrive here.
   usePendingAction({
     'save-deck': handleSaveVersion,
@@ -383,6 +383,9 @@ function DeckManager({ showToast }: DeckManagerProps) {
       }
     },
     'export-all-decks': exportAllDecks,
+    'open-suggestions': () => {
+      if (editingDeckId && currentDeck.length > 0) setIsSuggestionsOpen(true);
+    },
     'import-deck-text': openTextImport,
     'import-sample-deck': openSampleImport,
     'import-deck-file': () => menuImportFileInputRef.current?.click(),
@@ -447,7 +450,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
       onUpdateCard={onUpdateCard}
       onSaveTokens={handleSaveTokens}
       deckRelatedTokens={selectedDeck ? selectedDeck.relatedTokens : deckRelatedTokens}
-      onEditInfo={openDeckInfoEditor}
     />
   );
 
@@ -558,14 +560,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
 
       <DeckManagerModals
         showToast={showToast}
-        editDeckInfoTitle={t('deck.editDeckInfo')}
-        deckInfoEdit={deckInfoEdit}
-        infoName={infoName}
-        infoFormat={infoFormat}
-        onInfoNameChange={setInfoName}
-        onInfoFormatChange={setInfoFormat}
-        onSaveDeckInfo={handleSaveDeckInfo}
-        onCloseDeckInfoEditor={closeDeckInfoEditor}
         dialogState={dialogState}
         onCloseDialog={closeDialog}
         isHistoryOpen={isHistoryOpen}

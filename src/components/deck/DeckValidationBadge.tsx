@@ -43,6 +43,18 @@ function DeckValidationBadge({ validation, formatKey, variant = 'full' }: DeckVa
     : null;
   const StatusIcon = validation.isValid ? LuCircleCheck : LuTriangleAlert;
 
+  // Valid is the ordinary state, so it is a line of text rather than a green panel: the panel
+  // outranked the list it described and, on a phone, pushed the first card off the screen.
+  // Only a problem earns the banner.
+  if (validation.isValid && !hasErrors) {
+    return (
+      <p className="flex items-center gap-2 text-sm text-fg-secondary">
+        <LuCircleCheck className="shrink-0 text-success" aria-hidden="true" />
+        {t('validation.validFor', { format })}
+      </p>
+    );
+  }
+
   return (
     <div className={`alert-banner ${validation.isValid ? 'alert-banner-success' : 'alert-banner-danger'}`}>
       <button

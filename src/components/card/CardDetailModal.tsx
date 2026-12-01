@@ -282,7 +282,7 @@ function CardDetailModal({
           <button
             type="button"
             onClick={requestClose}
-            className="absolute top-3 right-3 z-10 hidden sm:block text-gray-400 hover:text-fg-secondary transition-colors p-1.5 rounded-lg hover:bg-surface-2"
+            className="absolute top-3 right-3 z-10 hidden sm:block text-fg-muted hover:text-fg-secondary transition-colors p-1.5 rounded-lg hover:bg-surface-2"
             aria-label={t('common.close')}
           >
             <LuX className="text-base" />
@@ -351,28 +351,30 @@ function CardDetailModal({
                   handleIncrementCopies={handleIncrementCopies}
                   handleConfirmArtChange={handleConfirmArtChange}
                 />
-
-                {/* Action buttons (e.g., Add to Deck) */}
-                <CardDetailActions
-                  card={card}
-                  isDeckCard={isDeckCard}
-                  isToken={isToken}
-                  onAddCardToDeck={
-                    (isToken && onAddTokenToDeck) || onAddToDeck
-                      ? () => {
-                          if (isToken && onAddTokenToDeck) {
-                            onAddTokenToDeck(card);
-                          } else if (onAddToDeck) {
-                            onAddToDeck(card);
-                          }
-                          requestClose();
-                        }
-                      : undefined
-                  }
-                />
               </div>
             </div>
           </div>
+
+          {/* Outside the scroller, so "Add to deck" stays on screen however long the card's text
+              is. As a sticky footer inside it, it only held within its own short wrapper and
+              ended up below the fold on a phone. */}
+          <CardDetailActions
+            card={card}
+            isDeckCard={isDeckCard}
+            isToken={isToken}
+            onAddCardToDeck={
+              (isToken && onAddTokenToDeck) || onAddToDeck
+                ? () => {
+                    if (isToken && onAddTokenToDeck) {
+                      onAddTokenToDeck(card);
+                    } else if (onAddToDeck) {
+                      onAddToDeck(card);
+                    }
+                    requestClose();
+                  }
+                : undefined
+            }
+          />
         </div>
       </div>
 

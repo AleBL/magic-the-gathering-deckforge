@@ -140,7 +140,7 @@ DeckStats Component
 | ScrySurveilModal | Playtest "scry" action | Reorder top-deck cards |
 | PileExplorerModal | Click pile stat in DeckStats | Deep-dive card grouping by type |
 | AppShortcutsOverlay | Press Cmd+? | Display keyboard shortcuts |
-| CommandPalette | Press Cmd+K | Quick actions (save, playtest, export) |
+| CommandPalette | Press Cmd+K | Quick actions, open a saved deck by name, search cards for the typed text |
 | DeckCoverModal | Deck box → cover picker | Choose which card's art represents the deck |
 | DeckVersionHistoryModal | Deck actions → history | Restore or compare past snapshots |
 | DeckSuggestionsModal | Deck actions → suggestions | Cards that fit the deck being edited |

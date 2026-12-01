@@ -66,7 +66,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
         // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
         <div
           ref={contextMenuRef}
-          className="fixed z-[var(--z-playtest-menu)] bg-slate-900 border border-slate-700 shadow-2xl rounded-xl py-1 w-48 animate-fadeIn"
+          className="fixed z-[var(--z-playtest-menu)] bg-surface-1 border border-line-strong shadow-2xl rounded-xl py-1 w-48 animate-fadeIn"
           style={{ top: contextMenu.y, left: contextMenu.x }}
           onClick={(event) => event.stopPropagation()}
         >
@@ -76,7 +76,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
             <>
               <button
                 type="button"
-                className="w-full text-left px-4 py-2 hover:bg-slate-800 text-sm text-slate-200 font-medium transition-colors cursor-pointer"
+                className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
                 onClick={() => {
                   handleSendToLibraryPosition(contextMenu.playtestId, 0);
                   setContextMenu(null);
@@ -86,7 +86,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
               </button>
               <button
                 type="button"
-                className="w-full text-left px-4 py-2 hover:bg-slate-800 text-sm text-slate-200 font-medium transition-colors cursor-pointer"
+                className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
                 onClick={() => {
                   handleSendToLibraryPosition(contextMenu.playtestId, library.length);
                   setContextMenu(null);
@@ -96,7 +96,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
               </button>
               <button
                 type="button"
-                className="w-full text-left px-4 py-2 hover:bg-slate-800 text-sm text-slate-200 font-medium transition-colors cursor-pointer"
+                className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
                 onClick={() => {
                   setPositionPrompt({ playtestId: contextMenu.playtestId });
                   setContextMenu(null);
@@ -104,10 +104,10 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
               >
                 {t('playtest.toLibraryPosition')}
               </button>
-              <div className="h-px bg-slate-800 my-1"></div>
+              <div className="h-px bg-surface-2 my-1"></div>
               <button
                 type="button"
-                className="w-full text-left px-4 py-2 hover:bg-slate-800 text-sm text-danger font-medium transition-colors flex items-center gap-2 cursor-pointer"
+                className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-danger font-medium transition-colors flex items-center gap-2 cursor-pointer"
                 onClick={() => {
                   handleDiscardFromHand(contextMenu.playtestId);
                   setContextMenu(null);
@@ -118,7 +118,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
               </button>
               <button
                 type="button"
-                className="w-full text-left px-4 py-2 hover:bg-slate-800 text-sm text-slate-200 font-medium transition-colors flex items-center gap-2 cursor-pointer"
+                className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors flex items-center gap-2 cursor-pointer"
                 onClick={() => {
                   handleSendToExile(contextMenu.playtestId, PlaytestZone.HAND);
                   setContextMenu(null);
@@ -138,12 +138,12 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
         // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
         <div
           ref={libraryContextMenuRef}
-          className="fixed z-[var(--z-playtest-menu)] bg-slate-800 border border-slate-700 shadow-2xl rounded-xl py-1 w-48 animate-fadeIn"
+          className="fixed z-[var(--z-playtest-menu)] bg-surface-2 border border-line-strong shadow-2xl rounded-xl py-1 w-48 animate-fadeIn"
           style={{ top: libraryContextMenu.y, left: libraryContextMenu.x }}
           onClick={(e) => e.stopPropagation()}
         >
           <button
-            className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm text-slate-200 transition-colors cursor-pointer"
+            className="w-full text-left px-4 py-2 hover:bg-surface-3 text-sm text-fg transition-colors cursor-pointer"
             onClick={() => {
               setPileExplorerConfig({ title: t('playtest.library'), pile: 'library' });
               setLibraryContextMenu(null);
@@ -152,7 +152,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
             {t('playtest.viewLibrary')}
           </button>
           <button
-            className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm text-slate-200 transition-colors cursor-pointer"
+            className="w-full text-left px-4 py-2 hover:bg-surface-3 text-sm text-fg transition-colors cursor-pointer"
             onClick={() => {
               setScrySurveilPrompt({ type: 'scry' });
               setLibraryContextMenu(null);
@@ -161,7 +161,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
             {t('playtest.scry')}...
           </button>
           <button
-            className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm text-slate-200 transition-colors cursor-pointer"
+            className="w-full text-left px-4 py-2 hover:bg-surface-3 text-sm text-fg transition-colors cursor-pointer"
             onClick={() => {
               setScrySurveilPrompt({ type: 'surveil' });
               setLibraryContextMenu(null);
@@ -180,9 +180,9 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
             role="dialog"
             aria-modal="true"
             aria-labelledby="scry-surveil-prompt-title"
-            className="bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-6 flex flex-col gap-4"
+            className="bg-surface-1 border border-line-strong rounded-xl shadow-2xl p-6 flex flex-col gap-4"
           >
-            <h3 id="scry-surveil-prompt-title" className="text-lg font-semibold text-slate-200">
+            <h3 id="scry-surveil-prompt-title" className="text-lg font-semibold text-fg">
               {t('playtest.promptAmount', { action: t(`playtest.${scrySurveilPrompt.type}`) })}
             </h3>
             <form
@@ -202,13 +202,13 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
                 type="number"
                 min="1"
                 defaultValue="1"
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2 text-slate-200 focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-focus"
+                className="w-full bg-surface-0 border border-line-strong rounded-lg px-4 py-2 text-fg focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-focus"
               />
               <div className="flex gap-3 justify-end mt-2">
                 <button
                   type="button"
                   onClick={() => setScrySurveilPrompt(null)}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-fg-secondary hover:text-fg hover:bg-surface-2 transition-colors cursor-pointer"
                 >
                   {t('common.cancel')}
                 </button>
@@ -232,12 +232,12 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
             role="dialog"
             aria-modal="true"
             aria-labelledby="position-prompt-title"
-            className="bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-6 flex flex-col gap-4"
+            className="bg-surface-1 border border-line-strong rounded-xl shadow-2xl p-6 flex flex-col gap-4"
           >
-            <h3 id="position-prompt-title" className="text-lg font-semibold text-slate-200">
+            <h3 id="position-prompt-title" className="text-lg font-semibold text-fg">
               {t('playtest.toLibraryPosition')}
             </h3>
-            <p className="text-sm text-slate-400">{t('export.positionPrompt')}</p>
+            <p className="text-sm text-fg-secondary">{t('export.positionPrompt')}</p>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -255,13 +255,13 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
                 type="number"
                 min="1"
                 defaultValue="1"
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2 text-slate-200 focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-focus"
+                className="w-full bg-surface-0 border border-line-strong rounded-lg px-4 py-2 text-fg focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-focus"
               />
               <div className="flex gap-3 justify-end mt-2">
                 <button
                   type="button"
                   onClick={() => setPositionPrompt(null)}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-fg-secondary hover:text-fg hover:bg-surface-2 transition-colors cursor-pointer"
                 >
                   {t('common.cancel')}
                 </button>

@@ -42,10 +42,10 @@ export function PlaytestShortcutsOverlay() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="playtest-shortcuts-title"
-        className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden"
+        className="bg-surface-1 border border-line-strong rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden"
       >
-        <div className="flex items-center justify-between px-5 py-3 border-b border-slate-800 bg-slate-950/40">
-          <h3 id="playtest-shortcuts-title" className="text-sm font-semibold text-slate-200 flex items-center gap-2">
+        <div className="flex items-center justify-between px-5 py-3 border-b border-line bg-slate-950/40">
+          <h3 id="playtest-shortcuts-title" className="text-sm font-semibold text-fg flex items-center gap-2">
             <LuKeyboard className="text-accent" />
             {t('playtest.shortcutsTitle')}
           </h3>
@@ -53,7 +53,7 @@ export function PlaytestShortcutsOverlay() {
             type="button"
             onClick={() => setIsShortcutsOpen(false)}
             aria-label={t('common.close')}
-            className="text-slate-400 hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-800 transition cursor-pointer"
+            className="text-fg-secondary hover:text-fg p-1.5 rounded-lg hover:bg-surface-2 transition cursor-pointer"
           >
             <LuX />
           </button>
@@ -62,14 +62,14 @@ export function PlaytestShortcutsOverlay() {
           {SHORTCUTS.map((row) => (
             <div
               key={row.labelKey}
-              className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-slate-800/50"
+              className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-surface-2/50"
             >
-              <span className="text-sm text-slate-300">{t(row.labelKey)}</span>
+              <span className="text-sm text-fg-secondary">{t(row.labelKey)}</span>
               <span className="flex items-center gap-1">
                 {row.keys.map((key) => (
                   <kbd
                     key={key}
-                    className="min-w-6 text-center bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded shadow-sm"
+                    className="min-w-6 text-center bg-surface-2 border border-line-strong text-fg text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded shadow-sm"
                   >
                     {key}
                   </kbd>

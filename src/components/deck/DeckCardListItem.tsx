@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuBan, LuCircleX, LuCrown, LuMinus, LuPalette, LuPlus, LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 import { Card } from '../../types/Card';
@@ -51,6 +51,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
 
   const artCropUrl = getCardArtCropUrl(card);
   const displayName = localizedCardName(card);
+  const countId = useId();
 
   // Only legendary cards (on any face) can be commanders.
   const isLegendary =
@@ -59,10 +60,12 @@ export const DeckCardListItem = memo(function DeckCardListItem({
 
   return (
     <div className={isLeaving ? 'motion-row-leaving' : 'animate-fadeIn'}>
+      {/* The row is not itself a button: it holds the quick actions, and a button inside a
+          button is announced as one control with the others lost. The name is the button for
+          keyboards and screen readers; a mouse click anywhere else on the row still opens the
+          card, which is a convenience on top of that button, not a second control. */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
       <div
-        role="button"
-        tabIndex={0}
-        aria-label={displayName}
         className={`group relative overflow-hidden transition duration-200 h-11 border-b border-line-strong cursor-pointer ${
           isBanned
             ? 'ring-1 ring-inset ring-danger/40 bg-danger-soft '
@@ -80,13 +83,10 @@ export const DeckCardListItem = memo(function DeckCardListItem({
             onHoverLeave();
           }
         }}
-        onClick={() => onSelectCard(card)}
-        onKeyDown={(e) => {
-          if (e.target !== e.currentTarget) return;
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onSelectCard(card);
-          }
+        onClick={(e) => {
+          // The buttons inside handle their own clicks, the name's included.
+          if ((e.target as HTMLElement).closest('button')) return;
+          onSelectCard(card);
         }}
         onMouseEnter={(e) => onHoverEnter(card, e)}
         onMouseMove={onHoverMove}
@@ -117,43 +117,53 @@ export const DeckCardListItem = memo(function DeckCardListItem({
         <div className="relative z-20 flex items-center justify-between h-full px-2">
           <div className="flex items-center min-w-0 pr-2">
             <span
-              className={`font-semibold w-6 text-center text-sm mr-1 shrink-0 ${isBanned ? 'text-danger ' : 'text-fg-secondary '}`}
+              aria-hidden="true"
+              className={`font-semibold w-6 text-center text-sm mr-1 shrink-0 tabular-nums ${isBanned ? 'text-danger ' : 'text-fg-secondary '}`}
             >
               {count}
             </span>
-            <span
-              className={`font-semibold truncate text-sm hover:text-accent transition-colors drop-shadow-sm ${isBanned ? 'text-danger font-semibold' : 'text-fg '}`}
-            >
-              {displayName}
+            <span id={countId} className="sr-only">
+              {t('cardDetails.copiesInDeck', { count })}
             </span>
+            <button
+              type="button"
+              onClick={() => onSelectCard(card)}
+              aria-describedby={countId}
+              // The ::after only draws the focus ring round the whole row; clicks pass through it
+              // to the row. No filter or overflow here, or it would shrink to the name's box.
+              className={`flex min-w-0 text-left font-semibold text-sm hover:text-accent transition-colors focus-visible:outline-none after:pointer-events-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus ${isBanned ? 'text-danger' : 'text-fg'}`}
+            >
+              <span className="truncate drop-shadow-sm">{displayName}</span>
+            </button>
 
             {card.isCommander && (
               <span className="deck-card-status-chip-commander ml-2">
-                <LuCrown className="text-warning shrink-0 text-[10px]" />
+                <LuCrown className="text-warning shrink-0 text-[11px]" />
                 {t('cardDetails.commanderBadge')}
               </span>
             )}
             {isBanned && (
               <span className="deck-card-status-chip-banned ml-2">
-                <LuBan className="text-danger text-[9px] shrink-0" />
+                <LuBan className="text-danger text-[11px] shrink-0" />
                 {t('cardDetails.banned')}
               </span>
             )}
             {isRestricted && (
               <span className="deck-card-status-chip-restricted ml-2">
-                <LuTriangleAlert className="text-warning text-[9px] shrink-0" />
+                <LuTriangleAlert className="text-warning text-[11px] shrink-0" />
                 {t('cardDetails.restricted')}
               </span>
             )}
             {isInvalid && (
               <span className="deck-card-status-chip-invalid ml-2" title={t('cardDetails.invalidInFormatHint')}>
-                <LuCircleX className="text-accent text-[9px] shrink-0" />
+                <LuCircleX className="text-accent text-[11px] shrink-0" />
                 {t('cardDetails.invalidInFormat')}
               </span>
             )}
           </div>
+          {/* Above the name's stretched hit area, so these stay their own targets. */}
           <div
-            className="flex items-center gap-3 shrink-0 drop-shadow-md"
+            className="relative z-10 flex items-center gap-3 shrink-0 drop-shadow-md"
             onMouseEnter={onHoverLeave}
             onMouseLeave={(e) => onHoverEnter(card, e)}
           >
@@ -177,7 +187,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                     onClick={() => onToggleCommander(card)}
                     className="deck-quick-action-commander"
                     title={card.isCommander ? t('cardDetails.removeAsCommander') : t('cardDetails.setAsCommander')}
-                    aria-label={card.isCommander ? t('cardDetails.removeAsCommander') : t('cardDetails.setAsCommander')}
+                    aria-label={`${card.isCommander ? t('cardDetails.removeAsCommander') : t('cardDetails.setAsCommander')}: ${displayName}`}
                   >
                     <LuCrown className="text-xs" />
                   </button>
@@ -190,9 +200,10 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                       e.stopPropagation();
                       onUpdateCard(card);
                     }}
-                    className="deck-quick-action-art"
+                    // On a phone the row keeps one stepper; art and removal are in the card's sheet.
+                    className="deck-quick-action-art deck-quick-action-phone-hidden"
                     title={t('cardDetails.changeArt')}
-                    aria-label={t('cardDetails.changeArt')}
+                    aria-label={t('cardDetails.changeArtOf', { name: displayName })}
                   >
                     <LuPalette className="text-xs" />
                   </button>
@@ -201,9 +212,9 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                 <button
                   type="button"
                   onClick={() => onAddToDeck(card)}
-                  className="deck-quick-action-add"
+                  className="deck-quick-action-add deck-quick-action-stepper"
                   title={t('cardDetails.addCopy')}
-                  aria-label={t('cardDetails.addCopy')}
+                  aria-label={t('cardDetails.addCopyOf', { name: displayName })}
                 >
                   <LuPlus className="text-xs" />
                 </button>
@@ -212,9 +223,9 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                   <button
                     type="button"
                     onClick={() => onRemoveFromDeck(card)}
-                    className="deck-quick-action-remove"
+                    className="deck-quick-action-remove deck-quick-action-stepper"
                     title={t('cardDetails.removeCopy')}
-                    aria-label={t('cardDetails.removeCopy')}
+                    aria-label={t('cardDetails.removeCopyOf', { name: displayName })}
                   >
                     <LuMinus className="text-xs" />
                   </button>
@@ -231,9 +242,14 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                       }
                     }
                   }}
-                  className="deck-quick-action-delete"
+                  // Tokens have no minus button, so on a phone their delete stays.
+                  className={`deck-quick-action-delete ${isTokenZone ? '' : 'deck-quick-action-phone-hidden'}`}
                   title={isTokenZone ? t('tokens.deleteToken') : t('cardDetails.deleteCard')}
-                  aria-label={isTokenZone ? t('tokens.deleteToken') : t('cardDetails.deleteCard')}
+                  aria-label={
+                    isTokenZone
+                      ? `${t('tokens.deleteToken')}: ${displayName}`
+                      : t('cardDetails.deleteCardOf', { name: displayName })
+                  }
                 >
                   <LuTrash2 className="text-xs" />
                 </button>

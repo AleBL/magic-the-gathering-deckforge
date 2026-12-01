@@ -63,7 +63,7 @@ export function PlayoutPanel({ currentDeck }: PlayoutPanelProps) {
           onClick={reroll}
           className="flex items-center gap-1.5 text-[11px] font-semibold text-fg-muted hover:text-accent transition-colors"
         >
-          <LuRedo2 className="text-[9px]" />
+          <LuRedo2 className="text-[11px]" />
           {t('stats.playoutRerun')}
         </button>
       </div>

@@ -112,7 +112,7 @@ export function CardDetailPrintsSidebar({
               #{printCard.collector_number || ''}
             </span>
             {printCard.lang ? (
-              <span className="mt-0.5 rounded bg-black/10 dark:bg-white/10 px-1 text-[10px] font-semibold uppercase leading-none">
+              <span className="mt-0.5 rounded bg-black/10 dark:bg-white/10 px-1 text-[11px] font-semibold uppercase leading-none">
                 {printCard.lang}
               </span>
             ) : null}

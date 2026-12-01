@@ -4,6 +4,7 @@ import { DeckZone } from '../types/enums';
 import { ScryfallNotFoundIdentifier } from '../types/Scryfall';
 import { translateCards } from '../utils/translationHelper';
 import { newId } from '../utils/id';
+import { newDeckEntryId } from '../utils/deckEntry';
 import { readField, toCardList, toImportedDeck, toNotFoundIdentifiers } from '../utils/typeGuards';
 import { PacingOptions, RequestPacer, createPacer, fetchWithRateLimitRetry, pacedFetch } from './scryfallPacing';
 import { SCRYFALL_API, scryfallSearchUrl } from '../constants/urls';
@@ -359,9 +360,9 @@ export const fetchCardsFromParsedList = async (
 
     if (foundCard) {
       for (let copyIndex = 0; copyIndex < item.quantity; copyIndex++) {
-        // Each copy is its own deck entry and needs its own id; the printing's id stays as a
-        // prefix so the origin of the entry remains readable.
-        const copy: Card = { ...foundCard, id: `${foundCard.id}-${newId()}` };
+        // Each copy is its own deck entry with its own `instanceId`. `id` stays the printing's:
+        // a suffixed id made the list show an imported playset as four rows of one.
+        const copy: Card = { ...foundCard, instanceId: newDeckEntryId() };
         if (item.zone) copy.zone = item.zone;
         if (item.isCommander) copy.isCommander = true;
         finalCards.push(copy);

@@ -3,24 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { LuKeyboard, LuX } from 'react-icons/lu';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { APP_SHORTCUTS } from '../../constants/appShortcuts';
 
 interface AppShortcutsOverlayProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-interface ShortcutRow {
-  keys: string[];
-  labelKey: string;
-}
-
-const SHORTCUTS: ShortcutRow[] = [
-  { keys: ['Ctrl', 'K'], labelKey: 'commandPalette.title' },
-  { keys: ['Ctrl', 'F'], labelKey: 'commandPalette.goToSearch' },
-  { keys: ['Ctrl', 'S'], labelKey: 'commandPalette.saveDeck' },
-  { keys: ['Ctrl', 'P'], labelKey: 'commandPalette.playtest' },
-  { keys: ['?'], labelKey: 'commandPalette.shortcuts' }
-];
 
 /** Global keyboard-shortcut reference, toggled with the "?" key. */
 export default function AppShortcutsOverlay({ isOpen, onClose }: AppShortcutsOverlayProps) {
@@ -55,13 +43,13 @@ export default function AppShortcutsOverlay({ isOpen, onClose }: AppShortcutsOve
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="text-gray-400 hover:text-fg-secondary p-1.5 rounded-lg hover:bg-surface-2 transition cursor-pointer"
+            className="text-fg-muted hover:text-fg-secondary p-1.5 rounded-lg hover:bg-surface-2 transition cursor-pointer"
           >
             <LuX />
           </button>
         </div>
         <div className="p-4 space-y-1.5">
-          {SHORTCUTS.map((row) => (
+          {APP_SHORTCUTS.map((row) => (
             <div
               key={row.labelKey}
               className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-surface-2"

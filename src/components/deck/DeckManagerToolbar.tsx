@@ -59,8 +59,12 @@ export function DeckManagerToolbar({
   const responsiveActionClasses = 'max-sm:w-11 max-sm:h-11 max-sm:p-0 max-sm:justify-center';
   const labelClasses = 'hidden sm:inline-block sm:max-w-56 truncate';
 
+  // On a phone the editor's own header already names the deck and says it is being edited, and
+  // every action here is in the page menu: the title band only pushed the list down.
+  const hideOnPhone = Boolean(editingDeckId) && !selectedDeck;
+
   return (
-    <div className="workspace-header">
+    <div className={`workspace-header ${hideOnPhone ? 'max-sm:hidden' : ''}`}>
       <div className="manager-title-row">
         <h2 className="text-fg text-xl lg:text-2xl font-serif font-semibold transition-colors duration-300 flex items-center gap-2">
           <LuBook className="text-accent text-xl shrink-0" />
@@ -189,13 +193,13 @@ export function DeckManagerToolbar({
                           }}
                           className="import-export-dropdown-item"
                         >
-                          <LuFileInput className="text-gray-400 shrink-0" />
+                          <LuFileInput className="text-fg-muted shrink-0" />
                           {t('deck.importTextList')}
                         </button>
                         <label className="import-export-dropdown-item">
-                          <LuFileInput className="text-gray-400 shrink-0" />
+                          <LuFileInput className="text-fg-muted shrink-0" />
                           {t('deck.importDeck')}{' '}
-                          <span className="text-[10px] text-gray-400 font-mono ml-auto">.json / .dec</span>
+                          <span className="text-[11px] text-fg-muted font-mono ml-auto">.json / .dec</span>
                           <input
                             id="deck-import-file-input"
                             type="file"
@@ -220,7 +224,7 @@ export function DeckManagerToolbar({
                               className="import-export-dropdown-item"
                             >
                               {t('deck.exportAllDecks')}{' '}
-                              <span className="text-[10px] text-gray-400 font-mono ml-auto">.json</span>
+                              <span className="text-[11px] text-fg-muted font-mono ml-auto">.json</span>
                             </button>
                           </>
                         ) : null}

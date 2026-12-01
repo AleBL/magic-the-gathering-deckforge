@@ -210,6 +210,27 @@ describe('profile backup', () => {
       expect(match.opponent).toBe('Mono-red');
     });
 
+    // The database repairs suffixed card ids once, on upgrade. A backup taken before that
+    // would bring them back, so a restore repairs them as well.
+    it('repairs card ids an old import suffixed', () => {
+      const printing = '3c0f5411-1940-410f-96ce-6f92513f753a';
+      const suffixed = `${printing}-17b53500-4b4e-4bf5-8406-db4ab1bd1495`;
+      const file = JSON.stringify({
+        format: BACKUP_FORMAT,
+        version: 2,
+        exportedAt: '2025-01-01T00:00:00.000Z',
+        decks: [{ ...aDeck('d1'), cards: [makeCard({ id: suffixed })] }],
+        collection: [],
+        deckVersions: [{ ...aVersion('v1', 'd1'), cards: [makeCard({ id: suffixed })] }],
+        matches: []
+      });
+
+      const backup = parseProfileBackup(file);
+
+      expect(backup?.decks[0].cards[0]).toMatchObject({ id: printing, instanceId: suffixed });
+      expect(backup?.deckVersions[0].cards[0].id).toBe(printing);
+    });
+
     // Files written before the match log existed must still restore, with no games.
     it('reads a version 1 file as having no match log', () => {
       const legacy = JSON.stringify({

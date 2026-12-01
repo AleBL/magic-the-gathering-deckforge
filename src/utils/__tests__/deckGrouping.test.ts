@@ -2,20 +2,30 @@ import { describe, expect, it } from 'vitest';
 import { groupCards, groupCardsByUnique, sortCards, getCardImageUrl } from '../deckGrouping';
 import { GroupCriteria, SortCriteria } from '../../types/enums';
 import { makeCard } from '../../test/factories';
+import { Card } from '../../types/Card';
 
 describe('sortCards', () => {
+  const named = (name: string, extra: Partial<Card> = {}) => makeCard({ name, printed_name: undefined, ...extra });
+
   it('sorts by name alphabetically', () => {
-    const cards = [makeCard({ name: 'Charlie' }), makeCard({ name: 'Alice' }), makeCard({ name: 'Bob' })];
+    const cards = [named('Charlie'), named('Alice'), named('Bob')];
     const result = sortCards(cards, SortCriteria.NAME);
     expect(result.map((c) => c.name)).toEqual(['Alice', 'Bob', 'Charlie']);
   });
 
-  it('sorts by cmc ascending, breaking ties by name', () => {
+  // The list shows the printed (localized) name, so that is the order it has to read in.
+  it('sorts by the name the list shows, not the English one', () => {
     const cards = [
-      makeCard({ name: 'Zed', cmc: 1 }),
-      makeCard({ name: 'Ada', cmc: 1 }),
-      makeCard({ name: 'Big', cmc: 5 })
+      makeCard({ name: 'Lightning Bolt', printed_name: 'Raio' }),
+      makeCard({ name: 'Skullcrack', printed_name: 'Quebra-crânio' }),
+      makeCard({ name: 'Searing Blaze', printed_name: 'Labareda Cauterizante' })
     ];
+    const result = sortCards(cards, SortCriteria.NAME);
+    expect(result.map((c) => c.printed_name)).toEqual(['Labareda Cauterizante', 'Quebra-crânio', 'Raio']);
+  });
+
+  it('sorts by cmc ascending, breaking ties by name', () => {
+    const cards = [named('Zed', { cmc: 1 }), named('Ada', { cmc: 1 }), named('Big', { cmc: 5 })];
     const result = sortCards(cards, SortCriteria.CMC);
     expect(result.map((c) => c.name)).toEqual(['Ada', 'Zed', 'Big']);
   });

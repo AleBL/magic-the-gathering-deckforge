@@ -66,16 +66,24 @@ export function ProfileMenuMainSection({
 
       <div className="profile-menu-divider" />
 
+      {/* A switch is named for what it turns on and says whether it is on. The visible label
+          used to read "Light mode" while the control announced "Dark mode". */}
       <div className="profile-menu-row">
         <div className="flex items-center gap-2 text-fg-secondary">
-          {isDarkMode ? <LuMoon className="text-accent text-sm" /> : <LuSun className="text-warning text-sm" />}
-          <span className="text-sm font-medium">{isDarkMode ? t('common.darkMode') : t('common.lightMode')}</span>
+          {isDarkMode ? (
+            <LuMoon className="text-accent text-sm" aria-hidden="true" />
+          ) : (
+            <LuSun className="text-warning text-sm" aria-hidden="true" />
+          )}
+          <span className="text-sm font-medium">{t('common.darkMode')}</span>
         </div>
         <button
           type="button"
+          role="switch"
+          aria-checked={isDarkMode}
           onClick={() => setIsDarkMode(!isDarkMode)}
           className={`profile-toggle ${isDarkMode ? 'profile-toggle-on' : 'profile-toggle-off'}`}
-          aria-label={isDarkMode ? t('common.lightMode') : t('common.darkMode')}
+          aria-label={t('common.darkMode')}
         >
           <span className={`profile-toggle-thumb ${isDarkMode ? 'translate-x-5' : 'translate-x-0.5'}`} />
         </button>
@@ -83,15 +91,19 @@ export function ProfileMenuMainSection({
 
       <div className="profile-menu-row">
         <div className="flex items-center gap-2 text-fg-secondary">
-          <LuWandSparkles className={`text-sm ${effectsEnabled ? 'text-accent' : 'text-gray-400'}`} />
+          <LuWandSparkles
+            className={`text-sm ${effectsEnabled ? 'text-accent' : 'text-fg-muted'}`}
+            aria-hidden="true"
+          />
           <span className="text-sm font-medium">{t('common.visualEffects')}</span>
         </div>
         <button
           type="button"
           onClick={() => setEffectsEnabled(!effectsEnabled)}
           className={`profile-toggle ${effectsEnabled ? 'profile-toggle-on' : 'profile-toggle-off'}`}
+          role="switch"
+          aria-checked={effectsEnabled}
           aria-label={t('common.visualEffects')}
-          aria-pressed={effectsEnabled}
         >
           <span className={`profile-toggle-thumb ${effectsEnabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
         </button>
@@ -105,7 +117,7 @@ export function ProfileMenuMainSection({
         <div className="flex items-center gap-1.5">
           <img src={currentLang.iconPath} alt={currentLang.label} className="w-4 h-4 rounded-full object-cover" />
           <span className="text-xs text-fg-muted">{currentLang.label}</span>
-          <LuChevronDown className="text-gray-400 text-xs -rotate-90" />
+          <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
         </div>
       </button>
 
@@ -125,7 +137,7 @@ export function ProfileMenuMainSection({
           <LuShield className="text-fg-muted text-sm shrink-0" />
           <span>{t('backup.title')}</span>
         </div>
-        <LuChevronDown className="text-gray-400 text-xs -rotate-90" />
+        <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
       </button>
 
       <button type="button" className="profile-menu-item" onClick={onOpenAbout} role="menuitem">
@@ -133,7 +145,7 @@ export function ProfileMenuMainSection({
           <LuInfo className="text-fg-muted text-sm shrink-0" />
           <span>{t('strategy.aboutApp')}</span>
         </div>
-        <LuChevronDown className="text-gray-400 text-xs -rotate-90" />
+        <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
       </button>
 
       <button type="button" className="profile-menu-item" onClick={onOpenLifeCounter} role="menuitem">
@@ -150,7 +162,7 @@ export function ProfileMenuMainSection({
           <LuKeyboard className="text-fg-muted text-sm shrink-0" />
           <span>{t('common.help')}</span>
         </div>
-        <LuChevronDown className="text-gray-400 text-xs -rotate-90" />
+        <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
       </button>
 
       <a
@@ -164,7 +176,7 @@ export function ProfileMenuMainSection({
           <LuGithub className="text-fg-secondary text-sm shrink-0" />
           <span>{t('strategy.gitHub')}</span>
         </div>
-        <span className="text-xs text-gray-400">↗</span>
+        <span className="text-xs text-fg-muted">↗</span>
       </a>
     </>
   );

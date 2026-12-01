@@ -36,7 +36,7 @@
 
 /* Compact variant for Group By and Sort By (smaller padding) */
 .option-toggle-btn-compact {
-  @apply py-2 px-1 text-[10px] truncate font-semibold rounded-xl border transition cursor-pointer text-center bg-surface-1 border-line text-fg-secondary hover:text-fg hover:bg-surface-2 hover:border-line-strong shadow-sm;
+  @apply py-2 px-1 text-[11px] truncate font-semibold rounded-xl border transition cursor-pointer text-center bg-surface-1 border-line text-fg-secondary hover:text-fg hover:bg-surface-2 hover:border-line-strong shadow-sm;
 }
 
 .option-toggle-btn-compact-active {
@@ -66,7 +66,8 @@
 }
 
 .display-settings-dropdown {
-  @apply absolute right-0 mt-2 w-72 rounded-2xl border border-line p-4 space-y-4;
+  /* w-80: at w-72 the three sort options were 80px each and "Valor de mana" lost its end. */
+  @apply absolute right-0 mt-2 w-80 rounded-2xl border border-line p-4 space-y-4;
   background-color: var(--glass-fill-light);
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
@@ -328,7 +329,7 @@ html.dark .import-export-dropdown {
 }
 
 .token-card-add-btn {
-  @apply mt-3 w-full justify-center bg-accent-soft text-accent border border-line-strong hover:bg-surface-3 hover:text-white rounded-lg py-1 text-[10px] font-semibold transition flex items-center gap-1 shadow-sm;
+  @apply mt-3 w-full justify-center bg-accent-soft text-accent border border-line-strong hover:bg-surface-3 hover:text-fg rounded-lg py-1 text-[11px] font-semibold transition flex items-center gap-1 shadow-sm;
 }
 
 /* Stat panels (budget / deck doctor / mana base) share one tile + label treatment.

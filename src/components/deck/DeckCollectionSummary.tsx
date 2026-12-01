@@ -69,7 +69,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
             className="ml-auto flex items-center gap-1 text-xs font-semibold text-warning hover:underline"
           >
             {t('collection.deckShoppingList')}
-            <LuChevronDown className={`text-[10px] transition-transform ${expanded ? 'rotate-180' : ''}`} />
+            <LuChevronDown className={`text-[11px] transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </button>
         ) : null}
         <button

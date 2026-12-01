@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,8 @@ import {
   LuSwords
 } from 'react-icons/lu';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
+import { db } from '../../db/database';
+import { useDeckStore } from '../../store/useDeckStore';
 import { SUPPORTED_LANGUAGES } from '../../constants';
 import { AppTab } from '../../types';
 import { useMountTransition } from '../../hooks/useMountTransition';
@@ -54,6 +57,13 @@ export default function CommandPalette({
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const setPendingOpenDeckId = useDeckStore((state) => state.setPendingOpenDeckId);
+  const setPendingSearchQuery = useDeckStore((state) => state.setPendingSearchQuery);
+  // Names only, read while the palette is open: decks are found by name, never by their cards.
+  const deckNames = useLiveQuery(
+    async () => (isOpen ? (await db.decks.toArray()).map(({ id, name }) => ({ id, name })) : []),
+    [isOpen]
+  );
 
   const run = (action: () => void) => {
     action();
@@ -153,11 +163,38 @@ export default function CommandPalette({
     return [...base, ...languageCommands];
   }, [t, i18n, isDarkMode, setActiveTab, setIsDarkMode, onShowShortcuts]);
 
+  // Beyond its commands the palette finds a saved deck by name and hands anything typed to card
+  // search, so it is one place to go for all three instead of only for commands.
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const raw = query.trim();
+    const q = raw.toLowerCase();
     if (!q) return commands;
-    return commands.filter((c) => `${c.label} ${c.keywords}`.toLowerCase().includes(q));
-  }, [commands, query]);
+    const matchingCommands = commands.filter((c) => `${c.label} ${c.keywords}`.toLowerCase().includes(q));
+    const matchingDecks: Command[] = (deckNames ?? [])
+      .filter((deck) => deck.name.toLowerCase().includes(q))
+      .slice(0, 6)
+      .map((deck) => ({
+        id: `deck-${deck.id}`,
+        label: t('commandPalette.openDeck', { name: deck.name }),
+        icon: <LuBook />,
+        keywords: deck.name,
+        run: () => {
+          setActiveTab('deck');
+          setPendingOpenDeckId(deck.id);
+        }
+      }));
+    const searchCards: Command = {
+      id: 'search-cards-for',
+      label: t('commandPalette.searchCardsFor', { query: raw }),
+      icon: <LuSearch />,
+      keywords: raw,
+      run: () => {
+        setActiveTab('search');
+        setPendingSearchQuery(raw);
+      }
+    };
+    return [...matchingCommands, ...matchingDecks, searchCards];
+  }, [commands, deckNames, query, setActiveTab, setPendingOpenDeckId, setPendingSearchQuery, t]);
 
   useEffect(() => {
     if (isOpen) {
@@ -210,7 +247,7 @@ export default function CommandPalette({
         onKeyDown={handleKeyDown}
       >
         <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
-          <LuSearch className="text-gray-400 shrink-0 text-sm" />
+          <LuSearch className="text-fg-muted shrink-0 text-sm" />
           <input
             type="text"
             value={query}
@@ -218,14 +255,14 @@ export default function CommandPalette({
             placeholder={t('commandPalette.placeholder')}
             className="flex-1 bg-transparent text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
           />
-          <kbd className="text-[10px] font-mono font-semibold text-gray-400 bg-surface-2 border border-line rounded px-1.5 py-0.5">
+          <kbd className="text-[11px] font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
             ESC
           </kbd>
         </div>
 
         <div className="max-h-[50vh] overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-8">{t('commandPalette.noResults')}</p>
+            <p className="text-sm text-fg-muted text-center py-8">{t('commandPalette.noResults')}</p>
           ) : (
             filtered.map((command, index) => (
               <button
@@ -240,7 +277,7 @@ export default function CommandPalette({
                 <span className="text-sm shrink-0 opacity-80">{command.icon}</span>
                 <span className="flex-1 text-sm font-medium">{command.label}</span>
                 {command.hint && (
-                  <kbd className="text-[10px] font-mono font-semibold text-gray-400 bg-surface-2 border border-line rounded px-1.5 py-0.5">
+                  <kbd className="text-[11px] font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
                     {command.hint}
                   </kbd>
                 )}

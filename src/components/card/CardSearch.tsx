@@ -87,6 +87,15 @@ function CardSearch({
     }
   });
 
+  // A card search asked for from the command palette, which switched to this tab first.
+  const pendingSearchQuery = useDeckStore((state) => state.pendingSearchQuery);
+  const setPendingSearchQuery = useDeckStore((state) => state.setPendingSearchQuery);
+  useEffect(() => {
+    if (pendingSearchQuery === null) return;
+    setPendingSearchQuery(null);
+    setSearchQuery(pendingSearchQuery);
+  }, [pendingSearchQuery, setPendingSearchQuery, setSearchQuery]);
+
   useEffect(() => {
     return onAppEvent(APP_EVENTS.escape, () => searchInputRef.current?.blur());
   }, []);

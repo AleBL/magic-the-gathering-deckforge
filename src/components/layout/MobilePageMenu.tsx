@@ -13,7 +13,8 @@ import {
   LuPlus,
   LuPrinter,
   LuSave,
-  LuSquarePen
+  LuSquarePen,
+  LuWandSparkles
 } from 'react-icons/lu';
 import { PendingAction, useDeckStore } from '../../store/useDeckStore';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
@@ -24,13 +25,24 @@ interface MobilePageMenuProps {
   activeTab: AppTab;
 }
 
+type PageMenuGroup = 'deck' | 'use' | 'library';
+
 interface PageMenuItem {
   key: string;
   label: string;
   icon: React.ReactNode;
   action: PendingAction;
+  group: PageMenuGroup;
   disabled?: boolean;
 }
+
+// Eleven actions in one undivided list read as eleven equal choices. Grouped, the sheet says
+// which act on the open deck, which take it somewhere, and which reach the rest of the library.
+const GROUPS: ReadonlyArray<{ id: PageMenuGroup; labelKey: string }> = [
+  { id: 'deck', labelKey: 'deck.menuThisDeck' },
+  { id: 'use', labelKey: 'deck.menuPlayShare' },
+  { id: 'library', labelKey: 'deck.menuLibrary' }
+];
 
 /**
  * Mobile-only (< sm) page-actions menu in the navbar. Opens a bottom sheet with
@@ -61,12 +73,14 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
   if (selectedDeckSummary) {
     const hasSelectedCards = selectedDeckSummary.cardCount > 0;
     items = [
-      { key: 'edit', label: t('common.edit'), icon: <LuSquarePen />, action: 'edit-selected-deck' },
+      { key: 'edit', label: t('common.edit'), icon: <LuSquarePen />, action: 'edit-selected-deck', group: 'deck' },
+      { key: 'history', label: t('deck.versionHistory'), icon: <LuHistory />, action: 'open-history', group: 'deck' },
       {
         key: 'playtest',
         label: t('playtest.playtest'),
         icon: <LuDices />,
         action: 'playtest-deck',
+        group: 'use',
         disabled: !hasSelectedCards
       },
       {
@@ -74,6 +88,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
         label: t('print.printProxies'),
         icon: <LuPrinter />,
         action: 'print-proxies',
+        group: 'use',
         disabled: !hasSelectedCards
       },
       {
@@ -81,45 +96,59 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
         label: t('deck.export'),
         icon: <LuFileOutput />,
         action: 'export-deck',
+        group: 'use',
         disabled: !hasSelectedCards
       },
-      { key: 'history', label: t('deck.versionHistory'), icon: <LuHistory />, action: 'open-history' },
-      { key: 'toggle-list', label: t('deck.hideDeckList'), icon: <LuColumns2 />, action: 'toggle-deck-list' },
-      { key: 'saved', label: t('deck.savedDecks'), icon: <LuLayers />, action: 'show-saved-decks' }
+      {
+        key: 'toggle-list',
+        label: t('deck.hideDeckList'),
+        icon: <LuColumns2 />,
+        action: 'toggle-deck-list',
+        group: 'library'
+      },
+      { key: 'saved', label: t('deck.savedDecks'), icon: <LuLayers />, action: 'show-saved-decks', group: 'library' }
     ];
   } else {
     items = [
       // Autosave: the deck being edited is already saved, so the menu offers leaving the
       // editor, a version for the history and a copy, not Save, Save as new and Clear.
       ...(isEditing
-        ? [
-            {
-              key: 'done',
-              label: t('deck.finishEditing'),
-              icon: <LuCheck />,
-              action: 'finish-editing' as PendingAction
-            },
-            { key: 'version', label: t('deck.saveVersion'), icon: <LuSave />, action: 'save-deck' as PendingAction },
+        ? ([
+            { key: 'done', label: t('deck.finishEditing'), icon: <LuCheck />, action: 'finish-editing', group: 'deck' },
+            { key: 'version', label: t('deck.saveVersion'), icon: <LuSave />, action: 'save-deck', group: 'deck' },
             {
               key: 'history',
               label: t('deck.versionHistory'),
               icon: <LuHistory />,
-              action: 'open-history' as PendingAction
+              action: 'open-history',
+              group: 'deck'
             },
             {
               key: 'duplicate',
               label: t('deck.duplicateDeck'),
               icon: <LuCopy />,
-              action: 'save-deck-as-new' as PendingAction,
+              action: 'save-deck-as-new',
+              group: 'deck',
+              disabled: !hasDeckCards
+            },
+            {
+              key: 'suggestions',
+              label: t('common.suggestions'),
+              icon: <LuWandSparkles />,
+              action: 'open-suggestions',
+              group: 'deck',
               disabled: !hasDeckCards
             }
-          ]
-        : [{ key: 'new-deck', label: t('deck.newDeck'), icon: <LuPlus />, action: 'new-deck' as PendingAction }]),
+          ] satisfies PageMenuItem[])
+        : ([
+            { key: 'new-deck', label: t('deck.newDeck'), icon: <LuPlus />, action: 'new-deck', group: 'deck' }
+          ] satisfies PageMenuItem[])),
       {
         key: 'playtest',
         label: t('playtest.playtest'),
         icon: <LuDices />,
         action: 'playtest-deck',
+        group: 'use',
         disabled: !hasDeckCards
       },
       {
@@ -127,6 +156,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
         label: t('print.printProxies'),
         icon: <LuPrinter />,
         action: 'print-proxies',
+        group: 'use',
         disabled: !hasDeckCards
       },
       {
@@ -134,18 +164,38 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
         label: t('deck.export'),
         icon: <LuFileOutput />,
         action: 'export-deck',
+        group: 'use',
         disabled: !hasDeckCards
       },
-      { key: 'import-text', label: t('deck.importTextList'), icon: <LuFileInput />, action: 'import-deck-text' },
-      { key: 'import-file', label: t('deck.importDeck'), icon: <LuFileInput />, action: 'import-deck-file' },
-      {
-        key: 'export-all',
-        label: t('deck.exportAllDecks'),
-        icon: <LuFileOutput />,
-        action: 'export-all-decks',
-        disabled: savedDeckCount === 0
-      },
-      { key: 'saved', label: t('deck.savedDecks'), icon: <LuLayers />, action: 'show-saved-decks' }
+      { key: 'saved', label: t('deck.savedDecks'), icon: <LuLayers />, action: 'show-saved-decks', group: 'library' },
+      // Importing assembles new decks, so it waits until the editor is closed, as on the desktop
+      // toolbar.
+      ...(isEditing
+        ? []
+        : ([
+            {
+              key: 'import-text',
+              label: t('deck.importTextList'),
+              icon: <LuFileInput />,
+              action: 'import-deck-text',
+              group: 'library'
+            },
+            {
+              key: 'import-file',
+              label: t('deck.importDeck'),
+              icon: <LuFileInput />,
+              action: 'import-deck-file',
+              group: 'library'
+            },
+            {
+              key: 'export-all',
+              label: t('deck.exportAllDecks'),
+              icon: <LuFileOutput />,
+              action: 'export-all-decks',
+              group: 'library',
+              disabled: savedDeckCount === 0
+            }
+          ] satisfies PageMenuItem[]))
     ];
   }
 
@@ -176,19 +226,33 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
         <h3 id="page-menu-title" className="text-xs font-semibold text-fg-muted mb-3">
           {t('common.pageMenu')} — {t('common.decksTab')}
         </h3>
-        <div className="flex flex-col gap-1 pb-2">
-          {items.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              disabled={item.disabled}
-              onClick={() => handleItemClick(item.action)}
-              className="flex items-center gap-3 w-full min-h-11 px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-fg hover:bg-surface-2 active:scale-[0.99] transition duration-150 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <span className="text-fg-muted shrink-0 w-5 flex justify-center">{item.icon}</span>
-              <span className="truncate">{item.label}</span>
-            </button>
-          ))}
+        <div className="flex flex-col gap-3 pb-2">
+          {GROUPS.map((group) => {
+            const groupItems = items.filter((item) => item.group === group.id);
+            if (groupItems.length === 0) return null;
+            const headingId = `page-menu-${group.id}`;
+            return (
+              <div key={group.id} role="group" aria-labelledby={headingId} className="flex flex-col gap-1">
+                <h4 id={headingId} className="px-3 text-xs font-semibold text-fg-muted">
+                  {t(group.labelKey)}
+                </h4>
+                {groupItems.map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    disabled={item.disabled}
+                    onClick={() => handleItemClick(item.action)}
+                    className="flex items-center gap-3 w-full min-h-11 px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-fg hover:bg-surface-2 active:scale-[0.99] transition duration-150 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <span className="text-fg-muted shrink-0 w-5 flex justify-center" aria-hidden="true">
+                      {item.icon}
+                    </span>
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            );
+          })}
         </div>
       </BottomSheet>
     </>

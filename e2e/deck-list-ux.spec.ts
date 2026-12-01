@@ -69,7 +69,8 @@ test.describe('all-decks modal', () => {
     const trigger = modal.getByRole('button', { name: /More actions/i }).last();
     await trigger.click();
 
-    const menu = modal.getByRole('menu').first();
+    // The menu lives in a portal on <body>, outside the dialog's scroller.
+    const menu = appPage.getByRole('menu').first();
     await expect(menu).toBeVisible();
 
     const fits = await menu.evaluate((el) => {
@@ -77,6 +78,35 @@ test.describe('all-decks modal', () => {
       return rect.bottom <= window.innerHeight + 1 && rect.top >= -1;
     });
     expect(fits, 'the actions menu opened off-screen instead of flipping upward').toBe(true);
+  });
+
+  // Reported: drawn inside its row, the menu was cut by the dialog's scroller and showed only
+  // "Edit". Every item, the last one included, has to be reachable where it is drawn.
+  test('the more-actions menu shows every action, not cut by the dialog', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 1280, height: 900 });
+    await withDecks(appPage);
+
+    await appPage.getByRole('button', { name: /View all decks/i }).click();
+    const modal = appPage.getByRole('dialog', { name: /Saved decks/i });
+    // Anchored: the deck row is a button too, and its name contains its menu button's.
+    await modal
+      .getByRole('button', { name: /^More actions/ })
+      .first()
+      .click();
+
+    const lastItem = appPage.getByRole('menuitem', { name: 'Delete' });
+    await expect(lastItem).toBeInViewport();
+    const onTop = await lastItem.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      return hit !== null && el.contains(hit);
+    });
+    expect(onTop, 'the last menu item is hidden behind or clipped by the dialog').toBe(true);
+
+    // Escape closes the menu and leaves the dialog open.
+    await appPage.keyboard.press('Escape');
+    await expect(appPage.getByRole('menu')).toBeHidden();
+    await expect(modal).toBeVisible();
   });
 });
 
