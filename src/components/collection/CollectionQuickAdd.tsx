@@ -12,7 +12,7 @@ import { logger } from '../../utils/logger';
  * add to what is already owned and missing printings are named back.
  */
 function CollectionQuickAdd() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [text, setText] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [report, setReport] = useState<{ tone: 'success' | 'warning' | 'error'; message: string } | null>(null);
@@ -43,7 +43,24 @@ function CollectionQuickAdd() {
           message: t('collection.quickAddPartial', { count: added, missing: notFound.join(', ') })
         });
       } else {
-        setReport({ tone: 'success', message: t('collection.quickAddDone', { count: added }) });
+        // A set and number is easy to mistype into a different card, so a short add says which
+        // printings it matched instead of only how many.
+        const named =
+          entries.length <= 3
+            ? new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
+                entries.map((entry) => {
+                  const printing = [entry.set?.toUpperCase(), entry.card.collector_number].filter(Boolean).join(' ');
+                  const copies = entry.quantity > 1 ? `${entry.quantity} × ` : '';
+                  return `${copies}${entry.name}${printing ? ` (${printing})` : ''}`;
+                })
+              )
+            : null;
+        setReport({
+          tone: 'success',
+          message: named
+            ? t('collection.quickAddDoneNamed', { cards: named })
+            : t('collection.quickAddDone', { count: added })
+        });
         setText('');
       }
     } catch (error) {

@@ -354,6 +354,7 @@ const pt = {
       quickAddNothing: 'Digite um código de coleção e um número, como mh3 123',
       quickAddDone_one: '{{count}} carta adicionada',
       quickAddDone_other: '{{count}} cartas adicionadas',
+      quickAddDoneNamed: 'Adicionado à coleção: {{cards}}',
       quickAddPartial_one: '{{count}} carta adicionada. Não encontradas: {{missing}}',
       quickAddPartial_other: '{{count}} cartas adicionadas. Não encontradas: {{missing}}',
       title: 'Minha coleção',

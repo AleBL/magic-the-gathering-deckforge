@@ -353,6 +353,7 @@ const en = {
       quickAddNothing: 'Type a set code and a collector number, like mh3 123',
       quickAddDone_one: 'Added {{count}} card',
       quickAddDone_other: 'Added {{count}} cards',
+      quickAddDoneNamed: 'Added {{cards}}',
       quickAddPartial_one: 'Added {{count}} card. Not found: {{missing}}',
       quickAddPartial_other: 'Added {{count}} cards. Not found: {{missing}}',
       title: 'My collection',

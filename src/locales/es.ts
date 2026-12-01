@@ -355,6 +355,7 @@ const es = {
       quickAddNothing: 'Escribe un código de set y un número, como mh3 123',
       quickAddDone_one: '{{count}} carta agregada',
       quickAddDone_other: '{{count}} cartas agregadas',
+      quickAddDoneNamed: 'Añadido a la colección: {{cards}}',
       quickAddPartial_one: '{{count}} carta agregada. No encontradas: {{missing}}',
       quickAddPartial_other: '{{count}} cartas agregadas. No encontradas: {{missing}}',
       title: 'Mi colección',
