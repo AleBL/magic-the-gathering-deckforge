@@ -12,7 +12,7 @@ import {
 } from 'recharts';
 import { LuReceipt } from 'react-icons/lu';
 import { DeckStatistics, StatFilter } from '../../utils/deckStatistics';
-import { CHART_BAR_RADIUS_HORIZONTAL, CHART_CATEGORICAL, CHART_TICK_STYLE } from './chartTheme';
+import { CHART_BAR_RADIUS_HORIZONTAL, CHART_SEQUENTIAL, CHART_TICK_STYLE } from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
 
@@ -22,7 +22,7 @@ interface TypesBreakdownPanelProps {
   setActiveFilter: Dispatch<SetStateAction<StatFilter | null>>;
 }
 
-/** Fixed type key order — each pinned to a categorical slot by identity, never by rank. */
+/** Fixed type key order. */
 const TYPE_KEYS = ['creature', 'instant', 'sorcery', 'enchantment', 'artifact', 'planeswalker', 'land'] as const;
 
 export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: TypesBreakdownPanelProps) {
@@ -30,11 +30,13 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
 
   const chartData = useMemo(
     () =>
-      TYPE_KEYS.map((typeKey, index) => ({
+      // One ink for every bar, as in the mana curve: each bar is already named on its axis, and
+      // blue, red and green read as mana here.
+      TYPE_KEYS.map((typeKey) => ({
         typeKey,
         label: t(`search.${typeKey}`),
         count: stats.cardTypeCounts[typeKey] || 0,
-        color: CHART_CATEGORICAL[index]
+        color: CHART_SEQUENTIAL[3]
       })).filter((d) => d.count > 0),
     [stats.cardTypeCounts, t]
   );
@@ -44,7 +46,7 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
   return (
     <div className="space-y-4 min-w-0">
       <h4 className="font-semibold text-sm text-fg-secondary flex items-center gap-2">
-        <LuReceipt className="text-success" />
+        <LuReceipt className="text-fg-muted" />
         {t('stats.typesBreakdown')}
       </h4>
 

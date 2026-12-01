@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { makeCard } from '../../test/factories';
 import { Card } from '../../types/Card';
-import { dedupeTokensByIdentity, findTokenGenerators, uniqueTokenId, withImageFallback } from '../tokenCards';
+import {
+  dedupeTokensByIdentity,
+  findTokenGenerators,
+  isTokenPart,
+  uniqueTokenId,
+  withImageFallback
+} from '../tokenCards';
 
 const imageUris = (url: string) => ({ small: url, normal: url, large: url, png: url });
 
@@ -115,5 +121,22 @@ describe('uniqueTokenId', () => {
 
   it('generates an id even without a seed', () => {
     expect(uniqueTokenId()).toMatch(/^token-.+-.+$/);
+  });
+});
+
+describe('isTokenPart', () => {
+  it('keeps the tokens a card makes', () => {
+    expect(isTokenPart({ component: 'token', type_line: 'Token Creature — Elf Warrior' })).toBe(true);
+  });
+
+  // Scryfall files emblems as combo pieces; a planeswalker deck still wants them with its tokens.
+  it('keeps emblems, which Scryfall lists as combo pieces', () => {
+    expect(isTokenPart({ component: 'combo_piece', type_line: 'Emblem — Chandra' })).toBe(true);
+  });
+
+  // The reported bug: Llanowar Elves filled the tokens zone with real cards it combos with.
+  it('drops combo pieces and meld halves, which are real cards', () => {
+    expect(isTokenPart({ component: 'combo_piece', type_line: 'Creature — Elf Druid' })).toBe(false);
+    expect(isTokenPart({ component: 'meld_part', type_line: 'Legendary Creature — Angel' })).toBe(false);
   });
 });

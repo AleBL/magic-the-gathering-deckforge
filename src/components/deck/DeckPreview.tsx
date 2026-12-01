@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useId, useMemo, useState } from 'react';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { useTranslation } from 'react-i18next';
 import { LuLayers } from 'react-icons/lu';
@@ -23,7 +23,7 @@ import { DeckCollectionSummary } from '../deck/DeckCollectionSummary';
 import CardDetailModal from '../card/CardDetailModal';
 import DeckPreviewOverlays from './DeckPreviewOverlays';
 import DeckStatsModal from './DeckStatsModal';
-import { DeckPreviewNoteTabs } from './DeckPreviewNoteTabs';
+import { DeckPreviewNoteTabs, noteTabId } from './DeckPreviewNoteTabs';
 import { DeckPreviewZoneCards } from './DeckPreviewZoneCards';
 import { useDeckStore } from '../../store/useDeckStore';
 
@@ -57,7 +57,6 @@ interface DeckPreviewProps {
   onUpdateCard?: (updatedCard: Card) => void;
   onSaveTokens?: (deckId: string, tokens: DeckRelatedToken[]) => void;
   deckRelatedTokens?: DeckRelatedToken[];
-  onEditInfo?: (deck: Deck) => void;
 }
 
 function DeckPreview({
@@ -80,8 +79,7 @@ function DeckPreview({
   onApplySuggestedLands,
   onUpdateCard,
   onSaveTokens,
-  deckRelatedTokens,
-  onEditInfo
+  deckRelatedTokens
 }: DeckPreviewProps) {
   const { t } = useTranslation();
   const editingDeckName = useDeckStore((state) => state.editingDeck.deckName);
@@ -230,13 +228,18 @@ function DeckPreview({
     : activeFormat || DeckFormatType.FREEFORM;
   // A saved deck always shows its summary; the working deck only once it holds something.
   const showSummary = Boolean(selectedDeck) || currentDeck.length > 0;
+  // In the editor Analysis opens a window, so a "stats" tab left over from the saved-deck view
+  // shows the cards, and the Cards tab has to say so.
+  const statsOpensDialog = !selectedDeck && Boolean(editingDeckId);
+  const shownNoteTab = statsOpensDialog && activeNoteTab === 'stats' ? 'cards' : activeNoteTab;
+  const noteTabsId = useId();
+  const notePanelId = `${noteTabsId}-panel`;
 
   return (
     <DeckPreviewShell
-      accent={!selectedDeck && Boolean(editingDeckId)}
       header={
         selectedDeck ? (
-          <SavedDeckHeader deck={selectedDeck} onEditInfo={onEditInfo} />
+          <SavedDeckHeader deck={selectedDeck} />
         ) : (
           <WorkingDeckHeader
             isEditing={Boolean(editingDeckId)}
@@ -281,56 +284,60 @@ function DeckPreview({
       ) : null}
 
       <DeckPreviewNoteTabs
-        activeNoteTab={activeNoteTab}
-        isStatsTabActive={!editingDeckId && activeNoteTab === 'stats'}
+        activeNoteTab={shownNoteTab}
+        statsOpensDialog={statsOpensDialog}
+        idPrefix={noteTabsId}
+        panelId={notePanelId}
         onSelectCardsTab={() => setActiveNoteTab('cards')}
-        onSelectStatsTab={() => (editingDeckId ? setIsStatsModalOpen(true) : setActiveNoteTab('stats'))}
+        onSelectStatsTab={() => (statsOpensDialog ? setIsStatsModalOpen(true) : setActiveNoteTab('stats'))}
         onSelectNotesTab={() => setActiveNoteTab('notes')}
       />
 
-      {activeNoteTab === 'notes' ? (
-        selectedDeck ? (
-          <DeckNotesEditor
-            initialNotes={selectedDeck.notes || ''}
-            isEditable={true}
-            onSave={(notes) => onSaveNotesDirectly?.(selectedDeck.id, notes)}
+      <div role="tabpanel" id={notePanelId} aria-labelledby={noteTabId(noteTabsId, shownNoteTab)}>
+        {shownNoteTab === 'notes' ? (
+          selectedDeck ? (
+            <DeckNotesEditor
+              initialNotes={selectedDeck.notes || ''}
+              isEditable={true}
+              onSave={(notes) => onSaveNotesDirectly?.(selectedDeck.id, notes)}
+            />
+          ) : (
+            <DeckNotesEditor initialNotes={editingDeckNotes} isEditable={true} onSave={onUpdateNotes} />
+          )
+        ) : shownNoteTab === 'stats' ? (
+          /* Inline for a saved deck and for the draft. Only the two-pane editor sends the tab
+           to a modal instead (see onSelectStatsTab), where the list beside it has no room. */
+          <Suspense fallback={<div className="p-8 text-center text-fg-muted">{t('common.loading')}...</div>}>
+            <DeckStats
+              currentDeck={activeCards}
+              deckId={selectedDeck?.id}
+              renderFilteredCards={renderStatsFilteredCards}
+            />
+          </Suspense>
+        ) : !selectedDeck && currentDeck.length === 0 ? (
+          <EmptyState
+            icon={<LuLayers />}
+            title={t('deck.emptyDeck')}
+            description={t('deck.addCardsMessage')}
+            action={{
+              label: t('search.searchForCards'),
+              onClick: () => {
+                // In the two-pane editor the search is already on screen, so focus it there.
+                // Outside it there is no search pane to focus: go to the search tab instead.
+                if (editingDeckId) dispatchPendingAction('focus-search');
+                else emitAppEvent(APP_EVENTS.navigateTab, 'search');
+              }
+            }}
+            secondaryActions={[
+              { label: t('deck.importDeck'), onClick: () => dispatchPendingAction('import-deck-text') },
+              { label: t('deck.trySampleDeck'), onClick: () => dispatchPendingAction('import-sample-deck') }
+            ]}
           />
         ) : (
-          <DeckNotesEditor initialNotes={editingDeckNotes} isEditable={true} onSave={onUpdateNotes} />
-        )
-      ) : (selectedDeck || !editingDeckId) && activeNoteTab === 'stats' ? (
-        /* Inline for a saved deck and for the draft. Only the two-pane editor sends the tab
-           to a modal instead (see onSelectStatsTab), where the list beside it has no room. */
-        <Suspense fallback={<div className="p-8 text-center text-fg-muted">{t('common.loading')}...</div>}>
-          <DeckStats
-            currentDeck={activeCards}
-            deckId={selectedDeck?.id}
-            renderFilteredCards={renderStatsFilteredCards}
-          />
-        </Suspense>
-      ) : !selectedDeck && currentDeck.length === 0 ? (
-        <EmptyState
-          icon={<LuLayers />}
-          title={t('deck.emptyDeck')}
-          description={t('deck.addCardsMessage')}
-          action={{
-            label: t('search.searchForCards'),
-            onClick: () => {
-              // In the two-pane editor the search is already on screen, so focus it there.
-              // Outside it there is no search pane to focus: go to the search tab instead.
-              if (editingDeckId) dispatchPendingAction('focus-search');
-              else emitAppEvent(APP_EVENTS.navigateTab, 'search');
-            }
-          }}
-          secondaryActions={[
-            { label: t('deck.importDeck'), onClick: () => dispatchPendingAction('import-deck-text') },
-            { label: t('deck.trySampleDeck'), onClick: () => dispatchPendingAction('import-sample-deck') }
-          ]}
-        />
-      ) : (
-        // Only the working deck's cards can be removed from here.
-        renderCards(!selectedDeck)
-      )}
+          // Only the working deck's cards can be removed from here.
+          renderCards(!selectedDeck)
+        )}
+      </div>
 
       {!selectedDeck && isStatsModalOpen ? (
         <DeckStatsModal
@@ -341,7 +348,7 @@ function DeckPreview({
         />
       ) : null}
 
-      {viewMode === 'list' && activeNoteTab === 'cards' && hoveredCard ? (
+      {viewMode === 'list' && shownNoteTab === 'cards' && hoveredCard ? (
         <DeckFloatingPreview card={hoveredCard} mousePos={mousePos} />
       ) : null}
 

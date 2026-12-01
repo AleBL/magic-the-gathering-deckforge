@@ -14,9 +14,9 @@ export function CardDetailActions({ card, isDeckCard, isToken, onAddCardToDeck }
   const { t } = useTranslation();
 
   return (
-    // Sticky on phones: the card sheet scrolls through art, text and legality, and "Add to deck"
-    // used to be the last thing in it, under the toast.
-    <div className="flex flex-row items-center justify-between w-full mt-auto pt-4 md:pt-6 border-t border-line max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:bg-surface-1 max-sm:pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
+    // The dialog's footer, below its scroller: the card sheet scrolls through art, text and
+    // legality, and "Add to deck" used to be the last thing in it, under the toast.
+    <div className="flex shrink-0 flex-row items-center justify-between w-full pt-4 border-t border-line max-sm:pb-[env(safe-area-inset-bottom,0px)]">
       <div className="flex gap-2">
         <a
           href={card.scryfall_uri}
@@ -32,7 +32,7 @@ export function CardDetailActions({ card, isDeckCard, isToken, onAddCardToDeck }
             onError={(e) => (e.currentTarget.style.display = 'none')}
           />
           {t('export.scryfall')}
-          <LuExternalLink className="text-[9px] opacity-60" />
+          <LuExternalLink className="text-[11px] opacity-60" />
         </a>
         {card.related_uris?.gatherer && (
           <a
@@ -48,7 +48,7 @@ export function CardDetailActions({ card, isDeckCard, isToken, onAddCardToDeck }
               className="w-3 h-3 opacity-70"
               onError={(e) => (e.currentTarget.style.display = 'none')}
             />
-            <LuExternalLink className="text-[10px] opacity-60" />
+            <LuExternalLink className="text-[11px] opacity-60" />
             {t('export.gatherer')}
           </a>
         )}

@@ -69,10 +69,10 @@ function DeckTokensTab({
             <button
               type="button"
               onClick={handleAnalyzeDeck}
-              className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs py-1.5 px-3 rounded-lg transition cursor-pointer"
+              className="flex items-center gap-1.5 bg-surface-2 hover:bg-surface-3 text-fg border border-line-strong font-semibold text-xs py-1.5 px-3 rounded-lg transition cursor-pointer"
               title={t('deck.analyzeDeck')}
             >
-              <LuRefreshCw className="text-[10px]" />
+              <LuRefreshCw className="text-[11px]" />
               {t('deck.analyzeDeck')}
             </button>
 
@@ -82,7 +82,7 @@ function DeckTokensTab({
               onClick={openSearchModal}
               className="flex items-center gap-1.5 bg-surface-3 hover:bg-surface-3 text-fg font-semibold text-xs py-1.5 px-3 rounded-lg shadow-sm transition cursor-pointer"
             >
-              <LuPlus className="text-[10px]" />
+              <LuPlus className="text-[11px]" />
               {t('tokens.addToken')}
             </button>
           </div>
@@ -115,7 +115,7 @@ function DeckTokensTab({
                       title={t('tokens.deleteToken')}
                       className="absolute top-1.5 right-1.5 z-20 w-6 h-6 rounded-full bg-danger-soft text-danger hover:bg-danger hover:text-on-danger border border-danger/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer shadow-sm"
                     >
-                      <LuTrash2 className="text-[10px]" />
+                      <LuTrash2 className="text-[11px]" />
                     </button>
                   )}
 
@@ -141,16 +141,16 @@ function DeckTokensTab({
                         loading="lazy"
                       />
                     ) : (
-                      <div className="flex flex-col items-center justify-center gap-1.5 p-1 text-center w-full h-full bg-slate-900 border border-slate-800 rounded-lg">
+                      <div className="flex flex-col items-center justify-center gap-1.5 p-1 text-center w-full h-full bg-surface-1 border border-line rounded-lg">
                         <LuPalette className="text-accent text-xs shrink-0" />
-                        <span className="text-[8px] text-gray-400 font-semibold leading-tight break-words line-clamp-3 select-none">
+                        <span className="text-[11px] text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
                           {tokenCard.name}
                         </span>
                       </div>
                     )}
                     {/* Click hint overlay */}
                     <div className="absolute inset-0 bg-accent-soft group-hover/img:bg-indigo-900/25 transition-colors duration-300 flex items-center justify-center">
-                      <span className="text-[8px] text-white font-semibold opacity-0 group-hover/img:opacity-100 transition-opacity drop-shadow">
+                      <span className="text-[11px] text-white font-semibold opacity-0 group-hover/img:opacity-100 transition-opacity drop-shadow">
                         {t('tokens.viewLabel')}
                       </span>
                     </div>

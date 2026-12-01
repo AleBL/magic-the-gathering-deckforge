@@ -101,8 +101,8 @@ function DeckCommandersHeader({
                   <span className="font-semibold truncate text-sm text-fg hover:text-accent transition-colors">
                     {card.printed_name || card.name}
                   </span>
-                  <span className="ml-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-warning-soft text-warning border border-warning/40 shrink-0 shadow-sm">
-                    <LuCrown className="text-warning shrink-0 text-[10px]" />
+                  <span className="ml-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold bg-warning-soft text-warning border border-warning/40 shrink-0 shadow-sm">
+                    <LuCrown className="text-warning shrink-0 text-[11px]" />
                     {t('cardDetails.commanderBadge')}
                   </span>
                 </div>
@@ -125,7 +125,7 @@ function DeckCommandersHeader({
                         className="w-6 h-6 rounded-full flex items-center justify-center bg-warning-soft border border-warning text-warning hover:bg-warning hover:text-on-warning transition shadow-sm"
                         title={t('cardDetails.removeAsCommander')}
                       >
-                        <LuCrown className="text-[10px]" />
+                        <LuCrown className="text-[11px]" />
                       </button>
 
                       <button
@@ -134,7 +134,7 @@ function DeckCommandersHeader({
                         className="w-6 h-6 rounded-full flex items-center justify-center bg-success-soft border border-success/40 text-success dark:text-success hover:bg-success hover:text-on-success transition font-semibold shadow-sm"
                         title={t('cardDetails.addCopy')}
                       >
-                        <LuPlus className="text-[8px]" />
+                        <LuPlus className="text-[11px]" />
                       </button>
 
                       <button
@@ -143,7 +143,7 @@ function DeckCommandersHeader({
                         className="w-6 h-6 rounded-full flex items-center justify-center bg-warning-soft border border-warning/40 text-warning dark:text-warning hover:bg-warning hover:text-on-warning transition font-semibold shadow-sm"
                         title={t('cardDetails.removeCopy')}
                       >
-                        <LuMinus className="text-[8px]" />
+                        <LuMinus className="text-[11px]" />
                       </button>
 
                       <button
@@ -156,7 +156,7 @@ function DeckCommandersHeader({
                         className="w-6 h-6 rounded-full flex items-center justify-center bg-danger-soft border border-danger/40 text-danger dark:text-danger hover:bg-danger hover:text-on-danger transition font-semibold shadow-sm"
                         title={t('cardDetails.deleteCard')}
                       >
-                        <LuTrash2 className="text-[8px]" />
+                        <LuTrash2 className="text-[11px]" />
                       </button>
                     </div>
                   )}

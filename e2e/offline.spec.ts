@@ -44,7 +44,7 @@ async function openTokensTab(page: Page, cardName: string) {
     .first()
     .click();
   await page.getByRole('button', { name: 'My Decks' }).click();
-  await page.getByRole('button', { name: /^Tokens \(/ }).click();
+  await page.getByRole('tab', { name: /^Tokens \(/ }).click();
 }
 
 /** A card whose text names a token, which is what deck analysis looks for. */

@@ -69,5 +69,12 @@ test.describe('keyboard access', () => {
     await expect(overlay).toBeHidden();
     const backInside = await simulator.evaluate((el) => el.contains(document.activeElement));
     expect(backInside, 'focus did not return to the simulator after closing the inner dialog').toBe(true);
+
+    // With nothing open above it, Escape closes the simulator itself, like its close button.
+    // The docked game log takes Escape first while it is open or still animating out.
+    await expect(async () => {
+      await appPage.keyboard.press('Escape');
+      await expect(simulator).toBeHidden({ timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
   });
 });

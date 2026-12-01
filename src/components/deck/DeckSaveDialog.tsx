@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { LuCheck, LuInfo, LuX } from 'react-icons/lu';
 import { DeckFormat } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
+import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
@@ -12,20 +13,11 @@ interface DeckSaveDialogProps {
   onDeckFormatChange: (format: DeckFormat) => void;
   onSave: () => void;
   onCancel: () => void;
-  /** Heading override — defaults to "Save Deck"; reused for editing deck info. */
+  /** Heading override — defaults to "Save Deck"; "New deck" when starting one. */
   title?: string;
   /** Confirm button label — defaults to "Save"; "Create deck" when starting one. */
   confirmLabel?: string;
 }
-
-const DECK_FORMATS: { value: DeckFormat; labelKey: string }[] = [
-  { value: DeckFormatType.FREEFORM, labelKey: 'freeform' },
-  { value: DeckFormatType.STANDARD, labelKey: 'standard' },
-  { value: DeckFormatType.MODERN, labelKey: 'modern' },
-  { value: DeckFormatType.COMMANDER, labelKey: 'commander' },
-  { value: DeckFormatType.VINTAGE, labelKey: 'vintage' },
-  { value: DeckFormatType.PAUPER, labelKey: 'pauper' }
-];
 
 function DeckSaveDialog({
   deckName,
@@ -77,9 +69,9 @@ function DeckSaveDialog({
                 onChange={(e) => onDeckFormatChange((e.target.value as DeckFormat) || DeckFormatType.FREEFORM)}
                 className="w-full px-4 py-2 border border-line-strong rounded-lg bg-surface-1 text-fg focus:ring-2 focus:ring-focus"
               >
-                {DECK_FORMATS.map((fmt) => (
+                {DECK_FORMAT_OPTIONS.map((fmt) => (
                   <option key={fmt.value} value={fmt.value}>
-                    {t(`validation.${fmt.labelKey}`)}
+                    {t(fmt.labelKey)}
                   </option>
                 ))}
               </select>

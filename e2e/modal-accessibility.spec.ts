@@ -5,17 +5,10 @@ import { expect, test } from './fixtures';
  * restored. Only a test driving a real keyboard notices when a new modal skips it.
  */
 test.describe('modal accessibility', () => {
-  test('the deck info dialog traps focus and restores it on Escape', async ({ appPage }) => {
+  test('the new deck dialog traps focus and closes on Escape', async ({ appPage }) => {
     await appPage.goto('/');
-    await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
-
-    // The deck saves itself; leaving the editor shows it, and its name opens the info dialog.
-    await expect(appPage.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
-    await appPage.getByRole('button', { name: 'Done' }).click();
-    const opener = appPage.getByRole('button', { name: 'Edit deck info' }).first();
+    const opener = appPage.getByRole('button', { name: 'New deck' }).first();
     await opener.click();
 
     const dialog = appPage.getByRole('dialog');

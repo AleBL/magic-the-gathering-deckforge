@@ -19,18 +19,6 @@ export const MANA_CHART_COLOR: Record<ManaColorKey, string> = {
   C: 'var(--chart-mana-c)'
 };
 
-/** Fixed-order categorical series — assign by entity identity, never by rank. */
-export const CHART_CATEGORICAL = [
-  'var(--chart-series-1)',
-  'var(--chart-series-2)',
-  'var(--chart-series-3)',
-  'var(--chart-series-4)',
-  'var(--chart-series-5)',
-  'var(--chart-series-6)',
-  'var(--chart-series-7)',
-  'var(--chart-series-8)'
-] as const;
-
 /** Single-hue sequential/ordinal ramp, low -> high magnitude. */
 export const CHART_SEQUENTIAL = [
   'var(--chart-sequential-1)',

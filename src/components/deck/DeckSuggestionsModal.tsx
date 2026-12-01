@@ -107,7 +107,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
                         className="w-full aspect-[63/88] object-cover"
                       />
                     ) : (
-                      <span className="w-full aspect-[63/88] flex items-center justify-center p-2 text-xs text-center text-gray-500">
+                      <span className="w-full aspect-[63/88] flex items-center justify-center p-2 text-xs text-center text-fg-muted">
                         {localizedCardName(card)}
                       </span>
                     )}
@@ -118,7 +118,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
                     disabled={added.has(card.id)}
                     className="w-full min-h-11 flex items-center justify-center gap-1.5 px-2 py-2 text-xs font-semibold text-accent hover:bg-accent-soft disabled:opacity-50 disabled:cursor-default transition cursor-pointer"
                   >
-                    <LuPlus className="text-[10px] shrink-0" />
+                    <LuPlus className="text-[11px] shrink-0" />
                     {added.has(card.id) ? t('deck.suggestionAdded') : t('deck.addSuggestion')}
                   </button>
                 </li>

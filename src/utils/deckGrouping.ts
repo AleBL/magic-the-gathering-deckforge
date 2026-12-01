@@ -2,6 +2,7 @@ import { Card } from '../types/Card';
 import { GroupCriteria, SortCriteria } from '../types/enums';
 import locales from '../locales';
 import { scryfallNamedImageUrl } from '../constants/urls';
+import { localizedCardName } from './cardFaces';
 
 interface CardWithSelectedPrintImage extends Card {
   selectedPrintImageUri?: string;
@@ -23,17 +24,20 @@ export interface DeckCardGrouped {
 export const sortCards = (cardsList: Card[], sortCriteria: SortCriteria): Card[] => {
   const list = [...cardsList];
   const rarityWeight: Record<string, number> = { mythic: 4, rare: 3, uncommon: 2, common: 1 };
+  // By the name the list shows: sorting on the English name put "Raio" (Lightning Bolt) ahead
+  // of "Labareda Cauterizante" (Searing Blaze), which read as no sort at all.
+  const byName = (a: Card, b: Card) => localizedCardName(a).localeCompare(localizedCardName(b));
 
   return list.sort((a, b) => {
     if (sortCriteria === SortCriteria.CMC) {
-      return (a.cmc || 0) - (b.cmc || 0) || a.name.localeCompare(b.name);
+      return (a.cmc || 0) - (b.cmc || 0) || byName(a, b);
     }
     if (sortCriteria === SortCriteria.RARITY) {
       const weightA = rarityWeight[a.rarity?.toLowerCase()] || 0;
       const weightB = rarityWeight[b.rarity?.toLowerCase()] || 0;
-      return weightB - weightA || a.name.localeCompare(b.name);
+      return weightB - weightA || byName(a, b);
     }
-    return a.name.localeCompare(b.name);
+    return byName(a, b);
   });
 };
 

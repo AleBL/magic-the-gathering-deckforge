@@ -72,7 +72,7 @@ export function CardDetailEditControls({
                 className="w-9 h-8 flex items-center justify-center text-fg-muted hover:text-fg-secondary hover:bg-surface-3 transition-colors"
                 title={t('cardDetails.removeCopy')}
               >
-                <LuMinus className="text-[10px]" />
+                <LuMinus className="text-[11px]" />
               </button>
               <div className="w-8 h-8 flex items-center justify-center font-semibold text-sm text-fg border-x border-line">
                 {copiesCount}
@@ -83,7 +83,7 @@ export function CardDetailEditControls({
                 className="w-9 h-8 flex items-center justify-center text-fg-muted hover:text-fg-secondary hover:bg-surface-3 transition-colors"
                 title={t('cardDetails.addCopy')}
               >
-                <LuPlus className="text-[10px]" />
+                <LuPlus className="text-[11px]" />
               </button>
             </div>
           )}
@@ -95,7 +95,7 @@ export function CardDetailEditControls({
               className="w-9 h-8 flex items-center justify-center text-fg-muted hover:text-fg-secondary bg-surface-2 border border-line rounded-lg hover:bg-surface-3 transition-colors ml-1"
               title={t('cardDetails.addCopy')}
             >
-              <LuPlus className="text-[10px]" />
+              <LuPlus className="text-[11px]" />
             </button>
           )}
         </div>

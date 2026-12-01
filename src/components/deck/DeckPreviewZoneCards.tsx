@@ -1,10 +1,11 @@
+import { useId } from 'react';
 import { Card } from '../../types/Card';
 import { DeckFormat, DeckRelatedToken } from '../../types/Deck';
 import { CardSize } from '../../types';
 import { DeckZone } from '../../types/enums';
 import { GroupedCards } from '../../utils/deckGrouping';
 import { ViewMode } from '../../hooks/useDeckPreviewState';
-import DeckZoneTabs from './DeckZoneTabs';
+import DeckZoneTabs, { zoneTabId } from './DeckZoneTabs';
 import DeckTokensTab from './DeckTokensTab';
 import DeckStackView from './DeckStackView';
 import DeckCardList from './DeckCardList';
@@ -62,6 +63,8 @@ export function DeckPreviewZoneCards({
   onToggleCommander
 }: DeckPreviewZoneCardsProps) {
   const isTokenZone = activeZone === 'tokens';
+  const idPrefix = useId();
+  const panelId = `${idPrefix}-zone-panel`;
 
   return (
     <>
@@ -74,54 +77,58 @@ export function DeckPreviewZoneCards({
           activeZone={activeZone}
           onZoneChange={onZoneChange}
           onUpdateCardZone={onUpdateCardZone}
+          idPrefix={idPrefix}
+          panelId={panelId}
         />
       </div>
-      {isTokenZone ? (
-        <DeckTokensTab
-          cards={activeCards}
-          cachedTokens={deckRelatedTokens || selectedDeckRelatedTokens}
-          onTokensLoaded={onTokensLoaded}
-          onTokenClick={onTokenClick}
-          onlyHeader={true}
-          isEditMode={isRemovable}
-        />
-      ) : null}
-      {viewMode === 'stack' ? (
-        <DeckStackView
-          groups={groupedCards}
-          cardSize={cardSize}
-          isRemovable={isRemovable}
-          activeFormat={deckFormat}
-          onHoverEnter={onHoverEnter}
-          onHoverMove={onHoverMove}
-          onHoverLeave={onHoverLeave}
-          onRemoveFromDeck={onRemoveFromDeckTokenAware}
-          onAddToDeck={onAddToDeckTokenAware}
-          onAddTokenToDeck={onAddTokenToDeck}
-          onUpdateCard={onUpdateCardTokenAware}
-          isTokenZone={isTokenZone}
-          onUpdateCardZone={onUpdateCardZone}
-        />
-      ) : (
-        <DeckCardList
-          groups={groupedCards}
-          commanders={commanders}
-          cardSize={cardSize}
-          viewMode={viewMode}
-          isRemovable={isRemovable}
-          isTokenZone={isTokenZone}
-          activeFormat={deckFormat}
-          onUpdateCardZone={onUpdateCardZone}
-          onAddToDeck={onAddToDeckTokenAware}
-          onAddTokenToDeck={onAddTokenToDeck}
-          onRemoveFromDeck={onRemoveFromDeckTokenAware}
-          onToggleCommander={onToggleCommander}
-          onHoverEnter={onHoverEnter}
-          onHoverMove={onHoverMove}
-          onHoverLeave={onHoverLeave}
-          onUpdateCard={onUpdateCardTokenAware}
-        />
-      )}
+      <div role="tabpanel" id={panelId} aria-labelledby={zoneTabId(idPrefix, activeZone)}>
+        {isTokenZone ? (
+          <DeckTokensTab
+            cards={activeCards}
+            cachedTokens={deckRelatedTokens || selectedDeckRelatedTokens}
+            onTokensLoaded={onTokensLoaded}
+            onTokenClick={onTokenClick}
+            onlyHeader={true}
+            isEditMode={isRemovable}
+          />
+        ) : null}
+        {viewMode === 'stack' ? (
+          <DeckStackView
+            groups={groupedCards}
+            cardSize={cardSize}
+            isRemovable={isRemovable}
+            activeFormat={deckFormat}
+            onHoverEnter={onHoverEnter}
+            onHoverMove={onHoverMove}
+            onHoverLeave={onHoverLeave}
+            onRemoveFromDeck={onRemoveFromDeckTokenAware}
+            onAddToDeck={onAddToDeckTokenAware}
+            onAddTokenToDeck={onAddTokenToDeck}
+            onUpdateCard={onUpdateCardTokenAware}
+            isTokenZone={isTokenZone}
+            onUpdateCardZone={onUpdateCardZone}
+          />
+        ) : (
+          <DeckCardList
+            groups={groupedCards}
+            commanders={commanders}
+            cardSize={cardSize}
+            viewMode={viewMode}
+            isRemovable={isRemovable}
+            isTokenZone={isTokenZone}
+            activeFormat={deckFormat}
+            onUpdateCardZone={onUpdateCardZone}
+            onAddToDeck={onAddToDeckTokenAware}
+            onAddTokenToDeck={onAddTokenToDeck}
+            onRemoveFromDeck={onRemoveFromDeckTokenAware}
+            onToggleCommander={onToggleCommander}
+            onHoverEnter={onHoverEnter}
+            onHoverMove={onHoverMove}
+            onHoverLeave={onHoverLeave}
+            onUpdateCard={onUpdateCardTokenAware}
+          />
+        )}
+      </div>
     </>
   );
 }

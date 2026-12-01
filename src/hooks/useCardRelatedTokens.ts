@@ -6,6 +6,7 @@ import { Card } from '../types/Card';
 import { translateCards } from '../utils/translationHelper';
 import { dispatchToast } from '../utils/toastHelper';
 import { isCardLike, readField, ScryfallPartRef, toPartRefs } from '../utils/typeGuards';
+import { isTokenPart } from '../utils/tokenCards';
 
 export interface RelatedToken {
   tokenCard: Card;
@@ -46,7 +47,9 @@ export function useCardRelatedTokensForCard(card: Card | null) {
           }
         }
 
-        const tokenParts = allParts.filter((part) => part.id !== card.id && part.name !== card.name);
+        const tokenParts = allParts.filter(
+          (part) => isTokenPart(part) && part.id !== card.id && part.name !== card.name
+        );
 
         if (tokenParts.length === 0) {
           setTokens([]);

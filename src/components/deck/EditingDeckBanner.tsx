@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuX, LuZap } from 'react-icons/lu';
+import { LuCheck, LuZap } from 'react-icons/lu';
 import { useDeckStore } from '../../store/useDeckStore';
 import { DeckFormat } from '../../types/Deck';
-import { DeckFormatType } from '../../types/enums';
+import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { formatLabelKey } from '../../utils/formatLabel';
+import { AutosaveIndicator } from './AutosaveIndicator';
 
 interface EditingDeckBannerProps {
   deckName: string;
@@ -36,10 +37,13 @@ function EditingDeckBanner({ deckName, deckFormat, onCancelEdit }: EditingDeckBa
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
         <span className="banner-status-dot shrink-0" />
         <div className="flex flex-col min-w-0 flex-1">
-          <span className="text-[11px] font-semibold text-warning flex items-center gap-1 leading-none mb-0.5">
-            <LuZap className="text-[8px] shrink-0" />
-            {t('deck.editingDeck')}
-          </span>
+          <div className="flex items-center gap-2 mb-0.5 min-w-0">
+            <span className="text-[11px] font-semibold text-warning flex items-center gap-1 leading-none shrink-0">
+              <LuZap className="text-[11px] shrink-0" />
+              {t('deck.editingDeck')}
+            </span>
+            <AutosaveIndicator />
+          </div>
           <div className="flex items-center gap-2 w-full min-w-0">
             {isEditingName ? (
               <input
@@ -83,31 +87,18 @@ function EditingDeckBanner({ deckName, deckFormat, onCancelEdit }: EditingDeckBa
                     setIsEditingFormat(false);
                   }
                 }}
-                className="bg-slate-800 text-warning text-xs font-semibold border border-warning rounded px-1 py-0.5 focus:outline-none focus:border-warning focus:ring-1 focus:ring-warning/40 cursor-pointer shadow-lg"
+                className="bg-surface-1 text-fg text-xs font-semibold border border-line-strong rounded px-1 py-0.5 focus:outline-none focus:border-focus focus:ring-1 focus:ring-focus/40 cursor-pointer"
               >
-                <option value="standard" className="bg-slate-800 text-warning">
-                  {t('validation.standard')}
-                </option>
-                <option value="modern" className="bg-slate-800 text-warning">
-                  {t('validation.modern')}
-                </option>
-                <option value="commander" className="bg-slate-800 text-warning">
-                  {t('validation.commander')}
-                </option>
-                <option value="vintage" className="bg-slate-800 text-warning">
-                  {t('validation.vintage')}
-                </option>
-                <option value="pauper" className="bg-slate-800 text-warning">
-                  {t('validation.pauper')}
-                </option>
-                <option value={DeckFormatType.FREEFORM} className="bg-slate-800 text-warning">
-                  {t('validation.freeform')}
-                </option>
+                {DECK_FORMAT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t(option.labelKey)}
+                  </option>
+                ))}
               </select>
             ) : (
               <button
                 type="button"
-                className="text-[11px] bg-warning-soft text-warning hover:bg-warning-soft px-1.5 py-0.5 rounded font-semibold shrink-0 border border-warning/40 cursor-pointer transition-colors"
+                className="text-xs bg-surface-1 text-fg hover:bg-surface-2 px-1.5 py-0.5 rounded font-semibold shrink-0 border border-line-strong cursor-pointer transition-colors"
                 onClick={() => setIsEditingFormat(true)}
                 title={t('deck.editDeckInfo')}
               >
@@ -118,21 +109,13 @@ function EditingDeckBanner({ deckName, deckFormat, onCancelEdit }: EditingDeckBa
         </div>
       </div>
 
-      {/* Right: Action buttons - cancel icon only with tooltip */}
+      {/* Right: the same "Done" the editor shows. Autosave means leaving loses nothing, so it
+          is a neutral action, not a red cancel. */}
       <div className="flex gap-1.5 shrink-0">
-        <div className="relative group/tooltip inline-flex items-center">
-          <button
-            type="button"
-            onClick={onCancelEdit}
-            className="flex items-center justify-center w-8 h-8 rounded-full bg-danger-soft hover:bg-danger text-danger hover:text-on-danger transition-colors border border-danger/40 active:scale-95 shadow-sm"
-            aria-label={t('deck.exitEditMode')}
-          >
-            <LuX className="text-xs shrink-0" />
-          </button>
-          <div className="absolute right-0 top-full mt-2 w-32 p-2 bg-slate-900 dark:bg-slate-950 text-white text-xs text-center rounded-lg shadow-xl border border-slate-700 dark:border-slate-800 opacity-0 pointer-events-none group-hover/tooltip:opacity-100 transition duration-300 z-50 transform translate-y-1 group-hover/tooltip:translate-y-0">
-            <p className="font-medium leading-none">{t('deck.exitEditMode')}</p>
-          </div>
-        </div>
+        <button type="button" onClick={onCancelEdit} className="secondary-button">
+          <LuCheck className="shrink-0" aria-hidden="true" />
+          {t('deck.finishEditing')}
+        </button>
       </div>
     </div>
   );

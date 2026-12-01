@@ -14,9 +14,28 @@ export function newDeckEntryId(): string {
 
 export const deckEntryId = (card: Card): string => card.instanceId ?? card.id;
 
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const SUFFIXED_PRINTING_ID = new RegExp(`^(${UUID})-${UUID}$`, 'i');
+
+/**
+ * Before `instanceId` existed, an import gave each copy its own id by appending a uuid to the
+ * printing's. Everything that addresses a printing (the list's grouping, rulings, the
+ * collection) then saw four different cards, so an imported playset showed as four rows of
+ * one. The printing id comes back, and the old unique id becomes the entry id it stood in for.
+ */
+export function withPrintingIds(cards: Card[]): Card[] {
+  if (!cards.some((card) => SUFFIXED_PRINTING_ID.test(card.id))) return cards;
+  return cards.map((card) => {
+    const match = SUFFIXED_PRINTING_ID.exec(card.id);
+    if (!match) return card;
+    return { ...card, id: match[1], instanceId: card.instanceId ?? card.id };
+  });
+}
+
 // Decks saved before `instanceId` existed come back without one, and two copies sharing a
 // fallback id bring back the bug the field was added to kill.
 export function withDeckEntryIds(cards: Card[]): Card[] {
-  if (cards.every((card) => card.instanceId)) return cards;
-  return cards.map((card) => (card.instanceId ? card : { ...card, instanceId: newDeckEntryId() }));
+  const repaired = withPrintingIds(cards);
+  if (repaired.every((card) => card.instanceId)) return repaired;
+  return repaired.map((card) => (card.instanceId ? card : { ...card, instanceId: newDeckEntryId() }));
 }

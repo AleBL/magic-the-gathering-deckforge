@@ -6,7 +6,6 @@ import { ImportProgressData } from '../../services/deckImportService';
 import DeckVersionHistoryModal from './DeckVersionHistoryModal';
 import DeckSuggestionsModal from './DeckSuggestionsModal';
 import DeckCoverModal from './DeckCoverModal';
-import DeckSaveDialog from './DeckSaveDialog';
 import CustomDialog from '../ui/CustomDialog';
 import DeckTextImportModal from './DeckTextImportModal';
 import DeckImportProgressModal from './DeckImportProgressModal';
@@ -14,15 +13,6 @@ import { DeckExportDialog } from './DeckExportDialog';
 
 interface DeckManagerModalsProps {
   readonly showToast: ShowToastFn;
-  readonly editDeckInfoTitle: string;
-
-  readonly deckInfoEdit: Deck | null;
-  readonly infoName: string;
-  readonly infoFormat: DeckFormat;
-  readonly onInfoNameChange: (name: string) => void;
-  readonly onInfoFormatChange: (format: DeckFormat) => void;
-  readonly onSaveDeckInfo: () => void;
-  readonly onCloseDeckInfoEditor: () => void;
 
   readonly dialogState: DialogState;
   readonly onCloseDialog: () => void;
@@ -78,14 +68,6 @@ interface DeckManagerModalsProps {
 /** The tail of dialogs/modals DeckManager can show; extracted verbatim, same tree. */
 export function DeckManagerModals({
   showToast,
-  editDeckInfoTitle,
-  deckInfoEdit,
-  infoName,
-  infoFormat,
-  onInfoNameChange,
-  onInfoFormatChange,
-  onSaveDeckInfo,
-  onCloseDeckInfoEditor,
   dialogState,
   onCloseDialog,
   isHistoryOpen,
@@ -124,18 +106,6 @@ export function DeckManagerModals({
 }: DeckManagerModalsProps) {
   return (
     <>
-      {deckInfoEdit ? (
-        <DeckSaveDialog
-          deckName={infoName}
-          deckFormat={infoFormat}
-          onDeckNameChange={onInfoNameChange}
-          onDeckFormatChange={onInfoFormatChange}
-          onSave={onSaveDeckInfo}
-          onCancel={onCloseDeckInfoEditor}
-          title={editDeckInfoTitle}
-        />
-      ) : null}
-
       {dialogState.isOpen ? (
         <CustomDialog
           isOpen={dialogState.isOpen}

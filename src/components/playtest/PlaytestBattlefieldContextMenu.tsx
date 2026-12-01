@@ -23,7 +23,7 @@ export function PlaytestBattlefieldContextMenu({ playtestId }: { readonly playte
     <>
       <button
         type="button"
-        className="w-full text-left px-4 py-2 hover:bg-slate-800 text-sm text-slate-200 font-medium transition-colors cursor-pointer"
+        className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
         onClick={() => {
           handleAddCounter(playtestId);
           setContextMenu(null);
@@ -33,7 +33,7 @@ export function PlaytestBattlefieldContextMenu({ playtestId }: { readonly playte
       </button>
       <button
         type="button"
-        className="w-full text-left px-4 py-2 hover:bg-slate-800 text-sm text-slate-200 font-medium transition-colors cursor-pointer"
+        className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
         onClick={() => {
           handleRemoveCounter(playtestId);
           setContextMenu(null);
@@ -41,10 +41,10 @@ export function PlaytestBattlefieldContextMenu({ playtestId }: { readonly playte
       >
         {t('playtest.removeCounter')}
       </button>
-      <div className="h-px bg-slate-800 my-1"></div>
+      <div className="h-px bg-surface-2 my-1"></div>
       <button
         type="button"
-        className="w-full text-left px-4 py-2 hover:bg-slate-800 text-sm text-slate-200 font-medium transition-colors cursor-pointer"
+        className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
         onClick={() => {
           handleToggleFaceDown(playtestId);
           setContextMenu(null);
@@ -52,10 +52,10 @@ export function PlaytestBattlefieldContextMenu({ playtestId }: { readonly playte
       >
         {isFaceDown ? t('playtest.toggleFaceUp') : t('playtest.toggleFaceDown')}
       </button>
-      <div className="h-px bg-slate-800 my-1"></div>
+      <div className="h-px bg-surface-2 my-1"></div>
       <button
         type="button"
-        className="w-full text-left px-4 py-2 hover:bg-slate-800 text-sm text-slate-200 font-medium transition-colors cursor-pointer"
+        className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
         onClick={() => {
           handleReturnToHand(playtestId, PlaytestZone.BATTLEFIELD);
           setContextMenu(null);
@@ -65,7 +65,7 @@ export function PlaytestBattlefieldContextMenu({ playtestId }: { readonly playte
       </button>
       <button
         type="button"
-        className="w-full text-left px-4 py-2 hover:bg-slate-800 text-sm text-slate-200 font-medium transition-colors cursor-pointer"
+        className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
         onClick={() => {
           handleSendToGraveyard(playtestId);
           setContextMenu(null);
@@ -75,7 +75,7 @@ export function PlaytestBattlefieldContextMenu({ playtestId }: { readonly playte
       </button>
       <button
         type="button"
-        className="w-full text-left px-4 py-2 hover:bg-slate-800 text-sm text-slate-200 font-medium transition-colors cursor-pointer"
+        className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
         onClick={() => {
           handleSendToExile(playtestId, PlaytestZone.BATTLEFIELD);
           setContextMenu(null);

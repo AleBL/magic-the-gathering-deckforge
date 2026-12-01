@@ -79,12 +79,12 @@ export function PlaytestLibraryGraveyard() {
             <span className="absolute bottom-3 text-[11px] font-semibold text-white bg-slate-950/70 px-2 py-0.5 rounded backdrop-blur-xs group-hover:bg-slate-950/90 transition-colors shadow shadow-black/30">
               {t('playtest.draw')}
             </span>
-            <div className="absolute -top-2 -right-2 bg-surface-3 text-fg font-semibold text-[11px] w-5 h-5 rounded-full flex items-center justify-center border border-slate-900 shadow z-10">
+            <div className="absolute -top-2 -right-2 bg-surface-3 text-fg font-semibold text-[11px] w-5 h-5 rounded-full flex items-center justify-center border border-line shadow z-10">
               {library.length}
             </div>
           </>
         ) : (
-          <span className="text-[11px] font-semibold text-slate-500">{t('common.empty')}</span>
+          <span className="text-[11px] font-semibold text-fg-muted">{t('common.empty')}</span>
         )}
       </div>
 
@@ -105,7 +105,7 @@ export function PlaytestLibraryGraveyard() {
             ? 'border-dashed border-danger bg-danger-soft shadow-lg ring-2 ring-danger/40 scale-105'
             : graveyard.length > 0
               ? 'border-line-strong hover:border-danger bg-surface-2 hover:-translate-y-0.5 cursor-pointer'
-              : 'border-dashed border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/20 cursor-pointer'
+              : 'border-dashed border-line-strong bg-surface-2 cursor-pointer'
         }`}
         onDragOver={(event) => {
           event.preventDefault();
@@ -137,16 +137,16 @@ export function PlaytestLibraryGraveyard() {
             />
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-2">
               <LuSkull className="text-danger text-lg mb-1 transition-transform" />
-              <span className="text-[11px] font-semibold text-slate-350">{t('playtest.graveyard')}</span>
+              <span className="text-[11px] font-semibold text-fg-secondary">{t('playtest.graveyard')}</span>
             </div>
-            <div className="absolute -top-2 -right-2 bg-slate-800 text-slate-300 font-semibold text-[11px] w-5 h-5 rounded-full flex items-center justify-center border border-slate-900 shadow">
+            <div className="absolute -top-2 -right-2 bg-surface-2 text-fg-secondary font-semibold text-[11px] w-5 h-5 rounded-full flex items-center justify-center border border-line shadow">
               {graveyard.length}
             </div>
           </>
         ) : (
           <>
-            <LuSkull className="text-slate-800 text-lg mb-1" />
-            <span className="text-[11px] font-semibold text-slate-650">{t('playtest.graveyard')}</span>
+            <LuSkull className="text-fg-muted text-lg mb-1" />
+            <span className="text-[11px] font-semibold text-fg-muted">{t('playtest.graveyard')}</span>
           </>
         )}
       </div>
@@ -164,10 +164,10 @@ export function PlaytestLibraryGraveyard() {
         }}
         className={`group relative ${PLAYTEST_PILE_SIZE_CLASSES} rounded-2xl border-2 flex flex-col items-center justify-center transition duration-300 select-none ${
           dragOverZone === 'exile'
-            ? 'border-dashed border-gray-400 bg-gray-500/10 shadow-lg ring-2 ring-gray-400/30 scale-105'
+            ? 'border-dashed border-line-strong bg-surface-2 shadow-lg ring-2 ring-focus/30 scale-105'
             : exile.length > 0
-              ? 'border-slate-300 dark:border-slate-700 hover:border-gray-500/60 bg-slate-100 dark:bg-slate-950 hover:-translate-y-0.5 cursor-pointer'
-              : 'border-dashed border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/20 cursor-pointer'
+              ? 'border-line-strong hover:border-fg-muted bg-surface-2 hover:-translate-y-0.5 cursor-pointer'
+              : 'border-dashed border-line-strong bg-surface-2 cursor-pointer'
         }`}
         onDragOver={(event) => {
           event.preventDefault();
@@ -196,17 +196,17 @@ export function PlaytestLibraryGraveyard() {
               loading="lazy"
             />
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-2">
-              <LuBan className="text-gray-500/70 text-lg mb-1 transition-transform" />
-              <span className="text-[11px] font-semibold text-slate-350">{t('playtest.exile')}</span>
+              <LuBan className="text-fg-muted text-lg mb-1 transition-transform" />
+              <span className="text-[11px] font-semibold text-fg-secondary">{t('playtest.exile')}</span>
             </div>
-            <div className="absolute -top-2 -right-2 bg-slate-800 text-slate-300 font-semibold text-[11px] w-5 h-5 rounded-full flex items-center justify-center border border-slate-900 shadow">
+            <div className="absolute -top-2 -right-2 bg-surface-2 text-fg-secondary font-semibold text-[11px] w-5 h-5 rounded-full flex items-center justify-center border border-line shadow">
               {exile.length}
             </div>
           </>
         ) : (
           <>
-            <LuBan className="text-slate-800 text-lg mb-1" />
-            <span className="text-[11px] font-semibold text-slate-650">{t('playtest.exile')}</span>
+            <LuBan className="text-fg-muted text-lg mb-1" />
+            <span className="text-[11px] font-semibold text-fg-muted">{t('playtest.exile')}</span>
           </>
         )}
       </div>

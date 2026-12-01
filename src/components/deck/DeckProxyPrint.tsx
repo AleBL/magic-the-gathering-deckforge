@@ -86,7 +86,7 @@ function DeckProxyPrint({
               type="button"
               onClick={onClose}
               aria-label={t('common.close')}
-              className="text-gray-400 hover:text-fg-secondary p-1.5 rounded-lg hover:bg-surface-2 transition cursor-pointer"
+              className="text-fg-muted hover:text-fg-secondary p-1.5 rounded-lg hover:bg-surface-2 transition cursor-pointer"
             >
               <LuX />
             </button>
@@ -138,9 +138,9 @@ function DeckProxyPrint({
           )}
 
           <div className="proxy-preview-scroll">
-            <div className="flex flex-col items-center gap-8 py-6 bg-slate-900/10 dark:bg-slate-950/20 rounded-xl p-4">
+            <div className="flex flex-col items-center gap-8 py-6 bg-surface-2 rounded-xl p-4">
               {chunkedCards.length === 0 ? (
-                <div className="text-gray-500 py-12">{t('search.noResults')}</div>
+                <div className="text-fg-muted py-12">{t('search.noResults')}</div>
               ) : (
                 chunkedCards.map((pageCards, pageIndex) => (
                   <div
@@ -153,7 +153,7 @@ function DeckProxyPrint({
                       boxSizing: 'border-box'
                     }}
                   >
-                    <span className="absolute -top-3 -left-3 bg-primary text-on-primary font-semibold text-[10px] px-2.5 py-1 rounded-lg shadow-md z-10 select-none">
+                    <span className="absolute -top-3 -left-3 bg-primary text-on-primary font-semibold text-[11px] px-2.5 py-1 rounded-lg shadow-md z-10 select-none">
                       PÁG. {pageIndex + 1} / {estimatedPages}
                     </span>
 
@@ -185,7 +185,7 @@ function DeckProxyPrint({
                               <img src={cardImageUrl} alt={card.name} className="proxy-card-image" />
                             ) : (
                               <div className="proxy-card-placeholder">
-                                <span className="text-[10px] text-gray-400 text-center px-1 font-semibold">
+                                <span className="text-[11px] text-fg-muted text-center px-1 font-semibold">
                                   {card.name}
                                 </span>
                               </div>
@@ -203,7 +203,7 @@ function DeckProxyPrint({
           {/* Footer */}
           <div className="modal-footer-container">
             <span className="text-xs text-fg-muted flex-1 text-left">
-              {facesToPrint.length} {t('common.cards')} &bull; {t('print.estimatedPages')}{' '}
+              {t('deck.cardCount', { count: facesToPrint.length })} &bull; {t('print.estimatedPages')}{' '}
               <span className="font-semibold text-fg-secondary">{estimatedPages}</span>
             </span>
             <button

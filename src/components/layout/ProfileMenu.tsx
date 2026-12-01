@@ -10,6 +10,7 @@ import { ProfileMenuLanguageSection } from './ProfileMenuLanguageSection';
 import { ProfileMenuBackupSection } from './ProfileMenuBackupSection';
 import { ProfileMenuAboutSection } from './ProfileMenuAboutSection';
 import { ProfileMenuHelpSection } from './ProfileMenuHelpSection';
+import { APP_SHORTCUTS } from '../../constants/appShortcuts';
 
 interface ProfileMenuProps {
   isDarkMode: boolean;
@@ -43,11 +44,7 @@ function ProfileMenu({ isDarkMode, setIsDarkMode }: ProfileMenuProps) {
     setActiveSection('main');
   };
 
-  const shortcuts = [
-    { keys: ['Ctrl', 'F'], label: t('strategy.shortcutSearch') },
-    { keys: ['Ctrl', 'S'], label: t('strategy.shortcutSave') },
-    { keys: ['Ctrl', 'P'], label: t('strategy.shortcutPlaytest') }
-  ];
+  const shortcuts = APP_SHORTCUTS.map(({ keys, labelKey }) => ({ keys, label: t(labelKey) }));
 
   const handleToggle = () => {
     setIsOpen((prev) => !prev);

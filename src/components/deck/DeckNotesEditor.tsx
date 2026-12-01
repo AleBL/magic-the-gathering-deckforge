@@ -57,10 +57,7 @@ function parseMarkdownToJSX(md: string): ReactNode[] {
       );
     } else if (line.startsWith('## ')) {
       nodes.push(
-        <h3
-          key={k}
-          className="text-sm font-semibold text-accent mt-5 mb-2 border-b border-slate-800/80 pb-1 select-none"
-        >
+        <h3 key={k} className="text-sm font-semibold text-accent mt-5 mb-2 border-b border-line/80 pb-1 select-none">
           {line.slice(3)}
         </h3>
       );
@@ -75,7 +72,7 @@ function parseMarkdownToJSX(md: string): ReactNode[] {
       );
     } else if (/^\s*-\s/.test(line)) {
       nodes.push(
-        <li key={k} className="ml-4 list-disc text-slate-300 dark:text-slate-400 my-1 font-medium">
+        <li key={k} className="ml-4 list-disc text-fg-secondary my-1 font-medium">
           {renderInline(line.replace(/^\s*-\s/, ''))}
         </li>
       );

@@ -137,6 +137,20 @@ describe('useDeckStore', () => {
     expect(useDeckStore.getState().currentDeckRelatedTokens).toEqual([]);
   });
 
+  // Decks saved before the token lookup checked `component` hold real cards in their tokens.
+  it('drops the real cards a deck saved as tokens when it opens, and keeps the tokens', () => {
+    const soldier = { tokenCard: makeCard({ id: 'soldier', layout: 'token' }), generatorCardName: 'Raise the Alarm' };
+    const emblem = { tokenCard: makeCard({ id: 'emblem', layout: 'emblem' }), generatorCardName: 'Chandra' };
+    const preset = { tokenCard: makeCard({ id: 'token-treasure-1', layout: undefined }), generatorCardName: 'Manual' };
+    const comboPiece = { tokenCard: makeCard({ id: 'alchemist', layout: 'normal' }), generatorCardName: 'Elves' };
+
+    useDeckStore
+      .getState()
+      .loadDeckToEdit('deck-1', 'Elves', DeckFormatType.MODERN, [], '', [soldier, comboPiece, emblem, preset]);
+
+    expect(useDeckStore.getState().currentDeckRelatedTokens).toEqual([soldier, emblem, preset]);
+  });
+
   it('updates editing-deck metadata independently', () => {
     const store = useDeckStore.getState();
     store.updateDeckName('Mono Red Aggro');

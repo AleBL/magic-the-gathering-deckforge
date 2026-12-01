@@ -57,7 +57,8 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
                 value: formatCurrency(gap.missingValue, currency)
               })}
         </span>
-        <span className="text-xs text-fg-muted">
+        {/* fg-muted drops under 4.5:1 on the dark warning tint; secondary holds on both. */}
+        <span className="text-xs text-fg-secondary">
           {t('collection.deckOwnedOf', { owned: gap.totalOwned, total: gap.totalNeeded })}
         </span>
         {!complete && missingRows.length > 0 ? (
@@ -68,7 +69,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
             className="ml-auto flex items-center gap-1 text-xs font-semibold text-warning hover:underline"
           >
             {t('collection.deckShoppingList')}
-            <LuChevronDown className={`text-[10px] transition-transform ${expanded ? 'rotate-180' : ''}`} />
+            <LuChevronDown className={`text-[11px] transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </button>
         ) : null}
         <button

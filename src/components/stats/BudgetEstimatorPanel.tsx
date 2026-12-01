@@ -66,7 +66,7 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
           {t('stats.budgetTarget')}
         </label>
         <div className="flex items-center gap-1.5">
-          <span className="text-sm font-semibold text-gray-500">$</span>
+          <span className="text-sm font-semibold text-fg-muted">$</span>
           <input
             id="budget-target"
             type="number"

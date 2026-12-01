@@ -63,18 +63,24 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="flex items-center bg-surface-2 border border-line rounded-xl px-2 sm:px-3 py-1 shadow-inner gap-1.5 sm:gap-2">
-            <span className="text-[11px] sm:text-[11px] text-fg-muted font-semibold">{t('playtest.life')}:</span>
+            <span className="text-[11px] text-fg-muted font-semibold">{t('playtest.life')}:</span>
             <button
               type="button"
               onClick={() => setLifeTotal((prev: number) => prev - 1)}
+              aria-label={t('playtest.loseLife')}
+              title={t('playtest.loseLife')}
               className="w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-surface-1 text-fg-secondary border border-line flex items-center justify-center hover:bg-surface-3 hover:text-fg transition text-xs font-semibold cursor-pointer"
             >
               <LuMinus className="text-sm" />
             </button>
-            <span className="text-sm font-semibold text-fg w-6 text-center select-none font-mono">{lifeTotal}</span>
+            <span className="text-sm font-semibold text-fg w-6 text-center select-none font-mono" aria-live="polite">
+              {lifeTotal}
+            </span>
             <button
               type="button"
               onClick={() => setLifeTotal((prev: number) => prev + 1)}
+              aria-label={t('playtest.gainLife')}
+              title={t('playtest.gainLife')}
               className="w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-surface-1 text-fg-secondary border border-line flex items-center justify-center hover:bg-surface-3 hover:text-fg transition text-xs font-semibold cursor-pointer"
             >
               <LuPlus className="text-sm" />
@@ -83,9 +89,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
 
           {!isMulliganPhase && (
             <div className="flex items-center bg-surface-2 border border-line rounded-xl px-2 sm:px-3 py-1 shadow-inner gap-2 hidden sm:flex">
-              <span className="text-[11px] sm:text-[11px] text-accent font-semibold">
-                {t('playtest.turnLabel', { turn })}
-              </span>
+              <span className="text-[11px] text-accent font-semibold">{t('playtest.turnLabel', { turn })}</span>
             </div>
           )}
         </div>
@@ -116,7 +120,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             </button>
             {mulligans > 0 && (
               <span className="bg-warning-soft text-warning border border-warning/40 px-2 py-0.5 rounded-full">
-                Mulligan: <strong>{mulligans}</strong>
+                {t('playtest.mulliganCount')}: <strong>{mulligans}</strong>
               </span>
             )}
           </div>

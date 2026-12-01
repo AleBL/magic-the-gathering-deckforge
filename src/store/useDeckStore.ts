@@ -4,6 +4,7 @@ import { DeckFormat, DeckRelatedToken } from '../types/Deck';
 import { DeckFormatType, DeckZone } from '../types/enums';
 import { deckEntryId, newDeckEntryId, withDeckEntryIds } from '../utils/deckEntry';
 import { newId } from '../utils/id';
+import { isTokenCard } from '../utils/tokenCards';
 import i18n from '../plugins/i18n';
 import { flushDraft, readDraft, StoredDraft, writeDraft } from './draftStorage';
 import { flushDeckWrite, scheduleDeckWrite, snapshotDeck, WorkingDeck } from './deckAutosave';
@@ -62,6 +63,16 @@ interface DeckStoreState {
    */
   pendingSharedDeck: string | null;
   setPendingSharedDeck: (encoded: string | null) => void;
+
+  /**
+   * A saved deck the command palette asked to open, and a card search it asked to run. The
+   * deck and search tabs mount only while shown, so the palette parks the request here and
+   * the tab consumes it once mounted, the same hand-off as `pendingSharedDeck`.
+   */
+  pendingOpenDeckId: string | null;
+  setPendingOpenDeckId: (deckId: string | null) => void;
+  pendingSearchQuery: string | null;
+  setPendingSearchQuery: (query: string | null) => void;
 }
 
 export interface SelectedDeckSummary {
@@ -92,6 +103,7 @@ export type PendingAction =
   | 'edit-selected-deck'
   | 'show-saved-decks'
   | 'open-history'
+  | 'open-suggestions'
   | 'toggle-deck-list';
 
 const INITIAL_EDITING_STATE: EditingDeckState = {
@@ -128,6 +140,11 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
   setPendingAction: (action) => set({ pendingAction: action }),
 
   setPendingSharedDeck: (encoded) => set({ pendingSharedDeck: encoded }),
+
+  pendingOpenDeckId: null,
+  setPendingOpenDeckId: (deckId) => set({ pendingOpenDeckId: deckId }),
+  pendingSearchQuery: null,
+  setPendingSearchQuery: (query) => set({ pendingSearchQuery: query }),
 
   setSelectedDeckSummary: (summary) => set({ selectedDeckSummary: summary }),
 
@@ -226,7 +243,9 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
     set({
       editingDeck: { deckId: id, deckName: name, deckFormat: format, deckNotes: notes || '' },
       currentDeck: withDeckEntryIds(cards),
-      currentDeckRelatedTokens: relatedTokens || []
+      // Decks saved before the token lookup checked `component` hold meld halves and combo
+      // pieces as tokens. They drop out here, and autosave writes the cleaned list back.
+      currentDeckRelatedTokens: (relatedTokens || []).filter((token) => isTokenCard(token.tokenCard))
     })
 }));
 

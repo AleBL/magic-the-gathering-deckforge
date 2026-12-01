@@ -35,7 +35,7 @@ export function CardDetailRelatedTokens({ relatedTokens, onCardClick }: CardDeta
               />
             ) : (
               <div className="w-full aspect-[2.5/3.5] bg-surface-2 flex items-center justify-center p-1">
-                <span className="text-[10px] text-center font-medium text-gray-500 line-clamp-3">{token.name}</span>
+                <span className="text-xs text-center font-medium text-fg-muted line-clamp-3">{token.name}</span>
               </div>
             )}
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-200" />
