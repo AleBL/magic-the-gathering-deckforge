@@ -73,7 +73,7 @@ function ProfileMenu({ isDarkMode, setIsDarkMode }: ProfileMenuProps) {
           <LuUser className="text-xs" />
         </div>
         <LuChevronDown
-          className={`text-fg-muted text-xs transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          className={`text-on-chrome-muted text-xs transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 

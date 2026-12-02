@@ -17,13 +17,13 @@ html.dark .surface-glass {
   height: 100dvh;
 }
 
+/* The deck box's band: the one stretch of colour the chrome owns, the same in both themes.
+   No bottom rule: the current divider tab runs straight into the page below it. */
 .header-container {
-  @apply sticky top-0 bg-surface-1/75 backdrop-blur-xl border-b border-line shadow-[0_4px_30px_#0000000D] transition duration-300 flex flex-col w-full h-auto min-h-[64px];
+  @apply sticky top-0 flex flex-col w-full h-auto min-h-[64px] bg-chrome text-on-chrome;
   z-index: var(--z-header);
-}
-
-html.dark .header-container {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  /* Focus rings are white on the band: the light theme's deep teal would not reach 3:1. */
+  --color-focus: var(--color-on-chrome);
 }
 
 .main-content {
@@ -127,17 +127,19 @@ html.dark .header-container {
 
 html.dark .panel-header-sticky {
   background-color: var(--glass-fill-dark);
-  border-bottom-color: rgba(51, 65, 85, 0.7);
+  border-bottom-color: var(--color-line-strong);
   box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.5);
 }
 
 /* Workspace main areas */
 .workspace-container {
-  @apply flex flex-col h-full bg-surface-1 transition-colors duration-300;
+  @apply flex flex-col h-full bg-surface-0 transition-colors duration-300;
 }
 
+/* On the page ground, like the search and collection bars, so the current divider tab in the
+   header flows into it. */
 .workspace-header {
-  @apply bg-surface-2 p-4 space-y-4 transition-colors duration-300 w-full relative;
+  @apply bg-surface-0 border-b border-line p-4 space-y-4 transition-colors duration-300 w-full relative;
   z-index: var(--z-sticky);
 }
 
@@ -146,7 +148,7 @@ html.dark .panel-header-sticky {
 }
 
 .workspace-body {
-  @apply flex-1 overflow-auto bg-surface-1 transition-colors duration-300 w-full;
+  @apply flex-1 overflow-auto bg-surface-0 transition-colors duration-300 w-full;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -309,8 +311,9 @@ html.dark .panel-header-sticky {
 
 /* Custom Refactored Layouts to minimize TSX Tailwind clutter */
 
+/* From sm up the divider tabs sit on the band's lower edge, so the band has no bottom padding. */
 .header-toolbar {
-  @apply grid gap-3 sm:gap-6 px-4 sm:px-6 py-3 w-full items-center;
+  @apply grid gap-3 sm:gap-6 px-4 sm:px-6 py-3 sm:pb-0 sm:min-h-16 w-full items-center;
   grid-template-columns: 1fr auto;
   grid-template-areas: 'brand actions';
 }
@@ -368,13 +371,12 @@ html.dark .panel-header-sticky {
 }
 
 .app-brand-logo-image {
-  @apply relative w-7 h-7 text-fg;
+  @apply relative w-7 h-7 text-on-chrome;
 }
 
-/* The product name in the display face, solid ink: no gradient, glow or
-   tracked capitals. */
+/* The product name in the display weight, white on the band. */
 .app-brand-title {
-  @apply text-lg font-serif font-semibold leading-none text-fg hidden md:block select-none;
+  @apply text-[22px] leading-none text-on-chrome hidden md:block select-none;
 }
 
 .tab-button-icon {
@@ -395,12 +397,13 @@ html.dark .panel-header-sticky {
   @apply relative flex-shrink-0;
 }
 
+/* Sits on the band, so it takes the band's white instead of a surface. */
 .profile-menu-trigger {
-  @apply flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-line bg-surface-1 hover:bg-surface-2 transition duration-200 shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-focus;
+  @apply flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-on-chrome/25 bg-on-chrome/8 text-on-chrome hover:bg-on-chrome/15 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus;
 }
 
 .profile-avatar {
-  @apply w-7 h-7 rounded-full bg-surface-3 text-fg-secondary flex items-center justify-center flex-shrink-0;
+  @apply w-7 h-7 rounded-full bg-on-chrome/15 text-on-chrome flex items-center justify-center flex-shrink-0;
 }
 
 .profile-avatar-lg {
@@ -411,14 +414,12 @@ html.dark .panel-header-sticky {
   @apply absolute right-0 top-full mt-2 w-72 rounded-2xl overflow-hidden border border-line z-[var(--z-modal)] origin-top-right;
   /* More opaque than the shared --glass-fill-* tokens: the dropdown sits
      over busy card art, so a stronger fill keeps its content readable. */
-  background-color: rgb(253 251 247 / 0.97);
+  background-color: color-mix(in srgb, var(--color-surface-1) 97%, transparent);
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
   box-shadow: var(--shadow-2xl);
-}
-
-html.dark .profile-menu-panel {
-  background-color: rgb(36 33 30 / 0.97);
+  /* The panel hangs from the band but is a surface: give it the surface's focus back. */
+  --color-focus: var(--color-accent);
 }
 
 .profile-menu-divider {
@@ -441,21 +442,40 @@ html.dark .profile-menu-panel {
   @apply flex items-center gap-2 text-fg-secondary hover:text-fg transition-colors cursor-pointer;
 }
 
-/* Dark mode toggle pill */
+/* On/off switch (visual effects). The "on" track is a quiet teal and the thumb white, so a
+   setting never outshines the work; "off" is a recessed surface with a hairline. */
 .profile-toggle {
-  @apply relative inline-flex w-11 h-6 rounded-full transition-colors duration-200 cursor-pointer flex-shrink-0;
+  @apply relative inline-flex w-11 h-6 rounded-full border transition-colors duration-200 cursor-pointer flex-shrink-0;
 }
 
 .profile-toggle-on {
-  @apply bg-primary;
+  @apply bg-switch-on border-switch-on;
 }
 
 .profile-toggle-off {
-  @apply bg-surface-3;
+  @apply bg-surface-3 border-line-strong;
 }
 
 .profile-toggle-thumb {
-  @apply inline-block w-5 h-5 bg-white rounded-full shadow transform transition-transform duration-200 mt-0.5;
+  @apply inline-block w-[18px] h-[18px] bg-surface-1 rounded-full shadow-sm transform transition-transform duration-200 mt-px;
+}
+
+/* Theme: two named options rather than a switch, so the current theme is read, not inferred
+   from a track's colour. */
+.theme-choice {
+  @apply inline-flex rounded-lg border border-line-strong bg-surface-2 p-0.5;
+}
+
+.theme-choice-option {
+  @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-fg-secondary transition-colors duration-150 hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+.theme-choice-option[aria-checked='true'] {
+  @apply bg-surface-1 text-fg shadow-xs;
+}
+
+html.dark .theme-choice-option[aria-checked='true'] {
+  @apply bg-surface-3;
 }
 
 /* ─── Deck Proxy Print Modal ────────────────────────────── */

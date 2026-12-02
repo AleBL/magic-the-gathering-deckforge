@@ -66,7 +66,7 @@ export function DeckManagerToolbar({
   return (
     <div className={`workspace-header ${hideOnPhone ? 'max-sm:hidden' : ''}`}>
       <div className="manager-title-row">
-        <h2 className="text-fg text-xl lg:text-2xl font-serif font-semibold transition-colors duration-300 flex items-center gap-2">
+        <h2 className="text-fg text-xl lg:text-2xl font-display transition-colors duration-300 flex items-center gap-2">
           <LuBook className="text-accent text-xl shrink-0" />
           {t('deck.deckManager')}
           <div className="manager-info-tooltip-trigger group/tooltip">

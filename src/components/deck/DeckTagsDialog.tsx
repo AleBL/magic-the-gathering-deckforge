@@ -46,7 +46,7 @@ function DeckTagsDialog({ deck, suggestions, onSave, onClose }: DeckTagsDialogPr
           }}
           className="flex flex-col gap-3"
         >
-          <h3 id="deck-tags-title" className="font-serif text-xl font-semibold text-fg">
+          <h3 id="deck-tags-title" className="font-display text-xl text-fg">
             {t('deckTags.title', { name: deck.name })}
           </h3>
           <label htmlFor="deck-tags-input" className="text-sm text-fg-secondary">

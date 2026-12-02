@@ -7,29 +7,12 @@ import { formatLabelKey } from '../../utils/formatLabel';
 interface DeckValidationBadgeProps {
   validation: ValidationResult;
   formatKey: string;
-  variant?: 'compact' | 'full';
 }
 
-function DeckValidationBadge({ validation, formatKey, variant = 'full' }: DeckValidationBadgeProps) {
+/** The open deck's verdict and its problems. A library row shows the same verdict as a FormatChip. */
+function DeckValidationBadge({ validation, formatKey }: DeckValidationBadgeProps) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
-
-  if (variant === 'compact') {
-    // A shape plus a word for assistive tech: the check and the warning read apart without
-    // colour, and the row stays on one line in the narrow library lane.
-    const label = validation.isValid ? t('validation.valid') : t('validation.invalid');
-    const Icon = validation.isValid ? LuCircleCheck : LuTriangleAlert;
-    return (
-      <span
-        className={`inline-flex items-center ${validation.isValid ? 'text-success' : 'text-danger'}`}
-        title={label}
-        role="img"
-        aria-label={label}
-      >
-        <Icon className="text-sm" aria-hidden="true" />
-      </span>
-    );
-  }
 
   const hasErrors = validation.errors.length > 0;
   const format = t(formatLabelKey(formatKey));

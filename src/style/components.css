@@ -12,8 +12,8 @@
   @apply flex flex-wrap border-b border-line mb-4 text-sm gap-4 select-none;
 }
 
-/* A text tab on a hairline: the active one takes the ink colour and a 2px rule
-   in the brass accent, the rest stay secondary. */
+/* A text tab on a hairline: the active one takes the ink colour and a 2px teal rule, the rest
+   stay secondary. */
 .deck-content-tab {
   @apply relative -mb-px py-2 min-h-11 sm:min-h-0 whitespace-nowrap border-b-2 border-transparent flex items-center gap-1.5 cursor-pointer text-fg-secondary hover:text-fg transition-colors duration-150;
 }
@@ -138,11 +138,11 @@ html.dark .import-export-dropdown {
 }
 
 /* ── Deck Preview: Zone tabs row ────────────────────────────
-   The row containing DeckZoneTabs + display settings
+   The rule the zone dividers stand on (DeckZoneTabs)
    ─────────────────────────────────────────────────────────── */
 
 .deck-zone-row {
-  @apply flex flex-wrap items-center justify-between mb-4 pb-2 border-b border-line gap-2;
+  @apply flex flex-wrap items-end justify-between mb-4 border-b border-line-strong gap-2;
 }
 
 /* ── Unsaved Deck Warning Chip ──────────────────────────────
@@ -172,14 +172,15 @@ html.dark .import-export-dropdown {
   @apply shrink-0 inline-block w-2 h-2 bg-warning rounded-full;
 }
 
+/* Wraps rather than clipping: the format stamp is the row's verdict and always reads whole. */
 .deck-list-item-meta {
-  @apply flex flex-nowrap items-center gap-x-2 mt-0.5 overflow-hidden whitespace-nowrap;
+  @apply flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1 whitespace-nowrap;
 }
 
 /* ─── Export dialog option rows ────────────────────────────────── */
 
 .export-option {
-  @apply flex w-full items-center gap-3 rounded-xl border border-line bg-surface-1 p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent-soft active:scale-[0.99] dark:hover:bg-slate-700;
+  @apply flex w-full items-center gap-3 rounded-xl border border-line bg-surface-1 p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent-soft active:scale-[0.99];
 }
 
 .export-option-icon {
@@ -213,8 +214,10 @@ html.dark .import-export-dropdown {
   @apply flex h-full w-full items-center justify-center text-base text-fg-muted;
 }
 
+/* Two lines, not one: in Rubik a single line cut a deck's name before the part that tells
+   it apart from its neighbours. */
 .deck-box-title-compact {
-  @apply truncate text-sm font-medium text-fg;
+  @apply line-clamp-2 break-words text-sm font-medium leading-snug text-fg;
 }
 
 /* ─── Deck Edit Workspace (Arena two-pane editor) ──────────────── */
@@ -340,4 +343,92 @@ html.dark .import-export-dropdown {
 
 .stat-tile-label {
   @apply text-[11px] text-fg-muted block font-semibold;
+}
+
+/* ─── Caixa de deck: dividers, labels and chips ───────────────
+   The world's contributions on a working screen: Rubik at its sturdy weight for titles and
+   counts, divider tabs for the main navigation and the deck zones (buttons.css and below),
+   white write-on labels for section names, and pill chips for counts and the format verdict. */
+
+/* Titles and counts take Rubik at 700. This is the one rule in the app that sets a weight
+   above 600. */
+.font-display,
+.app-brand-title,
+.deck-title,
+.section-label,
+.section-count {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* The open deck outranks the page title above it. */
+.deck-title {
+  @apply text-[26px] lg:text-[34px] leading-[1.1] tracking-[-0.01em] text-fg;
+}
+
+.deck-group-heading {
+  @apply flex items-center justify-between gap-3 py-1;
+}
+
+/* A section's name on a white write-on label, stuck on a touch off level by hand. A soft
+   lifted shadow, not an outline, keeps its edge on a white panel: an outline would make it
+   read as a button. */
+.section-label {
+  @apply inline-block rounded-md bg-strip px-3 py-0.5 text-lg leading-snug text-on-strip;
+  rotate: -1deg;
+  box-shadow:
+    0 1px 2px rgb(27 36 38 / 0.18),
+    0 3px 8px rgb(27 36 38 / 0.08);
+}
+
+/* A section's count on a teal pill, like the count written on a box's spine. */
+.section-count {
+  @apply inline-grid h-7 min-w-10 place-items-center rounded-full bg-accent px-2.5 text-sm leading-none text-on-primary;
+}
+
+/* The format verdict as a chip: the format named, a check or a cross in the verdict's colour. */
+.format-chip {
+  @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-surface-2 px-2 py-px text-xs font-semibold text-fg;
+}
+
+.format-chip svg {
+  stroke-width: 3;
+}
+
+.format-chip-pass svg {
+  @apply text-success;
+}
+
+.format-chip-fail svg {
+  @apply text-danger;
+}
+
+.format-chip-large {
+  @apply gap-1.5 border px-3 py-1 text-sm;
+}
+
+.format-chip-large.format-chip-pass {
+  @apply border-success/50 bg-success-soft;
+}
+
+.format-chip-large.format-chip-fail {
+  @apply border-danger/50 bg-danger-soft;
+}
+
+/* Deck zones as binder dividers: each zone is a tab rising from the row's rule; the open one
+   takes the panel's colour and covers the rule, so it reads as the section you are in. */
+.zone-divider {
+  @apply relative -mb-px inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-xl border border-b-0 border-transparent bg-surface-2 px-3.5 py-2 text-xs font-semibold text-fg-secondary transition-colors duration-150 hover:text-fg sm:min-h-0;
+}
+
+.zone-divider-active {
+  @apply border-line-strong bg-surface-1 text-fg;
+}
+
+.zone-divider-count {
+  @apply inline-grid min-w-6 place-items-center rounded-full bg-surface-3 px-1.5 text-[11px] leading-5 text-fg-secondary;
+}
+
+.zone-divider-active .zone-divider-count {
+  @apply bg-accent text-on-primary;
 }

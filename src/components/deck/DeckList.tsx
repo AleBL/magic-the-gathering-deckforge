@@ -84,59 +84,65 @@ function DeckList({
 
   return (
     <div className="deck-list-section">
-      {hideHeading ? null : (
-        // Below lg the "Saved decks" toggle above the list already names it.
-        <h3 className="hidden lg:block text-fg text-xl font-semibold mb-4">
-          {t('deck.savedDecks')} ({decks.length})
-        </h3>
-      )}
-      {showTools && (
-        <div className="mb-3 flex items-center gap-2">
-          <label className="relative min-w-0 flex-1">
-            <span className="sr-only">{t('deck.searchDecks')}</span>
-            <LuSearch className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-muted" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('deck.searchDecks')}
-              className="h-9 w-full rounded-lg border border-line-strong bg-surface-1 pl-8 pr-2 text-sm text-fg placeholder:text-fg-muted"
-            />
-          </label>
-          <label className="shrink-0">
-            <span className="sr-only">{t('deck.sortDecks')}</span>
-            <select
-              value={sort}
-              onChange={(event) => setSort(event.target.value as DeckSort)}
-              className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg cursor-pointer"
-            >
-              <option value="recent">{t('deck.sortRecent')}</option>
-              <option value="name">{t('deck.sortName')}</option>
-              <option value="format">{t('deck.sortFormat')}</option>
-            </select>
-          </label>
-        </div>
-      )}
-      {libraryTags.length > 0 && (
-        <div className="mb-3 flex flex-wrap gap-1.5" role="group" aria-label={t('deckTags.filter')}>
-          {[null, ...libraryTags].map((tag) => {
-            const isActive = activeTag === tag;
-            return (
-              <button
-                key={tag ?? 'all'}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setActiveTag(tag)}
-                className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
-                  isActive ? 'border-fg bg-primary text-on-primary' : 'border-line text-fg-secondary hover:bg-surface-2'
-                }`}
+      {/* From lg up the list scrolls in its own lane: its name, search and tag filter stay
+          pinned above the decks, so scrolling to the open deck never loses them. */}
+      <div className="lg:sticky lg:top-0 lg:z-[var(--z-raised)] lg:bg-surface-1">
+        {hideHeading ? null : (
+          // Below lg the "Saved decks" toggle above the list already names it.
+          <h3 className="hidden lg:block font-display text-xl leading-tight text-fg mb-3">
+            {t('deck.savedDecks')} ({decks.length})
+          </h3>
+        )}
+        {showTools && (
+          <div className="mb-3 flex items-center gap-2">
+            <label className="relative min-w-0 flex-1">
+              <span className="sr-only">{t('deck.searchDecks')}</span>
+              <LuSearch className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-muted" />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t('deck.searchDecks')}
+                className="h-9 w-full rounded-lg border border-line-strong bg-surface-1 pl-8 pr-2 text-sm text-fg placeholder:text-fg-muted"
+              />
+            </label>
+            <label className="shrink-0">
+              <span className="sr-only">{t('deck.sortDecks')}</span>
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as DeckSort)}
+                className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg cursor-pointer"
               >
-                {tag ?? t('deckTags.all')}
-              </button>
-            );
-          })}
-        </div>
-      )}
+                <option value="recent">{t('deck.sortRecent')}</option>
+                <option value="name">{t('deck.sortName')}</option>
+                <option value="format">{t('deck.sortFormat')}</option>
+              </select>
+            </label>
+          </div>
+        )}
+        {libraryTags.length > 0 && (
+          <div className="mb-3 flex flex-wrap gap-1.5" role="group" aria-label={t('deckTags.filter')}>
+            {[null, ...libraryTags].map((tag) => {
+              const isActive = activeTag === tag;
+              return (
+                <button
+                  key={tag ?? 'all'}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setActiveTag(tag)}
+                  className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
+                    isActive
+                      ? 'border-fg bg-primary text-on-primary'
+                      : 'border-line text-fg-secondary hover:bg-surface-2'
+                  }`}
+                >
+                  {tag ?? t('deckTags.all')}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
       {/* `column` is the sidebar lane at lg+, but below lg the same list expands to the full
           page width behind the "Saved decks" toggle. One full-width column there made each
           4:3 cover ~450-750px tall — most of the viewport for a single deck — so it pairs up

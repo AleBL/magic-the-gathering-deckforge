@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useCollectionSettings } from '../../store/useCollectionSettings';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuGrid3X3, LuLayers, LuList, LuSlidersHorizontal } from 'react-icons/lu';
+import { LuChevronDown, LuGrid3X3, LuLayers, LuList, LuSlidersHorizontal } from 'react-icons/lu';
 import { CardSize } from '../../types';
 import { GroupCriteria, SortCriteria } from '../../types/enums';
 import { ViewMode } from '../../hooks/useDeckPreviewState';
@@ -68,15 +68,16 @@ export function DeckDisplayOptions({
         onClick={() => setIsOpen(!isOpen)}
         className={`display-settings-btn ${isOpen ? 'display-settings-btn-active' : ''}`}
         title={t('common.displaySettings')}
+        aria-label={t('common.viewMode')}
       >
         <LuSlidersHorizontal className="text-xs shrink-0 text-accent" />
-        <span>{t('common.viewMode')}</span>
-        <span
-          className="text-[11px] opacity-60 transition-transform duration-200"
+        {/* Icon only on a phone, so the deck's name keeps the width beside it. */}
+        <span className="hidden sm:inline">{t('common.viewMode')}</span>
+        <LuChevronDown
+          className="text-xs shrink-0 opacity-70 transition-transform duration-200"
           style={{ transform: isOpen ? 'rotate(180deg)' : 'none' }}
-        >
-          ▼
-        </span>
+          aria-hidden="true"
+        />
       </button>
       {isOpen && anchor
         ? createPortal(

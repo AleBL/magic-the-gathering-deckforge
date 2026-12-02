@@ -41,10 +41,9 @@ function DeckZoneTabs({
 
     return [
       // A real target on touch, where the row scrolls sideways instead of wrapping.
-      'shrink-0 whitespace-nowrap min-h-11 sm:min-h-0 px-3 py-1.5 rounded-t-lg transition text-xs font-semibold relative',
-      isActive
-        ? 'bg-primary text-on-primary font-semibold shadow-sm'
-        : 'bg-transparent text-fg-muted hover:text-fg-secondary',
+      // Binder dividers: the open zone takes the panel's colour (components.css).
+      'zone-divider',
+      isActive ? 'zone-divider-active' : '',
       isDragTarget
         ? 'ring-2 ring-focus ring-offset-1 ring-offset-surface-1 bg-accent-soft text-accent font-semibold scale-105 shadow-lg'
         : ''
@@ -92,7 +91,7 @@ function DeckZoneTabs({
 
   const dropOutline = (zone: DropZone, border: string) =>
     dragOverZone === zone ? (
-      <span className={`absolute inset-0 rounded-t-lg border-2 border-dashed ${border} pointer-events-none`} />
+      <span className={`absolute inset-0 rounded-t-xl border-2 border-dashed ${border} pointer-events-none`} />
     ) : null;
 
   return (
@@ -100,22 +99,26 @@ function DeckZoneTabs({
     <div
       role="tablist"
       aria-label={t('deck.zonesLabel')}
-      className="flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible scrollbar-hide text-xs font-semibold gap-1.5 select-none"
+      className="flex flex-nowrap sm:flex-wrap items-end overflow-x-auto sm:overflow-visible scrollbar-hide gap-1 select-none"
     >
       <button {...tabProps('main')} {...dropProps('main')}>
         {dropOutline('main', 'border-accent/50')}
-        {t('strategy.mainDeck')} ({mainCount})
+        {t('strategy.mainDeck')}
+        <span className="zone-divider-count">{mainCount}</span>
       </button>
       <button {...tabProps('sideboard')} {...dropProps('sideboard')}>
         {dropOutline('sideboard', 'border-accent/50')}
-        {t('strategy.sideboard')} ({sideCount})
+        {t('strategy.sideboard')}
+        <span className="zone-divider-count">{sideCount}</span>
       </button>
       <button {...tabProps('maybeboard')} {...dropProps('maybeboard')}>
         {dropOutline('maybeboard', 'border-warning')}
-        {t('strategy.maybeboard')} ({maybeCount})
+        {t('strategy.maybeboard')}
+        <span className="zone-divider-count">{maybeCount}</span>
       </button>
       <button {...tabProps('tokens')}>
-        {t('tokens.tokensTab')} ({tokensCount})
+        {t('tokens.tokensTab')}
+        <span className="zone-divider-count">{tokensCount}</span>
       </button>
     </div>
   );

@@ -162,7 +162,7 @@ function CollectionManager() {
       <div ref={scrollRef} className="workspace-body">
         <div className="flex flex-col gap-4 p-4">
           <div className="panel-header relative z-10 flex-col items-start gap-3 md:flex-row md:items-center">
-            <h2 className="text-fg text-xl font-serif font-semibold flex items-center gap-2 shrink-0">
+            <h2 className="text-fg text-xl font-display flex items-center gap-2 shrink-0">
               <LuPackageOpen className="text-accent shrink-0" />
               {t('collection.title')}
             </h2>
