@@ -55,7 +55,12 @@ describe('WorkingDeckHeader', () => {
 
 describe('SavedDeckHeader', () => {
   it('offers no editing of its own, leaving that to the one Edit button', () => {
-    render(<SavedDeckHeader deck={{ id: 'd1', name: 'Burn', format: 'modern', cards: [], createdAt: '2026-01-01' }} />);
+    render(
+      <SavedDeckHeader
+        deck={{ id: 'd1', name: 'Burn', format: 'modern', cards: [], createdAt: '2026-01-01' }}
+        isValid
+      />
+    );
 
     expect(screen.getByRole('heading', { name: /Burn/ })).toBeInTheDocument();
     expect(screen.queryByRole('button')).toBeNull();

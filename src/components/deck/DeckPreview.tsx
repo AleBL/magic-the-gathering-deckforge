@@ -234,12 +234,13 @@ function DeckPreview({
   const shownNoteTab = statsOpensDialog && activeNoteTab === 'stats' ? 'cards' : activeNoteTab;
   const noteTabsId = useId();
   const notePanelId = `${noteTabsId}-panel`;
+  const validation = validateDeck(deckCards, deckFormat);
 
   return (
     <DeckPreviewShell
       header={
         selectedDeck ? (
-          <SavedDeckHeader deck={selectedDeck} />
+          <SavedDeckHeader deck={selectedDeck} isValid={validation.isValid} />
         ) : (
           <WorkingDeckHeader
             isEditing={Boolean(editingDeckId)}
@@ -278,7 +279,7 @@ function DeckPreview({
     >
       {showSummary ? (
         <div className="mb-4 flex flex-col gap-3">
-          <DeckValidationBadge validation={validateDeck(deckCards, deckFormat)} formatKey={deckFormat} />
+          <DeckValidationBadge validation={validation} formatKey={deckFormat} />
           <DeckCollectionSummary cards={deckCards} />
         </div>
       ) : null}
