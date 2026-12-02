@@ -259,7 +259,8 @@ function DeckActionBar({
               id="playtest-btn"
               type="button"
               onClick={onPlaytest}
-              className={`${BAR_BUTTON} ${BAR_PRIMARY}`}
+              // On a saved deck Edit is the primary action; in the editor Playtest is.
+              className={`${BAR_BUTTON} ${selectedDeck && onLoadDeckToEdit ? BAR_SECONDARY : BAR_PRIMARY}`}
               aria-label={t('playtest.playtest')}
             >
               <LuDices className="text-sm shrink-0" />
@@ -275,7 +276,7 @@ function DeckActionBar({
           <button
             type="button"
             onClick={onLoadDeckToEdit}
-            className={`${BAR_BUTTON} ${BAR_SECONDARY}`}
+            className={`${BAR_BUTTON} ${BAR_PRIMARY}`}
             aria-label={t('common.edit')}
           >
             <LuSquarePen className="text-sm shrink-0" />

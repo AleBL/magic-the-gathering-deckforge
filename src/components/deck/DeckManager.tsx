@@ -529,17 +529,18 @@ function DeckManager({ showToast }: DeckManagerProps) {
             <button
               type="button"
               className="secondary-button flex-1 h-11"
-              onClick={() => dispatchPendingAction('edit-selected-deck')}
-            >
-              {t('common.edit')}
-            </button>
-            <button
-              type="button"
-              className="primary-button flex-1 h-11"
               onClick={() => dispatchPendingAction('playtest-deck')}
               disabled={selectedDeck.cards.length === 0}
             >
               {t('playtest.playtest')}
+            </button>
+            {/* Edit leads: building a deck is done far more often than testing it. */}
+            <button
+              type="button"
+              className="primary-button flex-1 h-11"
+              onClick={() => dispatchPendingAction('edit-selected-deck')}
+            >
+              {t('common.edit')}
             </button>
           </div>
         ) : null}

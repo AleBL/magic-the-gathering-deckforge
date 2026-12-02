@@ -63,7 +63,7 @@
 }
 
 .deck-stack-cards-row {
-  @apply flex flex-row overflow-x-auto gap-5 py-2 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent;
+  @apply flex flex-row overflow-x-auto gap-5 py-2 scrollbar-thin scrollbar-thumb-surface-3 scrollbar-track-transparent;
 }
 
 .deck-stack-card-wrapper {

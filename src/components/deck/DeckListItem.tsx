@@ -26,10 +26,9 @@ import {
 import { Deck, DeckFormat } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { validateDeck } from '../../utils/deckValidator';
-import { formatLabelKey } from '../../utils/formatLabel';
 import { resolveDeckCoverArt } from '../../utils/deckCover';
 import { getSymbolUrl } from '../../utils/symbolHelper';
-import DeckValidationBadge from './DeckValidationBadge';
+import { FormatStamp } from './FormatStamp';
 
 const COLOR_ORDER = ['W', 'U', 'B', 'R', 'G'];
 const MENU_ITEM_BASE =
@@ -209,13 +208,8 @@ export const DeckListItem = memo(function DeckListItem({
               ))}
             </span>
           )}
-          <span className="min-w-0 truncate text-xs text-fg-secondary">{t(formatLabelKey(deck.format))}</span>
+          <FormatStamp format={deck.format || DeckFormatType.FREEFORM} isValid={validation.isValid} />
           <span className="shrink-0 text-xs text-fg-muted">{deck.cards.length}</span>
-          <DeckValidationBadge
-            validation={validation}
-            formatKey={deck.format || DeckFormatType.FREEFORM}
-            variant="compact"
-          />
           {deck.tags?.length ? (
             <span className="min-w-0 truncate text-xs text-fg-muted">{deck.tags.join(', ')}</span>
           ) : null}

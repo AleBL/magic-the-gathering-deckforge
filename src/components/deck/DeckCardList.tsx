@@ -186,11 +186,9 @@ const DeckCardList = memo(function DeckCardList({
             const title = TRANSLATABLE_TITLES.includes(group.title) ? t(`search.${group.title}`) : group.title;
             return (
               <div key={group.title} className="space-y-2">
-                <h4 className="text-sm font-semibold text-fg-muted border-b border-line pb-1 flex justify-between items-center">
+                <h4 className="deck-group-heading">
                   <span>{title}</span>
-                  <span className="text-xs bg-surface-3 px-2 py-0.5 rounded-full text-fg-secondary">
-                    {group.cards.length}
-                  </span>
+                  <span className="hand-count">{group.cards.length}</span>
                 </h4>
                 <CardGrid
                   cards={group.cards}
@@ -226,11 +224,9 @@ const DeckCardList = memo(function DeckCardList({
           return (
             <div key={group.title} className="space-y-2">
               {title && (
-                <h4 className="text-sm font-semibold text-fg-muted border-b border-line pb-1 flex justify-between items-center select-none">
+                <h4 className="deck-group-heading select-none">
                   <span>{title}</span>
-                  <span className="text-xs bg-surface-3 px-2 py-0.5 rounded-full text-fg-secondary">
-                    {group.cards.length}
-                  </span>
+                  <span className="hand-count">{group.cards.length}</span>
                 </h4>
               )}
               <AnimatedDeckCardGroup
