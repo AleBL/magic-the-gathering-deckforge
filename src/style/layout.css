@@ -17,13 +17,12 @@ html.dark .surface-glass {
   height: 100dvh;
 }
 
-/* The leather band: the one stretch of colour the chrome owns, the same in both themes. */
+/* The deck box's band: the one stretch of colour the chrome owns, the same in both themes.
+   No bottom rule: the current divider tab runs straight into the page below it. */
 .header-container {
-  @apply sticky top-0 flex flex-col w-full h-auto min-h-[64px] bg-chrome text-on-chrome border-b-2 border-chrome-edge;
+  @apply sticky top-0 flex flex-col w-full h-auto min-h-[64px] bg-chrome text-on-chrome;
   z-index: var(--z-header);
-  box-shadow: 0 2px 8px -2px rgb(30 32 35 / 0.3);
-  /* Focus rings and the current-tab mark are soapstone on leather: the light theme's dark
-     bronze would not reach 3:1 against it. */
+  /* Focus rings are white on the band: the light theme's deep teal would not reach 3:1. */
   --color-focus: var(--color-on-chrome);
 }
 
@@ -128,7 +127,7 @@ html.dark .surface-glass {
 
 html.dark .panel-header-sticky {
   background-color: var(--glass-fill-dark);
-  border-bottom-color: rgba(51, 65, 85, 0.7);
+  border-bottom-color: var(--color-line-strong);
   box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.5);
 }
 
@@ -137,8 +136,10 @@ html.dark .panel-header-sticky {
   @apply flex flex-col h-full bg-surface-0 transition-colors duration-300;
 }
 
+/* On the page ground, like the search and collection bars, so the current divider tab in the
+   header flows into it. */
 .workspace-header {
-  @apply bg-surface-2 p-4 space-y-4 transition-colors duration-300 w-full relative;
+  @apply bg-surface-0 border-b border-line p-4 space-y-4 transition-colors duration-300 w-full relative;
   z-index: var(--z-sticky);
 }
 
@@ -310,8 +311,9 @@ html.dark .panel-header-sticky {
 
 /* Custom Refactored Layouts to minimize TSX Tailwind clutter */
 
+/* From sm up the divider tabs sit on the band's lower edge, so the band has no bottom padding. */
 .header-toolbar {
-  @apply grid gap-3 sm:gap-6 px-4 sm:px-6 py-3 w-full items-center;
+  @apply grid gap-3 sm:gap-6 px-4 sm:px-6 py-3 sm:pb-0 sm:min-h-16 w-full items-center;
   grid-template-columns: 1fr auto;
   grid-template-areas: 'brand actions';
 }
@@ -351,7 +353,7 @@ html.dark .panel-header-sticky {
 }
 
 .bottom-tab-button-active {
-  @apply text-fg;
+  @apply text-accent;
 }
 
 .bottom-tab-button-icon {
@@ -372,9 +374,9 @@ html.dark .panel-header-sticky {
   @apply relative w-7 h-7 text-on-chrome;
 }
 
-/* The product name in the stamped display face, soapstone on leather. */
+/* The product name in the display weight, white on the band. */
 .app-brand-title {
-  @apply text-[26px] leading-none text-on-chrome hidden md:block select-none;
+  @apply text-[22px] leading-none text-on-chrome hidden md:block select-none;
 }
 
 .tab-button-icon {
@@ -395,7 +397,7 @@ html.dark .panel-header-sticky {
   @apply relative flex-shrink-0;
 }
 
-/* Sits on the leather band, so it takes the band's soapstone instead of a surface. */
+/* Sits on the band, so it takes the band's white instead of a surface. */
 .profile-menu-trigger {
   @apply flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-on-chrome/25 bg-on-chrome/8 text-on-chrome hover:bg-on-chrome/15 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus;
 }
@@ -416,7 +418,7 @@ html.dark .panel-header-sticky {
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
   box-shadow: var(--shadow-2xl);
-  /* The panel hangs from the leather band but is a surface: give it the surface's focus back. */
+  /* The panel hangs from the band but is a surface: give it the surface's focus back. */
   --color-focus: var(--color-accent);
 }
 
@@ -440,8 +442,8 @@ html.dark .panel-header-sticky {
   @apply flex items-center gap-2 text-fg-secondary hover:text-fg transition-colors cursor-pointer;
 }
 
-/* On/off switch (visual effects). The "on" track is a quiet bronze and the thumb soapstone,
-   so a setting never outshines the work; "off" is a recessed surface with a hairline. */
+/* On/off switch (visual effects). The "on" track is a quiet teal and the thumb white, so a
+   setting never outshines the work; "off" is a recessed surface with a hairline. */
 .profile-toggle {
   @apply relative inline-flex w-11 h-6 rounded-full border transition-colors duration-200 cursor-pointer flex-shrink-0;
 }

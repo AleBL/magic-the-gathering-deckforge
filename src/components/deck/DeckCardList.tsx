@@ -187,8 +187,8 @@ const DeckCardList = memo(function DeckCardList({
             return (
               <div key={group.title} className="space-y-2">
                 <h4 className="deck-group-heading">
-                  <span>{title}</span>
-                  <span className="hand-count">{group.cards.length}</span>
+                  <span className="section-label">{title}</span>
+                  <span className="section-count">{group.cards.length}</span>
                 </h4>
                 <CardGrid
                   cards={group.cards}
@@ -225,8 +225,8 @@ const DeckCardList = memo(function DeckCardList({
             <div key={group.title} className="space-y-2">
               {title && (
                 <h4 className="deck-group-heading select-none">
-                  <span>{title}</span>
-                  <span className="hand-count">{group.cards.length}</span>
+                  <span className="section-label">{title}</span>
+                  <span className="section-count">{group.cards.length}</span>
                 </h4>
               )}
               <AnimatedDeckCardGroup

@@ -84,9 +84,9 @@
   }
 
   /* ── Focus ring for keyboard navigation ── */
-  /* Bronze --color-focus: 5.5:1 on ash, 6.8:1 on steel, and soapstone (8.4:1) on the
-     leather band, all above WCAG 2.2 SC 1.4.11's 3:1 for focus indicators. Appears
-     instantly. */
+  /* Teal --color-focus: 5.9:1 on the light ground, 7.2:1 on the dark one, and white (7.8:1
+     or more) on the header band, all above WCAG 2.2 SC 1.4.11's 3:1 for focus indicators.
+     Appears instantly. */
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;

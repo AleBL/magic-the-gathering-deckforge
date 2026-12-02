@@ -1,8 +1,7 @@
 import { createRoot } from 'react-dom/client';
 // Bundled, not fetched from Google Fonts: an offline-first app must not lose its type when the
 // network goes, and the PWA precache and the Electron bundle both pick up the woff2 files.
-import '@fontsource-variable/atkinson-hyperlegible-next';
-import '@fontsource-variable/big-shoulders-display';
+import '@fontsource-variable/rubik';
 import './index.css';
 import './plugins/i18n';
 import { useEffect } from 'react';

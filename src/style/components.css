@@ -12,14 +12,14 @@
   @apply flex flex-wrap border-b border-line mb-4 text-sm gap-4 select-none;
 }
 
-/* A text tab on a hairline: the active one takes the ink colour and a bronze hand mark
-   under it, the rest stay secondary. */
+/* A text tab on a hairline: the active one takes the ink colour and a 2px teal rule, the rest
+   stay secondary. */
 .deck-content-tab {
   @apply relative -mb-px py-2 min-h-11 sm:min-h-0 whitespace-nowrap border-b-2 border-transparent flex items-center gap-1.5 cursor-pointer text-fg-secondary hover:text-fg transition-colors duration-150;
 }
 
 .deck-content-tab-active {
-  @apply text-fg font-medium;
+  @apply border-accent text-fg font-medium;
 }
 
 /* ── Option Toggle Button (View Mode / Group By / Sort By) ──
@@ -138,11 +138,11 @@ html.dark .import-export-dropdown {
 }
 
 /* ── Deck Preview: Zone tabs row ────────────────────────────
-   The row containing DeckZoneTabs + display settings
+   The rule the zone dividers stand on (DeckZoneTabs)
    ─────────────────────────────────────────────────────────── */
 
 .deck-zone-row {
-  @apply flex flex-wrap items-center justify-between mb-4 pb-2 border-b border-line gap-2;
+  @apply flex flex-wrap items-end justify-between mb-4 border-b border-line-strong gap-2;
 }
 
 /* ── Unsaved Deck Warning Chip ──────────────────────────────
@@ -214,8 +214,10 @@ html.dark .import-export-dropdown {
   @apply flex h-full w-full items-center justify-center text-base text-fg-muted;
 }
 
+/* Two lines, not one: in Rubik a single line cut a deck's name before the part that tells
+   it apart from its neighbours. */
 .deck-box-title-compact {
-  @apply truncate text-sm font-medium text-fg;
+  @apply line-clamp-2 break-words text-sm font-medium leading-snug text-fg;
 }
 
 /* ─── Deck Edit Workspace (Arena two-pane editor) ──────────────── */
@@ -343,116 +345,90 @@ html.dark .import-export-dropdown {
   @apply text-[11px] text-fg-muted block font-semibold;
 }
 
-/* ─── The Forge: display voice, stamps and hand marks ───────────
-   The world's four contributions on a working screen: the stamped display face, the format
-   stamp, and the soapstone marks under the current tab and around a section's count. */
+/* ─── Caixa de deck: dividers, labels and chips ───────────────
+   The world's contributions on a working screen: Rubik at its sturdy weight for titles and
+   counts, divider tabs for the main navigation and the deck zones (buttons.css and below),
+   white write-on labels for section names, and pill chips for counts and the format verdict. */
 
-/* Big Shoulders is drawn to be read heavy, so its weight travels with it. This is the one
-   rule in the app that sets a weight above 600, and only the display face gets it. */
+/* Titles and counts take Rubik at 700. This is the one rule in the app that sets a weight
+   above 600. */
 .font-display,
 .app-brand-title,
 .deck-title,
-.deck-group-heading,
-.hand-count,
-.format-stamp {
+.section-label,
+.section-count {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: 0.01em;
+  font-weight: 700;
 }
 
 /* The open deck outranks the page title above it. */
 .deck-title {
-  @apply text-[28px] lg:text-[38px] leading-[1.05] text-fg;
+  @apply text-[26px] lg:text-[34px] leading-[1.1] tracking-[-0.01em] text-fg;
 }
 
 .deck-group-heading {
-  @apply flex items-center justify-between gap-3 border-b border-line pb-1 text-[22px] leading-tight text-fg;
+  @apply flex items-center justify-between gap-3 py-1;
 }
 
-/* A section's count, ringed in soapstone like a tally chalked on the bench. */
-.hand-count {
-  @apply relative inline-grid h-8 min-w-10 place-items-center px-1.5 text-base leading-none text-accent;
+/* A section's name on a white write-on label, stuck on a touch off level by hand. A soft
+   lifted shadow, not an outline, keeps its edge on a white panel: an outline would make it
+   read as a button. */
+.section-label {
+  @apply inline-block rounded-md bg-strip px-3 py-0.5 text-lg leading-snug text-on-strip;
+  rotate: -1deg;
+  box-shadow:
+    0 1px 2px rgb(27 36 38 / 0.18),
+    0 3px 8px rgb(27 36 38 / 0.08);
 }
 
-.hand-count::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: currentColor;
-  mask: var(--mark-ring) center / 100% 100% no-repeat;
-  opacity: 0.8;
+/* A section's count on a teal pill, like the count written on a box's spine. */
+.section-count {
+  @apply inline-grid h-7 min-w-10 place-items-center rounded-full bg-accent px-2.5 text-sm leading-none text-on-primary;
 }
 
-/* The signature: a format struck like a maker's stamp. A touch off square and off level, as
-   a hand-held punch lands; the ink is the verdict and the mark repeats it. */
-.format-stamp {
-  @apply inline-flex shrink-0 items-center gap-0.5 px-1 text-[13px] leading-[1.3] whitespace-nowrap;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  border: 1.5px solid currentColor;
-  border-radius: 3px 5px 4px 6px;
-  rotate: -2.5deg;
+/* The format verdict as a chip: the format named, a check or a cross in the verdict's colour. */
+.format-chip {
+  @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-surface-2 px-2 py-px text-xs font-semibold text-fg;
 }
 
-.format-stamp svg {
-  stroke-width: 3.5;
+.format-chip svg {
+  stroke-width: 3;
 }
 
-.format-stamp-pass {
+.format-chip-pass svg {
   @apply text-success;
 }
 
-.format-stamp-fail {
+.format-chip-fail svg {
   @apply text-danger;
 }
 
-.format-stamp-large {
-  @apply gap-1 px-2 py-0.5 text-lg;
-  border-width: 2px;
-  rotate: -3deg;
+.format-chip-large {
+  @apply gap-1.5 border px-3 py-1 text-sm;
 }
 
-/* The soapstone underline under whatever is current. It draws itself in once, left to right,
-   when a tab becomes current: the one authored motion of the world. */
-.tab-button-active::after,
-.bottom-tab-button-active::after,
-.deck-content-tab-active::after {
-  content: '';
-  position: absolute;
-  left: 14%;
-  right: 14%;
-  bottom: 2px;
-  height: 6px;
-  background: currentColor;
-  mask: var(--mark-underline) center / 100% 100% no-repeat;
-  animation: hand-mark-draw 320ms var(--ease-out) both;
+.format-chip-large.format-chip-pass {
+  @apply border-success/50 bg-success-soft;
 }
 
-.deck-content-tab-active::after {
-  left: -2px;
-  right: -2px;
-  bottom: -3px;
-  background: var(--color-accent);
+.format-chip-large.format-chip-fail {
+  @apply border-danger/50 bg-danger-soft;
 }
 
-.bottom-tab-button-active::after {
-  left: 30%;
-  right: 30%;
-  bottom: 4px;
-  background: var(--color-accent);
+/* Deck zones as binder dividers: each zone is a tab rising from the row's rule; the open one
+   takes the panel's colour and covers the rule, so it reads as the section you are in. */
+.zone-divider {
+  @apply relative -mb-px inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-xl border border-b-0 border-transparent bg-surface-2 px-3.5 py-2 text-xs font-semibold text-fg-secondary transition-colors duration-150 hover:text-fg sm:min-h-0;
 }
 
-@keyframes hand-mark-draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
+.zone-divider-active {
+  @apply border-line-strong bg-surface-1 text-fg;
 }
 
-html[data-visual-effects='off'] .tab-button-active::after,
-html[data-visual-effects='off'] .bottom-tab-button-active::after,
-html[data-visual-effects='off'] .deck-content-tab-active::after {
-  animation: none;
+.zone-divider-count {
+  @apply inline-grid min-w-6 place-items-center rounded-full bg-surface-3 px-1.5 text-[11px] leading-5 text-fg-secondary;
+}
+
+.zone-divider-active .zone-divider-count {
+  @apply bg-accent text-on-primary;
 }

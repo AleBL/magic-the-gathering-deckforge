@@ -62,7 +62,7 @@ function DeckCompareModal({ baseDeck, decks, onClose }: DeckCompareModalProps) {
         className="modal-container w-full max-w-3xl max-h-[85vh] overflow-y-auto"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
-          <h3 id="deck-compare-title" className="flex items-center gap-2 font-display text-2xl text-fg">
+          <h3 id="deck-compare-title" className="flex items-center gap-2 font-display text-xl text-fg">
             <LuGitCompareArrows className="text-fg-muted" aria-hidden="true" />
             {t('deckCompare.title')}
           </h3>

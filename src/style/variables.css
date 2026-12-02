@@ -1,20 +1,20 @@
 @theme {
-  /* ── Neutral ramp: ash to forge steel ──────────────────
-     The Forge world: ash paper in light mode, mill-scale steel in dark mode.
-     Every Tailwind grey family (gray, slate, zinc, neutral, stone) resolves to
-     this one ramp. Components should use the semantic roles below; the remap
-     keeps any raw grey that is left inside the same palette. */
-  --color-gray-50: #f8f7f4;
-  --color-gray-100: #ebe9e4;
-  --color-gray-200: #e2dfd9;
-  --color-gray-300: #d7d3cb;
-  --color-gray-400: #a9a69f;
-  --color-gray-500: #7f7d78;
-  --color-gray-600: #5d5f63;
-  --color-gray-700: #474a4f;
-  --color-gray-800: #34373b;
-  --color-gray-900: #2b2d30;
-  --color-gray-950: #1e2023;
+  /* ── Neutral ramp: cool grey with a teal cast ──────────
+     The deck-box world: pale binder-sleeve grey in light mode, a cool teal-tinted steel in
+     dark mode. Every Tailwind grey family (gray, slate, zinc, neutral, stone) resolves to
+     this one ramp. Components should use the semantic roles below; the remap keeps any raw
+     grey that is left inside the same palette. */
+  --color-gray-50: #f6f8f8;
+  --color-gray-100: #eef1f1;
+  --color-gray-200: #e5eaea;
+  --color-gray-300: #d9e0e0;
+  --color-gray-400: #a7b3b2;
+  --color-gray-500: #7b8786;
+  --color-gray-600: #56625f;
+  --color-gray-700: #475152;
+  --color-gray-800: #343c3d;
+  --color-gray-900: #2b3233;
+  --color-gray-950: #1f2526;
   --color-slate-50: var(--color-gray-50);
   --color-slate-100: var(--color-gray-100);
   --color-slate-200: var(--color-gray-200);
@@ -37,33 +37,36 @@
      surface-0 page · surface-1 card/panel/modal · surface-2 raised (input,
      hover, active row) · surface-3 pressed/selected. Three text roles. Lines
      are the primary text at low alpha so they read on any surface. */
-  --color-surface-0: #ebe9e4;
-  --color-surface-1: #f8f7f4;
-  --color-surface-2: #e2dfd9;
-  --color-surface-3: #d7d3cb;
-  --color-fg: #1e2023;
-  --color-fg-secondary: #43464b;
-  --color-fg-muted: #55585d;
-  --color-line: rgb(30 32 35 / 0.12);
-  --color-line-strong: rgb(30 32 35 / 0.22);
+  --color-surface-0: #eef1f1;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #e5eaea;
+  --color-surface-3: #d9e0e0;
+  --color-fg: #1b2426;
+  --color-fg-secondary: #43504f;
+  --color-fg-muted: #53605f;
+  --color-line: rgb(27 36 38 / 0.12);
+  --color-line-strong: rgb(27 36 38 / 0.24);
 
-  /* The leather band: the header (and the app icon's ground) in both themes. Text on it is
-     soapstone; its own accent is the bright bronze, whatever the theme's accent is. */
-  --color-chrome: #5a412f;
-  --color-chrome-edge: #45311f;
-  --color-on-chrome: #f6f1e8;
-  --color-on-chrome-muted: #e3d3bf;
-  --color-chrome-accent: #dcaa6e;
+  /* The deck box: matte petrol teal for the header band, in both themes. Text on it is
+     white; its own accent (the mark's spark) is a pale peach, whatever the theme's accent is. */
+  --color-chrome: #0f5c5c;
+  --color-chrome-edge: #0b4a4a;
+  --color-on-chrome: #ffffff;
+  --color-on-chrome-muted: #cfe6e4;
+  --color-chrome-accent: #ffd9a8;
+
+  /* The write-on label: white sticker, dark ink, the same in both themes, like a real label
+     stuck on a divider. */
+  --color-strip: #ffffff;
+  --color-on-strip: #1b2426;
 
   /* Font families
      Tailwind v4's font namespace is --font-*, NOT --font-family-*; these keys generate the
-     `font-sans` / `font-display` utilities. Both are self-hosted (main.tsx): offline first. */
-  /* Atkinson Hyperlegible Next: drawn for legibility, so the long reading sessions of a
-     deckbuilder (card names, counts, rules text) stay easy at small sizes. */
-  --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
-  /* Big Shoulders Display: condensed and heavy, the stamped voice of the forge. Titles,
-     section names, counts and the format stamps only; never for running text. */
-  --font-display: 'Big Shoulders Display Variable', 'Arial Narrow', ui-sans-serif, sans-serif;
+     `font-sans` / `font-display` utilities. Self-hosted (main.tsx): offline first. */
+  /* Rubik: rounded corners on a sturdy grotesk, like the moulded lettering on a deck box. One
+     family for everything; titles and counts take it at 700 (components.css). */
+  --font-sans: 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
 
   /* ── Typographic Scale ─────────────────────────────────
      Semantic display/heading/body/caption rungs. Tailwind v4 reads the
@@ -88,27 +91,28 @@
      sit over a backdrop-blur. Fills stay high-opacity (~0.8) so text keeps
      AA contrast in both themes. Pair with a --shadow-* elevation. */
   --glass-blur: 16px;
-  --glass-fill-light: rgb(248 247 244 / 0.9);
-  --glass-fill-dark: rgb(57 60 64 / 0.92);
-  --glass-border-light: rgb(30 32 35 / 0.12);
-  --glass-border-dark: rgb(240 238 231 / 0.14);
+  --glass-fill-light: rgb(255 255 255 / 0.9);
+  --glass-fill-dark: rgb(52 60 61 / 0.92);
+  --glass-border-light: rgb(27 36 38 / 0.12);
+  --glass-border-dark: rgb(237 242 241 / 0.14);
 
   /* ── Action and state colours ───────────────────────────
-     Bronze is the brand: the primary action, selection and keyboard focus. It is dark bronze
-     on ash paper and bright bronze on steel. Blue, red, green, yellow and purple already mean
-     mana, so the chrome never uses them as brand colour. Status colours sit in the palette
-     and always travel with a label, an icon or a stamp. */
-  --color-primary: #80512a;
-  --color-primary-hover: #6b4322;
+     Petrol teal is the brand: the primary action, selection, count badges and keyboard
+     focus. Deep teal on the light grounds, a bright aqua teal on the dark ones. Blue, red,
+     green, yellow and purple already mean mana, so the chrome never uses them as brand
+     colour; teal sits between two of them and is only ever chrome, never a mana pip. Status
+     colours sit in the palette and always travel with a label or an icon. */
+  --color-primary: #0d6767;
+  --color-primary-hover: #0a5252;
   --color-on-primary: #ffffff;
-  --color-accent: #80512a;
-  --color-accent-soft: rgb(128 81 42 / 0.13);
-  --color-focus: #80512a;
+  --color-accent: #0d6767;
+  --color-accent-soft: rgb(13 103 103 / 0.12);
+  --color-focus: #0d6767;
   --color-secondary: var(--color-surface-2);
   --color-secondary-hover: var(--color-surface-3);
-  --color-success: #21653f;
-  --color-success-hover: #1a5233;
-  --color-success-soft: rgb(33 101 63 / 0.12);
+  --color-success: #2f6b1f;
+  --color-success-hover: #255617;
+  --color-success-soft: rgb(47 107 31 / 0.12);
   --color-on-success: #ffffff;
   --color-danger: #a3231b;
   --color-danger-hover: #861c16;
@@ -119,8 +123,8 @@
   --color-on-warning: #ffffff;
   --color-warning-soft: rgb(124 76 10 / 0.13);
 
-  /* The theme switch's "on" track: a quiet bronze, so a switch never outshines the work. */
-  --color-switch-on: #9a6c3e;
+  /* A switch's "on" track: a quiet teal, so a setting never outshines the work. */
+  --color-switch-on: #4f8f8c;
 
   /* ── Z-Index Scale ─────────────────────────────────────
      Use these named layers to prevent stacking conflicts.
@@ -182,69 +186,63 @@
 
   /* ── Elevation / Shadow Scale ──────────────────────────
      Layered elevations: each rung stacks a tight contact shadow with a
-     softer ambient spread, tinted with steel-950 (30 32 35) so shadows
+     softer ambient spread, tinted with the ramp's 950 (27 36 38) so shadows
      stay inside the ramp. Dark mode leans on surface steps and
      hairlines; shadows there are only for things that float.
      These override Tailwind's built-in shadow-* utilities. */
-  --shadow-xs: 0 1px 2px 0 rgb(30 32 35 / 0.04);
-  --shadow-sm: 0 1px 2px 0 rgb(30 32 35 / 0.05), 0 1px 3px 0 rgb(30 32 35 / 0.06);
-  --shadow-base: 0 1px 2px 0 rgb(30 32 35 / 0.05), 0 2px 4px 0 rgb(30 32 35 / 0.06);
+  --shadow-xs: 0 1px 2px 0 rgb(27 36 38 / 0.04);
+  --shadow-sm: 0 1px 2px 0 rgb(27 36 38 / 0.05), 0 1px 3px 0 rgb(27 36 38 / 0.06);
+  --shadow-base: 0 1px 2px 0 rgb(27 36 38 / 0.05), 0 2px 4px 0 rgb(27 36 38 / 0.06);
   --shadow-md:
-    0 2px 4px -1px rgb(30 32 35 / 0.05), 0 4px 8px -1px rgb(30 32 35 / 0.07), 0 8px 16px -2px rgb(30 32 35 / 0.05);
+    0 2px 4px -1px rgb(27 36 38 / 0.05), 0 4px 8px -1px rgb(27 36 38 / 0.07), 0 8px 16px -2px rgb(27 36 38 / 0.05);
   --shadow-lg:
-    0 2px 4px -1px rgb(30 32 35 / 0.04), 0 8px 16px -3px rgb(30 32 35 / 0.08), 0 16px 32px -4px rgb(30 32 35 / 0.08);
+    0 2px 4px -1px rgb(27 36 38 / 0.04), 0 8px 16px -3px rgb(27 36 38 / 0.08), 0 16px 32px -4px rgb(27 36 38 / 0.08);
   --shadow-xl:
-    0 4px 8px -2px rgb(30 32 35 / 0.05), 0 12px 24px -4px rgb(30 32 35 / 0.09), 0 24px 48px -6px rgb(30 32 35 / 0.11);
+    0 4px 8px -2px rgb(27 36 38 / 0.05), 0 12px 24px -4px rgb(27 36 38 / 0.09), 0 24px 48px -6px rgb(27 36 38 / 0.11);
   --shadow-2xl:
-    0 8px 16px -4px rgb(30 32 35 / 0.07), 0 24px 48px -8px rgb(30 32 35 / 0.13), 0 40px 80px -12px rgb(30 32 35 / 0.15);
+    0 8px 16px -4px rgb(27 36 38 / 0.07), 0 24px 48px -8px rgb(27 36 38 / 0.13), 0 40px 80px -12px rgb(27 36 38 / 0.15);
 }
 
 /* Dark values for the semantic roles. Utilities read var(--color-*), so the
    swap re-themes every role-based class without a `dark:` pair. */
-/* Forge steel: a mid-grey ground (#303236, about four times the luminance of the old
-   graphite) so the dark theme reads as a lit workshop, not a black screen. Panels sit one
-   step up from the ground; each step reads (1.16-1.17:1), and the text roles hold
-   7.1/5.4/4.6:1 even on the most raised surface. */
+/* Teal steel: a mid-dark ground (#2b3233) with a cool teal cast, panels one step up. Each
+   step reads (1.16-1.18:1), and the text roles hold 7.2/5.5/4.6:1 even on the most raised
+   surface. The header band goes one shade deeper so it still reads as the box. */
 html.dark {
-  --color-surface-0: #303236;
-  --color-surface-1: #393c40;
-  --color-surface-2: #43464b;
-  --color-surface-3: #4c5055;
-  --color-fg: #f2f0e9;
-  --color-fg-secondary: #d6d3ca;
-  --color-fg-muted: #c5c2b9;
-  --color-line: rgb(242 240 233 / 0.13);
-  --color-line-strong: rgb(242 240 233 / 0.22);
+  --color-surface-0: #2b3233;
+  --color-surface-1: #343c3d;
+  --color-surface-2: #3e4748;
+  --color-surface-3: #475152;
+  --color-fg: #edf2f1;
+  --color-fg-secondary: #cbd6d4;
+  --color-fg-muted: #b9c5c3;
+  --color-line: rgb(237 242 241 / 0.13);
+  --color-line-strong: rgb(237 242 241 / 0.24);
 
-  --color-primary: #e2b47b;
-  --color-primary-hover: #eac393;
-  --color-on-primary: #241a11;
-  --color-accent: #e2b47b;
-  --color-accent-soft: rgb(226 180 123 / 0.15);
-  --color-focus: #e2b47b;
-  --color-success: #8fdcae;
-  --color-success-hover: #aae5c1;
-  --color-success-soft: rgb(143 220 174 / 0.13);
-  --color-on-success: #1e2023;
+  --color-chrome: #0c4a4a;
+  --color-chrome-edge: #093a3a;
+  --color-on-chrome-muted: #c5e2df;
+
+  --color-primary: #6fd0c9;
+  --color-primary-hover: #8ddbd5;
+  --color-on-primary: #0b2a2a;
+  --color-accent: #6fd0c9;
+  --color-accent-soft: rgb(111 208 201 / 0.15);
+  --color-focus: #6fd0c9;
+  --color-success: #a6dc8f;
+  --color-success-hover: #bce5aa;
+  --color-success-soft: rgb(166 220 143 / 0.13);
+  --color-on-success: #1b2426;
   --color-danger: #f9ada2;
   --color-danger-hover: #fbc2ba;
-  --color-on-danger: #1e2023;
+  --color-on-danger: #1b2426;
   --color-danger-soft: rgb(249 173 162 / 0.14);
   --color-warning: #efbf6c;
   --color-warning-hover: #f3cc8a;
-  --color-on-warning: #1e2023;
+  --color-on-warning: #1b2426;
   --color-warning-soft: rgb(239 191 108 / 0.13);
 
-  --color-switch-on: #8a6a46;
-}
-
-/* ── Hand marks ───────────────────────────────────────────
-   Soapstone strokes a smith draws on the work: an underline under the active tab and a ring
-   around a section's count. Used as masks over `currentColor` (or a role), so they follow
-   the theme like any other colour. Drawn once here; components only place them. */
-:root {
-  --mark-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M3 6.2C18 3.6 34 7.4 52 5.2S84 3.8 97 5.6' stroke='black' stroke-width='2.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  --mark-ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cpath d='M24 3.5C36 3 41.5 12 40.5 20.5 39.5 30.5 30 36.8 20.5 36.2 9.5 35.6 3.2 28 3.8 18.6 4.4 9.6 12.6 3.8 27 5.6' stroke='black' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --color-switch-on: #3f7d7a;
 }
 
 /* ── Motion tokens ──────────────────────────────────────────
@@ -274,8 +272,8 @@ html.dark {
    assignment rationale. Kept outside @theme since these aren't
    Tailwind utility namespaces, just runtime custom properties. */
 :root {
-  /* Surfaces, text and rules come from the roles, so charts sit on the same ash and
-     steel as the rest of the app in both themes. */
+  /* Surfaces, text and rules come from the roles, so charts sit on the same panels as the
+     rest of the app in both themes. */
   --chart-surface: var(--color-surface-1);
   --chart-text-primary: var(--color-fg);
   --chart-text-secondary: var(--color-fg-secondary);
@@ -283,11 +281,11 @@ html.dark {
   --chart-grid: var(--color-line);
   --chart-axis: var(--color-line-strong);
 
-  /* Sequential/ordinal ramp, low -> high magnitude, in steel: blue means mana here. */
-  --chart-sequential-1: #d7d3cb;
-  --chart-sequential-2: #a9a69f;
-  --chart-sequential-3: #7f7d78;
-  --chart-sequential-4: #474a4f;
+  /* Sequential/ordinal ramp, low -> high magnitude, in the neutral ramp: blue means mana here. */
+  --chart-sequential-1: #d9e0e0;
+  --chart-sequential-2: #a7b3b2;
+  --chart-sequential-3: #7b8786;
+  --chart-sequential-4: #475152;
 
   /* Status palette — reserved, never reused as a generic series. The app's status roles, so a
      chart's "good" is the same green as a valid deck's. */
@@ -308,10 +306,10 @@ html.dark {
 }
 
 html.dark {
-  --chart-sequential-1: #5d5f63;
-  --chart-sequential-2: #7f7d78;
-  --chart-sequential-3: #a9a69f;
-  --chart-sequential-4: #d7d3cb;
+  --chart-sequential-1: #56625f;
+  --chart-sequential-2: #7b8786;
+  --chart-sequential-3: #a7b3b2;
+  --chart-sequential-4: #d9e0e0;
 
   /* --chart-mana-b uses #7c3aed here, not the light mode's #4a3aa7:
      the palette's stock dark violet (#9085e9) sits at ΔE 2.5 from

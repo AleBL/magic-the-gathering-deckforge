@@ -91,7 +91,7 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
     <div key={key} className="space-y-2">
       <div className="flex items-start justify-between gap-3">
         {isTitle ? (
-          <h2 id="modal-card-title" className="font-display text-3xl leading-tight text-fg">
+          <h2 id="modal-card-title" className="font-display text-2xl leading-tight text-fg">
             {source.printed_name || source.name}
           </h2>
         ) : (
@@ -147,7 +147,7 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
 
       {showAllFaces ? (
         <div className="flex flex-col gap-3 divide-y divide-line [&>*+*]:pt-3">
-          <h2 id="modal-card-title" className="font-display text-3xl leading-tight text-fg">
+          <h2 id="modal-card-title" className="font-display text-2xl leading-tight text-fg">
             {card.printed_name || card.name}
           </h2>
           {allFaces!.map((face, index) => renderFace(face, false, index))}
