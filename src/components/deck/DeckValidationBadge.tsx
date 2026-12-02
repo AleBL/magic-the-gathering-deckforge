@@ -9,7 +9,7 @@ interface DeckValidationBadgeProps {
   formatKey: string;
 }
 
-/** The open deck's verdict and its problems. A library row shows the same verdict as a FormatStamp. */
+/** The open deck's verdict and its problems. A library row shows the same verdict as a FormatChip. */
 function DeckValidationBadge({ validation, formatKey }: DeckValidationBadgeProps) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);

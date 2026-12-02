@@ -28,7 +28,16 @@ import { DeckFormatType } from '../../types/enums';
 import { validateDeck } from '../../utils/deckValidator';
 import { resolveDeckCoverArt } from '../../utils/deckCover';
 import { getSymbolUrl } from '../../utils/symbolHelper';
-import { FormatStamp } from './FormatStamp';
+import { FormatChip } from './FormatChip';
+
+/** The nearest ancestor that scrolls vertically, or null when only the page does. */
+function scrollParentOf(node: HTMLElement): HTMLElement | null {
+  for (let el = node.parentElement; el; el = el.parentElement) {
+    const { overflowY } = getComputedStyle(el);
+    if (overflowY === 'auto' || overflowY === 'scroll') return el;
+  }
+  return null;
+}
 
 const COLOR_ORDER = ['W', 'U', 'B', 'R', 'G'];
 const MENU_ITEM_BASE =
@@ -124,15 +133,21 @@ export const DeckListItem = memo(function DeckListItem({
   // Only when it is actually out of view: scrolling something already on screen is motion for
   // nothing, and a smooth scroll keeps the whole layout moving — enough to make a click land
   // on a shifting target.
+  // "In view" means inside the rail's own scroller as well as the window: from lg up the list
+  // scrolls on its own, and a row past its edge is hidden however high the window is.
   useEffect(() => {
     const node = boxRef.current;
     if (!isSelected || !node) return;
 
     const rect = node.getBoundingClientRect();
-    const fullyVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
+    const scroller = scrollParentOf(node);
+    const bounds = scroller?.getBoundingClientRect();
+    const top = Math.max(0, bounds?.top ?? 0);
+    const bottom = Math.min(window.innerHeight, bounds?.bottom ?? window.innerHeight);
+    const fullyVisible = rect.top >= top && rect.bottom <= bottom;
     if (fullyVisible) return;
 
-    node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [isSelected]);
 
   useEffect(() => {
@@ -208,7 +223,7 @@ export const DeckListItem = memo(function DeckListItem({
               ))}
             </span>
           )}
-          <FormatStamp format={deck.format || DeckFormatType.FREEFORM} isValid={validation.isValid} />
+          <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={validation.isValid} />
           <span className="shrink-0 text-xs text-fg-muted">{deck.cards.length}</span>
           {deck.tags?.length ? (
             <span className="min-w-0 truncate text-xs text-fg-muted">{deck.tags.join(', ')}</span>

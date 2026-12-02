@@ -6,7 +6,7 @@ import { Deck, DeckFormat } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { AutosaveIndicator } from './AutosaveIndicator';
-import { FormatStamp } from './FormatStamp';
+import { FormatChip } from './FormatChip';
 
 /**
  * The two deck-preview headers. They stay separate on purpose: beyond sitting in the same slot
@@ -16,12 +16,12 @@ import { FormatStamp } from './FormatStamp';
 
 interface SavedDeckHeaderProps {
   deck: Deck;
-  /** The deck's verdict for its format, stamped beside the name. */
+  /** The deck's verdict for its format, shown on a chip beside the name. */
   isValid: boolean;
 }
 
 /**
- * A stored deck: its name, its format stamped with the verdict, and its size. Nothing here
+ * A stored deck: its name, its format and verdict on a chip, and its size. Nothing here
  * edits it: name, format and cards all change in the editor behind the one Edit button. A
  * pencil that opened a name/format dialog sat beside that button, two ways to "edit" one deck.
  */
@@ -31,8 +31,8 @@ export function SavedDeckHeader({ deck, isValid }: SavedDeckHeaderProps) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-        <h3 className="deck-title min-w-0 truncate">{deck.name}</h3>
-        <FormatStamp format={deck.format || DeckFormatType.FREEFORM} isValid={isValid} size="large" />
+        <h3 className="deck-title min-w-0 line-clamp-2 break-words">{deck.name}</h3>
+        <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={isValid} size="large" />
       </div>
       <p className="mt-1 text-sm text-fg-muted">{t('deck.cardCount', { count: deck.cards.length })}</p>
     </>
@@ -80,14 +80,14 @@ function EditableDeckName({ name }: { name: string }) {
         }}
         aria-label={t('deck.deckNamePlaceholder')}
         maxLength={80}
-        className="w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-2xl font-display text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
+        className="w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-[26px] font-display text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
       />
     );
   }
 
   return (
     <div className="flex items-center gap-1 min-w-0">
-      <h3 className="deck-title min-w-0 truncate">{name}</h3>
+      <h3 className="deck-title min-w-0 line-clamp-2 break-words">{name}</h3>
       <button
         type="button"
         onClick={() => setDraft(name)}
