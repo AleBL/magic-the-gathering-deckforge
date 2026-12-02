@@ -84,8 +84,9 @@
   }
 
   /* ── Focus ring for keyboard navigation ── */
-  /* Brass --color-focus: 3.6:1 on paper, 8:1 on graphite, both above WCAG 2.2
-     SC 1.4.11's 3:1 for focus indicators. Appears instantly. */
+  /* Bronze --color-focus: 5.5:1 on ash, 6.8:1 on steel, and soapstone (8.4:1) on the
+     leather band, all above WCAG 2.2 SC 1.4.11's 3:1 for focus indicators. Appears
+     instantly. */
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
@@ -225,30 +226,20 @@
   border-radius: 999px;
 }
 
+/* The thumb is the muted text role at partial strength, so it stays in the steel ramp in
+   both themes instead of Tailwind's blue-grey. */
 ::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgba(156, 163, 175, 0.5);
-  /* gray-400/50 */
+  background: color-mix(in srgb, var(--color-fg-muted) 45%, transparent);
   transition: background 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(107, 114, 128, 0.8);
-  /* gray-500/80 */
+  background: color-mix(in srgb, var(--color-fg-muted) 75%, transparent);
 }
 
 ::-webkit-scrollbar-corner {
   background: transparent;
-}
-
-html.dark ::-webkit-scrollbar-thumb {
-  background: rgba(75, 85, 99, 0.6);
-  /* gray-600/60 */
-}
-
-html.dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(107, 114, 128, 0.9);
-  /* gray-500/90 */
 }
 
 @keyframes fadeIn {

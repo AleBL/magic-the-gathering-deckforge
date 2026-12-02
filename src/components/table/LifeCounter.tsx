@@ -83,7 +83,7 @@ function PlayerPanel({
         {/* Above the two halves: their hover fill (sticky after a tap on touch screens) painted
             over the number. */}
         <span
-          className="pointer-events-none relative z-10 select-none font-serif text-7xl font-semibold text-fg"
+          className="pointer-events-none relative z-10 select-none font-display text-8xl text-fg"
           aria-live="polite"
         >
           {player.life}
@@ -195,7 +195,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
-          <h2 id="life-counter-title" className="font-serif text-xl font-semibold text-fg">
+          <h2 id="life-counter-title" className="font-display text-2xl text-fg">
             {t('lifeCounter.title')}
           </h2>
           {/* On a phone the close sits beside the title; from sm up it ends the controls row. */}

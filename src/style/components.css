@@ -12,14 +12,14 @@
   @apply flex flex-wrap border-b border-line mb-4 text-sm gap-4 select-none;
 }
 
-/* A text tab on a hairline: the active one takes the ink colour and a 2px rule
-   in the brass accent, the rest stay secondary. */
+/* A text tab on a hairline: the active one takes the ink colour and a bronze hand mark
+   under it, the rest stay secondary. */
 .deck-content-tab {
   @apply relative -mb-px py-2 min-h-11 sm:min-h-0 whitespace-nowrap border-b-2 border-transparent flex items-center gap-1.5 cursor-pointer text-fg-secondary hover:text-fg transition-colors duration-150;
 }
 
 .deck-content-tab-active {
-  @apply border-accent text-fg font-medium;
+  @apply text-fg font-medium;
 }
 
 /* ── Option Toggle Button (View Mode / Group By / Sort By) ──
@@ -172,14 +172,15 @@ html.dark .import-export-dropdown {
   @apply shrink-0 inline-block w-2 h-2 bg-warning rounded-full;
 }
 
+/* Wraps rather than clipping: the format stamp is the row's verdict and always reads whole. */
 .deck-list-item-meta {
-  @apply flex flex-nowrap items-center gap-x-2 mt-0.5 overflow-hidden whitespace-nowrap;
+  @apply flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1 whitespace-nowrap;
 }
 
 /* ─── Export dialog option rows ────────────────────────────────── */
 
 .export-option {
-  @apply flex w-full items-center gap-3 rounded-xl border border-line bg-surface-1 p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent-soft active:scale-[0.99] dark:hover:bg-slate-700;
+  @apply flex w-full items-center gap-3 rounded-xl border border-line bg-surface-1 p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent-soft active:scale-[0.99];
 }
 
 .export-option-icon {
@@ -340,4 +341,118 @@ html.dark .import-export-dropdown {
 
 .stat-tile-label {
   @apply text-[11px] text-fg-muted block font-semibold;
+}
+
+/* ─── The Forge: display voice, stamps and hand marks ───────────
+   The world's four contributions on a working screen: the stamped display face, the format
+   stamp, and the soapstone marks under the current tab and around a section's count. */
+
+/* Big Shoulders is drawn to be read heavy, so its weight travels with it. This is the one
+   rule in the app that sets a weight above 600, and only the display face gets it. */
+.font-display,
+.app-brand-title,
+.deck-title,
+.deck-group-heading,
+.hand-count,
+.format-stamp {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+/* The open deck outranks the page title above it. */
+.deck-title {
+  @apply text-[28px] lg:text-[38px] leading-[1.05] text-fg;
+}
+
+.deck-group-heading {
+  @apply flex items-center justify-between gap-3 border-b border-line pb-1 text-[22px] leading-tight text-fg;
+}
+
+/* A section's count, ringed in soapstone like a tally chalked on the bench. */
+.hand-count {
+  @apply relative inline-grid h-8 min-w-10 place-items-center px-1.5 text-base leading-none text-accent;
+}
+
+.hand-count::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask: var(--mark-ring) center / 100% 100% no-repeat;
+  opacity: 0.8;
+}
+
+/* The signature: a format struck like a maker's stamp. A touch off square and off level, as
+   a hand-held punch lands; the ink is the verdict and the mark repeats it. */
+.format-stamp {
+  @apply inline-flex shrink-0 items-center gap-0.5 px-1 text-[13px] leading-[1.3] whitespace-nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border: 1.5px solid currentColor;
+  border-radius: 3px 5px 4px 6px;
+  rotate: -2.5deg;
+}
+
+.format-stamp svg {
+  stroke-width: 3.5;
+}
+
+.format-stamp-pass {
+  @apply text-success;
+}
+
+.format-stamp-fail {
+  @apply text-danger;
+}
+
+.format-stamp-large {
+  @apply gap-1 px-2 py-0.5 text-lg;
+  border-width: 2px;
+  rotate: -3deg;
+}
+
+/* The soapstone underline under whatever is current. It draws itself in once, left to right,
+   when a tab becomes current: the one authored motion of the world. */
+.tab-button-active::after,
+.bottom-tab-button-active::after,
+.deck-content-tab-active::after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 2px;
+  height: 6px;
+  background: currentColor;
+  mask: var(--mark-underline) center / 100% 100% no-repeat;
+  animation: hand-mark-draw 320ms var(--ease-out) both;
+}
+
+.deck-content-tab-active::after {
+  left: -2px;
+  right: -2px;
+  bottom: -3px;
+  background: var(--color-accent);
+}
+
+.bottom-tab-button-active::after {
+  left: 30%;
+  right: 30%;
+  bottom: 4px;
+  background: var(--color-accent);
+}
+
+@keyframes hand-mark-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+html[data-visual-effects='off'] .tab-button-active::after,
+html[data-visual-effects='off'] .bottom-tab-button-active::after,
+html[data-visual-effects='off'] .deck-content-tab-active::after {
+  animation: none;
 }

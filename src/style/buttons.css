@@ -1,7 +1,7 @@
 /* Standard and reusable button classes */
 
 /* ── One button system ──────────────────────────────────
-   Primary (ink), secondary (surface + hairline), ghost (text only) and
+   Primary (bronze), secondary (surface + hairline), ghost (text only) and
    danger. Colour never encodes which action a button runs; position and
    label do. Hover is a colour step, press a small scale; no lift, glow or
    coloured shadow. The app-wide focus ring in index.css covers focus. */
@@ -47,18 +47,18 @@
   }
 }
 
-/* Navigation Tabs */
+/* Navigation Tabs: text on the leather band, the current one underlined in soapstone. */
 .tab-group {
   /* hidden below sm: this rule loads after layout.css's .tab-group (hidden
      sm:flex), so restating `flex` here would resurrect the header pills on
      mobile and duplicate the bottom tab bar. Keep both display values in sync. */
-  @apply hidden sm:flex gap-1 p-1 bg-surface-2 rounded-xl border border-line justify-center w-full sm:w-auto;
+  @apply hidden sm:flex gap-1 justify-center w-full sm:w-auto;
 }
 
 .tab-button {
-  @apply px-3 sm:px-4 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg font-medium text-xs sm:text-sm transition-colors duration-150 bg-transparent text-fg-secondary hover:text-fg border border-transparent cursor-pointer relative flex items-center justify-center gap-2 select-none;
+  @apply px-3 sm:px-4 py-2 min-h-[44px] sm:min-h-0 rounded-md font-medium text-sm transition-colors duration-150 bg-transparent text-on-chrome-muted hover:text-on-chrome hover:bg-on-chrome/8 cursor-pointer relative flex items-center justify-center gap-2 select-none;
 }
 
 .tab-button-active {
-  @apply bg-surface-1 text-fg shadow-xs border-line;
+  @apply text-on-chrome;
 }
