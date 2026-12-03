@@ -65,10 +65,9 @@ typography:
     lineHeight: 1
     fontFeature: 'lnum, tnum'
   ribbon-label:
-    fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
-    fontSize: '12px'
-    fontWeight: 600
-    letterSpacing: '0.06em'
+    fontFamily: "'Alegreya Sans', ui-sans-serif, system-ui, sans-serif"
+    fontSize: '14px'
+    fontWeight: 500
   format-tag:
     fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
     fontSize: '12px'
@@ -136,11 +135,11 @@ components:
     backgroundColor: '{colors.sea-green-ribbon}'
     textColor: '{colors.on-ribbon}'
     typography: '{typography.ribbon-label}'
-    padding: '8px 14px 48px'
+    padding: '16px 16px 36px'
   ribbon-current:
     backgroundColor: '{colors.vermilion-ribbon}'
     textColor: '{colors.on-ribbon}'
-    padding: '8px 14px 62px'
+    padding: '16px 16px 36px'
   book-page-left:
     backgroundColor: '{colors.parchment-ground}'
     textColor: '{colors.gall-ink}'
@@ -231,8 +230,13 @@ catalog challengers), code-led.
 **Key Characteristics:**
 
 - Leather desk around a parchment book, in both themes; cream pages light, candle-lit pages dark.
-- Ribbons for navigation: sea green, the current one longer and vermilion. Kept small (12px
-  labels, a short tail) so they mark the section without outweighing the page.
+- Ribbons for navigation, all one length: sea green, the current one vermilion. Labels in
+  Alegreya Sans 14px, mixed case, centred in the ribbon's body.
+- The deck manager has no title band (the current ribbon names the section). With a deck open,
+  its version history and the contents-page toggle are icon buttons in the deck's action row,
+  which sits on the title's line; with no deck open a slim row keeps New deck and Import/Export.
+- Tailwind's small steps are one notch up (`text-xs` 13px, `text-sm` 15px), card names read at
+  16px and section names at 18px.
 - Alegreya and Alegreya Sans have short lowercase letters, so the body sets
   `font-size-adjust: 0.5`: their x-height becomes half the font size and small text reads at
   its size. Cinzel's capitals opt out (`font-size-adjust: none`).
