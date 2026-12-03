@@ -118,7 +118,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
           <div className="flex items-center min-w-0 pr-2">
             <span
               aria-hidden="true"
-              className={`font-semibold w-6 text-center text-sm mr-1 shrink-0 tabular-nums ${isBanned ? 'text-danger ' : 'text-fg-secondary '}`}
+              className={`deck-card-qty font-semibold w-6 text-center text-sm mr-1 shrink-0 tabular-nums ${isBanned ? 'text-danger ' : 'text-fg-secondary '}`}
             >
               {count}
             </span>
@@ -133,7 +133,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
               // to the row. No filter or overflow here, or it would shrink to the name's box.
               className={`flex min-w-0 text-left font-semibold text-sm hover:text-accent transition-colors focus-visible:outline-none after:pointer-events-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus ${isBanned ? 'text-danger' : 'text-fg'}`}
             >
-              <span className="truncate drop-shadow-sm">{displayName}</span>
+              <span className="deck-card-name truncate drop-shadow-sm">{displayName}</span>
             </button>
 
             {card.isCommander && (

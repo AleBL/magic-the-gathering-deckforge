@@ -60,7 +60,7 @@ function SavedDecksPanel({ savedDeckCount, isMobileOpen, onToggleMobileOpen, ...
           <button
             type="button"
             onClick={() => setIsAllDecksOpen(true)}
-            className="mt-3 w-full min-h-11 flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-1 border border-line text-xs font-semibold text-fg-secondary hover:bg-surface-2 transition-colors"
+            className="view-all-decks mt-3 w-full min-h-11 flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-1 border border-line text-xs font-semibold text-fg-secondary hover:bg-surface-2 transition-colors"
           >
             <LuLayoutGrid className="text-[11px] shrink-0" />
             {t('deck.viewAllDecks')}

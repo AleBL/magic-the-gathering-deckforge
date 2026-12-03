@@ -86,7 +86,7 @@ function DeckList({
     <div className="deck-list-section">
       {/* From lg up the list scrolls in its own lane: its name, search and tag filter stay
           pinned above the decks, so scrolling to the open deck never loses them. */}
-      <div className="lg:sticky lg:top-0 lg:z-[var(--z-raised)] lg:bg-surface-1">
+      <div className="deck-list-pinned">
         {hideHeading ? null : (
           // Below lg the "Saved decks" toggle above the list already names it.
           <h3 className="hidden lg:block font-display text-xl leading-tight text-fg mb-3">
@@ -132,7 +132,7 @@ function DeckList({
                   onClick={() => setActiveTag(tag)}
                   className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
                     isActive
-                      ? 'border-fg bg-primary text-on-primary'
+                      ? 'border-accent bg-accent-soft text-fg'
                       : 'border-line text-fg-secondary hover:bg-surface-2'
                   }`}
                 >

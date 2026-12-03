@@ -1592,10 +1592,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource-variable/rubik@npm:^5.3.0":
+"@fontsource-variable/alegreya@npm:^5.3.0":
   version: 5.3.0
-  resolution: "@fontsource-variable/rubik@npm:5.3.0"
-  checksum: 10c0/b9577a08be21c4b256d4681c7b4d048c0d2e78a40e1b3d0e02fad3a8175b54b3a4f1148982153e32683ee6f4afd7be542117e0d1b206e90946f7f0a843d7c49e
+  resolution: "@fontsource-variable/alegreya@npm:5.3.0"
+  checksum: 10c0/359c7b4fae1a8223f6a725eb8259aca0e42a88a98b35c2820b17fdd78bc54ab4363171a0902d1e33df712c7ecaa3bb7df7fc3e05b04f0e41ba7cbf790abdd243
+  languageName: node
+  linkType: hard
+
+"@fontsource-variable/cinzel@npm:^5.3.0":
+  version: 5.3.0
+  resolution: "@fontsource-variable/cinzel@npm:5.3.0"
+  checksum: 10c0/3585dec55fe23c2e230a4020faed890b0d5275ed9817f02577dad7e3343be87e449db899f3d058ce9e7b81c7f2f32e7e6d846650234df02e622fe4b7cee5940b
+  languageName: node
+  linkType: hard
+
+"@fontsource/alegreya-sans@npm:^5.3.0":
+  version: 5.3.0
+  resolution: "@fontsource/alegreya-sans@npm:5.3.0"
+  checksum: 10c0/5e93090ba0bba9fa2b3aeb4f9482e53fdc2f8f754a10c4e741d854793045e3f4f29a623a82aaf635e520fef356b6a738aa7b294f02b0b6ab4142bd6da58802d0
+  languageName: node
+  linkType: hard
+
+"@fontsource/cinzel-decorative@npm:^5.3.0":
+  version: 5.3.0
+  resolution: "@fontsource/cinzel-decorative@npm:5.3.0"
+  checksum: 10c0/7de4e4cc10c94b91873f4f86066975838e636b32843b0bb9b220e400935c6a51fbdf9c1b5fca29d85dea61809155eeb914ed71eb3ecb2b424c363c0b1c7038af
   languageName: node
   linkType: hard
 
@@ -6973,7 +6994,10 @@ __metadata:
   resolution: "magic-the-gathering-deckforge@workspace:."
   dependencies:
     "@eslint/js": "npm:^9.39.5"
-    "@fontsource-variable/rubik": "npm:^5.3.0"
+    "@fontsource-variable/alegreya": "npm:^5.3.0"
+    "@fontsource-variable/cinzel": "npm:^5.3.0"
+    "@fontsource/alegreya-sans": "npm:^5.3.0"
+    "@fontsource/cinzel-decorative": "npm:^5.3.0"
     "@playwright/test": "npm:^1.62.1"
     "@tailwindcss/vite": "npm:^4.3.3"
     "@tanstack/react-virtual": "npm:^3.14.10"

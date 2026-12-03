@@ -9,25 +9,39 @@ html.dark .surface-glass {
   border-color: var(--glass-border-dark);
 }
 
+/* The leather desk the book lies on. */
 .page-container {
-  @apply flex flex-col bg-surface-0;
+  @apply flex flex-col bg-chrome;
   /* dvh tracks the *visible* mobile viewport (URL bar shown/hidden), so the
      bottom tab bar is never pushed off-screen; vh first as the fallback. */
   height: 100vh;
   height: 100dvh;
 }
 
-/* The deck box's band: the one stretch of colour the chrome owns, the same in both themes.
-   No bottom rule: the current divider tab runs straight into the page below it. */
+/* The header lies on the desk: no band of its own, and the ribbons hang from its top edge
+   down over the book. */
 .header-container {
   @apply sticky top-0 flex flex-col w-full h-auto min-h-[64px] bg-chrome text-on-chrome;
   z-index: var(--z-header);
-  /* Focus rings are white on the band: the light theme's deep teal would not reach 3:1. */
+  /* Focus rings are parchment on the desk: the light theme's dark gilt would not reach 3:1. */
   --color-focus: var(--color-on-chrome);
 }
 
+/* The book: from sm up the content is a page framed in a double gilt rule, lying on the desk.
+   On a phone it fills the screen, as a page held close would. */
 .main-content {
-  @apply flex-1 overflow-hidden;
+  @apply flex-1 overflow-hidden bg-surface-0;
+}
+
+@media (min-width: 640px) {
+  .main-content {
+    margin: 4px 16px 16px;
+    /* The page's top margin: the ribbons' tails rest here, never on a control. */
+    padding-top: 30px;
+    border: 4px double var(--color-gilt);
+    border-radius: 8px;
+    box-shadow: 0 20px 48px -20px rgb(0 0 0 / 0.75);
+  }
 }
 
 /* Modals (canonical .modal-overlay lives in components.css) */
@@ -136,8 +150,7 @@ html.dark .panel-header-sticky {
   @apply flex flex-col h-full bg-surface-0 transition-colors duration-300;
 }
 
-/* On the page ground, like the search and collection bars, so the current divider tab in the
-   header flows into it. */
+/* Printed on the page, above the spread: the page's own colour and a rule below. */
 .workspace-header {
   @apply bg-surface-0 border-b border-line p-4 space-y-4 transition-colors duration-300 w-full relative;
   z-index: var(--z-sticky);
@@ -311,9 +324,8 @@ html.dark .panel-header-sticky {
 
 /* Custom Refactored Layouts to minimize TSX Tailwind clutter */
 
-/* From sm up the divider tabs sit on the band's lower edge, so the band has no bottom padding. */
 .header-toolbar {
-  @apply grid gap-3 sm:gap-6 px-4 sm:px-6 py-3 sm:pb-0 sm:min-h-16 w-full items-center;
+  @apply grid gap-3 sm:gap-6 px-4 sm:px-6 py-3 w-full items-center;
   grid-template-columns: 1fr auto;
   grid-template-areas: 'brand actions';
 }
@@ -340,7 +352,7 @@ html.dark .panel-header-sticky {
    thumb-reachable bar anchored to the bottom of the viewport
    instead of squeezing into the top header row. */
 .bottom-tab-bar {
-  @apply sm:hidden flex items-stretch shrink-0 bg-surface-1/95 backdrop-blur-xl border-t border-line;
+  @apply sm:hidden flex items-stretch shrink-0 bg-chrome border-t border-chrome-edge;
   /* Above page content but BELOW modal overlays (--z-overlay): bottom sheets
      anchor to the viewport's bottom edge, and a higher bar would sit on top
      of them and swallow taps on their footer buttons. */
@@ -349,11 +361,11 @@ html.dark .panel-header-sticky {
 }
 
 .bottom-tab-button {
-  @apply relative flex-1 flex flex-col items-center justify-center gap-1 min-h-[56px] py-1.5 text-[11px] font-semibold text-fg-muted transition-colors active:scale-95;
+  @apply relative flex-1 flex flex-col items-center justify-center gap-1 min-h-[56px] py-1.5 text-[11px] font-semibold text-on-chrome-muted transition-colors active:scale-95;
 }
 
 .bottom-tab-button-active {
-  @apply text-accent;
+  @apply text-chrome-accent;
 }
 
 .bottom-tab-button-icon {
@@ -374,9 +386,9 @@ html.dark .panel-header-sticky {
   @apply relative w-7 h-7 text-on-chrome;
 }
 
-/* The product name in the display weight, white on the band. */
+/* The product name in the decorative capitals, parchment on the desk. */
 .app-brand-title {
-  @apply text-[22px] leading-none text-on-chrome hidden md:block select-none;
+  @apply text-[21px] leading-none tracking-[0.03em] text-on-chrome hidden md:block select-none;
 }
 
 .tab-button-icon {
@@ -397,7 +409,7 @@ html.dark .panel-header-sticky {
   @apply relative flex-shrink-0;
 }
 
-/* Sits on the band, so it takes the band's white instead of a surface. */
+/* Sits on the desk, so it takes the desk's parchment instead of a surface. */
 .profile-menu-trigger {
   @apply flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-on-chrome/25 bg-on-chrome/8 text-on-chrome hover:bg-on-chrome/15 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus;
 }
@@ -418,7 +430,7 @@ html.dark .panel-header-sticky {
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
   box-shadow: var(--shadow-2xl);
-  /* The panel hangs from the band but is a surface: give it the surface's focus back. */
+  /* The panel hangs from the header but is a page: give it the page's focus back. */
   --color-focus: var(--color-accent);
 }
 
@@ -442,7 +454,7 @@ html.dark .panel-header-sticky {
   @apply flex items-center gap-2 text-fg-secondary hover:text-fg transition-colors cursor-pointer;
 }
 
-/* On/off switch (visual effects). The "on" track is a quiet teal and the thumb white, so a
+/* On/off switch (visual effects). The "on" track is worn gilt and the thumb parchment, so a
    setting never outshines the work; "off" is a recessed surface with a hairline. */
 .profile-toggle {
   @apply relative inline-flex w-11 h-6 rounded-full border transition-colors duration-200 cursor-pointer flex-shrink-0;

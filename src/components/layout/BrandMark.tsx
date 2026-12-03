@@ -3,9 +3,9 @@ interface BrandMarkProps {
 }
 
 /**
- * The app's own mark: a card standing on an anvil, with a peach spark. It replaced the
+ * The app's own mark: a card standing on an anvil, with a gilt spark. It replaced the
  * Planeswalker symbol, a Wizards of the Coast trademark that PRODUCT.md keeps out of the UI.
- * Drawn in `currentColor` so it takes the white of the teal band it sits on; only the
+ * Drawn in `currentColor` so it takes the parchment of the desk it sits on; only the
  * spark has its own colour. The same shapes are the app and PWA icons (resources/icon.svg).
  */
 export function BrandMark({ className = '' }: BrandMarkProps) {

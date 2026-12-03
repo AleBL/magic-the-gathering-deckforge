@@ -39,7 +39,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
 
   return (
     <div
-      className={`rounded-xl border p-3 ${
+      className={`deck-collection-summary rounded-xl border p-3 ${
         complete ? 'bg-success-soft border-success/40 ' : 'bg-warning-soft border-warning/40 '
       }`}
     >

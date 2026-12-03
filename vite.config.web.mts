@@ -27,8 +27,8 @@ export default defineConfig({
         short_name: 'Deck Forge',
         description: 'Magic: The Gathering card search, deck builder, and playtest simulator.',
         // The graphite of the dark theme (surface-1 / surface-0): blue means mana in this app.
-        theme_color: '#0f5c5c',
-        background_color: '#2b3233',
+        theme_color: '#2a211d',
+        background_color: '#231d1a',
         display: 'standalone',
         orientation: 'any',
         start_url: '/',

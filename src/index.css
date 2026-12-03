@@ -9,6 +9,18 @@
 @import './style/deck-stack-view.css';
 @import './style/motion-effects.css';
 
+/* Cinzel Decorative draws old-style figures, where "01" reads as "OI". This face lends it
+   Cinzel's digits only (unicode-range), so a decorative title keeps its capitals and reads
+   its numbers. Listed first in --font-decor. */
+@font-face {
+  font-family: 'Grimoire Figures';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../node_modules/@fontsource-variable/cinzel/files/cinzel-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0030-0039;
+}
+
 /* Dark mode via class strategy */
 @custom-variant dark (&:where(.dark, .dark *));
 

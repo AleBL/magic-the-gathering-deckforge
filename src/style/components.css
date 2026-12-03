@@ -12,8 +12,8 @@
   @apply flex flex-wrap border-b border-line mb-4 text-sm gap-4 select-none;
 }
 
-/* A text tab on a hairline: the active one takes the ink colour and a 2px teal rule, the rest
-   stay secondary. */
+/* A text tab on a hairline: the active one takes the ink colour and a 2px vermilion rule, the
+   rest stay secondary. */
 .deck-content-tab {
   @apply relative -mb-px py-2 min-h-11 sm:min-h-0 whitespace-nowrap border-b-2 border-transparent flex items-center gap-1.5 cursor-pointer text-fg-secondary hover:text-fg transition-colors duration-150;
 }
@@ -214,7 +214,7 @@ html.dark .import-export-dropdown {
   @apply flex h-full w-full items-center justify-center text-base text-fg-muted;
 }
 
-/* Two lines, not one: in Rubik a single line cut a deck's name before the part that tells
+/* Two lines, not one: a single line cut a deck's name before the part that tells
    it apart from its neighbours. */
 .deck-box-title-compact {
   @apply line-clamp-2 break-words text-sm font-medium leading-snug text-fg;
@@ -345,50 +345,121 @@ html.dark .import-export-dropdown {
   @apply text-[11px] text-fg-muted block font-semibold;
 }
 
-/* ─── Caixa de deck: dividers, labels and chips ───────────────
-   The world's contributions on a working screen: Rubik at its sturdy weight for titles and
-   counts, divider tabs for the main navigation and the deck zones (buttons.css and below),
-   white write-on labels for section names, and pill chips for counts and the format verdict. */
+/* ─── Grimório: the book, its titles, rules and bookmarks ───────
+   The world on a working screen: the open deck as the right-hand page of a book whose
+   contents are on the left, Cinzel capitals for titles and section names, gilt rules and
+   counts, the wordmark and the deck's title in Cinzel Decorative, and the book's own serif for
+   the names in its lists. */
 
-/* Titles and counts take Rubik at 700. This is the one rule in the app that sets a weight
-   above 600. */
+/* Titles and counts take their faces at 700. This is the one rule in the app that sets a
+   weight above 600. */
 .font-display,
+.font-decor,
 .app-brand-title,
 .deck-title,
 .section-label,
 .section-count {
-  font-family: var(--font-display);
   font-weight: 700;
+}
+
+.font-display,
+.section-label,
+.section-count,
+.format-chip {
+  font-family: var(--font-display);
+}
+
+.font-decor,
+.app-brand-title,
+.deck-title {
+  font-family: var(--font-decor);
+}
+
+/* The book's text: deck names in the contents and card names in the list. */
+.deck-box-title-compact,
+.deck-card-name,
+.deck-list-row {
+  font-family: var(--font-book);
+}
+
+/* A card's quantity, in the gilt numerals of the section counts. A banned card keeps its
+   danger colour: only the ordinary quantity (text-fg-secondary) turns gilt. */
+.deck-card-qty {
+  font-family: var(--font-display);
+}
+
+.deck-card-qty.text-fg-secondary {
+  color: var(--color-gilt);
+}
+
+/* Cinzel and Alegreya draw old-style figures by default, where "01" reads as "OI": numbers in
+   the book's faces stand on the line, and line up. */
+.font-display,
+.font-decor,
+.app-brand-title,
+.deck-title,
+.section-label,
+.section-count,
+.format-chip,
+.deck-box-title-compact,
+.deck-card-name,
+.deck-card-qty,
+.deck-list-row {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* The rail's name, search and tag filter, pinned from lg up while the decks scroll under them;
+   on the book's left page they take that page's colour. */
+.deck-list-pinned {
+  @apply lg:sticky lg:top-0 lg:z-[var(--z-raised)] lg:bg-surface-1;
+}
+
+@media (min-width: 1024px) {
+  /* A gilt rule under the pinned row: an entry scrolling beneath it meets the edge of the
+     page's heading, not a cut through its text. */
+  .book-spread .deck-list-pinned {
+    background: var(--color-surface-0);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-gilt) 55%, transparent);
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+  }
+
+  /* Scrolling an entry into view leaves it below the pinned row, never under it. */
+  .book-spread .deck-box {
+    scroll-margin-top: 7.5rem;
+  }
 }
 
 /* The open deck outranks the page title above it. */
 .deck-title {
-  @apply text-[26px] lg:text-[34px] leading-[1.1] tracking-[-0.01em] text-fg;
+  @apply text-[24px] lg:text-[32px] leading-[1.15] text-fg;
 }
 
+/* A section: its name in vermilion capitals, a gilt rule running to its count. */
 .deck-group-heading {
-  @apply flex items-center justify-between gap-3 py-1;
+  @apply flex items-center gap-3 py-1;
 }
 
-/* A section's name on a white write-on label, stuck on a touch off level by hand. A soft
-   lifted shadow, not an outline, keeps its edge on a white panel: an outline would make it
-   read as a button. */
+.deck-group-heading::after {
+  content: '';
+  order: 1;
+  flex: 1;
+  height: 1px;
+  background: var(--color-gilt);
+  opacity: 0.55;
+}
+
 .section-label {
-  @apply inline-block rounded-md bg-strip px-3 py-0.5 text-lg leading-snug text-on-strip;
-  rotate: -1deg;
-  box-shadow:
-    0 1px 2px rgb(27 36 38 / 0.18),
-    0 3px 8px rgb(27 36 38 / 0.08);
+  @apply text-base leading-snug tracking-[0.04em] text-accent;
 }
 
-/* A section's count on a teal pill, like the count written on a box's spine. */
 .section-count {
-  @apply inline-grid h-7 min-w-10 place-items-center rounded-full bg-accent px-2.5 text-sm leading-none text-on-primary;
+  @apply order-2 text-lg leading-none text-gilt;
 }
 
-/* The format verdict as a chip: the format named, a check or a cross in the verdict's colour. */
+/* The format verdict as a gilt-ruled tag in small capitals. */
 .format-chip {
-  @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-surface-2 px-2 py-px text-xs font-semibold text-fg;
+  @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border border-gilt/50 px-1.5 text-[12px] font-semibold leading-5 tracking-[0.03em] text-fg;
 }
 
 .format-chip svg {
@@ -404,31 +475,102 @@ html.dark .import-export-dropdown {
 }
 
 .format-chip-large {
-  @apply gap-1.5 border px-3 py-1 text-sm;
+  @apply gap-1.5 px-2.5 py-0.5 text-sm;
 }
 
 .format-chip-large.format-chip-pass {
-  @apply border-success/50 bg-success-soft;
+  @apply border-success/60 bg-success-soft;
 }
 
 .format-chip-large.format-chip-fail {
-  @apply border-danger/50 bg-danger-soft;
+  @apply border-danger/60 bg-danger-soft;
 }
 
-/* Deck zones as binder dividers: each zone is a tab rising from the row's rule; the open one
-   takes the panel's colour and covers the rule, so it reads as the section you are in. */
+/* Deck zones as bookmarks on the page: the open one takes the page's colour, a rubric edge on
+   its top and sides, and covers the rule below. */
 .zone-divider {
-  @apply relative -mb-px inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-xl border border-b-0 border-transparent bg-surface-2 px-3.5 py-2 text-xs font-semibold text-fg-secondary transition-colors duration-150 hover:text-fg sm:min-h-0;
+  @apply relative -mb-px inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-md border border-b-0 border-transparent bg-surface-2 px-3.5 py-2 text-xs font-semibold text-fg-secondary transition-colors duration-150 hover:text-fg sm:min-h-0;
 }
 
 .zone-divider-active {
-  @apply border-line-strong bg-surface-1 text-fg;
+  @apply border-accent bg-surface-1 text-fg;
 }
 
 .zone-divider-count {
-  @apply inline-grid min-w-6 place-items-center rounded-full bg-surface-3 px-1.5 text-[11px] leading-5 text-fg-secondary;
+  @apply inline-grid min-w-6 place-items-center rounded-sm bg-surface-3 px-1.5 text-[11px] leading-5 text-fg-secondary;
 }
 
 .zone-divider-active .zone-divider-count {
-  @apply bg-accent text-on-primary;
+  @apply bg-gilt text-surface-1;
+}
+
+/* The deck manager's two panes as facing pages from lg up: the contents on the left page, the
+   open deck on the right, a gilt rule for the spine. Below lg they stack as before. */
+@media (min-width: 1024px) {
+  .book-spread {
+    gap: 0;
+    padding: 0;
+  }
+
+  .book-spread > :first-child {
+    background: var(--color-surface-0);
+    border-right: 2px solid var(--color-gilt);
+    padding: 1rem;
+  }
+
+  .book-spread > :last-child {
+    background: var(--color-surface-1);
+    padding: 1rem 1.25rem;
+  }
+
+  .book-spread .deck-list-section,
+  .book-spread .deck-preview-section {
+    background: transparent;
+    border-color: transparent;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* The contents: each deck a ruled entry, not a card; the open one tinted vermilion. */
+  .book-spread .deck-box {
+    background: transparent;
+    border-width: 0 0 1px;
+    border-style: dotted;
+    border-color: var(--color-line-strong);
+    border-radius: 0;
+  }
+
+  .book-spread .deck-box-inactive:hover {
+    background: var(--color-accent-soft);
+  }
+
+  .book-spread .deck-box-active {
+    background: var(--color-accent-soft);
+    border-bottom: 1px solid var(--color-accent);
+  }
+
+  /* "View all decks" as a line on the page, not a boxed button. */
+  .book-spread .view-all-decks {
+    background: transparent;
+    border-color: transparent;
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--color-gilt);
+    text-underline-offset: 4px;
+  }
+
+  /* The verdict and the missing-cards note as notes on the page between gilt rules. */
+  .book-spread .alert-banner,
+  .book-spread .deck-collection-summary {
+    background: transparent;
+    border-width: 1px 0;
+    border-color: color-mix(in srgb, var(--color-gilt) 55%, transparent);
+    border-radius: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .book-spread .alert-banner .font-medium {
+    font-style: italic;
+  }
 }
