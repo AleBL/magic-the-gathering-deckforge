@@ -19,97 +19,106 @@ against ceilings in `scripts/style-baseline.json` that only go down.
 
 ## Color — neutral ramp
 
-Every Tailwind grey family (`gray`, `slate`, `zinc`) resolves to one cool grey ramp with a teal
-cast, from binder-sleeve grey (`50`) to teal steel (`950`). Prefer the roles below; the remap
-only keeps any leftover raw grey inside the palette.
+Every Tailwind grey family (`gray`, `slate`, `zinc`) resolves to one warm ramp, from cream
+parchment (`50`) to oak-gall ink and the leather of the desk (`950`). Prefer the roles below;
+the remap only keeps any leftover raw grey inside the palette.
 
 | Shade | Value     |     | Shade | Value     |
 | ----- | --------- | --- | ----- | --------- |
-| `50`  | `#f6f8f8` |     | `600` | `#56625f` |
-| `100` | `#eef1f1` |     | `700` | `#475152` |
-| `200` | `#e5eaea` |     | `800` | `#343c3d` |
-| `300` | `#d9e0e0` |     | `900` | `#2b3233` |
-| `400` | `#a7b3b2` |     | `950` | `#1f2526` |
-| `500` | `#7b8786` |     |       |           |
+| `50`  | `#fbf4e4` |     | `600` | `#674f3c` |
+| `100` | `#f3e8cf` |     | `700` | `#4f4238` |
+| `200` | `#ede0c2` |     | `800` | `#3a2f28` |
+| `300` | `#e3d3b0` |     | `900` | `#2f2620` |
+| `400` | `#b8a283` |     | `950` | `#231d1a` |
+| `500` | `#8a7458` |     |       |           |
 
 ## Color — surface and text roles
 
-Light is pale binder-sleeve grey with white panels and dark ink; dark is a cool teal-tinted
-steel, lit rather than black, with panels one step up.
+Light is cream parchment with oak-gall ink; dark is candle-lit parchment, darker but warm and a
+step lighter than the leather desk around it.
 
-| Token                  | Utilities                               | Light     | Dark      | Usage                                          |
-| ---------------------- | --------------------------------------- | --------- | --------- | ---------------------------------------------- |
-| `--color-surface-0`    | `bg-surface-0`                          | `#eef1f1` | `#2b3233` | Page background, current header tab            |
-| `--color-surface-1`    | `bg-surface-1`                          | `#ffffff` | `#343c3d` | Cards, panels, modals, current zone divider    |
-| `--color-surface-2`    | `bg-surface-2`                          | `#e5eaea` | `#3e4748` | Raised: inputs, hover, chips, inactive divider |
-| `--color-surface-3`    | `bg-surface-3`                          | `#d9e0e0` | `#475152` | Pressed, selected, inactive zone counts        |
-| `--color-fg`           | `text-fg`                               | `#1b2426` | `#edf2f1` | Primary text                                   |
-| `--color-fg-secondary` | `text-fg-secondary`                     | `#43504f` | `#cbd6d4` | Secondary text, inactive tabs                  |
-| `--color-fg-muted`     | `text-fg-muted`                         | `#53605f` | `#b9c5c3` | Meta, captions, icons (AA on every surface)    |
-| `--color-line`         | `border-line` `divide-line` `ring-line` | fg at 12% | fg at 13% | Hairlines                                      |
-| `--color-line-strong`  | `border-line-strong`                    | fg at 24% | fg at 24% | Control borders, the zone-divider row          |
+| Token                  | Utilities                               | Light     | Dark      | Usage                                                  |
+| ---------------------- | --------------------------------------- | --------- | --------- | ------------------------------------------------------ |
+| `--color-surface-0`    | `bg-surface-0`                          | `#f3e8cf` | `#2f2620` | The book's page, the spread's left (contents) page     |
+| `--color-surface-1`    | `bg-surface-1`                          | `#fbf4e4` | `#3a2f28` | Panels, modals, the spread's right page, open bookmark |
+| `--color-surface-2`    | `bg-surface-2`                          | `#ede0c2` | `#443830` | Raised: inputs, hover, inactive bookmark, theme choice |
+| `--color-surface-3`    | `bg-surface-3`                          | `#e3d3b0` | `#4f4238` | Pressed, selected, inactive zone counts                |
+| `--color-fg`           | `text-fg`                               | `#271c15` | `#f6ead2` | Primary text                                           |
+| `--color-fg-secondary` | `text-fg-secondary`                     | `#55412f` | `#e0cfb0` | Secondary text, inactive bookmarks                     |
+| `--color-fg-muted`     | `text-fg-muted`                         | `#674f3c` | `#ccb89a` | Meta, captions, icons (AA on every surface)            |
+| `--color-line`         | `border-line` `divide-line` `ring-line` | fg at 16% | fg at 15% | Hairlines                                              |
+| `--color-line-strong`  | `border-line-strong`                    | fg at 30% | fg at 27% | Control borders, the zone row, dotted contents entries |
 
-## Color — the deck box band
+## Color — the leather desk
 
-The header band, in both themes; it goes one shade deeper in dark so it still reads as the
-box. `--color-on-chrome` and `--color-chrome-accent` do not switch with `html.dark`.
+The desk the book lies on: the page container, the header and the phone's bottom bar, in both
+themes, one shade deeper in dark. `--color-chrome-edge`, `--color-on-chrome`,
+`--color-on-chrome-muted` and `--color-chrome-accent` do not switch with `html.dark`.
 
-| Token                     | Utility                | Light     | Dark      | Usage                                                 |
-| ------------------------- | ---------------------- | --------- | --------- | ----------------------------------------------------- |
-| `--color-chrome`          | `bg-chrome`            | `#0f5c5c` | `#0c4a4a` | Header band (matte petrol teal)                       |
-| `--color-chrome-edge`     | `border-chrome-edge`   | `#0b4a4a` | `#093a3a` | Declared for the band's edge; unused (no bottom rule) |
-| `--color-on-chrome`       | `text-on-chrome`       | `#ffffff` | `#ffffff` | Text and mark on the band, focus ring on the band     |
-| `--color-on-chrome-muted` | `text-on-chrome-muted` | `#cfe6e4` | `#c5e2df` | Inactive header tabs                                  |
-| `--color-chrome-accent`   | `fill-chrome-accent`   | `#ffd9a8` | `#ffd9a8` | Peach: the brand mark's spark                         |
+| Token                     | Utility                | Light     | Dark      | Usage                                                       |
+| ------------------------- | ---------------------- | --------- | --------- | ----------------------------------------------------------- |
+| `--color-chrome`          | `bg-chrome`            | `#2a211d` | `#231d1a` | Desk: page container, header, bottom tab bar                |
+| `--color-chrome-edge`     | `border-chrome-edge`   | `#120e0c` | `#120e0c` | The bottom tab bar's top seam                               |
+| `--color-on-chrome`       | `text-on-chrome`       | `#f6ead2` | `#f6ead2` | Text and mark on the desk; focus ring on the desk           |
+| `--color-on-chrome-muted` | `text-on-chrome-muted` | `#dbc9a8` | `#dbc9a8` | Inactive bottom tabs                                        |
+| `--color-chrome-accent`   | `fill-chrome-accent`   | `#f2c75c` | `#f2c75c` | Bright gilt: the brand mark's spark, the current bottom tab |
 
-## Color — the write-on label
+## Color — gilt and ribbons
 
-The white label strip a deck section's name sits on, the same in both themes.
-
-| Token              | Utility         | Value     | Usage                    |
-| ------------------ | --------------- | --------- | ------------------------ |
-| `--color-strip`    | `bg-strip`      | `#ffffff` | Section label background |
-| `--color-on-strip` | `text-on-strip` | `#1b2426` | Section label ink        |
+| Token                | Utility                             | Light     | Dark      | Usage                                                                                                                  |
+| -------------------- | ----------------------------------- | --------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `--color-gilt`       | `text-gilt` `bg-gilt` `border-gilt` | `#7d5a12` | `#f2c75c` | The book's tooling: double frame, spine, section rules and counts, card quantities, format-tag border, open zone count |
+| `--color-ribbon`     | `bg-ribbon`                         | `#c8441f` | `#c8441f` | The current ribbon (vermilion)                                                                                         |
+| `--color-ribbon-alt` | `bg-ribbon-alt`                     | `#2a7a72` | `#2a7a72` | The other ribbons (sea green)                                                                                          |
+| `--color-on-ribbon`  | `text-on-ribbon`                    | `#fff7e6` | `#fff7e6` | Text on the ribbons                                                                                                    |
 
 ## Color — action and state roles
 
-| Token                                  | Light                 | Dark                  | Usage                                                             |
-| -------------------------------------- | --------------------- | --------------------- | ----------------------------------------------------------------- |
-| `--color-primary` / `-hover`           | `#0d6767` / `#0a5252` | `#6fd0c9` / `#8ddbd5` | Teal: the one primary action per screen (Edit, Save)              |
-| `--color-on-primary`                   | `#ffffff`             | `#0b2a2a`             | Text and icons on primary and on teal count pills                 |
-| `--color-accent`                       | `#0d6767`             | `#6fd0c9`             | Teal: selection, links, content-tab rule, section and zone counts |
-| `--color-accent-soft`                  | teal at 12%           | aqua at 15%           | Selected background, text selection                               |
-| `--color-focus`                        | `#0d6767`             | `#6fd0c9`             | Keyboard focus ring (white on the band)                           |
-| `--color-secondary` / `-hover`         | `surface-2` / `-3`    | `surface-2` / `-3`    | Aliases of the raised and pressed surfaces                        |
-| `--color-switch-on`                    | `#4f8f8c`             | `#3f7d7a`             | Quiet teal "on" track of the effects switch                       |
-| `--color-success` / `-hover` / `-soft` | `#2f6b1f` / `#255617` | `#a6dc8f` / `#bce5aa` | Valid (format chip check), owned, positive change                 |
-| `--color-danger` / `-hover` / `-soft`  | `#a3231b` / `#861c16` | `#f9ada2` / `#fbc2ba` | Invalid (format chip cross), errors, destructive confirmation     |
-| `--color-warning` / `-hover` / `-soft` | `#7c4c0a` / `#663e08` | `#efbf6c` / `#f3cc8a` | Editing, unsaved, missing cards, commander tags                   |
+| Token                                  | Light                 | Dark                  | Usage                                                                            |
+| -------------------------------------- | --------------------- | --------------------- | -------------------------------------------------------------------------------- |
+| `--color-primary` / `-hover`           | `#c8441f` / `#a83818` | `#c8441f` / `#d9552f` | Vermilion: the one primary action per screen (Edit, Save)                        |
+| `--color-on-primary`                   | `#fff7e6`             | `#fff7e6`             | Text and icons on primary                                                        |
+| `--color-accent`                       | `#b04a17`             | `#ff8a57`             | Rubric: section names, links, content-tab rule, open bookmark and entry edge     |
+| `--color-accent-soft`                  | rubric at 12%         | rubric at 15%         | Selected and hovered contents entries, text selection                            |
+| `--color-focus`                        | `#7d5a12`             | `#f2c75c`             | Keyboard focus ring in gilt (parchment on the desk, rubric in the profile panel) |
+| `--color-secondary` / `-hover`         | `surface-2` / `-3`    | `surface-2` / `-3`    | Aliases of the raised and pressed surfaces                                       |
+| `--color-switch-on`                    | `#8c6a3a`             | `#8f6b3a`             | Worn-gilt "on" track of the effects switch                                       |
+| `--color-success` / `-hover` / `-soft` | `#2f6b1f` / `#255617` | `#a6dc8f` / `#bce5aa` | Valid (format tag check), owned, positive change                                 |
+| `--color-danger` / `-hover` / `-soft`  | `#a3231b` / `#861c16` | `#ffab9a` / `#ffc2b5` | Invalid (format tag cross), errors, destructive confirmation                     |
+| `--color-warning` / `-hover` / `-soft` | `#7a4a08` / `#643d07` | `#efbf6c` / `#f3cc8a` | Editing, unsaved, missing cards, commander tags                                  |
 
 `--color-on-success`, `--color-on-danger` and `--color-on-warning` are `#ffffff` in light and
-`#1b2426` in dark.
+`#231d1a` in dark.
 
 Blue, red, green, yellow and purple already mean mana, so the chrome never uses them as
-brand colour; teal sits between two of them and is only ever chrome. Status colours always
-travel with a label or an icon.
+brand colour; vermilion sits near red, so it only ever fills chrome (the primary button and
+the current ribbon), never a pip, and the danger role stays a crimson with its own icon and
+words. Status colours always travel with a label or an icon.
 
 ### Buttons
 
-`.primary-button` (teal), `.secondary-button` (surface + hairline), `.ghost-button` (text
-only), `.danger-button` and `.success-button` in [`buttons.css`](../src/style/buttons.css).
+`.primary-button` (vermilion), `.secondary-button` (surface + hairline), `.ghost-button`
+(text only), `.danger-button` and `.success-button` in [`buttons.css`](../src/style/buttons.css).
 Hover is a colour step and press a small scale; no lift, glow or coloured shadow.
 
 ## Typography
 
-| Token            | Utility        | Value                                         | Usage                                                                           |
-| ---------------- | -------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
-| `--font-sans`    | `font-sans`    | `Rubik Variable, ui-sans-serif, system-ui, …` | Body and UI (applied to `body`); everything that is read                        |
-| `--font-display` | `font-display` | `Rubik Variable, ui-sans-serif, system-ui, …` | Titles, the wordmark, section labels and counts; never running text. Always 700 |
+| Token            | Utility        | Value                                                           | Usage                                                                        |
+| ---------------- | -------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `--font-sans`    | `font-sans`    | `'Alegreya Sans', ui-sans-serif, system-ui, …`                  | Body and interface (applied to `body`)                                       |
+| `--font-display` | `font-display` | `'Cinzel Variable', ui-serif, Georgia, serif`                   | Section names, counts, card quantities, ribbons, format tags. Roman capitals |
+| `--font-decor`   | `font-decor`   | `'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', …` | The wordmark and the open deck's title only                                  |
+| `--font-book`    | `font-book`    | `'Alegreya Variable', ui-serif, Georgia, serif`                 | Deck names in the contents, card names in the list                           |
 
 > The namespace is `--font-*` (Tailwind v4), **not** `--font-family-*` (v3).
 
-> Rubik ships with the app (`@fontsource-variable/rubik`, imported in `src/main.tsx`). It is
-> not loaded from Google Fonts: offline, the app would fall back to system faces.
+> All four ship with the app (`@fontsource/alegreya-sans`, `@fontsource-variable/alegreya`,
+> `@fontsource-variable/cinzel`, `@fontsource/cinzel-decorative`, imported in `src/main.tsx`).
+> None is loaded from Google Fonts: offline, the app would fall back to system faces.
+
+> `'Grimoire Figures'` (an `@font-face` in `src/index.css`) is Cinzel restricted to the digits
+> by `unicode-range: U+0030-0039`. Listed first in `--font-decor`, it gives Cinzel Decorative
+> titles lining digits, so "01" does not read as "OI".
 
 ### Type scale
 
@@ -124,15 +133,17 @@ line-height and letter-spacing. They **add to** (never replace) the built-in
 | `--text-body`    | `text-body`    | `0.9375rem` | `1.6`   | —         | Long-form body copy         |
 | `--text-caption` | `text-caption` | `0.75rem`   | `1.4`   | `0.02em`  | Meta, labels, captions      |
 
-Rubik is used at 400, 500 and 600 for text. The display role is set at 700 by one rule in
-`components.css` (the "Caixa de deck" section), the only weight above 600 in the app
-(`heavyWeights: 1` in `scripts/style-baseline.json`). The open deck's title is 26px, 34px from
-`lg`; section labels 18px; counts 14px; the wordmark 22px. Labels, tabs and table heads are
-sentence case and untracked; capitals appear only where the game's own data uses them (set and
-language codes), `uppercase: 4`.
+Alegreya Sans is used at 400 and 500 for text. The display faces are set at 700 by one rule in
+`components.css` (the "Grimório" section), the only weight above 600 in the app
+(`heavyWeights: 1` in `scripts/style-baseline.json`). The open deck's title is 24px, 32px from
+`lg`; section names 16px; counts 18px; the wordmark 21px; ribbons 13px at 600; format tags
+12px at 600. Capitals come from Cinzel's letterforms, lightly tracked (0.03-0.05em), never
+from `text-transform`; interface labels are sentence case and capitals elsewhere appear only
+where the game's own data uses them (set and language codes), `uppercase: 4`.
 
-> `body` sets `font-variant-numeric: tabular-nums`, so counters, prices, life totals and
-> percentages line up and do not jitter as they change.
+> `body` sets `font-variant-numeric: tabular-nums`, and every element in a book face (Cinzel,
+> Cinzel Decorative, Alegreya) sets `lining-nums tabular-nums`, so figures stand on the line
+> and do not jitter as they change.
 
 ### Icons
 
@@ -144,18 +155,24 @@ for the world are in [IDENTITY_ROADMAP.md](IDENTITY_ROADMAP.md).
 ## World classes
 
 The world's components are classes in [`components.css`](../src/style/components.css) (the
-"Caixa de deck" section), [`buttons.css`](../src/style/buttons.css) and
+"Grimório" section), [`buttons.css`](../src/style/buttons.css) and
 [`layout.css`](../src/style/layout.css). They take every colour from the roles above.
 
-| Class                                         | Usage                                                                                       |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `.tab-button` / `-active`                     | Header tabs as dividers rising from the band; the current one is `surface-0` with `fg` text |
-| `.zone-divider` / `-active` / `-count`        | Deck zones as dividers on `.deck-zone-row`; the current one is `surface-1`, count in teal   |
-| `.section-label`                              | White label strip, 6px radius, turned -1deg, soft lift shadow                               |
-| `.section-count`                              | Teal count pill, 28px high                                                                  |
-| `.format-chip` / `-pass` / `-fail` / `-large` | Format name and a check or cross; large adds a status fill and border                       |
-| `.deck-content-tab` / `-active`               | Text tabs on a hairline; the current one takes a 2px teal rule                              |
-| `.theme-choice` / `-option`                   | Light and Dark radio group in the profile menu                                              |
+| Class                                                       | Usage                                                                                                                            |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `.page-container` / `.header-container`                     | The leather desk and the header lying on it                                                                                      |
+| `.main-content`                                             | The book: from `sm`, a page in a 4px double gilt frame, 8px corners, lifted off the desk                                         |
+| `.tab-button` / `-active`                                   | Ribbons hanging from the desk (from `sm`): sea green, swallowtail; the current one vermilion and longer                          |
+| `.bottom-tab-bar` / `-button-active`                        | The phone's bottom bar on the desk; the current tab in bright gilt                                                               |
+| `.book-spread`                                              | The deck manager from `lg`: left page `surface-0`, 2px gilt spine, right page `surface-1`; ruled contents entries and page notes |
+| `.deck-list-pinned`                                         | The contents' name, search and tag filter, pinned from `lg`                                                                      |
+| `.deck-title`                                               | The open deck's title in `--font-decor`, 24px / 32px from `lg`                                                                   |
+| `.deck-group-heading` / `.section-label` / `.section-count` | A section: rubric Cinzel name, gilt rule at 55%, gilt count                                                                      |
+| `.deck-card-name` / `.deck-card-qty`                        | Card names in Alegreya; quantities in gilt Cinzel                                                                                |
+| `.zone-divider` / `-active` / `-count`                      | Deck zones as bookmarks; the open one `surface-1` with a rubric outline and a gilt count                                         |
+| `.format-chip` / `-pass` / `-fail` / `-large`               | Format tag: Cinzel, 4px corners, gilt border at 50%; large adds a status fill and border                                         |
+| `.deck-content-tab` / `-active`                             | Text tabs on a hairline; the current one takes a 2px rubric rule                                                                 |
+| `.theme-choice` / `-option`                                 | Light and Dark radio group in the profile menu                                                                                   |
 
 ## Radius
 
@@ -172,8 +189,10 @@ The world's components are classes in [`components.css`](../src/style/components
 ## Elevation / Shadow
 
 Layered elevations: each rung stacks a tight contact shadow with a softer ambient spread,
-tinted with the ramp's darkest ink (`27 36 38`). Dark mode leans on surface steps and hairlines;
+tinted with the ramp's ink (`39 28 21`). Dark mode leans on surface steps and hairlines;
 shadows there are for things that float. These override Tailwind's built-in `shadow-*`.
+The book itself lifts off the desk with its own shadow in `layout.css`
+(`0 20px 48px -20px rgb(0 0 0 / 0.75)`, from `sm`).
 
 | Token           | Utility       | Intent                            |
 | --------------- | ------------- | --------------------------------- |
@@ -195,10 +214,10 @@ solid `surface-1`. The `.surface-glass` helper class (in
 | Token                  | Value                     | Usage                        |
 | ---------------------- | ------------------------- | ---------------------------- |
 | `--glass-blur`         | `16px`                    | Backdrop blur radius         |
-| `--glass-fill-light`   | `rgb(255 255 255 / 0.9)`  | Panel fill, light theme      |
-| `--glass-fill-dark`    | `rgb(52 60 61 / 0.92)`    | Panel fill, dark theme       |
-| `--glass-border-light` | `rgb(27 36 38 / 0.12)`    | Hairline border, light theme |
-| `--glass-border-dark`  | `rgb(237 242 241 / 0.14)` | Hairline border, dark theme  |
+| `--glass-fill-light`   | `rgb(251 244 228 / 0.92)` | Panel fill, light theme      |
+| `--glass-fill-dark`    | `rgb(58 47 40 / 0.94)`    | Panel fill, dark theme       |
+| `--glass-border-light` | `rgb(39 28 21 / 0.14)`    | Hairline border, light theme |
+| `--glass-border-dark`  | `rgb(246 234 210 / 0.15)` | Hairline border, dark theme  |
 
 ## Spacing
 
@@ -217,8 +236,9 @@ One curve everywhere, `cubic-bezier(0.22, 1, 0.36, 1)`: it is `--ease-out`, the 
 every Tailwind `transition-*` utility (`--default-transition-timing-function`) and the curve
 of the tokens below. Transitions name what they animate (`transition-colors`,
 `transition-[transform,opacity]`, or plain `transition`, which leaves layout properties
-alone); `transition-all` is not used. Looping animation is kept for loading skeletons only, the world adds no authored motion,
-hover moves at most 2px and never scales, and everything decorative checks `motionEnabled`
+alone); `transition-all` is not used. Looping animation is kept for loading skeletons only.
+The world's one authored motion is an inactive ribbon hanging 8px longer on hover (padding,
+200ms); elsewhere hover moves at most 2px and never scales, and everything decorative checks `motionEnabled`
 (the effects toggle folded with `prefers-reduced-motion`).
 
 | Token               | Value   | Use                   |
@@ -239,13 +259,13 @@ chart re-themes with the dark-mode toggle automatically, no JS branching needed.
 Palette derived from the dataviz skill's reference instance; run
 `validate_palette.js` again before changing any hue.
 
-| Token group                                         | Purpose                                                                                                                                                                             |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--chart-surface` / `--chart-grid` / `--chart-axis` | Chart chrome (frame bg, gridlines, axis line)                                                                                                                                       |
-| `--chart-text-primary` / `-secondary` / `-muted`    | Tick labels, tooltip/legend ink                                                                                                                                                     |
-| `--chart-sequential-1..4`                           | Neutral grey-teal ramp, low→high magnitude — ordinal ranks (`RarityPanel`) or plain magnitude (`ManaCurvePanel`, `TypesBreakdownPanel`, `ConsistencyPanel`, `BudgetEstimatorPanel`) |
-| `--chart-status-good/-warning/-serious/-critical`   | Reserved status meaning (e.g. "keepable hand" in `ConsistencyPanel`, "lands available" in `ManaPipAnalysisPanel`) — never reused as a generic series                                |
-| `--chart-mana-w/-u/-b/-r/-g/-c`                     | Fixed MTG mana-color identity, always paired with the mana-symbol icon (`parseTextWithSymbols`) so identity never rests on hue alone                                                |
+| Token group                                         | Purpose                                                                                                                                                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--chart-surface` / `--chart-grid` / `--chart-axis` | Chart chrome (frame bg, gridlines, axis line)                                                                                                                                               |
+| `--chart-text-primary` / `-secondary` / `-muted`    | Tick labels, tooltip/legend ink                                                                                                                                                             |
+| `--chart-sequential-1..4`                           | Neutral parchment-and-ink ramp, low→high magnitude — ordinal ranks (`RarityPanel`) or plain magnitude (`ManaCurvePanel`, `TypesBreakdownPanel`, `ConsistencyPanel`, `BudgetEstimatorPanel`) |
+| `--chart-status-good/-warning/-serious/-critical`   | Reserved status meaning (e.g. "keepable hand" in `ConsistencyPanel`, "lands available" in `ManaPipAnalysisPanel`) — never reused as a generic series                                        |
+| `--chart-mana-w/-u/-b/-r/-g/-c`                     | Fixed MTG mana-color identity, always paired with the mana-symbol icon (`parseTextWithSymbols`) so identity never rests on hue alone                                                        |
 
 **Mana-color mapping** (`MANA_CHART_COLOR` in `chartTheme.ts`): W→yellow slot,
 U→blue slot, R→red slot, G→green slot, B→a
