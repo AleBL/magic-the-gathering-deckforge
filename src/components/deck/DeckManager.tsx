@@ -450,6 +450,9 @@ function DeckManager({ showToast }: DeckManagerProps) {
       onUpdateCard={onUpdateCard}
       onSaveTokens={handleSaveTokens}
       deckRelatedTokens={selectedDeck ? selectedDeck.relatedTokens : deckRelatedTokens}
+      onOpenHistory={() => setIsHistoryOpen(true)}
+      onToggleDeckList={() => setShowDeckList(!showDeckList)}
+      isDeckListShown={showDeckList}
     />
   );
 
@@ -457,8 +460,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
     <div className="workspace-container">
       <DeckManagerToolbar
         selectedDeck={selectedDeck}
-        showDeckList={showDeckList}
-        onToggleDeckList={() => setShowDeckList(!showDeckList)}
         editingDeckId={editingDeckId}
         hasSavedDecks={savedDecks.length > 0}
         showImportExportDropdown={showImportExportDropdown}

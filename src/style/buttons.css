@@ -47,8 +47,9 @@
   }
 }
 
-/* Navigation as ribbons: bookmarks hanging from the top of the desk over the book. Sea green
-   for the sections you are not in; the current one is longer and vermilion. */
+/* Navigation as ribbons: bookmarks hanging from the top of the desk over the book. All the
+   same length, the label centred in the ribbon's body; sea green for the sections you are not
+   in, vermilion for the current one. */
 .tab-group {
   /* hidden below sm: this rule loads after layout.css's .tab-group (hidden
      sm:flex), so restating `flex` here would resurrect the header pills on
@@ -69,10 +70,10 @@
 }
 
 .tab-button {
-  @apply px-3 sm:px-3.5 pt-2 pb-12 min-h-[44px] sm:min-h-0 font-display font-semibold text-[12px] tracking-[0.06em] transition-[padding,background-color,color] duration-200 bg-ribbon-alt text-on-ribbon hover:pb-[52px] cursor-pointer relative flex items-start justify-center gap-2 select-none;
+  @apply px-3.5 sm:px-4 pt-4 pb-9 min-h-[44px] sm:min-h-0 font-medium text-[14px] transition-[padding,background-color,color] duration-200 bg-ribbon-alt text-on-ribbon hover:pb-10 cursor-pointer relative flex items-start justify-center gap-2 select-none;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
 }
 
 .tab-button-active {
-  @apply bg-ribbon pb-[62px] hover:pb-[62px];
+  @apply bg-ribbon hover:pb-9;
 }

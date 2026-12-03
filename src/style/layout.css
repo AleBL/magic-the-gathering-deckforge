@@ -37,7 +37,7 @@ html.dark .surface-glass {
   .main-content {
     margin: 4px 16px 16px;
     /* The page's top margin: the ribbons' tails rest here, never on a control. */
-    padding-top: 30px;
+    padding-top: 14px;
     border: 4px double var(--color-gilt);
     border-radius: 8px;
     box-shadow: 0 20px 48px -20px rgb(0 0 0 / 0.75);
@@ -115,9 +115,14 @@ html.dark .surface-glass {
 }
 
 /* Identity and controls side by side at every width. Stacked on a phone, the one-button
-   control row cost a full line above the list. */
+   control row cost a full line above the list. From sm up the actions stay on the title's
+   line, to its right, and the title takes the rest of the width (two lines at most). */
 .panel-header-inline {
-  @apply flex-row flex-wrap items-start sm:items-center;
+  @apply flex-row flex-wrap sm:flex-nowrap items-start;
+}
+
+.panel-header-inline > :first-child {
+  @apply sm:flex-1;
 }
 
 /* The deck's header carries the view controls and the deck's identity, so it has to stay put
@@ -152,7 +157,7 @@ html.dark .panel-header-sticky {
 
 /* Printed on the page, above the spread: the page's own colour and a rule below. */
 .workspace-header {
-  @apply bg-surface-0 border-b border-line p-4 space-y-4 transition-colors duration-300 w-full relative;
+  @apply bg-surface-0 border-b border-line px-4 py-2 space-y-4 transition-colors duration-300 w-full relative;
   z-index: var(--z-sticky);
 }
 

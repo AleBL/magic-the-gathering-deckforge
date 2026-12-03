@@ -7,7 +7,10 @@ import {
   LuDices,
   LuDownload,
   LuFileOutput,
+  LuHistory,
   LuLink,
+  LuPanelLeftClose,
+  LuPanelLeftOpen,
   LuPrinter,
   LuSquarePen,
   LuX
@@ -46,6 +49,11 @@ interface DeckActionBarProps {
   /** Mostrado apenas quando há deck selecionado */
   onLoadDeckToEdit?: () => void;
   onDeselectDeck?: () => void;
+  /** The open deck's version history; it used to sit in the band above the panes. */
+  onOpenHistory?: () => void;
+  /** Hides or shows the contents page (the saved decks list) beside the open deck. */
+  onToggleDeckList?: () => void;
+  isDeckListShown?: boolean;
 }
 
 function DeckActionBar({
@@ -55,7 +63,10 @@ function DeckActionBar({
   onPlaytest,
   onPrintProxies,
   onLoadDeckToEdit,
-  onDeselectDeck
+  onDeselectDeck,
+  onOpenHistory,
+  onToggleDeckList,
+  isDeckListShown = true
 }: DeckActionBarProps) {
   const { t } = useTranslation();
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -285,6 +296,40 @@ function DeckActionBar({
           <ActionTooltip label={t('common.edit')} />
         </div>
       )}
+
+      {selectedDeck && onOpenHistory ? (
+        <div className="relative group/tooltip inline-flex items-center">
+          <button
+            type="button"
+            onClick={onOpenHistory}
+            className={`${BAR_BUTTON} ${BAR_GHOST}`}
+            aria-label={t('deck.versionHistory')}
+            title={t('deck.versionHistory')}
+          >
+            <LuHistory className="text-sm shrink-0" />
+          </button>
+          <ActionTooltip label={t('deck.versionHistory')} />
+        </div>
+      ) : null}
+
+      {selectedDeck && onToggleDeckList ? (
+        <div className="relative group/tooltip inline-flex items-center">
+          <button
+            type="button"
+            onClick={onToggleDeckList}
+            className={`${BAR_BUTTON} ${BAR_GHOST}`}
+            aria-label={isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList')}
+            title={isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList')}
+          >
+            {isDeckListShown ? (
+              <LuPanelLeftClose className="text-sm shrink-0" />
+            ) : (
+              <LuPanelLeftOpen className="text-sm shrink-0" />
+            )}
+          </button>
+          <ActionTooltip label={isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList')} />
+        </div>
+      ) : null}
 
       {onDeselectDeck && (
         <div className="relative group/tooltip inline-flex items-center">

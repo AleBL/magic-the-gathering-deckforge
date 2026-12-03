@@ -57,6 +57,10 @@ interface DeckPreviewProps {
   onUpdateCard?: (updatedCard: Card) => void;
   onSaveTokens?: (deckId: string, tokens: DeckRelatedToken[]) => void;
   deckRelatedTokens?: DeckRelatedToken[];
+  /** A saved deck's version history and the contents-page toggle, shown in its action row. */
+  onOpenHistory?: () => void;
+  onToggleDeckList?: () => void;
+  isDeckListShown?: boolean;
 }
 
 function DeckPreview({
@@ -79,7 +83,10 @@ function DeckPreview({
   onApplySuggestedLands,
   onUpdateCard,
   onSaveTokens,
-  deckRelatedTokens
+  deckRelatedTokens,
+  onOpenHistory,
+  onToggleDeckList,
+  isDeckListShown
 }: DeckPreviewProps) {
   const { t } = useTranslation();
   const editingDeckName = useDeckStore((state) => state.editingDeck.deckName);
@@ -270,7 +277,14 @@ function DeckPreview({
               onPlaytest={handleOpenPlaytest}
               onPrintProxies={handleOpenProxyPrint}
               {...(selectedDeck
-                ? { selectedDeck, onLoadDeckToEdit: handleLoadSelectedDeckToEdit, onDeselectDeck }
+                ? {
+                    selectedDeck,
+                    onLoadDeckToEdit: handleLoadSelectedDeckToEdit,
+                    onDeselectDeck,
+                    onOpenHistory,
+                    onToggleDeckList,
+                    isDeckListShown
+                  }
                 : {})}
             />
           </>

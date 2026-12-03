@@ -217,7 +217,7 @@ html.dark .import-export-dropdown {
 /* Two lines, not one: a single line cut a deck's name before the part that tells
    it apart from its neighbours. */
 .deck-box-title-compact {
-  @apply line-clamp-2 break-words text-sm font-medium leading-snug text-fg;
+  @apply line-clamp-2 break-words text-[15px] font-medium leading-snug text-fg;
 }
 
 /* ─── Deck Edit Workspace (Arena two-pane editor) ──────────────── */
@@ -392,6 +392,11 @@ html.dark .import-export-dropdown {
   color: var(--color-gilt);
 }
 
+/* Card names read at body size in the book's face. */
+.deck-card-name {
+  font-size: 1rem;
+}
+
 /* Alegreya and Alegreya Sans have short lowercase letters: at the same px they read about a
    tenth smaller than the faces before them, and the small labels were hard to read. Their
    x-height is set to half the font size; Cinzel's capitals, which have no lowercase to
@@ -407,7 +412,6 @@ body {
 .section-label,
 .section-count,
 .format-chip,
-.tab-button,
 .deck-card-qty {
   font-size-adjust: none;
 }
@@ -470,16 +474,16 @@ body {
 }
 
 .section-label {
-  @apply text-base leading-snug tracking-[0.04em] text-accent;
+  @apply text-lg leading-snug tracking-[0.04em] text-accent;
 }
 
 .section-count {
-  @apply order-2 text-lg leading-none text-gilt;
+  @apply order-2 text-xl leading-none text-gilt;
 }
 
 /* The format verdict as a gilt-ruled tag in small capitals. */
 .format-chip {
-  @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border border-gilt/50 px-1.5 text-[12px] font-semibold leading-5 tracking-[0.03em] text-fg;
+  @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border border-gilt/50 px-1.5 text-[13px] font-semibold leading-5 tracking-[0.03em] text-fg;
 }
 
 .format-chip svg {
@@ -586,8 +590,7 @@ body {
     border-width: 1px 0;
     border-color: color-mix(in srgb, var(--color-gilt) 55%, transparent);
     border-radius: 0;
-    padding-left: 0;
-    padding-right: 0;
+    padding: 6px 0;
   }
 
   .book-spread .alert-banner .font-medium {
