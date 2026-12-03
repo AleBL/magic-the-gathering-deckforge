@@ -25,10 +25,10 @@ the remap only keeps any leftover raw grey inside the palette.
 
 | Shade | Value     |     | Shade | Value     |
 | ----- | --------- | --- | ----- | --------- |
-| `50`  | `#fbf4e4` |     | `600` | `#674f3c` |
-| `100` | `#f3e8cf` |     | `700` | `#4f4238` |
-| `200` | `#ede0c2` |     | `800` | `#3a2f28` |
-| `300` | `#e3d3b0` |     | `900` | `#2f2620` |
+| `50`  | `#fcf6e8` |     | `600` | `#674f3c` |
+| `100` | `#efe2c4` |     | `700` | `#4f4238` |
+| `200` | `#e6d6b3` |     | `800` | `#3a2f28` |
+| `300` | `#dac7a0` |     | `900` | `#2f2620` |
 | `400` | `#b8a283` |     | `950` | `#231d1a` |
 | `500` | `#8a7458` |     |       |           |
 
@@ -39,15 +39,15 @@ step lighter than the leather desk around it.
 
 | Token                  | Utilities                               | Light     | Dark      | Usage                                                  |
 | ---------------------- | --------------------------------------- | --------- | --------- | ------------------------------------------------------ |
-| `--color-surface-0`    | `bg-surface-0`                          | `#f3e8cf` | `#2f2620` | The book's page, the spread's left (contents) page     |
+| `--color-surface-0`    | `bg-surface-0`                          | `#efe2c4` | `#2f2620` | The book's page, the spread's left (contents) page     |
 | `--color-surface-1`    | `bg-surface-1`                          | `#fbf4e4` | `#3a2f28` | Panels, modals, the spread's right page, open bookmark |
-| `--color-surface-2`    | `bg-surface-2`                          | `#ede0c2` | `#443830` | Raised: inputs, hover, inactive bookmark, theme choice |
-| `--color-surface-3`    | `bg-surface-3`                          | `#e3d3b0` | `#4f4238` | Pressed, selected, inactive zone counts                |
-| `--color-fg`           | `text-fg`                               | `#271c15` | `#f6ead2` | Primary text                                           |
-| `--color-fg-secondary` | `text-fg-secondary`                     | `#55412f` | `#e0cfb0` | Secondary text, inactive bookmarks                     |
-| `--color-fg-muted`     | `text-fg-muted`                         | `#674f3c` | `#ccb89a` | Meta, captions, icons (AA on every surface)            |
-| `--color-line`         | `border-line` `divide-line` `ring-line` | fg at 16% | fg at 15% | Hairlines                                              |
-| `--color-line-strong`  | `border-line-strong`                    | fg at 30% | fg at 27% | Control borders, the zone row, dotted contents entries |
+| `--color-surface-2`    | `bg-surface-2`                          | `#e6d6b3` | `#443830` | Raised: inputs, hover, inactive bookmark, theme choice |
+| `--color-surface-3`    | `bg-surface-3`                          | `#dac7a0` | `#4f4238` | Pressed, selected, inactive zone counts                |
+| `--color-fg`           | `text-fg`                               | `#1f160f` | `#f6ead2` | Primary text                                           |
+| `--color-fg-secondary` | `text-fg-secondary`                     | `#46331f` | `#e0cfb0` | Secondary text, inactive bookmarks                     |
+| `--color-fg-muted`     | `text-fg-muted`                         | `#5a432f` | `#ccb89a` | Meta, captions, icons (AA on every surface)            |
+| `--color-line`         | `border-line` `divide-line` `ring-line` | fg at 22% | fg at 15% | Hairlines                                              |
+| `--color-line-strong`  | `border-line-strong`                    | fg at 40% | fg at 27% | Control borders, the zone row, dotted contents entries |
 
 ## Color — the leather desk
 
@@ -67,7 +67,7 @@ themes, one shade deeper in dark. `--color-chrome-edge`, `--color-on-chrome`,
 
 | Token                | Utility                             | Light     | Dark      | Usage                                                                                                                  |
 | -------------------- | ----------------------------------- | --------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `--color-gilt`       | `text-gilt` `bg-gilt` `border-gilt` | `#7d5a12` | `#f2c75c` | The book's tooling: double frame, spine, section rules and counts, card quantities, format-tag border, open zone count |
+| `--color-gilt`       | `text-gilt` `bg-gilt` `border-gilt` | `#6b4c0e` | `#f2c75c` | The book's tooling: double frame, spine, section rules and counts, card quantities, format-tag border, open zone count |
 | `--color-ribbon`     | `bg-ribbon`                         | `#c8441f` | `#c8441f` | The current ribbon (vermilion)                                                                                         |
 | `--color-ribbon-alt` | `bg-ribbon-alt`                     | `#2a7a72` | `#2a7a72` | The other ribbons (sea green)                                                                                          |
 | `--color-on-ribbon`  | `text-on-ribbon`                    | `#fff7e6` | `#fff7e6` | Text on the ribbons                                                                                                    |
@@ -78,7 +78,7 @@ themes, one shade deeper in dark. `--color-chrome-edge`, `--color-on-chrome`,
 | -------------------------------------- | --------------------- | --------------------- | -------------------------------------------------------------------------------- |
 | `--color-primary` / `-hover`           | `#c8441f` / `#a83818` | `#c8441f` / `#d9552f` | Vermilion: the one primary action per screen (Edit, Save)                        |
 | `--color-on-primary`                   | `#fff7e6`             | `#fff7e6`             | Text and icons on primary                                                        |
-| `--color-accent`                       | `#b04a17`             | `#ff8a57`             | Rubric: section names, links, content-tab rule, open bookmark and entry edge     |
+| `--color-accent`                       | `#9e3f13`             | `#ff8a57`             | Rubric: section names, links, content-tab rule, open bookmark and entry edge     |
 | `--color-accent-soft`                  | rubric at 12%         | rubric at 15%         | Selected and hovered contents entries, text selection                            |
 | `--color-focus`                        | `#7d5a12`             | `#f2c75c`             | Keyboard focus ring in gilt (parchment on the desk, rubric in the profile panel) |
 | `--color-secondary` / `-hover`         | `surface-2` / `-3`    | `surface-2` / `-3`    | Aliases of the raised and pressed surfaces                                       |

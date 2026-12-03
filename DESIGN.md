@@ -2,13 +2,13 @@
 name: MTG Deck Forge
 description: A grimoire open on a leather desk for building, testing and keeping Magic decks, offline first.
 colors:
-  parchment-ground: '#f3e8cf'
-  parchment-page: '#fbf4e4'
-  parchment-raised: '#ede0c2'
-  parchment-pressed: '#e3d3b0'
-  gall-ink: '#271c15'
-  gall-ink-secondary: '#55412f'
-  gall-ink-muted: '#674f3c'
+  parchment-ground: '#efe2c4'
+  parchment-page: '#fcf6e8'
+  parchment-raised: '#e6d6b3'
+  parchment-pressed: '#dac7a0'
+  gall-ink: '#1f160f'
+  gall-ink-secondary: '#46331f'
+  gall-ink-muted: '#5a432f'
   candle-ground: '#2f2620'
   candle-page: '#3a2f28'
   candle-raised: '#443830'
@@ -22,13 +22,13 @@ colors:
   on-desk: '#f6ead2'
   on-desk-muted: '#dbc9a8'
   bright-gilt: '#f2c75c'
-  gilt: '#7d5a12'
+  gilt: '#6b4c0e'
   vermilion-ribbon: '#c8441f'
   vermilion-deep: '#a83818'
   vermilion-lit: '#d9552f'
   sea-green-ribbon: '#2a7a72'
   on-ribbon: '#fff7e6'
-  rubric: '#b04a17'
+  rubric: '#9e3f13'
   rubric-bright: '#ff8a57'
   worn-gilt: '#8c6a3a'
   worn-gilt-dark: '#8f6b3a'
@@ -66,9 +66,9 @@ typography:
     fontFeature: 'lnum, tnum'
   ribbon-label:
     fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
-    fontSize: '13px'
+    fontSize: '12px'
     fontWeight: 600
-    letterSpacing: '0.05em'
+    letterSpacing: '0.06em'
   format-tag:
     fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
     fontSize: '12px'
@@ -131,16 +131,16 @@ components:
   desk-header:
     backgroundColor: '{colors.leather-desk}'
     textColor: '{colors.on-desk}'
-    height: '64px'
+    height: '56px'
   ribbon:
     backgroundColor: '{colors.sea-green-ribbon}'
     textColor: '{colors.on-ribbon}'
     typography: '{typography.ribbon-label}'
-    padding: '12px 20px 56px'
+    padding: '8px 14px 48px'
   ribbon-current:
     backgroundColor: '{colors.vermilion-ribbon}'
     textColor: '{colors.on-ribbon}'
-    padding: '12px 20px 80px'
+    padding: '8px 14px 62px'
   book-page-left:
     backgroundColor: '{colors.parchment-ground}'
     textColor: '{colors.gall-ink}'
@@ -231,7 +231,11 @@ catalog challengers), code-led.
 **Key Characteristics:**
 
 - Leather desk around a parchment book, in both themes; cream pages light, candle-lit pages dark.
-- Ribbons for navigation: sea green, the current one longer and vermilion.
+- Ribbons for navigation: sea green, the current one longer and vermilion. Kept small (12px
+  labels, a short tail) so they mark the section without outweighing the page.
+- Alegreya and Alegreya Sans have short lowercase letters, so the body sets
+  `font-size-adjust: 0.5`: their x-height becomes half the font size and small text reads at
+  its size. Cinzel's capitals opt out (`font-size-adjust: none`).
 - Vermilion for the primary action and the current ribbon; rubric red-orange for section names,
   links and selection; gilt for frames, rules, counts and focus.
 - Four faces: Cinzel Decorative for the wordmark and the open deck's title, Cinzel capitals for
