@@ -21,7 +21,7 @@ html.dark .surface-glass {
 /* The header lies on the desk: no band of its own, and the ribbons hang from its top edge
    down over the book. */
 .header-container {
-  @apply sticky top-0 flex flex-col w-full h-auto min-h-[64px] bg-chrome text-on-chrome;
+  @apply sticky top-0 flex flex-col w-full h-auto min-h-[56px] bg-chrome text-on-chrome;
   z-index: var(--z-header);
   /* Focus rings are parchment on the desk: the light theme's dark gilt would not reach 3:1. */
   --color-focus: var(--color-on-chrome);
@@ -325,7 +325,7 @@ html.dark .panel-header-sticky {
 /* Custom Refactored Layouts to minimize TSX Tailwind clutter */
 
 .header-toolbar {
-  @apply grid gap-3 sm:gap-6 px-4 sm:px-6 py-3 w-full items-center;
+  @apply grid gap-3 sm:gap-6 px-4 sm:px-6 py-2 w-full items-center;
   grid-template-columns: 1fr auto;
   grid-template-areas: 'brand actions';
 }

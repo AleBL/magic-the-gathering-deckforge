@@ -392,6 +392,26 @@ html.dark .import-export-dropdown {
   color: var(--color-gilt);
 }
 
+/* Alegreya and Alegreya Sans have short lowercase letters: at the same px they read about a
+   tenth smaller than the faces before them, and the small labels were hard to read. Their
+   x-height is set to half the font size; Cinzel's capitals, which have no lowercase to
+   measure, keep their own size. */
+body {
+  font-size-adjust: 0.5;
+}
+
+.font-display,
+.font-decor,
+.app-brand-title,
+.deck-title,
+.section-label,
+.section-count,
+.format-chip,
+.tab-button,
+.deck-card-qty {
+  font-size-adjust: none;
+}
+
 /* Cinzel and Alegreya draw old-style figures by default, where "01" reads as "OI": numbers in
    the book's faces stand on the line, and line up. */
 .font-display,
