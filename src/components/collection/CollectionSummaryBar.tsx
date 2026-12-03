@@ -66,7 +66,7 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
               onClick={() => onCurrencyChange(code)}
               aria-pressed={currency === code}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                currency === code ? 'bg-primary text-on-primary shadow' : 'text-fg-muted hover:text-fg '
+                currency === code ? 'bg-accent-soft text-fg ring-1 ring-accent' : 'text-fg-muted hover:text-fg '
               }`}
             >
               {code.toUpperCase()}

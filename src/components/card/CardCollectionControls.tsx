@@ -79,7 +79,7 @@ export function CardCollectionControls({
               type="button"
               onClick={increment}
               aria-label={t('collection.increment')}
-              className="w-8 h-8 rounded-full flex items-center justify-center bg-primary text-on-primary hover:bg-primary-hover transition-colors"
+              className="w-8 h-8 rounded-full flex items-center justify-center border border-accent bg-surface-1 text-accent hover:bg-accent-soft transition-colors"
             >
               <LuPlus className="text-[11px]" />
             </button>
@@ -142,7 +142,7 @@ export function CardCollectionControls({
               }}
               title={t('collection.increment')}
               aria-label={t('collection.increment')}
-              className="w-7 h-7 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-primary text-on-primary hover:bg-primary-hover transition-colors"
+              className="w-7 h-7 sm:w-6 sm:h-6 rounded-full flex items-center justify-center border border-accent bg-surface-1 text-accent hover:bg-accent-soft transition-colors"
             >
               <LuPlus className="text-[11px]" />
             </button>

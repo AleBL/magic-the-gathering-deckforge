@@ -147,7 +147,7 @@ function CollectionManager() {
       // `relative` is load-bearing: .count-badge is absolute and would escape to the page edge.
       className={`relative flex items-center gap-2 px-4 py-2 pr-5 rounded-xl text-sm font-semibold transition ${
         view === value
-          ? 'bg-primary text-on-primary shadow-md '
+          ? 'bg-accent-soft text-fg border border-accent '
           : 'bg-surface-1 text-fg-muted dark:text-fg-muted border border-line hover:bg-surface-2 '
       }`}
     >

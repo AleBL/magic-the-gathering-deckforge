@@ -67,7 +67,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
                 aria-pressed={isActive}
                 className={`flex items-center w-full min-h-11 px-3 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer truncate ${
                   isActive
-                    ? 'bg-primary text-on-primary'
+                    ? 'bg-accent-soft text-fg border border-accent'
                     : 'bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2'
                 }`}
               >
@@ -122,7 +122,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
               onClick={() => toggleType(type.code)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                 isActive
-                  ? 'bg-primary border-transparent text-on-primary'
+                  ? 'bg-accent-soft border-accent text-fg'
                   : 'bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 hover:text-fg'
               }`}
             >
