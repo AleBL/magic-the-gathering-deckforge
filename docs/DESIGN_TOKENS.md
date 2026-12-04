@@ -161,21 +161,25 @@ The world's components are classes in [`components.css`](../src/style/components
 "Grimório" section), [`buttons.css`](../src/style/buttons.css) and
 [`layout.css`](../src/style/layout.css). They take every colour from the roles above.
 
-| Class                                                       | Usage                                                                                                                            |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `.page-container` / `.header-container`                     | The felt desk and the header lying on it                                                                                         |
-| `.main-content`                                             | The book: from `sm`, a page in a 4px double gilt frame, 8px corners, lifted off the desk                                         |
-| `.tab-button` / `-active`                                   | The book's tabs (from `sm`), standing on the header's bottom edge; the current one is the page in the double gilt frame          |
-| `.bottom-tab-bar` / `-button-active`                        | The phone's bottom bar on the desk; the current tab in bright gilt                                                               |
-| `.book-spread`                                              | The deck manager from `lg`: left page `surface-0`, 2px gilt spine, right page `surface-1`; ruled contents entries and page notes |
-| `.deck-list-pinned`                                         | The contents' name, search and tag filter, pinned from `lg`                                                                      |
-| `.deck-title`                                               | The open deck's title in `--font-decor`, 24px / 32px from `lg`                                                                   |
-| `.deck-group-heading` / `.section-label` / `.section-count` | A section: rubric Cinzel name, gilt rule at 55%, gilt count                                                                      |
-| `.deck-card-name` / `.deck-card-qty`                        | Card names in Alegreya; quantities in gilt Cinzel                                                                                |
-| `.zone-divider` / `-active` / `-count`                      | Deck zones as bookmarks; the open one `surface-1` with a rubric outline and a gilt count                                         |
-| `.format-chip` / `-pass` / `-fail` / `-large`               | Format tag: Cinzel, 4px corners, gilt border at 50%; large adds a status fill and border                                         |
-| `.deck-content-tab` / `-active`                             | Text tabs on a hairline; the current one takes a 2px rubric rule                                                                 |
-| `.theme-choice` / `-option`                                 | Light and Dark radio group in the profile menu                                                                                   |
+| Class                                                                   | Usage                                                                                                                            |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `.page-container` / `.header-container`                                 | The felt desk and the header lying on it                                                                                         |
+| `.main-content`                                                         | The book: from `sm`, a page in a 4px double gilt frame, 8px corners, lifted off the desk                                         |
+| `.tab-button` / `-active`                                               | The book's tabs (from `sm`), standing on the header's bottom edge; the current one is the page in the double gilt frame          |
+| `.bottom-tab-bar` / `-button-active`                                    | The phone's bottom bar on the desk; the current tab in bright gilt                                                               |
+| `.book-spread`                                                          | The deck manager from `lg`: left page `surface-0`, 2px gilt spine, right page `surface-1`; ruled contents entries and page notes |
+| `.deck-list-pinned`                                                     | The contents' name, search and tag filter, pinned from `lg`                                                                      |
+| `.deck-title`                                                           | The open deck's title in `--font-decor`, 24px / 32px from `lg`                                                                   |
+| `.deck-group-heading` / `.section-label` / `.section-count`             | A section: rubric Cinzel name, gilt rule at 55%, gilt count                                                                      |
+| `.deck-card-name` / `.deck-card-qty`                                    | Card names in Alegreya; quantities in gilt Cinzel                                                                                |
+| `.zone-divider` / `-active` / `-count`                                  | Deck zones as bookmarks; the open one `surface-1` with a rubric outline and a gilt count                                         |
+| `.format-chip` / `-pass` / `-fail` / `-large`                           | Format tag: Cinzel, 4px corners, gilt border at 50%; large adds a status fill and border                                         |
+| `.rule-heading`                                                         | Minor heading: rubric Cinzel 15px with a gilt rule; the card sheet's sections, the filters' groups, the game log                 |
+| `.card-facts`                                                           | The card sheet's facts as ruled entries on dotted lines                                                                          |
+| `.legality-stamp` / `-legal` / `-not-legal` / `-banned` / `-restricted` | A format's legality as a stamped tag; legal ones in a 1.5px gilt frame on a gilt tint                                            |
+| `.playtest-fan-slot`                                                    | One card of the playtest hand in the fan, turned and dropped by `--fan-offset`                                                   |
+| `.deck-content-tab` / `-active`                                         | Text tabs on a hairline; the current one takes a 2px rubric rule                                                                 |
+| `.theme-choice` / `-option`                                             | Light and Dark radio group in the profile menu                                                                                   |
 
 ## Radius
 

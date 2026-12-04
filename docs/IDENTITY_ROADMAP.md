@@ -71,6 +71,21 @@ there are more than two, with "Match system" as the first entry.
   The user liked the idea but found the mat too dark against the light theme; a later version
   could try a lighter or tinted mat, only a frame around the grid, or the mat in the dark
   theme only.
+- **Advanced filters as a side panel** (round 9, option F4). The filters always in view in a
+  column to the left of the results instead of behind a button, already laid out in the named
+  groups and one-click choices that shipped. The user liked it but was unsure it would sit well
+  with those two changes; it costs a column of cards at 1440px (six to five), so a later version
+  could open it only from `xl`, or let it fold away.
+- **Playtest on the felt** (round 9, option P1). The table in the desk's green felt with the zones
+  drawn in thin gilt lines. Passed over for the printed playmat on parchment, which keeps the
+  light theme light; it could return as the dark theme's table.
+- **Collection marks on the card** (round 9, options A2 and A4). Either labelled parchment pills
+  ("+ Owned", "Want") over the art, or only the state over the art (a gilt seal with the count in
+  the corner, a sea-green ribbon for the wishlist) with the controls on hover. Passed over for the
+  row under the card, which leaves the art clear.
+- **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
+  of each printing's art with the set code under them, to choose an edition by its art. Passed
+  over for the list with set names and prices.
 
 Separate from themes, and worth doing first: a **colour-blind-safe mana palette** for charts
 and pips (already validated for one pair in `variables.css`), offered as a setting that works

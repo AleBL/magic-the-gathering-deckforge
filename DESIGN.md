@@ -102,6 +102,31 @@ typography:
     fontSize: '0.8125rem'
     fontWeight: 500
     lineHeight: 1.4
+  minor-heading:
+    fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '15px'
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: '0.05em'
+    fontFeature: 'lnum, tnum'
+  card-name:
+    fontFamily: "'Alegreya Variable', ui-serif, Georgia, serif"
+    fontSize: '30px'
+    fontWeight: 600
+    lineHeight: 1.25
+    fontFeature: 'lnum'
+  rules-text:
+    fontFamily: "'Alegreya Variable', ui-serif, Georgia, serif"
+    fontSize: '17px'
+    fontWeight: 400
+    lineHeight: 1.625
+    fontFeature: 'lnum'
+  life-total:
+    fontFamily: "'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '32px'
+    fontWeight: 700
+    lineHeight: 1
+    fontFeature: 'lnum, tnum'
 rounded:
   sm: '4px'
   md: '6px'
@@ -210,6 +235,46 @@ components:
     textColor: '{colors.gall-ink}'
     rounded: '{rounded.md}'
     padding: '4px 10px'
+  minor-heading:
+    textColor: '{colors.rubric}'
+    typography: '{typography.minor-heading}'
+  collection-row-owned:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.gall-ink}'
+    rounded: '{rounded.lg}'
+    padding: '0 10px'
+    height: '32px'
+  wishlist-marked:
+    backgroundColor: 'rgb(42 122 114 / 0.15)'
+    textColor: '{colors.gall-ink}'
+    rounded: '{rounded.lg}'
+    padding: '0 8px'
+    height: '32px'
+  filter-choice:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.gall-ink-secondary}'
+    typography: '{typography.body}'
+    rounded: '{rounded.lg}'
+    padding: '0 12px'
+    height: '36px'
+  filter-chip-active:
+    backgroundColor: 'rgb(42 122 114 / 0.15)'
+    textColor: '{colors.gall-ink}'
+    rounded: '{rounded.full}'
+    padding: '0 8px 0 12px'
+    height: '30px'
+  legality-stamp:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.gall-ink}'
+    typography: '{typography.format-tag}'
+    rounded: '{rounded.sm}'
+    padding: '4px 10px'
+  rules-box:
+    backgroundColor: '{colors.parchment-raised}'
+    textColor: '{colors.gall-ink}'
+    typography: '{typography.rules-text}'
+    rounded: '{rounded.lg}'
+    padding: '12px 14px 16px'
 ---
 
 # Design System: MTG Deck Forge
@@ -290,7 +355,7 @@ green, gilt); every other hue belongs to mana or to status.
 ### Primary
 
 - **Vermilion** (`vermilion`, the same in both themes): the action. The primary button (Edit,
-  Save, Search), the add button's hover and the plus on a card's quantity control, with
+  Save, Search, Next turn), the add button's hover and the plus of an owned count, with
   `on-vermilion` parchment-white text. Hover is a step deeper in light (`vermilion-deep`) and a
   step brighter in dark (`vermilion-lit`). A primary waiting for input stays vermilion at 55%
   opacity rather than turning beige. Vermilion sits near mana red, so it only ever fills
@@ -303,15 +368,18 @@ green, gilt); every other hue belongs to mana or to status.
 
 - **Sea Green** (`select`: `sea-green` light, `sea-green-bright` dark): what is selected. A
   pressed colour or type filter, the open zone bookmark's and collection view's outline, the
-  chosen currency, the advanced filters while open or set, the deck list's tag filter. The
-  fill is `select-soft` (15-18%), the edge or ring the full colour.
+  chosen currency, the advanced filters while open or set, the chips of the active filters, a
+  chosen rarity or mana value, the deck list's tag filter, a card on the wishlist, the chosen
+  edition in the card sheet and the open game log. The fill is `select-soft` (15-18%), the edge
+  or ring the full colour.
 - **Gilt** (`gilt` light, `bright-gilt` dark): the book's tooling. The double frame round the
   book and the current tab, the spine, the rule after each section name, section counts, card
-  quantities, the collection's totals, every count badge, the format tag's border, the advanced
-  filters' outline and the keyboard focus ring.
+  quantities, the collection's totals, every count badge, the format tag's border, the frame of
+  a legal format's stamp, prices in the card sheet, the playtest's life and pile counts, the
+  advanced filters' outline and the keyboard focus ring.
 - **Bright Gilt** (`bright-gilt`): also the desk's own accent in both themes: the spark in the
-  brand mark, the faint edge of the inactive tabs, the rim of a card's quantity control and the
-  current tab of the phone's bottom bar.
+  brand mark, the faint edge of the inactive tabs and the current tab of the phone's bottom
+  bar.
 
 ### Tertiary
 
@@ -385,6 +453,14 @@ operate. All four are self-hosted (`@fontsource`), open licence, not WotC faces.
   controls. 13px is the floor; nothing is set at 11 or 12px.
 - **Result count** (Alegreya italic, 16px): the search's "22 cartas", a caption in the book's
   face.
+- **Minor heading** (`.rule-heading`, Cinzel 700, 15px, 0.05em, rubric, a gilt rule after it):
+  the card sheet's Legality, Rulings and Related tokens, the advanced filters' groups and the
+  game log's title. The deck section heading a size down.
+- **Card name** (Alegreya 600, 30px): the card sheet's title, in the face the book uses for card
+  names everywhere else; its type line in Alegreya italic 17px.
+- **Rules text** (Alegreya 400, 17px, 1.625): a card's rules in the card sheet, in a box.
+- **Life total** (Cinzel Decorative 700, 32px, gilt): the playtest's life; the turn in Cinzel
+  19px rubric and the library, hand and graveyard counts in Cinzel 19px gilt beside it.
 
 ### Named Rules
 
@@ -425,8 +501,12 @@ scroll under them.
 
 Search is compact: a 44px field with the Search button, the colour and type filters, then one
 row with the advanced filters, the size picker (no caption; the group keeps its name for screen
-readers), the result count and the sort. The cards start about 60px higher than before. Under
-each card, the add button takes the card's width.
+readers), the result count and the sort. Under that row, when the advanced panel holds any
+filter, a row of chips names each one, removable, with "Clear all" at its end (at every
+width: on a phone it is the only place they show). Under each card, the add button takes the
+card's width, and under it the collection row: "+ Owned", or the owned count with − and +, on
+the left; the wishlist bookmark on the right. Nothing of the collection sits on the art from
+`sm` up; on a phone the count stays on the art, read-only, and editing lives in the card sheet.
 
 The collection's header holds the title, the owned / wishlist tabs standing on its rule, and the
 More, View and Hide-tools buttons. Below it, without boxes: the totals as one line of text, add
@@ -475,8 +555,13 @@ gilt border, like a stamped label, not a pill.
   page colour with a 1.5px rubric outline; vermilion with white text on hover.
 - **Advanced filters:** a tool, not a tag: 1.5px gilt outline, gilt filter icon, 15px semibold
   label; sea-green tint and edge while open or while any filter is set.
-- **Quantity on a card:** a dark pill with a bright-gilt rim; minus in white, plus a solid
-  vermilion circle, 28px from `sm` (32px on touch).
+- **Collection row (under a card):** "+ Owned" as a 32px parchment button with a strong
+  hairline and a vermilion plus; once owned, "Owned − N +" with the count in gilt Cinzel and the
+  plus a solid vermilion square. The wishlist toggle beside it is a bookmark with the word
+  ("Want"), gilt at rest, sea-green tint and edge with a filled bookmark when marked. On a
+  narrow card the words drop and the icons stay (a container query).
+- **Wishlist:** always a bookmark, never a heart: a heart read as "like". In the grid, the card
+  sheet, the checklist and the collection's wishlist tab.
 - **Hover / Press:** a colour step, a 0.98 press scale. No lift or glow.
 - **Secondary / Ghost / Danger:** panel with a strong hairline; text only; fail crimson.
   Destructive actions live in menus and ask for confirmation. Colour never encodes which
@@ -518,6 +603,45 @@ The colour filters show every mana pip in its colour; the selected one takes a s
 (a tint and edge in the phone sheet). Type chips and the advanced panel's own choices use the
 sea-green tint and edge when selected. Field labels are `.form-label`; the panel's title is
 Cinzel 17px.
+
+The advanced panel is in named groups, each under a minor heading: Collection, Rarity and cost,
+Text, Stats; nothing folds away. Rarity and mana value are one-click choices (36px, 44px on a
+phone) in a radiogroup: Any, Common, Uncommon, Rare, Mythic; 0 to 6 and 7+, the numbers in
+Cinzel; picking the chosen mana value again clears it, and 7+ means seven or more. A footer
+pinned to the panel's bottom holds Clear filters and Show cards (the primary), in the dropdown
+and the phone sheet alike. On the screen, the active filters show as sea-green chips under the
+toolbar (see Layout).
+
+### Card sheet
+
+The card's detail dialog, read like an entry in the book. Its editions are a list beside the art
+(224px, a hairline after it; the dialog widens to 72rem to hold it): code and number in Cinzel,
+the price in gilt, the set's name under them in 13px; the chosen edition takes the sea-green
+tint and edge. The title is the card's name in Alegreya 30px, the type line in Alegreya italic;
+the rules text sits in a raised parchment box in Alegreya 17px, with the power and toughness in
+a gilt-framed Cinzel stamp on its lower right corner, as on the printed card. Rarity, set,
+artist and prices are ruled entries on dotted lines, the prices in gilt. Legality is a row of
+stamps: legal formats first, each in a 1.5px gilt frame on a gilt-tinted ground with a pass
+check; bans and restrictions next, in their status colour and with the word; the formats it is
+not legal in last, muted. Legality, Rulings and Related tokens are minor headings. Under the
+art, the collection as two ruled rows: Owned with − and + (34px, 44px on a phone, the plus
+vermilion, the count in gilt) and the wishlist with a labelled toggle (Add / On the list).
+
+### Playtest table
+
+The simulator as a printed playmat on the page: the table is the ground parchment, and the
+piles, the battlefield and the hand are zones drawn in a 1.5px dashed gilt line (60%), named in
+rubric Cinzel 15px, with no fill. The hand is held as a fan: each card turns 3.5° and drops a
+little more per step from the middle (both stop growing past the fourth card), the one under
+the pointer or focus rises 18px and straightens; no transition with reduced motion. The top bar
+sits on a 4px double gilt rule: life in gilt Cinzel Decorative between round − and + buttons,
+the turn in rubric Cinzel, the pile counts in gilt Cinzel; the tools (Game log, Shortcuts,
+Scry, Surveil) are labelled 36px parchment buttons with gilt icons, the open log in sea green.
+The bottom bar: Next turn as a 44px primary; Draw, Shuffle, Untap all and Summon token joined
+into one group from `sm` (separate buttons on a phone); Mulligan and Restart quiet on the right.
+Draw, Shuffle and Next turn show their keys (D, S, T) as small keycaps from `sm`. The game log is
+a page: a minor heading, each entry in Alegreya 16px on a dotted rule, its time small on the
+right.
 
 ### Collection totals
 
@@ -577,12 +701,16 @@ desk. It replaced the Planeswalker symbol.
   are ruled entries and page notes.
 - **Don't** add `transition: all`, coloured shadows, glows or gradient text.
 - **Don't** use Wizards of the Coast trademarks or licensed fonts.
+- **Don't** put a heart on the wishlist or collection controls on a card's art; the wishlist is
+  a bookmark, and the controls sit in the row under the card.
 
 ### Known open items
 
 - Two selection controls drawn over card art still use a solid vermilion fill: the main-zone
   toggle in the card hover menu (`CardItemHoverControls`) and the playmat card's zone button
   (`DeckStackPlaymatCard`). Every other selected state uses the sea-green tint.
+- The active filter chips show on the search screen only; the collection's own filters still
+  show their state only on the Advanced filters button.
 - The command palette's highlighted row still uses the rubric tint; it is a keyboard cursor,
   not a selection, and was left as it was.
 - Alegreya Sans has no 600 weight, so `font-semibold` interface text renders at 700.
@@ -591,8 +719,9 @@ desk. It replaced the Planeswalker symbol.
 
 - `yarn style:check` counts the signals above against ceilings in
   `scripts/style-baseline.json` that only go down. The world holds `heavyWeights` at 1 (the
-  single display-weight rule for the Cinzel faces) and `uppercase` at 4 (set and language
-  codes only). Raising either needs a new decision here.
+  single display-weight rule for the Cinzel faces) and `uppercase` at 2 (set and language
+  codes; the editions list now sets its codes in Cinzel). Raising either needs a new decision
+  here.
 - `yarn test:e2e:visual` captures the main screens in light and dark, desktop and phone, into
   `visual-results/` for review by eye.
 - `e2e/contrast.spec.ts` keeps text roles at WCAG AA in both themes; the Grimório build passes
