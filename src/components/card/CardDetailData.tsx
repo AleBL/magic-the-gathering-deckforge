@@ -51,14 +51,15 @@ const EXTRA_FORMAT_NAMES: Record<string, string> = {
   premodern: 'Premodern'
 };
 
-/** Status always carries an icon and a word, never colour alone. */
+/** Status always carries an icon and a word, never colour alone; on a legal or not-legal stamp
+ *  the word is for screen readers, a ban or restriction shows it. */
 function LegalityStatus({ status }: { status: string }) {
   const { t } = useTranslation();
   if (status === LEGALITY.LEGAL)
     return (
       <span className="inline-flex items-center gap-1 whitespace-nowrap text-success">
         <LuCheck className="shrink-0" aria-hidden="true" />
-        {t('cardDetails.legal')}
+        <span className="sr-only">{t('cardDetails.legal')}</span>
       </span>
     );
   if (status === LEGALITY.BANNED)
@@ -78,10 +79,19 @@ function LegalityStatus({ status }: { status: string }) {
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap text-fg-muted">
       <LuMinus className="shrink-0" aria-hidden="true" />
-      {t('cardDetails.notLegal')}
+      <span className="sr-only">{t('cardDetails.notLegal')}</span>
     </span>
   );
 }
+
+const hasText = (source: FaceLike) => Boolean(source.printed_text || source.oracle_text);
+
+/** Legal formats first, then bans and restrictions, then the formats it is not legal in. */
+const STATUS_ORDER: Record<string, number> = {
+  [LEGALITY.LEGAL]: 0,
+  [LEGALITY.BANNED]: 1,
+  [LEGALITY.RESTRICTED]: 1
+};
 
 export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToken, allFaces }: CardDetailDataProps) {
   const { t } = useTranslation();
@@ -91,11 +101,11 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
     <div key={key} className="space-y-2">
       <div className="flex items-start justify-between gap-3">
         {isTitle ? (
-          <h2 id="modal-card-title" className="font-display text-2xl leading-tight text-fg">
+          <h2 id="modal-card-title" className="font-book text-[30px] font-semibold leading-tight text-fg lining-nums">
             {source.printed_name || source.name}
           </h2>
         ) : (
-          <h3 className="text-base font-semibold text-fg">{source.printed_name || source.name}</h3>
+          <h3 className="font-book text-lg font-semibold text-fg lining-nums">{source.printed_name || source.name}</h3>
         )}
         {source.mana_cost && (
           <span
@@ -106,16 +116,20 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
           </span>
         )}
       </div>
-      <p className="text-sm text-fg-secondary">{source.printed_type_line || source.type_line}</p>
-      {(source.printed_text || source.oracle_text) && (
-        <p className="text-body text-fg whitespace-pre-line">
+      <p className="font-book italic text-[17px] text-fg-secondary lining-nums">
+        {source.printed_type_line || source.type_line}
+      </p>
+      {/* The rules text in its own box, as on the printed card, with the P/T stamped on its
+          corner. */}
+      {hasText(source) && (
+        <p className="font-book text-[17px] leading-relaxed text-fg whitespace-pre-line px-3.5 pt-3 pb-4 bg-surface-2 border border-line-strong rounded-lg lining-nums">
           {parseTextWithSymbols(source.printed_text || source.oracle_text)}
         </p>
       )}
       {source.power && source.toughness && (
-        <p className="flex justify-end">
+        <p className={`flex justify-end ${hasText(source) ? 'relative -mt-[22px] mr-3' : ''}`}>
           <span
-            className="px-2 py-0.5 rounded-md border border-line-strong text-sm font-semibold text-fg"
+            className="font-display text-[17px] px-3 py-0.5 rounded-md border-[1.5px] border-gilt bg-surface-1 text-fg"
             aria-label={t('cardDetails.powerToughnessLabel')}
           >
             {source.power}/{source.toughness}
@@ -134,7 +148,9 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
   ].filter((price) => price.value);
   // Scryfall sends every format it tracks; the Card type only names the ones the app validates.
   const legalityMap: Record<string, string | undefined> = card.legalities ?? {};
-  const legalities = LEGALITY_FORMATS.filter((format) => legalityMap[format]);
+  const legalities = LEGALITY_FORMATS.filter((format) => legalityMap[format]).sort(
+    (a, b) => (STATUS_ORDER[legalityMap[a]!] ?? 2) - (STATUS_ORDER[legalityMap[b]!] ?? 2)
+  );
 
   return (
     <>
@@ -147,7 +163,7 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
 
       {showAllFaces ? (
         <div className="flex flex-col gap-3 divide-y divide-line [&>*+*]:pt-3">
-          <h2 id="modal-card-title" className="font-display text-2xl leading-tight text-fg">
+          <h2 id="modal-card-title" className="font-book text-[30px] font-semibold leading-tight text-fg lining-nums">
             {card.printed_name || card.name}
           </h2>
           {allFaces!.map((face, index) => renderFace(face, false, index))}
@@ -156,7 +172,8 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
         renderFace(titleSource, true)
       )}
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm border-t border-line pt-3">
+      {/* Ruled entries on dotted lines, like the book's contents. */}
+      <dl className="card-facts grid grid-cols-[auto_1fr] gap-x-4 text-sm pt-1">
         <dt className="text-fg-muted">{t('cardDetails.rarityLabel')}</dt>
         <dd className="text-fg">{t(`search.${card.rarity.toLowerCase()}`, { defaultValue: card.rarity })}</dd>
         <dt className="text-fg-muted">{t('cardDetails.setLabel')}</dt>
@@ -175,7 +192,8 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
                 <span className="flex flex-wrap gap-x-4 gap-y-0.5">
                   {prices.map((price) => (
                     <span key={price.key}>
-                      <span className="text-fg-muted">{price.label}</span> {price.value}
+                      <span className="text-fg-muted">{price.label}</span>{' '}
+                      <span className="text-gilt tabular-nums">{price.value}</span>
                     </span>
                   ))}
                 </span>
@@ -188,14 +206,13 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
       </dl>
 
       {legalities.length > 0 && !isToken && !hidePriceAndLegality && (
-        <div className="border-t border-line pt-3">
-          <h3 className="mb-2 text-sm font-medium text-fg-secondary">{t('cardDetails.legality')}</h3>
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
+        <div className="pt-2.5">
+          <h3 className="rule-heading font-display mb-2.5">{t('cardDetails.legality')}</h3>
+          {/* Each format as a stamped tag, like the format tag on a deck. */}
+          <ul className="flex flex-wrap gap-1.5">
             {legalities.map((format) => (
-              <li key={format} className="flex items-center justify-between gap-2 min-w-0">
-                <span className="text-fg-secondary truncate">
-                  {EXTRA_FORMAT_NAMES[format] ?? t(formatLabelKey(format))}
-                </span>
+              <li key={format} className={`legality-stamp legality-stamp-${legalityMap[format]!.replace('_', '-')}`}>
+                <span className="font-display">{EXTRA_FORMAT_NAMES[format] ?? t(formatLabelKey(format))}</span>
                 <LegalityStatus status={legalityMap[format]!} />
               </li>
             ))}

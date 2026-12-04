@@ -484,6 +484,81 @@ body {
   @apply order-2 text-xl leading-none text-gilt;
 }
 
+/* A smaller section heading for the card sheet, the filters' groups and the game log: the name
+   in vermilion capitals and a gilt rule running out to the right. */
+.rule-heading {
+  @apply flex items-center gap-2.5 text-[15px] leading-tight tracking-[0.05em] text-accent;
+}
+
+.rule-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-gilt);
+  opacity: 0.55;
+}
+
+/* A card's facts as ruled entries on dotted lines, like the book's contents. */
+.card-facts > dt,
+.card-facts > dd {
+  @apply py-1.5 border-b border-dotted border-line-strong;
+}
+
+/* A format's legality as a stamped tag, like a deck's format tag. Legal ones are framed in
+   gilt on a gilt-tinted ground; 1.5px, so the frame reads as gold on the light page too. The
+   rest are muted; a ban or restriction takes its status colour and keeps its word. */
+.legality-stamp {
+  @apply inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[13px] leading-none;
+}
+
+.legality-stamp .font-display {
+  @apply text-[13px] tracking-[0.04em];
+}
+
+.legality-stamp-legal {
+  border-width: 1.5px;
+  border-color: var(--color-gilt);
+  background: color-mix(in srgb, var(--color-gilt) 10%, var(--color-surface-1));
+  color: var(--color-fg);
+}
+
+.legality-stamp-not-legal {
+  @apply border-line-strong text-fg-muted;
+}
+
+.legality-stamp-banned {
+  @apply border-danger bg-danger-soft text-fg;
+}
+
+.legality-stamp-restricted {
+  @apply border-warning bg-warning-soft text-fg;
+}
+
+/* The playtest hand held as a fan: each card turns a little and drops with its distance from
+   the middle (--fan-offset, set per card); the one under the pointer or focus rises and
+   straightens. The turn and the drop stop growing past the fourth card out. */
+.playtest-fan-slot {
+  --fan-turn: clamp(-12deg, calc(var(--fan-offset, 0) * 3.5deg), 12deg);
+  --fan-drop: calc(min(var(--fan-offset, 0) * var(--fan-offset, 0), 9) * 2.5px);
+  position: relative;
+  margin-inline: -10px;
+  transform: translateY(var(--fan-drop)) rotate(var(--fan-turn));
+  transform-origin: 50% 130%;
+  transition: transform 160ms var(--ease-out);
+}
+
+.playtest-fan-slot:hover,
+.playtest-fan-slot:focus-within {
+  z-index: 5;
+  transform: translateY(-18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playtest-fan-slot {
+    transition: none;
+  }
+}
+
 /* The format verdict as a gilt-ruled tag in small capitals. */
 .format-chip {
   @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border border-gilt/50 px-1.5 text-[13px] font-semibold leading-5 tracking-[0.03em] text-fg;

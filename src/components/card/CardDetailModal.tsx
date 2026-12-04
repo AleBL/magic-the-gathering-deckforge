@@ -264,7 +264,7 @@ function CardDetailModal({
       >
         <div
           ref={dialogRef}
-          className={`modal-container modal-container-large modal-sheet-panel relative flex flex-col overflow-hidden ${isClosing ? 'motion-dialog-closing' : 'animate-dialogEnter'}`}
+          className={`modal-container modal-container-large modal-sheet-panel relative flex flex-col overflow-hidden ${showPrintsSidebar && !hidePrintsSidebar ? 'card-detail-wide' : ''} ${isClosing ? 'motion-dialog-closing' : 'animate-dialogEnter'}`}
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-card-title"

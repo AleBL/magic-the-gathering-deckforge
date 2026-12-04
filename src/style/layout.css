@@ -107,6 +107,11 @@ html.dark .surface-glass {
   @apply w-[calc(100%-2rem)] max-w-4xl max-h-[90vh] overflow-auto mx-auto;
 }
 
+/* A card's sheet with its editions listed beside the art needs the extra width. */
+.modal-container-large.card-detail-wide {
+  @apply md:max-w-6xl;
+}
+
 /* Panel and Header layouts */
 .panel-header {
   @apply flex flex-col sm:flex-row sm:items-center justify-between border-b border-line-strong pb-3 mb-4 gap-3 transition-colors duration-300;
@@ -226,7 +231,7 @@ html.dark .panel-header-sticky {
 }
 
 .card-detail-image {
-  @apply rounded-lg w-full max-w-[280px] md:max-w-full max-h-[40vh] md:max-h-[500px] lg:max-h-[600px] object-contain shadow-md;
+  @apply rounded-lg w-full max-w-[280px] md:max-w-full max-h-[40vh] md:max-h-[500px] lg:max-h-[min(600px,calc(90vh-330px))] object-contain shadow-md;
 }
 
 .card-detail-info {

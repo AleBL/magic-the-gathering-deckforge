@@ -2,13 +2,6 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
 
-const RARITY_STYLES: Record<string, string> = {
-  mythic: 'border-warning bg-warning-soft text-warning',
-  rare: 'border-warning/50 bg-surface-2 text-warning',
-  uncommon: 'border-line-strong bg-surface-2 text-fg',
-  common: 'border-line-strong bg-surface-2 text-fg-secondary'
-};
-
 interface CardDetailPrintsSidebarProps {
   isLoading: boolean;
   prints: Card[];
@@ -63,15 +56,13 @@ export function CardDetailPrintsSidebar({
   if (isLoading) {
     return (
       <div
-        className="flex flex-row md:flex-col gap-1.5 max-w-full max-h-24 md:max-h-[400px] py-1 shrink-0 animate-pulse select-none"
+        className="flex flex-row md:flex-col gap-1 max-w-full md:w-56 max-h-24 md:max-h-[560px] py-0.5 shrink-0 animate-pulse select-none"
         aria-label={t('cardDetails.loadingEditions')}
       >
         {[1, 2, 3, 4].map((i) => (
-          <div
-            key={i}
-            className="rounded-xl border border-line bg-surface-2/50 w-[62px] h-[62px] flex items-center justify-center shrink-0"
-          >
-            <span className="w-6 h-2 bg-surface-3 rounded-md" />
+          <div key={i} className="shrink-0 w-44 md:w-auto rounded-md px-2.5 py-2 space-y-1.5">
+            <span className="block h-3 w-20 rounded bg-surface-3" />
+            <span className="block h-2.5 w-32 rounded bg-surface-2" />
           </div>
         ))}
       </div>
@@ -80,16 +71,17 @@ export function CardDetailPrintsSidebar({
 
   if (prints.length <= 1) return null;
 
+  // Each edition as a line in the book's index: set code and number, its price in gilt, the
+  // set's name under them. The chosen one takes the selection's sea green.
   return (
     <div
       ref={listRef}
-      className="flex flex-row md:flex-col gap-1.5 overflow-x-auto md:overflow-y-auto max-w-full max-h-24 md:max-h-[400px] pr-1 pb-1 md:pb-0 select-none py-1 shrink-0 animate-fadeIn custom-scrollbar"
+      className="flex flex-row md:flex-col gap-1 md:gap-0.5 overflow-x-auto md:overflow-y-auto max-w-full md:w-56 max-h-24 md:max-h-[560px] md:pr-2.5 md:border-r md:border-line pb-1 md:pb-0 py-0.5 select-none shrink-0 animate-fadeIn custom-scrollbar"
       aria-label={t('cardDetails.cardEditions')}
     >
       {prints.map((printCard) => {
         const isSelected = selectedPrintId === printCard.id;
-        const rarity = printCard.rarity?.toLowerCase() as keyof typeof RARITY_STYLES;
-        const rarityStyle = RARITY_STYLES[rarity] || RARITY_STYLES.common;
+        const lang = printCard.lang && printCard.lang !== 'en' ? ` · ${printCard.lang}` : '';
 
         return (
           <button
@@ -101,25 +93,20 @@ export function CardDetailPrintsSidebar({
             onClick={() => onSelectPrint(printCard)}
             title={`${printCard.set_name} · ${printCard.set?.toUpperCase()} #${printCard.collector_number || ''}${printCard.lang ? ` · ${printCard.lang.toUpperCase()}` : ''}`}
             aria-pressed={isSelected}
-            className={`group relative shrink-0 rounded-xl flex flex-col items-center justify-center border transition duration-200 px-2 py-2.5 min-w-[62px] md:w-16 cursor-pointer ${
-              isSelected
-                ? 'border-accent/50 bg-accent-soft text-accent ring-2 ring-focus shadow-md brightness-110'
-                : `${rarityStyle} hover:border-blue-400/60 hover:bg-blue-500/5 hover:brightness-110 hover:shadow-xs`
+            className={`shrink-0 w-44 md:w-full grid grid-cols-[1fr_auto] items-baseline gap-x-2 rounded-md border px-2.5 py-1.5 text-left transition-colors cursor-pointer ${
+              isSelected ? 'border-select bg-select-soft' : 'border-transparent hover:bg-surface-2'
             }`}
           >
-            <span className="text-xs uppercase font-semibold tracking-tight leading-none">{printCard.set}</span>
-            <span className="text-xs font-semibold select-none mt-0.5 leading-none">
-              #{printCard.collector_number || ''}
+            <span className="font-display text-sm tracking-[0.04em] text-fg truncate">
+              {printCard.set} #{printCard.collector_number || ''}
+              {lang}
             </span>
-            {printCard.lang ? (
-              <span className="mt-0.5 rounded bg-black/10 dark:bg-white/10 px-1 text-xs font-semibold uppercase leading-none">
-                {printCard.lang}
-              </span>
-            ) : null}
-
-            {isSelected && (
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-surface-3 rounded-full border-2 border-line shadow-sm" />
+            {printCard.prices?.usd ? (
+              <span className="text-sm text-gilt tabular-nums">${printCard.prices.usd}</span>
+            ) : (
+              <span />
             )}
+            <span className="col-span-2 truncate text-xs text-fg-muted">{printCard.set_name}</span>
           </button>
         );
       })}
