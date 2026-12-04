@@ -60,4 +60,4 @@ export const PLAYTEST_HAND_CARD_SIZE_CLASSES = 'w-24 sm:w-28 xl:w-32 aspect-[5/7
 
 // lg+ piles stay small: library, graveyard and exile stack in a rail beside the battlefield
 // and must fit above the hand at 1280x720.
-export const PLAYTEST_PILE_SIZE_CLASSES = 'w-24 sm:w-28 md:w-32 lg:w-20 xl:w-24 aspect-[5/7]';
+export const PLAYTEST_PILE_SIZE_CLASSES = 'w-24 sm:w-28 md:w-32 lg:w-20 aspect-[5/7]';

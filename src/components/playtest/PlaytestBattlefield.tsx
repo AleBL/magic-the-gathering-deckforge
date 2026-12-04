@@ -192,10 +192,10 @@ export function PlaytestBattlefield() {
 
   return (
     <div
-      className={`flex-1 border rounded-2xl p-3 sm:p-4 min-h-[200px] sm:min-h-[240px] lg:min-h-0 lg:overflow-y-auto flex flex-col transition duration-300 ${
+      className={`flex-1 rounded-2xl p-3 sm:p-4 min-h-[200px] sm:min-h-[240px] lg:min-h-0 lg:overflow-y-auto flex flex-col transition duration-300 ${
         dragOverZone === 'battlefield'
           ? 'border-2 border-dashed border-accent/50 bg-accent-soft shadow-lg ring-2 ring-focus'
-          : 'border-line bg-surface-1 '
+          : 'border-[1.5px] border-dashed border-gilt/60'
       }`}
       onDragOver={(event) => {
         event.preventDefault();
@@ -215,7 +215,7 @@ export function PlaytestBattlefield() {
         }
       }}
     >
-      <div className="text-xs font-semibold text-fg-muted mb-3 flex items-center justify-between select-none">
+      <div className="font-display text-[15px] tracking-[0.05em] text-accent mb-3 flex items-center justify-between select-none">
         <div>{t('playtest.battlefield')}</div>
       </div>
 

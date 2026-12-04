@@ -25,7 +25,7 @@ export function PlaytestLibraryGraveyard() {
   } = usePlaytestContext();
 
   return (
-    <div className="flex flex-row lg:flex-col gap-3 items-center justify-center lg:justify-start p-3 border border-line rounded-xl bg-surface-1 w-full lg:w-28 xl:w-32 shrink-0 lg:min-h-0 lg:overflow-y-auto">
+    <div className="flex flex-row lg:flex-col gap-3 items-center justify-center lg:justify-start p-3 border-[1.5px] border-dashed border-gilt/60 rounded-2xl w-full lg:w-28 xl:w-32 shrink-0 lg:min-h-0 lg:overflow-y-auto">
       {/* Library Pile */}
       <div
         role="button"
@@ -105,7 +105,7 @@ export function PlaytestLibraryGraveyard() {
             ? 'border-dashed border-danger bg-danger-soft shadow-lg ring-2 ring-danger/40 scale-105'
             : graveyard.length > 0
               ? 'border-line-strong hover:border-danger bg-surface-2 hover:-translate-y-0.5 cursor-pointer'
-              : 'border-dashed border-line-strong bg-surface-2 cursor-pointer'
+              : 'border-dashed border-gilt/55 bg-surface-2 cursor-pointer'
         }`}
         onDragOver={(event) => {
           event.preventDefault();
@@ -167,7 +167,7 @@ export function PlaytestLibraryGraveyard() {
             ? 'border-dashed border-line-strong bg-surface-2 shadow-lg ring-2 ring-focus/30 scale-105'
             : exile.length > 0
               ? 'border-line-strong hover:border-fg-muted bg-surface-2 hover:-translate-y-0.5 cursor-pointer'
-              : 'border-dashed border-line-strong bg-surface-2 cursor-pointer'
+              : 'border-dashed border-gilt/55 bg-surface-2 cursor-pointer'
         }`}
         onDragOver={(event) => {
           event.preventDefault();

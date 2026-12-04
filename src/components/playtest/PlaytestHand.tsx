@@ -153,10 +153,10 @@ export function PlaytestHand() {
 
   return (
     <div
-      className={`shrink-0 border rounded-2xl p-3 transition-colors duration-150 ${
+      className={`shrink-0 rounded-2xl p-3 transition-colors duration-150 ${
         dragOverZone === 'hand'
           ? 'border-2 border-dashed border-success bg-success-soft shadow-lg ring-2 ring-success/40'
-          : 'border-line bg-surface-1 '
+          : 'border-[1.5px] border-dashed border-gilt/60'
       }`}
       onDragOver={(event) => {
         event.preventDefault();
@@ -175,34 +175,40 @@ export function PlaytestHand() {
         }
       }}
     >
-      <div className="flex items-center justify-between mb-2 sm:mb-3 text-xs sm:text-xs font-semibold text-fg-muted select-none">
-        <span>
+      <div className="flex items-center justify-between gap-3 select-none">
+        <span className="font-display text-[15px] tracking-[0.05em] text-accent">
           {t('playtest.hand')} ({hand.length})
         </span>
         {!isMulliganPhase && hand.length > 0 ? (
-          <span className="text-xs sm:text-xs text-fg-muted normal-case font-normal">
-            {t('playtest.clickCardHint')}
-          </span>
+          <span className="text-xs text-fg-secondary">{t('playtest.clickCardHint')}</span>
         ) : null}
       </div>
 
-      <div className="flex items-start justify-start min-h-[140px] p-2 pt-3 bg-surface-2 rounded-xl border border-line overflow-x-auto">
+      {/* Room above for the card that rises and below for the ones that drop at the edges. */}
+      <div className="flex items-start justify-start min-h-[140px] px-4 pt-5 pb-6 overflow-x-auto">
         {hand.length === 0 ? (
           <p className="text-sm text-fg-muted py-4">{t('playtest.handEmpty')}</p>
         ) : (
-          <div className="flex flex-nowrap gap-3 items-start justify-start">
-            {hand.map((playtestCard) => (
-              <PlaytestHandCard
+          // Auto margins centre the fan while it fits and leave it scrollable from its first card
+          // once it does not.
+          <div className="flex flex-nowrap items-start mx-auto px-2.5">
+            {hand.map((playtestCard, index) => (
+              <div
                 key={playtestCard.playtestId}
-                playtestCard={playtestCard}
-                imageUrl={getCardImageUrl(playtestCard.card)}
-                isSelected={selectedToBottom.has(playtestCard.playtestId)}
-                isMulliganPhase={isMulliganPhase}
-                onPlayCard={handlePlayCard}
-                onToggleSelection={handleToggleCardSelection}
-                onContextMenu={handleContextMenu}
-                onShowDetails={setSelectedDetailCard}
-              />
+                className="playtest-fan-slot"
+                style={{ '--fan-offset': index - (hand.length - 1) / 2 } as React.CSSProperties}
+              >
+                <PlaytestHandCard
+                  playtestCard={playtestCard}
+                  imageUrl={getCardImageUrl(playtestCard.card)}
+                  isSelected={selectedToBottom.has(playtestCard.playtestId)}
+                  isMulliganPhase={isMulliganPhase}
+                  onPlayCard={handlePlayCard}
+                  onToggleSelection={handleToggleCardSelection}
+                  onContextMenu={handleContextMenu}
+                  onShowDetails={setSelectedDetailCard}
+                />
+              </div>
             ))}
           </div>
         )}

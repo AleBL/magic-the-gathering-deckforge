@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCopy, LuFileText, LuX } from 'react-icons/lu';
+import { LuCopy, LuX } from 'react-icons/lu';
 import { usePlaytestContext } from './PlaytestContext';
 import { dispatchToast } from '../../utils/toastHelper';
 import { useMountTransition } from '../../hooks/useMountTransition';
@@ -41,13 +41,10 @@ export function PlaytestLog() {
         className={`lg:hidden fixed inset-0 z-[var(--z-playtest-dialog)] bg-slate-950/50 backdrop-blur-sm cursor-default ${isClosing ? 'motion-overlay-closing' : 'animate-fadeIn'}`}
       />
       <div
-        className={`fixed inset-y-0 right-0 z-[var(--z-playtest-dialog)] w-80 max-w-[85vw] bg-surface-1 shadow-2xl lg:static lg:inset-auto lg:z-auto lg:w-72 lg:max-w-none lg:shadow-none lg:bg-surface-2 border-l border-line flex flex-col h-full shrink-0 no-active-scale ${isClosing ? 'motion-drawer-closing' : 'animate-drawerEnter'}`}
+        className={`fixed inset-y-0 right-0 z-[var(--z-playtest-dialog)] w-80 max-w-[85vw] bg-surface-1 shadow-2xl lg:static lg:inset-auto lg:z-auto lg:w-72 lg:max-w-none lg:shadow-none border-l border-line flex flex-col h-full shrink-0 no-active-scale ${isClosing ? 'motion-drawer-closing' : 'animate-drawerEnter'}`}
       >
-        <div className="p-3 border-b border-line flex justify-between items-center bg-surface-1">
-          <h4 className="font-semibold text-xs text-fg-muted flex items-center gap-1.5 select-none">
-            <LuFileText className="text-accent text-xs" />
-            {t('playtest.playtestLog')}
-          </h4>
+        <div className="px-3.5 pt-4 pb-2 flex justify-between items-center gap-3">
+          <h4 className="rule-heading font-display flex-1 select-none">{t('playtest.playtestLog')}</h4>
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -75,17 +72,17 @@ export function PlaytestLog() {
             </button>
           </div>
         </div>
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-2 text-xs tabular-nums select-text">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto px-3.5 pb-3.5 pt-0.5 select-text">
           {gameLog.length === 0 ? (
             <p className="text-fg-muted text-center py-8 select-none">{t('playtest.playtestLogEmpty')}</p>
           ) : (
             [...gameLog].reverse().map((log) => (
               <div
                 key={log.id}
-                className="flex items-start gap-1.5 hover:bg-surface-3/50 p-1 rounded transition-colors border-b border-line"
+                className="flex items-baseline justify-between gap-2.5 py-2 border-b border-dotted border-line-strong"
               >
-                <span className="text-fg-muted shrink-0 select-none">[{log.timestamp}]</span>
-                <span className="text-fg-secondary break-words leading-tight">{log.text}</span>
+                <span className="font-book text-base leading-snug text-fg break-words lining-nums">{log.text}</span>
+                <span className="shrink-0 text-xs text-fg-muted tabular-nums select-none">{log.timestamp}</span>
               </div>
             ))
           )}
