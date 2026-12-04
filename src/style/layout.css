@@ -153,8 +153,9 @@ html.dark .surface-glass {
   @apply sticky top-0 z-30 -mx-4 -mt-4 px-4 pt-4 rounded-t-xl bg-surface-1 border-b border-line;
 }
 
+/* Solid, not glass: it has no blur, so the list scrolling under it read through the title. */
 html.dark .panel-header-sticky {
-  background-color: var(--glass-fill-dark);
+  background-color: var(--color-surface-1);
   border-bottom-color: var(--color-line-strong);
   box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.5);
 }
