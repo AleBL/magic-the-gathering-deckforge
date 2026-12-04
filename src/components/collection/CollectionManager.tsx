@@ -5,7 +5,7 @@ import {
   LuChevronUp,
   LuFileInput,
   LuFileOutput,
-  LuHeart,
+  LuBookmark,
   LuLoaderCircle,
   LuPackageOpen,
   LuTrash2,
@@ -170,12 +170,7 @@ function CollectionManager() {
                 the rule. */}
             <div className="order-last md:order-none flex w-full md:w-auto md:flex-1 md:justify-center items-end gap-1">
               {viewTab('owned', <LuPackageOpen className="text-xs" />, t('collection.owned'), summary.uniquePrintings)}
-              {viewTab(
-                'wishlist',
-                <LuHeart fill="currentColor" className="text-xs" />,
-                t('collection.wishlist'),
-                summary.wishlistCount
-              )}
+              {viewTab('wishlist', <LuBookmark className="text-xs" />, t('collection.wishlist'), summary.wishlistCount)}
             </div>
 
             {/* Below md: three equal compact buttons filling the row. The view picker lives
@@ -384,7 +379,7 @@ function CollectionManager() {
             </>
           ) : (
             <EmptyState
-              icon={view === 'wishlist' ? <LuHeart fill="currentColor" /> : <LuPackageOpen />}
+              icon={view === 'wishlist' ? <LuBookmark /> : <LuPackageOpen />}
               title={view === 'wishlist' ? t('collection.emptyWishlist') : t('collection.empty')}
               description={t('collection.emptyHint')}
               action={{

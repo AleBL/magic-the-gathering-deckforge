@@ -236,12 +236,7 @@ function CardItem({
       )}
 
       {showCollectionControls && !isToken && (
-        <CardCollectionControls
-          card={card}
-          variant="overlay"
-          revealOnHover={size === 'small' || size === 'medium'}
-          readOnly={collectionReadOnly}
-        />
+        <CardCollectionControls card={card} variant="overlay" readOnly={collectionReadOnly} />
       )}
 
       {showPrintingBadge && card.set ? (

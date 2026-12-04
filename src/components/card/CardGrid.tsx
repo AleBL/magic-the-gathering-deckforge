@@ -6,6 +6,7 @@ import { CardSize } from '../../types';
 import { DeckFormat } from '../../types/Deck';
 import { groupCardsByUnique } from '../../utils/deckGrouping';
 import { CardAddBar } from './CardAddBar';
+import { CardCollectionControls } from './CardCollectionControls';
 
 interface CardGridProps {
   cards: Card[];
@@ -111,6 +112,10 @@ function CardGrid({
               inDeckCount={inDeckCounts?.get(card.name) ?? 0}
               targetName={addTargetName}
             />
+          ) : null}
+          {/* Owned copies and the wishlist under the card, not over its art. */}
+          {showCollectionControls && !collectionReadOnly && !isToken ? (
+            <CardCollectionControls card={card} variant="bar" />
           ) : null}
         </div>
       ))}

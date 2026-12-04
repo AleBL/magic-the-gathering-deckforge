@@ -1,6 +1,7 @@
 import { RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import CardItem from './CardItem';
+import { CardCollectionControls } from './CardCollectionControls';
 import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
 
@@ -168,6 +169,7 @@ export default function VirtualizedCardGrid({
                   showCollectionControls={showCollectionControls}
                   showPrintingBadge={showPrintingBadge}
                 />
+                {showCollectionControls ? <CardCollectionControls card={card} variant="bar" /> : null}
               </div>
             ))}
           </div>
