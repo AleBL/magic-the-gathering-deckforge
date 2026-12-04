@@ -45,7 +45,7 @@ export function CardCollectionControls({
         <span className="text-sm font-semibold text-fg-secondary">
           {t('collection.inCollection')}
           {ownsOtherPrintings ? (
-            <span className="block text-[11px] font-medium text-fg-muted">
+            <span className="block text-xs font-medium text-fg-muted">
               {t('collection.ownsOtherPrinting', { count: totalOwned })}
             </span>
           ) : null}
@@ -72,7 +72,7 @@ export function CardCollectionControls({
               aria-label={t('collection.decrement')}
               className="w-8 h-8 rounded-full flex items-center justify-center text-fg-secondary hover:bg-gray-100 dark:hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              <LuMinus className="text-[11px]" />
+              <LuMinus className="text-xs" />
             </button>
             <span className="min-w-[2ch] text-center text-sm font-semibold text-fg tabular-nums">{quantity}</span>
             <button
@@ -81,7 +81,7 @@ export function CardCollectionControls({
               aria-label={t('collection.increment')}
               className="w-8 h-8 rounded-full flex items-center justify-center border border-accent bg-surface-1 text-accent hover:bg-accent-soft transition-colors"
             >
-              <LuPlus className="text-[11px]" />
+              <LuPlus className="text-xs" />
             </button>
           </div>
         </div>
@@ -92,7 +92,7 @@ export function CardCollectionControls({
   if (readOnly) {
     if (totalOwned === 0) return null;
     return (
-      <span className="absolute bottom-2 left-2 z-30 pointer-events-none rounded-full bg-black/70 border border-white/20 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums shadow-md">
+      <span className="absolute bottom-2 left-2 z-30 pointer-events-none rounded-full bg-black/70 border border-white/20 px-2 py-0.5 text-xs font-semibold text-white tabular-nums shadow-md">
         {t('collection.ownedCount', { count: totalOwned })}
       </span>
     );
@@ -113,14 +113,14 @@ export function CardCollectionControls({
           were constant, so editing lives in the detail panel — but the count itself is the
           point of the collection tab, so it shows read-only. */}
       {totalOwned > 0 ? (
-        <span className="sm:hidden pointer-events-none rounded-full bg-black/70 border border-white/20 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums shadow-md">
+        <span className="sm:hidden pointer-events-none rounded-full bg-black/70 border border-white/20 px-2 py-0.5 text-xs font-semibold text-white tabular-nums shadow-md">
           {quantity > 0 ? `${quantity}x` : t('collection.ownsOtherPrinting', { count: totalOwned })}
         </span>
       ) : null}
 
       <div className="hidden sm:flex flex-col items-start gap-1.5">
         {quantity > 0 ? (
-          <div className="flex items-center gap-1 bg-black/65 rounded-full shadow-md border border-white/20 p-1 pointer-events-auto">
+          <div className="flex items-center gap-1.5 bg-black/80 rounded-full shadow-md border border-chrome-accent/70 p-[3px] pointer-events-auto">
             <button
               type="button"
               onClick={(e) => {
@@ -129,11 +129,11 @@ export function CardCollectionControls({
               }}
               title={t('collection.decrement')}
               aria-label={t('collection.decrement')}
-              className="w-7 h-7 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+              className="w-8 h-8 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-colors"
             >
-              <LuMinus className="text-[11px]" />
+              <LuMinus className="text-xs" />
             </button>
-            <span className="min-w-[2ch] text-center text-xs font-semibold text-white tabular-nums">{quantity}</span>
+            <span className="min-w-[2ch] text-center text-sm font-semibold text-white tabular-nums">{quantity}</span>
             <button
               type="button"
               onClick={(e) => {
@@ -142,9 +142,9 @@ export function CardCollectionControls({
               }}
               title={t('collection.increment')}
               aria-label={t('collection.increment')}
-              className="w-7 h-7 sm:w-6 sm:h-6 rounded-full flex items-center justify-center border border-accent bg-surface-1 text-accent hover:bg-accent-soft transition-colors"
+              className="w-8 h-8 sm:w-7 sm:h-7 rounded-full flex items-center justify-center border border-primary bg-primary text-on-primary hover:bg-primary-hover transition-colors"
             >
-              <LuPlus className="text-[11px]" />
+              <LuPlus className="text-xs" />
             </button>
           </div>
         ) : (
@@ -158,9 +158,9 @@ export function CardCollectionControls({
             }}
             title={t('collection.markOwned')}
             aria-label={t('collection.markOwned')}
-            className="flex items-center gap-1.5 h-8 sm:h-7 pl-2.5 pr-3 rounded-full bg-black/65 text-white text-[11px] font-semibold shadow-md border border-white/20 hover:bg-primary hover:text-on-primary transition-colors pointer-events-auto"
+            className="flex items-center gap-1.5 h-8 sm:h-7 pl-2.5 pr-3 rounded-full bg-black/65 text-white text-xs font-semibold shadow-md border border-white/20 hover:bg-primary hover:text-on-primary transition-colors pointer-events-auto"
           >
-            <LuPlus className="text-[11px] shrink-0" />
+            <LuPlus className="text-xs shrink-0" />
             {t('collection.tab')}
           </button>
         )}

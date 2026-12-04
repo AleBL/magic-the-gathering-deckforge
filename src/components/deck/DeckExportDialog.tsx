@@ -107,7 +107,7 @@ export function DeckExportDialog({ deck, onExportJson, onExportDec, onCancel, sh
 
         {/* Share section: link to move the deck to another device, no backend. */}
         <div className="rounded-xl border border-line bg-surface-2/60 p-3 mb-4">
-          <p className="text-[11px] font-semibold text-fg-muted mb-2">{t('export.shareTitle')}</p>
+          <p className="text-xs font-semibold text-fg-muted mb-2">{t('export.shareTitle')}</p>
           <div className="flex items-center gap-2">
             <input
               type="text"

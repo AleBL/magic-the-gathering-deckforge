@@ -72,39 +72,50 @@ function CollectionQuickAdd() {
   };
 
   return (
+    // One line from sm up: label, field, button. The hint moves into the field's tooltip there
+    // (and stays announced through aria-describedby); on a phone it stays visible below.
     <form
-      className="flex flex-col gap-2 p-3 rounded-2xl bg-surface-1 border border-line"
+      className="flex flex-col gap-1.5"
       onSubmit={(event) => {
         event.preventDefault();
         void add();
       }}
     >
-      <label htmlFor="collection-quick-add" className="text-sm font-medium text-fg-secondary">
-        {t('collection.quickAddLabel')}
-      </label>
-      <div className="flex items-start gap-2">
-        <textarea
-          id="collection-quick-add"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={(event) => {
-            // Enter adds a single line; Shift+Enter starts another line for a batch.
-            if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault();
-              void add();
-            }
-          }}
-          rows={Math.min(Math.max(lines, 1), 6)}
-          placeholder={t('collection.quickAddPlaceholder')}
-          spellCheck={false}
-          className="min-w-0 flex-1 resize-none rounded-lg border border-line-strong bg-surface-1 px-3 py-2 font-mono text-sm text-fg placeholder:text-fg-muted"
-        />
-        <button type="submit" className="primary-button" disabled={isAdding || text.trim() === ''}>
-          <LuPlus aria-hidden="true" />
-          {isAdding ? t('collection.quickAddAdding') : t('collection.quickAddButton')}
-        </button>
+      <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
+        <label
+          htmlFor="collection-quick-add"
+          className="text-sm font-medium text-fg-secondary whitespace-nowrap sm:pt-2.5"
+        >
+          {t('collection.quickAddLabel')}
+        </label>
+        <div className="flex flex-1 items-start gap-2 min-w-0">
+          <textarea
+            id="collection-quick-add"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => {
+              // Enter adds a single line; Shift+Enter starts another line for a batch.
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                void add();
+              }
+            }}
+            rows={Math.min(Math.max(lines, 1), 6)}
+            placeholder={t('collection.quickAddPlaceholder')}
+            spellCheck={false}
+            title={t('collection.quickAddHint')}
+            aria-describedby="collection-quick-add-hint"
+            className="min-w-0 flex-1 resize-none rounded-lg border border-line-strong bg-surface-1 px-3 py-2 font-mono text-sm text-fg placeholder:text-fg-muted"
+          />
+          <button type="submit" className="primary-button" disabled={isAdding || text.trim() === ''}>
+            <LuPlus aria-hidden="true" />
+            {isAdding ? t('collection.quickAddAdding') : t('collection.quickAddButton')}
+          </button>
+        </div>
       </div>
-      <p className="text-xs text-fg-muted">{t('collection.quickAddHint')}</p>
+      <p id="collection-quick-add-hint" className="text-xs text-fg-muted sm:sr-only">
+        {t('collection.quickAddHint')}
+      </p>
       {report ? (
         <p
           role="status"

@@ -1,11 +1,11 @@
 {
   "rawHue": 30,
-  "rawNeutral": 70,
+  "rawNeutral": 69,
   "transitionAll": 0,
   "heavyWeights": 1,
   "uppercase": 4,
   "wideTracking": 0,
-  "backdropBlur": 24,
+  "backdropBlur": 23,
   "hoverMotion": 6,
   "gradients": 8,
   "loopAnimations": 3,

@@ -138,25 +138,25 @@ export const DeckCardListItem = memo(function DeckCardListItem({
 
             {card.isCommander && (
               <span className="deck-card-status-chip-commander ml-2">
-                <LuCrown className="text-warning shrink-0 text-[11px]" />
+                <LuCrown className="text-warning shrink-0 text-xs" />
                 {t('cardDetails.commanderBadge')}
               </span>
             )}
             {isBanned && (
               <span className="deck-card-status-chip-banned ml-2">
-                <LuBan className="text-danger text-[11px] shrink-0" />
+                <LuBan className="text-danger text-xs shrink-0" />
                 {t('cardDetails.banned')}
               </span>
             )}
             {isRestricted && (
               <span className="deck-card-status-chip-restricted ml-2">
-                <LuTriangleAlert className="text-warning text-[11px] shrink-0" />
+                <LuTriangleAlert className="text-warning text-xs shrink-0" />
                 {t('cardDetails.restricted')}
               </span>
             )}
             {isInvalid && (
               <span className="deck-card-status-chip-invalid ml-2" title={t('cardDetails.invalidInFormatHint')}>
-                <LuCircleX className="text-accent text-[11px] shrink-0" />
+                <LuCircleX className="text-accent text-xs shrink-0" />
                 {t('cardDetails.invalidInFormat')}
               </span>
             )}

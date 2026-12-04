@@ -62,7 +62,7 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="budget-target" className="text-[11px] font-semibold text-fg-muted block">
+        <label htmlFor="budget-target" className="text-xs font-semibold text-fg-muted block">
           {t('stats.budgetTarget')}
         </label>
         <div className="flex items-center gap-1.5">
@@ -84,7 +84,7 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
               <span className="text-xs font-semibold text-danger block">
                 {t('stats.overBudgetBy', { amount: plan.overBy.toFixed(2) })}
               </span>
-              <span className="text-[11px] font-semibold text-fg-muted block">{t('stats.cutSuggestions')}</span>
+              <span className="text-xs font-semibold text-fg-muted block">{t('stats.cutSuggestions')}</span>
               <ul className="space-y-1">
                 {plan.cuts.map((card) => (
                   <li key={card.id} className="flex items-center justify-between gap-2 text-xs">
@@ -103,7 +103,7 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
         <ChartSkeleton height="h-32" />
       ) : chartData.length > 0 ? (
         <div className="space-y-1.5">
-          <span className="text-[11px] font-semibold text-fg-muted flex items-center gap-1">
+          <span className="text-xs font-semibold text-fg-muted flex items-center gap-1">
             <LuStar className="text-warning" />
             {t('stats.topExpensiveCards')}
           </span>

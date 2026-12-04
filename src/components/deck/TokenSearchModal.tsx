@@ -127,7 +127,7 @@ export function TokenSearchModal({
                   )}
                   <span>{t(`tokens.${preset.localeKey}`)}</span>
                   {preset.power && preset.toughness && (
-                    <span className="text-[11px] text-fg-muted font-semibold">
+                    <span className="text-xs text-fg-muted font-semibold">
                       {preset.power}/{preset.toughness}
                     </span>
                   )}
@@ -155,7 +155,7 @@ export function TokenSearchModal({
             ) : searchResults.length === 0 ? (
               <div className="h-48 flex flex-col items-center justify-center text-fg-muted gap-1">
                 <span className="text-xs font-semibold">{t('tokens.noTokensFoundSearch')}</span>
-                <span className="text-[11px] text-fg-muted">{t('tokens.searchInstructions')}</span>
+                <span className="text-xs text-fg-muted">{t('tokens.searchInstructions')}</span>
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -189,13 +189,13 @@ export function TokenSearchModal({
                         ) : (
                           <div className="flex flex-col items-center justify-center gap-1.5 p-1 text-center w-full h-full bg-surface-1 border border-line rounded-lg">
                             <LuPalette className="text-accent text-xs shrink-0" />
-                            <span className="text-[11px] text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
+                            <span className="text-xs text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
                               {token.name}
                             </span>
                           </div>
                         )}
                         {token.power && token.toughness && (
-                          <div className="absolute bottom-1 right-1 bg-slate-900/90 border border-slate-700/50 rounded px-1 text-[11px] font-semibold text-slate-350 shadow">
+                          <div className="absolute bottom-1 right-1 bg-slate-900/90 border border-slate-700/50 rounded px-1 text-xs font-semibold text-slate-350 shadow">
                             {token.power}/{token.toughness}
                           </div>
                         )}
@@ -205,7 +205,7 @@ export function TokenSearchModal({
                         <h5 className="text-xs font-semibold text-fg-secondary truncate leading-tight group-hover:text-accent transition-colors">
                           {token.name}
                         </h5>
-                        <p className="text-[11px] text-fg-muted truncate mt-0.5">{token.type_line}</p>
+                        <p className="text-xs text-fg-muted truncate mt-0.5">{token.type_line}</p>
                       </div>
 
                       <button
@@ -214,9 +214,9 @@ export function TokenSearchModal({
                           e.stopPropagation();
                           onConfirmAdd(token);
                         }}
-                        className="mt-3 w-full justify-center bg-accent-soft text-accent border border-line-strong hover:bg-surface-3 hover:text-fg rounded-lg py-1 text-[11px] font-semibold transition flex items-center gap-1 shadow-xs cursor-pointer"
+                        className="mt-3 w-full justify-center bg-accent-soft text-accent border border-line-strong hover:bg-surface-3 hover:text-fg rounded-lg py-1 text-xs font-semibold transition flex items-center gap-1 shadow-xs cursor-pointer"
                       >
-                        <LuPlus className="text-[11px]" />
+                        <LuPlus className="text-xs" />
                         {t('tokens.add')}
                       </button>
                     </div>

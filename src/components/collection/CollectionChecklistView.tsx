@@ -63,7 +63,7 @@ export function CollectionChecklistView({ entries, onSelectCard }: CollectionChe
           </button>
 
           {/* Full set name where there is room; the code once the row gets tight. */}
-          <span className="shrink-0 text-[11px] text-fg-muted hidden sm:inline max-w-[160px] truncate">
+          <span className="shrink-0 text-xs text-fg-muted hidden sm:inline max-w-[160px] truncate">
             <span className="hidden lg:inline">{entry.card.set_name || entry.set?.toUpperCase()}</span>
             <span className="lg:hidden">{entry.set}</span>
           </span>

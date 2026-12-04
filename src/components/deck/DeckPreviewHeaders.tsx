@@ -144,7 +144,7 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDec
       <>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-0.5">
           <span className="editing-mode-badge">
-            <LuZap className="text-[11px] shrink-0" />
+            <LuZap className="text-xs shrink-0" />
             {t('deck.activeEditingMode')}
           </span>
           {/* The toolbar that says "saved" on wider screens is hidden on phones. */}

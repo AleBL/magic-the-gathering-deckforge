@@ -139,21 +139,18 @@ function CollectionManager() {
     );
   };
 
+  // The two views are dividers standing on the header's rule, like the deck's zones, the count
+  // in gilt on the open one.
   const viewTab = (value: CollectionView, icon: React.ReactNode, label: string, count: number) => (
     <button
       type="button"
       onClick={() => setView(value)}
       aria-pressed={view === value}
-      // `relative` is load-bearing: .count-badge is absolute and would escape to the page edge.
-      className={`relative flex items-center gap-2 px-4 py-2 pr-5 rounded-xl text-sm font-semibold transition ${
-        view === value
-          ? 'bg-accent-soft text-fg border border-accent '
-          : 'bg-surface-1 text-fg-muted dark:text-fg-muted border border-line hover:bg-surface-2 '
-      }`}
+      className={`zone-divider collection-view-tab ${view === value ? 'zone-divider-active' : ''}`}
     >
       {icon}
       {label}
-      <span className={`count-badge ${view === value ? 'bg-white/25' : ''}`}>{count}</span>
+      <span className="zone-divider-count">{count}</span>
     </button>
   );
 
@@ -161,16 +158,17 @@ function CollectionManager() {
     <div className="workspace-container">
       <div ref={scrollRef} className="workspace-body">
         <div className="flex flex-col gap-4 p-4">
-          <div className="panel-header relative z-10 flex-col items-start gap-3 md:flex-row md:items-center">
-            <h2 className="text-fg text-xl font-display flex items-center gap-2 shrink-0">
+          <div className="panel-header panel-header-tabs relative z-10 flex-col items-start gap-3 md:flex-row md:items-end">
+            <h2 className="text-fg text-xl font-display flex items-center gap-2 shrink-0 md:pb-2.5">
               <LuPackageOpen className="text-accent shrink-0" />
               {t('collection.title')}
             </h2>
 
             {/* The tabs live in the header's middle, which was empty on wide screens while they
                 sat on a row of their own below. Centred at md+ so they read as the header's
-                subject rather than as another toolbar; full width below, where they stack. */}
-            <div className="flex w-full md:w-auto md:flex-1 md:justify-center items-center gap-2">
+                subject rather than as another toolbar; last below md, so they still stand on
+                the rule. */}
+            <div className="order-last md:order-none flex w-full md:w-auto md:flex-1 md:justify-center items-end gap-1">
               {viewTab('owned', <LuPackageOpen className="text-xs" />, t('collection.owned'), summary.uniquePrintings)}
               {viewTab(
                 'wishlist',
@@ -183,7 +181,7 @@ function CollectionManager() {
             {/* Below md: three equal compact buttons filling the row. The view picker lives
                 here rather than in the filter panel, so collapsing the panel cannot strand
                 someone inside the binder with no way back to the grid. */}
-            <div className="grid grid-cols-3 gap-2 w-full md:w-auto md:flex md:items-center">
+            <div className="grid grid-cols-3 gap-2 w-full md:w-auto md:flex md:items-center md:pb-2">
               {/* Import, export and clearing share one menu: the destructive one is out of the
                   toolbar (DESIGN.md) and still asks, naming how much it deletes. */}
               <MenuButton
@@ -281,7 +279,7 @@ function CollectionManager() {
                 ) : (
                   <p className="text-xs font-semibold text-fg-secondary">{t('collection.importing')}</p>
                 )}
-                <p className="text-[11px] text-fg-muted leading-snug">{t('collection.importingHint')}</p>
+                <p className="text-xs text-fg-muted leading-snug">{t('collection.importingHint')}</p>
               </div>
             </div>
           )}
@@ -293,7 +291,7 @@ function CollectionManager() {
 
             {view === 'owned' ? <CollectionQuickAdd /> : null}
 
-            <div className="flex flex-col gap-3 p-3 rounded-2xl bg-surface-1/60 border border-line">
+            <div className="flex flex-col gap-3 pt-3 border-t border-line-strong">
               {/* Mirrors the search tab exactly: the colour/type quick filters on their own row
                 above, the advanced panel behind its button below. Below `sm` the quick filters
                 move into the sheet, which is why they are hidden rather than duplicated. */}
@@ -312,22 +310,22 @@ function CollectionManager() {
                 />
                 {/* Capped: as a `flex-1` it grew to fill the row on wide screens, which made a
                   short card name look like a form field for an essay. */}
-                <label className="flex items-center justify-between sm:justify-start gap-2 text-xs font-semibold text-fg-secondary sm:flex-1 sm:min-w-[200px] sm:max-w-[320px]">
+                <label className="flex items-center justify-between sm:justify-start gap-2 text-sm font-medium text-fg-secondary sm:flex-1 sm:min-w-[200px] sm:max-w-[320px]">
                   <span className="sr-only sm:not-sr-only">{t('collection.searchLabel')}</span>
                   <input
                     type="search"
                     value={nameQuery}
                     onChange={(event) => setNameQuery(event.target.value)}
                     placeholder={t('collection.searchPlaceholder')}
-                    className="flex-1 min-w-0 rounded-lg border border-line-strong bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-fg placeholder:font-normal placeholder:text-fg-muted"
+                    className="flex-1 min-w-0 rounded-lg border border-line-strong bg-surface-1 px-2.5 py-2 text-sm font-medium text-fg placeholder:font-normal placeholder:text-fg-muted"
                   />
                 </label>
-                <label className="flex items-center justify-between sm:justify-start gap-2 text-xs font-semibold text-fg-secondary">
+                <label className="flex items-center justify-between sm:justify-start gap-2 text-sm font-medium text-fg-secondary">
                   {t('search.rarity')}
                   <select
                     value={filters.rarity}
                     onChange={(e) => setFilters((prev) => ({ ...prev, rarity: e.target.value }))}
-                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-none rounded-lg border border-line-strong bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-fg"
+                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-none rounded-lg border border-line-strong bg-surface-1 px-2.5 py-2 text-sm font-medium text-fg"
                   >
                     {rarities.map((rarity) => (
                       <option key={rarity.value} value={rarity.value}>
@@ -336,12 +334,12 @@ function CollectionManager() {
                     ))}
                   </select>
                 </label>
-                <label className="flex items-center justify-between sm:justify-start gap-2 text-xs font-semibold text-fg-secondary">
+                <label className="flex items-center justify-between sm:justify-start gap-2 text-sm font-medium text-fg-secondary">
                   {t('collection.set')}
                   <select
                     value={setFilter}
                     onChange={(e) => setSetFilter(e.target.value)}
-                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-[220px] rounded-lg border border-line-strong bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-fg"
+                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-[220px] rounded-lg border border-line-strong bg-surface-1 px-2.5 py-2 text-sm font-medium text-fg"
                   >
                     <option value="">{t('search.all')}</option>
                     {availableSets.map((set) => (

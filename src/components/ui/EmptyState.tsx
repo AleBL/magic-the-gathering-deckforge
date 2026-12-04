@@ -46,11 +46,7 @@ function EmptyState({ icon, title, compact, description, action, secondaryAction
         {title}
       </h2>
       {description && (
-        <p
-          className={
-            compact ? 'text-[11px] text-fg-muted mt-1 text-pretty' : 'text-base text-fg-muted mb-8 text-pretty'
-          }
-        >
+        <p className={compact ? 'text-xs text-fg-muted mt-1 text-pretty' : 'text-base text-fg-muted mb-8 text-pretty'}>
           {description}
         </p>
       )}
@@ -72,7 +68,7 @@ function EmptyState({ icon, title, compact, description, action, secondaryAction
 
       {suggestions && suggestions.length > 0 && (
         <div className="flex flex-col items-center gap-3 w-full mt-4">
-          <span className="text-[11px] text-fg-muted font-semibold">{t('common.suggestions')}</span>
+          <span className="text-xs text-fg-muted font-semibold">{t('common.suggestions')}</span>
           <div className="flex flex-wrap justify-center gap-2.5">
             {suggestions.map((suggestion, idx) => (
               <button

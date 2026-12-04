@@ -131,7 +131,7 @@ export function CollectionViewOptions({
                         title={label}
                       >
                         <Icon className="text-sm" />
-                        <span className="text-[11px] leading-none">{label}</span>
+                        <span className="text-xs leading-none">{label}</span>
                       </button>
                     ))}
                   </div>

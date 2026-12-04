@@ -59,7 +59,7 @@ export default function AppShortcutsOverlay({ isOpen, onClose }: AppShortcutsOve
                 {row.keys.map((key) => (
                   <kbd
                     key={key}
-                    className="min-w-6 text-center bg-surface-2 border border-line text-fg-secondary text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded shadow-sm"
+                    className="min-w-6 text-center bg-surface-2 border border-line text-fg-secondary text-xs font-mono font-semibold px-1.5 py-0.5 rounded shadow-sm"
                   >
                     {key}
                   </kbd>

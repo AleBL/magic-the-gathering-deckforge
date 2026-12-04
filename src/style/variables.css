@@ -3,10 +3,10 @@
      The Grimório world: a book open on a leather desk. Cream parchment in light mode, candle-lit
      dark parchment in dark mode. Every Tailwind grey family (gray, slate, zinc, neutral, stone)
      resolves to this one ramp; components should use the semantic roles below. */
-  --color-gray-50: #fcf6e8;
-  --color-gray-100: #efe2c4;
-  --color-gray-200: #e6d6b3;
-  --color-gray-300: #dac7a0;
+  --color-gray-50: #fffbf2;
+  --color-gray-100: #f3ead6;
+  --color-gray-200: #eae0c9;
+  --color-gray-300: #ddd0b4;
   --color-gray-400: #b8a283;
   --color-gray-500: #8a7458;
   --color-gray-600: #674f3c;
@@ -36,32 +36,27 @@
      surface-0 page · surface-1 card/panel/modal · surface-2 raised (input,
      hover, active row) · surface-3 pressed/selected. Three text roles. Lines
      are the primary text at low alpha so they read on any surface. */
-  --color-surface-0: #efe2c4;
-  --color-surface-1: #fcf6e8;
-  --color-surface-2: #e6d6b3;
-  --color-surface-3: #dac7a0;
+  --color-surface-0: #f3ead6;
+  --color-surface-1: #fffbf2;
+  --color-surface-2: #eae0c9;
+  --color-surface-3: #ddd0b4;
   --color-fg: #1f160f;
-  --color-fg-secondary: #46331f;
-  --color-fg-muted: #5a432f;
+  --color-fg-secondary: #3b2a18;
+  --color-fg-muted: #4a3624;
   --color-line: rgb(31 22 15 / 0.22);
   --color-line-strong: rgb(31 22 15 / 0.4);
 
-  /* The desk: dark leather around the book in both themes, and the header that sits on it.
-     Text on it is parchment; its own accent is the bright gilt, whatever the theme's is. */
-  --color-chrome: #2a211d;
-  --color-chrome-edge: #120e0c;
+  /* The desk: the green felt of a card table around the book in both themes, and the header
+     that sits on it. Text on it is parchment; its own accent is the bright gilt, whatever the
+     theme's is. */
+  --color-chrome: #1e3a2f;
+  --color-chrome-edge: #0e1f18;
   --color-on-chrome: #f6ead2;
   --color-on-chrome-muted: #dbc9a8;
   --color-chrome-accent: #f2c75c;
 
   /* Gilt: the book's tooling. Frames, rules, counts and the ornaments. */
   --color-gilt: #6b4c0e;
-
-  /* The ribbons that mark the open section: vermilion for the current one, sea green for the
-     rest. Their text is parchment white in both themes. */
-  --color-ribbon: #c8441f;
-  --color-ribbon-alt: #2a7a72;
-  --color-on-ribbon: #fff7e6;
 
   /* Font families
      Tailwind v4's font namespace is --font-*, NOT --font-family-*; these keys generate the
@@ -106,14 +101,15 @@
      sit over a backdrop-blur. Fills stay high-opacity (~0.8) so text keeps
      AA contrast in both themes. Pair with a --shadow-* elevation. */
   --glass-blur: 16px;
-  --glass-fill-light: rgb(251 244 228 / 0.92);
+  --glass-fill-light: rgb(255 251 242 / 0.92);
   --glass-fill-dark: rgb(58 47 40 / 0.94);
   --glass-border-light: rgb(39 28 21 / 0.14);
   --glass-border-dark: rgb(246 234 210 / 0.15);
 
   /* ── Action and state colours ───────────────────────────
-     Vermilion is the brand: the primary action and selection, like the ribbon of the open
-     section. Gilt marks counts and keyboard focus. Blue, red, green, yellow and purple already
+     Two colours, two jobs. Vermilion is the brand and the action: the primary button, adding a
+     card. Sea green marks what is selected: a pressed filter, the open view, the chosen
+     currency. Gilt marks counts and keyboard focus. Blue, red, green, yellow and purple already
      mean mana; vermilion sits near red, so it only ever fills chrome, never a mana pip, and the
      danger role stays a crimson with its own icon and words. */
   --color-primary: #c8441f;
@@ -121,6 +117,8 @@
   --color-on-primary: #fff7e6;
   --color-accent: #9e3f13;
   --color-accent-soft: rgb(158 63 19 / 0.13);
+  --color-select: #2a7a72;
+  --color-select-soft: rgb(42 122 114 / 0.15);
   --color-focus: #6b4c0e;
   --color-secondary: var(--color-surface-2);
   --color-secondary-hover: var(--color-surface-3);
@@ -228,12 +226,12 @@ html.dark {
   --color-surface-2: #443830;
   --color-surface-3: #4f4238;
   --color-fg: #f6ead2;
-  --color-fg-secondary: #e0cfb0;
-  --color-fg-muted: #ccb89a;
+  --color-fg-secondary: #ecdcbd;
+  --color-fg-muted: #dccaa9;
   --color-line: rgb(246 234 210 / 0.15);
   --color-line-strong: rgb(246 234 210 / 0.27);
 
-  --color-chrome: #231d1a;
+  --color-chrome: #18302a;
   --color-gilt: #f2c75c;
 
   --color-primary: #c8441f;
@@ -241,6 +239,8 @@ html.dark {
   --color-on-primary: #fff7e6;
   --color-accent: #ff8a57;
   --color-accent-soft: rgb(255 138 87 / 0.15);
+  --color-select: #6cc4b8;
+  --color-select-soft: rgb(108 196 184 / 0.18);
   --color-focus: #f2c75c;
   --color-success: #a6dc8f;
   --color-success-hover: #bce5aa;

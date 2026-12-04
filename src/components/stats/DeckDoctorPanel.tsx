@@ -53,7 +53,7 @@ function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
         <LuDices className="text-accent" />
         {t('stats.consistency')}
       </span>
-      <p className="text-[11px] text-fg-muted mb-2">{t('stats.consistencyDesc')}</p>
+      <p className="text-xs text-fg-muted mb-2">{t('stats.consistencyDesc')}</p>
       <ChartFrame height="h-40">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={distribution} margin={{ top: 8, right: 4, left: 4, bottom: 0 }} barCategoryGap="20%">
@@ -96,9 +96,7 @@ function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
           </BarChart>
         </ResponsiveContainer>
       </ChartFrame>
-      <p className="text-[11px] text-fg-muted mt-1">
-        {t('stats.consistencyBasis', { lands: landCount, total: deckSize })}
-      </p>
+      <p className="text-xs text-fg-muted mt-1">{t('stats.consistencyBasis', { lands: landCount, total: deckSize })}</p>
     </div>
   );
 }
@@ -186,7 +184,7 @@ function ScoreGauge({ score }: { score: ConsistencyScore }) {
       </ResponsiveContainer>
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
         <span className="text-4xl font-semibold tabular-nums text-fg">{score.total}</span>
-        <span className="text-[11px] font-semibold" style={{ color }}>
+        <span className="text-xs font-semibold" style={{ color }}>
           {t(`deckDoctor.rating.${score.rating}`)}
         </span>
       </div>
@@ -277,7 +275,7 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
               </span>
               {/* Exact odds, the same numbers the advice quotes: the simulated rates drifted a few
                   points from them ("Flood 40%" beside advice saying 44%). */}
-              <p className="text-[11px] text-fg-muted mb-2">{t('deckDoctor.handOdds')}</p>
+              <p className="text-xs text-fg-muted mb-2">{t('deckDoctor.handOdds')}</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <StatTile
                   label={t('deckDoctor.playableHands')}
@@ -331,7 +329,7 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
                     return (
                       <div
                         key={diag.color}
-                        className="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-lg bg-surface-1/70 border border-line"
+                        className="flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-lg bg-surface-1/70 border border-line"
                       >
                         <span className="flex items-center gap-1.5 font-semibold text-fg-secondary">
                           <span className="flex items-center">{parseTextWithSymbols(`{${diag.color}}`)}</span>
@@ -361,7 +359,7 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
               return (
                 <div
                   key={rec.id}
-                  className={`flex items-start gap-2.5 p-3 rounded-xl border text-[11px] font-medium leading-relaxed animate-fadeIn ${style.wrap}`}
+                  className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs font-medium leading-relaxed animate-fadeIn ${style.wrap}`}
                 >
                   {style.icon}
                   <p>{recommendationText(rec)}</p>

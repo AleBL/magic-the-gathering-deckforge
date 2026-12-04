@@ -119,8 +119,8 @@ function CardSearch({
 
   return (
     <div className="flex flex-col h-full bg-surface-0">
-      <div className="bg-surface-0 border-b border-line sticky top-0 z-10 px-4 sm:px-6 py-3 sm:py-4">
-        <div className="w-full space-y-2 sm:space-y-4">
+      <div className="bg-surface-0 border-b border-line sticky top-0 z-10 px-4 sm:px-6 py-3 sm:py-2.5">
+        <div className="w-full space-y-2 sm:space-y-1.5">
           {/* Main Search Input */}
           <div className="flex flex-row gap-2 sm:gap-3">
             <SearchSuggestInput
@@ -134,7 +134,7 @@ function CardSearch({
                 rememberSearch(searchQuery);
                 loadFirstPage(buildQuery(searchQuery));
               }}
-              className="px-5 sm:px-8 py-3.5 bg-primary hover:bg-primary-hover text-on-primary rounded-xl font-medium transition-colors duration-150 active:scale-[0.98] whitespace-nowrap"
+              className="px-5 sm:px-8 py-2.5 bg-primary hover:bg-primary-hover text-on-primary rounded-xl font-medium transition-colors duration-150 active:scale-[0.98] whitespace-nowrap"
             >
               {t('search.searchButton')}
             </button>
@@ -161,7 +161,7 @@ function CardSearch({
               hidden container. */}
           {/* Stacked (not lg:flex-row) so it stays usable inside the narrow deck
               editor pane, where the container is far smaller than the viewport. */}
-          <div className="hidden sm:flex flex-col gap-3">
+          <div className="hidden sm:flex flex-col gap-1.5">
             <div className="w-full">
               <CardFilterBar filters={filters} setFilters={setFilters} />
             </div>
@@ -171,9 +171,7 @@ function CardSearch({
                 setFilters={setFilters}
                 extraFilters={
                   <div>
-                    <span className="block text-[11px] font-semibold text-fg-muted mb-1.5">
-                      {t('search.ownership')}
-                    </span>
+                    <span className="form-label">{t('search.ownership')}</span>
                     <CollectionFilterSelector value={ownership} onChange={setOwnership} />
                   </div>
                 }
@@ -181,9 +179,7 @@ function CardSearch({
                   <div className="space-y-3">
                     <CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />
                     <div className="pt-2 border-t border-line">
-                      <span className="block text-[11px] font-semibold text-fg-muted mb-1.5">
-                        {t('search.cardSize')}
-                      </span>
+                      <span className="form-label">{t('search.cardSize')}</span>
                       <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
                     </div>
                   </div>
@@ -193,7 +189,7 @@ function CardSearch({
               <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
               <div className="flex items-center gap-3 ml-auto">
                 {!isLoadingInitial && !error && cards.length > 0 && (
-                  <span className="text-sm text-fg-muted" aria-live="polite">
+                  <span className="font-book italic text-base text-fg-secondary" aria-live="polite">
                     {hasMore
                       ? t('search.resultCountMore', { count: visibleCards.length })
                       : t('search.resultCount', { count: visibleCards.length })}

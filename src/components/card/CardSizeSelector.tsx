@@ -11,13 +11,9 @@ function CardSizeSelector({ selectedSize, onSizeChange }: CardSizeSelectorProps)
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-row items-center gap-2 sm:gap-4 w-auto" role="radiogroup">
-      <span
-        className="hidden sm:inline text-fg-secondary text-sm transition-colors duration-300 font-semibold whitespace-nowrap"
-        aria-hidden="true"
-      >
-        {t('search.cardSize')}
-      </span>
+    // No visible caption: the four sizes read as a size picker on their own, and the row is
+    // tighter without it. The group keeps the name for screen readers.
+    <div className="flex flex-row items-center w-auto" role="radiogroup" aria-label={t('search.cardSize')}>
       <div className="flex bg-surface-2 p-1 rounded-xl border border-line w-auto">
         {CARD_SIZES.map((size) => (
           <button

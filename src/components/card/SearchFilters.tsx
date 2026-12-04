@@ -54,7 +54,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
   const hasActiveFilters = hasAnyFilter(filters);
 
   const fieldLabel = (htmlFor: string, label: string) => (
-    <label htmlFor={htmlFor} className="block text-[11px] font-semibold text-fg-muted mb-1.5">
+    <label htmlFor={htmlFor} className="form-label">
       {label}
     </label>
   );
@@ -73,7 +73,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
           placeholder={t('search.containsTextPlaceholder')}
           className={FIELD_CLASS}
         />
-        <p className="mt-1 text-[11px] leading-snug text-fg-muted">{t('search.textLanguageHint')}</p>
+        <p className="mt-1 text-xs leading-snug text-fg-muted">{t('search.textLanguageHint')}</p>
       </div>
 
       <div>
@@ -120,7 +120,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
             </option>
           ))}
         </select>
-        <p className="mt-1 text-[11px] leading-snug text-fg-muted">{t('search.oracleTagHint')}</p>
+        <p className="mt-1 text-xs leading-snug text-fg-muted">{t('search.oracleTagHint')}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -157,7 +157,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
       {extraFilters ? <div className="pb-4 border-b border-line">{extraFilters}</div> : null}
       <div className={wide ? 'grid grid-cols-2 gap-x-5 gap-y-4 items-start' : 'space-y-4'}>
         <div>
-          <label htmlFor="filter-rarity" className="block text-[11px] font-semibold text-fg-muted mb-1.5">
+          <label htmlFor="filter-rarity" className="form-label">
             {t('search.rarity')}
           </label>
           <select
@@ -175,7 +175,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
         </div>
 
         <div>
-          <label htmlFor="filter-cmc" className="block text-[11px] font-semibold text-fg-muted mb-1.5">
+          <label htmlFor="filter-cmc" className="form-label">
             {t('search.cmc')}
           </label>
           <input
@@ -197,10 +197,10 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
           type="button"
           onClick={() => setShowTextFields((prev) => !prev)}
           aria-expanded={showTextFields}
-          className="w-full flex items-center justify-between gap-2 text-[11px] font-semibold text-fg-muted py-1 cursor-pointer hover:text-fg-secondary transition-colors"
+          className="w-full flex items-center justify-between gap-2 text-sm font-medium text-fg-secondary py-1 cursor-pointer hover:text-fg transition-colors"
         >
           <span>{t('search.textAndStats')}</span>
-          <LuChevronDown className={`text-[11px] transition-transform ${showTextFields ? 'rotate-180' : ''}`} />
+          <LuChevronDown className={`text-xs transition-transform ${showTextFields ? 'rotate-180' : ''}`} />
         </button>
         {showTextFields ? <div className="pt-3">{renderTextFields(wide)}</div> : null}
       </div>
@@ -226,19 +226,21 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition duration-300 font-semibold text-xs cursor-pointer border shadow-sm active:scale-95 ${
+        // A tool, not a tag: gilt outline and icon at rest, the selection's sea green while open
+        // or while any filter is set.
+        className={`flex items-center gap-2 px-4 py-2 rounded-xl transition duration-300 font-semibold text-sm cursor-pointer border-[1.5px] shadow-sm active:scale-95 ${
           isExpanded || hasActiveFilters
-            ? 'bg-accent-soft text-accent border-line-strong ring-2 ring-focus '
-            : 'bg-surface-1 text-fg-secondary border-line hover:bg-surface-2 hover:border-line-strong backdrop-blur-sm'
+            ? 'bg-select-soft text-fg border-select '
+            : 'bg-surface-1 text-fg border-gilt hover:bg-surface-2'
         }`}
         title={t('search.advancedFilters')}
       >
         <LuFilter
-          className={`text-xs shrink-0 transition-colors duration-300 ${hasActiveFilters ? 'text-accent' : 'text-fg-muted '}`}
+          className={`text-sm shrink-0 transition-colors duration-300 ${hasActiveFilters ? 'text-select' : 'text-gilt'}`}
         />
         <span>{t('search.advancedFilters')}</span>
         {hasActiveFilters ? (
-          <span className="w-2 h-2 rounded-full bg-accent absolute top-0 right-0 -mt-0.5 -mr-0.5"></span>
+          <span className="w-2 h-2 rounded-full bg-select absolute top-0 right-0 -mt-0.5 -mr-0.5"></span>
         ) : null}
       </button>
 
@@ -251,7 +253,9 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
               panel starts ~20rem down the page and would run off the bottom. */}
           <div className="absolute left-0 mt-2 w-[34rem] max-h-[max(18rem,calc(100dvh-20rem))] overflow-y-auto overscroll-contain rounded-2xl shadow-2xl bg-surface-1/98 backdrop-blur-xl border border-line p-5 z-40 space-y-5 animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-200">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-fg block">{t('search.advancedFilters')}</span>
+              <span className="font-display text-[17px] font-semibold text-fg block">
+                {t('search.advancedFilters')}
+              </span>
               <button
                 onClick={() => setIsExpanded(false)}
                 className="text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer"
@@ -274,7 +278,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
         className="search-filters-sheet space-y-5"
       >
         <div className="flex items-center justify-between">
-          <span id="search-filters-sheet-title" className="text-[11px] font-semibold text-fg block">
+          <span id="search-filters-sheet-title" className="font-display text-[17px] font-semibold text-fg block">
             {t('search.advancedFilters')}
           </span>
           <button

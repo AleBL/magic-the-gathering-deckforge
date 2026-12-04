@@ -137,12 +137,12 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
                         className="w-full h-full object-cover pointer-events-none select-none"
                       />
                     ) : (
-                      <span className="absolute inset-0 flex items-center justify-center p-2 text-[11px] font-semibold text-center text-fg-secondary">
+                      <span className="absolute inset-0 flex items-center justify-center p-2 text-xs font-semibold text-center text-fg-secondary">
                         {entry.card.printed_name || entry.name}
                       </span>
                     )}
                     {entry.quantity > 1 ? (
-                      <span className="absolute bottom-1 right-1 rounded-full bg-black/75 text-white text-[11px] font-semibold px-1.5 py-0.5 tabular-nums">
+                      <span className="absolute bottom-1 right-1 rounded-full bg-black/75 text-white text-xs font-semibold px-1.5 py-0.5 tabular-nums">
                         {entry.quantity}x
                       </span>
                     ) : null}
@@ -158,7 +158,7 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
               )}
             </div>
             {/* Each sheet says which page it is, so a spread of three is not a puzzle. */}
-            <span className="text-center text-[11px] font-semibold text-fg-muted tabular-nums">
+            <span className="text-center text-xs font-semibold text-fg-muted tabular-nums">
               {t('collection.binderSheet', { page: binderPage.number })}
             </span>
           </div>

@@ -252,13 +252,13 @@ export function PlaytestTokenModal({
                         ) : (
                           <div className="flex flex-col items-center justify-center gap-1.5 p-1 text-center w-full h-full bg-surface-1 border border-line rounded-lg">
                             <LuPalette className="text-accent text-xs shrink-0" />
-                            <span className="text-[11px] text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
+                            <span className="text-xs text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
                               {tokenCard.name}
                             </span>
                           </div>
                         )}
                         {tokenCard.power && tokenCard.toughness && (
-                          <div className="absolute bottom-1 right-1 bg-surface-1 border border-line-strong rounded px-1 text-[11px] font-semibold text-fg-secondary shadow">
+                          <div className="absolute bottom-1 right-1 bg-surface-1 border border-line-strong rounded px-1 text-xs font-semibold text-fg-secondary shadow">
                             {tokenCard.power}/{tokenCard.toughness}
                           </div>
                         )}
@@ -268,7 +268,7 @@ export function PlaytestTokenModal({
                         <h4 className="text-xs font-semibold text-fg truncate leading-tight group-hover:text-accent transition-colors">
                           {tokenCard.printed_name || tokenCard.name}
                         </h4>
-                        <p className="text-[11px] text-fg-muted truncate mt-1">
+                        <p className="text-xs text-fg-muted truncate mt-1">
                           {t('common.generatedBy')}:{' '}
                           <span className="font-semibold text-accent">{generatorCardName}</span>
                         </p>
@@ -282,7 +282,7 @@ export function PlaytestTokenModal({
                         }}
                         className="token-card-add-btn"
                       >
-                        <LuPlus className="text-[11px]" />
+                        <LuPlus className="text-xs" />
                         {t('tokens.create')}
                       </button>
                     </div>

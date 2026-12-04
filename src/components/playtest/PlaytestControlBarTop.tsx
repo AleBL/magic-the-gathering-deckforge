@@ -63,7 +63,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="flex items-center bg-surface-2 border border-line rounded-xl px-2 sm:px-3 py-1 shadow-inner gap-1.5 sm:gap-2">
-            <span className="text-[11px] text-fg-muted font-semibold">{t('playtest.life')}:</span>
+            <span className="text-xs text-fg-muted font-semibold">{t('playtest.life')}:</span>
             <button
               type="button"
               onClick={() => setLifeTotal((prev: number) => prev - 1)}
@@ -89,7 +89,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
 
           {!isMulliganPhase && (
             <div className="flex items-center bg-surface-2 border border-line rounded-xl px-2 sm:px-3 py-1 shadow-inner gap-2 hidden sm:flex">
-              <span className="text-[11px] text-accent font-semibold">{t('playtest.turnLabel', { turn })}</span>
+              <span className="text-xs text-accent font-semibold">{t('playtest.turnLabel', { turn })}</span>
             </div>
           )}
         </div>

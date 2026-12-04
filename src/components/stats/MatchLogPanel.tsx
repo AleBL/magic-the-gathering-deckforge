@@ -77,7 +77,7 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
               onClick={() => setResult(option)}
               className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
                 result === option
-                  ? 'border-accent bg-accent-soft text-fg'
+                  ? 'border-select bg-select-soft text-fg'
                   : 'border-line-strong text-fg-secondary hover:bg-surface-2'
               }`}
             >

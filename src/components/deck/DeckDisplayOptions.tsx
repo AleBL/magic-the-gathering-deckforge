@@ -109,7 +109,7 @@ export function DeckDisplayOptions({
                         className={`option-toggle-btn ${viewMode === mode ? 'option-toggle-btn-active' : ''}`}
                       >
                         <Icon className="text-sm" />
-                        <span className="text-[11px] leading-none">{label}</span>
+                        <span className="text-xs leading-none">{label}</span>
                       </button>
                     ))}
                   </div>

@@ -65,7 +65,7 @@ export function ProxyPrintSettingsBar({
             onChange={(e) => setUseRealSize(e.target.checked)}
             className="rounded border-line-strong text-accent focus:ring-focus w-3.5 h-3.5 cursor-pointer bg-surface-1"
           />
-          <span className="text-[11px] font-semibold text-accent">{t('print.printRealSize')}</span>
+          <span className="text-xs font-semibold text-accent">{t('print.printRealSize')}</span>
         </label>
       </div>
 

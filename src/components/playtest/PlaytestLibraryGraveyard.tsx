@@ -76,15 +76,15 @@ export function PlaytestLibraryGraveyard() {
               alt={library[0].isFaceDown !== false ? 'MTG Card Back' : library[0].card.name}
               className="absolute inset-1.5 w-[calc(100%-12px)] h-[calc(100%-12px)] object-cover rounded-[10px]"
             />
-            <span className="absolute bottom-3 text-[11px] font-semibold text-white bg-slate-950/70 px-2 py-0.5 rounded backdrop-blur-xs group-hover:bg-slate-950/90 transition-colors shadow shadow-black/30">
+            <span className="absolute bottom-3 text-xs font-semibold text-white bg-slate-950/70 px-2 py-0.5 rounded backdrop-blur-xs group-hover:bg-slate-950/90 transition-colors shadow shadow-black/30">
               {t('playtest.draw')}
             </span>
-            <div className="absolute -top-2 -right-2 bg-surface-3 text-fg font-semibold text-[11px] w-5 h-5 rounded-full flex items-center justify-center border border-line shadow z-10">
+            <div className="absolute -top-2 -right-2 bg-surface-3 text-fg font-semibold text-xs w-5 h-5 rounded-full flex items-center justify-center border border-line shadow z-10">
               {library.length}
             </div>
           </>
         ) : (
-          <span className="text-[11px] font-semibold text-fg-muted">{t('common.empty')}</span>
+          <span className="text-xs font-semibold text-fg-muted">{t('common.empty')}</span>
         )}
       </div>
 
@@ -137,16 +137,16 @@ export function PlaytestLibraryGraveyard() {
             />
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-2">
               <LuSkull className="text-danger text-lg mb-1 transition-transform" />
-              <span className="text-[11px] font-semibold text-fg-secondary">{t('playtest.graveyard')}</span>
+              <span className="text-xs font-semibold text-fg-secondary">{t('playtest.graveyard')}</span>
             </div>
-            <div className="absolute -top-2 -right-2 bg-surface-2 text-fg-secondary font-semibold text-[11px] w-5 h-5 rounded-full flex items-center justify-center border border-line shadow">
+            <div className="absolute -top-2 -right-2 bg-surface-2 text-fg-secondary font-semibold text-xs w-5 h-5 rounded-full flex items-center justify-center border border-line shadow">
               {graveyard.length}
             </div>
           </>
         ) : (
           <>
             <LuSkull className="text-fg-muted text-lg mb-1" />
-            <span className="text-[11px] font-semibold text-fg-muted">{t('playtest.graveyard')}</span>
+            <span className="text-xs font-semibold text-fg-muted">{t('playtest.graveyard')}</span>
           </>
         )}
       </div>
@@ -197,16 +197,16 @@ export function PlaytestLibraryGraveyard() {
             />
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-2">
               <LuBan className="text-fg-muted text-lg mb-1 transition-transform" />
-              <span className="text-[11px] font-semibold text-fg-secondary">{t('playtest.exile')}</span>
+              <span className="text-xs font-semibold text-fg-secondary">{t('playtest.exile')}</span>
             </div>
-            <div className="absolute -top-2 -right-2 bg-surface-2 text-fg-secondary font-semibold text-[11px] w-5 h-5 rounded-full flex items-center justify-center border border-line shadow">
+            <div className="absolute -top-2 -right-2 bg-surface-2 text-fg-secondary font-semibold text-xs w-5 h-5 rounded-full flex items-center justify-center border border-line shadow">
               {exile.length}
             </div>
           </>
         ) : (
           <>
             <LuBan className="text-fg-muted text-lg mb-1" />
-            <span className="text-[11px] font-semibold text-fg-muted">{t('playtest.exile')}</span>
+            <span className="text-xs font-semibold text-fg-muted">{t('playtest.exile')}</span>
           </>
         )}
       </div>

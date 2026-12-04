@@ -69,7 +69,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
             className="ml-auto flex items-center gap-1 text-xs font-semibold text-warning hover:underline"
           >
             {t('collection.deckShoppingList')}
-            <LuChevronDown className={`text-[11px] transition-transform ${expanded ? 'rotate-180' : ''}`} />
+            <LuChevronDown className={`text-xs transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </button>
         ) : null}
         <button
@@ -79,7 +79,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
           aria-label={t('collection.deckGapHide')}
           className={`${complete || missingRows.length === 0 ? 'ml-auto' : 'ml-1'} shrink-0 p-1 rounded text-gray-400 hover:text-fg-secondary hover:bg-black/5 dark:hover:bg-white/10 transition-colors`}
         >
-          <LuX className="text-[11px]" />
+          <LuX className="text-xs" />
         </button>
       </div>
 

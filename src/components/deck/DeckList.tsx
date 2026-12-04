@@ -132,7 +132,7 @@ function DeckList({
                   onClick={() => setActiveTag(tag)}
                   className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
                     isActive
-                      ? 'border-accent bg-accent-soft text-fg'
+                      ? 'border-select bg-select-soft text-fg'
                       : 'border-line text-fg-secondary hover:bg-surface-2'
                   }`}
                 >

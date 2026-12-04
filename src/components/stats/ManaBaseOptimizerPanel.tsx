@@ -65,7 +65,7 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
           {stats.removeCount > 0 ? (
             <div className="p-3 bg-warning-soft border border-warning/40 rounded-xl flex items-start gap-2.5 mt-2 animate-fadeIn">
               <LuTriangleAlert className="text-warning shrink-0 mt-0.5" />
-              <p className="text-[11px] text-warning font-medium leading-relaxed">
+              <p className="text-xs text-warning font-medium leading-relaxed">
                 {t('stats.manaBaseWarning')
                   .replace('{{finalSize}}', String(stats.finalDeckSize))
                   .replace('{{limit}}', String(stats.targetDeckLimit))

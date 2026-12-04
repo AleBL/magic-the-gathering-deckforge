@@ -25,7 +25,7 @@ interface DeckManagerToolbarProps {
 
 /**
  * The deck manager's slim action row: the info tooltip and the new/import/finish actions. It
- * has no visible title (the current ribbon already names the section). With a deck open the
+ * has no visible title (the current tab already names the section). With a deck open the
  * deck's own action row carries its history and the list toggle, so only the heading remains,
  * for screen readers.
  */
@@ -165,7 +165,7 @@ export function DeckManagerToolbar({
                       <label className="import-export-dropdown-item">
                         <LuFileInput className="text-fg-muted shrink-0" />
                         {t('deck.importDeck')}{' '}
-                        <span className="text-[11px] text-fg-muted font-mono ml-auto">.json / .dec</span>
+                        <span className="text-xs text-fg-muted font-mono ml-auto">.json / .dec</span>
                         <input
                           id="deck-import-file-input"
                           type="file"
@@ -190,7 +190,7 @@ export function DeckManagerToolbar({
                             className="import-export-dropdown-item"
                           >
                             {t('deck.exportAllDecks')}{' '}
-                            <span className="text-[11px] text-fg-muted font-mono ml-auto">.json</span>
+                            <span className="text-xs text-fg-muted font-mono ml-auto">.json</span>
                           </button>
                         </>
                       ) : null}

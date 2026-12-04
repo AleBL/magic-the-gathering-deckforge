@@ -61,9 +61,9 @@ export function PlayoutPanel({ currentDeck }: PlayoutPanelProps) {
         <button
           type="button"
           onClick={reroll}
-          className="flex items-center gap-1.5 text-[11px] font-semibold text-fg-muted hover:text-accent transition-colors"
+          className="flex items-center gap-1.5 text-xs font-semibold text-fg-muted hover:text-accent transition-colors"
         >
-          <LuRedo2 className="text-[11px]" />
+          <LuRedo2 className="text-xs" />
           {t('stats.playoutRerun')}
         </button>
       </div>
@@ -120,7 +120,7 @@ export function PlayoutPanel({ currentDeck }: PlayoutPanelProps) {
 
       {/* The simulation does not read card text; saying so beats letting the numbers imply
           more precision than they carry. */}
-      <p className="text-[11px] text-fg-muted leading-relaxed">{t('stats.playoutCaveat')}</p>
+      <p className="text-xs text-fg-muted leading-relaxed">{t('stats.playoutCaveat')}</p>
     </div>
   );
 }

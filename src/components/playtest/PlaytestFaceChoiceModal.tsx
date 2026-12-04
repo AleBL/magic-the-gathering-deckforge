@@ -75,7 +75,7 @@ export function PlaytestFaceChoiceModal() {
                 </div>
                 <div className="min-w-0">
                   <span className="block text-sm font-semibold text-fg truncate">{face.printed_name || face.name}</span>
-                  <span className="block text-[11px] text-fg-muted truncate">
+                  <span className="block text-xs text-fg-muted truncate">
                     {face.printed_type_line || face.type_line}
                   </span>
                 </div>

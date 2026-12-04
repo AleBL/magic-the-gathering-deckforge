@@ -153,7 +153,7 @@ function DeckProxyPrint({
                       boxSizing: 'border-box'
                     }}
                   >
-                    <span className="absolute -top-3 -left-3 bg-primary text-on-primary font-semibold text-[11px] px-2.5 py-1 rounded-lg shadow-md z-10 select-none">
+                    <span className="absolute -top-3 -left-3 bg-primary text-on-primary font-semibold text-xs px-2.5 py-1 rounded-lg shadow-md z-10 select-none">
                       PÁG. {pageIndex + 1} / {estimatedPages}
                     </span>
 
@@ -185,7 +185,7 @@ function DeckProxyPrint({
                               <img src={cardImageUrl} alt={card.name} className="proxy-card-image" />
                             ) : (
                               <div className="proxy-card-placeholder">
-                                <span className="text-[11px] text-fg-muted text-center px-1 font-semibold">
+                                <span className="text-xs text-fg-muted text-center px-1 font-semibold">
                                   {card.name}
                                 </span>
                               </div>
