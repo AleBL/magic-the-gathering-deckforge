@@ -41,8 +41,9 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
 
   if (variant === 'bar') {
     return (
-      // A container, so a narrow card keeps the icons and drops the words.
-      <div className="@container hidden sm:flex items-center justify-between gap-1.5 mt-1.5 min-w-0">
+      // A container, so a narrow card keeps the icons and drops the words. The wishlist sits
+      // beside the owned control, not pushed to the far edge of a wide card.
+      <div className="@container hidden sm:flex items-center gap-1.5 mt-1.5 min-w-0">
         {quantity > 0 ? (
           <div className="flex items-center gap-0.5 h-8 pl-1 @[11rem]:pl-2.5 pr-[3px] rounded-lg border border-line-strong bg-surface-1">
             <span className="hidden @[11rem]:inline mr-1 text-sm font-medium text-fg-secondary">
