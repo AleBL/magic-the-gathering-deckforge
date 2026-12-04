@@ -20,57 +20,57 @@ against ceilings in `scripts/style-baseline.json` that only go down.
 ## Color — neutral ramp
 
 Every Tailwind grey family (`gray`, `slate`, `zinc`) resolves to one warm ramp, from cream
-parchment (`50`) to oak-gall ink and the leather of the desk (`950`). Prefer the roles below;
+parchment (`50`) to oak-gall ink (`950`). Prefer the roles below;
 the remap only keeps any leftover raw grey inside the palette.
 
 | Shade | Value     |     | Shade | Value     |
 | ----- | --------- | --- | ----- | --------- |
-| `50`  | `#fcf6e8` |     | `600` | `#674f3c` |
-| `100` | `#efe2c4` |     | `700` | `#4f4238` |
-| `200` | `#e6d6b3` |     | `800` | `#3a2f28` |
-| `300` | `#dac7a0` |     | `900` | `#2f2620` |
+| `50`  | `#fffbf2` |     | `600` | `#674f3c` |
+| `100` | `#f3ead6` |     | `700` | `#4f4238` |
+| `200` | `#eae0c9` |     | `800` | `#3a2f28` |
+| `300` | `#ddd0b4` |     | `900` | `#2f2620` |
 | `400` | `#b8a283` |     | `950` | `#231d1a` |
 | `500` | `#8a7458` |     |       |           |
 
 ## Color — surface and text roles
 
 Light is cream parchment with oak-gall ink; dark is candle-lit parchment, darker but warm and a
-step lighter than the leather desk around it.
+step lighter than the felt desk around it. The light pages are a pale, only slightly yellow
+cream; secondary and muted ink sit close to the primary, so small text keeps its contrast.
 
 | Token                  | Utilities                               | Light     | Dark      | Usage                                                  |
 | ---------------------- | --------------------------------------- | --------- | --------- | ------------------------------------------------------ |
-| `--color-surface-0`    | `bg-surface-0`                          | `#efe2c4` | `#2f2620` | The book's page, the spread's left (contents) page     |
-| `--color-surface-1`    | `bg-surface-1`                          | `#fbf4e4` | `#3a2f28` | Panels, modals, the spread's right page, open bookmark |
-| `--color-surface-2`    | `bg-surface-2`                          | `#e6d6b3` | `#443830` | Raised: inputs, hover, inactive bookmark, theme choice |
-| `--color-surface-3`    | `bg-surface-3`                          | `#dac7a0` | `#4f4238` | Pressed, selected, inactive zone counts                |
+| `--color-surface-0`    | `bg-surface-0`                          | `#f3ead6` | `#2f2620` | The book's page, the spread's left (contents) page     |
+| `--color-surface-1`    | `bg-surface-1`                          | `#fffbf2` | `#3a2f28` | Panels, modals, the spread's right page, open bookmark |
+| `--color-surface-2`    | `bg-surface-2`                          | `#eae0c9` | `#443830` | Raised: inputs, hover, inactive bookmark, theme choice |
+| `--color-surface-3`    | `bg-surface-3`                          | `#ddd0b4` | `#4f4238` | Pressed, inactive zone counts                          |
 | `--color-fg`           | `text-fg`                               | `#1f160f` | `#f6ead2` | Primary text                                           |
-| `--color-fg-secondary` | `text-fg-secondary`                     | `#46331f` | `#e0cfb0` | Secondary text, inactive bookmarks                     |
-| `--color-fg-muted`     | `text-fg-muted`                         | `#5a432f` | `#ccb89a` | Meta, captions, icons (AA on every surface)            |
+| `--color-fg-secondary` | `text-fg-secondary`                     | `#3b2a18` | `#ecdcbd` | Secondary text, field labels, inactive bookmarks       |
+| `--color-fg-muted`     | `text-fg-muted`                         | `#4a3624` | `#dccaa9` | Meta, captions, icons (AA on every surface)            |
 | `--color-line`         | `border-line` `divide-line` `ring-line` | fg at 22% | fg at 15% | Hairlines                                              |
 | `--color-line-strong`  | `border-line-strong`                    | fg at 40% | fg at 27% | Control borders, the zone row, dotted contents entries |
 
-## Color — the leather desk
+## Color — the felt desk
 
-The desk the book lies on: the page container, the header and the phone's bottom bar, in both
-themes, one shade deeper in dark. `--color-chrome-edge`, `--color-on-chrome`,
+The desk the book lies on, a card table's green felt: the page container, the header and the
+phone's bottom bar, in both themes, one shade deeper in dark. `--color-chrome-edge`, `--color-on-chrome`,
 `--color-on-chrome-muted` and `--color-chrome-accent` do not switch with `html.dark`.
 
-| Token                     | Utility                | Light     | Dark      | Usage                                                       |
-| ------------------------- | ---------------------- | --------- | --------- | ----------------------------------------------------------- |
-| `--color-chrome`          | `bg-chrome`            | `#2a211d` | `#231d1a` | Desk: page container, header, bottom tab bar                |
-| `--color-chrome-edge`     | `border-chrome-edge`   | `#120e0c` | `#120e0c` | The bottom tab bar's top seam                               |
-| `--color-on-chrome`       | `text-on-chrome`       | `#f6ead2` | `#f6ead2` | Text and mark on the desk; focus ring on the desk           |
-| `--color-on-chrome-muted` | `text-on-chrome-muted` | `#dbc9a8` | `#dbc9a8` | Inactive bottom tabs                                        |
-| `--color-chrome-accent`   | `fill-chrome-accent`   | `#f2c75c` | `#f2c75c` | Bright gilt: the brand mark's spark, the current bottom tab |
+| Token                     | Utility                | Light     | Dark      | Usage                                                                                                  |
+| ------------------------- | ---------------------- | --------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `--color-chrome`          | `bg-chrome`            | `#1e3a2f` | `#18302a` | Desk: page container, header, bottom tab bar                                                           |
+| `--color-chrome-edge`     | `border-chrome-edge`   | `#0e1f18` | `#0e1f18` | The bottom tab bar's top seam                                                                          |
+| `--color-on-chrome`       | `text-on-chrome`       | `#f6ead2` | `#f6ead2` | Text and mark on the desk; focus ring on the desk; inactive tabs' fill at 7% (13% on hover)            |
+| `--color-on-chrome-muted` | `text-on-chrome-muted` | `#dbc9a8` | `#dbc9a8` | Inactive book tabs and bottom tabs                                                                     |
+| `--color-chrome-accent`   | `fill-chrome-accent`   | `#f2c75c` | `#f2c75c` | Bright gilt: the brand mark's spark, the current bottom tab, inactive tabs' edge, a card's stepper rim |
 
-## Color — gilt and ribbons
+## Color — gilt and selection
 
-| Token                | Utility                             | Light     | Dark      | Usage                                                                                                                  |
-| -------------------- | ----------------------------------- | --------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `--color-gilt`       | `text-gilt` `bg-gilt` `border-gilt` | `#6b4c0e` | `#f2c75c` | The book's tooling: double frame, spine, section rules and counts, card quantities, format-tag border, open zone count |
-| `--color-ribbon`     | `bg-ribbon`                         | `#c8441f` | `#c8441f` | The current ribbon (vermilion)                                                                                         |
-| `--color-ribbon-alt` | `bg-ribbon-alt`                     | `#2a7a72` | `#2a7a72` | The other ribbons (sea green)                                                                                          |
-| `--color-on-ribbon`  | `text-on-ribbon`                    | `#fff7e6` | `#fff7e6` | Text on the ribbons                                                                                                    |
+| Token                 | Utility                                     | Light            | Dark             | Usage                                                                                                                                                                                    |
+| --------------------- | ------------------------------------------- | ---------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--color-gilt`        | `text-gilt` `bg-gilt` `border-gilt`         | `#6b4c0e`        | `#f2c75c`        | The book's tooling: double frame (book and current tab), spine, section rules and counts, card quantities, collection totals, count badges, format-tag border, advanced filters' outline |
+| `--color-select`      | `border-select` `ring-select` `text-select` | `#2a7a72`        | `#6cc4b8`        | Sea green: the edge or ring of what is selected (filters, open zone and collection view, currency, tag filter)                                                                           |
+| `--color-select-soft` | `bg-select-soft`                            | sea green at 15% | sea green at 18% | The fill of what is selected                                                                                                                                                             |
 
 ## Color — action and state roles
 
@@ -79,7 +79,7 @@ themes, one shade deeper in dark. `--color-chrome-edge`, `--color-on-chrome`,
 | `--color-primary` / `-hover`           | `#c8441f` / `#a83818` | `#c8441f` / `#d9552f` | Vermilion: the one primary action per screen (Edit, Save)                        |
 | `--color-on-primary`                   | `#fff7e6`             | `#fff7e6`             | Text and icons on primary                                                        |
 | `--color-accent`                       | `#9e3f13`             | `#ff8a57`             | Rubric: section names, links, content-tab rule, open bookmark and entry edge     |
-| `--color-accent-soft`                  | rubric at 12%         | rubric at 15%         | Selected and hovered contents entries, text selection                            |
+| `--color-accent-soft`                  | rubric at 12%         | rubric at 15%         | Hovered contents entries, text selection, the command palette's cursor           |
 | `--color-focus`                        | `#7d5a12`             | `#f2c75c`             | Keyboard focus ring in gilt (parchment on the desk, rubric in the profile panel) |
 | `--color-secondary` / `-hover`         | `surface-2` / `-3`    | `surface-2` / `-3`    | Aliases of the raised and pressed surfaces                                       |
 | `--color-switch-on`                    | `#8c6a3a`             | `#8f6b3a`             | Worn-gilt "on" track of the effects switch                                       |
@@ -88,11 +88,11 @@ themes, one shade deeper in dark. `--color-chrome-edge`, `--color-on-chrome`,
 | `--color-warning` / `-hover` / `-soft` | `#7a4a08` / `#643d07` | `#efbf6c` / `#f3cc8a` | Editing, unsaved, missing cards, commander tags                                  |
 
 `--color-on-success`, `--color-on-danger` and `--color-on-warning` are `#ffffff` in light and
-`#231d1a` in dark.
+`#231d1a` in dark (a dark ink, not the desk).
 
 Blue, red, green, yellow and purple already mean mana, so the chrome never uses them as
-brand colour; vermilion sits near red, so it only ever fills chrome (the primary button and
-the current ribbon), never a pip, and the danger role stays a crimson with its own icon and
+brand colour; vermilion sits near red, so it only ever fills chrome (the primary button, the
+add button on hover, a card's plus), never a pip, and the danger role stays a crimson with its own icon and
 words. Status colours always travel with a label or an icon.
 
 ### Buttons
@@ -103,12 +103,12 @@ Hover is a colour step and press a small scale; no lift, glow or coloured shadow
 
 ## Typography
 
-| Token            | Utility        | Value                                                           | Usage                                                                        |
-| ---------------- | -------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `--font-sans`    | `font-sans`    | `'Alegreya Sans', ui-sans-serif, system-ui, …`                  | Body and interface (applied to `body`)                                       |
-| `--font-display` | `font-display` | `'Cinzel Variable', ui-serif, Georgia, serif`                   | Section names, counts, card quantities, ribbons, format tags. Roman capitals |
-| `--font-decor`   | `font-decor`   | `'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', …` | The wordmark and the open deck's title only                                  |
-| `--font-book`    | `font-book`    | `'Alegreya Variable', ui-serif, Georgia, serif`                 | Deck names in the contents, card names in the list                           |
+| Token            | Utility        | Value                                                           | Usage                                                                       |
+| ---------------- | -------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `--font-sans`    | `font-sans`    | `'Alegreya Sans', ui-sans-serif, system-ui, …`                  | Body and interface (applied to `body`)                                      |
+| `--font-display` | `font-display` | `'Cinzel Variable', ui-serif, Georgia, serif`                   | Section names, counts, card quantities, format tags, panel titles. Capitals |
+| `--font-decor`   | `font-decor`   | `'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', …` | The wordmark and the open deck's title only                                 |
+| `--font-book`    | `font-book`    | `'Alegreya Variable', ui-serif, Georgia, serif`                 | Deck names in the contents, card names in the list                          |
 
 > The namespace is `--font-*` (Tailwind v4), **not** `--font-family-*` (v3).
 
@@ -136,14 +136,17 @@ line-height and letter-spacing. They **add to** (never replace) the built-in
 Alegreya Sans is used at 400 and 500 for text. The display faces are set at 700 by one rule in
 `components.css` (the "Grimório" section), the only weight above 600 in the app
 (`heavyWeights: 1` in `scripts/style-baseline.json`). The open deck's title is 24px, 32px from
-`lg`; section names 16px; counts 18px; the wordmark 21px; ribbons 13px at 600; format tags
-12px at 600. Capitals come from Cinzel's letterforms, lightly tracked (0.03-0.05em), never
+`lg`; section names 18px; counts 20px; the wordmark 21px; the collection's totals 22px; panel
+titles 17px; format tags 13px at 600. Tab labels are Alegreya Sans 14px (the current tab
+semibold), field labels (`.form-label`) 15px at 500, and 13px (`text-xs`) is the floor for any
+interface text. Capitals come from Cinzel's letterforms, lightly tracked (0.03-0.05em), never
 from `text-transform`; interface labels are sentence case and capitals elsewhere appear only
 where the game's own data uses them (set and language codes), `uppercase: 4`.
 
-> `body` sets `font-variant-numeric: tabular-nums`, and every element in a book face (Cinzel,
-> Cinzel Decorative, Alegreya) sets `lining-nums tabular-nums`, so figures stand on the line
-> and do not jitter as they change.
+> `body` sets `font-feature-settings: 'lnum' 1`, so every figure stands on the line (Alegreya
+> Sans draws old-style figures, where a 0 reads as an o), and `tabular-nums` still adds on.
+> Every element in a book face (Cinzel, Cinzel Decorative, Alegreya) also sets
+> `lining-nums tabular-nums`.
 
 ### Icons
 
@@ -160,9 +163,9 @@ The world's components are classes in [`components.css`](../src/style/components
 
 | Class                                                       | Usage                                                                                                                            |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `.page-container` / `.header-container`                     | The leather desk and the header lying on it                                                                                      |
+| `.page-container` / `.header-container`                     | The felt desk and the header lying on it                                                                                         |
 | `.main-content`                                             | The book: from `sm`, a page in a 4px double gilt frame, 8px corners, lifted off the desk                                         |
-| `.tab-button` / `-active`                                   | Ribbons hanging from the desk (from `sm`): sea green, swallowtail; the current one vermilion and longer                          |
+| `.tab-button` / `-active`                                   | The book's tabs (from `sm`), standing on the header's bottom edge; the current one is the page in the double gilt frame          |
 | `.bottom-tab-bar` / `-button-active`                        | The phone's bottom bar on the desk; the current tab in bright gilt                                                               |
 | `.book-spread`                                              | The deck manager from `lg`: left page `surface-0`, 2px gilt spine, right page `surface-1`; ruled contents entries and page notes |
 | `.deck-list-pinned`                                         | The contents' name, search and tag filter, pinned from `lg`                                                                      |
@@ -237,8 +240,8 @@ every Tailwind `transition-*` utility (`--default-transition-timing-function`) a
 of the tokens below. Transitions name what they animate (`transition-colors`,
 `transition-[transform,opacity]`, or plain `transition`, which leaves layout properties
 alone); `transition-all` is not used. Looping animation is kept for loading skeletons only.
-The world's one authored motion is an inactive ribbon hanging 8px longer on hover (padding,
-200ms); elsewhere hover moves at most 2px and never scales, and everything decorative checks `motionEnabled`
+Hover is a colour step (the inactive book tabs brighten over 150ms); hover moves at most 2px
+and never scales, and everything decorative checks `motionEnabled`
 (the effects toggle folded with `prefers-reduced-motion`).
 
 | Token               | Value   | Use                   |

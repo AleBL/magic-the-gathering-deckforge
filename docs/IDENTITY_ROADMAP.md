@@ -13,9 +13,9 @@ never mix.
 
 | Job                  | Today                        | Suggested        | Why                                                                                   |
 | -------------------- | ---------------------------- | ---------------- | ------------------------------------------------------------------------------------- |
-| My decks (ribbon)    | `LuLayers`                   | `LuBookOpen`     | Your decks are the open book.                                                         |
-| Collection (ribbon)  | `LuPackageOpen`              | `LuLibraryBig`   | The collection is the library the decks are drawn from.                               |
-| Search (ribbon)      | `LuSearch`                   | `LuSearch`       | Already right; searching stays the familiar magnifier.                                |
+| My decks (tab)       | `LuLayers`                   | `LuBookOpen`     | Your decks are the open book.                                                         |
+| Collection (tab)     | `LuPackageOpen`              | `LuLibraryBig`   | The collection is the library the decks are drawn from.                               |
+| Search (tab)         | `LuSearch`                   | `LuSearch`       | Already right; searching stays the familiar magnifier.                                |
 | Format verdict (tag) | `LuCheck` / `LuX` in the tag | `LuScrollText`   | In Deck Doctor's summary, where the verdict is explained, the rules read as a scroll. |
 | Deck notes tab       | `LuPencil`                   | `LuFeather`      | Notes written with a quill in the margin; a pencil also means "rename".               |
 | Version history      | `LuHistory`                  | `LuScroll`       | The deck's record of changes, kept like a chronicle.                                  |
@@ -33,16 +33,16 @@ Rules that hold for any new icon:
   filled glyph.
 - **A label travels with it.** An icon that changes meaning (an open book for "My decks")
   keeps its text label until people have learned it, and always keeps its accessible name.
-- **Ornaments are not icons.** The gilt rules, the double frame and the ribbons are drawn in
-  CSS; they never shrink into a pictogram.
+- **Ornaments are not icons.** The gilt rules, the double frame and the book's tabs are drawn
+  in CSS; they never shrink into a pictogram.
 - **App icon.** `resources/icon.svg` is still the anvil and card on graphite. The next step is
-  the same shapes in parchment with the gilt spark on the leather desk (`#2a211d`), so the
+  the same shapes in parchment with the gilt spark on the felt desk (`#1e3a2f`), so the
   installed app matches the header.
 
 ## Future themes
 
 Every theme is a set of values for the same roles (`surface-*`, `fg*`, `line*`, `chrome*`,
-`gilt`, `ribbon*`, `accent`, status colours), switched by an attribute on `<html>` the way
+`gilt`, `select*`, `accent`, status colours), switched by an attribute on `<html>` the way
 `html.dark` works today. Components never change. Every theme has to:
 
 - pass `e2e/contrast.spec.ts` (the spec would loop over themes instead of light and dark);
@@ -55,13 +55,22 @@ there are more than two, with "Match system" as the first entry.
 
 | Theme                          | Desk and pages                                                | Who it is for                                                                       |
 | ------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| **Parchment** (current light)  | Leather desk, cream pages, gilt and vermilion                 | Daylight, the default for light systems.                                            |
-| **Candlelight** (current dark) | Leather desk, candle-lit dark pages, bright gilt              | Evening sessions, the default for dark systems.                                     |
+| **Parchment** (current light)  | Green felt desk, cream pages, gilt, vermilion and sea green   | Daylight, the default for light systems.                                            |
+| **Candlelight** (current dark) | Green felt desk, candle-lit dark pages, bright gilt           | Evening sessions, the default for dark systems.                                     |
+| **Leather desk**               | The dark leather desk and the hanging ribbons of round 7      | Those who preferred the round-7 Grimório before the felt and the tabs.              |
 | **Illuminated**                | Pages with a coloured frame and illuminated initials          | Players who want even more ornament (the round-6 "Manuscrito iluminado" variation). |
 | **Rulebook**                   | Colour-coded chapter bands and thumb tabs on bright pages     | Players who want a board-game rulebook's energy (the round-6 "Livro moderno").      |
 | **High contrast**              | Black desk, white pages, 2px rules, no ornament               | Low vision and bright sunlight at the table; aims for WCAG AAA on text.             |
 | **Caixa de deck**              | Petrol band, divider tabs, white labels                       | The second staging round, kept as an option for those who preferred it.             |
 | **Forge** / **Binder**         | Steel and leather with bronze / cream paper with serif titles | The first staging round and the 0.11 release look, kept as options.                 |
+
+## Screen ideas
+
+- **Search results on a playmat** (round 8, option S3). The result cards lying on a dark felt
+  mat inside the page while the search tools stay on the parchment, for a table's atmosphere.
+  The user liked the idea but found the mat too dark against the light theme; a later version
+  could try a lighter or tinted mat, only a frame around the grid, or the mat in the dark
+  theme only.
 
 Separate from themes, and worth doing first: a **colour-blind-safe mana palette** for charts
 and pips (already validated for one pair in `variables.css`), offered as a setting that works

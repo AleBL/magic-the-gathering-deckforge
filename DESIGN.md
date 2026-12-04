@@ -1,33 +1,34 @@
 ---
 name: MTG Deck Forge
-description: A grimoire open on a leather desk for building, testing and keeping Magic decks, offline first.
+description: A grimoire open on a card table's green felt for building, testing and keeping Magic decks, offline first.
 colors:
-  parchment-ground: '#efe2c4'
-  parchment-page: '#fcf6e8'
-  parchment-raised: '#e6d6b3'
-  parchment-pressed: '#dac7a0'
+  parchment-ground: '#f3ead6'
+  parchment-page: '#fffbf2'
+  parchment-raised: '#eae0c9'
+  parchment-pressed: '#ddd0b4'
   gall-ink: '#1f160f'
-  gall-ink-secondary: '#46331f'
-  gall-ink-muted: '#5a432f'
+  gall-ink-secondary: '#3b2a18'
+  gall-ink-muted: '#4a3624'
   candle-ground: '#2f2620'
   candle-page: '#3a2f28'
   candle-raised: '#443830'
   candle-pressed: '#4f4238'
   candle-ink: '#f6ead2'
-  candle-ink-secondary: '#e0cfb0'
-  candle-ink-muted: '#ccb89a'
-  leather-desk: '#2a211d'
-  leather-desk-dark: '#231d1a'
-  leather-edge: '#120e0c'
+  candle-ink-secondary: '#ecdcbd'
+  candle-ink-muted: '#dccaa9'
+  felt-desk: '#1e3a2f'
+  felt-desk-dark: '#18302a'
+  felt-edge: '#0e1f18'
   on-desk: '#f6ead2'
   on-desk-muted: '#dbc9a8'
   bright-gilt: '#f2c75c'
   gilt: '#6b4c0e'
-  vermilion-ribbon: '#c8441f'
+  vermilion: '#c8441f'
   vermilion-deep: '#a83818'
   vermilion-lit: '#d9552f'
-  sea-green-ribbon: '#2a7a72'
-  on-ribbon: '#fff7e6'
+  on-vermilion: '#fff7e6'
+  sea-green: '#2a7a72'
+  sea-green-bright: '#6cc4b8'
   rubric: '#9e3f13'
   rubric-bright: '#ff8a57'
   worn-gilt: '#8c6a3a'
@@ -64,10 +65,16 @@ typography:
     fontWeight: 700
     lineHeight: 1
     fontFeature: 'lnum, tnum'
-  ribbon-label:
+  tab-label:
     fontFamily: "'Alegreya Sans', ui-sans-serif, system-ui, sans-serif"
     fontSize: '14px'
     fontWeight: 500
+  total:
+    fontFamily: "'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '22px'
+    fontWeight: 700
+    lineHeight: 1
+    fontFeature: 'lnum, tnum'
   format-tag:
     fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
     fontSize: '12px'
@@ -85,9 +92,14 @@ typography:
     fontSize: '0.9375rem'
     fontWeight: 400
     lineHeight: 1.6
+  field-label:
+    fontFamily: "'Alegreya Sans', ui-sans-serif, system-ui, sans-serif"
+    fontSize: '0.9375rem'
+    fontWeight: 500
+    lineHeight: 1.375
   label:
     fontFamily: "'Alegreya Sans', ui-sans-serif, system-ui, sans-serif"
-    fontSize: '0.75rem'
+    fontSize: '0.8125rem'
     fontWeight: 500
     lineHeight: 1.4
 rounded:
@@ -106,13 +118,21 @@ spacing:
   2xl: '48px'
 components:
   button-primary:
-    backgroundColor: '{colors.vermilion-ribbon}'
-    textColor: '{colors.on-ribbon}'
+    backgroundColor: '{colors.vermilion}'
+    textColor: '{colors.on-vermilion}'
     rounded: '{rounded.lg}'
     padding: '8px 16px'
   button-primary-hover:
     backgroundColor: '{colors.vermilion-deep}'
-    textColor: '{colors.on-ribbon}'
+    textColor: '{colors.on-vermilion}'
+  button-add:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.rubric}'
+    rounded: '{rounded.lg}'
+    height: '36px'
+  button-add-hover:
+    backgroundColor: '{colors.vermilion}'
+    textColor: '{colors.on-vermilion}'
   button-secondary:
     backgroundColor: '{colors.parchment-page}'
     textColor: '{colors.gall-ink}'
@@ -124,22 +144,29 @@ components:
     padding: '8px 16px'
   button-danger:
     backgroundColor: '{colors.fail-crimson}'
-    textColor: '{colors.on-ribbon}'
+    textColor: '{colors.on-vermilion}'
     rounded: '{rounded.lg}'
     padding: '8px 16px'
   desk-header:
-    backgroundColor: '{colors.leather-desk}'
+    backgroundColor: '{colors.felt-desk}'
     textColor: '{colors.on-desk}'
     height: '56px'
-  ribbon:
-    backgroundColor: '{colors.sea-green-ribbon}'
-    textColor: '{colors.on-ribbon}'
-    typography: '{typography.ribbon-label}'
-    padding: '16px 16px 36px'
-  ribbon-current:
-    backgroundColor: '{colors.vermilion-ribbon}'
-    textColor: '{colors.on-ribbon}'
-    padding: '16px 16px 36px'
+  book-tab:
+    textColor: '{colors.on-desk-muted}'
+    typography: '{typography.tab-label}'
+    rounded: '{rounded.lg}'
+    padding: '9px 18px'
+  book-tab-current:
+    backgroundColor: '{colors.parchment-ground}'
+    textColor: '{colors.gall-ink}'
+    typography: '{typography.tab-label}'
+    rounded: '{rounded.lg}'
+    padding: '8px 20px 14px'
+  chip-selected:
+    backgroundColor: 'rgb(42 122 114 / 0.15)'
+    textColor: '{colors.gall-ink}'
+    rounded: '{rounded.full}'
+    padding: '6px 12px'
   book-page-left:
     backgroundColor: '{colors.parchment-ground}'
     textColor: '{colors.gall-ink}'
@@ -192,7 +219,9 @@ Direction for every UI change. Token names and values live in
 suggestions and future themes are in [docs/IDENTITY_ROADMAP.md](docs/IDENTITY_ROADMAP.md).
 
 This is a staging experiment. It records the world as built on `ux/11-grimoire-world`; the
-user may still revise it. The worlds before it, **Caixa de deck** (petrol band, divider tabs,
+user may still revise it. Round 8 (2026-12-04) moved the desk to green felt, replaced the
+ribbons with the book's tabs, gave selection its own sea green and reworked the search and
+collection screens; the sections below describe that state. The worlds before it, **Caixa de deck** (petrol band, divider tabs,
 white labels), **The Forge** (ash and steel, leather band, bronze) and the older **Binder**
 (cream paper, warm graphite, a serif), are gone from the app and survive only as proposed theme
 options in the roadmap.
@@ -201,9 +230,9 @@ options in the roadmap.
 
 **Creative North Star: "Grimório"**
 
-The app is a grimoire open on a leather desk. Dark leather surrounds everything in both themes;
-the header lies on it with the mark and wordmark in parchment, and ribbons hang from its top
-edge over the book to mark the section you are in. From `sm` up the content is the book: a
+The app is a grimoire open on a card table. Deep green felt surrounds everything in both
+themes; the header lies on it with the mark and wordmark in parchment, and the book's tabs rise
+from its bottom edge, the current one cut from the page itself. From `sm` up the content is the book: a
 parchment page framed in a double gilt rule, lying on the desk with a deep shadow. In the deck
 manager the two panes become facing pages, the contents of your decks on the darker left page
 and the open deck on the right, with a gilt spine between them. Light mode is cream
@@ -211,7 +240,7 @@ parchment; dark mode is candle-lit parchment, darker but still warm and a step l
 the desk around it.
 
 The world answers the user's round-5 request for more colour, more game atmosphere and a
-different organisation: the screens are reorganised as a book with ribbons, while controls,
+different organisation: the screens are reorganised as a book with tabs, while controls,
 fields and dialogs stay standard Operate-mode interface. Card art still leads wherever a card
 is shown, and mana colours still mean colour identity and nothing else.
 
@@ -229,55 +258,67 @@ catalog challengers), code-led.
 
 **Key Characteristics:**
 
-- Leather desk around a parchment book, in both themes; cream pages light, candle-lit pages dark.
-- Ribbons for navigation, all one length: sea green, the current one vermilion. Labels in
-  Alegreya Sans 14px, mixed case, centred in the ribbon's body.
-- The deck manager has no title band (the current ribbon names the section). With a deck open,
+- A green felt desk around a parchment book, in both themes; light cream pages, candle-lit
+  pages dark.
+- The book's tabs for navigation: the others are faint parchment tabs on the felt, the current
+  one is the page itself in the double gilt frame, running into the page. Labels in Alegreya
+  Sans 14px, mixed case.
+- The deck manager has no title band (the current tab names the section). With a deck open,
   its version history and the contents-page toggle are icon buttons in the deck's action row,
   which sits on the title's line; with no deck open a slim row keeps New deck and Import/Export.
-- Tailwind's small steps are one notch up (`text-xs` 13px, `text-sm` 15px), card names read at
-  16px and section names at 18px.
+- Tailwind's small steps are one notch up (`text-xs` 13px, `text-sm` 15px), and 13px is the
+  floor: nothing in the interface is set smaller. Card names read at 16px, section names at
+  18px, field labels at 15px in the secondary ink.
+- Lining figures everywhere: the body sets `font-feature-settings: 'lnum'`, so a 0 never reads
+  as an o.
 - Alegreya and Alegreya Sans have short lowercase letters, so the body sets
   `font-size-adjust: 0.5`: their x-height becomes half the font size and small text reads at
   its size. Cinzel's capitals opt out (`font-size-adjust: none`).
-- Vermilion for the primary action and the current ribbon; rubric red-orange for section names,
-  links and selection; gilt for frames, rules, counts and focus.
-- Four faces: Cinzel Decorative for the wordmark and the open deck's title, Cinzel capitals for
-  section names, counts, ribbons and format tags, Alegreya for deck and card names, Alegreya
-  Sans for the interface.
+- Two colours, two jobs: vermilion for actions (the primary button, adding a card), sea green
+  for what is selected (a pressed filter, the open view, the chosen currency). Rubric
+  red-orange for section names and links; gilt for frames, rules, counts and focus.
+- Four faces: Cinzel Decorative for the wordmark, the open deck's title and the collection's
+  totals, Cinzel capitals for section names, counts, format tags and panel titles, Alegreya for
+  deck and card names, Alegreya Sans for the interface.
 - The deck manager as a two-page spread with a gilt spine; sections ruled in gilt.
 
 ## Colors
 
-Parchment and oak-gall ink inside, leather outside, three tooled colours (vermilion, sea green,
-gilt); every other hue belongs to mana or to status.
+Parchment and oak-gall ink inside, green felt outside, three tooled colours (vermilion, sea
+green, gilt); every other hue belongs to mana or to status.
 
 ### Primary
 
-- **Vermilion Ribbon** (`vermilion-ribbon`, the same in both themes): the primary button (Edit,
-  Save) and the current ribbon, with `on-ribbon` parchment-white text. Hover is a step deeper
-  in light (`vermilion-deep`) and a step brighter in dark (`vermilion-lit`). Vermilion sits
-  near mana red, so it only ever fills chrome, never a pip.
+- **Vermilion** (`vermilion`, the same in both themes): the action. The primary button (Edit,
+  Save, Search), the add button's hover and the plus on a card's quantity control, with
+  `on-vermilion` parchment-white text. Hover is a step deeper in light (`vermilion-deep`) and a
+  step brighter in dark (`vermilion-lit`). A primary waiting for input stays vermilion at 55%
+  opacity rather than turning beige. Vermilion sits near mana red, so it only ever fills
+  chrome, never a pip.
 - **Rubric** (`rubric` light, `rubric-bright` dark): vermilion as ink. Section names, links,
-  the content-tab rule, the open zone bookmark's edge, the open contents entry and text
+  the content-tab rule, the add button's outline and label, the open contents entry and text
   selection (`accent-soft`, the rubric at 12-15%).
 
 ### Secondary
 
-- **Sea Green Ribbon** (`sea-green-ribbon`): the ribbons for the sections you are not in, with
-  `on-ribbon` text. Nothing else uses it.
+- **Sea Green** (`select`: `sea-green` light, `sea-green-bright` dark): what is selected. A
+  pressed colour or type filter, the open zone bookmark's and collection view's outline, the
+  chosen currency, the advanced filters while open or set, the deck list's tag filter. The
+  fill is `select-soft` (15-18%), the edge or ring the full colour.
 - **Gilt** (`gilt` light, `bright-gilt` dark): the book's tooling. The double frame round the
-  book, the spine, the rule after each section name, section counts, card quantities, the
-  format tag's border, the open zone's count and the keyboard focus ring.
+  book and the current tab, the spine, the rule after each section name, section counts, card
+  quantities, the collection's totals, every count badge, the format tag's border, the advanced
+  filters' outline and the keyboard focus ring.
 - **Bright Gilt** (`bright-gilt`): also the desk's own accent in both themes: the spark in the
-  brand mark and the current tab of the phone's bottom bar.
+  brand mark, the faint edge of the inactive tabs, the rim of a card's quantity control and the
+  current tab of the phone's bottom bar.
 
 ### Tertiary
 
-- **Leather Desk** (`leather-desk` light, `leather-desk-dark` dark, `leather-edge` for its
-  seam with the phone bar): the page container, the header and the bottom bar. Text on it is
-  `on-desk` parchment, quieter text `on-desk-muted`. Focus on the desk is parchment, because
-  the light theme's dark gilt would not reach 3:1 against leather.
+- **Felt Desk** (`felt-desk` light, `felt-desk-dark` dark, `felt-edge` for its seam with the
+  phone bar): the card table's green felt. The page container, the header and the bottom bar.
+  Text on it is `on-desk` parchment, quieter text `on-desk-muted`. Focus on the desk is
+  parchment, because the light theme's dark gilt would not reach 3:1 against the felt.
 - **Worn Gilt** (`worn-gilt`, `worn-gilt-dark`): the "on" track of the effects switch, quieter
   than the gilt so a setting never outshines the work.
 
@@ -289,7 +330,8 @@ gilt); every other hue belongs to mana or to status.
 - **Candle-lit parchment** (`candle-ground`, `-page`, `-raised`, `-pressed`): the dark theme.
   Each step reads about 1.14-1.17:1 against the next.
 - **Oak-gall ink / Candle ink** (`gall-ink-*` light, `candle-ink-*` dark): primary, secondary
-  and muted text. Lines are the primary text at 15-16% and 27-30% alpha.
+  and muted text. Secondary and muted sit close to the primary on purpose: small text keeps
+  its contrast. Lines are the primary text at 15-22% and 27-40% alpha.
 - All Tailwind grey families (gray, slate, zinc) resolve to the one parchment ramp.
 
 ### Status
@@ -304,17 +346,18 @@ gilt); every other hue belongs to mana or to status.
 never uses them as brand colour; charts draw magnitude in the parchment ramp, not blue.
 
 **The Three Tools Rule.** The book's colours are vermilion, sea green and gilt, nothing else.
-Vermilion fills only the primary action and the current ribbon; sea green fills only the other
-ribbons; gilt draws lines, counts and focus and fills only the open zone's count.
+Vermilion is action: it fills only the primary button, the add button on hover and a card's
+plus. Sea green is selection: a tint and an edge, never a solid fill. Gilt draws lines, counts
+and focus and fills only counts.
 
 **The Roles Not Shades Rule.** Components use the semantic roles (`surface-*`, `fg*`, `line*`,
-`primary`, `accent`, `gilt`, `ribbon*`, `chrome*`), which switch under `html.dark`. No `dark:`
+`primary`, `accent`, `select*`, `gilt`, `chrome*`), which switch under `html.dark`. No `dark:`
 pairs for colour.
 
 ## Typography
 
-**Display Font:** Cinzel Decorative (wordmark, open deck's title) and Cinzel (section names,
-counts, ribbons, format tags), with Georgia
+**Display Font:** Cinzel Decorative (wordmark, open deck's title, collection totals) and Cinzel
+(section names, counts, format tags, panel titles), with Georgia
 **Book Font:** Alegreya (deck names in the contents, card names in the list), with Georgia
 **Body Font:** Alegreya Sans (the interface), with system-ui
 
@@ -328,12 +371,20 @@ operate. All four are self-hosted (`@fontsource`), open licence, not WotC faces.
   outranks the page title above it. The wordmark on the desk uses the same face at 21px.
 - **Section name** (Cinzel 700, 16px, 0.04em tracking): a deck section's name in rubric.
 - **Count** (Cinzel 700, 18px, 1): a section's card count in gilt at the end of its rule.
-- **Ribbon label** (Cinzel 600, 13px, 0.05em): the header ribbons.
+- **Tab label** (Alegreya Sans 500, 14px; the current tab bold): the book's tabs in the header.
+- **Total** (Cinzel Decorative, 22px, gilt): the collection's figures, followed by their label
+  in Alegreya Sans 15px.
+- **Panel title** (Cinzel 600, 17px): the advanced filters panel and sheet.
 - **Format tag** (Cinzel 600, 12px; 14px large): the format and its verdict.
 - **Book text** (Alegreya 400): deck names in the contents and card names in the list; card
   quantities take Cinzel in gilt.
-- **Body** (Alegreya Sans 400, 15px, 1.6): running text. Interface text is 14px at 500.
-- **Label** (Alegreya Sans 500-600, 12px, 1.4): zone bookmarks, meta and small controls.
+- **Body** (Alegreya Sans 400, 15px, 1.6): running text. Interface text is 15px at 500.
+- **Field label** (`.form-label`, Alegreya Sans 500, 15px, secondary ink): the label over or
+  beside a field, in the filters and in forms.
+- **Label** (Alegreya Sans 500-600, 13px, 1.4): zone bookmarks, badges, hints, meta and small
+  controls. 13px is the floor; nothing is set at 11 or 12px.
+- **Result count** (Alegreya italic, 16px): the search's "22 cartas", a caption in the book's
+  face.
 
 ### Named Rules
 
@@ -342,30 +393,47 @@ the wordmark, section names and counts); `style-baseline.json` allows one heavy-
 (`heavyWeights: 1`) and raising it needs a new decision here.
 
 **The Capitals From the Face Rule.** Capitals come only from Cinzel's own letterforms, on things
-that name a place in the book (wordmark, deck title, section names, counts, ribbons, format
+that name a place in the book (wordmark, deck title, section names, counts, format
 tags), lightly tracked (0.03-0.05em). No `text-transform`: the interface text is sentence case,
 and `uppercase` stays at 4 (set and language codes from the game's own data).
 
-**The Lining Figures Rule.** Cinzel and Alegreya draw old-style figures, where "01" reads as
-"OI". Every element set in a book face sets `lining-nums tabular-nums`, and Cinzel Decorative
-borrows its digits from Cinzel through the `Grimoire Figures` face (digits only, by
-`unicode-range`). `body` keeps `tabular-nums` for everything else.
+**The Lining Figures Rule.** Cinzel, Alegreya and Alegreya Sans draw old-style figures, where
+"01" reads as "OI" and a 0 as an o. The body sets `font-feature-settings: 'lnum' 1` (a feature
+setting, so `tabular-nums` still adds on), every element set in a book face also sets
+`lining-nums tabular-nums`, and Cinzel Decorative borrows its digits from Cinzel through the
+`Grimoire Figures` face (digits only, by `unicode-range`).
+
+**The 13px Floor Rule.** The smallest interface text is `text-xs` (13px). The old 11px labels,
+badges and hints were all raised to it; a new `text-[11px]` or `text-[12px]` needs a decision
+here.
 
 ## Layout
 
-The desk is the page container (`chrome` in both themes). The header lies on it, 64px minimum,
-with the mark and wordmark left and the profile right; from `sm` (640px) the ribbons hang from
-its top edge, centred and absolutely placed, down over the book. Below the header, from `sm`
-up, the content is the book: 4px top and 16px side and bottom margin on the desk, a 4px double
-gilt frame, 8px corners. Below `sm` the page fills the screen and the ribbons become the bottom
-tab bar on the desk.
+The desk is the page container (`chrome` in both themes). The header lies on it, 56px minimum,
+with the mark and wordmark left and the profile right; from `sm` (640px) the book's tabs stand
+on its bottom edge, centred and absolutely placed, and the current one reaches 8px down through
+the book's margin and frame into the page. Below the header, from `sm` up, the content is the
+book: 4px top and 16px side and bottom margin on the desk, a 4px double gilt frame, 8px
+corners, no top padding of its own. Below `sm` the page fills the screen and the tabs become
+the bottom tab bar on the desk.
 
 My decks is a two-page spread from `lg` (1024px): a 300px (320px from `xl`) contents page on
 the left in the ground colour, a 2px gilt spine, and the open deck on the right in the panel
 colour, with no gap or card frames between them. Below `lg` the panes stack as panels. The
 rail's name, search and tag filter stay pinned at the top of the contents page while the decks
-scroll under them. Search is a field, a filter row and the card grid. Spacing runs on an 8px
-base (`spacing` tokens). Touch targets are at least 44px below `sm`.
+scroll under them.
+
+Search is compact: a 44px field with the Search button, the colour and type filters, then one
+row with the advanced filters, the size picker (no caption; the group keeps its name for screen
+readers), the result count and the sort. The cards start about 60px higher than before. Under
+each card, the add button takes the card's width.
+
+The collection's header holds the title, the owned / wishlist tabs standing on its rule, and the
+More, View and Hide-tools buttons. Below it, without boxes: the totals as one line of text, add
+by set and number on one line (label, field, button; the hint in the field's tooltip from `sm`),
+then the filters under a strong hairline, then the cards.
+
+Spacing runs on an 8px base (`spacing` tokens). Touch targets are at least 44px below `sm`.
 
 ## Elevation & Depth
 
@@ -384,11 +452,13 @@ Gently rounded controls (8px buttons, 6px theme options, 12px panels, modals and
 full pills for avatars and switches). The book is an 8px-cornered page in a double rule. The
 world adds two silhouettes:
 
-- **The ribbon:** a square-topped band with a swallowtail cut (`clip-path` notch at 80% of its
-  height). The current ribbon hangs 24px longer than the rest; hovering an inactive ribbon
-  lengthens it by 8px over 200ms, the world's one authored motion.
-- **The bookmark:** a zone tab with 6px top corners rising from the zone row; the open one
-  takes the page colour, a rubric outline on top and sides, and covers the rule by 1px.
+- **The book tab:** 8px top corners, no bottom edge. The others are parchment at 7% on the
+  felt with a faint bright-gilt edge, brightening on hover; the current one takes the page
+  colour and the book's 4px double gilt frame on top and sides, and runs 8px down into the
+  page so tab and page are one piece.
+- **The bookmark:** a zone tab with 6px top corners rising from a rule; the open one takes the
+  page colour, a sea-green outline on top and sides, its count in solid gilt, and covers the
+  rule by 1px. The deck's zones and the collection's owned / wishlist views both use it.
 
 The contents page drops card shapes: each deck is a ruled entry on a dotted hairline, the open
 one tinted rubric with a solid rubric underline. Format tags are square-cornered (4px) with a
@@ -400,7 +470,13 @@ gilt border, like a stamped label, not a pill.
 
 - **Shape:** gently rounded (8px), 44px minimum height on phones.
 - **Primary:** vermilion with parchment-white text in both themes. One per screen; the deck's
-  Edit button is the main example.
+  Edit button is the main example. Disabled, it stays vermilion at 55% opacity.
+- **Add (search results):** the card's width, 36px, the label semibold 15px in rubric on the
+  page colour with a 1.5px rubric outline; vermilion with white text on hover.
+- **Advanced filters:** a tool, not a tag: 1.5px gilt outline, gilt filter icon, 15px semibold
+  label; sea-green tint and edge while open or while any filter is set.
+- **Quantity on a card:** a dark pill with a bright-gilt rim; minus in white, plus a solid
+  vermilion circle, 28px from `sm` (32px on touch).
 - **Hover / Press:** a colour step, a 0.98 press scale. No lift or glow.
 - **Secondary / Ghost / Danger:** panel with a strong hairline; text only; fail crimson.
   Destructive actions live in menus and ask for confirmation. Colour never encodes which
@@ -408,11 +484,11 @@ gilt border, like a stamped label, not a pill.
 
 ### Navigation
 
-- **Ribbons (from `sm`):** Cinzel labels on sea-green swallowtail ribbons hanging from the top
-  of the desk; the current one vermilion and longer. Focus on them is parchment.
+- **Book tabs (from `sm`):** Alegreya Sans labels with their icons; the current tab is the
+  page, its icon in rubric. Focus on them is parchment.
 - **Content tabs (Cards, Strategy, Stats):** text tabs on a hairline; the current one takes ink
   and a 2px rubric rule.
-- **Bottom tabs (phone):** icon over label on the leather bar; inactive in `on-desk-muted`, the
+- **Bottom tabs (phone):** icon over label on the felt bar; inactive in `on-desk-muted`, the
   current one bright gilt.
 
 ### Book spread (signature)
@@ -432,7 +508,22 @@ Cinzel numerals and the name in Alegreya.
 
 A deck's zones (main deck, sideboard, maybe, tokens) as bookmarks on one row, each with its
 count in a small 4px-cornered tab. Inactive bookmarks are raised parchment with secondary text;
-the open one is page-coloured with a rubric outline and its count turns solid gilt.
+the open one is page-coloured with a sea-green outline and its count turns solid gilt. The
+collection's owned / wishlist views use the same bookmarks a size up (15px), standing on the
+collection header's rule.
+
+### Filters
+
+The colour filters show every mana pip in its colour; the selected one takes a sea-green ring
+(a tint and edge in the phone sheet). Type chips and the advanced panel's own choices use the
+sea-green tint and edge when selected. Field labels are `.form-label`; the panel's title is
+Cinzel 17px.
+
+### Collection totals
+
+One line of text: each figure in gilt Cinzel Decorative (22px) followed by its label (15px,
+secondary ink), a gilt middle dot between them from `sm` (CSS generated, hidden from screen
+readers), the USD / EUR choice at the end. Replaces the three stat boxes.
 
 ### Format tag
 
@@ -464,18 +555,21 @@ desk. It replaced the Planeswalker symbol.
   digits on `Grimoire Figures`.
 - **Do** show a deck's format and legality with the format tag, wherever a deck is listed or
   opened.
-- **Do** move between sections with ribbons and between zones with bookmarks; head deck
-  sections with a rubric name, a gilt rule and a gilt count.
-- **Do** keep one curve (`--ease-out`), short durations and named transitions; the ribbon's
-  lengthening is the only authored motion, and loops are for live state only.
+- **Do** move between sections with the book's tabs and between zones and collection views
+  with bookmarks; head deck sections with a rubric name, a gilt rule and a gilt count.
+- **Do** keep one curve (`--ease-out`), short durations and named transitions; loops are for
+  live state only.
+- **Do** mark selection with the sea-green tint and edge (`select-soft`, `select`), and keep
+  vermilion for actions.
 - **Do** give every interactive element `:focus-visible` (gilt on the page, parchment on the
   desk), and keep text roles at WCAG AA in both themes.
 
 ### Don't:
 
 - **Don't** use W/U/B/R/G hues for chrome, brand or chart series that are not colour identity.
-- **Don't** fill a surface with vermilion other than the primary button and the current
-  ribbon; selected states use the rubric tint (`accent-soft`) and a rubric edge.
+- **Don't** fill a surface with vermilion other than the primary button, the add button's hover
+  and a card's plus; selected states use the sea-green tint and edge.
+- **Don't** set interface text below 13px.
 - **Don't** set any weight above 600 outside the display rule.
 - **Don't** use `text-transform` capitals or tracking on interface text; capitals come from
   Cinzel, on names of places in the book, and no kickers or eyebrow labels.
@@ -488,7 +582,9 @@ desk. It replaced the Planeswalker symbol.
 
 - Two selection controls drawn over card art still use a solid vermilion fill: the main-zone
   toggle in the card hover menu (`CardItemHoverControls`) and the playmat card's zone button
-  (`DeckStackPlaymatCard`). Every other selected state uses the rubric tint.
+  (`DeckStackPlaymatCard`). Every other selected state uses the sea-green tint.
+- The command palette's highlighted row still uses the rubric tint; it is a keyboard cursor,
+  not a selection, and was left as it was.
 - Alegreya Sans has no 600 weight, so `font-semibold` interface text renders at 700.
 
 ## Checks
