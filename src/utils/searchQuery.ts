@@ -49,7 +49,9 @@ export function buildFilterTerms(filters: SearchFilters): string[] {
   }
   if (filters.types.length > 0) terms.push(`t:${filters.types.join(' ')}`);
   if (filters.rarity) terms.push(`r:${filters.rarity}`);
-  if (filters.cmc.trim()) terms.push(`cmc=${filters.cmc.trim()}`);
+  // "7+" is the panel's last mana value: that much or more.
+  const cmc = filters.cmc.trim();
+  if (cmc) terms.push(cmc.endsWith('+') ? `cmc>=${cmc.slice(0, -1)}` : `cmc=${cmc}`);
 
   if (filters.text.trim()) terms.push(oracleMatch(filters.text));
   if (filters.excludeText.trim()) terms.push(`-${oracleMatch(filters.excludeText)}`);

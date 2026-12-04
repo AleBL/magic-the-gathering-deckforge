@@ -8,6 +8,7 @@ import CardSizeSelector from './CardSizeSelector';
 import CollectionFilterSelector from './CollectionFilterSelector';
 import SearchFilters from './SearchFilters';
 import CardFilterBar from './CardFilterBar';
+import { ActiveFilterChips } from './ActiveFilterChips';
 import CardSkeleton from './CardSkeleton';
 import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
@@ -171,7 +172,7 @@ function CardSearch({
                 setFilters={setFilters}
                 extraFilters={
                   <div>
-                    <span className="form-label">{t('search.ownership')}</span>
+                    <h3 className="rule-heading font-display mb-3">{t('search.ownership')}</h3>
                     <CollectionFilterSelector value={ownership} onChange={setOwnership} />
                   </div>
                 }
@@ -212,6 +213,15 @@ function CardSearch({
               </div>
             </div>
           </div>
+
+          {/* What the advanced panel is filtering by, at every width: on a phone the panel lives
+              in a sheet, so this is the only place the active filters show. */}
+          <ActiveFilterChips
+            filters={filters}
+            setFilters={setFilters}
+            ownership={ownership}
+            onOwnershipChange={setOwnership}
+          />
         </div>
       </div>
 
