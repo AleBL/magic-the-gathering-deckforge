@@ -371,7 +371,6 @@ const pt = {
       wishShort: 'Desejo',
       addToWishlist: 'Adicionar',
       onWishlist: 'Na lista',
-      inCollection: 'Na sua coleção',
       ownsOtherPrinting: '{{count}} no total, somando edições',
       markOwned: 'Marcar como adquirida',
       increment: 'Adicionar uma cópia',

@@ -370,7 +370,6 @@ const en = {
       wishShort: 'Want',
       addToWishlist: 'Add',
       onWishlist: 'On the list',
-      inCollection: 'In your collection',
       ownsOtherPrinting: '{{count}} in total across editions',
       markOwned: 'Mark as owned',
       increment: 'Add one copy',
