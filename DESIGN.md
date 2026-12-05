@@ -9,13 +9,13 @@ colors:
   gall-ink: '#1f160f'
   gall-ink-secondary: '#3b2a18'
   gall-ink-muted: '#4a3624'
-  candle-ground: '#2f2620'
-  candle-page: '#3a2f28'
-  candle-raised: '#443830'
-  candle-pressed: '#4f4238'
-  candle-ink: '#f6ead2'
-  candle-ink-secondary: '#ecdcbd'
-  candle-ink-muted: '#dccaa9'
+  slate-ground: '#17211e'
+  slate-page: '#1e2a26'
+  slate-raised: '#26332e'
+  slate-pressed: '#2f3d37'
+  slate-ink: '#f2ead6'
+  slate-ink-secondary: '#e0d6c0'
+  slate-ink-muted: '#cbc0a8'
   felt-desk: '#1e3a2f'
   felt-desk-dark: '#18302a'
   felt-edge: '#0e1f18'
@@ -121,6 +121,12 @@ typography:
     fontWeight: 400
     lineHeight: 1.625
     fontFeature: 'lnum'
+  figure:
+    fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '24px'
+    fontWeight: 700
+    lineHeight: 1.25
+    fontFeature: 'lnum, tnum'
   life-total:
     fontFamily: "'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', ui-serif, Georgia, serif"
     fontSize: '32px'
@@ -225,16 +231,21 @@ components:
     typography: '{typography.format-tag}'
     rounded: '{rounded.sm}'
     padding: '0 6px'
-  theme-choice:
-    backgroundColor: '{colors.parchment-raised}'
+  theme-swatch:
+    backgroundColor: '{colors.parchment-page}'
     textColor: '{colors.gall-ink-secondary}'
     rounded: '{rounded.lg}'
-    padding: '2px'
-  theme-choice-selected:
-    backgroundColor: '{colors.parchment-page}'
+    padding: '6px 6px 8px'
+  theme-swatch-selected:
+    backgroundColor: 'rgb(42 122 114 / 0.15)'
     textColor: '{colors.gall-ink}'
-    rounded: '{rounded.md}'
-    padding: '4px 10px'
+    rounded: '{rounded.lg}'
+  menu-group:
+    textColor: '{colors.rubric}'
+    typography: '{typography.minor-heading}'
+  figure:
+    textColor: '{colors.gilt}'
+    typography: '{typography.figure}'
   minor-heading:
     textColor: '{colors.rubric}'
     typography: '{typography.minor-heading}'
@@ -301,8 +312,8 @@ from its bottom edge, the current one cut from the page itself. From `sm` up the
 parchment page framed in a double gilt rule, lying on the desk with a deep shadow. In the deck
 manager the two panes become facing pages, the contents of your decks on the darker left page
 and the open deck on the right, with a gilt spine between them. Light mode is cream
-parchment; dark mode is candle-lit parchment, darker but still warm and a step lighter than
-the desk around it.
+parchment; dark mode is night slate, a dark grey-green from the felt's own family, so the book
+and the table belong together and nothing reads as brown.
 
 The world answers the user's round-5 request for more colour, more game atmosphere and a
 different organisation: the screens are reorganised as a book with tabs, while controls,
@@ -323,14 +334,15 @@ catalog challengers), code-led.
 
 **Key Characteristics:**
 
-- A green felt desk around a parchment book, in both themes; light cream pages, candle-lit
+- A green felt desk around a parchment book, in both themes; light cream pages, night-slate
   pages dark.
 - The book's tabs for navigation: the others are faint parchment tabs on the felt, the current
   one is the page itself in the double gilt frame, running into the page. Labels in Alegreya
   Sans 14px, mixed case.
-- The deck manager has no title band (the current tab names the section). With a deck open,
-  its version history and the contents-page toggle are icon buttons in the deck's action row,
-  which sits on the title's line; with no deck open a slim row keeps New deck and Import/Export.
+- The deck manager has no title band (the current tab names the section). An open deck shows
+  its name on one line with its cover art fading in behind the header, and only Playtest, Edit
+  and a More menu (view, export, version history, the contents page) beside it; with no deck
+  open a slim row keeps New deck and Import/Export.
 - Tailwind's small steps are one notch up (`text-xs` 13px, `text-sm` 15px), and 13px is the
   floor: nothing in the interface is set smaller. Card names read at 16px, section names at
   18px, field labels at 15px in the secondary ink.
@@ -377,7 +389,7 @@ green, gilt); every other hue belongs to mana or to status.
   quantities, the collection's totals, every count badge, the format tag's border, the frame of
   a legal format's stamp, prices in the card sheet, the playtest's life and pile counts, the
   advanced filters' outline and the keyboard focus ring.
-- **Bright Gilt** (`bright-gilt`): also the desk's own accent in both themes: the spark in the
+- **Bright Gilt** (`bright-gilt`): also the desk's own accent in both themes: the ribbon in the
   brand mark, the faint edge of the inactive tabs and the current tab of the phone's bottom
   bar.
 
@@ -395,9 +407,11 @@ green, gilt); every other hue belongs to mana or to status.
 - **Parchment** (`parchment-ground` page and left page, `parchment-page` panel, modal and right
   page, `parchment-raised` input, hover and inactive bookmark, `parchment-pressed` selected):
   the light theme.
-- **Candle-lit parchment** (`candle-ground`, `-page`, `-raised`, `-pressed`): the dark theme.
+- **Night slate** (`slate-ground`, `-page`, `-raised`, `-pressed`): the dark theme, a dark
+  grey-green from the felt's family; it replaced a candle-lit brown parchment the user found too
+  amber.
   Each step reads about 1.14-1.17:1 against the next.
-- **Oak-gall ink / Candle ink** (`gall-ink-*` light, `candle-ink-*` dark): primary, secondary
+- **Oak-gall ink / Slate ink** (`gall-ink-*` light, `slate-ink-*` dark, parchment): primary, secondary
   and muted text. Secondary and muted sit close to the primary on purpose: small text keeps
   its contrast. Lines are the primary text at 15-22% and 27-40% alpha.
 - All Tailwind grey families (gray, slate, zinc) resolve to the one parchment ramp.
@@ -411,7 +425,7 @@ green, gilt); every other hue belongs to mana or to status.
 ### Named Rules
 
 **The Mana Owns the Hues Rule.** Blue, red, green, yellow and purple mean W/U/B/R/G. The chrome
-never uses them as brand colour; charts draw magnitude in the parchment ramp, not blue.
+never uses them as brand colour; charts draw magnitude in a gilt ramp, not blue.
 
 **The Three Tools Rule.** The book's colours are vermilion, sea green and gilt, nothing else.
 Vermilion is action: it fills only the primary button, the add button on hover and a card's
@@ -658,15 +672,43 @@ status border at 60%.
 
 ### Theme choice
 
-Two named options, Light and Dark, in a small radio group in the profile menu, so the theme is
-read rather than inferred from a track colour. The selected option is a page surface with a
-faint shadow (the pressed surface in dark). The effects setting stays an on/off switch with a
-worn-gilt track.
+Two small pages, Light and Dark, side by side in a radio group: each drawn the same in both
+themes (parchment with ink lines and a rubric line; night slate with parchment lines), with its
+name and icon under it, so the theme is seen before it is picked. The chosen page takes the
+sea-green tint and edge. The effects setting stays an on/off switch with a worn-gilt track.
+
+### Menu
+
+The settings menu hangs from a gear on the desk (the app has no account, so no person icon).
+It opens on the app's mark on a square of felt with the name in Cinzel and the version, then
+three groups under minor headings at 13px: Appearance (theme, effects, language, install), Your
+data and the table (backup, life counter), About and help (about, keyboard help, GitHub). The
+About page shows the same mark.
+
+### Open deck
+
+The open deck's pinned header carries the deck's cover art behind it at 32% (40% in dark),
+masked to fade out toward the name (the same mask as the card rows' art). The name keeps to one
+line (26px from `lg`, the full name in its tooltip), with the format tag and the card count
+under it. Beside it only Playtest, Edit (the primary) and More: the view options (their panel
+hangs from the More button), the export items, version history and the contents page; Close is
+an icon. The list's sections run in two columns once the pane is 56rem wide (a container query,
+so the editor's narrow pane keeps one).
+
+### Analysis
+
+Part of the page, not a box: no frame around it or around its parts, which are sections under
+minor headings (no icons), 32px apart across and 40px down. Figures (playable hands, average
+curve, the land odds, the playout and budget numbers) are Cinzel numerals at 24px in gilt under
+a gilt hairline, warnings keep their status colour; the consistency score is Cinzel Decorative
+46px in gilt with a gilt ring. Charts draw in a gilt ramp (the ideal land counts and the land
+bars in full gilt), in plain hairline frames, with axis labels at 13px.
 
 ### Brand mark
 
-A card standing on an anvil with a bright-gilt spark, in `currentColor` (parchment) on the
-desk. It replaced the Planeswalker symbol.
+An open grimoire with a bright-gilt ribbon marking its page, in `currentColor` (parchment) on
+the desk. The app and PWA icons draw it in parchment on the felt (`resources/icon.svg`). It
+replaced a card on an anvil, which had replaced the Planeswalker symbol.
 
 ## Do's and Don'ts
 

@@ -29,15 +29,14 @@ Rules that hold for any new icon:
 
 - **No mana colours.** Icons take the text roles, gilt or vermilion, never W/U/B/R/G hues;
   mana symbols stay the only coloured iconography.
-- **Stroke for actions, fill only for the brand.** The gilt spark in the mark is the one
+- **Stroke for actions, fill only for the brand.** The gilt ribbon in the mark is the one
   filled glyph.
 - **A label travels with it.** An icon that changes meaning (an open book for "My decks")
   keeps its text label until people have learned it, and always keeps its accessible name.
 - **Ornaments are not icons.** The gilt rules, the double frame and the book's tabs are drawn
   in CSS; they never shrink into a pictogram.
-- **App icon.** `resources/icon.svg` is still the anvil and card on graphite. The next step is
-  the same shapes in parchment with the gilt spark on the felt desk (`#1e3a2f`), so the
-  installed app matches the header.
+- **App icon.** `resources/icon.svg` draws the open grimoire in parchment with its gilt ribbon on
+  the felt desk (`#1e3a2f`), so the installed app matches the header.
 
 ## Future themes
 
@@ -53,16 +52,18 @@ Every theme is a set of values for the same roles (`surface-*`, `fg*`, `line*`, 
 The theme control in the profile menu (two named options today) grows into a short list once
 there are more than two, with "Match system" as the first entry.
 
-| Theme                          | Desk and pages                                                | Who it is for                                                                       |
-| ------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| **Parchment** (current light)  | Green felt desk, cream pages, gilt, vermilion and sea green   | Daylight, the default for light systems.                                            |
-| **Candlelight** (current dark) | Green felt desk, candle-lit dark pages, bright gilt           | Evening sessions, the default for dark systems.                                     |
-| **Leather desk**               | The dark leather desk and the hanging ribbons of round 7      | Those who preferred the round-7 Grimório before the felt and the tabs.              |
-| **Illuminated**                | Pages with a coloured frame and illuminated initials          | Players who want even more ornament (the round-6 "Manuscrito iluminado" variation). |
-| **Rulebook**                   | Colour-coded chapter bands and thumb tabs on bright pages     | Players who want a board-game rulebook's energy (the round-6 "Livro moderno").      |
-| **High contrast**              | Black desk, white pages, 2px rules, no ornament               | Low vision and bright sunlight at the table; aims for WCAG AAA on text.             |
-| **Caixa de deck**              | Petrol band, divider tabs, white labels                       | The second staging round, kept as an option for those who preferred it.             |
-| **Forge** / **Binder**         | Steel and leather with bronze / cream paper with serif titles | The first staging round and the 0.11 release look, kept as options.                 |
+| Theme                          | Desk and pages                                                           | Who it is for                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| **Parchment** (current light)  | Green felt desk, cream pages, gilt, vermilion and sea green              | Daylight, the default for light systems.                                            |
+| **Night slate** (current dark) | Green felt desk, grey-green slate pages, bright gilt                     | Evening sessions, the default for dark systems.                                     |
+| **Candlelight**                | Green felt desk, candle-lit brown pages (the dark theme before round 10) | Those who liked the warm parchment at night.                                        |
+| **Graphite / Night**           | Near-neutral graphite or near-black pages (round 10, options E1 and E4)  | Players who want the darkest, most neutral dark mode.                               |
+| **Leather desk**               | The dark leather desk and the hanging ribbons of round 7                 | Those who preferred the round-7 Grimório before the felt and the tabs.              |
+| **Illuminated**                | Pages with a coloured frame and illuminated initials                     | Players who want even more ornament (the round-6 "Manuscrito iluminado" variation). |
+| **Rulebook**                   | Colour-coded chapter bands and thumb tabs on bright pages                | Players who want a board-game rulebook's energy (the round-6 "Livro moderno").      |
+| **High contrast**              | Black desk, white pages, 2px rules, no ornament                          | Low vision and bright sunlight at the table; aims for WCAG AAA on text.             |
+| **Caixa de deck**              | Petrol band, divider tabs, white labels                                  | The second staging round, kept as an option for those who preferred it.             |
+| **Forge** / **Binder**         | Steel and leather with bronze / cream paper with serif titles            | The first staging round and the 0.11 release look, kept as options.                 |
 
 ## Screen ideas
 
@@ -83,6 +84,11 @@ there are more than two, with "Match system" as the first entry.
   ("+ Owned", "Want") over the art, or only the state over the art (a gilt seal with the count in
   the corner, a sea-green ribbon for the wishlist) with the controls on hover. Passed over for the
   row under the card, which leaves the art clear.
+- **Open deck and analysis, round 10.** Passed over for now: the format and missing-cards notes side
+  by side (O4), a sticky index of the analysis's sections (A4), and large shortcut tiles for the
+  life counter and backup at the top of the menu (M4). The other marks drawn for the icon (a fan of
+  cards, a "DF" seal, a card and quill, a book with a card as bookmark) are in
+  `.impeccable/review/tweaks4/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

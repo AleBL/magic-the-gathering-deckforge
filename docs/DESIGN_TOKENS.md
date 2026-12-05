@@ -34,19 +34,19 @@ the remap only keeps any leftover raw grey inside the palette.
 
 ## Color — surface and text roles
 
-Light is cream parchment with oak-gall ink; dark is candle-lit parchment, darker but warm and a
-step lighter than the felt desk around it. The light pages are a pale, only slightly yellow
+Light is cream parchment with oak-gall ink; dark is night slate, a dark grey-green from the felt's
+own family with parchment ink. The light pages are a pale, only slightly yellow
 cream; secondary and muted ink sit close to the primary, so small text keeps its contrast.
 
 | Token                  | Utilities                               | Light     | Dark      | Usage                                                  |
 | ---------------------- | --------------------------------------- | --------- | --------- | ------------------------------------------------------ |
-| `--color-surface-0`    | `bg-surface-0`                          | `#f3ead6` | `#2f2620` | The book's page, the spread's left (contents) page     |
-| `--color-surface-1`    | `bg-surface-1`                          | `#fffbf2` | `#3a2f28` | Panels, modals, the spread's right page, open bookmark |
-| `--color-surface-2`    | `bg-surface-2`                          | `#eae0c9` | `#443830` | Raised: inputs, hover, inactive bookmark, theme choice |
-| `--color-surface-3`    | `bg-surface-3`                          | `#ddd0b4` | `#4f4238` | Pressed, inactive zone counts                          |
-| `--color-fg`           | `text-fg`                               | `#1f160f` | `#f6ead2` | Primary text                                           |
-| `--color-fg-secondary` | `text-fg-secondary`                     | `#3b2a18` | `#ecdcbd` | Secondary text, field labels, inactive bookmarks       |
-| `--color-fg-muted`     | `text-fg-muted`                         | `#4a3624` | `#dccaa9` | Meta, captions, icons (AA on every surface)            |
+| `--color-surface-0`    | `bg-surface-0`                          | `#f3ead6` | `#17211e` | The book's page, the spread's left (contents) page     |
+| `--color-surface-1`    | `bg-surface-1`                          | `#fffbf2` | `#1e2a26` | Panels, modals, the spread's right page, open bookmark |
+| `--color-surface-2`    | `bg-surface-2`                          | `#eae0c9` | `#26332e` | Raised: inputs, hover, inactive bookmark               |
+| `--color-surface-3`    | `bg-surface-3`                          | `#ddd0b4` | `#2f3d37` | Pressed, inactive zone counts                          |
+| `--color-fg`           | `text-fg`                               | `#1f160f` | `#f2ead6` | Primary text                                           |
+| `--color-fg-secondary` | `text-fg-secondary`                     | `#3b2a18` | `#e0d6c0` | Secondary text, field labels, inactive bookmarks       |
+| `--color-fg-muted`     | `text-fg-muted`                         | `#4a3624` | `#cbc0a8` | Meta, captions, icons (AA on every surface)            |
 | `--color-line`         | `border-line` `divide-line` `ring-line` | fg at 22% | fg at 15% | Hairlines                                              |
 | `--color-line-strong`  | `border-line-strong`                    | fg at 40% | fg at 27% | Control borders, the zone row, dotted contents entries |
 
@@ -56,13 +56,13 @@ The desk the book lies on, a card table's green felt: the page container, the he
 phone's bottom bar, in both themes, one shade deeper in dark. `--color-chrome-edge`, `--color-on-chrome`,
 `--color-on-chrome-muted` and `--color-chrome-accent` do not switch with `html.dark`.
 
-| Token                     | Utility                | Light     | Dark      | Usage                                                                                                  |
-| ------------------------- | ---------------------- | --------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| `--color-chrome`          | `bg-chrome`            | `#1e3a2f` | `#18302a` | Desk: page container, header, bottom tab bar                                                           |
-| `--color-chrome-edge`     | `border-chrome-edge`   | `#0e1f18` | `#0e1f18` | The bottom tab bar's top seam                                                                          |
-| `--color-on-chrome`       | `text-on-chrome`       | `#f6ead2` | `#f6ead2` | Text and mark on the desk; focus ring on the desk; inactive tabs' fill at 7% (13% on hover)            |
-| `--color-on-chrome-muted` | `text-on-chrome-muted` | `#dbc9a8` | `#dbc9a8` | Inactive book tabs and bottom tabs                                                                     |
-| `--color-chrome-accent`   | `fill-chrome-accent`   | `#f2c75c` | `#f2c75c` | Bright gilt: the brand mark's spark, the current bottom tab, inactive tabs' edge, a card's stepper rim |
+| Token                     | Utility                | Light     | Dark      | Usage                                                                                                   |
+| ------------------------- | ---------------------- | --------- | --------- | ------------------------------------------------------------------------------------------------------- |
+| `--color-chrome`          | `bg-chrome`            | `#1e3a2f` | `#18302a` | Desk: page container, header, bottom tab bar                                                            |
+| `--color-chrome-edge`     | `border-chrome-edge`   | `#0e1f18` | `#0e1f18` | The bottom tab bar's top seam                                                                           |
+| `--color-on-chrome`       | `text-on-chrome`       | `#f6ead2` | `#f6ead2` | Text and mark on the desk; focus ring on the desk; inactive tabs' fill at 7% (13% on hover)             |
+| `--color-on-chrome-muted` | `text-on-chrome-muted` | `#dbc9a8` | `#dbc9a8` | Inactive book tabs and bottom tabs                                                                      |
+| `--color-chrome-accent`   | `fill-chrome-accent`   | `#f2c75c` | `#f2c75c` | Bright gilt: the brand mark's ribbon, the current bottom tab, inactive tabs' edge, a card's stepper rim |
 
 ## Color — gilt and selection
 
@@ -179,7 +179,7 @@ The world's components are classes in [`components.css`](../src/style/components
 | `.legality-stamp` / `-legal` / `-not-legal` / `-banned` / `-restricted` | A format's legality as a stamped tag; legal ones in a 1.5px gilt frame on a gilt tint                                            |
 | `.playtest-fan-slot`                                                    | One card of the playtest hand in the fan, turned and dropped by `--fan-offset`                                                   |
 | `.deck-content-tab` / `-active`                                         | Text tabs on a hairline; the current one takes a 2px rubric rule                                                                 |
-| `.theme-choice` / `-option`                                             | Light and Dark radio group in the profile menu                                                                                   |
+| `.theme-swatches` / `.theme-swatch` / `-page-light` / `-page-dark`      | Light and Dark as two small pages in the menu                                                                                    |
 
 ## Radius
 
@@ -222,7 +222,7 @@ solid `surface-1`. The `.surface-glass` helper class (in
 | ---------------------- | ------------------------- | ---------------------------- |
 | `--glass-blur`         | `16px`                    | Backdrop blur radius         |
 | `--glass-fill-light`   | `rgb(251 244 228 / 0.92)` | Panel fill, light theme      |
-| `--glass-fill-dark`    | `rgb(58 47 40 / 0.94)`    | Panel fill, dark theme       |
+| `--glass-fill-dark`    | `rgb(30 42 38 / 0.94)`    | Panel fill, dark theme       |
 | `--glass-border-light` | `rgb(39 28 21 / 0.14)`    | Hairline border, light theme |
 | `--glass-border-dark`  | `rgb(246 234 210 / 0.15)` | Hairline border, dark theme  |
 
