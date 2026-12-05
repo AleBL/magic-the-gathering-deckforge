@@ -102,7 +102,7 @@
      AA contrast in both themes. Pair with a --shadow-* elevation. */
   --glass-blur: 16px;
   --glass-fill-light: rgb(255 251 242 / 0.92);
-  --glass-fill-dark: rgb(58 47 40 / 0.94);
+  --glass-fill-dark: rgb(30 42 38 / 0.94);
   --glass-border-light: rgb(39 28 21 / 0.14);
   --glass-border-dark: rgb(246 234 210 / 0.15);
 
@@ -217,19 +217,20 @@
 
 /* Dark values for the semantic roles. Utilities read var(--color-*), so the
    swap re-themes every role-based class without a `dark:` pair. */
-/* Candle-lit parchment: the pages darken but stay warm and readable, a step lighter than the
-   leather desk around them. Each step reads (1.14-1.17:1), and the text roles hold
-   8.1/6.3/5.0:1 even on the most raised surface. */
+/* Night slate: the pages take a dark grey-green from the felt's own family, so the book and
+   the table belong together and nothing reads as brown or amber. The ink stays parchment. Each
+   surface step reads about 1.1-1.15:1 against the next, and the text roles hold AA with room on
+   the most raised surface. */
 html.dark {
-  --color-surface-0: #2f2620;
-  --color-surface-1: #3a2f28;
-  --color-surface-2: #443830;
-  --color-surface-3: #4f4238;
-  --color-fg: #f6ead2;
-  --color-fg-secondary: #ecdcbd;
-  --color-fg-muted: #dccaa9;
-  --color-line: rgb(246 234 210 / 0.15);
-  --color-line-strong: rgb(246 234 210 / 0.27);
+  --color-surface-0: #17211e;
+  --color-surface-1: #1e2a26;
+  --color-surface-2: #26332e;
+  --color-surface-3: #2f3d37;
+  --color-fg: #f2ead6;
+  --color-fg-secondary: #e0d6c0;
+  --color-fg-muted: #cbc0a8;
+  --color-line: rgb(242 234 214 / 0.15);
+  --color-line-strong: rgb(242 234 214 / 0.27);
 
   --color-chrome: #18302a;
   --color-gilt: #f2c75c;
