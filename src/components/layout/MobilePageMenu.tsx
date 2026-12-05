@@ -214,7 +214,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="sm:hidden flex items-center justify-center w-11 h-11 rounded-xl text-fg-secondary hover:bg-surface-2 active:scale-[0.98] transition-colors duration-150 cursor-pointer"
+        className="sm:hidden flex items-center justify-center w-11 h-11 rounded-lg text-on-chrome hover:bg-on-chrome/10 active:scale-[0.98] transition-colors duration-150 cursor-pointer"
         aria-label={t('common.pageMenu')}
         aria-haspopup="dialog"
         aria-expanded={isOpen}

@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuFileText, LuPencil, LuZap } from 'react-icons/lu';
+import { LuPencil, LuZap } from 'react-icons/lu';
 import { useDeckStore } from '../../store/useDeckStore';
 import { Deck, DeckFormat } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
-import { formatLabelKey } from '../../utils/formatLabel';
 import { AutosaveIndicator } from './AutosaveIndicator';
+import { FormatChip } from './FormatChip';
+import { resolveDeckCoverArt } from '../../utils/deckCover';
 
 /**
  * The two deck-preview headers. They stay separate on purpose: beyond sitting in the same slot
@@ -16,30 +17,35 @@ import { AutosaveIndicator } from './AutosaveIndicator';
 
 interface SavedDeckHeaderProps {
   deck: Deck;
+  /** The deck's verdict for its format, shown on a chip beside the name. */
+  isValid: boolean;
 }
 
 /**
- * A stored deck: its name and the format/size it was saved with. Nothing here edits it: name,
- * format and cards all change in the editor behind the one Edit button. A pencil that opened
- * a name/format dialog sat beside that button, two ways to "edit" one deck.
+ * A stored deck: its name on one line, its format and verdict on a chip and its size under it,
+ * and its cover art fading in behind the header. Nothing here edits it: name, format and cards
+ * all change in the editor behind the one Edit button. A pencil that opened a name/format dialog
+ * sat beside that button, two ways to "edit" one deck.
  */
-export function SavedDeckHeader({ deck }: SavedDeckHeaderProps) {
+export function SavedDeckHeader({ deck, isValid }: SavedDeckHeaderProps) {
   const { t } = useTranslation();
+  const cover = resolveDeckCoverArt(deck);
 
   return (
     <>
-      <div className="flex items-center gap-2 min-w-0">
-        <h3 className="text-fg text-xl font-semibold transition-colors duration-300 flex items-center gap-2 min-w-0">
-          <LuFileText className="text-accent shrink-0" />
-          <span className="truncate">{deck.name}</span>
-        </h3>
-      </div>
-      <div className="flex items-center gap-2 mt-1">
-        <span className="text-muted">
-          {t('validation.format')}: <span className="font-semibold text-fg">{t(formatLabelKey(deck.format))}</span>
-        </span>
-        <span className="text-muted">•</span>
-        <span className="text-muted">{t('deck.cardCount', { count: deck.cards.length })}</span>
+      {cover ? (
+        <div
+          className="deck-header-cover art-fade-right"
+          style={{ backgroundImage: `url(${cover})` }}
+          aria-hidden="true"
+        />
+      ) : null}
+      <h3 className="deck-title deck-title-line min-w-0 break-words" title={deck.name}>
+        {deck.name}
+      </h3>
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={isValid} size="large" />
+        <span className="text-sm text-fg-muted">{t('deck.cardCount', { count: deck.cards.length })}</span>
       </div>
     </>
   );
@@ -86,16 +92,14 @@ function EditableDeckName({ name }: { name: string }) {
         }}
         aria-label={t('deck.deckNamePlaceholder')}
         maxLength={80}
-        className="w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-xl font-serif font-semibold text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
+        className="w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-[26px] font-display text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
       />
     );
   }
 
   return (
     <div className="flex items-center gap-1 min-w-0">
-      <h3 className="text-fg text-xl font-serif font-semibold transition-colors duration-300 text-left truncate">
-        {name}
-      </h3>
+      <h3 className="deck-title min-w-0 line-clamp-2 break-words">{name}</h3>
       <button
         type="button"
         onClick={() => setDraft(name)}
@@ -152,7 +156,7 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDec
       <>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-0.5">
           <span className="editing-mode-badge">
-            <LuZap className="text-[11px] shrink-0" />
+            <LuZap className="text-xs shrink-0" />
             {t('deck.activeEditingMode')}
           </span>
           {/* The toolbar that says "saved" on wider screens is hidden on phones. */}
@@ -173,9 +177,7 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDec
   return (
     <>
       {/* Autosave: a workspace with cards is always a deck, so this is only the empty state. */}
-      <h3 className="text-fg text-xl font-serif font-semibold transition-colors duration-300 text-left">
-        {t('deck.noDeckOpen')}
-      </h3>
+      <h3 className="deck-title">{t('deck.noDeckOpen')}</h3>
     </>
   );
 }

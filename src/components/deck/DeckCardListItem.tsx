@@ -103,12 +103,10 @@ export const DeckCardListItem = memo(function DeckCardListItem({
         {artCropUrl ? (
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 right-0 z-0 w-2/5 bg-no-repeat bg-cover opacity-70 group-hover:opacity-90 transition-opacity duration-200"
+            className="art-fade-right absolute inset-y-0 right-0 z-0 w-2/5 bg-no-repeat bg-cover opacity-70 group-hover:opacity-90 transition-opacity duration-200"
             style={{
               backgroundImage: `url(${artCropUrl})`,
-              backgroundPosition: '50% 25%',
-              maskImage: 'linear-gradient(to right, transparent, black 55%)',
-              WebkitMaskImage: 'linear-gradient(to right, transparent, black 55%)'
+              backgroundPosition: '50% 25%'
             }}
           />
         ) : null}
@@ -118,7 +116,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
           <div className="flex items-center min-w-0 pr-2">
             <span
               aria-hidden="true"
-              className={`font-semibold w-6 text-center text-sm mr-1 shrink-0 tabular-nums ${isBanned ? 'text-danger ' : 'text-fg-secondary '}`}
+              className={`deck-card-qty font-semibold w-6 text-center text-sm mr-1 shrink-0 tabular-nums ${isBanned ? 'text-danger ' : 'text-fg-secondary '}`}
             >
               {count}
             </span>
@@ -133,30 +131,30 @@ export const DeckCardListItem = memo(function DeckCardListItem({
               // to the row. No filter or overflow here, or it would shrink to the name's box.
               className={`flex min-w-0 text-left font-semibold text-sm hover:text-accent transition-colors focus-visible:outline-none after:pointer-events-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus ${isBanned ? 'text-danger' : 'text-fg'}`}
             >
-              <span className="truncate drop-shadow-sm">{displayName}</span>
+              <span className="deck-card-name truncate drop-shadow-sm">{displayName}</span>
             </button>
 
             {card.isCommander && (
               <span className="deck-card-status-chip-commander ml-2">
-                <LuCrown className="text-warning shrink-0 text-[11px]" />
+                <LuCrown className="text-warning shrink-0 text-xs" />
                 {t('cardDetails.commanderBadge')}
               </span>
             )}
             {isBanned && (
               <span className="deck-card-status-chip-banned ml-2">
-                <LuBan className="text-danger text-[11px] shrink-0" />
+                <LuBan className="text-danger text-xs shrink-0" />
                 {t('cardDetails.banned')}
               </span>
             )}
             {isRestricted && (
               <span className="deck-card-status-chip-restricted ml-2">
-                <LuTriangleAlert className="text-warning text-[11px] shrink-0" />
+                <LuTriangleAlert className="text-warning text-xs shrink-0" />
                 {t('cardDetails.restricted')}
               </span>
             )}
             {isInvalid && (
               <span className="deck-card-status-chip-invalid ml-2" title={t('cardDetails.invalidInFormatHint')}>
-                <LuCircleX className="text-accent text-[11px] shrink-0" />
+                <LuCircleX className="text-accent text-xs shrink-0" />
                 {t('cardDetails.invalidInFormat')}
               </span>
             )}

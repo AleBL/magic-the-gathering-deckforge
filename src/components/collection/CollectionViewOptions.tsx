@@ -1,7 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuBook, LuFolderOpen, LuGrid3X3, LuList, LuSlidersHorizontal, LuSquareCheck } from 'react-icons/lu';
+import {
+  LuBook,
+  LuChevronDown,
+  LuFolderOpen,
+  LuGrid3X3,
+  LuList,
+  LuSlidersHorizontal,
+  LuSquareCheck
+} from 'react-icons/lu';
 import { CardSize } from '../../types';
 import type { BinderLayout } from './CollectionBinderView';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -87,12 +95,11 @@ export function CollectionViewOptions({
       >
         <LuSlidersHorizontal className="text-xs shrink-0 text-accent" />
         <span>{activeLabel}</span>
-        <span
-          className="text-[11px] opacity-60 transition-transform duration-200"
+        <LuChevronDown
+          className="text-xs shrink-0 opacity-70 transition-transform duration-200"
           style={{ transform: isOpen ? 'rotate(180deg)' : 'none' }}
-        >
-          ▼
-        </span>
+          aria-hidden="true"
+        />
       </button>
 
       {isOpen && anchor
@@ -124,7 +131,7 @@ export function CollectionViewOptions({
                         title={label}
                       >
                         <Icon className="text-sm" />
-                        <span className="text-[11px] leading-none">{label}</span>
+                        <span className="text-xs leading-none">{label}</span>
                       </button>
                     ))}
                   </div>

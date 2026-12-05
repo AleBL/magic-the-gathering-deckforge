@@ -12,15 +12,15 @@ interface CardAddBarProps {
 }
 
 /**
- * The search result's one way into a deck: a labelled button under the card, always visible,
- * with how many copies the open deck holds. It replaced a hover-only "+" that sat next to the
+ * The search result's one way into a deck: a labelled button the card's width under it, always
+ * visible, outlined in the accent and filled on hover, with how many copies the open deck holds. It replaced a hover-only "+" that sat next to the
  * collection's own "+", which keyboard and touch never reached and readers mixed up.
  */
 export function CardAddBar({ card, onAdd, inDeckCount, targetName }: CardAddBarProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="mt-1.5 flex items-center gap-2 min-w-0">
+    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
       <button
         type="button"
         onClick={(event) => {
@@ -28,7 +28,7 @@ export function CardAddBar({ card, onAdd, inDeckCount, targetName }: CardAddBarP
           const copies = event.shiftKey ? 4 : 1;
           for (let copy = 0; copy < copies; copy += 1) onAdd(card);
         }}
-        className="secondary-button h-8 px-2.5 text-xs gap-1 shrink-0"
+        className="secondary-button w-full h-9 px-2.5 text-sm font-semibold gap-1 text-accent border-[1.5px] border-accent hover:bg-primary hover:border-primary hover:text-on-primary"
         aria-label={
           targetName
             ? t('cardDetails.addToNamedDeck', { card: card.name, deck: targetName })

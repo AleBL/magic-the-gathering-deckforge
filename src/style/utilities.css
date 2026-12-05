@@ -15,7 +15,7 @@
 
 /* A count is information, not an alert: ink on paper, no pulse. Widens for two digits. */
 .count-badge {
-  @apply absolute -top-1.5 -right-1.5 bg-primary text-on-primary text-[11px] font-medium rounded-full min-w-4.5 h-4.5 px-1 flex items-center justify-center;
+  @apply absolute -top-1.5 -right-1.5 bg-gilt text-surface-1 text-xs leading-none font-medium rounded-full min-w-4.5 h-4.5 px-1 flex items-center justify-center;
 }
 
 /* Alerts and Banners */
@@ -66,21 +66,21 @@
 }
 
 .deck-card-status-chip-commander {
-  @apply text-[11px] font-semibold bg-warning-soft text-warning border border-warning/40;
+  @apply text-xs font-semibold bg-warning-soft text-warning border border-warning/40;
 }
 
 .deck-card-status-chip-banned {
-  @apply text-[11px] font-semibold bg-danger-soft text-danger border border-danger/40;
+  @apply text-xs font-semibold bg-danger-soft text-danger border border-danger/40;
 }
 
 /* Violet, not red or amber: "this card cannot be in this deck at all" is a different problem
    from a ban list or a copy limit, and reading them as the same thing hides which is which. */
 .deck-card-status-chip-invalid {
-  @apply text-[11px] font-semibold bg-accent-soft text-accent border border-line-strong;
+  @apply text-xs font-semibold bg-accent-soft text-accent border border-line-strong;
 }
 
 .deck-card-status-chip-restricted {
-  @apply text-[11px] font-semibold bg-warning-soft text-warning border border-warning/40;
+  @apply text-xs font-semibold bg-warning-soft text-warning border border-warning/40;
 }
 
 /* Row actions are neutral: colour already means mana here, and a green/amber/red trio per row

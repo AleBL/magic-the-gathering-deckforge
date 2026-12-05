@@ -1,0 +1,98 @@
+# Identity roadmap: icons and future themes
+
+Suggestions for later versions of the Grimório identity ([DESIGN.md](../DESIGN.md)). Nothing
+here ships yet; each item names what it would change and the check it has to pass.
+
+## Icons
+
+Today every icon is Lucide, through `react-icons/lu`: one stroke weight, rounded caps, drawn
+on a 24px grid. That stays the base. Standard controls (search, close, chevrons, plus and
+minus, trash, undo) keep the shapes people already know. The suggestions below give the
+world's own jobs the book's own objects, all from the same Lucide set so stroke and weight
+never mix.
+
+| Job                  | Today                        | Suggested        | Why                                                                                   |
+| -------------------- | ---------------------------- | ---------------- | ------------------------------------------------------------------------------------- |
+| My decks (tab)       | `LuLayers`                   | `LuBookOpen`     | Your decks are the open book.                                                         |
+| Collection (tab)     | `LuPackageOpen`              | `LuLibraryBig`   | The collection is the library the decks are drawn from.                               |
+| Search (tab)         | `LuSearch`                   | `LuSearch`       | Already right; searching stays the familiar magnifier.                                |
+| Format verdict (tag) | `LuCheck` / `LuX` in the tag | `LuScrollText`   | In Deck Doctor's summary, where the verdict is explained, the rules read as a scroll. |
+| Deck notes tab       | `LuPencil`                   | `LuFeather`      | Notes written with a quill in the margin; a pencil also means "rename".               |
+| Version history      | `LuHistory`                  | `LuScroll`       | The deck's record of changes, kept like a chronicle.                                  |
+| Wishlist             | `LuHeart`                    | `LuBookMarked`   | A page you mark to come back to.                                                      |
+| Prices               | `LuDollarSign`               | `LuCoins`        | Coin for the cards you still need; it works for USD, EUR and TIX alike.               |
+| Deck Doctor          | `LuStethoscope`              | `LuFlaskConical` | The alchemist's flask: the deck tested and refined.                                   |
+| Playtest             | `LuDices`                    | `LuDices`        | Already right.                                                                        |
+| Life counter         | `LuSwords`                   | `LuSwords`       | Already right; swords stay for the table.                                             |
+
+Rules that hold for any new icon:
+
+- **No mana colours.** Icons take the text roles, gilt or vermilion, never W/U/B/R/G hues;
+  mana symbols stay the only coloured iconography.
+- **Stroke for actions, fill only for the brand.** The gilt ribbon in the mark is the one
+  filled glyph.
+- **A label travels with it.** An icon that changes meaning (an open book for "My decks")
+  keeps its text label until people have learned it, and always keeps its accessible name.
+- **Ornaments are not icons.** The gilt rules, the double frame and the book's tabs are drawn
+  in CSS; they never shrink into a pictogram.
+- **App icon.** `resources/icon.svg` draws the open grimoire in parchment with its gilt ribbon on
+  the felt desk (`#1e3a2f`), so the installed app matches the header.
+
+## Future themes
+
+Every theme is a set of values for the same roles (`surface-*`, `fg*`, `line*`, `chrome*`,
+`gilt`, `select*`, `accent`, status colours), switched by an attribute on `<html>` the way
+`html.dark` works today. Components never change. Every theme has to:
+
+- pass `e2e/contrast.spec.ts` (the spec would loop over themes instead of light and dark);
+- leave the mana colours alone, in the chrome and in charts;
+- keep the format tag's pass and fail marks readable on its pages;
+- come with a capture set from `yarn test:e2e:visual`.
+
+The theme control in the profile menu (two named options today) grows into a short list once
+there are more than two, with "Match system" as the first entry.
+
+| Theme                          | Desk and pages                                                           | Who it is for                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| **Parchment** (current light)  | Green felt desk, cream pages, gilt, vermilion and sea green              | Daylight, the default for light systems.                                            |
+| **Night slate** (current dark) | Green felt desk, grey-green slate pages, bright gilt                     | Evening sessions, the default for dark systems.                                     |
+| **Candlelight**                | Green felt desk, candle-lit brown pages (the dark theme before round 10) | Those who liked the warm parchment at night.                                        |
+| **Graphite / Night**           | Near-neutral graphite or near-black pages (round 10, options E1 and E4)  | Players who want the darkest, most neutral dark mode.                               |
+| **Leather desk**               | The dark leather desk and the hanging ribbons of round 7                 | Those who preferred the round-7 Grimório before the felt and the tabs.              |
+| **Illuminated**                | Pages with a coloured frame and illuminated initials                     | Players who want even more ornament (the round-6 "Manuscrito iluminado" variation). |
+| **Rulebook**                   | Colour-coded chapter bands and thumb tabs on bright pages                | Players who want a board-game rulebook's energy (the round-6 "Livro moderno").      |
+| **High contrast**              | Black desk, white pages, 2px rules, no ornament                          | Low vision and bright sunlight at the table; aims for WCAG AAA on text.             |
+| **Caixa de deck**              | Petrol band, divider tabs, white labels                                  | The second staging round, kept as an option for those who preferred it.             |
+| **Forge** / **Binder**         | Steel and leather with bronze / cream paper with serif titles            | The first staging round and the 0.11 release look, kept as options.                 |
+
+## Screen ideas
+
+- **Search results on a playmat** (round 8, option S3). The result cards lying on a dark felt
+  mat inside the page while the search tools stay on the parchment, for a table's atmosphere.
+  The user liked the idea but found the mat too dark against the light theme; a later version
+  could try a lighter or tinted mat, only a frame around the grid, or the mat in the dark
+  theme only.
+- **Advanced filters as a side panel** (round 9, option F4). The filters always in view in a
+  column to the left of the results instead of behind a button, already laid out in the named
+  groups and one-click choices that shipped. The user liked it but was unsure it would sit well
+  with those two changes; it costs a column of cards at 1440px (six to five), so a later version
+  could open it only from `xl`, or let it fold away.
+- **Playtest on the felt** (round 9, option P1). The table in the desk's green felt with the zones
+  drawn in thin gilt lines. Passed over for the printed playmat on parchment, which keeps the
+  light theme light; it could return as the dark theme's table.
+- **Collection marks on the card** (round 9, options A2 and A4). Either labelled parchment pills
+  ("+ Owned", "Want") over the art, or only the state over the art (a gilt seal with the count in
+  the corner, a sea-green ribbon for the wishlist) with the controls on hover. Passed over for the
+  row under the card, which leaves the art clear.
+- **Open deck and analysis, round 10.** Passed over for now: the format and missing-cards notes side
+  by side (O4), a sticky index of the analysis's sections (A4), and large shortcut tiles for the
+  life counter and backup at the top of the menu (M4). The other marks drawn for the icon (a fan of
+  cards, a "DF" seal, a card and quill, a book with a card as bookmark) are in
+  `.impeccable/review/tweaks4/`.
+- **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
+  of each printing's art with the set code under them, to choose an edition by its art. Passed
+  over for the list with set names and prices.
+
+Separate from themes, and worth doing first: a **colour-blind-safe mana palette** for charts
+and pips (already validated for one pair in `variables.css`), offered as a setting that works
+with every theme.

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuDices, LuRedo2 } from 'react-icons/lu';
+import { LuRedo2 } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { simulatePlayout } from '../../utils/playoutSimulation';
 import EmptyState from '../ui/EmptyState';
@@ -42,10 +42,7 @@ export function PlayoutPanel({ currentDeck }: PlayoutPanelProps) {
   if (!result) {
     return (
       <div className="space-y-4 min-w-0">
-        <h4 className="font-semibold text-sm text-fg-secondary flex items-center gap-2">
-          <LuDices className="text-accent" />
-          {t('stats.playout')}
-        </h4>
+        <h4 className="rule-heading font-display">{t('stats.playout')}</h4>
         <EmptyState title={t('stats.playoutTooSmall')} compact />
       </div>
     );
@@ -54,16 +51,13 @@ export function PlayoutPanel({ currentDeck }: PlayoutPanelProps) {
   return (
     <div className="space-y-4 min-w-0">
       <div className="flex items-center justify-between gap-3">
-        <h4 className="font-semibold text-sm text-fg-secondary flex items-center gap-2">
-          <LuDices className="text-accent" />
-          {t('stats.playout')}
-        </h4>
+        <h4 className="rule-heading font-display">{t('stats.playout')}</h4>
         <button
           type="button"
           onClick={reroll}
-          className="flex items-center gap-1.5 text-[11px] font-semibold text-fg-muted hover:text-accent transition-colors"
+          className="flex items-center gap-1.5 text-xs font-semibold text-fg-muted hover:text-accent transition-colors"
         >
-          <LuRedo2 className="text-[11px]" />
+          <LuRedo2 className="text-xs" />
           {t('stats.playoutRerun')}
         </button>
       </div>
@@ -72,15 +66,15 @@ export function PlayoutPanel({ currentDeck }: PlayoutPanelProps) {
       <div className="grid grid-cols-3 gap-3">
         <div className="stat-tile" title={t('stats.playoutMulliganHelp')}>
           <span className="stat-tile-label">{t('stats.playoutMulligan')}</span>
-          <span className="text-base font-semibold text-fg-secondary tabular-nums">{percent(result.mulliganRate)}</span>
+          <span className="stat-tile-value font-display text-gilt">{percent(result.mulliganRate)}</span>
         </div>
         <div className="stat-tile" title={t('stats.playoutStalledHelp')}>
           <span className="stat-tile-label">{t('stats.playoutStalled')}</span>
-          <span className="text-base font-semibold text-warning tabular-nums">{percent(result.stalledRate)}</span>
+          <span className="stat-tile-value font-display text-warning">{percent(result.stalledRate)}</span>
         </div>
         <div className="stat-tile" title={t('stats.playoutOnCurveHelp')}>
           <span className="stat-tile-label">{t('stats.playoutOnCurve')}</span>
-          <span className="text-base font-semibold text-accent tabular-nums">{percent(result.onCurveShare)}</span>
+          <span className="stat-tile-value font-display text-gilt">{percent(result.onCurveShare)}</span>
         </div>
       </div>
 
@@ -120,7 +114,7 @@ export function PlayoutPanel({ currentDeck }: PlayoutPanelProps) {
 
       {/* The simulation does not read card text; saying so beats letting the numbers imply
           more precision than they carry. */}
-      <p className="text-[11px] text-fg-muted leading-relaxed">{t('stats.playoutCaveat')}</p>
+      <p className="text-xs text-fg-muted leading-relaxed">{t('stats.playoutCaveat')}</p>
     </div>
   );
 }

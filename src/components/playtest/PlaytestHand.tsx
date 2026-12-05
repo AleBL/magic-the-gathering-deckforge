@@ -73,10 +73,10 @@ const PlaytestHandCard = memo(
             />
           ) : (
             <div className="w-full h-full p-2 flex flex-col justify-between text-left bg-surface-2">
-              <span className="text-[11px] font-semibold text-white bg-black/50 p-1 rounded leading-tight line-clamp-3 shadow-md">
+              <span className="text-xs font-semibold text-white bg-black/50 p-1 rounded leading-tight line-clamp-3 shadow-md">
                 {card.printed_name || card.name}
               </span>
-              <span className="text-[11px] font-semibold text-fg-secondary capitalize">
+              <span className="text-xs font-semibold text-fg-secondary capitalize">
                 {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
               </span>
             </div>
@@ -104,7 +104,7 @@ const PlaytestHandCard = memo(
                 onShowDetails(card);
               }}
               title={t('cardDetails.viewCardDetails')}
-              className="touch-hitarea absolute -top-3 -left-2.5 sm:-top-2.5 sm:-left-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-accent hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-20 text-[11px] cursor-pointer"
+              className="touch-hitarea absolute -top-3 -left-2.5 sm:-top-2.5 sm:-left-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-accent hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-20 text-xs cursor-pointer"
             >
               <LuInfo />
             </button>
@@ -115,7 +115,7 @@ const PlaytestHandCard = memo(
                 onContextMenu(event, playtestId);
               }}
               title={t('common.moreActions')}
-              className="touch-hitarea absolute -top-3 -right-2.5 sm:-top-2.5 sm:-right-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-fg hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-20 text-[11px] cursor-pointer"
+              className="touch-hitarea absolute -top-3 -right-2.5 sm:-top-2.5 sm:-right-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-fg hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-20 text-xs cursor-pointer"
             >
               <LuEllipsis />
             </button>
@@ -153,10 +153,10 @@ export function PlaytestHand() {
 
   return (
     <div
-      className={`shrink-0 border rounded-2xl p-3 transition-colors duration-150 ${
+      className={`shrink-0 rounded-2xl p-3 transition-colors duration-150 ${
         dragOverZone === 'hand'
           ? 'border-2 border-dashed border-success bg-success-soft shadow-lg ring-2 ring-success/40'
-          : 'border-line bg-surface-1 '
+          : 'border-[1.5px] border-dashed border-gilt/60'
       }`}
       onDragOver={(event) => {
         event.preventDefault();
@@ -175,34 +175,40 @@ export function PlaytestHand() {
         }
       }}
     >
-      <div className="flex items-center justify-between mb-2 sm:mb-3 text-[11px] sm:text-xs font-semibold text-fg-muted select-none">
-        <span>
+      <div className="flex items-center justify-between gap-3 select-none">
+        <span className="font-display text-[15px] tracking-[0.05em] text-accent">
           {t('playtest.hand')} ({hand.length})
         </span>
         {!isMulliganPhase && hand.length > 0 ? (
-          <span className="text-[11px] sm:text-xs text-fg-muted normal-case font-normal">
-            {t('playtest.clickCardHint')}
-          </span>
+          <span className="text-xs text-fg-secondary">{t('playtest.clickCardHint')}</span>
         ) : null}
       </div>
 
-      <div className="flex items-start justify-start min-h-[140px] p-2 pt-3 bg-surface-2 rounded-xl border border-line overflow-x-auto">
+      {/* Room above for the card that rises and below for the ones that drop at the edges. */}
+      <div className="flex items-start justify-start min-h-[140px] px-4 pt-5 pb-6 overflow-x-auto">
         {hand.length === 0 ? (
           <p className="text-sm text-fg-muted py-4">{t('playtest.handEmpty')}</p>
         ) : (
-          <div className="flex flex-nowrap gap-3 items-start justify-start">
-            {hand.map((playtestCard) => (
-              <PlaytestHandCard
+          // Auto margins centre the fan while it fits and leave it scrollable from its first card
+          // once it does not.
+          <div className="flex flex-nowrap items-start mx-auto px-2.5">
+            {hand.map((playtestCard, index) => (
+              <div
                 key={playtestCard.playtestId}
-                playtestCard={playtestCard}
-                imageUrl={getCardImageUrl(playtestCard.card)}
-                isSelected={selectedToBottom.has(playtestCard.playtestId)}
-                isMulliganPhase={isMulliganPhase}
-                onPlayCard={handlePlayCard}
-                onToggleSelection={handleToggleCardSelection}
-                onContextMenu={handleContextMenu}
-                onShowDetails={setSelectedDetailCard}
-              />
+                className="playtest-fan-slot"
+                style={{ '--fan-offset': index - (hand.length - 1) / 2 } as React.CSSProperties}
+              >
+                <PlaytestHandCard
+                  playtestCard={playtestCard}
+                  imageUrl={getCardImageUrl(playtestCard.card)}
+                  isSelected={selectedToBottom.has(playtestCard.playtestId)}
+                  isMulliganPhase={isMulliganPhase}
+                  onPlayCard={handlePlayCard}
+                  onToggleSelection={handleToggleCardSelection}
+                  onContextMenu={handleContextMenu}
+                  onShowDetails={setSelectedDetailCard}
+                />
+              </div>
             ))}
           </div>
         )}

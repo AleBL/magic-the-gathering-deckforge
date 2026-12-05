@@ -186,11 +186,9 @@ const DeckCardList = memo(function DeckCardList({
             const title = TRANSLATABLE_TITLES.includes(group.title) ? t(`search.${group.title}`) : group.title;
             return (
               <div key={group.title} className="space-y-2">
-                <h4 className="text-sm font-semibold text-fg-muted border-b border-line pb-1 flex justify-between items-center">
-                  <span>{title}</span>
-                  <span className="text-xs bg-surface-3 px-2 py-0.5 rounded-full text-fg-secondary">
-                    {group.cards.length}
-                  </span>
+                <h4 className="deck-group-heading">
+                  <span className="section-label">{title}</span>
+                  <span className="section-count">{group.cards.length}</span>
                 </h4>
                 <CardGrid
                   cards={group.cards}
@@ -215,22 +213,21 @@ const DeckCardList = memo(function DeckCardList({
     );
   }
 
-  // List view
+  // List view. Two columns, like a printed decklist, once the pane is 56rem wide: a container
+  // query, so the narrow editor pane keeps one column at any window size.
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 @container">
       {!isTokenZone && commandersHeader}
-      <div className="space-y-6">
+      <div className="space-y-6 @4xl:space-y-0 @4xl:columns-2 @4xl:gap-x-10">
         {groups.map((group) => {
           const title = TRANSLATABLE_TITLES.includes(group.title) ? t(`search.${group.title}`) : group.title;
 
           return (
-            <div key={group.title} className="space-y-2">
+            <div key={group.title} className="space-y-2 @4xl:break-inside-avoid @4xl:mb-6">
               {title && (
-                <h4 className="text-sm font-semibold text-fg-muted border-b border-line pb-1 flex justify-between items-center select-none">
-                  <span>{title}</span>
-                  <span className="text-xs bg-surface-3 px-2 py-0.5 rounded-full text-fg-secondary">
-                    {group.cards.length}
-                  </span>
+                <h4 className="deck-group-heading select-none">
+                  <span className="section-label">{title}</span>
+                  <span className="section-count">{group.cards.length}</span>
                 </h4>
               )}
               <AnimatedDeckCardGroup

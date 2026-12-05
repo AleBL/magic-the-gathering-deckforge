@@ -1,7 +1,7 @@
 /* Standard and reusable button classes */
 
 /* ── One button system ──────────────────────────────────
-   Primary (ink), secondary (surface + hairline), ghost (text only) and
+   Primary (vermilion), secondary (surface + hairline), ghost (text only) and
    danger. Colour never encodes which action a button runs; position and
    label do. Hover is a colour step, press a small scale; no lift, glow or
    coloured shadow. The app-wide focus ring in index.css covers focus. */
@@ -21,7 +21,8 @@
   }
 
   .primary-button {
-    @apply bg-primary text-on-primary hover:bg-primary-hover disabled:bg-surface-3 disabled:text-fg-muted;
+    /* A primary waiting for input stays vermilion, only paler, so it still reads as the action. */
+    @apply bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-55;
   }
 
   .secondary-button {
@@ -47,18 +48,39 @@
   }
 }
 
-/* Navigation Tabs */
+/* Navigation as the book's tabs: they rise from the desk to the book's top edge, and the
+   current one is cut from the page itself, framed in the same double gilt rule and running into
+   the page under it. */
 .tab-group {
   /* hidden below sm: this rule loads after layout.css's .tab-group (hidden
      sm:flex), so restating `flex` here would resurrect the header pills on
      mobile and duplicate the bottom tab bar. Keep both display values in sync. */
-  @apply hidden sm:flex gap-1 p-1 bg-surface-2 rounded-xl border border-line justify-center w-full sm:w-auto;
+  @apply hidden sm:flex items-end gap-1.5 justify-center w-full sm:w-auto;
+  /* layout.css gives the group overflow-x:auto, which would clip the current tab's overlap. */
+  overflow: visible;
+}
+
+@media (min-width: 640px) {
+  .tab-group {
+    position: absolute;
+    /* The book's top margin and frame are 8px: the current tab reaches down through them. */
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+  }
 }
 
 .tab-button {
-  @apply px-3 sm:px-4 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg font-medium text-xs sm:text-sm transition-colors duration-150 bg-transparent text-fg-secondary hover:text-fg border border-transparent cursor-pointer relative flex items-center justify-center gap-2 select-none;
+  @apply mb-2 px-[18px] py-[9px] min-h-[44px] sm:min-h-0 rounded-t-lg border border-b-0 border-chrome-accent/35 bg-on-chrome/7 text-on-chrome-muted font-medium text-[14px] transition-colors duration-150 hover:bg-on-chrome/13 hover:text-on-chrome cursor-pointer relative flex items-center justify-center gap-2 select-none;
 }
 
 .tab-button-active {
-  @apply bg-surface-1 text-fg shadow-xs border-line;
+  @apply mb-0 pt-2 pb-3.5 px-5 bg-surface-0 text-fg font-semibold hover:bg-surface-0 hover:text-fg;
+  border: 4px double var(--color-gilt);
+  border-bottom: 0;
+}
+
+.tab-button-active .tab-button-icon {
+  @apply text-accent;
 }

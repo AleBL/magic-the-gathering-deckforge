@@ -175,7 +175,7 @@ function PlaytestSimulatorContent({
           {/* From lg up the table fits the window: the hand and the bottom bar keep their
               height at the bottom and the battlefield takes what is left, scrolling inside
               itself. Below lg the column scrolls as a whole. */}
-          <div className="flex-1 min-h-0 p-3 sm:p-4 overflow-y-auto lg:overflow-hidden flex flex-col gap-3 sm:gap-4 relative bg-surface-2">
+          <div className="flex-1 min-h-0 p-3 sm:p-4 overflow-y-auto lg:overflow-hidden flex flex-col gap-3 sm:gap-4 relative bg-surface-0">
             <LowLifeWash active={lifeTotal <= 5} />
             <PlaytestParticles />
 
@@ -188,7 +188,7 @@ function PlaytestSimulatorContent({
 
             {/* Phones: the turn controls stay at the thumb while the board scrolls above them;
                 they used to fall below the fold under the hand. */}
-            <div className="max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:-mx-3 max-sm:-mb-3 max-sm:px-3 max-sm:py-2 max-sm:bg-surface-2 max-sm:border-t max-sm:border-line">
+            <div className="max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:-mx-3 max-sm:-mb-3 max-sm:px-3 max-sm:py-2 max-sm:bg-surface-0 max-sm:border-t max-sm:border-line">
               <PlaytestControlBarBottom deckCards={deckCards} />
             </div>
           </div>

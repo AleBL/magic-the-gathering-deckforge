@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuHeart } from 'react-icons/lu';
+import { LuBookmark } from 'react-icons/lu';
 import { CollectionEntry } from '../../types/Collection';
 import { Card } from '../../types/Card';
 import { toggleWishlist } from '../../services/collectionService';
@@ -47,11 +47,11 @@ export function CollectionChecklistView({ entries, onSelectCard }: CollectionChe
             aria-label={`${t('collection.wishlist')} — ${entry.card.printed_name || entry.name}`}
             className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors disabled:opacity-50 ${
               entry.wishlist
-                ? 'bg-danger-soft border-danger/40 text-danger '
-                : 'bg-surface-1 border-line-strong text-fg-muted hover:border-danger/40 hover:text-danger'
+                ? 'bg-select-soft border-select text-select '
+                : 'bg-surface-1 border-line-strong text-gilt hover:border-select'
             }`}
           >
-            {entry.wishlist ? <LuHeart fill="currentColor" className="text-sm" /> : <LuHeart className="text-sm" />}
+            <LuBookmark className="text-sm" fill={entry.wishlist ? 'currentColor' : 'none'} />
           </button>
 
           <button
@@ -63,7 +63,7 @@ export function CollectionChecklistView({ entries, onSelectCard }: CollectionChe
           </button>
 
           {/* Full set name where there is room; the code once the row gets tight. */}
-          <span className="shrink-0 text-[11px] text-fg-muted hidden sm:inline max-w-[160px] truncate">
+          <span className="shrink-0 text-xs text-fg-muted hidden sm:inline max-w-[160px] truncate">
             <span className="hidden lg:inline">{entry.card.set_name || entry.set?.toUpperCase()}</span>
             <span className="lg:hidden">{entry.set}</span>
           </span>

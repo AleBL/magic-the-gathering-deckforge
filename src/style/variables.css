@@ -1,20 +1,19 @@
 @theme {
-  /* ── Neutral ramp: warm graphite ───────────────────────
-     Every Tailwind grey family (gray, slate, zinc, neutral, stone) resolves to
-     one warm ramp, from paper (50) to graphite (950). Components should use the
-     semantic roles below; the remap keeps any raw grey that is left inside the
-     same palette instead of drifting back to Tailwind's blue-grey slate. */
-  --color-gray-50: #f7f4ee;
-  --color-gray-100: #efe9df;
-  --color-gray-200: #e3dcd0;
-  --color-gray-300: #cfc7b9;
-  --color-gray-400: #a39b8e;
-  --color-gray-500: #7d7468;
-  --color-gray-600: #5e564b;
-  --color-gray-700: #3d3832;
-  --color-gray-800: #282623;
-  --color-gray-900: #1c1a18;
-  --color-gray-950: #121110;
+  /* ── Neutral ramp: parchment to oak-gall ink ───────────
+     The Grimório world: a book open on a leather desk. Cream parchment in light mode, candle-lit
+     dark parchment in dark mode. Every Tailwind grey family (gray, slate, zinc, neutral, stone)
+     resolves to this one ramp; components should use the semantic roles below. */
+  --color-gray-50: #fffbf2;
+  --color-gray-100: #f3ead6;
+  --color-gray-200: #eae0c9;
+  --color-gray-300: #ddd0b4;
+  --color-gray-400: #b8a283;
+  --color-gray-500: #8a7458;
+  --color-gray-600: #674f3c;
+  --color-gray-700: #4f4238;
+  --color-gray-800: #3a2f28;
+  --color-gray-900: #2f2620;
+  --color-gray-950: #231d1a;
   --color-slate-50: var(--color-gray-50);
   --color-slate-100: var(--color-gray-100);
   --color-slate-200: var(--color-gray-200);
@@ -37,31 +36,53 @@
      surface-0 page · surface-1 card/panel/modal · surface-2 raised (input,
      hover, active row) · surface-3 pressed/selected. Three text roles. Lines
      are the primary text at low alpha so they read on any surface. */
-  --color-surface-0: #f7f4ee;
-  --color-surface-1: #fdfbf7;
-  --color-surface-2: #f1ece3;
-  --color-surface-3: #e7e0d4;
-  --color-fg: #1f1b16;
-  --color-fg-secondary: #5e554a;
-  --color-fg-muted: #6c6357;
-  --color-line: rgb(31 27 22 / 0.11);
-  --color-line-strong: rgb(31 27 22 / 0.2);
+  --color-surface-0: #f3ead6;
+  --color-surface-1: #fffbf2;
+  --color-surface-2: #eae0c9;
+  --color-surface-3: #ddd0b4;
+  --color-fg: #1f160f;
+  --color-fg-secondary: #3b2a18;
+  --color-fg-muted: #4a3624;
+  --color-line: rgb(31 22 15 / 0.22);
+  --color-line-strong: rgb(31 22 15 / 0.4);
+
+  /* The desk: the green felt of a card table around the book in both themes, and the header
+     that sits on it. Text on it is parchment; its own accent is the bright gilt, whatever the
+     theme's is. */
+  --color-chrome: #1e3a2f;
+  --color-chrome-edge: #0e1f18;
+  --color-on-chrome: #f6ead2;
+  --color-on-chrome-muted: #dbc9a8;
+  --color-chrome-accent: #f2c75c;
+
+  /* Gilt: the book's tooling. Frames, rules, counts and the ornaments. */
+  --color-gilt: #6b4c0e;
 
   /* Font families
-     Tailwind v4's font namespace is --font-*, NOT --font-family-*. Using the
-     v3-style --font-family-* keys silently left `font-serif` resolving to
-     Tailwind's built-in Georgia stack, so the display face never propagated.
-     These keys generate the `font-sans` / `font-serif` utilities. */
-  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  /* Crimson Pro: an old-style serif in the Plantin tradition of card rules text,
-     for page, panel and modal titles only. */
-  --font-serif: 'Crimson Pro Variable', 'Crimson Pro', ui-serif, Georgia, serif;
+     Tailwind v4's font namespace is --font-*, NOT --font-family-*; these keys generate the
+     `font-*` utilities. All self-hosted (main.tsx): offline first. */
+  /* Alegreya Sans: the interface. A humanist sans from the same family as the book text. */
+  --font-sans: 'Alegreya Sans', ui-sans-serif, system-ui, sans-serif;
+  /* Cinzel: titles, section names, counts and the format chips. Roman capitals, so it never
+     needs text-transform. */
+  --font-display: 'Cinzel Variable', ui-serif, Georgia, serif;
+  /* Cinzel Decorative: the wordmark and the open deck's title only, its digits from Cinzel
+     (index.css, 'Grimoire Figures'). */
+  --font-decor: 'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', ui-serif, Georgia, serif;
+  /* Alegreya: the book's text, for deck names in the contents and card names in the list. */
+  --font-book: 'Alegreya Variable', ui-serif, Georgia, serif;
 
   /* ── Typographic Scale ─────────────────────────────────
      Semantic display/heading/body/caption rungs. Tailwind v4 reads the
      --text-* namespace, so each key generates a `text-<name>` utility with
      its paired line-height and tracking. Adds to (does not replace) the
      built-in text-xs…text-9xl scale. */
+  /* The small steps one notch up from Tailwind's defaults (12/14px): Alegreya Sans reads small,
+     and the interface's labels and buttons were hard to read at 12px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
   --text-display: 1.875rem;
   --text-display--line-height: 1.15;
   --text-display--letter-spacing: -0.02em;
@@ -80,37 +101,42 @@
      sit over a backdrop-blur. Fills stay high-opacity (~0.8) so text keeps
      AA contrast in both themes. Pair with a --shadow-* elevation. */
   --glass-blur: 16px;
-  --glass-fill-light: rgb(253 251 247 / 0.86);
-  --glass-fill-dark: rgb(36 33 30 / 0.9);
-  --glass-border-light: rgb(31 27 22 / 0.1);
-  --glass-border-dark: rgb(246 241 232 / 0.12);
+  --glass-fill-light: rgb(255 251 242 / 0.92);
+  --glass-fill-dark: rgb(30 42 38 / 0.94);
+  --glass-border-light: rgb(39 28 21 / 0.14);
+  --glass-border-dark: rgb(246 234 210 / 0.15);
 
   /* ── Action and state colours ───────────────────────────
-     Primary is ink: near-black on paper, near-white on graphite, with
-     on-primary as its text. The brass accent marks selection and keyboard
-     focus only. Blue, red, green, yellow and purple already mean mana, so the
-     chrome never uses them as brand colour. Status colours are toned to sit
-     in the palette and always travel with a label or an icon. */
-  --color-primary: #1f1b16;
-  --color-primary-hover: #3a332a;
-  --color-on-primary: #fdfbf7;
-  --color-accent: #7d5e24;
-  --color-accent-soft: rgb(176 132 52 / 0.14);
-  --color-focus: #a4782a;
+     Two colours, two jobs. Vermilion is the brand and the action: the primary button, adding a
+     card. Sea green marks what is selected: a pressed filter, the open view, the chosen
+     currency. Gilt marks counts and keyboard focus. Blue, red, green, yellow and purple already
+     mean mana; vermilion sits near red, so it only ever fills chrome, never a mana pip, and the
+     danger role stays a crimson with its own icon and words. */
+  --color-primary: #c8441f;
+  --color-primary-hover: #a83818;
+  --color-on-primary: #fff7e6;
+  --color-accent: #9e3f13;
+  --color-accent-soft: rgb(158 63 19 / 0.13);
+  --color-select: #2a7a72;
+  --color-select-soft: rgb(42 122 114 / 0.15);
+  --color-focus: #6b4c0e;
   --color-secondary: var(--color-surface-2);
   --color-secondary-hover: var(--color-surface-3);
-  --color-success: #2f7d4f;
-  --color-success-hover: #256640;
-  --color-success-soft: rgb(47 125 79 / 0.12);
+  --color-success: #2f6b1f;
+  --color-success-hover: #255617;
+  --color-success-soft: rgb(47 107 31 / 0.12);
   --color-on-success: #ffffff;
-  --color-danger: #b91c1c;
-  --color-danger-hover: #991b1b;
+  --color-danger: #a3231b;
+  --color-danger-hover: #861c16;
   --color-on-danger: #ffffff;
-  --color-danger-soft: rgb(185 28 28 / 0.1);
-  --color-warning: #92580a;
-  --color-warning-hover: #7a4a08;
+  --color-danger-soft: rgb(163 35 27 / 0.1);
+  --color-warning: #7a4a08;
+  --color-warning-hover: #643d07;
   --color-on-warning: #ffffff;
-  --color-warning-soft: rgb(176 112 20 / 0.14);
+  --color-warning-soft: rgb(122 74 8 / 0.13);
+
+  /* A switch's "on" track: worn gilt, so a setting never outshines the work. */
+  --color-switch-on: #8c6a3a;
 
   /* ── Z-Index Scale ─────────────────────────────────────
      Use these named layers to prevent stacking conflicts.
@@ -172,58 +198,65 @@
 
   /* ── Elevation / Shadow Scale ──────────────────────────
      Layered elevations: each rung stacks a tight contact shadow with a
-     softer ambient spread, tinted with graphite-950 (18 17 16) so shadows
-     stay inside the warm ramp. Dark mode leans on surface steps and
+     softer ambient spread, tinted with the ramp's ink (39 28 21) so shadows
+     stay inside the ramp. Dark mode leans on surface steps and
      hairlines; shadows there are only for things that float.
      These override Tailwind's built-in shadow-* utilities. */
-  --shadow-xs: 0 1px 2px 0 rgb(18 17 16 / 0.04);
-  --shadow-sm: 0 1px 2px 0 rgb(18 17 16 / 0.05), 0 1px 3px 0 rgb(18 17 16 / 0.06);
-  --shadow-base: 0 1px 2px 0 rgb(18 17 16 / 0.05), 0 2px 4px 0 rgb(18 17 16 / 0.06);
+  --shadow-xs: 0 1px 2px 0 rgb(39 28 21 / 0.04);
+  --shadow-sm: 0 1px 2px 0 rgb(39 28 21 / 0.05), 0 1px 3px 0 rgb(39 28 21 / 0.06);
+  --shadow-base: 0 1px 2px 0 rgb(39 28 21 / 0.05), 0 2px 4px 0 rgb(39 28 21 / 0.06);
   --shadow-md:
-    0 2px 4px -1px rgb(18 17 16 / 0.05), 0 4px 8px -1px rgb(18 17 16 / 0.07), 0 8px 16px -2px rgb(18 17 16 / 0.05);
+    0 2px 4px -1px rgb(39 28 21 / 0.05), 0 4px 8px -1px rgb(39 28 21 / 0.07), 0 8px 16px -2px rgb(39 28 21 / 0.05);
   --shadow-lg:
-    0 2px 4px -1px rgb(18 17 16 / 0.04), 0 8px 16px -3px rgb(18 17 16 / 0.08), 0 16px 32px -4px rgb(18 17 16 / 0.08);
+    0 2px 4px -1px rgb(39 28 21 / 0.04), 0 8px 16px -3px rgb(39 28 21 / 0.08), 0 16px 32px -4px rgb(39 28 21 / 0.08);
   --shadow-xl:
-    0 4px 8px -2px rgb(18 17 16 / 0.05), 0 12px 24px -4px rgb(18 17 16 / 0.09), 0 24px 48px -6px rgb(18 17 16 / 0.11);
+    0 4px 8px -2px rgb(39 28 21 / 0.05), 0 12px 24px -4px rgb(39 28 21 / 0.09), 0 24px 48px -6px rgb(39 28 21 / 0.11);
   --shadow-2xl:
-    0 8px 16px -4px rgb(18 17 16 / 0.07), 0 24px 48px -8px rgb(18 17 16 / 0.13), 0 40px 80px -12px rgb(18 17 16 / 0.15);
+    0 8px 16px -4px rgb(39 28 21 / 0.07), 0 24px 48px -8px rgb(39 28 21 / 0.13), 0 40px 80px -12px rgb(39 28 21 / 0.15);
 }
 
 /* Dark values for the semantic roles. Utilities read var(--color-*), so the
    swap re-themes every role-based class without a `dark:` pair. */
-/* Lifted in 0.11: the first graphite put page and panel 1.07:1 apart and hairlines at 9%,
-   so panels dissolved into the page, and muted text sat at 4.2:1 on a raised row. Each step
-   now reads (1.13-1.21:1), lines are visible, and the text roles hold 10/6.6/4.7:1 even on
+/* Night slate: the pages take a dark grey-green from the felt's own family, so the book and
+   the table belong together and nothing reads as brown or amber. The ink stays parchment. Each
+   surface step reads about 1.1-1.15:1 against the next, and the text roles hold AA with room on
    the most raised surface. */
 html.dark {
-  --color-surface-0: #181614;
-  --color-surface-1: #24211e;
-  --color-surface-2: #2f2c28;
-  --color-surface-3: #3c3933;
-  --color-fg: #f6f1e8;
-  --color-fg-secondary: #cbc4b8;
-  --color-fg-muted: #aca598;
-  --color-line: rgb(246 241 232 / 0.12);
-  --color-line-strong: rgb(246 241 232 / 0.21);
+  --color-surface-0: #17211e;
+  --color-surface-1: #1e2a26;
+  --color-surface-2: #26332e;
+  --color-surface-3: #2f3d37;
+  --color-fg: #f2ead6;
+  --color-fg-secondary: #e0d6c0;
+  --color-fg-muted: #cbc0a8;
+  --color-line: rgb(242 234 214 / 0.15);
+  --color-line-strong: rgb(242 234 214 / 0.27);
 
-  --color-primary: #f6f1e8;
-  --color-primary-hover: #ffffff;
-  --color-on-primary: #161513;
-  --color-accent: #d6ae62;
-  --color-accent-soft: rgb(214 174 98 / 0.16);
-  --color-focus: #d6ae62;
-  --color-success: #4cc38a;
-  --color-success-hover: #6fd3a3;
-  --color-success-soft: rgb(76 195 138 / 0.14);
-  --color-on-success: #161513;
-  --color-danger: #f47c7c;
-  --color-danger-hover: #f79a9a;
-  --color-on-danger: #161513;
-  --color-danger-soft: rgb(244 124 124 / 0.15);
-  --color-warning: #e0a43a;
-  --color-warning-hover: #ebb85c;
-  --color-on-warning: #161513;
-  --color-warning-soft: rgb(224 164 58 / 0.14);
+  --color-chrome: #18302a;
+  --color-gilt: #f2c75c;
+
+  --color-primary: #c8441f;
+  --color-primary-hover: #d9552f;
+  --color-on-primary: #fff7e6;
+  --color-accent: #ff8a57;
+  --color-accent-soft: rgb(255 138 87 / 0.15);
+  --color-select: #6cc4b8;
+  --color-select-soft: rgb(108 196 184 / 0.18);
+  --color-focus: #f2c75c;
+  --color-success: #a6dc8f;
+  --color-success-hover: #bce5aa;
+  --color-success-soft: rgb(166 220 143 / 0.13);
+  --color-on-success: #231d1a;
+  --color-danger: #ffab9a;
+  --color-danger-hover: #ffc2b5;
+  --color-on-danger: #231d1a;
+  --color-danger-soft: rgb(255 171 154 / 0.14);
+  --color-warning: #efbf6c;
+  --color-warning-hover: #f3cc8a;
+  --color-on-warning: #231d1a;
+  --color-warning-soft: rgb(239 191 108 / 0.13);
+
+  --color-switch-on: #8f6b3a;
 }
 
 /* ── Motion tokens ──────────────────────────────────────────
@@ -253,8 +286,8 @@ html.dark {
    assignment rationale. Kept outside @theme since these aren't
    Tailwind utility namespaces, just runtime custom properties. */
 :root {
-  /* Surfaces, text and rules come from the roles, so charts sit on the same paper and
-     graphite as the rest of the app in both themes. */
+  /* Surfaces, text and rules come from the roles, so charts sit on the same panels as the
+     rest of the app in both themes. */
   --chart-surface: var(--color-surface-1);
   --chart-text-primary: var(--color-fg);
   --chart-text-secondary: var(--color-fg-secondary);
@@ -262,11 +295,11 @@ html.dark {
   --chart-grid: var(--color-line);
   --chart-axis: var(--color-line-strong);
 
-  /* Sequential/ordinal ramp, low -> high magnitude, in graphite: blue means mana here. */
-  --chart-sequential-1: #cfc7b9;
-  --chart-sequential-2: #a39b8e;
-  --chart-sequential-3: #7d7468;
-  --chart-sequential-4: #3d3832;
+  /* Sequential/ordinal ramp, low -> high magnitude, in parchment and ink: blue means mana here. */
+  --chart-sequential-1: color-mix(in srgb, var(--color-gilt) 30%, var(--color-surface-1));
+  --chart-sequential-2: color-mix(in srgb, var(--color-gilt) 55%, var(--color-surface-1));
+  --chart-sequential-3: color-mix(in srgb, var(--color-gilt) 80%, var(--color-surface-1));
+  --chart-sequential-4: var(--color-gilt);
 
   /* Status palette — reserved, never reused as a generic series. The app's status roles, so a
      chart's "good" is the same green as a valid deck's. */
@@ -287,11 +320,6 @@ html.dark {
 }
 
 html.dark {
-  --chart-sequential-1: #3d3832;
-  --chart-sequential-2: #5e564b;
-  --chart-sequential-3: #a39b8e;
-  --chart-sequential-4: #cfc7b9;
-
   /* --chart-mana-b uses #7c3aed here, not the light mode's #4a3aa7:
      the palette's stock dark violet (#9085e9) sits at ΔE 2.5 from
      dark blue under protanopia simulation (validate_palette.js),

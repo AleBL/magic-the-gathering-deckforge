@@ -1,51 +1,770 @@
-# Design
+---
+name: MTG Deck Forge
+description: A grimoire open on a card table's green felt for building, testing and keeping Magic decks, offline first.
+colors:
+  parchment-ground: '#f3ead6'
+  parchment-page: '#fffbf2'
+  parchment-raised: '#eae0c9'
+  parchment-pressed: '#ddd0b4'
+  gall-ink: '#1f160f'
+  gall-ink-secondary: '#3b2a18'
+  gall-ink-muted: '#4a3624'
+  slate-ground: '#17211e'
+  slate-page: '#1e2a26'
+  slate-raised: '#26332e'
+  slate-pressed: '#2f3d37'
+  slate-ink: '#f2ead6'
+  slate-ink-secondary: '#e0d6c0'
+  slate-ink-muted: '#cbc0a8'
+  felt-desk: '#1e3a2f'
+  felt-desk-dark: '#18302a'
+  felt-edge: '#0e1f18'
+  on-desk: '#f6ead2'
+  on-desk-muted: '#dbc9a8'
+  bright-gilt: '#f2c75c'
+  gilt: '#6b4c0e'
+  vermilion: '#c8441f'
+  vermilion-deep: '#a83818'
+  vermilion-lit: '#d9552f'
+  on-vermilion: '#fff7e6'
+  sea-green: '#2a7a72'
+  sea-green-bright: '#6cc4b8'
+  rubric: '#9e3f13'
+  rubric-bright: '#ff8a57'
+  worn-gilt: '#8c6a3a'
+  worn-gilt-dark: '#8f6b3a'
+  pass-green: '#2f6b1f'
+  pass-green-bright: '#a6dc8f'
+  fail-crimson: '#a3231b'
+  fail-crimson-bright: '#ffab9a'
+  warning-umber: '#7a4a08'
+  warning-umber-bright: '#efbf6c'
+typography:
+  decor-title:
+    fontFamily: "'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '2rem'
+    fontWeight: 700
+    lineHeight: 1.15
+    fontFeature: 'lnum, tnum'
+  wordmark:
+    fontFamily: "'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '21px'
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: '0.03em'
+  section-name:
+    fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '1rem'
+    fontWeight: 700
+    lineHeight: 1.375
+    letterSpacing: '0.04em'
+    fontFeature: 'lnum, tnum'
+  count:
+    fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '1.125rem'
+    fontWeight: 700
+    lineHeight: 1
+    fontFeature: 'lnum, tnum'
+  tab-label:
+    fontFamily: "'Alegreya Sans', ui-sans-serif, system-ui, sans-serif"
+    fontSize: '14px'
+    fontWeight: 500
+  total:
+    fontFamily: "'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '22px'
+    fontWeight: 700
+    lineHeight: 1
+    fontFeature: 'lnum, tnum'
+  format-tag:
+    fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '12px'
+    fontWeight: 600
+    lineHeight: '20px'
+    letterSpacing: '0.03em'
+    fontFeature: 'lnum, tnum'
+  book-text:
+    fontFamily: "'Alegreya Variable', ui-serif, Georgia, serif"
+    fontSize: '0.875rem'
+    fontWeight: 400
+    fontFeature: 'lnum, tnum'
+  body:
+    fontFamily: "'Alegreya Sans', ui-sans-serif, system-ui, sans-serif"
+    fontSize: '0.9375rem'
+    fontWeight: 400
+    lineHeight: 1.6
+  field-label:
+    fontFamily: "'Alegreya Sans', ui-sans-serif, system-ui, sans-serif"
+    fontSize: '0.9375rem'
+    fontWeight: 500
+    lineHeight: 1.375
+  label:
+    fontFamily: "'Alegreya Sans', ui-sans-serif, system-ui, sans-serif"
+    fontSize: '0.8125rem'
+    fontWeight: 500
+    lineHeight: 1.4
+  minor-heading:
+    fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '15px'
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: '0.05em'
+    fontFeature: 'lnum, tnum'
+  card-name:
+    fontFamily: "'Alegreya Variable', ui-serif, Georgia, serif"
+    fontSize: '30px'
+    fontWeight: 600
+    lineHeight: 1.25
+    fontFeature: 'lnum'
+  rules-text:
+    fontFamily: "'Alegreya Variable', ui-serif, Georgia, serif"
+    fontSize: '17px'
+    fontWeight: 400
+    lineHeight: 1.625
+    fontFeature: 'lnum'
+  figure:
+    fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '24px'
+    fontWeight: 700
+    lineHeight: 1.25
+    fontFeature: 'lnum, tnum'
+  life-total:
+    fontFamily: "'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', ui-serif, Georgia, serif"
+    fontSize: '32px'
+    fontWeight: 700
+    lineHeight: 1
+    fontFeature: 'lnum, tnum'
+rounded:
+  sm: '4px'
+  md: '6px'
+  lg: '8px'
+  xl: '12px'
+  2xl: '16px'
+  full: '9999px'
+spacing:
+  xs: '4px'
+  sm: '8px'
+  md: '16px'
+  lg: '24px'
+  xl: '32px'
+  2xl: '48px'
+components:
+  button-primary:
+    backgroundColor: '{colors.vermilion}'
+    textColor: '{colors.on-vermilion}'
+    rounded: '{rounded.lg}'
+    padding: '8px 16px'
+  button-primary-hover:
+    backgroundColor: '{colors.vermilion-deep}'
+    textColor: '{colors.on-vermilion}'
+  button-add:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.rubric}'
+    rounded: '{rounded.lg}'
+    height: '36px'
+  button-add-hover:
+    backgroundColor: '{colors.vermilion}'
+    textColor: '{colors.on-vermilion}'
+  button-secondary:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.gall-ink}'
+    rounded: '{rounded.lg}'
+    padding: '8px 16px'
+  button-ghost:
+    textColor: '{colors.gall-ink-secondary}'
+    rounded: '{rounded.lg}'
+    padding: '8px 16px'
+  button-danger:
+    backgroundColor: '{colors.fail-crimson}'
+    textColor: '{colors.on-vermilion}'
+    rounded: '{rounded.lg}'
+    padding: '8px 16px'
+  desk-header:
+    backgroundColor: '{colors.felt-desk}'
+    textColor: '{colors.on-desk}'
+    height: '56px'
+  book-tab:
+    textColor: '{colors.on-desk-muted}'
+    typography: '{typography.tab-label}'
+    rounded: '{rounded.lg}'
+    padding: '9px 18px'
+  book-tab-current:
+    backgroundColor: '{colors.parchment-ground}'
+    textColor: '{colors.gall-ink}'
+    typography: '{typography.tab-label}'
+    rounded: '{rounded.lg}'
+    padding: '8px 20px 14px'
+  chip-selected:
+    backgroundColor: 'rgb(42 122 114 / 0.15)'
+    textColor: '{colors.gall-ink}'
+    rounded: '{rounded.full}'
+    padding: '6px 12px'
+  book-page-left:
+    backgroundColor: '{colors.parchment-ground}'
+    textColor: '{colors.gall-ink}'
+    padding: '16px'
+  book-page-right:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.gall-ink}'
+    padding: '16px 20px'
+  zone-bookmark:
+    backgroundColor: '{colors.parchment-raised}'
+    textColor: '{colors.gall-ink-secondary}'
+    typography: '{typography.label}'
+    rounded: '{rounded.md}'
+    padding: '8px 14px'
+  zone-bookmark-active:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.gall-ink}'
+  zone-count-active:
+    backgroundColor: '{colors.gilt}'
+    textColor: '{colors.parchment-page}'
+    rounded: '{rounded.sm}'
+    padding: '0 6px'
+  section-name:
+    textColor: '{colors.rubric}'
+    typography: '{typography.section-name}'
+  section-count:
+    textColor: '{colors.gilt}'
+    typography: '{typography.count}'
+  format-tag:
+    textColor: '{colors.gall-ink}'
+    typography: '{typography.format-tag}'
+    rounded: '{rounded.sm}'
+    padding: '0 6px'
+  theme-swatch:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.gall-ink-secondary}'
+    rounded: '{rounded.lg}'
+    padding: '6px 6px 8px'
+  theme-swatch-selected:
+    backgroundColor: 'rgb(42 122 114 / 0.15)'
+    textColor: '{colors.gall-ink}'
+    rounded: '{rounded.lg}'
+  menu-group:
+    textColor: '{colors.rubric}'
+    typography: '{typography.minor-heading}'
+  figure:
+    textColor: '{colors.gilt}'
+    typography: '{typography.figure}'
+  minor-heading:
+    textColor: '{colors.rubric}'
+    typography: '{typography.minor-heading}'
+  collection-row-owned:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.gall-ink}'
+    rounded: '{rounded.lg}'
+    padding: '0 10px'
+    height: '32px'
+  wishlist-marked:
+    backgroundColor: 'rgb(42 122 114 / 0.15)'
+    textColor: '{colors.gall-ink}'
+    rounded: '{rounded.lg}'
+    padding: '0 8px'
+    height: '32px'
+  filter-choice:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.gall-ink-secondary}'
+    typography: '{typography.body}'
+    rounded: '{rounded.lg}'
+    padding: '0 12px'
+    height: '36px'
+  filter-chip-active:
+    backgroundColor: 'rgb(42 122 114 / 0.15)'
+    textColor: '{colors.gall-ink}'
+    rounded: '{rounded.full}'
+    padding: '0 8px 0 12px'
+    height: '30px'
+  legality-stamp:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.gall-ink}'
+    typography: '{typography.format-tag}'
+    rounded: '{rounded.sm}'
+    padding: '4px 10px'
+  rules-box:
+    backgroundColor: '{colors.parchment-raised}'
+    textColor: '{colors.gall-ink}'
+    typography: '{typography.rules-text}'
+    rounded: '{rounded.lg}'
+    padding: '12px 14px 16px'
+---
+
+# Design System: MTG Deck Forge
 
 Direction for every UI change. Token names and values live in
-[docs/DESIGN_TOKENS.md](docs/DESIGN_TOKENS.md); this file says what they are for.
+[docs/DESIGN_TOKENS.md](docs/DESIGN_TOKENS.md); this file says what they are for. Icon
+suggestions and future themes are in [docs/IDENTITY_ROADMAP.md](docs/IDENTITY_ROADMAP.md).
 
-## Direction
+This is a staging experiment. It records the world as built on `ux/11-grimoire-world`; the
+user may still revise it. Round 8 (2026-12-04) moved the desk to green felt, replaced the
+ribbons with the book's tabs, gave selection its own sea green and reworked the search and
+collection screens; the sections below describe that state. The worlds before it, **Caixa de deck** (petrol band, divider tabs,
+white labels), **The Forge** (ash and steel, leather band, bronze) and the older **Binder**
+(cream paper, warm graphite, a serif), are gone from the app and survive only as proposed theme
+options in the roadmap.
+
+## Overview
+
+**Creative North Star: "Grimório"**
+
+The app is a grimoire open on a card table. Deep green felt surrounds everything in both
+themes; the header lies on it with the mark and wordmark in parchment, and the book's tabs rise
+from its bottom edge, the current one cut from the page itself. From `sm` up the content is the book: a
+parchment page framed in a double gilt rule, lying on the desk with a deep shadow. In the deck
+manager the two panes become facing pages, the contents of your decks on the darker left page
+and the open deck on the right, with a gilt spine between them. Light mode is cream
+parchment; dark mode is night slate, a dark grey-green from the felt's own family, so the book
+and the table belong together and nothing reads as brown.
+
+The world answers the user's round-5 request for more colour, more game atmosphere and a
+different organisation: the screens are reorganised as a book with tabs, while controls,
+fields and dialogs stay standard Operate-mode interface. Card art still leads wherever a card
+is shown, and mana colours still mean colour identity and nothing else.
+
+Provenance: replacement of Caixa de deck; chosen by the user in round 6 from four variations of
+the round-5 "illustrated rulebook" (re-roll 4 of `seed:6665d7e8d84691ec`, degraded roll, no
+catalog challengers), code-led.
+
+**Direction:**
 
 - **Product.** A workbench to build, test and keep Magic decks and a collection, offline
-  first, for players who build their own lists.
-- **Character.** Exact, tactile, table-side.
-- **World.** The game table and the binder: playmat felt, card stock, printer's ink, matte
-  sleeves. Warm graphite neutrals in dark mode, paper in light mode.
-- **Moments.** (1) Card art, wherever a card is shown. (2) One main chart per analysis
-  screen (mana curve or the Deck Doctor score), drawn with care.
-- **Signature.** Mana symbols are the only coloured iconography. Colour appears where it
-  means colour identity: pips in filters, the deck library, card rows, the colour chart.
-  Everything else is neutral.
+  first, in three locales, for players who build their own lists.
+- **Character.** A book you work in: warm, ceremonial in its titles, plain in its controls.
+- **Moments.** (1) Card art. (2) The open deck's decorative title and its format tag. (3) One
+  main chart per analysis screen.
 
-## Rules that follow
+**Key Characteristics:**
 
-- **One neutral ramp, three text roles.** Surfaces, borders and text come from the
-  semantic roles (`surface-*`, `fg`, `fg-secondary`, `fg-muted`, `line`). The roles switch
-  values under `html.dark`, so components do not carry `dark:` pairs for neutrals.
-- **Ink primary, brass accent.** The primary button is ink: near-black on paper, near-white
-  on graphite, with inverted text. The brass accent marks selection and keyboard focus only.
-  Blue, red, green, yellow and purple already mean mana, so the chrome never uses them as
-  brand colour.
-- **Status keeps meaning.** Success, warning and danger are toned down to sit in the palette
-  and always travel with a label or an icon, never colour alone.
-- **One button system.** Primary, secondary, ghost, destructive. No colour per action.
-  Destructive actions live in menus and ask for confirmation.
-- **Glass only on overlays** (command palette, menus). Modals and panels are solid surfaces.
-- **No glows.** No coloured shadows, gradient text, halos or radial washes. Depth comes from
-  surface steps and hairlines in dark mode, small neutral shadows in light mode.
-- **Type.** Inter for the interface, weights 400/500/600, hierarchy by size and colour.
-  The display serif is for page and modal titles only. Sentence case everywhere; capitals
-  only where the game's own convention uses them. `tabular-nums` on every changing number.
-- **Motion.** One curve (`--ease-out`), short durations, named transitions
-  (`transition-colors`, `transition-[transform,opacity]`). Loops only for live state
-  (loading, syncing). Everything honours `prefers-reduced-motion` and the in-app effects
-  toggle.
-- **New components** meet the floor before review: tokens only, `:focus-visible` on every
-  interactive element, a reduced-motion fallback, no `transition: all`, no tracked capitals.
+- A green felt desk around a parchment book, in both themes; light cream pages, night-slate
+  pages dark.
+- The book's tabs for navigation: the others are faint parchment tabs on the felt, the current
+  one is the page itself in the double gilt frame, running into the page. Labels in Alegreya
+  Sans 14px, mixed case.
+- The deck manager has no title band (the current tab names the section). An open deck shows
+  its name on one line with its cover art fading in behind the header, and only Playtest, Edit
+  and a More menu (view, export, version history, the contents page) beside it; with no deck
+  open a slim row keeps New deck and Import/Export.
+- Tailwind's small steps are one notch up (`text-xs` 13px, `text-sm` 15px), and 13px is the
+  floor: nothing in the interface is set smaller. Card names read at 16px, section names at
+  18px, field labels at 15px in the secondary ink.
+- Lining figures everywhere: the body sets `font-feature-settings: 'lnum'`, so a 0 never reads
+  as an o.
+- Alegreya and Alegreya Sans have short lowercase letters, so the body sets
+  `font-size-adjust: 0.5`: their x-height becomes half the font size and small text reads at
+  its size. Cinzel's capitals opt out (`font-size-adjust: none`).
+- Two colours, two jobs: vermilion for actions (the primary button, adding a card), sea green
+  for what is selected (a pressed filter, the open view, the chosen currency). Rubric
+  red-orange for section names and links; gilt for frames, rules, counts and focus.
+- Four faces: Cinzel Decorative for the wordmark, the open deck's title and the collection's
+  totals, Cinzel capitals for section names, counts, format tags and panel titles, Alegreya for
+  deck and card names, Alegreya Sans for the interface.
+- The deck manager as a two-page spread with a gilt spine; sections ruled in gilt.
+
+## Colors
+
+Parchment and oak-gall ink inside, green felt outside, three tooled colours (vermilion, sea
+green, gilt); every other hue belongs to mana or to status.
+
+### Primary
+
+- **Vermilion** (`vermilion`, the same in both themes): the action. The primary button (Edit,
+  Save, Search, Next turn), the add button's hover and the plus of an owned count, with
+  `on-vermilion` parchment-white text. Hover is a step deeper in light (`vermilion-deep`) and a
+  step brighter in dark (`vermilion-lit`). A primary waiting for input stays vermilion at 55%
+  opacity rather than turning beige. Vermilion sits near mana red, so it only ever fills
+  chrome, never a pip.
+- **Rubric** (`rubric` light, `rubric-bright` dark): vermilion as ink. Section names, links,
+  the content-tab rule, the add button's outline and label, the open contents entry and text
+  selection (`accent-soft`, the rubric at 12-15%).
+
+### Secondary
+
+- **Sea Green** (`select`: `sea-green` light, `sea-green-bright` dark): what is selected. A
+  pressed colour or type filter, the open zone bookmark's and collection view's outline, the
+  chosen currency, the advanced filters while open or set, the chips of the active filters, a
+  chosen rarity or mana value, the deck list's tag filter, a card on the wishlist, the chosen
+  edition in the card sheet and the open game log. The fill is `select-soft` (15-18%), the edge
+  or ring the full colour.
+- **Gilt** (`gilt` light, `bright-gilt` dark): the book's tooling. The double frame round the
+  book and the current tab, the spine, the rule after each section name, section counts, card
+  quantities, the collection's totals, every count badge, the format tag's border, the frame of
+  a legal format's stamp, prices in the card sheet, the playtest's life and pile counts, the
+  advanced filters' outline and the keyboard focus ring.
+- **Bright Gilt** (`bright-gilt`): also the desk's own accent in both themes: the ribbon in the
+  brand mark, the faint edge of the inactive tabs and the current tab of the phone's bottom
+  bar.
+
+### Tertiary
+
+- **Felt Desk** (`felt-desk` light, `felt-desk-dark` dark, `felt-edge` for its seam with the
+  phone bar): the card table's green felt. The page container, the header and the bottom bar.
+  Text on it is `on-desk` parchment, quieter text `on-desk-muted`. Focus on the desk is
+  parchment, because the light theme's dark gilt would not reach 3:1 against the felt.
+- **Worn Gilt** (`worn-gilt`, `worn-gilt-dark`): the "on" track of the effects switch, quieter
+  than the gilt so a setting never outshines the work.
+
+### Neutral
+
+- **Parchment** (`parchment-ground` page and left page, `parchment-page` panel, modal and right
+  page, `parchment-raised` input, hover and inactive bookmark, `parchment-pressed` selected):
+  the light theme.
+- **Night slate** (`slate-ground`, `-page`, `-raised`, `-pressed`): the dark theme, a dark
+  grey-green from the felt's family; it replaced a candle-lit brown parchment the user found too
+  amber.
+  Each step reads about 1.14-1.17:1 against the next.
+- **Oak-gall ink / Slate ink** (`gall-ink-*` light, `slate-ink-*` dark, parchment): primary, secondary
+  and muted text. Secondary and muted sit close to the primary on purpose: small text keeps
+  its contrast. Lines are the primary text at 15-22% and 27-40% alpha.
+- All Tailwind grey families (gray, slate, zinc) resolve to the one parchment ramp.
+
+### Status
+
+- **Pass green, fail crimson, warning umber** (dark and bright pairs): valid and invalid
+  decks, errors, unsaved edits and missing cards. Each always travels with a label or an icon.
+  The danger role is a crimson distinct from vermilion, and carries its own icon and words.
+
+### Named Rules
+
+**The Mana Owns the Hues Rule.** Blue, red, green, yellow and purple mean W/U/B/R/G. The chrome
+never uses them as brand colour; charts draw magnitude in a gilt ramp, not blue.
+
+**The Three Tools Rule.** The book's colours are vermilion, sea green and gilt, nothing else.
+Vermilion is action: it fills only the primary button, the add button on hover and a card's
+plus. Sea green is selection: a tint and an edge, never a solid fill. Gilt draws lines, counts
+and focus and fills only counts.
+
+**The Roles Not Shades Rule.** Components use the semantic roles (`surface-*`, `fg*`, `line*`,
+`primary`, `accent`, `select*`, `gilt`, `chrome*`), which switch under `html.dark`. No `dark:`
+pairs for colour.
+
+## Typography
+
+**Display Font:** Cinzel Decorative (wordmark, open deck's title, collection totals) and Cinzel
+(section names, counts, format tags, panel titles), with Georgia
+**Book Font:** Alegreya (deck names in the contents, card names in the list), with Georgia
+**Body Font:** Alegreya Sans (the interface), with system-ui
+
+**Character:** Roman inscriptional capitals for what names a place in the book, a calligraphic
+book serif for the names you collect, and the same family's humanist sans for everything you
+operate. All four are self-hosted (`@fontsource`), open licence, not WotC faces.
+
+### Hierarchy
+
+- **Decorative title** (700, 24px phone / 32px from `lg`, 1.15): the open deck's title. It
+  outranks the page title above it. The wordmark on the desk uses the same face at 21px.
+- **Section name** (Cinzel 700, 16px, 0.04em tracking): a deck section's name in rubric.
+- **Count** (Cinzel 700, 18px, 1): a section's card count in gilt at the end of its rule.
+- **Tab label** (Alegreya Sans 500, 14px; the current tab bold): the book's tabs in the header.
+- **Total** (Cinzel Decorative, 22px, gilt): the collection's figures, followed by their label
+  in Alegreya Sans 15px.
+- **Panel title** (Cinzel 600, 17px): the advanced filters panel and sheet.
+- **Format tag** (Cinzel 600, 12px; 14px large): the format and its verdict.
+- **Book text** (Alegreya 400): deck names in the contents and card names in the list; card
+  quantities take Cinzel in gilt.
+- **Body** (Alegreya Sans 400, 15px, 1.6): running text. Interface text is 15px at 500.
+- **Field label** (`.form-label`, Alegreya Sans 500, 15px, secondary ink): the label over or
+  beside a field, in the filters and in forms.
+- **Label** (Alegreya Sans 500-600, 13px, 1.4): zone bookmarks, badges, hints, meta and small
+  controls. 13px is the floor; nothing is set at 11 or 12px.
+- **Result count** (Alegreya italic, 16px): the search's "22 cartas", a caption in the book's
+  face.
+- **Minor heading** (`.rule-heading`, Cinzel 700, 15px, 0.05em, rubric, a gilt rule after it):
+  the card sheet's Legality, Rulings and Related tokens, the advanced filters' groups and the
+  game log's title. The deck section heading a size down.
+- **Card name** (Alegreya 600, 30px): the card sheet's title, in the face the book uses for card
+  names everywhere else; its type line in Alegreya italic 17px.
+- **Rules text** (Alegreya 400, 17px, 1.625): a card's rules in the card sheet, in a box.
+- **Life total** (Cinzel Decorative 700, 32px, gilt): the playtest's life; the turn in Cinzel
+  19px rubric and the library, hand and graveyard counts in Cinzel 19px gilt beside it.
+
+### Named Rules
+
+**The One Heavy Rule.** Weight 700 is set in exactly one CSS rule (the display faces: titles,
+the wordmark, section names and counts); `style-baseline.json` allows one heavy-weight rule
+(`heavyWeights: 1`) and raising it needs a new decision here.
+
+**The Capitals From the Face Rule.** Capitals come only from Cinzel's own letterforms, on things
+that name a place in the book (wordmark, deck title, section names, counts, format
+tags), lightly tracked (0.03-0.05em). No `text-transform`: the interface text is sentence case,
+and `uppercase` stays at 4 (set and language codes from the game's own data).
+
+**The Lining Figures Rule.** Cinzel, Alegreya and Alegreya Sans draw old-style figures, where
+"01" reads as "OI" and a 0 as an o. The body sets `font-feature-settings: 'lnum' 1` (a feature
+setting, so `tabular-nums` still adds on), every element set in a book face also sets
+`lining-nums tabular-nums`, and Cinzel Decorative borrows its digits from Cinzel through the
+`Grimoire Figures` face (digits only, by `unicode-range`).
+
+**The 13px Floor Rule.** The smallest interface text is `text-xs` (13px). The old 11px labels,
+badges and hints were all raised to it; a new `text-[11px]` or `text-[12px]` needs a decision
+here.
+
+## Layout
+
+The desk is the page container (`chrome` in both themes). The header lies on it, 56px minimum,
+with the mark and wordmark left and the profile right; from `sm` (640px) the book's tabs stand
+on its bottom edge, centred and absolutely placed, and the current one reaches 8px down through
+the book's margin and frame into the page. Below the header, from `sm` up, the content is the
+book: 4px top and 16px side and bottom margin on the desk, a 4px double gilt frame, 8px
+corners, no top padding of its own. Below `sm` the page fills the screen and the tabs become
+the bottom tab bar on the desk.
+
+My decks is a two-page spread from `lg` (1024px): a 300px (320px from `xl`) contents page on
+the left in the ground colour, a 2px gilt spine, and the open deck on the right in the panel
+colour, with no gap or card frames between them. Below `lg` the panes stack as panels. The
+rail's name, search and tag filter stay pinned at the top of the contents page while the decks
+scroll under them.
+
+Search is compact: a 44px field with the Search button, the colour and type filters, then one
+row with the advanced filters, the size picker (no caption; the group keeps its name for screen
+readers), the result count and the sort. Under that row, when the advanced panel holds any
+filter, a row of chips names each one, removable, with "Clear all" at its end (at every
+width: on a phone it is the only place they show). Under each card, the add button takes the
+card's width, and under it the collection row: "+ Owned", or the owned count with − and +, on
+the left; the wishlist bookmark on the right. Nothing of the collection sits on the art from
+`sm` up; on a phone the count stays on the art, read-only, and editing lives in the card sheet.
+
+The collection's header holds the title, the owned / wishlist tabs standing on its rule, and the
+More, View and Hide-tools buttons. Below it, without boxes: the totals as one line of text, add
+by set and number on one line (label, field, button; the hint in the field's tooltip from `sm`),
+then the filters under a strong hairline, then the cards.
+
+Spacing runs on an 8px base (`spacing` tokens). Touch targets are at least 44px below `sm`.
+
+## Elevation & Depth
+
+Flat inside the book. In dark mode depth comes from surface steps and hairlines; in light mode
+from small neutral shadows tinted with the ramp's ink (`rgb(39 28 21)`), never coloured. The one
+large shadow in the world is the book lifting off the desk (`0 20px 48px -20px rgb(0 0 0 /
+0.75)`), from `sm` up. Glass (16px blur, fill 0.92-0.94) is for things that float over content:
+the command palette and menus. Modals and panels are solid pages.
+
+**The No Glow Rule.** No coloured shadows, gradient text, halos or radial washes. Gilt is a line
+or a numeral, never a sheen.
+
+## Shapes
+
+Gently rounded controls (8px buttons, 6px theme options, 12px panels, modals and chart frames,
+full pills for avatars and switches). The book is an 8px-cornered page in a double rule. The
+world adds two silhouettes:
+
+- **The book tab:** 8px top corners, no bottom edge. The others are parchment at 7% on the
+  felt with a faint bright-gilt edge, brightening on hover; the current one takes the page
+  colour and the book's 4px double gilt frame on top and sides, and runs 8px down into the
+  page so tab and page are one piece.
+- **The bookmark:** a zone tab with 6px top corners rising from a rule; the open one takes the
+  page colour, a sea-green outline on top and sides, its count in solid gilt, and covers the
+  rule by 1px. The deck's zones and the collection's owned / wishlist views both use it.
+
+The contents page drops card shapes: each deck is a ruled entry on a dotted hairline, the open
+one tinted rubric with a solid rubric underline. Format tags are square-cornered (4px) with a
+gilt border, like a stamped label, not a pill.
+
+## Components
+
+### Buttons
+
+- **Shape:** gently rounded (8px), 44px minimum height on phones.
+- **Primary:** vermilion with parchment-white text in both themes. One per screen; the deck's
+  Edit button is the main example. Disabled, it stays vermilion at 55% opacity.
+- **Add (search results):** the card's width, 36px, the label semibold 15px in rubric on the
+  page colour with a 1.5px rubric outline; vermilion with white text on hover.
+- **Advanced filters:** a tool, not a tag: 1.5px gilt outline, gilt filter icon, 15px semibold
+  label; sea-green tint and edge while open or while any filter is set.
+- **Collection row (under a card):** "+ Owned" as a 32px parchment button with a strong
+  hairline and a vermilion plus; once owned, "Owned − N +" with the count in gilt Cinzel and the
+  plus a solid vermilion square. The wishlist toggle beside it is a bookmark with the word
+  ("Want"), gilt at rest, sea-green tint and edge with a filled bookmark when marked. On a
+  narrow card the words drop and the icons stay (a container query).
+- **Wishlist:** always a bookmark, never a heart: a heart read as "like". In the grid, the card
+  sheet, the checklist and the collection's wishlist tab.
+- **Hover / Press:** a colour step, a 0.98 press scale. No lift or glow.
+- **Secondary / Ghost / Danger:** panel with a strong hairline; text only; fail crimson.
+  Destructive actions live in menus and ask for confirmation. Colour never encodes which
+  action a button runs.
+
+### Navigation
+
+- **Book tabs (from `sm`):** Alegreya Sans labels with their icons; the current tab is the
+  page, its icon in rubric. Focus on them is parchment.
+- **Content tabs (Cards, Strategy, Stats):** text tabs on a hairline; the current one takes ink
+  and a 2px rubric rule.
+- **Bottom tabs (phone):** icon over label on the felt bar; inactive in `on-desk-muted`, the
+  current one bright gilt.
+
+### Book spread (signature)
+
+The deck manager from `lg`: contents on the left page (ruled entries, deck names in Alegreya,
+format tags), the open deck on the right page. "View all decks" is a rubric line underlined in
+gilt, not a boxed button. The verdict banner and the missing-cards note become page notes: no
+fill, gilt rules above and below, the banner's lead in italics.
+
+### Section heading (signature)
+
+A deck section's name in rubric Cinzel capitals, a gilt hairline (55% opacity) running to the
+right, and the count in gilt Cinzel at its end. Card rows under it show the quantity in gilt
+Cinzel numerals and the name in Alegreya.
+
+### Zone bookmarks
+
+A deck's zones (main deck, sideboard, maybe, tokens) as bookmarks on one row, each with its
+count in a small 4px-cornered tab. Inactive bookmarks are raised parchment with secondary text;
+the open one is page-coloured with a sea-green outline and its count turns solid gilt. The
+collection's owned / wishlist views use the same bookmarks a size up (15px), standing on the
+collection header's rule.
+
+### Filters
+
+The colour filters show every mana pip in its colour; the selected one takes a sea-green ring
+(a tint and edge in the phone sheet). Type chips and the advanced panel's own choices use the
+sea-green tint and edge when selected. Field labels are `.form-label`; the panel's title is
+Cinzel 17px.
+
+The advanced panel is in named groups, each under a minor heading: Collection, Rarity and cost,
+Text, Stats; nothing folds away. Rarity and mana value are one-click choices (36px, 44px on a
+phone) in a radiogroup: Any, Common, Uncommon, Rare, Mythic; 0 to 6 and 7+, the numbers in
+Cinzel; picking the chosen mana value again clears it, and 7+ means seven or more. A footer
+pinned to the panel's bottom holds Clear filters and Show cards (the primary), in the dropdown
+and the phone sheet alike. On the screen, the active filters show as sea-green chips under the
+toolbar (see Layout).
+
+### Card sheet
+
+The card's detail dialog, read like an entry in the book. Its editions are a list beside the art
+(224px, a hairline after it; the dialog widens to 72rem to hold it): code and number in Cinzel,
+the price in gilt, the set's name under them in 13px; the chosen edition takes the sea-green
+tint and edge. The title is the card's name in Alegreya 30px, the type line in Alegreya italic;
+the rules text sits in a raised parchment box in Alegreya 17px, with the power and toughness in
+a gilt-framed Cinzel stamp on its lower right corner, as on the printed card. Rarity, set,
+artist and prices are ruled entries on dotted lines, the prices in gilt. Legality is a row of
+stamps: legal formats first, each in a 1.5px gilt frame on a gilt-tinted ground with a pass
+check; bans and restrictions next, in their status colour and with the word; the formats it is
+not legal in last, muted. Legality, Rulings and Related tokens are minor headings. Under the
+art, the collection as two ruled rows: Owned with − and + (34px, 44px on a phone, the plus
+vermilion, the count in gilt) and the wishlist with a labelled toggle (Add / On the list).
+
+### Playtest table
+
+The simulator as a printed playmat on the page: the table is the ground parchment, and the
+piles, the battlefield and the hand are zones drawn in a 1.5px dashed gilt line (60%), named in
+rubric Cinzel 15px, with no fill. The hand is held as a fan: each card turns 3.5° and drops a
+little more per step from the middle (both stop growing past the fourth card), the one under
+the pointer or focus rises 18px and straightens; no transition with reduced motion. The top bar
+sits on a 4px double gilt rule: life in gilt Cinzel Decorative between round − and + buttons,
+the turn in rubric Cinzel, the pile counts in gilt Cinzel; the tools (Game log, Shortcuts,
+Scry, Surveil) are labelled 36px parchment buttons with gilt icons, the open log in sea green.
+The bottom bar: Next turn as a 44px primary; Draw, Shuffle, Untap all and Summon token joined
+into one group from `sm` (separate buttons on a phone); Mulligan and Restart quiet on the right.
+Draw, Shuffle and Next turn show their keys (D, S, T) as small keycaps from `sm`. The game log is
+a page: a minor heading, each entry in Alegreya 16px on a dotted rule, its time small on the
+right.
+
+### Collection totals
+
+One line of text: each figure in gilt Cinzel Decorative (22px) followed by its label (15px,
+secondary ink), a gilt middle dot between them from `sm` (CSS generated, hidden from screen
+readers), the USD / EUR choice at the end. Replaces the three stat boxes.
+
+### Format tag
+
+A deck's format and its verdict: the format in Cinzel, then a check or a cross in pass green or
+fail crimson, with an accessible label, so it never rests on colour alone. A gilt-bordered tag
+in every contents entry; large beside the open deck's title, with a soft status fill and a
+status border at 60%.
+
+### Theme choice
+
+Two small pages, Light and Dark, side by side in a radio group: each drawn the same in both
+themes (parchment with ink lines and a rubric line; night slate with parchment lines), with its
+name and icon under it, so the theme is seen before it is picked. The chosen page takes the
+sea-green tint and edge. The effects setting stays an on/off switch with a worn-gilt track.
+
+### Menu
+
+The settings menu hangs from a gear on the desk (the app has no account, so no person icon).
+It opens on the app's mark on a square of felt with the name in Cinzel and the version, then
+three groups under minor headings at 13px: Appearance (theme, effects, language, install), Your
+data and the table (backup, life counter), About and help (about, keyboard help, GitHub). The
+About page shows the same mark.
+
+### Open deck
+
+The open deck's pinned header carries the deck's cover art behind it at 32% (40% in dark),
+masked to fade out toward the name (the same mask as the card rows' art). The name keeps to one
+line (26px from `lg`, the full name in its tooltip), with the format tag and the card count
+under it. Beside it only Playtest, Edit (the primary) and More: the view options (their panel
+hangs from the More button), the export items, version history and the contents page; Close is
+an icon. The list's sections run in two columns once the pane is 56rem wide (a container query,
+so the editor's narrow pane keeps one).
+
+### Analysis
+
+Part of the page, not a box: no frame around it or around its parts, which are sections under
+minor headings (no icons), 32px apart across and 40px down. Figures (playable hands, average
+curve, the land odds, the playout and budget numbers) are Cinzel numerals at 24px in gilt under
+a gilt hairline, warnings keep their status colour; the consistency score is Cinzel Decorative
+46px in gilt with a gilt ring. Charts draw in a gilt ramp (the ideal land counts and the land
+bars in full gilt), in plain hairline frames, with axis labels at 13px.
+
+### Brand mark
+
+An open grimoire with a bright-gilt ribbon marking its page, in `currentColor` (parchment) on
+the desk. The app and PWA icons draw it in parchment on the felt (`resources/icon.svg`). It
+replaced a card on an anvil, which had replaced the Planeswalker symbol.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** take every colour from a role token; raw shades only inside `variables.css`.
+- **Do** use the 700 weight only through the one display rule: titles, the wordmark, section
+  names and counts.
+- **Do** set lining figures on every element in a book face, and keep Cinzel Decorative's
+  digits on `Grimoire Figures`.
+- **Do** show a deck's format and legality with the format tag, wherever a deck is listed or
+  opened.
+- **Do** move between sections with the book's tabs and between zones and collection views
+  with bookmarks; head deck sections with a rubric name, a gilt rule and a gilt count.
+- **Do** keep one curve (`--ease-out`), short durations and named transitions; loops are for
+  live state only.
+- **Do** mark selection with the sea-green tint and edge (`select-soft`, `select`), and keep
+  vermilion for actions.
+- **Do** give every interactive element `:focus-visible` (gilt on the page, parchment on the
+  desk), and keep text roles at WCAG AA in both themes.
+
+### Don't:
+
+- **Don't** use W/U/B/R/G hues for chrome, brand or chart series that are not colour identity.
+- **Don't** fill a surface with vermilion other than the primary button, the add button's hover
+  and a card's plus; selected states use the sea-green tint and edge.
+- **Don't** set interface text below 13px.
+- **Don't** set any weight above 600 outside the display rule.
+- **Don't** use `text-transform` capitals or tracking on interface text; capitals come from
+  Cinzel, on names of places in the book, and no kickers or eyebrow labels.
+- **Don't** frame panels or deck entries as cards inside the spread's pages; on the book they
+  are ruled entries and page notes.
+- **Don't** add `transition: all`, coloured shadows, glows or gradient text.
+- **Don't** use Wizards of the Coast trademarks or licensed fonts.
+- **Don't** put a heart on the wishlist or collection controls on a card's art; the wishlist is
+  a bookmark, and the controls sit in the row under the card.
+
+### Known open items
+
+- Two selection controls drawn over card art still use a solid vermilion fill: the main-zone
+  toggle in the card hover menu (`CardItemHoverControls`) and the playmat card's zone button
+  (`DeckStackPlaymatCard`). Every other selected state uses the sea-green tint.
+- The active filter chips show on the search screen only; the collection's own filters still
+  show their state only on the Advanced filters button.
+- The command palette's highlighted row still uses the rubric tint; it is a keyboard cursor,
+  not a selection, and was left as it was.
+- Alegreya Sans has no 600 weight, so `font-semibold` interface text renders at 700.
 
 ## Checks
 
-- `yarn style:check` counts the signals above against ceilings that only go down
-  (`scripts/style-baseline.json`).
-- `yarn test:e2e:visual` captures the main screens in light and dark, desktop and phone,
-  into `visual-results/` for review by eye before and after each change.
-- `e2e/contrast.spec.ts` keeps text roles at WCAG AA in both themes.
+- `yarn style:check` counts the signals above against ceilings in
+  `scripts/style-baseline.json` that only go down. The world holds `heavyWeights` at 1 (the
+  single display-weight rule for the Cinzel faces) and `uppercase` at 2 (set and language
+  codes; the editions list now sets its codes in Cinzel). Raising either needs a new decision
+  here.
+- `yarn test:e2e:visual` captures the main screens in light and dark, desktop and phone, into
+  `visual-results/` for review by eye.
+- `e2e/contrast.spec.ts` keeps text roles at WCAG AA in both themes; the Grimório build passes
+  it.

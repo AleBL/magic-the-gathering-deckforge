@@ -58,8 +58,9 @@ export function DeckManagerDeckListLayout({
   deckPreview
 }: DeckManagerDeckListLayoutProps) {
   return (
+    // `book-spread`: from lg up the two panes are facing pages of the open book (components.css).
     <div
-      className={`grid grid-cols-1 ${showDeckList ? 'lg:grid-cols-[300px_1fr] xl:grid-cols-[320px_1fr]' : 'lg:grid-cols-1'} gap-4 p-4 lg:h-full lg:overflow-hidden`}
+      className={`grid grid-cols-1 ${showDeckList ? 'book-spread lg:grid-cols-[340px_1fr] xl:grid-cols-[360px_1fr]' : 'lg:grid-cols-1'} gap-4 p-4 lg:h-full lg:overflow-hidden`}
     >
       {showDeckList ? (
         <SavedDecksPanel

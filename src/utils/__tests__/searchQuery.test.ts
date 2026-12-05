@@ -41,6 +41,12 @@ describe('buildFilterTerms', () => {
     expect(buildFilterTerms(withFilters({ oracleTag: 'removal' }))).toEqual(['otag:removal']);
   });
 
+  // The panel's last mana value choice is "7+": that much or more, not a value of "7+".
+  it('reads a trailing plus on the mana value as "or more"', () => {
+    expect(buildFilterTerms(withFilters({ cmc: '7+' }))).toEqual(['cmc>=7']);
+    expect(buildFilterTerms(withFilters({ cmc: '3' }))).toEqual(['cmc=3']);
+  });
+
   it('ignores fields holding only whitespace', () => {
     expect(buildFilterTerms(withFilters({ text: '   ', excludeText: '\t' }))).toEqual([]);
   });

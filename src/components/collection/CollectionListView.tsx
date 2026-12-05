@@ -68,15 +68,15 @@ export function CollectionListView({ entries, currency, onSelectCard }: Collecti
       <button
         type="button"
         onClick={() => toggle(key)}
-        className="inline-flex items-center gap-1.5 font-semibold text-[11px] text-fg-muted hover:text-accent transition-colors"
+        className="inline-flex items-center gap-1.5 font-semibold text-xs text-fg-muted hover:text-accent transition-colors"
       >
         {label}
         {sort.key !== key ? (
-          <LuArrowUpDown className="text-[11px] opacity-40" />
+          <LuArrowUpDown className="text-xs opacity-40" />
         ) : sort.asc ? (
-          <LuArrowUp className="text-[11px]" />
+          <LuArrowUp className="text-xs" />
         ) : (
-          <LuArrowDown className="text-[11px]" />
+          <LuArrowDown className="text-xs" />
         )}
       </button>
     </th>

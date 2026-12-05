@@ -39,7 +39,7 @@
 }
 
 .deck-stack-zone-count {
-  @apply text-[11px] px-2 py-0.5 rounded-full font-semibold border;
+  @apply text-xs px-2 py-0.5 rounded-full font-semibold border;
 }
 
 .deck-stack-zone-frontline .deck-stack-zone-count {
@@ -63,7 +63,7 @@
 }
 
 .deck-stack-cards-row {
-  @apply flex flex-row overflow-x-auto gap-5 py-2 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent;
+  @apply flex flex-row overflow-x-auto gap-5 py-2 scrollbar-thin scrollbar-thumb-surface-3 scrollbar-track-transparent;
 }
 
 .deck-stack-card-wrapper {
@@ -122,11 +122,11 @@
 }
 
 .deck-stack-count-badge {
-  @apply absolute bottom-1.5 right-1.5 bg-primary border border-accent/50 text-on-primary text-[11px] font-semibold px-1.5 py-0.5 rounded-full shadow-md z-10 select-none pointer-events-none;
+  @apply absolute bottom-1.5 right-1.5 bg-primary border border-accent/50 text-on-primary text-xs font-semibold px-1.5 py-0.5 rounded-full shadow-md z-10 select-none pointer-events-none;
 }
 
 .deck-stack-status-badge {
-  @apply absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-full text-[11px] font-semibold shadow-lg flex items-center gap-0.5 select-none pointer-events-none;
+  @apply absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-full text-xs font-semibold shadow-lg flex items-center gap-0.5 select-none pointer-events-none;
 }
 
 /* Ink comes from the fill's own on-* role: the status fills turn light in dark mode, where

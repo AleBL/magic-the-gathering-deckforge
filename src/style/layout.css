@@ -9,25 +9,37 @@ html.dark .surface-glass {
   border-color: var(--glass-border-dark);
 }
 
+/* The leather desk the book lies on. */
 .page-container {
-  @apply flex flex-col bg-surface-0;
+  @apply flex flex-col bg-chrome;
   /* dvh tracks the *visible* mobile viewport (URL bar shown/hidden), so the
      bottom tab bar is never pushed off-screen; vh first as the fallback. */
   height: 100vh;
   height: 100dvh;
 }
 
+/* The header lies on the desk: no band of its own, and the book's tabs rise from its bottom edge
+   down over the book. */
 .header-container {
-  @apply sticky top-0 bg-surface-1/75 backdrop-blur-xl border-b border-line shadow-[0_4px_30px_#0000000D] transition duration-300 flex flex-col w-full h-auto min-h-[64px];
+  @apply sticky top-0 flex flex-col w-full h-auto min-h-[56px] bg-chrome text-on-chrome;
   z-index: var(--z-header);
+  /* Focus rings are parchment on the desk: the light theme's dark gilt would not reach 3:1. */
+  --color-focus: var(--color-on-chrome);
 }
 
-html.dark .header-container {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
+/* The book: from sm up the content is a page framed in a double gilt rule, lying on the desk.
+   On a phone it fills the screen, as a page held close would. */
 .main-content {
-  @apply flex-1 overflow-hidden;
+  @apply flex-1 overflow-hidden bg-surface-0;
+}
+
+@media (min-width: 640px) {
+  .main-content {
+    margin: 4px 16px 16px;
+    border: 4px double var(--color-gilt);
+    border-radius: 8px;
+    box-shadow: 0 20px 48px -20px rgb(0 0 0 / 0.75);
+  }
 }
 
 /* Modals (canonical .modal-overlay lives in components.css) */
@@ -95,15 +107,31 @@ html.dark .header-container {
   @apply w-[calc(100%-2rem)] max-w-4xl max-h-[90vh] overflow-auto mx-auto;
 }
 
+/* A card's sheet with its editions listed beside the art needs the extra width. */
+.modal-container-large.card-detail-wide {
+  @apply md:max-w-6xl;
+}
+
 /* Panel and Header layouts */
 .panel-header {
   @apply flex flex-col sm:flex-row sm:items-center justify-between border-b border-line-strong pb-3 mb-4 gap-3 transition-colors duration-300;
 }
 
 /* Identity and controls side by side at every width. Stacked on a phone, the one-button
-   control row cost a full line above the list. */
+   control row cost a full line above the list. From sm up the actions stay on the title's
+   line, to its right, and the title takes the rest of the width (two lines at most). */
+/* A header whose tabs stand on its rule (the collection's owned / wishlist): no bottom padding,
+   so the tabs meet the line; the other items keep their own space above it. */
+.panel-header-tabs {
+  @apply pb-0;
+}
+
 .panel-header-inline {
-  @apply flex-row flex-wrap items-start sm:items-center;
+  @apply flex-row flex-wrap sm:flex-nowrap items-start;
+}
+
+.panel-header-inline > :first-child {
+  @apply sm:flex-1;
 }
 
 /* The deck's header carries the view controls and the deck's identity, so it has to stay put
@@ -125,19 +153,21 @@ html.dark .header-container {
   @apply sticky top-0 z-30 -mx-4 -mt-4 px-4 pt-4 rounded-t-xl bg-surface-1 border-b border-line;
 }
 
+/* Solid, not glass: it has no blur, so the list scrolling under it read through the title. */
 html.dark .panel-header-sticky {
-  background-color: var(--glass-fill-dark);
-  border-bottom-color: rgba(51, 65, 85, 0.7);
+  background-color: var(--color-surface-1);
+  border-bottom-color: var(--color-line-strong);
   box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.5);
 }
 
 /* Workspace main areas */
 .workspace-container {
-  @apply flex flex-col h-full bg-surface-1 transition-colors duration-300;
+  @apply flex flex-col h-full bg-surface-0 transition-colors duration-300;
 }
 
+/* Printed on the page, above the spread: the page's own colour and a rule below. */
 .workspace-header {
-  @apply bg-surface-2 p-4 space-y-4 transition-colors duration-300 w-full relative;
+  @apply bg-surface-0 border-b border-line px-4 py-2 space-y-4 transition-colors duration-300 w-full relative;
   z-index: var(--z-sticky);
 }
 
@@ -146,7 +176,7 @@ html.dark .panel-header-sticky {
 }
 
 .workspace-body {
-  @apply flex-1 overflow-auto bg-surface-1 transition-colors duration-300 w-full;
+  @apply flex-1 overflow-auto bg-surface-0 transition-colors duration-300 w-full;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -202,7 +232,7 @@ html.dark .panel-header-sticky {
 }
 
 .card-detail-image {
-  @apply rounded-lg w-full max-w-[280px] md:max-w-full max-h-[40vh] md:max-h-[500px] lg:max-h-[600px] object-contain shadow-md;
+  @apply rounded-lg w-full max-w-[280px] md:max-w-full max-h-[40vh] md:max-h-[500px] lg:max-h-[min(600px,calc(90vh-330px))] object-contain shadow-md;
 }
 
 .card-detail-info {
@@ -266,8 +296,10 @@ html.dark .panel-header-sticky {
 }
 
 /* Mana Curve & Stats styles */
+/* The analysis is part of the page: no box around it and none around its parts, which are
+   sections under minor headings. */
 .deck-stats-container {
-  @apply mt-6 p-5 rounded-xl border border-line bg-surface-1;
+  @apply mt-6;
 }
 
 /* Compact Deck List View Styles */
@@ -310,7 +342,7 @@ html.dark .panel-header-sticky {
 /* Custom Refactored Layouts to minimize TSX Tailwind clutter */
 
 .header-toolbar {
-  @apply grid gap-3 sm:gap-6 px-4 sm:px-6 py-3 w-full items-center;
+  @apply grid gap-3 sm:gap-6 px-4 sm:px-6 py-2 w-full items-center;
   grid-template-columns: 1fr auto;
   grid-template-areas: 'brand actions';
 }
@@ -337,7 +369,7 @@ html.dark .panel-header-sticky {
    thumb-reachable bar anchored to the bottom of the viewport
    instead of squeezing into the top header row. */
 .bottom-tab-bar {
-  @apply sm:hidden flex items-stretch shrink-0 bg-surface-1/95 backdrop-blur-xl border-t border-line;
+  @apply sm:hidden flex items-stretch shrink-0 bg-chrome border-t border-chrome-edge;
   /* Above page content but BELOW modal overlays (--z-overlay): bottom sheets
      anchor to the viewport's bottom edge, and a higher bar would sit on top
      of them and swallow taps on their footer buttons. */
@@ -346,11 +378,11 @@ html.dark .panel-header-sticky {
 }
 
 .bottom-tab-button {
-  @apply relative flex-1 flex flex-col items-center justify-center gap-1 min-h-[56px] py-1.5 text-[11px] font-semibold text-fg-muted transition-colors active:scale-95;
+  @apply relative flex-1 flex flex-col items-center justify-center gap-1 min-h-[56px] py-1.5 text-xs font-semibold text-on-chrome-muted transition-colors active:scale-95;
 }
 
 .bottom-tab-button-active {
-  @apply text-accent;
+  @apply text-chrome-accent;
 }
 
 .bottom-tab-button-icon {
@@ -368,13 +400,12 @@ html.dark .panel-header-sticky {
 }
 
 .app-brand-logo-image {
-  @apply relative w-7 h-7 text-fg;
+  @apply relative w-7 h-7 text-on-chrome;
 }
 
-/* The product name in the display face, solid ink: no gradient, glow or
-   tracked capitals. */
+/* The product name in the decorative capitals, parchment on the desk. */
 .app-brand-title {
-  @apply text-lg font-serif font-semibold leading-none text-fg hidden md:block select-none;
+  @apply text-[21px] leading-none tracking-[0.03em] text-on-chrome hidden md:block select-none;
 }
 
 .tab-button-icon {
@@ -395,30 +426,48 @@ html.dark .panel-header-sticky {
   @apply relative flex-shrink-0;
 }
 
+/* Sits on the desk, so it takes the desk's parchment instead of a surface. */
 .profile-menu-trigger {
-  @apply flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-line bg-surface-1 hover:bg-surface-2 transition duration-200 shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-focus;
+  @apply flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-on-chrome/25 bg-on-chrome/8 text-on-chrome hover:bg-on-chrome/15 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus;
 }
 
 .profile-avatar {
-  @apply w-7 h-7 rounded-full bg-surface-3 text-fg-secondary flex items-center justify-center flex-shrink-0;
+  @apply w-7 h-7 rounded-full bg-on-chrome/15 text-on-chrome flex items-center justify-center flex-shrink-0;
 }
 
-.profile-avatar-lg {
-  @apply w-10 h-10 rounded-full bg-surface-3 text-fg-secondary flex items-center justify-center flex-shrink-0;
+/* The app's mark on a square of the desk's felt, at the head of the menu and its About page. */
+.profile-menu-brand {
+  @apply w-11 h-11 rounded-[10px] bg-chrome text-on-chrome flex items-center justify-center flex-shrink-0;
+  box-shadow: inset 0 0 0 1px rgb(242 199 92 / 0.4);
+}
+
+.profile-menu-header {
+  @apply px-4 pt-4 pb-1;
+}
+
+/* A group's name in the menu: the book's minor heading a size down. */
+.profile-menu-group {
+  @apply flex items-center gap-2 px-4 pt-3 pb-0.5 text-[13px] leading-tight tracking-[0.05em] text-accent;
+}
+
+.profile-menu-group::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-gilt);
+  opacity: 0.55;
 }
 
 .profile-menu-panel {
   @apply absolute right-0 top-full mt-2 w-72 rounded-2xl overflow-hidden border border-line z-[var(--z-modal)] origin-top-right;
   /* More opaque than the shared --glass-fill-* tokens: the dropdown sits
      over busy card art, so a stronger fill keeps its content readable. */
-  background-color: rgb(253 251 247 / 0.97);
+  background-color: color-mix(in srgb, var(--color-surface-1) 97%, transparent);
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
   box-shadow: var(--shadow-2xl);
-}
-
-html.dark .profile-menu-panel {
-  background-color: rgb(36 33 30 / 0.97);
+  /* The panel hangs from the header but is a page: give it the page's focus back. */
+  --color-focus: var(--color-accent);
 }
 
 .profile-menu-divider {
@@ -433,6 +482,10 @@ html.dark .profile-menu-panel {
   @apply flex items-center justify-between gap-2 px-4 py-3;
 }
 
+.profile-menu-row-stacked {
+  @apply flex-col items-stretch;
+}
+
 .profile-menu-back-header {
   @apply flex items-center justify-between px-4 py-3.5 bg-surface-2/80;
 }
@@ -441,21 +494,56 @@ html.dark .profile-menu-panel {
   @apply flex items-center gap-2 text-fg-secondary hover:text-fg transition-colors cursor-pointer;
 }
 
-/* Dark mode toggle pill */
+/* On/off switch (visual effects). The "on" track is worn gilt and the thumb parchment, so a
+   setting never outshines the work; "off" is a recessed surface with a hairline. */
 .profile-toggle {
-  @apply relative inline-flex w-11 h-6 rounded-full transition-colors duration-200 cursor-pointer flex-shrink-0;
+  @apply relative inline-flex w-11 h-6 rounded-full border transition-colors duration-200 cursor-pointer flex-shrink-0;
 }
 
 .profile-toggle-on {
-  @apply bg-primary;
+  @apply bg-switch-on border-switch-on;
 }
 
 .profile-toggle-off {
-  @apply bg-surface-3;
+  @apply bg-surface-3 border-line-strong;
 }
 
 .profile-toggle-thumb {
-  @apply inline-block w-5 h-5 bg-white rounded-full shadow transform transition-transform duration-200 mt-0.5;
+  @apply inline-block w-[18px] h-[18px] bg-surface-1 rounded-full shadow-sm transform transition-transform duration-200 mt-px;
+}
+
+/* Theme: two small pages, light and dark, so the theme is seen before it is picked; the chosen
+   one takes the selection's sea green. Each page is drawn the same in both themes. */
+.theme-swatches {
+  @apply grid grid-cols-2 gap-2;
+}
+
+.theme-swatch {
+  @apply flex flex-col items-center gap-1.5 rounded-lg border border-line-strong bg-surface-1 p-1.5 pb-2 text-xs font-medium text-fg-secondary transition-colors duration-150 hover:text-fg cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+.theme-swatch[aria-checked='true'] {
+  @apply border-select bg-select-soft text-fg;
+}
+
+.theme-swatch-page {
+  @apply block w-full h-[46px] rounded border border-line-strong overflow-hidden;
+}
+
+/* Each page is drawn the same in both themes: the light page in parchment and oak-gall ink, the
+   dark one in night slate and parchment ink, a rubric line under the text. */
+.theme-swatch-page-light {
+  color: #3b2a18;
+  background: #fffbf2;
+  box-shadow: inset 0 0 0 3px #f3ead6;
+  --swatch-rubric: #9e3f13;
+}
+
+.theme-swatch-page-dark {
+  color: #f2ead6;
+  background: #1e2a26;
+  box-shadow: inset 0 0 0 3px #17211e;
+  --swatch-rubric: #ff8a57;
 }
 
 /* ─── Deck Proxy Print Modal ────────────────────────────── */

@@ -17,7 +17,7 @@ import { ColorLabel } from './colorLabels';
 import {
   CHART_BAR_RADIUS_HORIZONTAL,
   CHART_GRID_PROPS,
-  CHART_STATUS,
+  CHART_SEQUENTIAL,
   CHART_TICK_STYLE,
   MANA_CHART_COLOR,
   ManaColorKey
@@ -32,7 +32,7 @@ interface ManaPipAnalysisPanelProps {
 
 // WUBRG plus true colorless ({C}) — rows only render for colors present in the deck.
 const MANA_COLOR_ORDER = MANA_COLORS;
-const LANDS_COLOR = CHART_STATUS.good;
+const LANDS_COLOR = CHART_SEQUENTIAL[3];
 
 interface ManaTickProps {
   x?: string | number;
@@ -66,11 +66,8 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
   const rowHeight = Math.max(chartData.length, 1) * 44 + 24;
 
   return (
-    <div className="space-y-4 p-4 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-500/5 dark:bg-amber-950/10 transition-colors duration-300">
-      <h4 className="font-semibold text-sm text-amber-700 dark:text-amber-400 flex items-center gap-2">
-        <LuDroplet className="text-fg-muted" />
-        {t('stats.manaPipAnalysis')}
-      </h4>
+    <div className="space-y-4">
+      <h4 className="rule-heading font-display">{t('stats.manaPipAnalysis')}</h4>
       <p className="text-xs text-fg-muted">{t('stats.manaPipAnalysisDesc')}</p>
 
       {!ready ? (

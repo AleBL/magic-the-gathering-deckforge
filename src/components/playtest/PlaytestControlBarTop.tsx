@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import {
   LuCheck,
+  LuEye,
   LuFileText,
   LuInbox,
   LuKeyboard,
   LuMinus,
   LuPlus,
   LuRedo2,
+  LuScanEye,
   LuSkull,
   LuUndo2,
   LuX
@@ -36,7 +38,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
   } = usePlaytestContext();
 
   return (
-    <div className="relative bg-surface-1 border-b border-line p-2 sm:p-4 shrink-0 shadow-sm z-50">
+    <div className="relative bg-surface-1 border-b-4 border-double border-gilt p-2 sm:p-4 shrink-0 z-50">
       <div className="flex justify-between items-center max-w-7xl mx-auto w-full pr-8">
         <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
           {/* Untap all and Next turn live in the bottom bar (and on U and T); having them in
@@ -62,18 +64,23 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             </button>
           </div>
 
-          <div className="flex items-center bg-surface-2 border border-line rounded-xl px-2 sm:px-3 py-1 shadow-inner gap-1.5 sm:gap-2">
-            <span className="text-[11px] text-fg-muted font-semibold">{t('playtest.life')}:</span>
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <span className="font-display text-[15px] tracking-[0.05em] text-fg-secondary max-sm:sr-only">
+              {t('playtest.life')}
+            </span>
             <button
               type="button"
               onClick={() => setLifeTotal((prev: number) => prev - 1)}
               aria-label={t('playtest.loseLife')}
               title={t('playtest.loseLife')}
-              className="w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-surface-1 text-fg-secondary border border-line flex items-center justify-center hover:bg-surface-3 hover:text-fg transition text-xs font-semibold cursor-pointer"
+              className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-surface-1 text-fg-secondary border border-line-strong flex items-center justify-center hover:bg-surface-2 hover:text-fg transition text-xs cursor-pointer"
             >
               <LuMinus className="text-sm" />
             </button>
-            <span className="text-sm font-semibold text-fg w-6 text-center select-none font-mono" aria-live="polite">
+            <span
+              className="font-decor text-[32px] leading-none text-gilt min-w-[2ch] text-center select-none"
+              aria-live="polite"
+            >
               {lifeTotal}
             </span>
             <button
@@ -81,21 +88,23 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
               onClick={() => setLifeTotal((prev: number) => prev + 1)}
               aria-label={t('playtest.gainLife')}
               title={t('playtest.gainLife')}
-              className="w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-surface-1 text-fg-secondary border border-line flex items-center justify-center hover:bg-surface-3 hover:text-fg transition text-xs font-semibold cursor-pointer"
+              className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-surface-1 text-fg-secondary border border-line-strong flex items-center justify-center hover:bg-surface-2 hover:text-fg transition text-xs cursor-pointer"
             >
               <LuPlus className="text-sm" />
             </button>
           </div>
 
           {!isMulliganPhase && (
-            <div className="flex items-center bg-surface-2 border border-line rounded-xl px-2 sm:px-3 py-1 shadow-inner gap-2 hidden sm:flex">
-              <span className="text-[11px] text-accent font-semibold">{t('playtest.turnLabel', { turn })}</span>
+            <div className="hidden sm:flex items-center ml-1">
+              <span className="font-display text-[19px] tracking-[0.05em] text-accent">
+                {t('playtest.turnLabel', { turn })}
+              </span>
             </div>
           )}
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-4">
-          <div className="hidden lg:flex items-center gap-4 text-xs font-semibold text-fg-muted">
+          <div className="hidden lg:flex items-center gap-5 text-sm font-medium text-fg-secondary">
             <button
               type="button"
               onClick={() => setPileExplorerConfig({ title: t('playtest.library'), pile: 'library' })}
@@ -103,11 +112,12 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
               title={t('playtest.viewLibrary')}
             >
               <LuInbox className="text-fg-muted" />
-              {t('playtest.library')}: <strong className="text-fg-secondary">{library.length}</strong>
+              {t('playtest.library')}:{' '}
+              <strong className="font-display text-[19px] text-gilt ml-0.5">{library.length}</strong>
             </button>
             <span className="flex items-center gap-1.5">
               <LuCheck className="text-fg-muted" />
-              {t('playtest.hand')}: <strong className="text-fg-secondary">{hand.length}</strong>
+              {t('playtest.hand')}: <strong className="font-display text-[19px] text-gilt ml-0.5">{hand.length}</strong>
             </span>
             <button
               type="button"
@@ -116,7 +126,8 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
               title={t('playtest.viewGraveyard')}
             >
               <LuSkull className="text-fg-muted" />
-              {t('playtest.graveyard')}: <strong className="text-fg-secondary">{graveyard.length}</strong>
+              {t('playtest.graveyard')}:{' '}
+              <strong className="font-display text-[19px] text-gilt ml-0.5">{graveyard.length}</strong>
             </button>
             {mulligans > 0 && (
               <span className="bg-warning-soft text-warning border border-warning/40 px-2 py-0.5 rounded-full">
@@ -129,13 +140,14 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={() => setIsLogOpen((prev: boolean) => !prev)}
             title={t('playtest.toggleLogPanel')}
-            className={`p-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 rounded-lg border transition text-xs flex items-center justify-center gap-1.5 cursor-pointer ${
+            aria-pressed={isLogOpen}
+            className={`min-h-[44px] sm:min-h-0 sm:h-9 px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer min-w-[44px] ${
               isLogOpen
-                ? 'bg-accent-soft border-line-strong text-accent '
-                : 'bg-surface-2 border-line text-fg-muted hover:text-fg-secondary '
+                ? 'bg-select-soft border-select text-fg'
+                : 'bg-surface-1 border-line-strong text-fg hover:bg-surface-2'
             }`}
           >
-            <LuFileText className="text-xs shrink-0" />
+            <LuFileText className={`text-sm shrink-0 ${isLogOpen ? 'text-select' : 'text-gilt'}`} />
             <span className="hidden md:inline font-semibold">{t('playtest.playtestLog')}</span>
           </button>
 
@@ -143,25 +155,28 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={() => setIsShortcutsOpen((prev: boolean) => !prev)}
             title={`${t('playtest.shortcuts')} (?)`}
-            className="p-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 rounded-lg border bg-surface-2 border-line text-fg-muted hover:text-fg-secondary transition text-xs flex items-center justify-center cursor-pointer"
+            className="min-h-[44px] sm:min-h-0 sm:h-9 px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer min-w-[44px] bg-surface-1 border-line-strong text-fg hover:bg-surface-2"
           >
-            <LuKeyboard className="text-xs shrink-0" />
+            <LuKeyboard className="text-sm shrink-0 text-gilt" />
+            <span className="hidden md:inline">{t('playtest.shortcuts')}</span>
           </button>
 
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setScrySurveilPrompt({ type: 'scry' })}
-              className="bg-surface-3 hover:bg-surface-3 text-fg text-xs px-2 py-1.5 min-h-[44px] sm:min-h-0 rounded transition-colors cursor-pointer"
+              className="min-h-[44px] sm:min-h-0 sm:h-9 min-w-[44px] px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer bg-surface-1 border-line-strong text-fg hover:bg-surface-2"
             >
-              {t('playtest.scry')}
+              <LuEye className="text-sm shrink-0 text-gilt" />
+              <span className="max-sm:sr-only">{t('playtest.scry')}</span>
             </button>
             <button
               type="button"
               onClick={() => setScrySurveilPrompt({ type: 'surveil' })}
-              className="bg-surface-3 hover:bg-surface-3 text-fg text-xs px-2 py-1.5 min-h-[44px] sm:min-h-0 rounded transition-colors cursor-pointer"
+              className="min-h-[44px] sm:min-h-0 sm:h-9 min-w-[44px] px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer bg-surface-1 border-line-strong text-fg hover:bg-surface-2"
             >
-              {t('playtest.surveil')}
+              <LuScanEye className="text-sm shrink-0 text-gilt" />
+              <span className="max-sm:sr-only">{t('playtest.surveil')}</span>
             </button>
           </div>
         </div>

@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { RefObject, useLayoutEffect, useRef, useState } from 'react';
 import { useCollectionSettings } from '../../store/useCollectionSettings';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuGrid3X3, LuLayers, LuList, LuSlidersHorizontal } from 'react-icons/lu';
+import { LuChevronDown, LuGrid3X3, LuLayers, LuList, LuSlidersHorizontal } from 'react-icons/lu';
 import { CardSize } from '../../types';
 import { GroupCriteria, SortCriteria } from '../../types/enums';
 import { ViewMode } from '../../hooks/useDeckPreviewState';
@@ -19,6 +19,11 @@ interface DeckDisplayOptionsProps {
   onCardSizeChange?: (size: CardSize) => void;
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
+  /**
+   * A saved deck opens these options from its More menu: from sm up the own button hides and
+   * the panel hangs from this element instead. On a phone the own button stays.
+   */
+  anchorRef?: RefObject<HTMLElement | null>;
 }
 
 /** Dropdown controlling deck view mode, grouping, sorting, and card size. */
@@ -32,7 +37,8 @@ export function DeckDisplayOptions({
   cardSize,
   onCardSizeChange,
   isOpen,
-  setIsOpen
+  setIsOpen,
+  anchorRef
 }: DeckDisplayOptionsProps) {
   const { t } = useTranslation();
   const showDeckGap = useCollectionSettings((state) => state.showDeckGap);
@@ -48,7 +54,9 @@ export function DeckDisplayOptions({
   useLayoutEffect(() => {
     if (!isOpen) return undefined;
     const update = () => {
-      const rect = buttonRef.current?.getBoundingClientRect();
+      const own = buttonRef.current;
+      const target = own && own.offsetParent !== null ? own : (anchorRef?.current ?? own);
+      const rect = target?.getBoundingClientRect();
       if (rect) setAnchor({ top: rect.bottom + 8, right: window.innerWidth - rect.right });
     };
     update();
@@ -58,25 +66,27 @@ export function DeckDisplayOptions({
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
     };
-  }, [isOpen]);
+  }, [isOpen, anchorRef]);
 
   return (
-    <div className="relative inline-block text-left">
+    // The wrapper hides rather than the button: the button's own class sets its display.
+    <div className={`relative inline-block text-left ${anchorRef ? 'sm:hidden' : ''}`}>
       <button
         ref={buttonRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={`display-settings-btn ${isOpen ? 'display-settings-btn-active' : ''}`}
         title={t('common.displaySettings')}
+        aria-label={t('common.viewMode')}
       >
         <LuSlidersHorizontal className="text-xs shrink-0 text-accent" />
-        <span>{t('common.viewMode')}</span>
-        <span
-          className="text-[11px] opacity-60 transition-transform duration-200"
+        {/* Icon only on a phone, so the deck's name keeps the width beside it. */}
+        <span className="hidden sm:inline">{t('common.viewMode')}</span>
+        <LuChevronDown
+          className="text-xs shrink-0 opacity-70 transition-transform duration-200"
           style={{ transform: isOpen ? 'rotate(180deg)' : 'none' }}
-        >
-          ▼
-        </span>
+          aria-hidden="true"
+        />
       </button>
       {isOpen && anchor
         ? createPortal(
@@ -108,7 +118,7 @@ export function DeckDisplayOptions({
                         className={`option-toggle-btn ${viewMode === mode ? 'option-toggle-btn-active' : ''}`}
                       >
                         <Icon className="text-sm" />
-                        <span className="text-[11px] leading-none">{label}</span>
+                        <span className="text-xs leading-none">{label}</span>
                       </button>
                     ))}
                   </div>

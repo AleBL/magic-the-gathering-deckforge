@@ -1,7 +1,8 @@
 /* Reusable form styling classes */
 
+/* Field labels read as labels: 14px, the secondary ink, not a muted caption. */
 .form-label {
-  @apply block text-xs font-semibold text-fg-secondary mb-1;
+  @apply block text-sm font-medium text-fg-secondary mb-1.5;
 }
 
 .dropdown-item {

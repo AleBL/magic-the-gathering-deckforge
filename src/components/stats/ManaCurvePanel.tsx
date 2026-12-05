@@ -37,10 +37,7 @@ export function ManaCurvePanel({ stats, activeFilter, setActiveFilter }: ManaCur
 
   return (
     <div className="space-y-4 min-w-0">
-      <h4 className="font-semibold text-sm text-fg-secondary flex items-center gap-2">
-        <LuChartColumn className="text-accent" />
-        {t('stats.manaCurve')}
-      </h4>
+      <h4 className="rule-heading font-display">{t('stats.manaCurve')}</h4>
 
       {!ready ? (
         <ChartSkeleton height="h-40" />

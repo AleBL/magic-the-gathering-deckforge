@@ -96,8 +96,11 @@ test.describe('DeckPreview — saved deck branch', () => {
     await expect(appPage.getByRole('button', { name: /Edit deck info/i })).toHaveCount(0);
     await expect(appPage.getByText('1 card', { exact: true }).first()).toBeVisible();
 
-    // Shared furniture, again — the merge must keep it on this side too.
-    await expect(appPage.getByRole('button', { name: /View Mode|Display/i }).first()).toBeVisible();
+    // Shared furniture, again — the merge must keep it on this side too. A saved deck keeps the
+    // view options in its More menu, beside Playtest and Edit.
+    await appPage.getByRole('button', { name: 'More actions', exact: true }).click();
+    await expect(appPage.getByRole('menuitem', { name: /View Mode/i })).toBeVisible();
+    await appPage.keyboard.press('Escape');
     await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).first()).toBeVisible();
   });
 

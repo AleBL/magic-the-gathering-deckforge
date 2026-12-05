@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuUser } from 'react-icons/lu';
+import { LuChevronDown, LuSettings } from 'react-icons/lu';
 import { useVisualEffects } from '../../hooks/useVisualEffects';
 import useInstallPrompt from '../../hooks/useInstallPrompt';
 import { PROFILE_MENU_LANGUAGES } from './profileMenuLanguages';
@@ -69,11 +69,12 @@ function ProfileMenu({ isDarkMode, setIsDarkMode }: ProfileMenuProps) {
         aria-expanded={isOpen}
         title={t('strategy.profileMenu')}
       >
+        {/* A gear, not a person: the app has no account, and the menu holds its settings. */}
         <div className="profile-avatar">
-          <LuUser className="text-xs" />
+          <LuSettings className="text-sm" />
         </div>
         <LuChevronDown
-          className={`text-fg-muted text-xs transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          className={`text-on-chrome-muted text-xs transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 

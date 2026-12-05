@@ -41,8 +41,8 @@ export const CHART_TEXT_MUTED = 'var(--chart-text-muted)';
 /** Shared tick label style for XAxis/YAxis. */
 export const CHART_TICK_STYLE = {
   fill: CHART_TEXT_MUTED,
-  fontSize: 11,
-  fontWeight: 600
+  fontSize: 13,
+  fontWeight: 500
 } as const;
 
 /** Shared CartesianGrid props. */

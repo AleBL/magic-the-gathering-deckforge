@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuHand, LuPlus, LuRefreshCw, LuUndo2 } from 'react-icons/lu';
+import { LuPlus, LuRefreshCw, LuUndo2 } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { isLandCard } from '../../utils/cardTypePredicates';
 import { getCardItemImageUrl } from '../card/cardItemImage';
@@ -32,13 +32,10 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
   const lands = cards.slice(0, handSize(hand)).filter((card) => isLandCard(card)).length;
 
   return (
-    <section className="md:col-span-3 space-y-3 p-4 rounded-xl border border-line bg-surface-1">
+    <section className="md:col-span-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="flex items-center gap-2 text-sm font-medium text-fg">
-            <LuHand className="text-fg-muted" aria-hidden="true" />
-            {t('stats.sampleHand')}
-          </h3>
+          <h3 className="rule-heading font-display">{t('stats.sampleHand')}</h3>
           <p className="text-xs text-fg-muted" aria-live="polite">
             {t('stats.sampleHandSummary', { cards: handSize(hand), lands })}
             {hand.drawn > 0 ? ` ${t('stats.sampleHandDrawn', { count: hand.drawn })}` : ''}

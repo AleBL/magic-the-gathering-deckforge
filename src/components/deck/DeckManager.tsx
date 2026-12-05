@@ -450,6 +450,9 @@ function DeckManager({ showToast }: DeckManagerProps) {
       onUpdateCard={onUpdateCard}
       onSaveTokens={handleSaveTokens}
       deckRelatedTokens={selectedDeck ? selectedDeck.relatedTokens : deckRelatedTokens}
+      onOpenHistory={() => setIsHistoryOpen(true)}
+      onToggleDeckList={() => setShowDeckList(!showDeckList)}
+      isDeckListShown={showDeckList}
     />
   );
 
@@ -457,8 +460,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
     <div className="workspace-container">
       <DeckManagerToolbar
         selectedDeck={selectedDeck}
-        showDeckList={showDeckList}
-        onToggleDeckList={() => setShowDeckList(!showDeckList)}
         editingDeckId={editingDeckId}
         hasSavedDecks={savedDecks.length > 0}
         showImportExportDropdown={showImportExportDropdown}
@@ -529,17 +530,18 @@ function DeckManager({ showToast }: DeckManagerProps) {
             <button
               type="button"
               className="secondary-button flex-1 h-11"
-              onClick={() => dispatchPendingAction('edit-selected-deck')}
-            >
-              {t('common.edit')}
-            </button>
-            <button
-              type="button"
-              className="primary-button flex-1 h-11"
               onClick={() => dispatchPendingAction('playtest-deck')}
               disabled={selectedDeck.cards.length === 0}
             >
               {t('playtest.playtest')}
+            </button>
+            {/* Edit leads: building a deck is done far more often than testing it. */}
+            <button
+              type="button"
+              className="primary-button flex-1 h-11"
+              onClick={() => dispatchPendingAction('edit-selected-deck')}
+            >
+              {t('common.edit')}
             </button>
           </div>
         ) : null}

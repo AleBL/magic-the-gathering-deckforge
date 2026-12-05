@@ -236,16 +236,11 @@ function CardItem({
       )}
 
       {showCollectionControls && !isToken && (
-        <CardCollectionControls
-          card={card}
-          variant="overlay"
-          revealOnHover={size === 'small' || size === 'medium'}
-          readOnly={collectionReadOnly}
-        />
+        <CardCollectionControls card={card} variant="overlay" readOnly={collectionReadOnly} />
       )}
 
       {showPrintingBadge && card.set ? (
-        <span className="absolute bottom-2 right-2 z-30 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">
+        <span className="absolute bottom-2 right-2 z-30 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
           {card.set}
           {card.lang && card.lang !== 'en' ? ` · ${card.lang}` : ''}
         </span>

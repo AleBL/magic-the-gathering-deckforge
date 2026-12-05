@@ -19,12 +19,10 @@ interface CardFilterBarProps {
 export default function CardFilterBar({ filters, setFilters, mobileLayout = false }: CardFilterBarProps) {
   const { colors, types, toggleColor, toggleType } = useSearchFilters(filters, setFilters);
 
-  // Mana color classes (desktop swatch)
-  // Mana symbols are the only coloured iconography in the app: a selected colour shows its
-  // pip in full colour inside an ink ring, an unselected one is a grey pip. The ring and the
-  // grey both read without colour vision.
-  const pipClass = (isActive: boolean) =>
-    `w-5 h-5 shrink-0 select-none transition-[filter,opacity] duration-150 ${isActive ? '' : 'grayscale opacity-50'}`;
+  // Mana symbols are the only coloured iconography in the app, and every pip shows its colour,
+  // so each reads at a glance. Selection is the sea-green ring (desktop) or tint (sheet), which
+  // reads without colour vision too.
+  const pipClass = 'w-5 h-5 shrink-0 select-none';
 
   if (mobileLayout) {
     return (
@@ -41,11 +39,11 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
                 aria-pressed={isActive}
                 className={`flex items-center gap-2 w-full min-h-11 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer border ${
                   isActive
-                    ? 'bg-surface-3 text-fg border-line-strong'
+                    ? 'bg-select-soft text-fg border-select'
                     : 'bg-surface-1 text-fg-secondary border-line hover:bg-surface-2'
                 }`}
               >
-                <img src={getSymbolUrl(`{${color.code}}`)} alt="" className={pipClass(isActive)} />
+                <img src={getSymbolUrl(`{${color.code}}`)} alt="" className={pipClass} />
                 <span className="truncate">{color.name}</span>
               </button>
             );
@@ -67,7 +65,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
                 aria-pressed={isActive}
                 className={`flex items-center w-full min-h-11 px-3 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer truncate ${
                   isActive
-                    ? 'bg-primary text-on-primary'
+                    ? 'bg-select-soft text-fg border border-select'
                     : 'bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2'
                 }`}
               >
@@ -83,7 +81,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
   return (
     // Stacked on small screens (readable in the narrow editor pane); side by
     // side on large screens so the colors row doesn't waste the width beside it.
-    <div className="flex flex-col lg:flex-row lg:items-start gap-2.5 lg:gap-4 py-2 sm:py-3 w-full">
+    <div className="flex flex-col lg:flex-row lg:items-start gap-2.5 lg:gap-4 py-1 sm:py-1.5 w-full">
       {/* Colors */}
       <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
         {colors.map((color: { code: string; name: string }) => {
@@ -95,14 +93,14 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
               onClick={() => toggleColor(color.code)}
               className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-colors duration-150 ${
                 isActive
-                  ? 'bg-surface-1 ring-2 ring-fg ring-offset-2 ring-offset-surface-0'
-                  : 'bg-surface-2 border border-line hover:bg-surface-3'
+                  ? 'bg-surface-1 ring-2 ring-select ring-offset-2 ring-offset-surface-0'
+                  : 'bg-surface-1 border border-line hover:bg-surface-2'
               }`}
               title={color.name}
               aria-label={color.name}
               aria-pressed={isActive}
             >
-              <img src={getSymbolUrl(`{${color.code}}`)} alt="" className={pipClass(isActive)} />
+              <img src={getSymbolUrl(`{${color.code}}`)} alt="" className={pipClass} />
             </button>
           );
         })}
@@ -122,7 +120,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
               onClick={() => toggleType(type.code)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                 isActive
-                  ? 'bg-primary border-transparent text-on-primary'
+                  ? 'bg-select-soft border border-select text-fg'
                   : 'bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 hover:text-fg'
               }`}
             >
