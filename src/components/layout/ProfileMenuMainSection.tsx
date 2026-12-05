@@ -10,12 +10,12 @@ import {
   LuMoon,
   LuShield,
   LuSun,
-  LuUser,
   LuWandSparkles,
   LuSwords
 } from 'react-icons/lu';
 import { APP_VERSION, APP_NAME } from '../../constants';
 import { ProfileMenuLanguageOption } from './profileMenuLanguages';
+import { BrandMark } from './BrandMark';
 
 interface ProfileMenuMainSectionProps {
   readonly isDarkMode: boolean;
@@ -32,7 +32,11 @@ interface ProfileMenuMainSectionProps {
   readonly onOpenLifeCounter: () => void;
 }
 
-/** The profile menu's landing list: theme/effects toggles and links into the other sections. */
+/**
+ * The menu's landing page: the app's mark and name at the top, then three named groups —
+ * appearance, your data and the table, about and help — instead of one long list split by
+ * hairlines.
+ */
 export function ProfileMenuMainSection({
   isDarkMode,
   setIsDarkMode,
@@ -62,13 +66,14 @@ export function ProfileMenuMainSection({
 
   return (
     <>
+      {/* The app has no account, so the menu opens on the app's own mark rather than a person. */}
       <div className="profile-menu-header">
         <div className="flex items-center gap-3">
-          <div className="profile-avatar-lg">
-            <LuUser className="text-sm" />
+          <div className="profile-menu-brand" aria-hidden="true">
+            <BrandMark className="w-7 h-7" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-fg">{APP_NAME}</p>
+            <p className="font-display text-[17px] text-fg">{APP_NAME}</p>
             <p className="text-xs text-fg-muted">
               {t('strategy.version')} {APP_VERSION}
             </p>
@@ -76,15 +81,14 @@ export function ProfileMenuMainSection({
         </div>
       </div>
 
-      <div className="profile-menu-divider" />
+      <p className="profile-menu-group font-display">{t('common.menuAppearance')}</p>
 
-      {/* The theme is two named options, not a switch: the current one is read, not inferred
-          from a coloured track. */}
-      <div className="profile-menu-row">
+      {/* The theme as two small pages, light and dark, so it is seen before it is picked. */}
+      <div className="profile-menu-row profile-menu-row-stacked">
         <span id={themeLabelId} className="text-sm font-medium text-fg-secondary">
           {t('common.theme')}
         </span>
-        <div className="theme-choice" role="radiogroup" aria-labelledby={themeLabelId}>
+        <div className="theme-swatches" role="radiogroup" aria-labelledby={themeLabelId}>
           <button
             type="button"
             role="radio"
@@ -92,10 +96,20 @@ export function ProfileMenuMainSection({
             tabIndex={isDarkMode ? -1 : 0}
             onClick={() => setIsDarkMode(false)}
             onKeyDown={moveThemeChoice}
-            className="theme-choice-option"
+            className="theme-swatch"
           >
-            <LuSun aria-hidden="true" />
-            {t('common.themeLight')}
+            <span className="theme-swatch-page theme-swatch-page-light" aria-hidden="true">
+              <svg viewBox="0 0 100 46" preserveAspectRatio="none" className="w-full h-full">
+                <rect x="10" y="11" width="46" height="2" fill="currentColor" />
+                <rect x="10" y="19" width="66" height="2" fill="currentColor" opacity="0.55" />
+                <rect x="10" y="27" width="38" height="2" fill="currentColor" opacity="0.35" />
+                <rect x="10" y="35" width="22" height="2" fill="var(--swatch-rubric)" />
+              </svg>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <LuSun aria-hidden="true" />
+              {t('common.themeLight')}
+            </span>
           </button>
           <button
             type="button"
@@ -104,10 +118,20 @@ export function ProfileMenuMainSection({
             tabIndex={isDarkMode ? 0 : -1}
             onClick={() => setIsDarkMode(true)}
             onKeyDown={moveThemeChoice}
-            className="theme-choice-option"
+            className="theme-swatch"
           >
-            <LuMoon aria-hidden="true" />
-            {t('common.themeDark')}
+            <span className="theme-swatch-page theme-swatch-page-dark" aria-hidden="true">
+              <svg viewBox="0 0 100 46" preserveAspectRatio="none" className="w-full h-full">
+                <rect x="10" y="11" width="46" height="2" fill="currentColor" />
+                <rect x="10" y="19" width="66" height="2" fill="currentColor" opacity="0.55" />
+                <rect x="10" y="27" width="38" height="2" fill="currentColor" opacity="0.35" />
+                <rect x="10" y="35" width="22" height="2" fill="var(--swatch-rubric)" />
+              </svg>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <LuMoon aria-hidden="true" />
+              {t('common.themeDark')}
+            </span>
           </button>
         </div>
       </div>
@@ -150,7 +174,7 @@ export function ProfileMenuMainSection({
         </button>
       ) : null}
 
-      <div className="profile-menu-divider" />
+      <p className="profile-menu-group font-display">{t('common.menuDataTable')}</p>
 
       <button type="button" className="profile-menu-item" onClick={onOpenBackup} role="menuitem">
         <div className="flex items-center gap-2">
@@ -160,19 +184,21 @@ export function ProfileMenuMainSection({
         <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
       </button>
 
+      <button type="button" className="profile-menu-item" onClick={onOpenLifeCounter} role="menuitem">
+        <div className="flex items-center gap-2">
+          <LuSwords className="text-fg-muted text-sm shrink-0" />
+          <span>{t('lifeCounter.title')}</span>
+        </div>
+      </button>
+
+      <p className="profile-menu-group font-display">{t('common.menuAboutHelp')}</p>
+
       <button type="button" className="profile-menu-item" onClick={onOpenAbout} role="menuitem">
         <div className="flex items-center gap-2">
           <LuInfo className="text-fg-muted text-sm shrink-0" />
           <span>{t('strategy.aboutApp')}</span>
         </div>
         <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
-      </button>
-
-      <button type="button" className="profile-menu-item" onClick={onOpenLifeCounter} role="menuitem">
-        <div className="flex items-center gap-2">
-          <LuSwords className="text-fg-muted text-sm shrink-0" />
-          <span>{t('lifeCounter.title')}</span>
-        </div>
       </button>
 
       {/* Keyboard-shortcuts reference — hidden below sm: no physical
