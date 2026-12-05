@@ -296,8 +296,10 @@ html.dark .panel-header-sticky {
 }
 
 /* Mana Curve & Stats styles */
+/* The analysis is part of the page: no box around it and none around its parts, which are
+   sections under minor headings. */
 .deck-stats-container {
-  @apply mt-6 p-5 rounded-xl border border-line bg-surface-1;
+  @apply mt-6;
 }
 
 /* Compact Deck List View Styles */

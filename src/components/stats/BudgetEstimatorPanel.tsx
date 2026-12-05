@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bar, BarChart, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from 'recharts';
-import { LuCoins, LuStar } from 'react-icons/lu';
+import { LuStar } from 'react-icons/lu';
 import { DeckStatistics } from '../../utils/deckStatistics';
 import { planBudgetCuts } from '../../utils/budgetPlanner';
 import { STORAGE_KEYS } from '../../constants/storage';
@@ -44,20 +44,17 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
   };
 
   return (
-    <div className="space-y-4 p-4 rounded-xl border border-line bg-surface-1">
-      <h4 className="font-semibold text-sm text-accent flex items-center gap-2">
-        <LuCoins className="text-accent" />
-        {t('stats.budgetEstimator')}
-      </h4>
+    <div className="space-y-4">
+      <h4 className="rule-heading font-display">{t('stats.budgetEstimator')}</h4>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="stat-tile">
           <span className="stat-tile-label">{t('stats.totalUsd')}</span>
-          <span className="text-base font-semibold text-accent tabular-nums">${stats.totalUsdPrice.toFixed(2)}</span>
+          <span className="stat-tile-value font-display text-gilt">${stats.totalUsdPrice.toFixed(2)}</span>
         </div>
         <div className="stat-tile">
           <span className="stat-tile-label">{t('stats.totalEur')}</span>
-          <span className="text-base font-semibold text-accent tabular-nums">€{stats.totalEurPrice.toFixed(2)}</span>
+          <span className="stat-tile-value font-display text-gilt">€{stats.totalEurPrice.toFixed(2)}</span>
         </div>
       </div>
 

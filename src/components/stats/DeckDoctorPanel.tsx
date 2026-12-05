@@ -18,7 +18,13 @@ import { analyzeDeck, ConsistencyScore, DeckRecommendation, ScoreComponent } fro
 import { DeckStatistics, landDrawProbabilities } from '../../utils/deckStatistics';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { useColorLabels } from './colorLabels';
-import { CHART_BAR_RADIUS_VERTICAL, CHART_STATUS, CHART_TEXT_MUTED, CHART_TICK_STYLE } from './chartTheme';
+import {
+  CHART_BAR_RADIUS_VERTICAL,
+  CHART_SEQUENTIAL,
+  CHART_STATUS,
+  CHART_TEXT_MUTED,
+  CHART_TICK_STYLE
+} from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
 
@@ -32,7 +38,7 @@ const HAND_SIZE = 7;
 // A hand with 2–5 lands is generally keepable.
 const KEEPABLE_MIN = 2;
 const KEEPABLE_MAX = 5;
-const KEEPABLE_COLOR = CHART_STATUS.good;
+const KEEPABLE_COLOR = CHART_SEQUENTIAL[3];
 const OTHER_COLOR = CHART_TEXT_MUTED;
 
 /**
@@ -105,8 +111,8 @@ const percent = (value: number): string => `${Math.round(value * 100)}%`;
 
 /** Score band → gauge colour: success, then ink (not blue, which means mana), warning, danger. */
 function scoreColor(total: number): string {
-  if (total >= 80) return CHART_STATUS.good;
-  if (total >= 60) return 'var(--color-fg)';
+  // Gilt from 60 up, like the book's other figures; below that the warning colours speak.
+  if (total >= 60) return 'var(--color-gilt)';
   if (total >= 40) return CHART_STATUS.warning;
   return CHART_STATUS.critical;
 }
@@ -134,7 +140,7 @@ function StatTile({ label, value, tone }: { label: string; value: string; tone?:
   return (
     <div className="stat-tile">
       <span className="stat-tile-label">{label}</span>
-      <span className={`text-base font-semibold tabular-nums ${tone ?? 'text-fg-secondary '}`}>{value}</span>
+      <span className={`stat-tile-value font-display ${tone ?? 'text-gilt'}`}>{value}</span>
     </div>
   );
 }
@@ -183,7 +189,7 @@ function ScoreGauge({ score }: { score: ConsistencyScore }) {
         </RadialBarChart>
       </ResponsiveContainer>
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-        <span className="text-4xl font-semibold tabular-nums text-fg">{score.total}</span>
+        <span className="font-decor text-[46px] leading-none text-gilt">{score.total}</span>
         <span className="text-xs font-semibold" style={{ color }}>
           {t(`deckDoctor.rating.${score.rating}`)}
         </span>
@@ -240,11 +246,8 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
   const { score, openingHands, landOdds, colorSources, recommendations, hasData } = report;
 
   return (
-    <div className="md:col-span-3 space-y-4 p-4 rounded-xl border border-line bg-surface-1">
-      <h4 className="font-semibold text-sm text-accent flex items-center gap-2">
-        <LuStethoscope className="text-accent" />
-        {t('deckDoctor.title')}
-      </h4>
+    <div className="md:col-span-3 space-y-4">
+      <h4 className="rule-heading font-display">{t('deckDoctor.title')}</h4>
       <p className="text-xs text-fg-muted">{t('deckDoctor.desc')}</p>
 
       {!ready ? (
@@ -277,11 +280,7 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
                   points from them ("Flood 40%" beside advice saying 44%). */}
               <p className="text-xs text-fg-muted mb-2">{t('deckDoctor.handOdds')}</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <StatTile
-                  label={t('deckDoctor.playableHands')}
-                  value={percent(landOdds.keepableProb)}
-                  tone="text-accent"
-                />
+                <StatTile label={t('deckDoctor.playableHands')} value={percent(landOdds.keepableProb)} />
                 <StatTile label={t('deckDoctor.avgCurve')} value={openingHands.avgCurve.toFixed(1)} />
                 <StatTile
                   label={t('deckDoctor.noLander')}

@@ -37,11 +37,8 @@ export function RarityPanel({ stats }: RarityPanelProps) {
   );
 
   return (
-    <div className="space-y-4 p-4 rounded-xl border border-line bg-slate-500/5 dark:bg-slate-900/20 transition-colors duration-300">
-      <h4 className="font-semibold text-sm text-fg-secondary flex items-center gap-2">
-        <LuGem className="text-accent" />
-        {t('stats.rarityBreakdown')}
-      </h4>
+    <div className="space-y-4">
+      <h4 className="rule-heading font-display">{t('stats.rarityBreakdown')}</h4>
 
       {!ready ? (
         <ChartSkeleton height="h-8" />

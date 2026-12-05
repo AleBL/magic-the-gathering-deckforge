@@ -20,10 +20,7 @@ export function ChartFrame({
   children: ReactNode;
 }) {
   return (
-    <div
-      className={`w-full ${height} rounded-xl border border-line bg-surface-1/50 shadow-inner p-2 relative ${className}`}
-      style={style}
-    >
+    <div className={`w-full ${height} rounded-lg border border-line p-2 relative ${className}`} style={style}>
       {children}
     </div>
   );

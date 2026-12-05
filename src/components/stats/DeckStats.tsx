@@ -37,13 +37,13 @@ function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredC
 
   return (
     <div className="deck-stats-container">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10 mb-10">
         <DeckDoctorPanel currentDeck={currentDeck} stats={stats} />
         <SampleHandPanel currentDeck={currentDeck} />
         {deckId ? <MatchLogPanel deckId={deckId} /> : null}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10">
         <ManaCurvePanel stats={stats} activeFilter={activeFilter} setActiveFilter={setActiveFilter} />
         <ColorDistributionPanel
           stats={stats}

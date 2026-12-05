@@ -337,12 +337,18 @@ html.dark .import-export-dropdown {
 
 /* Stat panels (budget / deck doctor / mana base) share one tile + label treatment.
    Repeated verbatim across all three before this. */
+/* A figure under a gilt hairline: its label, then the value in Cinzel numerals (the markup adds
+   `font-display` and the colour, gilt unless the value is a warning). */
 .stat-tile {
-  @apply bg-surface-2 p-2.5 rounded-lg;
+  @apply pt-1.5 border-t border-gilt/45;
 }
 
 .stat-tile-label {
-  @apply text-xs text-fg-muted block font-semibold;
+  @apply text-xs text-fg-muted block font-medium;
+}
+
+.stat-tile-value {
+  @apply block mt-0.5 text-2xl leading-tight;
 }
 
 /* ─── Grimório: the book, its titles, rules and bookmarks ───────

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { LuNotebookPen, LuTrash2 } from 'react-icons/lu';
+import { LuTrash2 } from 'react-icons/lu';
 import { db } from '../../db/database';
 import { MatchRecord, MatchResult } from '../../types/Deck';
 import { newId } from '../../utils/id';
@@ -55,11 +55,8 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
   };
 
   return (
-    <section className="md:col-span-3 space-y-4 p-4 rounded-xl border border-line bg-surface-1">
-      <h3 className="flex items-center gap-2 text-sm font-medium text-fg">
-        <LuNotebookPen className="text-fg-muted" aria-hidden="true" />
-        {t('matchLog.title')}
-      </h3>
+    <section className="md:col-span-3 space-y-4">
+      <h3 className="rule-heading font-display">{t('matchLog.title')}</h3>
 
       <form
         className="flex flex-wrap items-end gap-3"

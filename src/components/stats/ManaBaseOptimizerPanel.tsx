@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from 'recharts';
-import { LuDroplet, LuInfo, LuTriangleAlert } from 'react-icons/lu';
+import { LuDroplet, LuTriangleAlert } from 'react-icons/lu';
 import { DeckStatistics, MANA_COLOR_TO_BASIC_LAND } from '../../utils/deckStatistics';
 import { CHART_BAR_RADIUS_HORIZONTAL, CHART_TICK_STYLE, MANA_CHART_COLOR, ManaColorKey } from './chartTheme';
 import { ChartFrame, ChartTooltip } from './ChartPrimitives';
@@ -35,11 +35,8 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
   const rowHeight = Math.max(chartData.length, 1) * 32 + 16;
 
   return (
-    <div className="space-y-4 p-4 rounded-xl border border-line bg-surface-1">
-      <h4 className="font-semibold text-sm text-accent flex items-center gap-2">
-        <LuInfo className="text-accent" />
-        {t('stats.manaBaseOptimizer')}
-      </h4>
+    <div className="space-y-4">
+      <h4 className="rule-heading font-display">{t('stats.manaBaseOptimizer')}</h4>
       <p className="text-xs text-fg-muted">
         {t('stats.manaBaseExplanation').replace('{{target}}', String(stats.targetTotalLands))}
       </p>

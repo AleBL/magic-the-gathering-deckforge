@@ -296,10 +296,10 @@ html.dark {
   --chart-axis: var(--color-line-strong);
 
   /* Sequential/ordinal ramp, low -> high magnitude, in parchment and ink: blue means mana here. */
-  --chart-sequential-1: #e3d3b0;
-  --chart-sequential-2: #b8a283;
-  --chart-sequential-3: #8a7458;
-  --chart-sequential-4: #4f4238;
+  --chart-sequential-1: color-mix(in srgb, var(--color-gilt) 30%, var(--color-surface-1));
+  --chart-sequential-2: color-mix(in srgb, var(--color-gilt) 55%, var(--color-surface-1));
+  --chart-sequential-3: color-mix(in srgb, var(--color-gilt) 80%, var(--color-surface-1));
+  --chart-sequential-4: var(--color-gilt);
 
   /* Status palette — reserved, never reused as a generic series. The app's status roles, so a
      chart's "good" is the same green as a valid deck's. */
@@ -320,11 +320,6 @@ html.dark {
 }
 
 html.dark {
-  --chart-sequential-1: #674f3c;
-  --chart-sequential-2: #8a7458;
-  --chart-sequential-3: #b8a283;
-  --chart-sequential-4: #e3d3b0;
-
   /* --chart-mana-b uses #7c3aed here, not the light mode's #4a3aa7:
      the palette's stock dark violet (#9085e9) sits at ΔE 2.5 from
      dark blue under protanopia simulation (validate_palette.js),
