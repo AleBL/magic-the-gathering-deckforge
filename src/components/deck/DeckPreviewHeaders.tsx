@@ -7,6 +7,7 @@ import { DeckFormatType } from '../../types/enums';
 import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { AutosaveIndicator } from './AutosaveIndicator';
 import { FormatChip } from './FormatChip';
+import { resolveDeckCoverArt } from '../../utils/deckCover';
 
 /**
  * The two deck-preview headers. They stay separate on purpose: beyond sitting in the same slot
@@ -21,20 +22,31 @@ interface SavedDeckHeaderProps {
 }
 
 /**
- * A stored deck: its name, its format and verdict on a chip, and its size. Nothing here
- * edits it: name, format and cards all change in the editor behind the one Edit button. A
- * pencil that opened a name/format dialog sat beside that button, two ways to "edit" one deck.
+ * A stored deck: its name on one line, its format and verdict on a chip and its size under it,
+ * and its cover art fading in behind the header. Nothing here edits it: name, format and cards
+ * all change in the editor behind the one Edit button. A pencil that opened a name/format dialog
+ * sat beside that button, two ways to "edit" one deck.
  */
 export function SavedDeckHeader({ deck, isValid }: SavedDeckHeaderProps) {
   const { t } = useTranslation();
+  const cover = resolveDeckCoverArt(deck);
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-        <h3 className="deck-title min-w-0 line-clamp-2 break-words">{deck.name}</h3>
+      {cover ? (
+        <div
+          className="deck-header-cover art-fade-right"
+          style={{ backgroundImage: `url(${cover})` }}
+          aria-hidden="true"
+        />
+      ) : null}
+      <h3 className="deck-title deck-title-line min-w-0 break-words" title={deck.name}>
+        {deck.name}
+      </h3>
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
         <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={isValid} size="large" />
+        <span className="text-sm text-fg-muted">{t('deck.cardCount', { count: deck.cards.length })}</span>
       </div>
-      <p className="mt-1 text-sm text-fg-muted">{t('deck.cardCount', { count: deck.cards.length })}</p>
     </>
   );
 }

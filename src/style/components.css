@@ -462,6 +462,30 @@ body {
   @apply text-[24px] lg:text-[32px] leading-[1.15] text-fg;
 }
 
+/* A saved deck's name keeps to one line beside its actions; its format and size sit under it. */
+.deck-title-line {
+  @apply lg:text-[26px] line-clamp-1;
+}
+
+/* The deck's cover art behind its pinned header, fading out toward the name. It sits under the
+   header's content inside the header's own stacking context. */
+.deck-header-cover {
+  @apply absolute inset-y-0 right-0 left-[28%] -z-10 hidden sm:block bg-cover pointer-events-none;
+  background-position: center 30%;
+  opacity: 0.32;
+}
+
+/* Card art fading in from the left: a mask, not a scrim over it, so the art stays sharp where it
+   shows. A deck's card rows and its header cover share it. */
+.art-fade-right {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 55%);
+  mask-image: linear-gradient(to right, transparent, #000 55%);
+}
+
+html.dark .deck-header-cover {
+  opacity: 0.4;
+}
+
 /* A section: its name in vermilion capitals, a gilt rule running to its count. */
 .deck-group-heading {
   @apply flex items-center gap-3 py-1;

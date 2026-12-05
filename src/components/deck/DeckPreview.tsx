@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useId, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useId, useMemo, useRef, useState } from 'react';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { useTranslation } from 'react-i18next';
 import { LuLayers } from 'react-icons/lu';
@@ -240,6 +240,9 @@ function DeckPreview({
   const statsOpensDialog = !selectedDeck && Boolean(editingDeckId);
   const shownNoteTab = statsOpensDialog && activeNoteTab === 'stats' ? 'cards' : activeNoteTab;
   const noteTabsId = useId();
+  // A saved deck keeps Playtest and Edit in view and everything else in one More menu, the view
+  // options included: their panel hangs from that menu's button.
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
   const notePanelId = `${noteTabsId}-panel`;
   const validation = validateDeck(deckCards, deckFormat);
 
@@ -270,6 +273,7 @@ function DeckPreview({
               onCardSizeChange={onCardSizeChange}
               isOpen={isDisplaySettingsOpen}
               setIsOpen={setIsDisplaySettingsOpen}
+              anchorRef={selectedDeck ? moreButtonRef : undefined}
             />
             <DeckActionBar
               cards={activeCards}
@@ -283,7 +287,9 @@ function DeckPreview({
                     onDeselectDeck,
                     onOpenHistory,
                     onToggleDeckList,
-                    isDeckListShown
+                    isDeckListShown,
+                    onOpenDisplaySettings: () => setIsDisplaySettingsOpen(true),
+                    moreButtonRef
                   }
                 : {})}
             />

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { RefObject, useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   LuChevronDown,
@@ -6,12 +6,14 @@ import {
   LuCopy,
   LuDices,
   LuDownload,
+  LuEllipsis,
   LuFileOutput,
   LuHistory,
   LuLink,
   LuPanelLeftClose,
   LuPanelLeftOpen,
   LuPrinter,
+  LuSlidersHorizontal,
   LuSquarePen,
   LuX
 } from 'react-icons/lu';
@@ -20,10 +22,14 @@ import { Deck } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { downloadAsJson } from '../../services/fileDownload';
 import { buildShareUrl } from '../../services/deckShare';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 /** One shape for every action in the bar; only Playtest is primary. */
 const BAR_BUTTON =
   'flex items-center justify-center gap-1.5 w-11 h-11 sm:w-8 sm:h-8 lg:w-auto lg:px-3 rounded-lg text-xs font-medium transition-colors duration-150 active:scale-[0.98]';
+/** An icon-only button at every width: a saved deck's close, beside the More menu. */
+const BAR_ICON =
+  'flex items-center justify-center w-11 h-11 sm:w-8 sm:h-8 rounded-lg text-xs font-medium transition-colors duration-150 active:scale-[0.98]';
 const BAR_PRIMARY = 'bg-primary text-on-primary hover:bg-primary-hover';
 const BAR_SECONDARY = 'bg-surface-1 border border-line-strong text-fg hover:bg-surface-2';
 const BAR_GHOST = 'text-fg-secondary hover:bg-surface-2 hover:text-fg';
@@ -54,6 +60,10 @@ interface DeckActionBarProps {
   /** Hides or shows the contents page (the saved decks list) beside the open deck. */
   onToggleDeckList?: () => void;
   isDeckListShown?: boolean;
+  /** Opens the view options (list, grid, stack, grouping) from the More menu of a saved deck. */
+  onOpenDisplaySettings?: () => void;
+  /** The More button, which the view options panel hangs from. */
+  moreButtonRef?: RefObject<HTMLButtonElement | null>;
 }
 
 function DeckActionBar({
@@ -66,11 +76,14 @@ function DeckActionBar({
   onDeselectDeck,
   onOpenHistory,
   onToggleDeckList,
-  isDeckListShown = true
+  isDeckListShown = true,
+  onOpenDisplaySettings,
+  moreButtonRef
 }: DeckActionBarProps) {
   const { t } = useTranslation();
   const [showExportMenu, setShowExportMenu] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  useEscapeKey(() => setShowExportMenu(false), showExportMenu);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -161,128 +174,137 @@ function DeckActionBar({
 
   if (cards.length === 0 && !selectedDeck) return null;
 
+  const closeMenu = () => setShowExportMenu(false);
+  const item = (onClick: () => void) => () => {
+    closeMenu();
+    onClick();
+  };
+
+  // The ways out of the app for this list, shared by the editor's Export menu and a saved
+  // deck's More menu.
+  const exportItems = (
+    <>
+      <button
+        type="button"
+        role="menuitem"
+        onClick={item(handleCopyShareLink)}
+        className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
+      >
+        <LuLink className="text-fg-muted shrink-0" />
+        {t('export.copyLink')}
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        onClick={item(handleDownloadDecFile)}
+        className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
+      >
+        <LuDownload className="text-fg-muted shrink-0" />
+        {t('strategy.downloadDec')} (.dec)
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        onClick={item(() => downloadAsJson(selectedDeck || { cards }, `${selectedDeck?.name || 'deck'}.json`))}
+        className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
+      >
+        <LuDownload className="text-fg-muted shrink-0" />
+        {t('export.downloadJson') || 'Download'} (.json)
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        onClick={item(handleCopyArenaFormat)}
+        className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
+      >
+        <LuClipboardList className="text-fg-muted shrink-0" />
+        {t('strategy.exportArena')} (Arena)
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        onClick={item(handleCopyDeckList)}
+        className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
+      >
+        <LuCopy className="text-fg-muted shrink-0" />
+        {t('deck.copyList')} (.txt)
+      </button>
+      {onPrintProxies ? (
+        <>
+          <div className="my-1 h-px bg-line" role="separator" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={item(onPrintProxies)}
+            className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
+          >
+            <LuPrinter className="text-fg-muted shrink-0" />
+            {t('print.printProxies')}
+          </button>
+        </>
+      ) : null}
+    </>
+  );
+
+  const menuPanel =
+    'absolute top-full right-0 mt-2 w-60 rounded-lg shadow-lg bg-surface-1 border border-line z-50 py-1.5 animate-in fade-in slide-in-from-top-2 duration-200 origin-top-right';
+
+  // A saved deck shows its two actions, Playtest and Edit, and puts the rest — the view, export,
+  // version history and the contents page — behind one More button.
+  const grouped = Boolean(selectedDeck);
+
   return (
     // Hidden below `sm`: the navbar's MobilePageMenu (visible at the same
     // breakpoint) owns every action here — playtest/print/export plus
     // edit/back-to-decks when a saved deck is selected.
     <div className="hidden sm:flex flex-wrap gap-2 items-center">
-      {cards.length > 0 && (
-        <>
-          {/* Export Dropdown */}
-          <div className="relative inline-flex items-center" ref={dropdownRef}>
-            <div className="relative group/tooltip inline-flex items-center">
-              <button
-                type="button"
-                onClick={() => setShowExportMenu(!showExportMenu)}
-                className={`${BAR_BUTTON} ${BAR_SECONDARY} ${showExportMenu ? 'bg-surface-2' : ''}`}
-                aria-label={t('deck.export')}
-              >
-                <LuFileOutput className="text-sm shrink-0" />
-                <span className="hidden lg:inline">{t('deck.export')}</span>
-                <LuChevronDown
-                  className={`text-xs transition-transform duration-200 ${showExportMenu ? 'rotate-180' : ''}`}
-                />
-              </button>
-              {!showExportMenu && <ActionTooltip label={t('deck.export')} />}
-            </div>
-
-            {showExportMenu && (
-              <div className="absolute top-full right-0 mt-2 w-56 rounded-lg shadow-lg bg-surface-1 border border-line z-50 py-1.5 animate-in fade-in slide-in-from-top-2 duration-200 origin-top-right">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleCopyShareLink();
-                    setShowExportMenu(false);
-                  }}
-                  className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-                >
-                  <LuLink className="text-fg-muted shrink-0" />
-                  {t('export.copyLink')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleDownloadDecFile();
-                    setShowExportMenu(false);
-                  }}
-                  className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-                >
-                  <LuDownload className="text-fg-muted shrink-0" />
-                  {t('strategy.downloadDec')} (.dec)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    downloadAsJson(selectedDeck || { cards }, `${selectedDeck?.name || 'deck'}.json`);
-                    setShowExportMenu(false);
-                  }}
-                  className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-                >
-                  <LuDownload className="text-fg-muted shrink-0" />
-                  {t('export.downloadJson') || 'Download'} (.json)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleCopyArenaFormat();
-                    setShowExportMenu(false);
-                  }}
-                  className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-                >
-                  <LuClipboardList className="text-fg-muted shrink-0" />
-                  {t('strategy.exportArena')} (Arena)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleCopyDeckList();
-                    setShowExportMenu(false);
-                  }}
-                  className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-                >
-                  <LuCopy className="text-fg-muted shrink-0" />
-                  {t('deck.copyList')} (.txt)
-                </button>
-                {onPrintProxies && (
-                  <>
-                    <div className="my-1 h-px bg-line" role="separator" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowExportMenu(false);
-                        onPrintProxies();
-                      }}
-                      className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-                    >
-                      <LuPrinter className="text-fg-muted shrink-0" />
-                      {t('print.printProxies')}
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Playtest button — hidden below sm: the multi-zone simulator isn't
-              usable on phone-width screens, so we don't expose an entry point there. */}
-          <div className="hidden sm:inline-flex relative group/tooltip items-center">
+      {!grouped && cards.length > 0 ? (
+        <div className="relative inline-flex items-center" ref={dropdownRef}>
+          <div className="relative group/tooltip inline-flex items-center">
             <button
-              id="playtest-btn"
               type="button"
-              onClick={onPlaytest}
-              // On a saved deck Edit is the primary action; in the editor Playtest is.
-              className={`${BAR_BUTTON} ${selectedDeck && onLoadDeckToEdit ? BAR_SECONDARY : BAR_PRIMARY}`}
-              aria-label={t('playtest.playtest')}
+              onClick={() => setShowExportMenu(!showExportMenu)}
+              className={`${BAR_BUTTON} ${BAR_SECONDARY} ${showExportMenu ? 'bg-surface-2' : ''}`}
+              aria-label={t('deck.export')}
+              aria-haspopup="menu"
+              aria-expanded={showExportMenu}
             >
-              <LuDices className="text-sm shrink-0" />
-              <span className="hidden lg:inline">{t('playtest.playtest')}</span>
+              <LuFileOutput className="text-sm shrink-0" />
+              <span className="hidden lg:inline">{t('deck.export')}</span>
+              <LuChevronDown
+                className={`text-xs transition-transform duration-200 ${showExportMenu ? 'rotate-180' : ''}`}
+              />
             </button>
-            <ActionTooltip label={t('playtest.playtest')} />
+            {!showExportMenu && <ActionTooltip label={t('deck.export')} />}
           </div>
-        </>
-      )}
+          {showExportMenu ? (
+            <div className={menuPanel} role="menu">
+              {exportItems}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
-      {selectedDeck && onLoadDeckToEdit && (
+      {/* Playtest button — hidden below sm: the multi-zone simulator isn't
+          usable on phone-width screens, so we don't expose an entry point there. */}
+      {cards.length > 0 ? (
+        <div className="hidden sm:inline-flex relative group/tooltip items-center">
+          <button
+            id="playtest-btn"
+            type="button"
+            onClick={onPlaytest}
+            // On a saved deck Edit is the primary action; in the editor Playtest is.
+            className={`${BAR_BUTTON} ${selectedDeck && onLoadDeckToEdit ? BAR_SECONDARY : BAR_PRIMARY}`}
+            aria-label={t('playtest.playtest')}
+          >
+            <LuDices className="text-sm shrink-0" />
+            <span className="hidden lg:inline">{t('playtest.playtest')}</span>
+          </button>
+          <ActionTooltip label={t('playtest.playtest')} />
+        </div>
+      ) : null}
+
+      {selectedDeck && onLoadDeckToEdit ? (
         <div className="relative group/tooltip inline-flex items-center">
           <button
             type="button"
@@ -295,56 +317,95 @@ function DeckActionBar({
           </button>
           <ActionTooltip label={t('common.edit')} />
         </div>
-      )}
+      ) : null}
 
-      {selectedDeck && onOpenHistory ? (
-        <div className="relative group/tooltip inline-flex items-center">
-          <button
-            type="button"
-            onClick={onOpenHistory}
-            className={`${BAR_BUTTON} ${BAR_GHOST}`}
-            aria-label={t('deck.versionHistory')}
-            title={t('deck.versionHistory')}
-          >
-            <LuHistory className="text-sm shrink-0" />
-          </button>
-          <ActionTooltip label={t('deck.versionHistory')} />
+      {grouped ? (
+        <div className="relative inline-flex items-center" ref={dropdownRef}>
+          <div className="relative group/tooltip inline-flex items-center">
+            <button
+              ref={moreButtonRef}
+              type="button"
+              onClick={() => setShowExportMenu(!showExportMenu)}
+              className={`${BAR_BUTTON} ${BAR_SECONDARY} ${showExportMenu ? 'bg-surface-2' : ''}`}
+              aria-label={t('common.moreActions')}
+              aria-haspopup="menu"
+              aria-expanded={showExportMenu}
+            >
+              <LuEllipsis className="text-sm shrink-0" />
+              <span className="hidden lg:inline">{t('collection.moreActions')}</span>
+              <LuChevronDown
+                className={`text-xs transition-transform duration-200 ${showExportMenu ? 'rotate-180' : ''}`}
+              />
+            </button>
+            {!showExportMenu && <ActionTooltip label={t('common.moreActions')} />}
+          </div>
+          {showExportMenu ? (
+            <div className={menuPanel} role="menu">
+              {onOpenDisplaySettings ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={item(onOpenDisplaySettings)}
+                  className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
+                >
+                  <LuSlidersHorizontal className="text-fg-muted shrink-0" />
+                  {t('common.viewMode')}
+                </button>
+              ) : null}
+              {cards.length > 0 ? (
+                <>
+                  <div className="my-1 h-px bg-line" role="separator" />
+                  <p className="px-4 pt-1.5 pb-1 text-xs font-medium text-fg-muted">{t('deck.export')}</p>
+                  {exportItems}
+                </>
+              ) : null}
+              {onOpenHistory || onToggleDeckList ? <div className="my-1 h-px bg-line" role="separator" /> : null}
+              {onOpenHistory ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={item(onOpenHistory)}
+                  className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
+                >
+                  <LuHistory className="text-fg-muted shrink-0" />
+                  {t('deck.versionHistory')}
+                </button>
+              ) : null}
+              {onToggleDeckList ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={item(onToggleDeckList)}
+                  className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
+                >
+                  {isDeckListShown ? (
+                    <LuPanelLeftClose className="text-fg-muted shrink-0" />
+                  ) : (
+                    <LuPanelLeftOpen className="text-fg-muted shrink-0" />
+                  )}
+                  {isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList')}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
-      {selectedDeck && onToggleDeckList ? (
-        <div className="relative group/tooltip inline-flex items-center">
-          <button
-            type="button"
-            onClick={onToggleDeckList}
-            className={`${BAR_BUTTON} ${BAR_GHOST}`}
-            aria-label={isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList')}
-            title={isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList')}
-          >
-            {isDeckListShown ? (
-              <LuPanelLeftClose className="text-sm shrink-0" />
-            ) : (
-              <LuPanelLeftOpen className="text-sm shrink-0" />
-            )}
-          </button>
-          <ActionTooltip label={isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList')} />
-        </div>
-      ) : null}
-
-      {onDeselectDeck && (
+      {onDeselectDeck ? (
         <div className="relative group/tooltip inline-flex items-center">
           <button
             type="button"
             onClick={onDeselectDeck}
-            className={`${BAR_BUTTON} ${BAR_GHOST}`}
+            className={`${grouped ? BAR_ICON : BAR_BUTTON} ${BAR_GHOST}`}
             aria-label={t('deck.closeDeck')}
+            title={t('deck.closeDeck')}
           >
             <LuX className="text-sm shrink-0" />
-            <span className="hidden lg:inline">{t('deck.closeDeck')}</span>
+            {grouped ? null : <span className="hidden lg:inline">{t('deck.closeDeck')}</span>}
           </button>
           <ActionTooltip label={t('deck.closeDeck')} />
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

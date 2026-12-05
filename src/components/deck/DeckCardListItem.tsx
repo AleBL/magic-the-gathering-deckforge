@@ -103,12 +103,10 @@ export const DeckCardListItem = memo(function DeckCardListItem({
         {artCropUrl ? (
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 right-0 z-0 w-2/5 bg-no-repeat bg-cover opacity-70 group-hover:opacity-90 transition-opacity duration-200"
+            className="art-fade-right absolute inset-y-0 right-0 z-0 w-2/5 bg-no-repeat bg-cover opacity-70 group-hover:opacity-90 transition-opacity duration-200"
             style={{
               backgroundImage: `url(${artCropUrl})`,
-              backgroundPosition: '50% 25%',
-              maskImage: 'linear-gradient(to right, transparent, black 55%)',
-              WebkitMaskImage: 'linear-gradient(to right, transparent, black 55%)'
+              backgroundPosition: '50% 25%'
             }}
           />
         ) : null}
