@@ -89,6 +89,10 @@ there are more than two, with "Match system" as the first entry.
   life counter and backup at the top of the menu (M4). The other marks drawn for the icon (a fan of
   cards, a "DF" seal, a card and quill, a book with a card as bookmark) are in
   `.impeccable/review/tweaks4/`.
+- **Saved decks and the collection, round 11.** Passed over for now: the contents page with a
+  large cover above each deck's name (L2: the most art, but two and a half decks on screen
+  instead of six), a wider contents page with a 104×76 thumbnail (L3), and the all-decks dialog
+  as two columns of art bands (V2). Captures in `.impeccable/review/tweaks5/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

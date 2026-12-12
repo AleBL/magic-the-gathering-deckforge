@@ -274,6 +274,23 @@ components:
     rounded: '{rounded.full}'
     padding: '0 8px 0 12px'
     height: '30px'
+  filter-count:
+    backgroundColor: '{colors.gilt}'
+    textColor: '{colors.parchment-page}'
+    rounded: '{rounded.full}'
+    padding: '0 6px'
+    height: '22px'
+  deck-entry:
+    backgroundColor: 'transparent'
+    textColor: '{colors.gall-ink}'
+    typography: '{typography.book-text}'
+    padding: '10px 6px 10px 12px'
+    height: '92px'
+  deck-cover:
+    backgroundColor: 'transparent'
+    textColor: '{colors.gall-ink}'
+    typography: '{typography.book-text}'
+    rounded: '{rounded.lg}'
   legality-stamp:
     backgroundColor: '{colors.parchment-page}'
     textColor: '{colors.gall-ink}'
@@ -382,11 +399,12 @@ green, gilt); every other hue belongs to mana or to status.
   pressed colour or type filter, the open zone bookmark's and collection view's outline, the
   chosen currency, the advanced filters while open or set, the chips of the active filters, a
   chosen rarity or mana value, the deck list's tag filter, a card on the wishlist, the chosen
-  edition in the card sheet and the open game log. The fill is `select-soft` (15-18%), the edge
+  edition in the card sheet, the open game log and the open deck's cover on the all-decks shelf. The fill is `select-soft` (15-18%), the edge
   or ring the full colour.
 - **Gilt** (`gilt` light, `bright-gilt` dark): the book's tooling. The double frame round the
   book and the current tab, the spine, the rule after each section name, section counts, card
-  quantities, the collection's totals, every count badge, the format tag's border, the frame of
+  quantities, the collection's totals, every count badge (the advanced filters' count among
+  them), the format tag's border, the frame of
   a legal format's stamp, prices in the card sheet, the playtest's life and pile counts, the
   advanced filters' outline and the keyboard focus ring.
 - **Bright Gilt** (`bright-gilt`): also the desk's own accent in both themes: the ribbon in the
@@ -523,9 +541,14 @@ the left; the wishlist bookmark on the right. Nothing of the collection sits on 
 `sm` up; on a phone the count stays on the art, read-only, and editing lives in the card sheet.
 
 The collection's header holds the title, the owned / wishlist tabs standing on its rule, and the
-More, View and Hide-tools buttons. Below it, without boxes: the totals as one line of text, add
-by set and number on one line (label, field, button; the hint in the field's tooltip from `sm`),
-then the filters under a strong hairline, then the cards.
+More, View and Hide-tools buttons. Below it, without boxes: from `sm` the totals and add by set
+and number share one line, the field and its button at the end (the label and the hint kept for
+screen readers, the hint also as the field's tooltip; where both do not fit, the quick add
+drops under the totals; on a phone label and hint show). Then, under a strong hairline, the
+tools laid out as Search's: the name search across the full width (44px, a search icon), the
+colour and type filters, and one row with the advanced filters, the set and, in the grid view,
+the size picker (in the filter sheet below `sm`; no longer in the View menu). Rarity lives in
+the advanced panel only. Then the cards.
 
 Spacing runs on an 8px base (`spacing` tokens). Touch targets are at least 44px below `sm`.
 
@@ -555,7 +578,9 @@ world adds two silhouettes:
   rule by 1px. The deck's zones and the collection's owned / wishlist views both use it.
 
 The contents page drops card shapes: each deck is a ruled entry on a dotted hairline, the open
-one tinted rubric with a solid rubric underline. Format tags are square-cornered (4px) with a
+one tinted rubric with a solid rubric underline, its cover a band across the entry's right 60%
+that fades in from under the name. The all-decks shelf drops the entry instead: the cover, 8px
+corners, is the deck. Format tags are square-cornered (4px) with a
 gilt border, like a stamped label, not a pill.
 
 ## Components
@@ -593,9 +618,21 @@ gilt border, like a stamped label, not a pill.
 ### Book spread (signature)
 
 The deck manager from `lg`: contents on the left page (ruled entries, deck names in Alegreya,
-format tags), the open deck on the right page. "View all decks" is a rubric line underlined in
+format tags), the open deck on the right page. Each entry is 92px: the name (16px, two lines at
+most), its colours, format tag and card count on the left 60%, and the deck's cover as a band
+behind the right 60%, framed on the art's upper part and faded in from the left with the same
+mask as the card rows' art; the more-actions button sits on it on a page-coloured ground with a
+hairline. A deck without art stays text only. Below `lg` the entries are text only, two across. "View all decks" is a rubric line underlined in
 gilt, not a boxed button. The verdict banner and the missing-cards note become page notes: no
 fill, gilt rules above and below, the banner's lead in italics.
+
+### Deck shelf (all decks)
+
+"View all decks" opens a shelf of covers: four across (three from `sm`, two on a phone), each
+cover 4:3 with 8px corners, the name (Alegreya 17px) and its colours, format tag and count under
+it, the more-actions button on the cover's corner. No box or rule around an entry; the name
+turns rubric on hover, and the open deck's cover takes the sea-green edge (2px, 3px off the
+art). The search and sort stay pinned at the top of the dialog on its own page colour.
 
 ### Section heading (signature)
 
@@ -625,6 +662,13 @@ Cinzel; picking the chosen mana value again clears it, and 7+ means seven or mor
 pinned to the panel's bottom holds Clear filters and Show cards (the primary), in the dropdown
 and the phone sheet alike. On the screen, the active filters show as sea-green chips under the
 toolbar (see Layout).
+
+Where the row it opens from is at least 56rem wide (a container query: the Search and
+Collection tabs, not the editor's search pane), the dropdown is 54rem wide in two columns, what
+the card is (Collection, Rarity and cost, Stats) on the left and its Text on the right, so it
+fits without scrolling. It is never wider than that row, so the editor's narrow pane no longer
+cuts it off. The button shows how many filters are set as a gilt count (22px, parchment
+figures, lining), announced as "2 active"; it replaces the sea-green dot.
 
 ### Card sheet
 
