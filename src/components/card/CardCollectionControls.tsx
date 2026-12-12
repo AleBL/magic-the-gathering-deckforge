@@ -42,11 +42,13 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
   if (variant === 'bar') {
     return (
       // A container, so a narrow card keeps the icons and drops the words. The wishlist sits
-      // beside the owned control, not pushed to the far edge of a wide card.
+      // beside the owned control, not pushed to the far edge of a wide card. "Owned" beside the
+      // stepper needs about 14rem with the wishlist's word: below that (the M size) it clipped
+      // the stepper's "+", so it shows from G up, as the small size never showed it.
       <div className="@container hidden sm:flex items-center gap-1.5 mt-1.5 min-w-0">
         {quantity > 0 ? (
           <div className="flex items-center gap-0.5 h-8 pl-1 @[11rem]:pl-2.5 pr-[3px] rounded-lg border border-line-strong bg-surface-1">
-            <span className="hidden @[11rem]:inline mr-1 text-sm font-medium text-fg-secondary">
+            <span className="hidden @[14.5rem]:inline mr-1 text-sm font-medium text-fg-secondary">
               {t('collection.owned')}
             </span>
             <button
