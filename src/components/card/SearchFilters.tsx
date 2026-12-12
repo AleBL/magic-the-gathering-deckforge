@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuFilter, LuUndo2, LuX } from 'react-icons/lu';
 import { SearchFilters as SearchFiltersType } from '../../types';
 import { KEYWORD_OPTIONS, ORACLE_TAG_OPTIONS, toLabelKey } from '../../constants/searchOptions';
-import { hasActiveFilters as hasAnyFilter } from '../../utils/searchQuery';
+import { countActiveFilters } from '../../utils/searchQuery';
 import { useSearchFilters } from '../../hooks/useSearchFilters';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -53,7 +53,8 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
   });
 
   // Derived from the query builder, so a field added there cannot be forgotten here.
-  const hasActiveFilters = hasAnyFilter(filters);
+  const activeFilterCount = countActiveFilters(filters);
+  const hasActiveFilters = activeFilterCount > 0;
 
   const fieldLabel = (htmlFor: string, label: string) => (
     <label htmlFor={htmlFor} className="form-label">
@@ -144,112 +145,126 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
   // Named groups instead of one long form with a fold: what the collection holds, the card's
   // rarity and cost, its text, its stats. The footer stays at the bottom of the panel while the
   // groups scroll, so clearing and closing never need a scroll down.
-  const renderFilterFields = (wide: boolean) => (
-    <>
-      {extraFilters ? <div>{extraFilters}</div> : null}
+  //
+  // In the dropdown, a container wide enough (@4xl, the search and collection tabs; not the
+  // editor's search pane) lays the groups out as two columns: what the card is on the left,
+  // its text on the right. The whole panel then fits without scrolling.
+  const leftColumn = '@4xl:col-start-1';
+  const rightColumn = `@4xl:col-start-2 @4xl:row-start-1 ${extraFilters ? '@4xl:row-span-3' : '@4xl:row-span-2'}`;
+  const renderFilterFields = (wide: boolean) => {
+    const groups = (
+      <>
+        {extraFilters ? <div className={wide ? leftColumn : undefined}>{extraFilters}</div> : null}
 
-      <div>
-        {groupTitle(t('search.groupCard'))}
-        <div className="space-y-4">
-          <div>
-            <span id="filter-rarity-label" className="form-label">
-              {t('search.rarity')}
-            </span>
-            <div role="radiogroup" aria-labelledby="filter-rarity-label" className="flex flex-wrap gap-1.5">
-              {rarities.map((rarity) => (
-                <button
-                  key={rarity.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={filters.rarity === rarity.value}
-                  onClick={() => setRarity(rarity.value)}
-                  className={choiceClass(filters.rarity === rarity.value)}
-                >
-                  {rarity.label}
-                </button>
-              ))}
+        <div className={wide ? leftColumn : undefined}>
+          {groupTitle(t('search.groupCard'))}
+          <div className="space-y-4">
+            <div>
+              <span id="filter-rarity-label" className="form-label">
+                {t('search.rarity')}
+              </span>
+              <div role="radiogroup" aria-labelledby="filter-rarity-label" className="flex flex-wrap gap-1.5">
+                {rarities.map((rarity) => (
+                  <button
+                    key={rarity.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={filters.rarity === rarity.value}
+                    onClick={() => setRarity(rarity.value)}
+                    className={choiceClass(filters.rarity === rarity.value)}
+                  >
+                    {rarity.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-          <div>
-            <span id="filter-cmc-label" className="form-label">
-              {t('search.cmc')}
-            </span>
-            <div role="radiogroup" aria-labelledby="filter-cmc-label" className="flex flex-wrap gap-1.5">
-              {CMC_CHOICES.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={filters.cmc === value}
-                  onClick={() => setCmc(filters.cmc === value ? '' : value)}
-                  className={choiceClass(filters.cmc === value, true)}
-                >
-                  {value}
-                </button>
-              ))}
+            <div>
+              <span id="filter-cmc-label" className="form-label">
+                {t('search.cmc')}
+              </span>
+              <div role="radiogroup" aria-labelledby="filter-cmc-label" className="flex flex-wrap gap-1.5">
+                {CMC_CHOICES.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={filters.cmc === value}
+                    onClick={() => setCmc(filters.cmc === value ? '' : value)}
+                    className={choiceClass(filters.cmc === value, true)}
+                  >
+                    {value}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div>
-        {groupTitle(t('search.groupText'))}
-        {renderTextFields(wide)}
-      </div>
+        <div className={wide ? rightColumn : undefined}>
+          {groupTitle(t('search.groupText'))}
+          {renderTextFields(wide)}
+        </div>
 
-      <div>
-        {groupTitle(t('search.groupStats'))}
-        <div className={wide ? 'grid grid-cols-4 gap-3' : 'grid grid-cols-2 gap-3'}>
-          <div>
-            {fieldLabel('filter-power', t('search.power'))}
-            <input
-              id="filter-power"
-              type="text"
-              inputMode="text"
-              value={filters.power}
-              onChange={(e) => setField('power', e.target.value)}
-              placeholder={t('search.statPlaceholder')}
-              className={FIELD_CLASS}
-            />
-          </div>
-          <div>
-            {fieldLabel('filter-toughness', t('search.toughness'))}
-            <input
-              id="filter-toughness"
-              type="text"
-              inputMode="text"
-              value={filters.toughness}
-              onChange={(e) => setField('toughness', e.target.value)}
-              placeholder={t('search.statPlaceholder')}
-              className={FIELD_CLASS}
-            />
+        <div className={wide ? leftColumn : undefined}>
+          {groupTitle(t('search.groupStats'))}
+          <div className={wide ? 'grid grid-cols-4 gap-3' : 'grid grid-cols-2 gap-3'}>
+            <div>
+              {fieldLabel('filter-power', t('search.power'))}
+              <input
+                id="filter-power"
+                type="text"
+                inputMode="text"
+                value={filters.power}
+                onChange={(e) => setField('power', e.target.value)}
+                placeholder={t('search.statPlaceholder')}
+                className={FIELD_CLASS}
+              />
+            </div>
+            <div>
+              {fieldLabel('filter-toughness', t('search.toughness'))}
+              <input
+                id="filter-toughness"
+                type="text"
+                inputMode="text"
+                value={filters.toughness}
+                onChange={(e) => setField('toughness', e.target.value)}
+                placeholder={t('search.statPlaceholder')}
+                className={FIELD_CLASS}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      </>
+    );
 
-      <div
-        className={`sticky bottom-0 z-10 flex items-center gap-2.5 pt-3 bg-surface-1 border-t border-line-strong ${
-          wide ? '-mx-5 px-5 pb-4' : 'pb-1'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => {
-            clearFilters();
-            setIsExpanded(false);
-          }}
-          disabled={!hasActiveFilters}
-          className="flex-1 min-h-11 flex items-center justify-center gap-2 px-4 bg-surface-2 hover:bg-danger-soft text-fg-secondary hover:text-danger border border-transparent hover:border-danger/40 text-sm font-semibold rounded-xl transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+    return (
+      <>
+        {wide ? <div className="grid gap-5 @4xl:grid-cols-2 @4xl:gap-x-8 @4xl:items-start">{groups}</div> : groups}
+
+        <div
+          className={`sticky bottom-0 z-10 flex items-center gap-2.5 pt-3 bg-surface-1 border-t border-line-strong ${
+            wide ? '-mx-5 px-5 pb-4' : 'pb-1'
+          }`}
         >
-          <LuUndo2 className={hasActiveFilters ? 'animate-spin-slow once' : ''} />
-          {t('search.clearFilters')}
-        </button>
-        <button type="button" onClick={() => setIsExpanded(false)} className="primary-button flex-1 min-h-11 text-sm">
-          {t('search.showCards')}
-        </button>
-      </div>
-    </>
-  );
+          <button
+            type="button"
+            onClick={() => {
+              clearFilters();
+              setIsExpanded(false);
+            }}
+            disabled={!hasActiveFilters}
+            className="flex-1 min-h-11 flex items-center justify-center gap-2 px-4 bg-surface-2 hover:bg-danger-soft text-fg-secondary hover:text-danger border border-transparent hover:border-danger/40 text-sm font-semibold rounded-xl transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <LuUndo2 className={hasActiveFilters ? 'animate-spin-slow once' : ''} />
+            {t('search.clearFilters')}
+          </button>
+          <button type="button" onClick={() => setIsExpanded(false)} className="primary-button flex-1 min-h-11 text-sm">
+            {t('search.showCards')}
+          </button>
+        </div>
+      </>
+    );
+  };
 
   return (
     <div className="relative inline-block text-left z-20">
@@ -270,8 +285,14 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
           className={`text-sm shrink-0 transition-colors duration-300 ${hasActiveFilters ? 'text-select' : 'text-gilt'}`}
         />
         <span>{t('search.advancedFilters')}</span>
+        {/* How many are set, not just that some are: the panel hides most of them. */}
         {hasActiveFilters ? (
-          <span className="w-2 h-2 rounded-full bg-select absolute top-0 right-0 -mt-0.5 -mr-0.5"></span>
+          <>
+            <span className="filter-count" aria-hidden="true">
+              {activeFilterCount}
+            </span>
+            <span className="sr-only">{t('search.activeFilterCount', { count: activeFilterCount })}</span>
+          </>
         ) : null}
       </button>
 
@@ -281,8 +302,10 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
           <div className="fixed inset-0 z-30" onClick={() => setIsExpanded(false)} aria-hidden="true" />
           {/* Bounded by the space left below the trigger, not by a fixed height: a flat cap
               made tall screens scroll for no reason, and `100dvh` alone ignored that the
-              panel starts ~20rem down the page and would run off the bottom. */}
-          <div className="absolute left-0 mt-2 w-[34rem] max-h-[max(18rem,calc(100dvh-20rem))] overflow-y-auto overscroll-contain rounded-2xl shadow-2xl bg-surface-1/98 backdrop-blur-xl border border-line px-5 pt-5 z-40 space-y-5 animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-200">
+              panel starts ~20rem down the page and would run off the bottom. Never wider than
+              the row it opens from (100cqw): in the editor's narrow search pane, which clips,
+              a fixed 34rem ran past the pane's edge. */}
+          <div className="absolute left-0 mt-2 w-[34rem] @4xl:w-[54rem] max-w-[100cqw] max-h-[max(18rem,calc(100dvh-20rem))] overflow-y-auto overscroll-contain rounded-2xl shadow-2xl bg-surface-1/98 backdrop-blur-xl border border-line px-5 pt-5 z-40 space-y-5 animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-200">
             <div className="flex items-center justify-between">
               <span className="font-display text-[17px] font-semibold text-fg block">
                 {t('search.advancedFilters')}

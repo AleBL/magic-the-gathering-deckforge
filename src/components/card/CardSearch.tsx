@@ -162,7 +162,9 @@ function CardSearch({
               hidden container. */}
           {/* Stacked (not lg:flex-row) so it stays usable inside the narrow deck
               editor pane, where the container is far smaller than the viewport. */}
-          <div className="hidden sm:flex flex-col gap-1.5">
+          {/* `@container`: the advanced filters panel opens in two columns where this row is
+              wide enough for them, which the editor's search pane is not. */}
+          <div className="@container hidden sm:flex flex-col gap-1.5">
             <div className="w-full">
               <CardFilterBar filters={filters} setFilters={setFilters} />
             </div>

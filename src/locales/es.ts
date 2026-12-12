@@ -81,6 +81,8 @@ const es = {
       largeInitial: 'G',
       xlargeInitial: 'EG',
       advancedFilters: 'Filtros avanzados',
+      activeFilterCount_one: '{{count}} activo',
+      activeFilterCount_other: '{{count}} activos',
       all: 'Todas',
       artifact: 'Artefacto',
       black: 'Negro',

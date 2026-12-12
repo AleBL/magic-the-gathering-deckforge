@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildComparison, buildFilterTerms, hasActiveFilters } from '../searchQuery';
+import { buildComparison, buildFilterTerms, countActiveFilters, hasActiveFilters } from '../searchQuery';
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
 import { SearchFilters } from '../../types';
 import { KEYWORD_OPTIONS, ORACLE_TAG_OPTIONS } from '../../constants/searchOptions';
@@ -96,6 +96,22 @@ describe('hasActiveFilters', () => {
 
   it('is false for untouched filters', () => {
     expect(hasActiveFilters(EMPTY_SEARCH_FILTERS)).toBe(false);
+  });
+});
+
+describe('countActiveFilters', () => {
+  it('is zero for untouched filters', () => {
+    expect(countActiveFilters(EMPTY_SEARCH_FILTERS)).toBe(0);
+  });
+
+  // One per field, however many values it holds: two colours are one colour filter.
+  it('counts each set field once', () => {
+    expect(countActiveFilters(withFilters({ colors: ['R', 'G'], rarity: 'rare', text: 'draw' }))).toBe(3);
+  });
+
+  // A comparison the query cannot use filters nothing, so it is not counted either.
+  it('leaves out a stat that is not a comparison', () => {
+    expect(countActiveFilters(withFilters({ power: 'big', toughness: '>=2' }))).toBe(1);
   });
 });
 

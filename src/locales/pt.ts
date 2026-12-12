@@ -81,6 +81,8 @@ const pt = {
       largeInitial: 'G',
       xlargeInitial: 'GG',
       advancedFilters: 'Filtros avançados',
+      activeFilterCount_one: '{{count}} ativo',
+      activeFilterCount_other: '{{count}} ativos',
       all: 'Todas',
       artifact: 'Artefato',
       black: 'Preto',

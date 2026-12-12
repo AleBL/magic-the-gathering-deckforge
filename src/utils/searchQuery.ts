@@ -67,3 +67,6 @@ export function buildFilterTerms(filters: SearchFilters): string[] {
 }
 
 export const hasActiveFilters = (filters: SearchFilters): boolean => buildFilterTerms(filters).length > 0;
+
+/** How many filters are set, one per field: the count on the advanced filters button. */
+export const countActiveFilters = (filters: SearchFilters): number => buildFilterTerms(filters).length;

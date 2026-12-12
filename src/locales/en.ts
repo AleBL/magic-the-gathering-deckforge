@@ -81,6 +81,8 @@ const en = {
       largeInitial: 'L',
       xlargeInitial: 'XL',
       advancedFilters: 'Advanced filters',
+      activeFilterCount_one: '{{count}} active',
+      activeFilterCount_other: '{{count}} active',
       all: 'All',
       artifact: 'Artifact',
       black: 'Black',

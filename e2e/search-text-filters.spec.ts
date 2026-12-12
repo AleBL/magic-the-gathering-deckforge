@@ -96,6 +96,21 @@ test.describe('text filters', () => {
     await appPage.getByRole('button', { name: 'Advanced Filters' }).click();
     await expect(appPage.getByLabel('Contains text')).toHaveValue('');
   });
+
+  // The panel hides most of what is set once it closes; the button says how many.
+  test('the button counts the filters that are set', async ({ appPage }) => {
+    await appPage.getByLabel('Contains text').fill('flying');
+    await appPage.getByRole('radiogroup', { name: 'Rarity' }).getByRole('radio', { name: 'Rare' }).click();
+    await appPage.keyboard.press('Escape');
+
+    const trigger = appPage.getByRole('button', { name: 'Advanced filters 2 active' });
+    await expect(trigger).toBeVisible();
+    await expect(trigger.locator('.filter-count')).toHaveText('2');
+
+    await trigger.click();
+    await appPage.getByRole('button', { name: 'Clear Filters' }).click();
+    await expect(appPage.locator('.filter-count')).toHaveCount(0);
+  });
 });
 
 test.describe('the filter sheet on a phone', () => {
