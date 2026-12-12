@@ -79,11 +79,12 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
   }
 
   return (
-    // Stacked on small screens (readable in the narrow editor pane); side by
-    // side on large screens so the colors row doesn't waste the width beside it.
-    <div className="flex flex-col lg:flex-row lg:items-start gap-2.5 lg:gap-4 py-1 sm:py-1.5 w-full">
+    // Side by side where the row is wide, so the colours don't waste the width beside them;
+    // stacked where it is narrow. Measured on the row, not the window: the editor's search pane
+    // is narrow on a wide window, and a viewport breakpoint squeezed the types into one column.
+    <div className="flex flex-col @2xl:flex-row @2xl:items-start gap-2.5 @2xl:gap-4 py-1 sm:py-1.5 w-full">
       {/* Colors */}
-      <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+      <div className="flex flex-wrap items-center gap-2 @2xl:shrink-0">
         {colors.map((color: { code: string; name: string }) => {
           const isActive = filters.colors.includes(color.code);
           return (
@@ -106,12 +107,12 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
         })}
       </div>
 
-      {/* Divider between colors and types on large screens. */}
-      <div className="hidden lg:block w-px self-stretch bg-surface-3" />
+      {/* Divider between colors and types when they sit side by side. */}
+      <div className="hidden @2xl:block w-px self-stretch bg-surface-3" />
 
       {/* Types — wrap onto multiple rows so every type stays visible instead of
           hiding behind an awkward horizontal scroll. */}
-      <div className="flex flex-wrap items-center gap-2 lg:flex-1">
+      <div className="flex flex-wrap items-center gap-2 @2xl:flex-1">
         {types.map((type: { code: string; name: string }) => {
           const isActive = filters.types.includes(type.code);
           return (
