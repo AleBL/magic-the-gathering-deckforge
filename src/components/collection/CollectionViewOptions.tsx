@@ -10,7 +10,6 @@ import {
   LuSlidersHorizontal,
   LuSquareCheck
 } from 'react-icons/lu';
-import { CardSize } from '../../types';
 import type { BinderLayout } from './CollectionBinderView';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 
@@ -26,21 +25,18 @@ const BINDER_MIN_WIDTH = '(min-width: 640px)';
 interface CollectionViewOptionsProps {
   viewMode: CollectionViewMode;
   setViewMode: (mode: CollectionViewMode) => void;
-  cardSize: CardSize;
-  onCardSizeChange: (size: CardSize) => void;
   binderLayout: BinderLayout;
   onBinderLayoutChange: (layout: BinderLayout) => void;
 }
 
 /**
  * View picker for the collection, built on the same button + portalled dropdown the deck tab
- * uses, so both tabs read as one system rather than two conventions.
+ * uses, so both tabs read as one system rather than two conventions. The card size is not
+ * here: it sits in the filter row, as on the search tab.
  */
 export function CollectionViewOptions({
   viewMode,
   setViewMode,
-  cardSize,
-  onCardSizeChange,
   binderLayout,
   onBinderLayoutChange
 }: CollectionViewOptionsProps) {
@@ -152,36 +148,6 @@ export function CollectionViewOptions({
                           className={`option-toggle-btn-compact ${binderLayout === option ? 'option-toggle-btn-compact-active' : ''}`}
                         >
                           {option}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-
-                {/* Card size only means anything where cards are actually drawn. Rendered as a
-                    compact four-up grid rather than the standalone selector, which is sized for
-                    a toolbar and overflowed this dropdown off the edge of the screen. */}
-                {viewMode === 'grid' ? (
-                  <div className="space-y-2">
-                    <span className="display-settings-section-label">{t('search.cardSize')}</span>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {(
-                        [
-                          { key: 'small', label: t('search.smallInitial') },
-                          { key: 'medium', label: t('search.mediumInitial') },
-                          { key: 'large', label: t('search.largeInitial') },
-                          { key: 'xlarge', label: t('search.xlargeInitial') }
-                        ] as const
-                      ).map(({ key, label }) => (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => onCardSizeChange(key)}
-                          aria-pressed={cardSize === key}
-                          title={t(`search.${key}`)}
-                          className={`option-toggle-btn-compact ${cardSize === key ? 'option-toggle-btn-compact-active' : ''}`}
-                        >
-                          {label}
                         </button>
                       ))}
                     </div>

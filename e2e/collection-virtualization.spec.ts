@@ -127,10 +127,9 @@ test.describe('collection row heights', () => {
     expect(initial, `rows overlap by ${Math.abs(initial)}px on load`).toBeGreaterThanOrEqual(-1);
 
     // And again after a card-size change, which resizes every row underneath the cached value.
-    for (const label of ['XL', 'S', 'L', 'M']) {
-      const button = appPage.getByRole('button', { name: label, exact: true }).first();
-      if (!(await button.isVisible().catch(() => false))) continue;
-      await button.click();
+    const sizes = appPage.getByRole('radiogroup', { name: 'Card size' }).first();
+    for (const label of ['Extra large', 'Small', 'Large', 'Medium']) {
+      await sizes.getByRole('radio', { name: label, exact: true }).click();
       await appPage.waitForTimeout(500);
       const gap = await worstGap(appPage);
       expect(gap, `rows overlap by ${Math.abs(gap)}px after switching to ${label}`).toBeGreaterThanOrEqual(-1);
@@ -444,25 +443,41 @@ test.describe('collection toolbar layout', () => {
     expect(box!.x + box!.width, 'the dropdown runs past the right edge').toBeLessThanOrEqual(1441);
   });
 
-  test('the advanced filters button shares the row instead of dropping below it', async ({ appPage }) => {
+  // Laid out as the search tab is: the name search on its own full-width line, then the
+  // quick filters, then the advanced panel, the set and the card size together.
+  test('the name search spans the tools, above the filters', async ({ appPage }) => {
     await openTab(appPage, 1440);
 
-    const filters = appPage.getByRole('button', { name: 'Advanced Filters' });
-    const search = appPage.getByPlaceholder('Card name…');
-    const filtersBox = await filters.boundingBox();
-    const searchBox = await search.boundingBox();
-
-    // Same row: their vertical centres line up.
-    const filtersMid = filtersBox!.y + filtersBox!.height / 2;
-    const searchMid = searchBox!.y + searchBox!.height / 2;
-    expect(Math.abs(filtersMid - searchMid), 'the filters button wrapped onto its own line').toBeLessThan(30);
+    const search = await appPage.getByPlaceholder('Card name…').boundingBox();
+    const tools = await appPage.locator('#collection-tools').boundingBox();
+    const filters = await appPage.getByRole('button', { name: 'Advanced Filters' }).boundingBox();
+    expect(search!.width / tools!.width, 'the name search does not span the tools').toBeGreaterThan(0.95);
+    expect(search!.y, 'the name search is not above the filters').toBeLessThan(filters!.y);
   });
 
-  test('the name field does not stretch across a wide screen', async ({ appPage }) => {
-    await openTab(appPage, 1680);
+  test('the advanced filters, the set and the card size share one row', async ({ appPage }) => {
+    await openTab(appPage, 1440);
 
-    const box = await appPage.getByPlaceholder('Card name…').boundingBox();
-    expect(box!.width, `the name field is ${Math.round(box!.width)}px wide`).toBeLessThan(400);
+    const middle = async (locator: import('@playwright/test').Locator) => {
+      const box = await locator.boundingBox();
+      return box!.y + box!.height / 2;
+    };
+    const filters = await middle(appPage.getByRole('button', { name: 'Advanced Filters' }));
+    // The set is the tools' only select: rarity moved into the advanced panel.
+    const set = await middle(appPage.locator('#collection-tools select'));
+    const sizes = await middle(appPage.getByRole('radiogroup', { name: 'Card size' }).first());
+    expect(Math.abs(filters - set), 'the set dropped below the filters button').toBeLessThan(30);
+    expect(Math.abs(filters - sizes), 'the card size dropped below the filters button').toBeLessThan(30);
+  });
+
+  test('the totals and the quick add share a line on a wide screen', async ({ appPage }) => {
+    await openTab(appPage, 1440);
+
+    const total = await appPage.locator('.collection-stat').first().boundingBox();
+    const field = await appPage.getByLabel('Add by set and number').boundingBox();
+    const totalMid = total!.y + total!.height / 2;
+    const fieldMid = field!.y + field!.height / 2;
+    expect(Math.abs(totalMid - fieldMid), 'the quick add wrapped under the totals').toBeLessThan(30);
   });
 });
 

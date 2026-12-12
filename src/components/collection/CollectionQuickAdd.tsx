@@ -72,8 +72,8 @@ function CollectionQuickAdd() {
   };
 
   return (
-    // One line from sm up: label, field, button. The hint moves into the field's tooltip there
-    // (and stays announced through aria-describedby); on a phone it stays visible below.
+    // From sm up it sits on the totals' line as field and button: the label and the hint stay
+    // for screen readers (the hint also as the field's tooltip). On a phone both stay visible.
     <form
       className="flex flex-col gap-1.5"
       onSubmit={(event) => {
@@ -84,7 +84,7 @@ function CollectionQuickAdd() {
       <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
         <label
           htmlFor="collection-quick-add"
-          className="text-sm font-medium text-fg-secondary whitespace-nowrap sm:pt-2.5"
+          className="text-sm font-medium text-fg-secondary whitespace-nowrap sm:sr-only"
         >
           {t('collection.quickAddLabel')}
         </label>

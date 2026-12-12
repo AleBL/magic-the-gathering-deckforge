@@ -9,7 +9,8 @@ import {
   LuLoaderCircle,
   LuPackageOpen,
   LuTrash2,
-  LuEllipsis
+  LuEllipsis,
+  LuSearch
 } from 'react-icons/lu';
 import { SearchFilters } from '../../types';
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
@@ -21,6 +22,7 @@ import { matchesFilters } from '../../utils/collectionFilter';
 import { clearCollection } from '../../services/collectionService';
 import { MenuButton } from '../ui/MenuButton';
 import CardFilterBar from '../card/CardFilterBar';
+import CardSizeSelector from '../card/CardSizeSelector';
 import SearchFiltersPanel from '../card/SearchFilters';
 import CardDetailModal from '../card/CardDetailModal';
 import { CollectionListView } from './CollectionListView';
@@ -32,7 +34,6 @@ import type { BinderLayout } from './CollectionBinderView';
 import { STORAGE_KEYS } from '../../constants/storage';
 /** The collection has one mode the deck tab does not: a tick-list for stocktaking. */
 import type { Card } from '../../types/Card';
-import { useSearchFilters } from '../../hooks/useSearchFilters';
 import VirtualizedCardGrid from '../card/VirtualizedCardGrid';
 import EmptyState from '../ui/EmptyState';
 import CardSkeleton from '../card/CardSkeleton';
@@ -85,7 +86,6 @@ function CollectionManager() {
   const { entries, visibleEntries, summary, isLoading } = useCollection(view, filters);
   const currency = useCollectionSettings((state) => state.currency);
   const setCurrency = useCollectionSettings((state) => state.setCurrency);
-  const { rarities } = useSearchFilters(filters, setFilters);
   const { isImporting, importProgress, exportCsv, importCsv } = useCollectionImportExport(entries);
   const { dialogState, showConfirm, closeDialog } = useDialog();
 
@@ -212,8 +212,6 @@ function CollectionManager() {
               <CollectionViewOptions
                 viewMode={viewMode}
                 setViewMode={setViewMode}
-                cardSize={cardSize}
-                onCardSizeChange={setCardSize}
                 binderLayout={binderLayout}
                 onBinderLayoutChange={setBinderLayout}
               />
@@ -282,53 +280,64 @@ function CollectionManager() {
           {/* Summary and filters collapse together: they are the "set up what I am looking at"
               block, and the binder wants that height for pockets. */}
           <div id="collection-tools" className={areToolsOpen ? 'flex flex-col gap-4' : 'hidden'}>
-            <CollectionSummaryBar summary={summary} currency={currency} onCurrencyChange={setCurrency} view={view} />
+            {/* The totals and the quick add share a line from sm up, the quick add at the end; on
+                a screen too narrow for both it drops under the totals. */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7 sm:gap-y-3">
+              <div className="sm:flex-auto">
+                <CollectionSummaryBar
+                  summary={summary}
+                  currency={currency}
+                  onCurrencyChange={setCurrency}
+                  view={view}
+                />
+              </div>
+              {view === 'owned' ? (
+                <div className="sm:w-[420px] sm:max-w-full">
+                  <CollectionQuickAdd />
+                </div>
+              ) : null}
+            </div>
 
-            {view === 'owned' ? <CollectionQuickAdd /> : null}
-
-            <div className="flex flex-col gap-3 pt-3 border-t border-line-strong">
-              {/* Mirrors the search tab exactly: the colour/type quick filters on their own row
-                above, the advanced panel behind its button below. Below `sm` the quick filters
-                move into the sheet, which is why they are hidden rather than duplicated. */}
+            {/* Laid out as the search tab is: the name search across the whole width, the colour
+                and type quick filters under it, then the advanced panel, the set and the card
+                size on one row. Below `sm` the quick filters and the size move into the sheet,
+                which is why they are hidden rather than duplicated. Rarity lives in the advanced
+                panel only: a second rarity select on this row set the same filter. */}
+            <div className="@container flex flex-col gap-3 pt-3 border-t border-line-strong">
+              <label className="relative block">
+                <span className="sr-only">{t('collection.searchLabel')}</span>
+                <LuSearch
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={nameQuery}
+                  onChange={(event) => setNameQuery(event.target.value)}
+                  placeholder={t('collection.searchPlaceholder')}
+                  className="w-full pl-11 pr-4 py-2.5 bg-surface-1 border border-line-strong rounded-xl text-base text-fg placeholder:text-fg-muted focus:outline-none focus:border-fg-muted focus-visible:outline-2 focus-visible:outline-focus transition-colors duration-150"
+                />
+              </label>
               <div className="hidden sm:block">
                 <CardFilterBar filters={filters} setFilters={setFilters} />
               </div>
-              {/* Below sm the selects stack full-width for comfortable tapping. The advanced
-                filters button joins this row rather than sitting on its own line: on a wide
-                screen it was dropping below a row that had space to spare. */}
               <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
                 <SearchFiltersPanel
                   filters={filters}
                   setFilters={setFilters}
                   hideOracleTag
-                  mobileExtras={<CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />}
+                  mobileExtras={
+                    <div className="space-y-3">
+                      <CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />
+                      {viewMode === 'grid' ? (
+                        <div className="pt-2 border-t border-line">
+                          <span className="form-label">{t('search.cardSize')}</span>
+                          <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
+                        </div>
+                      ) : null}
+                    </div>
+                  }
                 />
-                {/* Capped: as a `flex-1` it grew to fill the row on wide screens, which made a
-                  short card name look like a form field for an essay. */}
-                <label className="flex items-center justify-between sm:justify-start gap-2 text-sm font-medium text-fg-secondary sm:flex-1 sm:min-w-[200px] sm:max-w-[320px]">
-                  <span className="sr-only sm:not-sr-only">{t('collection.searchLabel')}</span>
-                  <input
-                    type="search"
-                    value={nameQuery}
-                    onChange={(event) => setNameQuery(event.target.value)}
-                    placeholder={t('collection.searchPlaceholder')}
-                    className="flex-1 min-w-0 rounded-lg border border-line-strong bg-surface-1 px-2.5 py-2 text-sm font-medium text-fg placeholder:font-normal placeholder:text-fg-muted"
-                  />
-                </label>
-                <label className="flex items-center justify-between sm:justify-start gap-2 text-sm font-medium text-fg-secondary">
-                  {t('search.rarity')}
-                  <select
-                    value={filters.rarity}
-                    onChange={(e) => setFilters((prev) => ({ ...prev, rarity: e.target.value }))}
-                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-none rounded-lg border border-line-strong bg-surface-1 px-2.5 py-2 text-sm font-medium text-fg"
-                  >
-                    {rarities.map((rarity) => (
-                      <option key={rarity.value} value={rarity.value}>
-                        {rarity.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
                 <label className="flex items-center justify-between sm:justify-start gap-2 text-sm font-medium text-fg-secondary">
                   {t('collection.set')}
                   <select
@@ -344,6 +353,13 @@ function CollectionManager() {
                     ))}
                   </select>
                 </label>
+                {/* Card size only means anything where cards are drawn at a chosen size. */}
+                {viewMode === 'grid' ? (
+                  <div className="hidden sm:flex items-center gap-3">
+                    <div className="w-px h-6 bg-surface-3" aria-hidden="true"></div>
+                    <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>
