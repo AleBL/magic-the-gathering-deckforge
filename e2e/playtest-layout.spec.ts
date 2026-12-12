@@ -31,4 +31,31 @@ test.describe('playtest layout', () => {
     expect(box, 'the card in hand has no layout box').not.toBeNull();
     expect(box!.y + box!.height, 'the card in hand ends below the window').toBeLessThanOrEqual(720);
   });
+
+  // The card menu (counters, face down, zone moves) closed only on Escape or on one of its own
+  // items: a click on the table left "+1 counter" floating over it.
+  test('a card menu on the battlefield closes on a click elsewhere', async ({ appPage }) => {
+    await appPage.goto('/');
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
+    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('button', { name: /^Add .+ to / }).click();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await appPage
+      .getByRole('button', { name: /playtest/i })
+      .first()
+      .click();
+
+    const simulator = appPage.getByRole('dialog', { name: /playtest/i });
+    const keep = simulator.getByRole('button', { name: 'Keep hand' });
+    if (await keep.isVisible()) await keep.click();
+    await simulator.getByRole('button', { name: 'Lightning Bolt' }).first().click();
+
+    const onBattlefield = simulator.getByRole('button', { name: 'Lightning Bolt' }).first();
+    await onBattlefield.click({ button: 'right' });
+    const addCounter = appPage.getByRole('button', { name: '+1 counter' });
+    await expect(addCounter).toBeVisible();
+
+    await simulator.getByText('Battlefield', { exact: true }).click();
+    await expect(addCounter).toBeHidden();
+  });
 });

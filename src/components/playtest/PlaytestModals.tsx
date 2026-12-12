@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuBan, LuSkull } from 'react-icons/lu';
 import { usePlaytestContext } from './PlaytestContext';
@@ -58,17 +59,30 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
   const libraryContextMenuRef = useFocusTrap<HTMLDivElement>(!!libraryContextMenu);
   useEscapeKey(() => setLibraryContextMenu(null), !!libraryContextMenu);
 
+  // A press anywhere off an open menu closes it, as Escape does. Nothing did: "+1 counter" and
+  // the rest stayed over the table until one of them was chosen. A right-click on another card
+  // closes this menu on the press and opens that card's on the contextmenu event after it.
+  const isMenuOpen = Boolean(contextMenu || libraryContextMenu);
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (contextMenuRef.current?.contains(target) || libraryContextMenuRef.current?.contains(target)) return;
+      setContextMenu(null);
+      setLibraryContextMenu(null);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [isMenuOpen, contextMenuRef, libraryContextMenuRef, setContextMenu, setLibraryContextMenu]);
+
   return (
     <>
       {/* Context Menu Overlay */}
       {contextMenu && (
-        // Only guards against bubbling to the outer close-on-click handler; the buttons inside are the real interactive surface.
-        // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
         <div
           ref={contextMenuRef}
           className="fixed z-[var(--z-playtest-menu)] bg-surface-1 border border-line-strong shadow-2xl rounded-xl py-1 w-48 animate-fadeIn"
           style={{ top: contextMenu.y, left: contextMenu.x }}
-          onClick={(event) => event.stopPropagation()}
         >
           {contextMenu.zone === 'battlefield' && <PlaytestBattlefieldContextMenu playtestId={contextMenu.playtestId} />}
 
@@ -134,13 +148,10 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
 
       {/* Library Context Menu */}
       {libraryContextMenu && (
-        // Only guards against bubbling to the outer close-on-click handler; the buttons inside are the real interactive surface.
-        // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
         <div
           ref={libraryContextMenuRef}
           className="fixed z-[var(--z-playtest-menu)] bg-surface-2 border border-line-strong shadow-2xl rounded-xl py-1 w-48 animate-fadeIn"
           style={{ top: libraryContextMenu.y, left: libraryContextMenu.x }}
-          onClick={(e) => e.stopPropagation()}
         >
           <button
             className="w-full text-left px-4 py-2 hover:bg-surface-3 text-sm text-fg transition-colors cursor-pointer"
