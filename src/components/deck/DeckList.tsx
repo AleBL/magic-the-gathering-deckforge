@@ -83,7 +83,7 @@ function DeckList({
   }, [decks, query, sort, activeTag]);
 
   return (
-    <div className="deck-list-section">
+    <div className={`deck-list-section deck-list-${layout}`}>
       {/* From lg up the list scrolls in its own lane: its name, search and tag filter stay
           pinned above the decks, so scrolling to the open deck never loses them. */}
       <div className="deck-list-pinned">
@@ -144,13 +144,12 @@ function DeckList({
         )}
       </div>
       {/* `column` is the sidebar lane at lg+, but below lg the same list expands to the full
-          page width behind the "Saved decks" toggle. One full-width column there made each
-          4:3 cover ~450-750px tall — most of the viewport for a single deck — so it pairs up
-          in the middle range and only returns to a single lane once it is a narrow sidebar. */}
+          page width behind the "Saved decks" toggle, where it pairs up and stays text only.
+          `grid` is the all-decks shelf: covers, four across on a wide dialog. */}
       <div
         className={
           layout === 'grid'
-            ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3'
+            ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-7'
             : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5'
         }
       >
@@ -182,6 +181,7 @@ function DeckList({
               onChangeCover={onChangeCover}
               onCompare={decks.length > 1 ? onCompareDeck : undefined}
               onEditTags={onEditDeckTags}
+              variant={layout === 'grid' ? 'cover' : 'entry'}
             />
           ))
         )}

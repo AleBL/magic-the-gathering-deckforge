@@ -220,6 +220,48 @@ html.dark .import-export-dropdown {
   @apply line-clamp-2 break-words text-[15px] font-medium leading-snug text-fg;
 }
 
+/* The all-decks shelf: the cover is the entry, its name and format under it, no box around
+   either. The open deck keeps the selection's sea-green edge round its cover. */
+.deck-box-cover {
+  @apply flex-col items-stretch gap-2 border-0 px-0 pt-0 pb-1;
+}
+
+.deck-box-cover,
+.deck-box-cover:hover {
+  background: transparent;
+}
+
+.deck-box-cover .deck-box-art {
+  @apply h-auto w-full aspect-[4/3] rounded-lg;
+}
+
+.deck-box-cover.deck-box-active .deck-box-art {
+  outline: 2px solid var(--color-select);
+  outline-offset: 3px;
+}
+
+.deck-box-cover .deck-box-title-compact {
+  @apply text-[17px] transition-colors duration-150;
+}
+
+.deck-box-cover:hover .deck-box-title-compact {
+  color: var(--color-accent);
+}
+
+.deck-box-cover .deck-box-menu {
+  @apply absolute top-2 right-2;
+}
+
+/* Over the art, the more-actions button needs its own ground to read. */
+.deck-box-cover .deck-box-menu > button {
+  background: color-mix(in srgb, var(--color-surface-1) 88%, transparent);
+  border: 1px solid var(--color-line);
+}
+
+.deck-box-cover .deck-box-menu > button:hover {
+  background: var(--color-surface-1);
+}
+
 /* ─── Deck Edit Workspace (Arena two-pane editor) ──────────────── */
 
 .deck-edit-workspace {
@@ -449,8 +491,9 @@ body {
 
 @media (min-width: 1024px) {
   /* A gilt rule under the pinned row: an entry scrolling beneath it meets the edge of the
-     page's heading, not a cut through its text. */
-  .book-spread .deck-list-pinned {
+     page's heading, not a cut through its text. Only on the contents page: the all-decks
+     dialog opens from inside the spread and keeps its own surface. */
+  .book-spread .deck-list-column .deck-list-pinned {
     background: var(--color-surface-0);
     border-bottom: 1px solid color-mix(in srgb, var(--color-gilt) 55%, transparent);
     padding-bottom: 6px;
@@ -680,7 +723,9 @@ html.dark .deck-header-cover {
   }
 
   /* The contents: each deck a ruled entry, not a card; the open one tinted vermilion. */
-  .book-spread .deck-box {
+  .book-spread .deck-box-entry {
+    min-height: 92px;
+    padding: 10px 6px 10px 12px;
     background: transparent;
     border-width: 0 0 1px;
     border-style: dotted;
@@ -688,13 +733,58 @@ html.dark .deck-header-cover {
     border-radius: 0;
   }
 
-  .book-spread .deck-box-inactive:hover {
+  .book-spread .deck-box-entry.deck-box-inactive:hover {
     background: var(--color-accent-soft);
   }
 
-  .book-spread .deck-box-active {
+  .book-spread .deck-box-entry.deck-box-active {
     background: var(--color-accent-soft);
     border-bottom: 1px solid var(--color-accent);
+  }
+
+  /* The deck's cover as a band behind the right of its entry, fading in from under the name
+     (.art-fade-right), so each deck reads by its art without the list growing taller. */
+  .book-spread .deck-box-entry .deck-box-art {
+    position: absolute;
+    inset: 0 0 0 40%;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .book-spread .deck-box-entry .deck-box-art-image {
+    object-position: center 28%;
+  }
+
+  /* No art yet: a faded icon there read as a broken image, so the entry stays text only. */
+  .book-spread .deck-box-entry .deck-box-art-placeholder {
+    display: none;
+  }
+
+  .book-spread .deck-box-entry .deck-box-body {
+    position: relative;
+    z-index: 1;
+    max-width: 60%;
+  }
+
+  .book-spread .deck-box-entry .deck-box-title-compact {
+    font-size: 16px;
+  }
+
+  .book-spread .deck-box-entry .deck-box-menu {
+    z-index: 1;
+    align-self: flex-start;
+    margin-left: auto;
+  }
+
+  .book-spread .deck-box-entry .deck-box-menu > button {
+    background: color-mix(in srgb, var(--color-surface-1) 88%, transparent);
+    border: 1px solid var(--color-line);
+  }
+
+  .book-spread .deck-box-entry .deck-box-menu > button:hover {
+    background: var(--color-surface-1);
   }
 
   /* "View all decks" as a line on the page, not a boxed button. */

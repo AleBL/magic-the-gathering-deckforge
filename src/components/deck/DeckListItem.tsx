@@ -82,6 +82,12 @@ interface DeckListItemProps {
   onChangeCover: (deck: Deck) => void;
   onCompare?: (deck: Deck) => void;
   onEditTags?: (deck: Deck) => void;
+  /**
+   * `entry` for the contents page beside the open deck: from lg up the cover fades in behind
+   * the right of the row. `cover` for the all-decks shelf: the cover is the entry, with the
+   * name and format under it, at every width.
+   */
+  variant?: 'entry' | 'cover';
 }
 
 export const DeckListItem = memo(function DeckListItem({
@@ -97,7 +103,8 @@ export const DeckListItem = memo(function DeckListItem({
   onDelete,
   onChangeCover,
   onCompare,
-  onEditTags
+  onEditTags,
+  variant = 'entry'
 }: DeckListItemProps) {
   const { t } = useTranslation();
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -162,6 +169,7 @@ export const DeckListItem = memo(function DeckListItem({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showExportMenu]);
 
+  const isCover = variant === 'cover';
   const validation = validateDeck(deck.cards, deck.format || DeckFormatType.FREEFORM);
   const coverArt = resolveDeckCoverArt(deck);
   const identity = useMemo(
@@ -196,11 +204,11 @@ export const DeckListItem = memo(function DeckListItem({
           else onSelect(deck);
         }
       }}
-      className={`deck-box cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-focus ${isSelected ? 'deck-box-active' : 'deck-box-inactive'}`}
+      className={`deck-box ${isCover ? 'deck-box-cover' : 'deck-box-entry'} cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-focus ${isSelected ? 'deck-box-active' : 'deck-box-inactive'}`}
     >
-      {/* A small crop of the cover keeps each deck recognisable while the whole library fits
-          on screen; below lg the row drops it and stays text only. */}
-      <div className="deck-box-art hidden lg:block">
+      {/* In the contents the cover is a band fading in behind the right of the row, so the
+          whole library still fits on screen; below lg the row drops it and stays text only. */}
+      <div className={isCover ? 'deck-box-art' : 'deck-box-art art-fade-right hidden lg:block'}>
         {coverArt ? (
           <img src={coverArt} alt="" loading="lazy" className="deck-box-art-image" />
         ) : (
@@ -210,7 +218,7 @@ export const DeckListItem = memo(function DeckListItem({
         )}
       </div>
 
-      <div className="min-w-0 flex-1">
+      <div className="deck-box-body min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <p className="deck-box-title-compact">{deck.name}</p>
           {isEditing && <span className="deck-list-item-editing-badge" title={t('deck.editingDeck')} />}
@@ -231,7 +239,7 @@ export const DeckListItem = memo(function DeckListItem({
         </div>
       </div>
 
-      <div className="relative shrink-0 pointer-events-auto" ref={exportMenuRef}>
+      <div className="deck-box-menu relative shrink-0 pointer-events-auto" ref={exportMenuRef}>
         <button
           ref={menuTriggerRef}
           type="button"
