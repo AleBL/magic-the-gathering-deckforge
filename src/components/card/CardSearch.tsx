@@ -1,9 +1,10 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import { SearchSuggestInput } from './SearchSuggestInput';
 import { rememberSearch } from '../../utils/recentSearches';
 import { useTranslation } from 'react-i18next';
 import { LuFilter, LuSearch } from 'react-icons/lu';
-import CardGrid from './CardGrid';
+import CardGrid, { CardHoverHandler } from './CardGrid';
+import { CardHoverZoom } from './CardHoverZoom';
 import { useEnglishPrices } from '../../hooks/search/useEnglishPrices';
 import CardSizeSelector from './CardSizeSelector';
 import CollectionFilterSelector from './CollectionFilterSelector';
@@ -81,6 +82,10 @@ function CardSearch({
   // Off the raw results, which keep their identity between renders: the filtered list is new
   // on every render and would ask again each time.
   const englishPrices = useEnglishPrices(cards);
+
+  // The large preview of the card the mouse rests on. Not at XL, where the card is that size.
+  const hoverZoomRef = useRef<CardHoverHandler | null>(null);
+  const handleCardHover = useCallback<CardHoverHandler>((hover) => hoverZoomRef.current?.(hover), []);
 
   const sentinelRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -301,7 +306,9 @@ function CardSearch({
                 isAddDraggable={enableAddDrag}
                 showPrintCaption
                 englishPrices={englishPrices}
+                onCardHover={cardSize === 'xlarge' ? undefined : handleCardHover}
               />
+              <CardHoverZoom handlerRef={hoverZoomRef} />
             </div>
           )}
 

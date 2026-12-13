@@ -10,6 +10,9 @@ import { CardCollectionControls } from './CardCollectionControls';
 import { CardPrintCaption } from './CardPrintCaption';
 import { EnglishPrices } from '../../services/printingPrices';
 
+/** Where the pointer rests on a card, for a preview beside it; `null` when it leaves. */
+export type CardHoverHandler = (hover: { card: Card; x: number; y: number } | null) => void;
+
 interface CardGridProps {
   cards: Card[];
   size: CardSize;
@@ -38,6 +41,8 @@ interface CardGridProps {
   showPrintCaption?: boolean;
   /** English prices, by card id, for printings that have none of their own. */
   englishPrices?: ReadonlyMap<string, EnglishPrices | null>;
+  /** Called as a mouse pointer enters, moves over and leaves a card's image. */
+  onCardHover?: CardHoverHandler;
 }
 
 const GRID_CLASSES: Record<CardSize, string> = {
@@ -70,7 +75,8 @@ function CardGrid({
   showPrintingBadge = false,
   isAddDraggable = false,
   showPrintCaption = false,
-  englishPrices
+  englishPrices,
+  onCardHover
 }: CardGridProps) {
   const entries = useMemo(
     () =>
@@ -90,7 +96,27 @@ function CardGrid({
         >
           {count > 2 ? <div className="card-grid-stack-shadow card-grid-stack-shadow-two" /> : null}
           {count > 1 ? <div className="card-grid-stack-shadow card-grid-stack-shadow-one" /> : null}
-          <div className={count > 1 ? 'card-grid-stack-top' : undefined}>
+          {/* Pointer events, mouse only: a touch has no hover, and its synthetic enter would
+              leave a preview standing over the grid. A press hides it before the detail opens. */}
+          <div
+            className={count > 1 ? 'card-grid-stack-top' : undefined}
+            onPointerEnter={
+              onCardHover
+                ? (event) => {
+                    if (event.pointerType === 'mouse') onCardHover({ card, x: event.clientX, y: event.clientY });
+                  }
+                : undefined
+            }
+            onPointerMove={
+              onCardHover
+                ? (event) => {
+                    if (event.pointerType === 'mouse') onCardHover({ card, x: event.clientX, y: event.clientY });
+                  }
+                : undefined
+            }
+            onPointerLeave={onCardHover ? () => onCardHover(null) : undefined}
+            onPointerDown={onCardHover ? () => onCardHover(null) : undefined}
+          >
             <CardItem
               card={card}
               size={size}
