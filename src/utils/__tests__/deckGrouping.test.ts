@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupCards, groupCardsByUnique, sortCards, getCardImageUrl } from '../deckGrouping';
+import { groupCards, groupCardsByUnique, groupTitleKey, sortCards, getCardImageUrl } from '../deckGrouping';
 import { GroupCriteria, SortCriteria } from '../../types/enums';
 import { makeCard } from '../../test/factories';
 import { Card } from '../../types/Card';
@@ -95,6 +95,40 @@ describe('groupCards', () => {
     expect(groups.map((g) => g.title)).toEqual(['CMC 0', 'CMC 3', 'CMC 7+']);
   });
 
+  // A land costs nothing but is not a zero-drop: by mana value the lands are their own group,
+  // last, as a curve is laid out, instead of sharing "CMC 0" with a Walking Ballista.
+  it('gives lands their own group, last, by mana value', () => {
+    const cards = [
+      makeCard({ name: 'Mountain', cmc: 0, type_line: 'Basic Land — Mountain' }),
+      makeCard({ name: 'Ballista', cmc: 0, type_line: 'Artifact Creature — Construct' }),
+      makeCard({ name: 'Bolt', cmc: 1, type_line: 'Instant' }),
+      makeCard({ name: 'Emeria Call', cmc: 7, type_line: 'Sorcery // Land' })
+    ];
+    const groups = groupCards(cards, GroupCriteria.CMC, SortCriteria.NAME);
+    expect(groups.map((g) => [g.title, g.cards.map((card) => card.name)])).toEqual([
+      ['CMC 0', ['Ballista']],
+      ['CMC 1', ['Bolt']],
+      ['CMC 7+', ['Emeria Call']],
+      ['land', ['Mountain']]
+    ]);
+  });
+
+  // The face a card is cast as decides: a battle that transforms into a creature is a battle,
+  // an adventurer is a creature, a spell with a land on its back is a spell.
+  it('sorts by the front face and gives battles a group of their own', () => {
+    const cards = [
+      makeCard({ name: 'Invasion', type_line: 'Battle — Siege // Creature — Dragon' }),
+      makeCard({ name: 'Giant', type_line: 'Creature — Giant // Instant — Adventure' }),
+      makeCard({ name: 'Call', type_line: 'Sorcery // Land' })
+    ];
+    const groups = groupCards(cards, GroupCriteria.TYPE, SortCriteria.NAME);
+    expect(groups.map((g) => [g.title, g.cards.map((card) => card.name)])).toEqual([
+      ['creature', ['Giant']],
+      ['sorcery', ['Call']],
+      ['battle', ['Invasion']]
+    ]);
+  });
+
   it('groups by color into mono, multicolor, and colorless buckets', () => {
     const cards = [
       makeCard({ name: 'Whitey', colors: ['W'] }),
@@ -176,5 +210,14 @@ describe('getCardImageUrl', () => {
   it('returns an empty string when no image and not a basic land', () => {
     const card = makeCard({ name: 'Nonbasic Thing', image_uris: undefined, card_faces: undefined });
     expect(getCardImageUrl(card)).toBe('');
+  });
+});
+
+describe('groupTitleKey', () => {
+  it('names type and colour groups through the search labels, and leaves mana values as they are', () => {
+    expect(groupTitleKey('battle')).toBe('search.battle');
+    expect(groupTitleKey('land')).toBe('search.land');
+    expect(groupTitleKey('multicolored')).toBe('search.multicolored');
+    expect(groupTitleKey('CMC 3')).toBeNull();
   });
 });
