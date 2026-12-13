@@ -83,6 +83,8 @@ const en = {
       advancedFilters: 'Advanced filters',
       activeFilterCount_one: '{{count}} active',
       activeFilterCount_other: '{{count}} active',
+      englishPriceHint: 'Price of the English printing',
+      noPrice: 'No price on Scryfall',
       all: 'All',
       artifact: 'Artifact',
       black: 'Black',

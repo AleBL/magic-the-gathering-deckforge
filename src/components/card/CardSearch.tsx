@@ -4,6 +4,7 @@ import { rememberSearch } from '../../utils/recentSearches';
 import { useTranslation } from 'react-i18next';
 import { LuFilter, LuSearch } from 'react-icons/lu';
 import CardGrid from './CardGrid';
+import { useEnglishPrices } from '../../hooks/search/useEnglishPrices';
 import CardSizeSelector from './CardSizeSelector';
 import CollectionFilterSelector from './CollectionFilterSelector';
 import SearchFilters from './SearchFilters';
@@ -77,6 +78,9 @@ function CardSearch({
 
   // Page-local: Scryfall has no "cards I own" query, so a page can filter down to nothing.
   const visibleCards = applyOwnership(cards, ownership);
+  // Off the raw results, which keep their identity between renders: the filtered list is new
+  // on every render and would ask again each time.
+  const englishPrices = useEnglishPrices(cards);
 
   const sentinelRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -295,6 +299,8 @@ function CardSearch({
                 inDeckCounts={inDeckCounts}
                 addTargetName={addTargetName}
                 isAddDraggable={enableAddDrag}
+                showPrintCaption
+                englishPrices={englishPrices}
               />
             </div>
           )}

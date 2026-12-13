@@ -7,6 +7,8 @@ import { DeckFormat } from '../../types/Deck';
 import { groupCardsByUnique } from '../../utils/deckGrouping';
 import { CardAddBar } from './CardAddBar';
 import { CardCollectionControls } from './CardCollectionControls';
+import { CardPrintCaption } from './CardPrintCaption';
+import { EnglishPrices } from '../../services/printingPrices';
 
 interface CardGridProps {
   cards: Card[];
@@ -32,6 +34,10 @@ interface CardGridProps {
   addTargetName?: string | null;
   showPrintingBadge?: boolean;
   isAddDraggable?: boolean;
+  /** Search results: the printing and its price on a line under the card. */
+  showPrintCaption?: boolean;
+  /** English prices, by card id, for printings that have none of their own. */
+  englishPrices?: ReadonlyMap<string, EnglishPrices | null>;
 }
 
 const GRID_CLASSES: Record<CardSize, string> = {
@@ -62,7 +68,9 @@ function CardGrid({
   inDeckCounts,
   addTargetName = null,
   showPrintingBadge = false,
-  isAddDraggable = false
+  isAddDraggable = false,
+  showPrintCaption = false,
+  englishPrices
 }: CardGridProps) {
   const entries = useMemo(
     () =>
@@ -105,6 +113,7 @@ function CardGrid({
             />
             {count > 1 ? <span className="deck-stack-count-badge">{count}x</span> : null}
           </div>
+          {showPrintCaption ? <CardPrintCaption card={card} englishPrices={englishPrices?.get(card.id)} /> : null}
           {showAddBar && onAddToDeck ? (
             <CardAddBar
               card={card}

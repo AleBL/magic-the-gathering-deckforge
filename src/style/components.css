@@ -701,6 +701,22 @@ html.dark .deck-header-cover {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* A search result's printing and price, between the card and its Add: set and rarity muted on
+   the left, the price in gilt on the right. */
+.card-print-caption {
+  @apply mt-1.5 flex items-baseline justify-between gap-2 px-0.5 text-[13px] leading-tight;
+}
+
+.card-print-caption-set {
+  @apply min-w-0 truncate text-fg-muted;
+}
+
+.card-print-caption-price {
+  @apply shrink-0 text-sm font-semibold text-gilt;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 /* The deck manager's two panes as facing pages from lg up: the contents on the left page, the
    open deck on the right, a gilt rule for the spine. Below lg they stack as before. */
 @media (min-width: 1024px) {

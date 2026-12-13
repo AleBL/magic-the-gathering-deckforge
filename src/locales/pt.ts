@@ -83,6 +83,8 @@ const pt = {
       advancedFilters: 'Filtros avançados',
       activeFilterCount_one: '{{count}} ativo',
       activeFilterCount_other: '{{count}} ativos',
+      englishPriceHint: 'Preço da impressão em inglês',
+      noPrice: 'Sem preço no Scryfall',
       all: 'Todas',
       artifact: 'Artefato',
       black: 'Preto',
