@@ -21,7 +21,11 @@ interface DeckStackPlaymatCardProps {
   readonly onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
 }
 
-/** One card tile in the playmat stack: art, count badge, legality badge, and hover-only zone controls. */
+/**
+ * One card in a pile of the table view: it overlaps the card above it so only its name strip
+ * shows, with the copies in a gilt pill on that strip; pointing at it (or tabbing into it)
+ * lifts the whole card, with its legality badge and the hover-only copy and zone controls.
+ */
 export function DeckStackPlaymatCard({
   item,
   cardDimensions,
@@ -48,44 +52,20 @@ export function DeckStackPlaymatCard({
   } as CSSProperties;
 
   return (
-    <div
-      key={card.id}
-      className="deck-stack-card-wrapper group"
-      data-stack-depth={count > 2 ? '3' : count > 1 ? '2' : '1'}
-      style={dynamicCardStyle}
-    >
+    <div className="deck-pile-card group" style={dynamicCardStyle}>
       {count > 1 ? (
-        <div
-          className={`deck-stack-shadow deck-stack-shadow-level-one ${
-            isBanned
-              ? 'bg-danger border border-danger'
-              : isRestricted
-                ? 'bg-warning-soft border border-warning/40 '
-                : 'bg-surface-3 border border-gray-400/80 dark:border-slate-800/80'
-          }`}
-        />
-      ) : null}
-
-      {count > 2 ? (
-        <div
-          className={`deck-stack-shadow deck-stack-shadow-level-two ${
-            isBanned
-              ? 'bg-danger-soft border border-danger/40'
-              : isRestricted
-                ? 'bg-warning-soft border border-warning/40 '
-                : 'bg-surface-3 border border-line-strong '
-          }`}
-        />
+        <span className="deck-pile-count" aria-hidden="true">
+          {count}
+        </span>
       ) : null}
 
       <div
         role="button"
         tabIndex={0}
-        aria-label={card.printed_name || card.name}
+        aria-label={count > 1 ? `${count} × ${card.printed_name || card.name}` : card.printed_name || card.name}
         className={`deck-stack-main-card ${
           isBanned ? 'border-danger' : isRestricted ? 'border-warning' : 'border-line-strong hover:border-accent/50'
         }`}
-        data-has-stack={count > 1 ? 'true' : 'false'}
         onClick={() => onSelectCard(card)}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return;
@@ -120,8 +100,6 @@ export function DeckStackPlaymatCard({
             <span className="text-xs text-warning font-mono font-semibold">{card.mana_cost}</span>
           </div>
         )}
-
-        {count > 1 ? <span className="deck-stack-count-badge">{count}x</span> : null}
 
         {isBanned ? (
           <div className="deck-stack-status-badge deck-stack-status-badge-banned">

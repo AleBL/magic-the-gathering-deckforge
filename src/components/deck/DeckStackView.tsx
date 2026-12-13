@@ -1,12 +1,16 @@
-import { useMemo, useState, memo } from 'react';
+import { CSSProperties, useMemo, useState, memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuDroplet, LuPalette, LuSwords, LuWandSparkles, LuZap } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
 import { DeckZone } from '../../types/enums';
 import { DeckFormat } from '../../types/Deck';
-import { DeckCardGrouped, GroupedCards, groupCardsByUnique, getCardImageUrl } from '../../utils/deckGrouping';
-import { isBacklineSupportCard, isFrontlineCard, isLandCard, isSpellCard } from '../../utils/cardTypePredicates';
+import {
+  DeckCardGrouped,
+  GroupedCards,
+  getCardImageUrl,
+  groupCardsByUnique,
+  groupTitleKey
+} from '../../utils/deckGrouping';
 import CardDetailModal from '../card/CardDetailModal';
 import { DeckStackPlaymatCard } from './DeckStackPlaymatCard';
 
@@ -26,14 +30,12 @@ interface DeckStackViewProps {
   onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
 }
 
-interface PlaymatSection {
-  sectionId: 'frontline' | 'backline' | 'spells' | 'lands';
-  icon: React.ComponentType<{ className?: string }>;
+interface Pile {
+  key: string;
+  /** Empty for the piles of an ungrouped deck, which carry no heading. */
   title: string;
-  subtitle: string;
-  cards: Card[];
-  groupedCards: DeckCardGrouped[];
-  accentClassName: string;
+  count: number;
+  items: DeckCardGrouped[];
 }
 
 const CARD_DIMENSIONS_BY_SIZE: Record<CardSize, { width: string; height: string }> = {
@@ -43,6 +45,16 @@ const CARD_DIMENSIONS_BY_SIZE: Record<CardSize, { width: string; height: string 
   xlarge: { width: '260px', height: '363px' }
 };
 
+/** Different cards per pile when the deck is not grouped: a column, not one tower of sixty. */
+const UNGROUPED_PILE_SIZE = 8;
+
+/**
+ * The table view: the deck laid out on a table, one pile per group of the view's "Group by"
+ * (type, mana value, colour), each card overlapping the one above so only its name strip shows.
+ * By mana value it is the curve a deck is built along. It used to sort cards into zones of its
+ * own ("battle", "support", "resources") that ignored "Group by", named nothing a player says,
+ * listed empty zones and scrolled each zone sideways — and the grid already stacks copies.
+ */
 const DeckStackView = memo(function DeckStackView({
   groups,
   cardSize,
@@ -64,142 +76,84 @@ const DeckStackView = memo(function DeckStackView({
   const allCardsInDeck = useMemo(() => groups.flatMap((groupedCards) => groupedCards.cards), [groups]);
   const cardDimensions = CARD_DIMENSIONS_BY_SIZE[cardSize];
 
+  const piles = useMemo<Pile[]>(() => {
+    if (isTokenZone) {
+      return [
+        {
+          key: 'tokens',
+          title: t('tokens.relatedTokens'),
+          count: allCardsInDeck.length,
+          items: groupCardsByUnique(allCardsInDeck)
+        }
+      ].filter((pile) => pile.count > 0);
+    }
+    if (groups.length === 1 && groups[0].title === '') {
+      const items = groupCardsByUnique(groups[0].cards);
+      const chunks: Pile[] = [];
+      for (let start = 0; start < items.length; start += UNGROUPED_PILE_SIZE) {
+        const slice = items.slice(start, start + UNGROUPED_PILE_SIZE);
+        chunks.push({
+          key: `pile-${start}`,
+          title: '',
+          count: slice.reduce((sum, item) => sum + item.count, 0),
+          items: slice
+        });
+      }
+      return chunks;
+    }
+    return groups.map((group) => {
+      const key = groupTitleKey(group.title);
+      return {
+        key: group.title,
+        title: key ? t(key) : group.title,
+        count: group.cards.length,
+        items: groupCardsByUnique(group.cards)
+      };
+    });
+  }, [groups, allCardsInDeck, isTokenZone, t]);
+
   const handleUpdateCard = (updatedCard: Card) => {
     setSelectedModalCard(updatedCard);
     onUpdateCard?.(updatedCard);
   };
 
-  const frontlineCards = useMemo(() => allCardsInDeck.filter(isFrontlineCard), [allCardsInDeck]);
-  const backlineCards = useMemo(() => allCardsInDeck.filter(isBacklineSupportCard), [allCardsInDeck]);
-  const spellCards = useMemo(() => allCardsInDeck.filter(isSpellCard), [allCardsInDeck]);
-  const landCards = useMemo(() => allCardsInDeck.filter(isLandCard), [allCardsInDeck]);
-
-  const playmatSections: PlaymatSection[] = useMemo(
-    () => [
-      {
-        sectionId: 'frontline',
-        icon: LuSwords,
-        title: t('strategy.frontline'),
-        subtitle: `${t('search.creature')} & ${t('search.planeswalker')}`,
-        cards: frontlineCards,
-        groupedCards: groupCardsByUnique(frontlineCards),
-        accentClassName: 'deck-stack-zone-frontline'
-      },
-      {
-        sectionId: 'backline',
-        icon: LuWandSparkles,
-        title: t('strategy.backline'),
-        subtitle: `${t('search.artifact')} & ${t('search.enchantment')}`,
-        cards: backlineCards,
-        groupedCards: groupCardsByUnique(backlineCards),
-        accentClassName: 'deck-stack-zone-backline'
-      },
-      {
-        sectionId: 'spells',
-        icon: LuZap,
-        title: t('common.spells'),
-        subtitle: `${t('search.instant')} & ${t('search.sorcery')}`,
-        cards: spellCards,
-        groupedCards: groupCardsByUnique(spellCards),
-        accentClassName: 'deck-stack-zone-spells'
-      },
-      {
-        sectionId: 'lands',
-        icon: LuDroplet,
-        title: t('strategy.resourceLands'),
-        subtitle: t('search.land'),
-        cards: landCards,
-        groupedCards: groupCardsByUnique(landCards),
-        accentClassName: 'deck-stack-zone-lands'
-      }
-    ],
-    [t, frontlineCards, backlineCards, spellCards, landCards]
-  );
-
-  const renderPlaymatCard = (item: { name: string; count: number; card: Card }) => (
-    <DeckStackPlaymatCard
-      key={item.card.id}
-      item={item}
-      cardDimensions={cardDimensions}
-      isRemovable={isRemovable}
-      activeFormat={activeFormat}
-      onSelectCard={setSelectedModalCard}
-      onHoverEnter={onHoverEnter}
-      onHoverMove={onHoverMove}
-      onHoverLeave={onHoverLeave}
-      onAddToDeck={onAddToDeck}
-      onRemoveFromDeck={onRemoveFromDeck}
-      onUpdateCardZone={onUpdateCardZone}
-    />
-  );
-
-  if (isTokenZone) {
-    return (
-      <div className="deck-stack-container">
-        <section className="space-y-3">
-          <h4 className="deck-stack-zone-title deck-stack-zone-frontline animate-fadeIn">
-            <LuPalette className="shrink-0 text-xs text-accent" />
-            <span>{t('tokens.relatedTokens')}</span>
-            <span className="deck-stack-zone-count">{allCardsInDeck.length}</span>
-          </h4>
-
-          {allCardsInDeck.length === 0 ? (
-            <p className="deck-stack-empty-zone">{t('strategy.emptyZone')}</p>
-          ) : (
-            <div className="deck-stack-cards-row">
-              {groupCardsByUnique(allCardsInDeck).map((groupedCard) => renderPlaymatCard(groupedCard))}
-            </div>
-          )}
-        </section>
-
-        {selectedModalCard ? (
-          <CardDetailModal
-            card={selectedModalCard}
-            imageUrl={getCardImageUrl(selectedModalCard)}
-            onAddToDeck={isRemovable ? onAddToDeck : undefined}
-            onAddTokenToDeck={onAddTokenToDeck}
-            onClose={() => setSelectedModalCard(null)}
-            onSelectPrint={handleUpdateCard}
-            isToken={true}
-            isDeckCard={true}
-            deckCards={allCardsInDeck}
-            onRemoveFromDeck={onRemoveFromDeck}
-            isEditMode={isRemovable}
-            deckRelatedTokens={allCardsInDeck.map((c) => ({
-              tokenCard: c,
-              generatorCardName: ''
-            }))}
-          />
-        ) : null}
-      </div>
-    );
-  }
+  const boardStyle = {
+    '--stack-card-width': cardDimensions.width,
+    '--stack-card-height': cardDimensions.height
+  } as CSSProperties;
 
   return (
-    <div className="deck-stack-container">
-      {playmatSections.map((section) => {
-        const SectionIcon = section.icon;
+    <div className="deck-stack-board" style={boardStyle}>
+      {piles.length === 0 ? <p className="text-sm text-fg-muted py-4">{t('strategy.emptyZone')}</p> : null}
 
-        return (
-          <section key={section.sectionId} className="space-y-3">
-            <h4 className={`deck-stack-zone-title ${section.accentClassName}`}>
-              <SectionIcon className="shrink-0 text-xs" />
-              <span>
-                {section.title} ({section.subtitle})
-              </span>
-              <span className="deck-stack-zone-count">{section.cards.length}</span>
+      {piles.map((pile) => (
+        <section key={pile.key} className="deck-stack-column" aria-label={pile.title || undefined}>
+          {pile.title ? (
+            <h4 className="deck-group-heading">
+              <span className="section-label">{pile.title}</span>
+              <span className="section-count">{pile.count}</span>
             </h4>
-
-            {section.groupedCards.length === 0 ? (
-              <p className="deck-stack-empty-zone">{t('strategy.emptyZone')}</p>
-            ) : (
-              <div className="deck-stack-cards-row">
-                {section.groupedCards.map((groupedCard) => renderPlaymatCard(groupedCard))}
-              </div>
-            )}
-          </section>
-        );
-      })}
+          ) : null}
+          <div className="deck-stack-pile">
+            {pile.items.map((item) => (
+              <DeckStackPlaymatCard
+                key={item.key}
+                item={item}
+                cardDimensions={cardDimensions}
+                isRemovable={isRemovable}
+                activeFormat={activeFormat}
+                onSelectCard={setSelectedModalCard}
+                onHoverEnter={onHoverEnter}
+                onHoverMove={onHoverMove}
+                onHoverLeave={onHoverLeave}
+                onAddToDeck={onAddToDeck}
+                onRemoveFromDeck={onRemoveFromDeck}
+                onUpdateCardZone={onUpdateCardZone}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
 
       {selectedModalCard ? (
         <CardDetailModal
@@ -214,6 +168,9 @@ const DeckStackView = memo(function DeckStackView({
           deckCards={allCardsInDeck}
           onRemoveFromDeck={onRemoveFromDeck}
           isEditMode={isRemovable}
+          deckRelatedTokens={
+            isTokenZone ? allCardsInDeck.map((tokenCard) => ({ tokenCard, generatorCardName: '' })) : undefined
+          }
         />
       ) : null}
     </div>
