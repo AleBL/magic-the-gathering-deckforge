@@ -241,7 +241,7 @@ const pt = {
       importMissingExplanation: 'Verifique a grafia ou se a carta existe no Scryfall',
       unnamedDeck: 'Deck sem nome',
       editDeckInfo: 'Editar Informações do Deck',
-      activeEditingMode: 'Modo de Edição Ativo',
+      activeEditingMode: 'Editando',
       addCardsMessage: 'Adicione cartas ao deck atual ou selecione um deck salvo',
       analyzeDeck: 'Analisar deck',
       clearDeckNamed: 'Limpar Deck "{{name}}"',

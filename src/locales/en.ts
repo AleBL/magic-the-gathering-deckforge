@@ -240,7 +240,7 @@ const en = {
       importMissingExplanation: 'Check the spelling or verify if the card exists on Scryfall.',
       unnamedDeck: 'Unnamed deck',
       editDeckInfo: 'Edit deck info',
-      activeEditingMode: 'Active editing mode',
+      activeEditingMode: 'Editing',
       addCardsMessage: 'Add cards to the current deck or select a saved deck',
       analyzeDeck: 'Analyze deck',
       clearDeckNamed: 'Clear deck "{{name}}"',

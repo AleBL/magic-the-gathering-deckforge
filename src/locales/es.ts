@@ -242,7 +242,7 @@ const es = {
       importMissingExplanation: 'Verifica la ortografía o si la carta existe en Scryfall',
       unnamedDeck: 'Mazo sin nombre',
       editDeckInfo: 'Editar Información del Mazo',
-      activeEditingMode: 'Modo de Edición Activo',
+      activeEditingMode: 'Editando',
       addCardsMessage: 'Añade cartas al mazo actual o selecciona un mazo guardado',
       analyzeDeck: 'Analizar mazo',
       clearDeckNamed: 'Limpiar Mazo "{{name}}"',

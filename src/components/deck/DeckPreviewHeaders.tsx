@@ -92,14 +92,18 @@ function EditableDeckName({ name }: { name: string }) {
         }}
         aria-label={t('deck.deckNamePlaceholder')}
         maxLength={80}
-        className="w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-[26px] font-display text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
+        className="deck-edit-name w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-[26px] font-display text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
       />
     );
   }
 
+  // One line, as the saved deck's name: the header gives it the pane's whole width, so only a
+  // name longer than the pane ends in "…", and the full name is on hover.
   return (
-    <div className="flex items-center gap-1 min-w-0">
-      <h3 className="deck-title min-w-0 line-clamp-2 break-words">{name}</h3>
+    <div className="deck-edit-name flex items-center gap-1 min-w-0">
+      <h3 className="deck-title deck-title-line min-w-0 break-words" title={name}>
+        {name}
+      </h3>
       <button
         type="button"
         onClick={() => setDraft(name)}
@@ -154,7 +158,7 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDec
   if (isEditing) {
     return (
       <>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-0.5">
+        <div className="deck-edit-status flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="editing-mode-badge">
             <LuZap className="text-xs shrink-0" />
             {t('deck.activeEditingMode')}
@@ -165,7 +169,7 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDec
           </span>
         </div>
         <EditableDeckName name={deckName || t('deck.unnamedDeck')} />
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted leading-snug">
+        <div className="deck-edit-meta mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted leading-snug">
           <DeckFormatPicker />
           <span aria-hidden="true">•</span>
           <span>{cardCount > 0 ? t('deck.cardCount', { count: cardCount }) : t('deck.addCardsMessage')}</span>

@@ -134,6 +134,44 @@ html.dark .surface-glass {
   @apply sm:flex-1;
 }
 
+/* While a deck is edited its name gets a line of its own, the pane's whole width: the status
+   and the actions share the first line, the name the second, its format and size the third.
+   Beside the actions, in the editor's half-width pane, the name was squeezed to "01 · BU…".
+   The identity's wrapper steps aside (`contents`) so its three parts sit in this grid. */
+.panel-header-editing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+
+.panel-header-editing > .panel-header-identity {
+  display: contents;
+}
+
+.panel-header-editing .deck-edit-status {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.panel-header-editing .deck-edit-name {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.panel-header-editing .deck-edit-meta {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
+.panel-header-editing > .panel-header-controls {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  flex-wrap: nowrap;
+}
+
 /* The deck's header carries the view controls and the deck's identity, so it has to stay put
    while the card list scrolls under it. `sticky` only works because the pane around it is the
    scroller.

@@ -248,6 +248,7 @@ function DeckPreview({
 
   return (
     <DeckPreviewShell
+      layout={!selectedDeck && editingDeckId ? 'editing' : 'inline'}
       header={
         selectedDeck ? (
           <SavedDeckHeader deck={selectedDeck} isValid={validation.isValid} />

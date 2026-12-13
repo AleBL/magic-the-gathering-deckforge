@@ -72,6 +72,29 @@ test.describe('deck building', () => {
     await expect(deckPane.getByRole('button', { name: 'Lightning Bolt', exact: true }).first()).toBeVisible();
   });
 
+  // In the editor's half-width pane the name sat beside the view, export and playtest buttons
+  // and was squeezed to "01 · BU…" over two lines. It now has a line of its own, the pane's width.
+  test('the edited deck keeps its whole name on one line in a narrow window', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 1100, height: 850 });
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await appPage.getByRole('button', { name: 'New deck' }).first().click();
+    const dialog = appPage.getByRole('dialog', { name: 'New deck' });
+    await dialog.getByRole('textbox').first().fill('01 · Burn (Modern legal)');
+    await dialog.getByRole('button', { name: 'Create deck' }).click();
+
+    const name = appPage
+      .getByRole('region', { name: 'Current deck' })
+      .getByRole('heading', { name: '01 · Burn (Modern legal)' });
+    await expect(name).toBeVisible();
+    // The text's own line boxes: a clamped name still lays out its hidden second line.
+    const lines = await name.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+    });
+    expect(lines).toBe(1);
+  });
+
   test('a deck stays in the library after the editor closes and the app reloads', async ({ appPage }) => {
     await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
