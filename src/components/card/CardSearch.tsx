@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { LuFilter, LuSearch } from 'react-icons/lu';
 import CardGrid, { CardHoverHandler } from './CardGrid';
 import { CardHoverZoom } from './CardHoverZoom';
+import { SearchStartShelf } from './SearchStartShelf';
 import { useEnglishPrices } from '../../hooks/search/useEnglishPrices';
 import CardSizeSelector from './CardSizeSelector';
 import CollectionFilterSelector from './CollectionFilterSelector';
@@ -71,7 +72,9 @@ function CardSearch({
     hasMore,
     loadFirstPage,
     loadNextPage,
-    buildQuery
+    buildQuery,
+    runPreset,
+    isBrowsing
   } = useCardSearch(i18n.language || 'en');
 
   const [ownership, setOwnership] = useState<OwnershipFilter>('all');
@@ -199,29 +202,33 @@ function CardSearch({
               />
               <div className="w-px h-6 bg-surface-3 hidden sm:block"></div>
               <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
-              <div className="flex items-center gap-3 ml-auto">
-                {!isLoadingInitial && !error && cards.length > 0 && (
-                  <span className="font-book italic text-base text-fg-secondary" aria-live="polite">
-                    {hasMore
-                      ? t('search.resultCountMore', { count: visibleCards.length })
-                      : t('search.resultCount', { count: visibleCards.length })}
-                  </span>
-                )}
-                <label className="flex items-center gap-2 text-sm text-fg-secondary">
-                  <span>{t('search.sortBy')}</span>
-                  <select
-                    value={sortOrder}
-                    onChange={(event) => setSortOrder(event.target.value as SearchSortOrder)}
-                    className="h-9 px-2.5 rounded-lg bg-surface-1 border border-line-strong text-sm text-fg cursor-pointer"
-                  >
-                    {SEARCH_SORT_ORDERS.map((order) => (
-                      <option key={order} value={order}>
-                        {t(`search.sortOrders.${order}`)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+              {/* Browsing (an empty search) has a fixed order and its own heading over the
+                  results, so a count and a sort for it would describe nothing. */}
+              {isBrowsing ? null : (
+                <div className="flex items-center gap-3 ml-auto">
+                  {!isLoadingInitial && !error && cards.length > 0 && (
+                    <span className="font-book italic text-base text-fg-secondary" aria-live="polite">
+                      {hasMore
+                        ? t('search.resultCountMore', { count: visibleCards.length })
+                        : t('search.resultCount', { count: visibleCards.length })}
+                    </span>
+                  )}
+                  <label className="flex items-center gap-2 text-sm text-fg-secondary">
+                    <span>{t('search.sortBy')}</span>
+                    <select
+                      value={sortOrder}
+                      onChange={(event) => setSortOrder(event.target.value as SearchSortOrder)}
+                      className="h-9 px-2.5 rounded-lg bg-surface-1 border border-line-strong text-sm text-fg cursor-pointer"
+                    >
+                      {SEARCH_SORT_ORDERS.map((order) => (
+                        <option key={order} value={order}>
+                          {t(`search.sortOrders.${order}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              )}
             </div>
           </div>
 
@@ -287,6 +294,15 @@ function CardSearch({
               ]}
             />
           )}
+
+          {isBrowsing && !error ? (
+            <>
+              <SearchStartShelf onSearch={(query, order) => void runPreset(query, order)} />
+              <h3 className="deck-group-heading search-browse-heading">
+                <span className="section-label">{t('search.browseTitle')}</span>
+              </h3>
+            </>
+          ) : null}
 
           {!isLoadingInitial && !error && visibleCards.length > 0 && (
             <div className="animate-in fade-in duration-500">

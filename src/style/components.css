@@ -717,6 +717,36 @@ html.dark .deck-header-cover {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* Where an empty search starts: a titled row of gilt-edged chips, then the browse list under a
+   heading ruled like the deck's groups. */
+.search-start {
+  @apply mb-6 flex flex-col gap-2.5;
+}
+
+/* On a phone the chips run in one row that scrolls sideways, edge to edge, rather than
+   stacking three rows above the results. */
+.search-start-row {
+  @apply flex flex-wrap gap-2.5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:-mx-4 max-sm:px-4 max-sm:pb-1;
+  scrollbar-width: none;
+}
+
+.search-start-chip {
+  @apply inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-gilt/70 bg-surface-1 px-4 text-base font-medium text-fg transition-colors cursor-pointer hover:border-gilt hover:bg-surface-2;
+  font-family: var(--font-book);
+}
+
+.search-start-chip svg {
+  @apply text-gilt shrink-0;
+}
+
+.search-start-chip[aria-busy='true'] {
+  @apply cursor-progress opacity-70;
+}
+
+.search-browse-heading {
+  @apply mb-3;
+}
+
 /* The deck manager's two panes as facing pages from lg up: the contents on the left page, the
    open deck on the right, a gilt rule for the spine. Below lg they stack as before. */
 @media (min-width: 1024px) {

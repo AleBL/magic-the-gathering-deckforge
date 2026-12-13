@@ -104,7 +104,9 @@ export type PendingAction =
   | 'show-saved-decks'
   | 'open-history'
   | 'open-suggestions'
-  | 'toggle-deck-list';
+  | 'toggle-deck-list'
+  | 'show-collection-owned'
+  | 'show-collection-wishlist';
 
 const INITIAL_EDITING_STATE: EditingDeckState = {
   deckId: null,

@@ -41,10 +41,16 @@ import CustomDialog from '../ui/CustomDialog';
 import useDialog from '../../hooks/useDialog';
 import { CollectionSummaryBar } from './CollectionSummaryBar';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
+import { usePendingAction } from '../../hooks/usePendingAction';
 
 function CollectionManager() {
   const { t } = useTranslation();
   const [view, setView] = useState<CollectionView>('owned');
+  // The search's starting points open the collection on the owned cards or on the wishlist.
+  usePendingAction({
+    'show-collection-owned': () => setView('owned'),
+    'show-collection-wishlist': () => setView('wishlist')
+  });
   const [filters, setFilters] = useState<SearchFilters>(EMPTY_SEARCH_FILTERS);
   const [setFilter, setSetFilter] = useState('');
   const [nameQuery, setNameQuery] = useState('');

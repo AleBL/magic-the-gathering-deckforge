@@ -1,10 +1,15 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { buildFilterTerms } from '../utils/searchQuery';
+import { buildFilterTerms, hasActiveFilters } from '../utils/searchQuery';
 import { SearchFilters } from '../types';
 import { EMPTY_SEARCH_FILTERS } from '../constants';
 import { useCardSearchPaging } from './search/useCardSearchPaging';
 
-const DEFAULT_QUERY = 'c>=1';
+/**
+ * What an empty box with no filter shows: the cards most played in Commander, in that order,
+ * whatever the sort says. It used to be every coloured card from A to Z, a first page of
+ * "Aarakocra" and "Abandon Hope" that told nobody anything.
+ */
+const BROWSE_QUERY = 'f:commander order:edhrec';
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 500;
 
@@ -28,20 +33,22 @@ export function useCardSearch(language: string) {
   const lastSearchedFiltersRef = useRef(filters);
   const lastSearchedSortRef = useRef(sortOrder);
 
-  const buildQuery = useCallback(
-    (raw: string) => {
+  const composeQuery = useCallback(
+    (raw: string, order: SearchSortOrder) => {
       const terms = buildFilterTerms(filters);
       const trimmed = raw.trim();
 
       // An empty box with no filters would search for nothing at all; with filters, the
       // filters *are* the search.
-      const head = trimmed || (terms.length > 0 ? '' : DEFAULT_QUERY);
+      if (!trimmed && terms.length === 0) return BROWSE_QUERY;
 
-      const order = sortOrder === 'name' ? '' : `order:${sortOrder}`;
-      return [head, ...terms, order].filter(Boolean).join(' ');
+      const orderTerm = order === 'name' ? '' : `order:${order}`;
+      return [trimmed, ...terms, orderTerm].filter(Boolean).join(' ');
     },
-    [filters, sortOrder]
+    [filters]
   );
+
+  const buildQuery = useCallback((raw: string) => composeQuery(raw, sortOrder), [composeQuery, sortOrder]);
 
   /** Searches now, and records what was searched so the debounce below does not repeat it. */
   const startSearch = useCallback(
@@ -100,6 +107,27 @@ export function useCardSearch(language: string) {
 
   useEffect(() => cancelActiveSearches, [cancelActiveSearches]);
 
+  /**
+   * Fills the box (and the order, when given) and searches at once, for a starting point picked
+   * from a list: the typing debounce is for keystrokes, not for a click.
+   */
+  const runPreset = useCallback(
+    async (query: string, order?: SearchSortOrder) => {
+      const nextOrder = order ?? sortOrder;
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      setSearchQuery(query);
+      setSortOrder(nextOrder);
+      lastSearchedQueryRef.current = query;
+      lastSearchedFiltersRef.current = filters;
+      lastSearchedSortRef.current = nextOrder;
+      await loadFirstPage(composeQuery(query, nextOrder));
+    },
+    [composeQuery, filters, loadFirstPage, sortOrder]
+  );
+
   return {
     searchQuery,
     setSearchQuery,
@@ -114,6 +142,9 @@ export function useCardSearch(language: string) {
     hasMore,
     loadFirstPage: startSearch,
     loadNextPage,
-    buildQuery
+    buildQuery,
+    runPreset,
+    /** Nothing typed and no filter: the results are the browse list, not a search. */
+    isBrowsing: !searchQuery.trim() && !hasActiveFilters(filters)
   };
 }
