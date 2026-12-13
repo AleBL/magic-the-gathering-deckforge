@@ -172,6 +172,11 @@ The world's components are classes in [`components.css`](../src/style/components
 | `.deck-box-entry`                                                       | A contents entry; from `lg` in the spread, 92px with the deck's cover as a band behind its right 60% (`.art-fade-right`)         |
 | `.deck-box-cover`                                                       | An entry of the all-decks shelf: the 4:3 cover, the name and format under it; the open one with a 2px sea-green edge             |
 | `.filter-count`                                                         | How many filters are set, on the advanced filters button: a 22px gilt count                                                      |
+| `.card-print-caption`                                                   | A search result's set and rarity (13px, muted) and its price (gilt Cinzel 14px), between the card and its Add                    |
+| `.search-start` / `.search-start-chip`                                  | An empty search's starting points: 40px chips in Alegreya with a gilt edge and icon, one sideways-scrolling row on a phone       |
+| `.deck-stack-board` / `.deck-stack-column` / `.deck-pile-card`          | The table view: a pile per group, each card overlapping the one above to its name strip, rising on hover or focus                |
+| `.deck-pile-count`                                                      | A card's copies in a pile: a 22px gilt pill on its name strip                                                                    |
+| `.panel-header-editing`                                                 | The edited deck's header: status and actions, then the name on a line of its own, then format and size                           |
 | `.deck-title`                                                           | The open deck's title in `--font-decor`, 24px / 32px from `lg`                                                                   |
 | `.deck-group-heading` / `.section-label` / `.section-count`             | A section: rubric Cinzel name, gilt rule at 55%, gilt count                                                                      |
 | `.deck-card-name` / `.deck-card-qty`                                    | Card names in Alegreya; quantities in gilt Cinzel                                                                                |

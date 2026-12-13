@@ -93,6 +93,11 @@ there are more than two, with "Match system" as the first entry.
   large cover above each deck's name (L2: the most art, but two and a half decks on screen
   instead of six), a wider contents page with a 104×76 thumbnail (L3), and the all-decks dialog
   as two columns of art bands (V2). Captures in `.impeccable/review/tweaks5/`.
+- **Editor, search and table, round 12.** Passed over for now: the edited deck's name in the
+  editor's top bar beside Done (E2), the view and export actions as icons only (E3), the search
+  results as a list with a Grade / List switch (S3), and for the table view either dropping it
+  for the grid (M2) or three fixed groups, on the field / spells / lands (M3). Captures in
+  `.impeccable/review/tweaks6/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

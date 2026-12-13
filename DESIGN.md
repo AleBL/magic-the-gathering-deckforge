@@ -291,6 +291,23 @@ components:
     textColor: '{colors.gall-ink}'
     typography: '{typography.book-text}'
     rounded: '{rounded.lg}'
+  print-caption:
+    backgroundColor: 'transparent'
+    textColor: '{colors.gall-ink-muted}'
+    padding: '0 2px'
+  start-chip:
+    backgroundColor: '{colors.parchment-page}'
+    textColor: '{colors.gall-ink}'
+    typography: '{typography.book-text}'
+    rounded: '{rounded.full}'
+    padding: '0 16px'
+    height: '40px'
+  pile-count:
+    backgroundColor: '{colors.gilt}'
+    textColor: '{colors.parchment-page}'
+    rounded: '{rounded.full}'
+    padding: '0 6px'
+    height: '22px'
   legality-stamp:
     backgroundColor: '{colors.parchment-page}'
     textColor: '{colors.gall-ink}'
@@ -533,12 +550,13 @@ scroll under them.
 
 Search is compact: a 44px field with the Search button, the colour and type filters, then one
 row with the advanced filters, the size picker (no caption; the group keeps its name for screen
-readers), the result count and the sort. Under that row, when the advanced panel holds any
-filter, a row of chips names each one, removable, with "Clear all" at its end (at every
-width: on a phone it is the only place they show). Under each card, the add button takes the
-card's width, and under it the collection row: "+ Owned", or the owned count with − and +, on
-the left; the wishlist bookmark on the right. Nothing of the collection sits on the art from
-`sm` up; on a phone the count stays on the art, read-only, and editing lives in the card sheet.
+readers), the result count and the sort (once something is searched; see Card search). Under
+that row, when the advanced panel holds any filter, a row of chips names each one, removable,
+with "Clear all" at its end (at every width: on a phone it is the only place they show). Under
+each card, its printing and price, then the add button the card's width, and under it the
+collection row: "+ Owned", or the owned count with − and +, on the left; the wishlist bookmark
+on the right. Nothing of the collection sits on the art from `sm` up; on a phone the count
+stays on the art, read-only, and editing lives in the card sheet.
 
 The collection's header holds the title, the owned / wishlist tabs standing on its rule, and the
 More, View and Hide-tools buttons. Below it, without boxes: from `sm` the totals and add by set
@@ -598,7 +616,9 @@ gilt border, like a stamped label, not a pill.
   hairline and a vermilion plus; once owned, "Owned − N +" with the count in gilt Cinzel and the
   plus a solid vermilion square. The wishlist toggle beside it is a bookmark with the word
   ("Want"), gilt at rest, sea-green tint and edge with a filled bookmark when marked. On a
-  narrow card the words drop and the icons stay (a container query).
+  narrow card the words drop and the icons stay (a container query): "Owned" beside the
+  stepper shows only on a card at least 14.5rem wide (the L and XL sizes), since at M it pushed
+  the stepper's plus out of the row.
 - **Wishlist:** always a bookmark, never a heart: a heart read as "like". In the grid, the card
   sheet, the checklist and the collection's wishlist tab.
 - **Hover / Press:** a colour step, a 0.98 press scale. No lift or glow.
@@ -670,6 +690,28 @@ fits without scrolling. It is never wider than that row, so the editor's narrow 
 cuts it off. The button shows how many filters are set as a gilt count (22px, parchment
 figures, lining), announced as "2 active"; it replaces the sea-green dot.
 
+### Card search
+
+- **Starting points:** an empty search (no text, no filter) opens on a minor heading, "Where to
+  start", over a row of 40px chips in Alegreya 16px with a 1.5px gilt edge at 70% and a gilt
+  icon: the newest set (the latest paper expansion or core set released, as `e:code`), up to one
+  unit of the collection's currency (most played first), and the cards owned and wished for,
+  which open the collection on that view. A chip's search lands in the box as Scryfall syntax.
+  On a phone the chips run in one row that scrolls sideways.
+- **Browse list:** under the chips, "Popular in Commander" as a section heading with its gilt
+  rule, and the cards most played in Commander (`f:commander order:edhrec`), whatever the sort.
+  While browsing the toolbar shows no count and no sort; both return with the first search.
+- **Printing caption:** a line between each result and its Add: the set code and rarity in
+  13px muted ink on the left, the price in gilt Cinzel 14px (semibold, lining figures) on the
+  right, in the collection's currency. A printing with no price of its own (nearly every
+  non-English one) shows the English printing's price, fetched in batches per page and marked
+  as such in its tooltip; a dash when Scryfall has none.
+- **Zoom:** a mouse resting on a result for 350ms opens it large beside the pointer (the deck
+  list's floating preview); not at the XL size, not on touch, gone on the next press.
+- **Quick filters:** the colours and the types sit side by side when their row is at least
+  42rem wide (a container query); narrower, as in the editor's search pane, the colours take a
+  row and the types wrap under them.
+
 ### Card sheet
 
 The card's detail dialog, read like an entry in the book. Its editions are a list beside the art
@@ -700,6 +742,20 @@ into one group from `sm` (separate buttons on a phone); Mulligan and Restart qui
 Draw, Shuffle and Next turn show their keys (D, S, T) as small keycaps from `sm`. The game log is
 a page: a minor heading, each entry in Alegreya 16px on a dotted rule, its time small on the
 right.
+
+### Table view
+
+The deck laid out on the table: one pile per group of the view's "Group by", side by side and
+wrapping to a new row (never scrolling sideways), each under a section heading (15px label, 17px
+count). In a pile each card overlaps the one above it so only its name strip shows (a sixth of
+the card); the copies are a gilt pill on that strip, sticking out of the card's left edge. A card
+rises over the pile under the pointer or keyboard focus, with its legality badge and its copy
+and zone controls. By mana value the piles are the curve, with the lands as the last pile;
+ungrouped, the deck runs in piles of eight. It replaced zones of its own ("battle", "support",
+"resources") that ignored "Group by", listed empty zones and scrolled each zone sideways.
+
+Grouping, in every view, sorts a card by the face it is cast as, and battles have a group of
+their own: "Battle — Siege // Creature — Dragon" used to land among the creatures.
 
 ### Collection totals
 
@@ -736,7 +792,13 @@ masked to fade out toward the name (the same mask as the card rows' art). The na
 line (26px from `lg`, the full name in its tooltip), with the format tag and the card count
 under it. Beside it only Playtest, Edit (the primary) and More: the view options (their panel
 hangs from the More button), the export items, version history and the contents page; Close is
-an icon. The list's sections run in two columns once the pane is 56rem wide (a container query,
+an icon.
+
+While a deck is edited, its header is three lines in the pane's whole width: the status
+("Editing") with the view, export and playtest actions on the first, the name on the second
+(one line, 26px from `lg`, the full name in its tooltip, the rename pencil beside it), the format
+and size on the third. Beside the actions in the editor's half-width pane, the name was
+squeezed to "01 · BU…". The list's sections run in two columns once the pane is 56rem wide (a container query,
 so the editor's narrow pane keeps one).
 
 ### Analysis
