@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuEllipsis, LuInfo } from 'react-icons/lu';
 import { usePlaytestContext } from './PlaytestContext';
@@ -6,6 +6,8 @@ import { Card } from '../../types/Card';
 import { PlaytestCard, PlaytestDragData } from '../../types/Playtest';
 import { PLAYTEST_HAND_CARD_SIZE_CLASSES, PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX } from '../../constants';
 import { clampMenuYToViewport } from '../../utils/contextMenuPosition';
+import { CardHoverZoom } from '../card/CardHoverZoom';
+import type { CardHoverHandler } from '../card/CardGrid';
 
 const PlaytestHandCard = memo(
   ({
@@ -147,6 +149,14 @@ export function PlaytestHand() {
     setSelectedDetailCard
   } = usePlaytestContext();
 
+  // The card the mouse rests on opens large beside the pointer, as in the search: a hand
+  // card's text cannot be read at its size, and reading it meant playing or opening it.
+  const hoverZoomRef = useRef<CardHoverHandler | null>(null);
+  const zoomOn = (card: Card) => (event: React.PointerEvent) => {
+    if (event.pointerType === 'mouse') hoverZoomRef.current?.({ card, x: event.clientX, y: event.clientY });
+  };
+  const zoomOff = () => hoverZoomRef.current?.(null);
+
   const handleContextMenu = (e: React.MouseEvent, playtestId: string) => {
     e.preventDefault();
     e.stopPropagation();
@@ -200,6 +210,10 @@ export function PlaytestHand() {
                 key={playtestCard.playtestId}
                 className="playtest-fan-slot"
                 style={{ '--fan-offset': index - (hand.length - 1) / 2 } as React.CSSProperties}
+                onPointerEnter={zoomOn(playtestCard.card)}
+                onPointerMove={zoomOn(playtestCard.card)}
+                onPointerLeave={zoomOff}
+                onPointerDown={zoomOff}
               >
                 <PlaytestHandCard
                   playtestCard={playtestCard}
@@ -216,6 +230,7 @@ export function PlaytestHand() {
           </div>
         )}
       </div>
+      <CardHoverZoom handlerRef={hoverZoomRef} />
     </div>
   );
 }
