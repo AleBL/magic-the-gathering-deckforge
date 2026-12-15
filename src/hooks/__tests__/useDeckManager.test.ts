@@ -170,6 +170,25 @@ describe('useDeckManager', () => {
     });
   });
 
+  describe('the open deck', () => {
+    // Switching to another tab unmounts the deck manager; coming back read "No deck open".
+    it('is still open after the manager unmounts and mounts again', () => {
+      const deck = aDeck('open', 'Boros');
+      liveDecks.splice(0, liveDecks.length, deck);
+      const first = setup();
+      act(() => first.result.current.setSelectedDeck(deck));
+      first.unmount();
+
+      const second = setup();
+      expect(second.result.current.selectedDeck?.id).toBe('open');
+
+      act(() => second.result.current.setSelectedDeck(null));
+      second.unmount();
+      expect(setup().result.current.selectedDeck).toBeNull();
+      liveDecks.splice(0, liveDecks.length);
+    });
+  });
+
   describe('restoreDeck', () => {
     it('puts a deleted deck back', async () => {
       const { result } = setup();

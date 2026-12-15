@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Dispatch, SetStateAction, useCallback, useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Card } from '../types/Card';
 import { Deck, DeckFormat } from '../types/Deck';
@@ -10,6 +10,13 @@ import { useDeckRecords } from './deck/useDeckRecords';
 import { useDeckSaving } from './deck/useDeckSaving';
 import { useDeckValidation } from './deck/useDeckValidation';
 
+/**
+ * The deck open on "My decks" outlives the tab. DeckManager unmounts while another tab shows and
+ * its state went with it, so coming back from a search read "No deck open". Only the id is kept:
+ * the deck itself is read back from the saved decks once they have loaded.
+ */
+let rememberedDeckId: string | null = null;
+
 export default function useDeckManager(
   currentDeck: Card[],
   editingDeckId: string | null,
@@ -17,7 +24,20 @@ export default function useDeckManager(
   onCancelEdit: () => void
 ) {
   const savedDecks = useLiveQuery(() => db.decks.toArray()) || [];
-  const [selectedDeck, setSelectedDeck] = useState<Deck | null>(null);
+  const [selectedDeck, setSelectedDeckState] = useState<Deck | null>(null);
+  const setSelectedDeck = useCallback<Dispatch<SetStateAction<Deck | null>>>((next) => {
+    setSelectedDeckState((previous) => {
+      const value = typeof next === 'function' ? next(previous) : next;
+      rememberedDeckId = value?.id ?? null;
+      return value;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (selectedDeck || !rememberedDeckId) return;
+    const remembered = savedDecks.find((deck) => deck.id === rememberedDeckId);
+    if (remembered) setSelectedDeckState(remembered);
+  }, [savedDecks, selectedDeck]);
 
   // Autosave gives every non-empty working deck an id, so the fallback format only applies
   // to an empty workspace.

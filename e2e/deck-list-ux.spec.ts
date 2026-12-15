@@ -310,3 +310,22 @@ test.describe('deck tab scroller count', () => {
     expect(wrapperScrolls, 'the wrapper around both lanes still scrolls').toBeLessThanOrEqual(1);
   });
 });
+
+test.describe('the open deck', () => {
+  // Reported: opening a deck, searching for a card and coming back read "No deck open".
+  test('stays open after a visit to another tab', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 1280, height: 900 });
+    await withDecks(appPage);
+
+    await appPage
+      .getByRole('button', { name: /Deck 05/ })
+      .first()
+      .click();
+    await expect(appPage.getByRole('heading', { name: 'Deck 05' })).toBeVisible();
+
+    await appPage.getByRole('button', { name: 'Search Cards' }).click();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+
+    await expect(appPage.getByRole('heading', { name: 'Deck 05' })).toBeVisible();
+  });
+});
