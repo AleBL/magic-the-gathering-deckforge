@@ -188,6 +188,26 @@ The world's components are classes in [`components.css`](../src/style/components
 | `.playtest-fan-slot`                                                    | One card of the playtest hand in the fan, turned and dropped by `--fan-offset`                                                   |
 | `.deck-content-tab` / `-active`                                         | Text tabs on a hairline; the current one takes a 2px rubric rule                                                                 |
 | `.theme-swatches` / `.theme-swatch` / `-page-light` / `-page-dark`      | Light and Dark as two small pages in the menu                                                                                    |
+| `.deck-opening` / `-recent` / `-start`                                  | The opening page with no deck open: recent decks as covers, the ways to start as ruled entries                                   |
+| `.deck-list-heading`                                                    | The contents page's name with New and the import menu beside it                                                                  |
+| `.deck-spine-tab` / `-folded`                                           | The tab on the spine that folds the contents page away                                                                           |
+| `.deck-curve-strip`                                                     | The editor's mana curve in gilt bars and its counts, above the list                                                              |
+| `.deck-edit-left-switch` / `-option`                                    | The editor's left pane switch: Search cards or Analysis                                                                          |
+| `.analysis-chapters` / `.analysis-chapter`                              | The analysis's chapter names; the open one in sea green                                                                          |
+| `.search-add-target` / `-deck`                                          | Where Add puts a card, on a sea-green chip that switches deck                                                                    |
+| `.search-syntax` / `-panel` / `-row`                                    | The search's help mark and its clickable Scryfall terms                                                                          |
+| `.card-actions-row`                                                     | A result's Add, Owned and wishlist on one row                                                                                    |
+| `.print-languages` / `.print-language`                                  | A printing's languages as chips in the card sheet                                                                                |
+| `.legality-lines` / `.legality-line`                                    | Legality as lines: legal, restricted, banned, not legal                                                                          |
+| `.collection-card-caption` / `-name`                                    | A collection card's name and printing under it                                                                                   |
+| `.quick-add-examples` / `.quick-add-log`                                | The quick add's example chips and this session's adds with Undo                                                                  |
+| `.set-completion` / `.set-missing-link`                                 | How much of a set is owned, as a gilt rule, and the link to its missing cards                                                    |
+| `.collection-list-stepper`                                              | A list row's copies, changed in place                                                                                            |
+| `.playtest-actions-sheet` / `.playtest-action`                          | The playtest's named tools in a sheet on a phone                                                                                 |
+| `.playtest-count`                                                       | The phone playtest's counts in gilt                                                                                              |
+| `.owned-seal`                                                           | The copies owned on a phone, a small gilt-edged seal on the art                                                                  |
+| `.commander-row-actions`                                                | A commander row's edit buttons, shown on hover, focus or touch                                                                   |
+| `.skip-link`                                                            | The first Tab stop, from the header to the page                                                                                  |
 
 ## Radius
 

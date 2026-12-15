@@ -98,6 +98,13 @@ there are more than two, with "Match system" as the first entry.
   results as a list with a Grade / List switch (S3), and for the table view either dropping it
   for the grid (M2) or three fixed groups, on the field / spells / lands (M3). Captures in
   `.impeccable/review/tweaks6/`.
+- **Whole-app plan, round 13.** Passed over for now: the search tools folding into one line
+  while the results scroll (S2), and one language rule for card names, either the app's language
+  with English in the details or English everywhere (L1). Captures and the critique (24/40) in
+  `.impeccable/review/tweaks7/`. Left as built rather than as proposed: the checklist lists the
+  owned printings with an owned tick first, and a set's missing cards are reached from the
+  by-set view's "see the missing" search instead of being listed inside the checklist; the list
+  has no finish column, since the collection does not record foils.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

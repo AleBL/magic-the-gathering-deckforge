@@ -525,8 +525,9 @@ and `uppercase` stays at 4 (set and language codes from the game's own data).
 **The Lining Figures Rule.** Cinzel, Alegreya and Alegreya Sans draw old-style figures, where
 "01" reads as "OI" and a 0 as an o. The body sets `font-feature-settings: 'lnum' 1` (a feature
 setting, so `tabular-nums` still adds on), every element set in a book face also sets
-`lining-nums tabular-nums`, and Cinzel Decorative borrows its digits from Cinzel through the
-`Grimoire Figures` face (digits only, by `unicode-range`).
+`lining-nums tabular-nums`, and both Cinzel faces borrow their digits from Alegreya through the
+`Grimoire Figures` face (digits only, by `unicode-range`, scaled to 112%): Cinzel's own 1 has no
+flag, so "Turn 1" and a section count of 1 read as a capital I.
 
 **The 13px Floor Rule.** The smallest interface text is `text-xs` (13px). The old 11px labels,
 badges and hints were all raised to it; a new `text-[11px]` or `text-[12px]` needs a decision
@@ -646,6 +647,14 @@ hairline. A deck without art stays text only. Below `lg` the entries are text on
 gilt, not a boxed button. The verdict banner and the missing-cards note become page notes: no
 fill, gilt rules above and below, the banner's lead in italics.
 
+With no deck open the right page is the **opening page**: the title "Open a deck" ("Start a
+deck" with none yet), the three latest decks as 16:9 covers with their name, format tag and
+size, then three ways to start (New deck, Import a list, a sample deck) as ruled entries with a
+line each, and the note on where the data is kept. The contents page's heading carries **New**
+(secondary) and an import menu (paste a list, a file, export all), in view while a deck is open;
+the toolbar above the spread shows only while editing. A **tab on the spine** (gilt-edged, 28 ×
+52px) folds the contents page away and, folded, waits at the left edge to bring it back.
+
 ### Deck shelf (all decks)
 
 "View all decks" opens a shelf of covers: four across (three from `sm`, two on a phone), each
@@ -712,6 +721,15 @@ figures, lining), announced as "2 active"; it replaces the sea-green dot.
   42rem wide (a container query); narrower, as in the editor's search pane, the colours take a
   row and the types wrap under them.
 
+Under a result, **Add** takes the row and Owned (the collection's icon, so it is not a second
+"+") and the wishlist sit beside it as icons. Under the tools, **"Adding to"** names the deck the
+card goes into on a sea-green chip whose menu switches to another recent deck ("a new deck"
+when none is being edited); the card sheet's button says the same ("Add to 03 · …"). A **help
+mark** beside the field opens the common Scryfall terms, each a click away from the box (hidden
+on phones). The advanced panel has a **Legal in** group, the edited deck's format first, and
+while a deck with a format is edited the empty search browses that format's staples ("Popular
+in Modern"). The panel's button counts only its own filters, not the colour and type chips.
+
 ### Card sheet
 
 The card's detail dialog, read like an entry in the book. Its editions are a list beside the art
@@ -726,6 +744,12 @@ check; bans and restrictions next, in their status colour and with the word; the
 not legal in last, muted. Legality, Rulings and Related tokens are minor headings. Under the
 art, the collection as two ruled rows: Owned with − and + (34px, 44px on a phone, the plus
 vermilion, the count in gilt) and the wishlist with a labelled toggle (Add / On the list).
+
+The editions list has **one line per printing** (set and number, the English printing's price)
+with its languages as small chips under it, the chosen one in sea green; a header counts the
+printings. **Legality is lines**: "Legal in …", then "Restricted in" and "Banned in" when they
+apply, then "Not legal in …" muted, each with its icon. A printing with no price of its own
+shows the English printing's, marked "~" and explained.
 
 ### Playtest table
 
@@ -742,6 +766,13 @@ into one group from `sm` (separate buttons on a phone); Mulligan and Restart qui
 Draw, Shuffle and Next turn show their keys (D, S, T) as small keycaps from `sm`. The game log is
 a page: a minor heading, each entry in Alegreya 16px on a dotted rule, its time small on the
 right.
+
+The hand is larger from lg (144px, 152px at xl) and the card the mouse rests on opens large
+beside the pointer. It opens with focus on the draw pile. Instants and sorceries go to the
+graveyard when played. Closing, Mulligan and Restart ask first once the game has moves. On a
+phone the board scrolls above a hand drawer (at most 42% of the height), the counts sit in one
+line under the top bar ("Turn 1 · Library 53 · Hand 7 · Graveyard 0"), and the tools are named
+buttons in an **Actions** sheet; scry, surveil, the log and the shortcuts leave the top bar.
 
 ### Table view
 
@@ -762,6 +793,15 @@ their own: "Battle — Siege // Creature — Dragon" used to land among the crea
 One line of text: each figure in gilt Cinzel Decorative (22px) followed by its label (15px,
 secondary ink), a gilt middle dot between them from `sm` (CSS generated, hidden from screen
 readers), the USD / EUR choice at the end. Replaces the three stat boxes.
+
+The quick add has its own row under the totals: its label, the field ("e.g. mh3 123"), the
+hint, example chips that fill the field, and a list of this session's adds, each with Undo. The
+grid names each card and its printing with the price under it. The by-set view shows how much
+of a set is owned ("12 of 280 · 4%", by printing) with a gilt rule filled to the share, and a
+link that searches the set's missing cards; offline it keeps the count alone. The list has the
+collector number and the language, a stepper for the copies and "—" for no price. The
+checklist's first mark is owned (a gilt tick; a click on an empty one adds the first copy); the
+wishlist bookmark ends the row.
 
 ### Format tag
 
@@ -801,6 +841,15 @@ and size on the third. Beside the actions in the editor's half-width pane, the n
 squeezed to "01 · BU…". The list's sections run in two columns once the pane is 56rem wide (a container query,
 so the editor's narrow pane keeps one).
 
+Round 13: a valid saved deck has no "Valid for" line (its format tag carries the check); the
+verdict when invalid and the missing cards are notes between gilt rules at every width, in the
+editor too. Below xl the name takes two lines at 22px instead of ending in "…". The More menu
+holds every deck action (duplicate, new from it, cover, tags, compare, and delete last in the
+danger role), and a deck's entry menu adds its version history. The commanders are a section
+like the others (rubric name, gilt rule, count), and the zones keep to one row that scrolls.
+While editing, a **curve strip** above the list shows the mana curve in gilt bars (0 to 7+),
+lands with their share of the deck, average cost, creatures and instants and sorceries.
+
 ### Analysis
 
 Part of the page, not a box: no frame around it or around its parts, which are sections under
@@ -809,6 +858,12 @@ curve, the land odds, the playout and budget numbers) are Cinzel numerals at 24p
 a gilt hairline, warnings keep their status colour; the consistency score is Cinzel Decorative
 46px in gilt with a gilt ring. Charts draw in a gilt ramp (the ideal land counts and the land
 bars in full gilt), in plain hairline frames, with axis labels at 13px.
+
+The analysis is in **chapters**: Diagnosis, Sample hand, Curve and colours, Mana base, Games,
+Price and rarity, one at a time under a row of names (the open one in sea green). In the
+editor it no longer opens a window: the left pane switches between Search cards and Analysis,
+beside the deck it describes, and the deck's own tabs are Cards and Notes. Figures are written
+the reader's way ("1,5" and "$ 13,54" in Portuguese).
 
 ### Brand mark
 
@@ -856,7 +911,8 @@ replaced a card on an anvil, which had replaced the Planeswalker symbol.
 
 - Two selection controls drawn over card art still use a solid vermilion fill: the main-zone
   toggle in the card hover menu (`CardItemHoverControls`) and the playmat card's zone button
-  (`DeckStackPlaymatCard`). Every other selected state uses the sea-green tint.
+  (`DeckStackPlaymatCard`). Every other selected state uses the sea-green tint, the view, group
+  and sort toggles and the phone editor's Search / Deck switch included since round 13.
 - The active filter chips show on the search screen only; the collection's own filters still
   show their state only on the Advanced filters button.
 - The command palette's highlighted row still uses the rubric tint; it is a keyboard cursor,
