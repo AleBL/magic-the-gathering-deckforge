@@ -4,8 +4,9 @@ const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Cycles Tab/Shift+Tab inside the returned ref while `active`, autofocuses its first
- * focusable element, and restores the previously focused element on deactivation.
+ * Cycles Tab/Shift+Tab inside the returned ref while `active`, autofocuses its
+ * `[data-autofocus]` element or else its first focusable one, and restores the previously
+ * focused element on deactivation.
  */
 export function useFocusTrap<T extends HTMLElement>(active: boolean) {
   const containerRef = useRef<T>(null);
@@ -15,10 +16,18 @@ export function useFocusTrap<T extends HTMLElement>(active: boolean) {
     const container = containerRef.current;
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
-    const getFocusable = () => Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+    // Only what can take focus right now: a hidden control last in the DOM (the playtest's
+    // "Toggle log" below lg) broke the wrap, and Tab fell out of the trap onto the page.
+    const getFocusable = () =>
+      Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (element) => element.getClientRects().length > 0
+      );
 
+    // A container can name the control that should take focus first; otherwise the first one
+    // does (the playtest opened on "Lose 1 life").
+    const preferred = container.querySelector<HTMLElement>(`[data-autofocus]:is(${FOCUSABLE_SELECTOR})`);
     const first = getFocusable()[0];
-    (first ?? container).focus();
+    (preferred ?? first ?? container).focus();
 
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key !== 'Tab') return;
