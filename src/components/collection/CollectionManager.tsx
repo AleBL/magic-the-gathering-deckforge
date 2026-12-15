@@ -124,6 +124,10 @@ function CollectionManager() {
   }, [visibleEntries, setFilter, nameQuery, filters]);
 
   const cards = useMemo(() => displayedEntries.map((entry) => entry.card), [displayedEntries]);
+  const englishPrices = useMemo(
+    () => new Map(displayedEntries.map((entry) => [entry.id, entry.fallbackPrices ?? null] as const)),
+    [displayedEntries]
+  );
 
   const handleImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -299,7 +303,7 @@ function CollectionManager() {
                 />
               </div>
               {view === 'owned' ? (
-                <div className="sm:w-[420px] sm:max-w-full">
+                <div className="w-full max-w-3xl">
                   <CollectionQuickAdd />
                 </div>
               ) : null}
@@ -387,6 +391,7 @@ function CollectionManager() {
                   scrollRef={scrollRef}
                   showCollectionControls
                   showPrintingBadge
+                  englishPrices={englishPrices}
                 />
               ) : viewMode === 'list' ? (
                 <CollectionListView entries={displayedEntries} currency={currency} onSelectCard={setDetailCard} />

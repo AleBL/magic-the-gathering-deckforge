@@ -1172,3 +1172,56 @@ html.dark .deck-header-cover {
 .legality-line-restricted .legality-line-formats {
   @apply font-medium;
 }
+
+/* The quick add's examples, a click from the field, and the list of what this session added. */
+.quick-add-examples {
+  @apply flex flex-wrap items-center gap-1.5;
+}
+
+.quick-add-example {
+  @apply rounded-md border border-line px-2 py-0.5 font-mono text-xs text-fg-secondary transition-colors hover:border-line-strong hover:text-fg;
+}
+
+.quick-add-log {
+  @apply mt-1 flex flex-col divide-y divide-dotted divide-line-strong border-y border-line text-sm text-fg-secondary;
+}
+
+.quick-add-log li {
+  @apply flex items-center justify-between gap-3 py-1.5;
+}
+
+.quick-add-undo {
+  @apply inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg;
+}
+
+/* A collection card's printed name and its printing under it, as in the search. */
+.collection-card-caption {
+  @apply mt-1.5 min-w-0;
+}
+
+.collection-card-name {
+  @apply truncate text-[15px] leading-tight text-fg;
+  font-family: var(--font-book);
+}
+
+/* How complete a set is: a gilt rule under its heading, filled to the share owned. */
+.set-completion {
+  @apply h-[3px] bg-line;
+}
+
+.set-completion > span {
+  @apply block h-full bg-gilt;
+}
+
+.set-missing-link {
+  @apply flex items-center gap-1.5 px-3 pt-2 pb-1 text-xs font-medium text-accent hover:underline;
+}
+
+/* A list row's copies, changed in place. */
+.collection-list-stepper {
+  @apply inline-flex items-center gap-0.5 rounded-lg border border-line-strong bg-surface-1 p-0.5;
+}
+
+.collection-list-stepper button {
+  @apply flex h-7 w-7 items-center justify-center rounded-md text-xs text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg;
+}

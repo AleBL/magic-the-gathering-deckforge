@@ -87,6 +87,16 @@ function CardSearch({
   } = useCardSearch(i18n.language || 'en', browseFormat);
 
   const [ownership, setOwnership] = useState<OwnershipFilter>('all');
+
+  // A search asked for from another tab: the collection's "see the missing ones" for a set.
+  const pendingSearch = useDeckStore((state) => state.pendingSearch);
+  const setPendingSearch = useDeckStore((state) => state.setPendingSearch);
+  useEffect(() => {
+    if (!pendingSearch) return;
+    setPendingSearch(null);
+    if (pendingSearch.missingOnly) setOwnership('missing');
+    void runPreset(pendingSearch.query, 'name');
+  }, [pendingSearch, setPendingSearch, runPreset]);
   const { apply: applyOwnership } = useCollectionOwnership();
 
   // Page-local: Scryfall has no "cards I own" query, so a page can filter down to nothing.

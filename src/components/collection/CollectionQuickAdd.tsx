@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPlus } from 'react-icons/lu';
+import { LuPlus, LuUndo2 } from 'react-icons/lu';
 import { resolveCollectionCsvRows } from '../../services/collectionCsv';
-import { mergeEntries } from '../../services/collectionService';
+import { incrementOwned, mergeEntries } from '../../services/collectionService';
+import { CollectionEntry } from '../../types/Collection';
 import { parseQuickAdd } from '../../utils/quickAddParse';
 import { logger } from '../../utils/logger';
 
@@ -11,11 +12,24 @@ import { logger } from '../../utils/logger';
  * "mh3 123", "4 mh3 123" or several lines at once. It reuses the CSV resolver, so counts
  * add to what is already owned and missing printings are named back.
  */
+const LOG_SIZE = 6;
+const EXAMPLES = ['mh3 123', '4 mh3 123', 'mh3 123\n2 2xm 127'];
+
 function CollectionQuickAdd() {
   const { t, i18n } = useTranslation();
   const [text, setText] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [report, setReport] = useState<{ tone: 'success' | 'warning' | 'error'; message: string } | null>(null);
+  // What this session added, newest first, each with an Undo: a set and number is easy to
+  // mistype into another card, and a box of cards is catalogued line after line.
+  const [log, setLog] = useState<{ id: number; label: string; entries: CollectionEntry[] }[]>([]);
+
+  const undo = async (id: number) => {
+    const batch = log.find((item) => item.id === id);
+    if (!batch) return;
+    setLog((items) => items.filter((item) => item.id !== id));
+    for (const entry of batch.entries) await incrementOwned(entry.card, -entry.quantity);
+  };
 
   const lines = text.split('\n').length;
 
@@ -31,6 +45,15 @@ function CollectionQuickAdd() {
       const { entries, missing, failure, unreached } = await resolveCollectionCsvRows(rows);
       if (entries.length > 0) await mergeEntries(entries);
       const added = entries.reduce((total, entry) => total + entry.quantity, 0);
+      if (entries.length > 0) {
+        const label = entries
+          .map((entry) => {
+            const printing = [entry.set?.toUpperCase(), entry.card.collector_number].filter(Boolean).join(' ');
+            return `${entry.quantity > 1 ? `${entry.quantity} × ` : ''}${entry.name}${printing ? ` (${printing})` : ''}`;
+          })
+          .join(', ');
+        setLog((items) => [{ id: Date.now(), label, entries }, ...items].slice(0, LOG_SIZE));
+      }
       const notFound = [...missing, ...invalid];
       if (unreached > 0 && entries.length === 0) {
         setReport({
@@ -72,8 +95,9 @@ function CollectionQuickAdd() {
   };
 
   return (
-    // From sm up it sits on the totals' line as field and button: the label and the hint stay
-    // for screen readers (the hint also as the field's tooltip). On a phone both stay visible.
+    // Its own row under the totals: the label, the field and its examples in view, and under them
+    // what this session added. The label used to be for screen readers only, and the syntax only
+    // in a tooltip.
     <form
       className="flex flex-col gap-1.5"
       onSubmit={(event) => {
@@ -84,7 +108,7 @@ function CollectionQuickAdd() {
       <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
         <label
           htmlFor="collection-quick-add"
-          className="text-sm font-medium text-fg-secondary whitespace-nowrap sm:sr-only"
+          className="text-sm font-medium text-fg-secondary whitespace-nowrap sm:pt-2"
         >
           {t('collection.quickAddLabel')}
         </label>
@@ -113,9 +137,17 @@ function CollectionQuickAdd() {
           </button>
         </div>
       </div>
-      <p id="collection-quick-add-hint" className="text-xs text-fg-muted sm:sr-only">
+      <p id="collection-quick-add-hint" className="text-xs text-fg-muted">
         {t('collection.quickAddHint')}
       </p>
+      <div className="quick-add-examples">
+        <span className="text-xs text-fg-muted">{t('collection.quickAddExamples')}</span>
+        {EXAMPLES.map((example) => (
+          <button key={example} type="button" className="quick-add-example" onClick={() => setText(example)}>
+            {example.includes('\n') ? t('collection.quickAddExampleLines') : example}
+          </button>
+        ))}
+      </div>
       {report ? (
         <p
           role="status"
@@ -123,6 +155,19 @@ function CollectionQuickAdd() {
         >
           {report.message}
         </p>
+      ) : null}
+      {log.length > 0 ? (
+        <ul className="quick-add-log" aria-label={t('collection.quickAddLog')}>
+          {log.map((item) => (
+            <li key={item.id}>
+              <span className="min-w-0 truncate">{item.label}</span>
+              <button type="button" className="quick-add-undo" onClick={() => void undo(item.id)}>
+                <LuUndo2 aria-hidden="true" />
+                {t('common.undo')}
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : null}
     </form>
   );

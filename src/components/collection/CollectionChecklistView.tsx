@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBookmark } from 'react-icons/lu';
+import { LuBookmark, LuCheck } from 'react-icons/lu';
 import { CollectionEntry } from '../../types/Collection';
 import { Card } from '../../types/Card';
-import { toggleWishlist } from '../../services/collectionService';
+import { incrementOwned, toggleWishlist } from '../../services/collectionService';
 
 interface CollectionChecklistViewProps {
   entries: CollectionEntry[];
@@ -14,8 +14,10 @@ interface CollectionChecklistViewProps {
  * The densest view: one thin row per card, for working through a box and ticking things off, or
  * checking a want list against what is already here.
  *
- * The checkbox toggles **wishlist**, not ownership. Ownership is a count, so a checkbox meaning
- * "one copy" would quietly destroy the number whenever it was unticked.
+ * The first mark says owned: ticked when there is a copy, and a click on an empty one adds the
+ * first. It never unticks, because ownership is a count and unticking would destroy the number.
+ * The wishlist is the bookmark at the end of the row; it used to be the first square, and read
+ * as "owned".
  */
 export function CollectionChecklistView({ entries, onSelectCard }: CollectionChecklistViewProps) {
   const { t } = useTranslation();
@@ -36,22 +38,19 @@ export function CollectionChecklistView({ entries, onSelectCard }: CollectionChe
     <ul className="rounded-xl border border-line divide-y divide-line overflow-hidden">
       {sorted.map((entry) => (
         <li key={entry.id} className="flex items-center gap-2 px-2 py-1.5 hover:bg-surface-2 transition-colors">
-          {/* A bordered control rather than a bare glyph: as a faint outline it read as
-              decoration and people did not realise the row could be ticked at all. */}
           <button
             type="button"
-            onClick={() => handleToggle(entry)}
-            disabled={pending === entry.id}
-            aria-pressed={entry.wishlist}
-            title={t('collection.wishlist')}
-            aria-label={`${t('collection.wishlist')} — ${entry.card.printed_name || entry.name}`}
-            className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors disabled:opacity-50 ${
-              entry.wishlist
-                ? 'bg-select-soft border-select text-select '
-                : 'bg-surface-1 border-line-strong text-gilt hover:border-select'
+            onClick={() => (entry.quantity > 0 ? onSelectCard(entry.card) : void incrementOwned(entry.card))}
+            aria-pressed={entry.quantity > 0}
+            title={entry.quantity > 0 ? t('collection.owned') : t('collection.markOwned')}
+            aria-label={`${t('collection.owned')} — ${entry.card.printed_name || entry.name}`}
+            className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors ${
+              entry.quantity > 0
+                ? 'bg-gilt border-gilt text-surface-1'
+                : 'bg-surface-1 border-line-strong text-transparent hover:border-gilt'
             }`}
           >
-            <LuBookmark className="text-sm" fill={entry.wishlist ? 'currentColor' : 'none'} />
+            <LuCheck className="text-sm" aria-hidden="true" />
           </button>
 
           <button
@@ -74,6 +73,23 @@ export function CollectionChecklistView({ entries, onSelectCard }: CollectionChe
           >
             {entry.quantity}
           </span>
+          {/* A bordered control rather than a bare glyph: as a faint outline it read as
+              decoration and people did not realise the row could be ticked at all. */}
+          <button
+            type="button"
+            onClick={() => handleToggle(entry)}
+            disabled={pending === entry.id}
+            aria-pressed={entry.wishlist}
+            title={t('collection.wishlist')}
+            aria-label={`${t('collection.wishlist')} — ${entry.card.printed_name || entry.name}`}
+            className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors disabled:opacity-50 ${
+              entry.wishlist
+                ? 'bg-select-soft border-select text-select '
+                : 'bg-surface-1 border-line-strong text-gilt hover:border-select'
+            }`}
+          >
+            <LuBookmark className="text-sm" fill={entry.wishlist ? 'currentColor' : 'none'} />
+          </button>
         </li>
       ))}
     </ul>

@@ -70,6 +70,9 @@ interface DeckStoreState {
    * the tab consumes it once mounted, the same hand-off as `pendingSharedDeck`.
    */
   pendingOpenDeckId: string | null;
+  /** A search another tab asked for (a set's missing cards), run when the search tab opens. */
+  pendingSearch: { query: string; missingOnly: boolean } | null;
+  setPendingSearch: (search: { query: string; missingOnly: boolean } | null) => void;
   setPendingOpenDeckId: (deckId: string | null) => void;
   pendingSearchQuery: string | null;
   setPendingSearchQuery: (query: string | null) => void;
@@ -150,6 +153,8 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
   setPendingSharedDeck: (encoded) => set({ pendingSharedDeck: encoded }),
 
   pendingOpenDeckId: null,
+  pendingSearch: null,
+  setPendingSearch: (search) => set({ pendingSearch: search }),
   setPendingOpenDeckId: (deckId) => set({ pendingOpenDeckId: deckId }),
   pendingSearchQuery: null,
   setPendingSearchQuery: (query) => set({ pendingSearchQuery: query }),

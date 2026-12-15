@@ -470,14 +470,16 @@ test.describe('collection toolbar layout', () => {
     expect(Math.abs(filters - sizes), 'the card size dropped below the filters button').toBeLessThan(30);
   });
 
-  test('the totals and the quick add share a line on a wide screen', async ({ appPage }) => {
+  // The quick add has its own row under the totals, its label and examples in view: squeezed
+  // onto the totals' line its label was for screen readers only and its syntax in a tooltip.
+  test('the quick add sits under the totals with its label in view', async ({ appPage }) => {
     await openTab(appPage, 1440);
 
     const total = await appPage.locator('.collection-stat').first().boundingBox();
     const field = await appPage.getByLabel('Add by set and number').boundingBox();
-    const totalMid = total!.y + total!.height / 2;
-    const fieldMid = field!.y + field!.height / 2;
-    expect(Math.abs(totalMid - fieldMid), 'the quick add wrapped under the totals').toBeLessThan(30);
+    expect(field!.y, 'the quick add is not under the totals').toBeGreaterThan(total!.y + total!.height);
+    await expect(appPage.locator('label[for="collection-quick-add"]')).toBeVisible();
+    await expect(appPage.getByRole('button', { name: '4 mh3 123' })).toBeVisible();
   });
 });
 

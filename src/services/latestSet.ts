@@ -6,6 +6,7 @@ interface ScryfallSet {
   set_type: string;
   released_at?: string;
   digital?: boolean;
+  card_count?: number;
 }
 
 /** Main sets only: a commander deck, a promo or a token set is not "the newest set". */
@@ -36,7 +37,28 @@ export async function fetchLatestSetCode(today: Date = new Date()): Promise<stri
   }
 }
 
-/** Test seam: forget the set found. */
+let sizes: ReadonlyMap<string, number> | null = null;
+
+/**
+ * How many cards each set has, by set code, or null when Scryfall cannot be reached: the
+ * denominator of "12 of 280" in the collection. One request for every set, asked once.
+ */
+export async function fetchSetSizes(): Promise<ReadonlyMap<string, number> | null> {
+  if (sizes) return sizes;
+  try {
+    const response = await fetch(SCRYFALL_API.sets);
+    if (!response.ok) return null;
+    const { data } = (await response.json()) as { data?: ScryfallSet[] };
+    sizes = new Map((data ?? []).filter((set) => set.card_count).map((set) => [set.code, set.card_count ?? 0]));
+    return sizes;
+  } catch (error) {
+    logger.error('Failed to fetch the set sizes:', error);
+    return null;
+  }
+}
+
+/** Test seam: forget the set found and the sizes. */
 export const clearLatestSetCache = () => {
   cached = null;
+  sizes = null;
 };
