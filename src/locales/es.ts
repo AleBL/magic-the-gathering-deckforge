@@ -1027,6 +1027,7 @@ const es = {
       playCardsHint: 'Haz clic en las cartas de tu mano para jugarlas en el campo de batalla.',
       playedCardLog: 'Jugó {{name}}',
       castSpellLog: 'Lanzó {{name}}',
+      actions: 'Acciones',
       discardGameTitle: '¿Cerrar la prueba?',
       discardGameMessage: 'La partida en curso no se guarda.',
       discardGameAction: 'Cerrar y descartar',

@@ -198,11 +198,12 @@ function PlaytestSimulatorContent({
           {/* From lg up the table fits the window: the hand and the bottom bar keep their
               height at the bottom and the battlefield takes what is left, scrolling inside
               itself. Below lg the column scrolls as a whole. */}
-          <div className="flex-1 min-h-0 p-3 sm:p-4 overflow-y-auto lg:overflow-hidden flex flex-col gap-3 sm:gap-4 relative bg-surface-0">
+          <div className="flex-1 min-h-0 p-3 sm:p-4 max-sm:overflow-hidden overflow-y-auto lg:overflow-hidden flex flex-col gap-3 sm:gap-4 relative bg-surface-0">
             <LowLifeWash active={lifeTotal <= 5} />
             <PlaytestParticles />
 
-            <div className="relative flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch z-10 lg:flex-1 lg:min-h-0">
+            {/* On a phone the board scrolls in the space above the hand, which stays in reach. */}
+            <div className="relative flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch z-10 lg:flex-1 lg:min-h-0 max-sm:flex-1 max-sm:min-h-0 max-sm:overflow-y-auto">
               <PlaytestLibraryGraveyard />
               <PlaytestBattlefield />
             </div>

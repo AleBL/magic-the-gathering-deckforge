@@ -1,10 +1,82 @@
 import { useTranslation } from 'react-i18next';
-import { LuArrowRight, LuDices, LuLayers, LuPlus, LuRefreshCw, LuUndo2 } from 'react-icons/lu';
+import {
+  LuArrowRight,
+  LuDices,
+  LuEllipsis,
+  LuEye,
+  LuFileText,
+  LuLayers,
+  LuPlus,
+  LuRefreshCw,
+  LuScanEye,
+  LuUndo2,
+  LuX
+} from 'react-icons/lu';
+import { useState } from 'react';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { usePlaytestContext } from './PlaytestContext';
 import { useRipple } from '../../hooks/useRipple';
 import { Card } from '../../types/Card';
 import useDialog from '../../hooks/useDialog';
 import CustomDialog from '../ui/CustomDialog';
+
+interface PlaytestAction {
+  key: string;
+  icon: typeof LuX;
+  label: string;
+  run: () => void;
+  disabled?: boolean;
+}
+
+/** The playtest's tools on a phone, each with its name, in a sheet over the bottom of the table. */
+function PlaytestActionsSheet({ actions, onClose }: { actions: PlaytestAction[]; onClose: () => void }) {
+  const { t } = useTranslation();
+  const sheetRef = useFocusTrap<HTMLDivElement>(true);
+  useEscapeKey(onClose);
+
+  return (
+    <div
+      className="playtest-actions-backdrop"
+      onPointerDown={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div
+        ref={sheetRef}
+        className="playtest-actions-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="playtest-actions-title"
+      >
+        <div className="flex items-center justify-between pb-2">
+          <h2 id="playtest-actions-title" className="section-label">
+            {t('playtest.actions')}
+          </h2>
+          <button type="button" className="playtest-actions-close" onClick={onClose} aria-label={t('common.close')}>
+            <LuX aria-hidden="true" />
+          </button>
+        </div>
+        <ul className="grid grid-cols-2 gap-2">
+          {actions.map(({ key, icon: Icon, label, run, disabled }) => (
+            <li key={key}>
+              <button
+                type="button"
+                className="playtest-action"
+                disabled={disabled}
+                onClick={() => {
+                  onClose();
+                  run();
+                }}
+              >
+                <Icon className="text-gilt shrink-0" aria-hidden="true" />
+                {label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
 
 export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
   const { t } = useTranslation();
@@ -22,8 +94,11 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
     battlefield,
     graveyard,
     exile,
-    turn
+    turn,
+    setScrySurveilPrompt,
+    setIsLogOpen
   } = usePlaytestContext();
+  const [isActionsOpen, setIsActionsOpen] = useState(false);
   const { dialogState, showConfirm, closeDialog } = useDialog();
 
   // Mulligan and Restart wipe the table; in the middle of a game they ask first.
@@ -71,8 +146,19 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           </kbd>
         </button>
 
-        {/* One group: the moves of a turn. Joined from sm up; on a phone they wrap as buttons. */}
-        <div className="flex flex-wrap sm:flex-nowrap gap-2 sm:gap-0">
+        {/* On a phone the tools are named, in a sheet: as a row of bare icons they could not be
+            told apart. */}
+        <button
+          type="button"
+          className="sm:hidden secondary-button min-h-11 px-4"
+          onClick={() => setIsActionsOpen(true)}
+        >
+          <LuEllipsis aria-hidden="true" />
+          {t('playtest.actions')}
+        </button>
+
+        {/* One group: the moves of a turn, joined. */}
+        <div className="max-sm:hidden flex flex-nowrap gap-0">
           <button
             type="button"
             onClick={(event) => {
@@ -141,7 +227,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="max-sm:hidden flex items-center gap-1">
         <button
           type="button"
           onClick={(event) => {
@@ -166,6 +252,50 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           <span className="max-sm:sr-only">{t('playtest.resetSimulator')}</span>
         </button>
       </div>
+      {isActionsOpen ? (
+        <PlaytestActionsSheet
+          onClose={() => setIsActionsOpen(false)}
+          actions={[
+            {
+              key: 'draw',
+              icon: LuLayers,
+              label: t('playtest.drawCard'),
+              run: handleDrawCard,
+              disabled: library.length === 0
+            },
+            { key: 'shuffle', icon: LuDices, label: t('playtest.shuffle'), run: handleShuffleLibrary },
+            {
+              key: 'untap',
+              icon: LuRefreshCw,
+              label: t('playtest.untapAll'),
+              run: handleUntapAll,
+              disabled: battlefield.length === 0
+            },
+            { key: 'token', icon: LuPlus, label: t('tokens.summonToken'), run: () => setIsTokenModalOpen(true) },
+            { key: 'scry', icon: LuEye, label: t('playtest.scry'), run: () => setScrySurveilPrompt({ type: 'scry' }) },
+            {
+              key: 'surveil',
+              icon: LuScanEye,
+              label: t('playtest.surveil'),
+              run: () => setScrySurveilPrompt({ type: 'surveil' })
+            },
+            {
+              key: 'log',
+              icon: LuFileText,
+              label: t('playtest.playtestLog'),
+              run: () => setIsLogOpen((open: boolean) => !open)
+            },
+            {
+              key: 'mulligan',
+              icon: LuUndo2,
+              label: t('playtest.mulligan'),
+              run: requestMulligan,
+              disabled: isMulliganPhase
+            },
+            { key: 'restart', icon: LuUndo2, label: t('playtest.resetSimulator'), run: requestRestart }
+          ]}
+        />
+      ) : null}
       {dialogState.isOpen ? (
         <CustomDialog
           isOpen={dialogState.isOpen}

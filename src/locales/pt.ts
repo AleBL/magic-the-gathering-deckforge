@@ -1024,6 +1024,7 @@ const pt = {
       playCardsHint: 'Clique nas cartas da sua mão para jogá-las no campo de batalha.',
       playedCardLog: 'Jogou {{name}}',
       castSpellLog: 'Conjurou {{name}}',
+      actions: 'Ações',
       discardGameTitle: 'Fechar o playtest?',
       discardGameMessage: 'A partida em andamento não fica salva.',
       discardGameAction: 'Fechar e descartar',

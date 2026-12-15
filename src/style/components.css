@@ -1225,3 +1225,27 @@ html.dark .deck-header-cover {
 .collection-list-stepper button {
   @apply flex h-7 w-7 items-center justify-center rounded-md text-xs text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg;
 }
+
+/* The playtest on a phone: counts in gilt in one line, and the tools in a named sheet over the
+   bottom of the table (inside the playtest, which sits above every other layer). */
+.playtest-count {
+  @apply font-semibold text-gilt;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.playtest-actions-backdrop {
+  @apply absolute inset-0 z-[var(--z-playtest-dialog)] flex items-end bg-black/50;
+}
+
+.playtest-actions-sheet {
+  @apply w-full rounded-t-2xl border-t-2 border-gilt bg-surface-1 p-4 pb-[max(1rem,env(safe-area-inset-bottom))];
+}
+
+.playtest-actions-close {
+  @apply flex h-11 w-11 items-center justify-center rounded-lg text-fg-secondary hover:bg-surface-2;
+}
+
+.playtest-action {
+  @apply flex min-h-12 w-full items-center gap-2 rounded-xl border border-line-strong bg-surface-1 px-3 text-left text-sm font-medium text-fg transition-colors hover:bg-surface-2 disabled:opacity-40;
+}

@@ -1019,6 +1019,7 @@ const en = {
       playCardsHint: 'Click cards in your hand to play them on the battlefield',
       playedCardLog: 'Played {{name}}',
       castSpellLog: 'Cast {{name}}',
+      actions: 'Actions',
       discardGameTitle: 'Close the playtest?',
       discardGameMessage: 'The game in progress is not saved.',
       discardGameAction: 'Close and discard',

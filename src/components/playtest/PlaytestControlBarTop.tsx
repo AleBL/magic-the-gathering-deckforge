@@ -141,7 +141,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             onClick={() => setIsLogOpen((prev: boolean) => !prev)}
             title={t('playtest.toggleLogPanel')}
             aria-pressed={isLogOpen}
-            className={`min-h-[44px] sm:min-h-0 sm:h-9 px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer min-w-[44px] ${
+            className={`max-sm:hidden min-h-[44px] sm:min-h-0 sm:h-9 px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer min-w-[44px] ${
               isLogOpen
                 ? 'bg-select-soft border-select text-fg'
                 : 'bg-surface-1 border-line-strong text-fg hover:bg-surface-2'
@@ -155,13 +155,14 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={() => setIsShortcutsOpen((prev: boolean) => !prev)}
             title={`${t('playtest.shortcuts')} (?)`}
-            className="min-h-[44px] sm:min-h-0 sm:h-9 px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer min-w-[44px] bg-surface-1 border-line-strong text-fg hover:bg-surface-2"
+            className="max-sm:hidden min-h-[44px] sm:min-h-0 sm:h-9 px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer min-w-[44px] bg-surface-1 border-line-strong text-fg hover:bg-surface-2"
           >
             <LuKeyboard className="text-sm shrink-0 text-gilt" />
             <span className="hidden md:inline">{t('playtest.shortcuts')}</span>
           </button>
 
-          <div className="flex gap-2">
+          {/* On a phone scry, surveil, the log and the shortcuts are in the Actions sheet. */}
+          <div className="flex gap-2 max-sm:hidden">
             <button
               type="button"
               onClick={() => setScrySurveilPrompt({ type: 'scry' })}
@@ -181,6 +182,21 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
           </div>
         </div>
       </div>
+      {/* On a phone the counts the wide bar spreads out, in one line under it. */}
+      <p className="sm:hidden mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm text-fg-secondary">
+        <span>
+          {t('playtest.turnLabel', { turn: '' }).trim()} <strong className="playtest-count">{turn}</strong>
+        </span>
+        <span>
+          {t('playtest.library')} <strong className="playtest-count">{library.length}</strong>
+        </span>
+        <span>
+          {t('playtest.hand')} <strong className="playtest-count">{hand.length}</strong>
+        </span>
+        <span>
+          {t('playtest.graveyard')} <strong className="playtest-count">{graveyard.length}</strong>
+        </span>
+      </p>
 
       <button
         type="button"

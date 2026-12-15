@@ -166,7 +166,7 @@ export function PlaytestHand() {
 
   return (
     <div
-      className={`shrink-0 rounded-2xl p-3 transition-colors duration-150 ${
+      className={`shrink-0 rounded-2xl p-3 max-sm:max-h-[42%] max-sm:overflow-y-auto transition-colors duration-150 ${
         dragOverZone === 'hand'
           ? 'border-2 border-dashed border-success bg-success-soft shadow-lg ring-2 ring-success/40'
           : 'border-[1.5px] border-dashed border-gilt/60'
