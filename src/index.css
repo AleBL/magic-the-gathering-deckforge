@@ -9,16 +9,19 @@
 @import './style/deck-stack-view.css';
 @import './style/motion-effects.css';
 
-/* Cinzel Decorative draws old-style figures, where "01" reads as "OI". This face lends it
-   Cinzel's digits only (unicode-range), so a decorative title keeps its capitals and reads
-   its numbers. Listed first in --font-decor. */
+/* The digits for the Cinzel faces. Cinzel Decorative draws old-style figures, where "01" reads
+   as "OI", and Cinzel's own 1 has no flag, so "Turn 1" and a count of 1 read as a capital I.
+   This face lends them Alegreya's lining digits only (unicode-range), scaled to Cinzel's
+   capitals, so titles, counts and figures keep their letters and read their numbers. Listed
+   first in --font-display and --font-decor. */
 @font-face {
   font-family: 'Grimoire Figures';
   font-style: normal;
   font-weight: 400 900;
   font-display: swap;
-  src: url('../node_modules/@fontsource-variable/cinzel/files/cinzel-latin-wght-normal.woff2') format('woff2');
+  src: url('../node_modules/@fontsource-variable/alegreya/files/alegreya-latin-wght-normal.woff2') format('woff2');
   unicode-range: U+0030-0039;
+  size-adjust: 112%;
 }
 
 /* Dark mode via class strategy */

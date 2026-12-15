@@ -64,10 +64,10 @@
   /* Alegreya Sans: the interface. A humanist sans from the same family as the book text. */
   --font-sans: 'Alegreya Sans', ui-sans-serif, system-ui, sans-serif;
   /* Cinzel: titles, section names, counts and the format chips. Roman capitals, so it never
-     needs text-transform. */
-  --font-display: 'Cinzel Variable', ui-serif, Georgia, serif;
-  /* Cinzel Decorative: the wordmark and the open deck's title only, its digits from Cinzel
-     (index.css, 'Grimoire Figures'). */
+     needs text-transform. Its digits come from 'Grimoire Figures' (index.css). */
+  --font-display: 'Grimoire Figures', 'Cinzel Variable', ui-serif, Georgia, serif;
+  /* Cinzel Decorative: the wordmark and the open deck's title only, its digits from
+     'Grimoire Figures' (index.css). */
   --font-decor: 'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', ui-serif, Georgia, serif;
   /* Alegreya: the book's text, for deck names in the contents and card names in the list. */
   --font-book: 'Alegreya Variable', ui-serif, Georgia, serif;
