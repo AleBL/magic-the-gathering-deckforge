@@ -39,21 +39,21 @@ function DeckCommandersHeader({
 
   if (commanders.length === 0) return null;
 
-  const countBadge = (
-    <span className="text-xs bg-warning-soft px-2 py-0.5 rounded-full text-warning">{commanders.length}</span>
-  );
-
+  // A section of the deck like the others: its name in the rubric, a gilt rule and the count.
+  // It used to be an amber box with a stripe down its rows, a card inside the deck's card.
   const header = (
-    <h4 className="text-sm font-semibold text-warning flex items-center gap-1.5 border-b border-warning/40 pb-1.5 select-none">
-      <LuCrown className="text-warning shrink-0 text-sm" />
-      <span>{t('cardDetails.commanders')}</span>
-      {countBadge}
+    <h4 className="deck-group-heading">
+      <span className="section-label flex items-center gap-1.5">
+        <LuCrown className="text-gilt shrink-0 text-base" aria-hidden="true" />
+        {t('cardDetails.commanders')}
+      </span>
+      <span className="section-count">{commanders.length}</span>
     </h4>
   );
 
   if (viewMode === 'grid') {
     return (
-      <div className="space-y-3 mb-6 bg-warning-soft p-4 rounded-xl border border-warning/40 shadow-sm">
+      <div className="space-y-3 mb-6">
         {header}
         <CardGrid
           cards={commanders}
@@ -73,7 +73,7 @@ function DeckCommandersHeader({
   const uniqueCommanders = groupCardsByUnique(commanders);
 
   return (
-    <div className="space-y-2 mb-6 bg-warning-soft p-4 rounded-xl border border-warning/40 shadow-sm text-left">
+    <div className="space-y-2 mb-6 text-left">
       {header}
       <div className="deck-list-compact">
         {uniqueCommanders.map(({ count, card }) => {
@@ -83,7 +83,7 @@ function DeckCommandersHeader({
                 role="button"
                 tabIndex={0}
                 aria-label={card.printed_name || card.name}
-                className="deck-list-row border-l-2 border-warning group bg-warning-soft hover:bg-warning-soft"
+                className="deck-list-row group"
                 onClick={() => onCardSelect(card)}
                 onKeyDown={(e) => {
                   if (e.target !== e.currentTarget) return;
@@ -99,7 +99,7 @@ function DeckCommandersHeader({
                 {/* The name keeps room of its own: beside the tag, the cost and the edit buttons it
                     shrank to "Atra…", and on a phone the cost ran over the tag. */}
                 <div className="flex flex-1 items-center min-w-0 overflow-hidden pr-2">
-                  <span className="quantity-badge bg-warning-soft text-warning border-warning/40">{count}x</span>
+                  <span className="deck-card-qty text-fg-secondary w-6 shrink-0 text-center">{count}</span>
                   <span className="min-w-[6rem] font-semibold truncate text-sm text-fg hover:text-accent transition-colors">
                     {card.printed_name || card.name}
                   </span>
@@ -120,10 +120,7 @@ function DeckCommandersHeader({
                   {isRemovable && (
                     // Only guards against triggering the row's onCardSelect; the buttons inside are the real interactive surface.
                     // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-                    <div
-                      className="commander-row-actions items-center gap-1"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <div className="commander-row-actions items-center gap-1" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={() => onToggleCommander(card)}

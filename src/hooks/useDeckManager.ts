@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useCallback, useEffect, useState } from 'react';
+import { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Card } from '../types/Card';
 import { Deck, DeckFormat } from '../types/Deck';
@@ -23,7 +23,8 @@ export default function useDeckManager(
   editingDeckFormat: DeckFormat,
   onCancelEdit: () => void
 ) {
-  const savedDecks = useLiveQuery(() => db.decks.toArray()) || [];
+  const liveDecks = useLiveQuery(() => db.decks.toArray());
+  const savedDecks = useMemo(() => liveDecks ?? [], [liveDecks]);
   const [selectedDeck, setSelectedDeckState] = useState<Deck | null>(null);
   const setSelectedDeck = useCallback<Dispatch<SetStateAction<Deck | null>>>((next) => {
     setSelectedDeckState((previous) => {

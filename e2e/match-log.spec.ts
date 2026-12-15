@@ -10,6 +10,7 @@ test.describe('match log', () => {
     await appPage.getByRole('button', { name: 'My decks' }).click();
     await appPage.getByText('Burn', { exact: true }).first().click();
     await appPage.getByRole('tab', { name: /^Analysis$/ }).click();
+    await appPage.getByRole('button', { name: 'Games', exact: true }).click();
 
     await expect(appPage.getByText(/No games logged yet/)).toBeVisible();
     await appPage.getByLabel('Opponent').fill('Mono-red');
@@ -29,6 +30,7 @@ test.describe('match log', () => {
     await appPage.getByRole('button', { name: 'My decks' }).click();
     await appPage.getByText('Burn', { exact: true }).first().click();
     await appPage.getByRole('tab', { name: /^Analysis$/ }).click();
+    await appPage.getByRole('button', { name: 'Games', exact: true }).click();
     await expect(appPage.getByRole('table', { name: 'By matchup' })).toBeVisible();
   });
 });

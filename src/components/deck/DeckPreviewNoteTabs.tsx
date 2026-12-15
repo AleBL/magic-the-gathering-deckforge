@@ -11,7 +11,8 @@ interface DeckPreviewNoteTabsProps {
    * Set in the two-pane editor, where Analysis opens in a window instead of below. It is then
    * a button that says so, not a tab: a tab that opens a dialog announces the wrong thing.
    */
-  readonly statsOpensDialog: boolean;
+  /** In the two-pane editor the analysis lives in the left pane, so the deck has no tab for it. */
+  readonly hideAnalysis: boolean;
   /** Prefix for the tab ids; the panel below is labelled by the selected tab. */
   readonly idPrefix: string;
   readonly panelId: string;
@@ -25,7 +26,7 @@ export const noteTabId = (idPrefix: string, tab: DeckPreviewNoteTab) => `${idPre
 /** The cards / analysis / notes tab bar above a deck's content. */
 export function DeckPreviewNoteTabs({
   activeNoteTab,
-  statsOpensDialog,
+  hideAnalysis,
   idPrefix,
   panelId,
   onSelectCardsTab,
@@ -58,16 +59,11 @@ export function DeckPreviewNoteTabs({
         <button {...tabProps('cards', onSelectCardsTab)}>
           <LuLayers className="text-sm" aria-hidden="true" /> {t('deck.tabCards')}
         </button>
-        {statsOpensDialog ? null : <button {...tabProps('stats', onSelectStatsTab)}>{analysisLabel}</button>}
+        {hideAnalysis ? null : <button {...tabProps('stats', onSelectStatsTab)}>{analysisLabel}</button>}
         <button {...tabProps('notes', onSelectNotesTab)}>
           <LuPencil className="text-sm" aria-hidden="true" /> {t('deck.tabNotes')}
         </button>
       </div>
-      {statsOpensDialog ? (
-        <button type="button" aria-haspopup="dialog" onClick={onSelectStatsTab} className="deck-content-tab">
-          {analysisLabel}
-        </button>
-      ) : null}
     </div>
   );
 }

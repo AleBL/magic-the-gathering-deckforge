@@ -10,6 +10,7 @@ test.describe('sample hand', () => {
 
     await appPage.getByRole('button', { name: 'My decks' }).click();
     await appPage.getByRole('button', { name: /^Analysis$/ }).click();
+    await appPage.getByRole('button', { name: 'Sample hand', exact: true }).click();
 
     const hand = appPage.getByRole('list', { name: 'Sample hand' });
     await expect(hand.getByRole('listitem')).toHaveCount(7);

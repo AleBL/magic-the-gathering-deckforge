@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useId, useMemo, useRef, useState } from 'react';
+import { lazy, ReactNode, Suspense, useCallback, useId, useMemo, useRef } from 'react';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { useTranslation } from 'react-i18next';
 import { LuLayers } from 'react-icons/lu';
@@ -22,10 +22,12 @@ import { DeckStatsFilteredCards } from '../deck/DeckStatsFilteredCards';
 import { DeckCollectionSummary } from '../deck/DeckCollectionSummary';
 import CardDetailModal from '../card/CardDetailModal';
 import DeckPreviewOverlays from './DeckPreviewOverlays';
-import DeckStatsModal from './DeckStatsModal';
+import { createPortal } from 'react-dom';
+import { useEditorPane } from './editorPaneContext';
 import { DeckPreviewNoteTabs, noteTabId } from './DeckPreviewNoteTabs';
 import { DeckPreviewZoneCards } from './DeckPreviewZoneCards';
 import { useDeckStore } from '../../store/useDeckStore';
+import { DeckCurveStrip } from './DeckCurveStrip';
 
 const DeckStats = lazy(() => import('../stats/DeckStats'));
 
@@ -63,6 +65,31 @@ interface DeckPreviewProps {
   isDeckListShown?: boolean;
 }
 
+/** The editor's analysis, rendered into the left pane when that pane shows it. */
+function EditorPaneAnalysis({
+  cards,
+  onApplySuggestedLands,
+  renderFilteredCards
+}: {
+  cards: Card[];
+  onApplySuggestedLands?: (landCounts: Record<string, number>) => void;
+  renderFilteredCards: (cards: Card[]) => ReactNode;
+}) {
+  const { t } = useTranslation();
+  const pane = useEditorPane();
+  if (!pane || pane.leftView !== 'analysis' || !pane.analysisSlot) return null;
+  return createPortal(
+    <Suspense fallback={<div className="p-8 text-center text-fg-muted">{t('common.loading')}...</div>}>
+      <DeckStats
+        currentDeck={cards}
+        onApplySuggestedLands={onApplySuggestedLands}
+        renderFilteredCards={renderFilteredCards}
+      />
+    </Suspense>,
+    pane.analysisSlot
+  );
+}
+
 function DeckPreview({
   selectedDeck,
   currentDeck,
@@ -92,7 +119,6 @@ function DeckPreview({
   const editingDeckName = useDeckStore((state) => state.editingDeck.deckName);
   // While editing, the deck lives in a narrow pane, so stats open in a wide
   // modal instead of the cramped inline tab.
-  const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
 
   const {
     viewMode,
@@ -235,10 +261,11 @@ function DeckPreview({
     : activeFormat || DeckFormatType.FREEFORM;
   // A saved deck always shows its summary; the working deck only once it holds something.
   const showSummary = Boolean(selectedDeck) || currentDeck.length > 0;
-  // In the editor Analysis opens a window, so a "stats" tab left over from the saved-deck view
-  // shows the cards, and the Cards tab has to say so.
-  const statsOpensDialog = !selectedDeck && Boolean(editingDeckId);
-  const shownNoteTab = statsOpensDialog && activeNoteTab === 'stats' ? 'cards' : activeNoteTab;
+  // In the two-pane editor the analysis takes the left pane, beside the deck, so the deck's own
+  // tabs are Cards and Notes; a "stats" tab left over from the saved-deck view shows the cards.
+  const editorPane = useEditorPane();
+  const analysisInPane = !selectedDeck && Boolean(editingDeckId) && editorPane !== null;
+  const shownNoteTab = analysisInPane && activeNoteTab === 'stats' ? 'cards' : activeNoteTab;
   const noteTabsId = useId();
   // A saved deck keeps Playtest and Edit in view and everything else in one More menu, the view
   // options included: their panel hangs from that menu's button.
@@ -305,13 +332,16 @@ function DeckPreview({
         </div>
       ) : null}
 
+      {/* While building, the curve and the counts stay above the list. */}
+      {analysisInPane && activeCards.length > 0 ? <DeckCurveStrip cards={activeCards} /> : null}
+
       <DeckPreviewNoteTabs
         activeNoteTab={shownNoteTab}
-        statsOpensDialog={statsOpensDialog}
+        hideAnalysis={analysisInPane}
         idPrefix={noteTabsId}
         panelId={notePanelId}
         onSelectCardsTab={() => setActiveNoteTab('cards')}
-        onSelectStatsTab={() => (statsOpensDialog ? setIsStatsModalOpen(true) : setActiveNoteTab('stats'))}
+        onSelectStatsTab={() => setActiveNoteTab('stats')}
         onSelectNotesTab={() => setActiveNoteTab('notes')}
       />
 
@@ -361,11 +391,10 @@ function DeckPreview({
         )}
       </div>
 
-      {!selectedDeck && isStatsModalOpen ? (
-        <DeckStatsModal
+      {analysisInPane ? (
+        <EditorPaneAnalysis
           cards={activeCards}
           onApplySuggestedLands={onApplySuggestedLands}
-          onClose={() => setIsStatsModalOpen(false)}
           renderFilteredCards={renderStatsFilteredCards}
         />
       ) : null}

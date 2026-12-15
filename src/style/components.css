@@ -1016,3 +1016,86 @@ html.dark .deck-header-cover {
 .deck-spine-tab.deck-spine-tab-folded {
   left: 0.375rem;
 }
+
+/* The editor's curve strip: a small mana curve in gilt beside the counts that matter while
+   building, ruled off from the list below. */
+.deck-curve-strip {
+  @apply mb-4 flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-line pb-3;
+}
+
+.deck-curve-strip-curve {
+  @apply m-0 grid h-[4.5rem] grid-cols-8 items-end gap-1;
+  width: 13rem;
+}
+
+.deck-curve-strip-step {
+  @apply flex h-full flex-col items-center justify-end;
+}
+
+.deck-curve-strip-bar {
+  @apply block w-full min-h-[2px] max-h-[2.5rem] rounded-t-sm bg-gilt;
+}
+
+.deck-curve-strip-count,
+.deck-curve-strip-value {
+  @apply text-xs leading-tight;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.deck-curve-strip-count {
+  @apply mb-0.5 text-fg-secondary;
+}
+
+.deck-curve-strip-value {
+  @apply mt-0.5 text-fg-muted;
+}
+
+.deck-curve-strip-facts {
+  @apply flex flex-wrap gap-x-6 gap-y-2;
+}
+
+.deck-curve-strip-facts dt {
+  @apply text-xs text-fg-muted;
+}
+
+.deck-curve-strip-facts dd {
+  @apply text-xl leading-tight text-gilt;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.deck-curve-strip-of {
+  @apply ml-1 text-sm text-fg-muted;
+  font-family: var(--font-sans);
+}
+
+/* The editor's left pane switches between the search and the deck's analysis, so the analysis
+   sits beside the deck it describes instead of in a window over it. */
+.deck-edit-left-switch {
+  @apply mx-4 mt-3 mb-1 flex w-fit gap-1 rounded-xl border border-line bg-surface-1 p-1 sm:mx-6;
+}
+
+.deck-edit-left-option {
+  @apply flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-fg-secondary transition-colors hover:text-fg;
+}
+
+.deck-edit-left-option[aria-pressed='true'] {
+  @apply bg-select-soft text-fg ring-1 ring-select;
+}
+
+.deck-edit-analysis {
+  @apply block p-4 sm:p-6;
+}
+
+/* The analysis's chapters: a row of names, the open one in the selection's sea green. */
+.analysis-chapters {
+  @apply mb-7 flex flex-wrap gap-1.5 border-b border-line pb-3;
+}
+
+.analysis-chapter {
+  @apply min-h-9 rounded-full border border-line-strong px-3.5 text-sm text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg;
+}
+
+.analysis-chapter[aria-pressed='true'] {
+  @apply border-select bg-select-soft text-fg;
+}
