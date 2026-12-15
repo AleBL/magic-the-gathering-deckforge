@@ -187,24 +187,11 @@ export const DeckListItem = memo(function DeckListItem({
   };
 
   return (
+    // The entry is not itself a button: the deck's name is, stretched over the whole entry
+    // (.deck-box-open), so the more-actions button sits beside it instead of inside a button.
     <div
       ref={boxRef}
-      role="button"
-      tabIndex={0}
-      onClick={() => onSelect(deck)}
-      onDoubleClick={() => onActivate?.(deck)}
-      onKeyDown={(e) => {
-        // Only the row's own keys: Enter on the menu button inside used to select the deck
-        // instead of opening the menu.
-        if (e.target !== e.currentTarget) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          // Enter is the keyboard equivalent of the double-click shortcut; Space just selects.
-          if (e.key === 'Enter' && onActivate) onActivate(deck);
-          else onSelect(deck);
-        }
-      }}
-      className={`deck-box ${isCover ? 'deck-box-cover' : 'deck-box-entry'} cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-focus ${isSelected ? 'deck-box-active' : 'deck-box-inactive'}`}
+      className={`deck-box ${isCover ? 'deck-box-cover' : 'deck-box-entry'} cursor-pointer ${isSelected ? 'deck-box-active' : 'deck-box-inactive'}`}
     >
       {/* In the contents the cover is a band fading in behind the right of the row, so the
           whole library still fits on screen; below lg the row drops it and stays text only. */}
@@ -220,7 +207,22 @@ export const DeckListItem = memo(function DeckListItem({
 
       <div className="deck-box-body min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="deck-box-title-compact">{deck.name}</p>
+          <button
+            type="button"
+            className="deck-box-open deck-box-title-compact text-left"
+            aria-current={isSelected ? 'true' : undefined}
+            onClick={() => onSelect(deck)}
+            onDoubleClick={() => onActivate?.(deck)}
+            onKeyDown={(e) => {
+              // Enter is the keyboard equivalent of the double-click shortcut; Space just selects.
+              if (e.key === 'Enter' && onActivate) {
+                e.preventDefault();
+                onActivate(deck);
+              }
+            }}
+          >
+            {deck.name}
+          </button>
           {isEditing && <span className="deck-list-item-editing-badge" title={t('deck.editingDeck')} />}
         </div>
         <div className="deck-list-item-meta pointer-events-none">

@@ -221,6 +221,27 @@ html.dark .import-export-dropdown {
   @apply line-clamp-2 break-words text-[15px] font-medium leading-snug text-fg;
 }
 
+/* The deck's name is the entry's button; its hit area covers the whole entry, and the entry
+   shows its focus ring. The more-actions button stays above it. */
+.deck-box-open {
+  @apply cursor-pointer outline-none;
+}
+
+.deck-box-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.deck-box:has(.deck-box-open:focus-visible) {
+  @apply ring-2 ring-focus;
+}
+
+.deck-box-menu {
+  z-index: 1;
+}
+
 /* The all-decks shelf: the cover is the entry, its name and format under it, no box around
    either. The open deck keeps the selection's sea-green edge round its cover. */
 .deck-box-cover {
@@ -516,7 +537,7 @@ body {
 
 /* A saved deck's name keeps to one line beside its actions; its format and size sit under it. */
 .deck-title-line {
-  @apply lg:text-[26px] line-clamp-1;
+  @apply lg:text-deck-name line-clamp-1;
 }
 
 /* The deck's cover art behind its pinned header, fading out toward the name. It sits under the
