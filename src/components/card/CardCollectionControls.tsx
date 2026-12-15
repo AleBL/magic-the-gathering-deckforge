@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBookmark, LuMinus, LuPlus } from 'react-icons/lu';
+import { LuBookmark, LuMinus, LuPackageOpen, LuPlus } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { useCardCollection } from '../../hooks/useCardCollection';
 
@@ -19,9 +19,16 @@ interface CardCollectionControlsProps {
    * a "– N +" on a result reads as the quantity in the deck while it changes the collection.
    */
   readOnly?: boolean;
+  /** In a row beside the Add button: icons only, the owned button with the collection's icon. */
+  compact?: boolean;
 }
 
-export function CardCollectionControls({ card, variant = 'overlay', readOnly = false }: CardCollectionControlsProps) {
+export function CardCollectionControls({
+  card,
+  variant = 'overlay',
+  readOnly = false,
+  compact = false
+}: CardCollectionControlsProps) {
   const { t } = useTranslation();
   const { quantity, totalOwned, wishlist, increment, decrement, toggleWishlist } = useCardCollection(card);
   const wishlistLabelId = useId();
@@ -45,10 +52,18 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
       // beside the owned control, not pushed to the far edge of a wide card. "Owned" beside the
       // stepper needs about 14rem with the wishlist's word: below that (the M size) it clipped
       // the stepper's "+", so it shows from G up, as the small size never showed it.
-      <div className="@container hidden sm:flex items-center gap-1.5 mt-1.5 min-w-0">
+      <div
+        className={
+          compact
+            ? 'hidden sm:flex items-center gap-1 shrink-0'
+            : '@container hidden sm:flex items-center gap-1.5 mt-1.5 min-w-0'
+        }
+      >
         {quantity > 0 ? (
           <div className="flex items-center gap-0.5 h-8 pl-1 @[11rem]:pl-2.5 pr-[3px] rounded-lg border border-line-strong bg-surface-1">
-            <span className="hidden @[14.5rem]:inline mr-1 text-sm font-medium text-fg-secondary">
+            <span
+              className={compact ? 'sr-only' : 'hidden @[14.5rem]:inline mr-1 text-sm font-medium text-fg-secondary'}
+            >
               {t('collection.owned')}
             </span>
             <button
@@ -79,8 +94,14 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
             aria-label={t('collection.markOwned')}
             className="h-8 px-2.5 rounded-lg border border-line-strong bg-surface-1 flex items-center gap-1 text-sm font-medium text-fg hover:border-primary transition-colors"
           >
-            <LuPlus className="text-xs text-primary shrink-0" aria-hidden="true" />
-            <span className="hidden @[8rem]:inline">{t('collection.owned')}</span>
+            {/* Beside Add, a second "+" read as another way to add to the deck: compact, the
+                button takes the collection's own icon. */}
+            {compact ? (
+              <LuPackageOpen className="text-sm text-fg-secondary shrink-0" aria-hidden="true" />
+            ) : (
+              <LuPlus className="text-xs text-primary shrink-0" aria-hidden="true" />
+            )}
+            <span className={compact ? 'sr-only' : 'hidden @[8rem]:inline'}>{t('collection.owned')}</span>
           </button>
         )}
 
@@ -97,7 +118,7 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
           }`}
         >
           {wishlistIcon}
-          <span className="hidden @[11rem]:inline">{t('collection.wishShort')}</span>
+          <span className={compact ? 'sr-only' : 'hidden @[11rem]:inline'}>{t('collection.wishShort')}</span>
         </button>
       </div>
     );

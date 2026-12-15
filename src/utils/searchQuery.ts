@@ -57,6 +57,7 @@ export function buildFilterTerms(filters: SearchFilters): string[] {
   if (filters.excludeText.trim()) terms.push(`-${oracleMatch(filters.excludeText)}`);
   if (filters.keyword) terms.push(`kw:${quotePhrase(filters.keyword)}`);
   if (filters.oracleTag) terms.push(`otag:${filters.oracleTag}`);
+  if (filters.format) terms.push(`f:${filters.format}`);
 
   const power = buildComparison('pow', filters.power);
   if (power) terms.push(power);

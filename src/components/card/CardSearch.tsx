@@ -6,6 +6,8 @@ import { LuFilter, LuSearch } from 'react-icons/lu';
 import CardGrid, { CardHoverHandler } from './CardGrid';
 import { CardHoverZoom } from './CardHoverZoom';
 import { SearchStartShelf } from './SearchStartShelf';
+import { SearchAddTarget } from './SearchAddTarget';
+import { SearchSyntaxHelp } from './SearchSyntaxHelp';
 import { useEnglishPrices } from '../../hooks/search/useEnglishPrices';
 import CardSizeSelector from './CardSizeSelector';
 import CollectionFilterSelector from './CollectionFilterSelector';
@@ -23,6 +25,8 @@ import ErrorState from '../ui/ErrorState';
 import EmptyState from '../ui/EmptyState';
 import { APP_EVENTS, onAppEvent } from '../../constants/appEvents';
 import { useDeckStore } from '../../store/useDeckStore';
+import { DeckFormatType } from '../../types/enums';
+import { formatLabelKey } from '../../utils/formatLabel';
 
 interface CardSearchProps {
   onAddToDeck?: (card: Card) => void;
@@ -56,6 +60,11 @@ function CardSearch({
     return counts;
   }, [openDeckCards]);
   const addTargetName = openDeckId ? openDeckName || t('deck.unnamedDeck') : null;
+  // While a deck with a format is edited, the empty search browses that format's staples: a
+  // Modern deck used to start on "Popular in Commander".
+  const openDeckFormat = useDeckStore((state) => state.editingDeck.deckFormat);
+  const browseFormat =
+    openDeckId && openDeckFormat && openDeckFormat !== DeckFormatType.FREEFORM ? openDeckFormat : 'commander';
   const [cardSize, setCardSize] = useState<CardSize>(defaultCardSize);
 
   const {
@@ -75,7 +84,7 @@ function CardSearch({
     buildQuery,
     runPreset,
     isBrowsing
-  } = useCardSearch(i18n.language || 'en');
+  } = useCardSearch(i18n.language || 'en', browseFormat);
 
   const [ownership, setOwnership] = useState<OwnershipFilter>('all');
   const { apply: applyOwnership } = useCollectionOwnership();
@@ -141,6 +150,12 @@ function CardSearch({
               onChange={setSearchQuery}
               onSubmit={(text) => loadFirstPage(buildQuery(text))}
               inputRef={searchInputRef}
+            />
+            <SearchSyntaxHelp
+              onPick={(query) => {
+                setSearchQuery(query);
+                searchInputRef.current?.focus();
+              }}
             />
             <button
               onClick={() => {
@@ -232,6 +247,7 @@ function CardSearch({
             </div>
           </div>
 
+          <SearchAddTarget />
           {/* What the advanced panel is filtering by, at every width: on a phone the panel lives
               in a sheet, so this is the only place the active filters show. */}
           <ActiveFilterChips
@@ -299,7 +315,11 @@ function CardSearch({
             <>
               <SearchStartShelf onSearch={(query, order) => void runPreset(query, order)} />
               <h2 className="deck-group-heading search-browse-heading">
-                <span className="section-label">{t('search.browseTitle')}</span>
+                <span className="section-label">
+                  {browseFormat === 'commander'
+                    ? t('search.browseTitle')
+                    : t('search.browseTitleFormat', { format: t(formatLabelKey(browseFormat)) })}
+                </span>
               </h2>
             </>
           ) : null}

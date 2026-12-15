@@ -18,7 +18,8 @@ export const EMPTY_SEARCH_FILTERS: SearchFilters = {
   keyword: '',
   oracleTag: '',
   power: '',
-  toughness: ''
+  toughness: '',
+  format: ''
 };
 
 export const TOAST_DURATION_MS = 2500;

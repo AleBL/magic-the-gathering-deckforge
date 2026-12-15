@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { LuExternalLink } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { GATHERER_FAVICON_URL, SCRYFALL_FAVICON_URL } from '../../constants/urls';
+import { useDeckStore } from '../../store/useDeckStore';
 
 interface CardDetailActionsProps {
   card: Card;
@@ -12,6 +13,11 @@ interface CardDetailActionsProps {
 
 export function CardDetailActions({ card, isDeckCard, isToken, onAddCardToDeck }: CardDetailActionsProps) {
   const { t } = useTranslation();
+  // The button says where the card goes: "+ Deck" left it to a toast after the click.
+  const targetId = useDeckStore((state) => state.editingDeck.deckId);
+  const targetName = useDeckStore((state) => state.editingDeck.deckName);
+  const target = targetId ? targetName || t('deck.unnamedDeck') : null;
+  const addLabel = target ? t('cardDetails.addToDeckNamed', { deck: target }) : t('cardDetails.addToDeckNew');
 
   return (
     // The dialog's footer, below its scroller: the card sheet scrolls through art, text and
@@ -58,9 +64,10 @@ export function CardDetailActions({ card, isDeckCard, isToken, onAddCardToDeck }
         <button
           type="button"
           onClick={onAddCardToDeck}
-          className="primary-button text-sm py-2 px-5 ml-auto shadow-md flex items-center gap-2 font-semibold"
+          className="primary-button text-sm py-2 px-5 ml-auto shadow-md flex items-center gap-2 font-semibold min-w-0 max-w-[60%]"
+          title={addLabel}
         >
-          {t('cardDetails.addToDeck')}
+          <span className="truncate">{addLabel}</span>
         </button>
       )}
     </div>

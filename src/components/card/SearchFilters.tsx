@@ -9,6 +9,9 @@ import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { usePendingAction } from '../../hooks/usePendingAction';
 import BottomSheet from '../ui/BottomSheet';
+import { useDeckStore } from '../../store/useDeckStore';
+import { DECK_FORMATS, DeckFormatType } from '../../types/enums';
+import { formatLabelKey } from '../../utils/formatLabel';
 
 interface SearchFiltersProps {
   filters: SearchFiltersType;
@@ -51,6 +54,16 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
   usePendingAction({
     'open-search-filters': () => setIsExpanded(true)
   });
+
+  // The formats the app validates, the deck being edited first so its cards are one click away.
+  const deckFormat = useDeckStore((state) =>
+    state.editingDeck.deckId && state.editingDeck.deckFormat !== DeckFormatType.FREEFORM
+      ? state.editingDeck.deckFormat
+      : null
+  );
+  const formatChoices: string[] = deckFormat
+    ? [deckFormat, ...DECK_FORMATS.filter((format) => format !== deckFormat)]
+    : [...DECK_FORMATS];
 
   // Derived from the query builder, so a field added there cannot be forgotten here.
   const activeFilterCount = countActiveFilters(filters);
@@ -174,6 +187,27 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
                     className={choiceClass(filters.rarity === rarity.value)}
                   >
                     {rarity.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span id="filter-format-label" className="form-label">
+                {t('search.formatFilter')}
+              </span>
+              <div role="radiogroup" aria-labelledby="filter-format-label" className="flex flex-wrap gap-1.5">
+                {formatChoices.map((format) => (
+                  <button
+                    key={format}
+                    type="button"
+                    role="radio"
+                    aria-checked={filters.format === format}
+                    onClick={() => setField('format', filters.format === format ? '' : format)}
+                    className={choiceClass(filters.format === format)}
+                  >
+                    {format === deckFormat
+                      ? t('search.formatOfDeck', { format: t(formatLabelKey(format)) })
+                      : t(formatLabelKey(format))}
                   </button>
                 ))}
               </div>

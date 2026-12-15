@@ -9,7 +9,8 @@ import { useCardSearchPaging } from './search/useCardSearchPaging';
  * whatever the sort says. It used to be every coloured card from A to Z, a first page of
  * "Aarakocra" and "Abandon Hope" that told nobody anything.
  */
-const BROWSE_QUERY = 'f:commander order:edhrec';
+/** An empty search browses the most played cards of a format: Commander, or the deck's own. */
+const browseQuery = (format: string) => `f:${format} order:edhrec`;
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 500;
 
@@ -20,7 +21,7 @@ const DEBOUNCE_MS = 500;
 export const SEARCH_SORT_ORDERS = ['name', 'cmc', 'released', 'rarity', 'usd', 'edhrec'] as const;
 export type SearchSortOrder = (typeof SEARCH_SORT_ORDERS)[number];
 
-export function useCardSearch(language: string) {
+export function useCardSearch(language: string, browseFormat = 'commander') {
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState<SearchFilters>(EMPTY_SEARCH_FILTERS);
   const [sortOrder, setSortOrder] = useState<SearchSortOrder>('name');
@@ -40,12 +41,12 @@ export function useCardSearch(language: string) {
 
       // An empty box with no filters would search for nothing at all; with filters, the
       // filters *are* the search.
-      if (!trimmed && terms.length === 0) return BROWSE_QUERY;
+      if (!trimmed && terms.length === 0) return browseQuery(browseFormat);
 
       const orderTerm = order === 'name' ? '' : `order:${order}`;
       return [trimmed, ...terms, orderTerm].filter(Boolean).join(' ');
     },
-    [filters]
+    [filters, browseFormat]
   );
 
   const buildQuery = useCallback((raw: string) => composeQuery(raw, sortOrder), [composeQuery, sortOrder]);

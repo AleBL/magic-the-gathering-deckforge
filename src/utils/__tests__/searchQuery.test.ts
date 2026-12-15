@@ -99,6 +99,13 @@ describe('hasActiveFilters', () => {
   });
 });
 
+describe('the format filter', () => {
+  it('asks Scryfall for cards legal in the chosen format', () => {
+    expect(buildFilterTerms(withFilters({ format: 'modern' }))).toContain('f:modern');
+    expect(countActiveFilters(withFilters({ format: 'pauper' }))).toBe(1);
+  });
+});
+
 describe('countActiveFilters', () => {
   it('is zero for untouched filters', () => {
     expect(countActiveFilters(EMPTY_SEARCH_FILTERS)).toBe(0);

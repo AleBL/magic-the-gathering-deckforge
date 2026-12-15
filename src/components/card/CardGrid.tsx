@@ -140,18 +140,21 @@ function CardGrid({
             {count > 1 ? <span className="deck-stack-count-badge">{count}x</span> : null}
           </div>
           {showPrintCaption ? <CardPrintCaption card={card} englishPrices={englishPrices?.get(card.id)} /> : null}
-          {showAddBar && onAddToDeck ? (
-            <CardAddBar
-              card={card}
-              onAdd={onAddToDeck}
-              inDeckCount={inDeckCounts?.get(card.name) ?? 0}
-              targetName={addTargetName}
-            />
-          ) : null}
-          {/* Owned copies and the wishlist under the card, not over its art. */}
-          {showCollectionControls && !collectionReadOnly && !isToken ? (
-            <CardCollectionControls card={card} variant="bar" />
-          ) : null}
+          {/* Add, Owned and the wishlist on one row under the card, not over its art: two rows
+              of controls under every result left one row of cards on a laptop screen. */}
+          <div className="card-actions-row">
+            {showAddBar && onAddToDeck ? (
+              <CardAddBar
+                card={card}
+                onAdd={onAddToDeck}
+                inDeckCount={inDeckCounts?.get(card.name) ?? 0}
+                targetName={addTargetName}
+              />
+            ) : null}
+            {showCollectionControls && !collectionReadOnly && !isToken ? (
+              <CardCollectionControls card={card} variant="bar" compact={Boolean(showAddBar && onAddToDeck)} />
+            ) : null}
+          </div>
         </div>
       ))}
     </div>

@@ -1099,3 +1099,66 @@ html.dark .deck-header-cover {
 .analysis-chapter[aria-pressed='true'] {
   @apply border-select bg-select-soft text-fg;
 }
+
+/* Where "Add" puts a card, under the search tools: the deck's name on a sea-green chip that
+   opens the recent decks to switch to. */
+.search-add-target {
+  @apply mt-1.5 flex min-w-0 items-center gap-2 text-sm;
+}
+
+.search-add-target-deck {
+  @apply inline-flex min-w-0 max-w-[22rem] items-center gap-1.5 rounded-full border border-select bg-select-soft px-2.5 py-0.5 text-[15px] text-fg;
+  font-family: var(--font-book);
+}
+
+.search-add-target-deck svg {
+  @apply shrink-0 text-gilt;
+}
+
+/* How to search: a help mark beside the field, opening the common Scryfall terms. The examples
+   are search syntax, so they keep the monospace of code. */
+.search-syntax {
+  @apply relative hidden shrink-0 sm:flex;
+}
+
+.search-syntax-button {
+  @apply flex w-11 items-center justify-center rounded-xl border border-line-strong text-lg text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg;
+}
+
+.search-syntax-button[aria-expanded='true'] {
+  @apply border-select bg-select-soft text-fg;
+}
+
+.search-syntax-panel {
+  @apply absolute right-0 top-[calc(100%+0.5rem)] z-[var(--z-dropdown)] w-[min(26rem,calc(100vw-2rem))] rounded-xl border border-line-strong bg-surface-1 p-4 shadow-lg;
+}
+
+.search-syntax-title {
+  @apply mb-2 text-base text-accent;
+  font-family: var(--font-display);
+}
+
+.search-syntax-row {
+  @apply grid grid-cols-[10.5rem_1fr] gap-3 border-b border-dotted border-line-strong py-1.5 text-sm;
+}
+
+.search-syntax-row button {
+  @apply cursor-pointer text-left font-mono text-xs text-fg underline decoration-gilt underline-offset-[3px];
+}
+
+.search-syntax-row dd {
+  @apply text-fg-secondary;
+}
+
+.search-syntax-note {
+  @apply mt-2.5 text-xs text-fg-muted;
+}
+
+/* Under a search result, Add takes the row and Owned and the wishlist sit beside it as icons. */
+.card-actions-row {
+  @apply mt-1.5 flex min-w-0 items-center gap-1.5;
+}
+
+.card-actions-row > :first-child {
+  @apply mt-0 min-w-0 flex-1;
+}
