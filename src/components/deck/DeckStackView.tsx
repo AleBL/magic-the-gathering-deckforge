@@ -9,7 +9,7 @@ import {
   GroupedCards,
   getCardImageUrl,
   groupCardsByUnique,
-  groupTitleKey
+  translateGroupTitle
 } from '../../utils/deckGrouping';
 import CardDetailModal from '../card/CardDetailModal';
 import { DeckStackPlaymatCard } from './DeckStackPlaymatCard';
@@ -102,10 +102,9 @@ const DeckStackView = memo(function DeckStackView({
       return chunks;
     }
     return groups.map((group) => {
-      const key = groupTitleKey(group.title);
       return {
         key: group.title,
-        title: key ? t(key) : group.title,
+        title: translateGroupTitle(group.title, t),
         count: group.cards.length,
         items: groupCardsByUnique(group.cards)
       };

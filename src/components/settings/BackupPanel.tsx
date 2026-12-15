@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuDatabase, LuDownload, LuLock, LuTriangleAlert, LuUpload } from 'react-icons/lu';
 import { useProfileBackup } from '../../hooks/useProfileBackup';
 import { ProfileBackup } from '../../services/profileBackup';
+import { formatNumber } from '../../utils/numberFormat';
 
 const formatBytes = (bytes: number): string => {
   if (bytes < 1024) return `${bytes} B`;
@@ -13,7 +14,7 @@ const formatBytes = (bytes: number): string => {
     value /= 1024;
     unit += 1;
   }
-  return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`;
+  return `${value < 10 ? formatNumber(value, 1) : Math.round(value)} ${units[unit]}`;
 };
 
 export default function BackupPanel() {

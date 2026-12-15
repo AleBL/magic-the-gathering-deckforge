@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupCards, groupCardsByUnique, groupTitleKey, sortCards, getCardImageUrl } from '../deckGrouping';
+import { groupCards, groupCardsByUnique, translateGroupTitle, sortCards, getCardImageUrl } from '../deckGrouping';
 import { GroupCriteria, SortCriteria } from '../../types/enums';
 import { makeCard } from '../../test/factories';
 import { Card } from '../../types/Card';
@@ -213,11 +213,18 @@ describe('getCardImageUrl', () => {
   });
 });
 
-describe('groupTitleKey', () => {
-  it('names type and colour groups through the search labels, and leaves mana values as they are', () => {
-    expect(groupTitleKey('battle')).toBe('search.battle');
-    expect(groupTitleKey('land')).toBe('search.land');
-    expect(groupTitleKey('multicolored')).toBe('search.multicolored');
-    expect(groupTitleKey('CMC 3')).toBeNull();
+describe('translateGroupTitle', () => {
+  const t = (key: string, options?: Record<string, unknown>) =>
+    options ? `${key}(${JSON.stringify(options)})` : key;
+
+  it('names type and colour groups through the search labels', () => {
+    expect(translateGroupTitle('battle', t)).toBe('search.battle');
+    expect(translateGroupTitle('land', t)).toBe('search.land');
+    expect(translateGroupTitle('multicolored', t)).toBe('search.multicolored');
+  });
+
+  it('names a mana value group in words instead of "CMC"', () => {
+    expect(translateGroupTitle('CMC 3', t)).toBe('search.manaValueGroup({"value":"3"})');
+    expect(translateGroupTitle('CMC 7+', t)).toBe('search.manaValueGroup({"value":"7+"})');
   });
 });

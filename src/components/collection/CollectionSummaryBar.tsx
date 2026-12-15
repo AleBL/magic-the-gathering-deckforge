@@ -42,11 +42,11 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
         {isWishlist ? (
           // On the wishlist a "unique printings" chip would just repeat the count: each wanted
           // card is one printing, and quantity has no meaning there.
-          stat(t('collection.wishlistCards'), String(summary.wishlistCount))
+          stat(t('collection.wishlistCards', { count: summary.wishlistCount }), String(summary.wishlistCount))
         ) : (
           <>
             {stat(t('collection.totalCards'), String(summary.totalCopies))}
-            {stat(t('collection.uniquePrintings'), String(summary.uniquePrintings))}
+            {stat(t('collection.uniquePrintings', { count: summary.uniquePrintings }), String(summary.uniquePrintings))}
           </>
         )}
         {stat(valueLabel, formatCurrency(value, currency))}

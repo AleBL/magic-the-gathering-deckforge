@@ -7,6 +7,7 @@ import { planBudgetCuts } from '../../utils/budgetPlanner';
 import { STORAGE_KEYS } from '../../constants/storage';
 import { CHART_BAR_RADIUS_HORIZONTAL, CHART_SEQUENTIAL, CHART_TICK_STYLE } from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
+import { formatPrice } from '../../utils/numberFormat';
 
 interface BudgetEstimatorPanelProps {
   stats: DeckStatistics;
@@ -50,11 +51,11 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
       <div className="grid grid-cols-2 gap-4">
         <div className="stat-tile">
           <span className="stat-tile-label">{t('stats.totalUsd')}</span>
-          <span className="stat-tile-value font-display text-gilt">${stats.totalUsdPrice.toFixed(2)}</span>
+          <span className="stat-tile-value font-display text-gilt">{formatPrice(stats.totalUsdPrice, 'usd')}</span>
         </div>
         <div className="stat-tile">
           <span className="stat-tile-label">{t('stats.totalEur')}</span>
-          <span className="stat-tile-value font-display text-gilt">€{stats.totalEurPrice.toFixed(2)}</span>
+          <span className="stat-tile-value font-display text-gilt">{formatPrice(stats.totalEurPrice, 'eur')}</span>
         </div>
       </div>
 
@@ -79,14 +80,14 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
           (plan.overBy > 0 ? (
             <div className="space-y-1.5 p-2.5 rounded-lg bg-danger-soft border border-danger/40">
               <span className="text-xs font-semibold text-danger block">
-                {t('stats.overBudgetBy', { amount: plan.overBy.toFixed(2) })}
+                {t('stats.overBudgetBy', { amount: formatPrice(plan.overBy, 'usd') })}
               </span>
               <span className="text-xs font-semibold text-fg-muted block">{t('stats.cutSuggestions')}</span>
               <ul className="space-y-1">
                 {plan.cuts.map((card) => (
                   <li key={card.id} className="flex items-center justify-between gap-2 text-xs">
                     <span className="truncate text-fg-secondary">{card.name}</span>
-                    <span className="tabular-nums font-semibold text-danger shrink-0">−${card.price.toFixed(2)}</span>
+                    <span className="tabular-nums font-semibold text-danger shrink-0">−{formatPrice(card.price, 'usd')}</span>
                   </li>
                 ))}
               </ul>
@@ -132,7 +133,7 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
                         active={active}
                         title={d.name}
                         rows={[
-                          { key: 'price', label: t('stats.prices'), value: `$${d.price.toFixed(2)}`, swatch: BAR_COLOR }
+                          { key: 'price', label: t('stats.prices'), value: formatPrice(d.price, 'usd'), swatch: BAR_COLOR }
                         ]}
                       />
                     );

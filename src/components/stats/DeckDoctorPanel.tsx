@@ -27,6 +27,7 @@ import {
 } from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
+import { formatNumber } from '../../utils/numberFormat';
 
 interface DeckDoctorPanelProps {
   currentDeck: Card[];
@@ -281,7 +282,7 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
               <p className="text-xs text-fg-muted mb-2">{t('deckDoctor.handOdds')}</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <StatTile label={t('deckDoctor.playableHands')} value={percent(landOdds.keepableProb)} />
-                <StatTile label={t('deckDoctor.avgCurve')} value={openingHands.avgCurve.toFixed(1)} />
+                <StatTile label={t('deckDoctor.avgCurve')} value={formatNumber(openingHands.avgCurve, 1)} />
                 <StatTile
                   label={t('deckDoctor.noLander')}
                   value={percent(landOdds.noLandProb)}
@@ -301,7 +302,7 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <StatTile
                   label={t('stats.avgLandsInHand')}
-                  value={((HAND_SIZE * stats.totalLands) / Math.max(1, stats.totalCards)).toFixed(1)}
+                  value={formatNumber((HAND_SIZE * stats.totalLands) / Math.max(1, stats.totalCards), 1)}
                 />
                 {landOdds.byTurn.map((milestone) => (
                   <StatTile

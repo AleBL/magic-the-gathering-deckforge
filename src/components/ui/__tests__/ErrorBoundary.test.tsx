@@ -41,8 +41,22 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>
     );
 
-    expect(screen.getByRole('button')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
     expect(screen.queryByText('panel content')).not.toBeInTheDocument();
+  });
+
+  // The first worry after a crash is the data: the fallback says it is still there and offers
+  // a backup before anything else is tried.
+  it('says the data is safe and offers a backup and the error details', () => {
+    render(
+      <ErrorBoundary>
+        <AlwaysFails />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByText('Your decks and collection are still saved on this device.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Export backup' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy details' })).toBeInTheDocument();
   });
 
   // The point of the scoped variant: a failed read in one panel must not cost the user
@@ -62,7 +76,7 @@ describe('ErrorBoundary', () => {
 
     // Whatever made the read fail is gone by the time the user retries.
     state.failing = false;
-    await userEvent.click(screen.getByRole('button'));
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(screen.getByText('panel content')).toBeInTheDocument();
     expect(reload).not.toHaveBeenCalled();
@@ -77,7 +91,7 @@ describe('ErrorBoundary', () => {
         <AlwaysFails />
       </ErrorBoundary>
     );
-    await userEvent.click(screen.getByRole('button'));
+    await userEvent.click(screen.getByRole('button', { name: 'Reload' }));
 
     expect(reload).toHaveBeenCalled();
   });

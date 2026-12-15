@@ -1,5 +1,6 @@
 import { Card } from '../types/Card';
 import { CollectionEntry, Currency } from '../types/Collection';
+import { formatPrice } from './numberFormat';
 
 export function getCardPrice(card: Card, currency: Currency): number | null {
   const raw = currency === 'eur' ? card.prices?.eur : card.prices?.usd;
@@ -22,9 +23,9 @@ export function getEntryPrice(
   return Number.isFinite(value) ? { price: value, isFallback: true } : null;
 }
 
+/** A price in the collection's currency, written the reader's way (see formatPrice). */
 export function formatCurrency(value: number, currency: Currency): string {
-  const symbol = currency === 'eur' ? '€' : '$';
-  return `${symbol}${value.toFixed(2)}`;
+  return formatPrice(value, currency);
 }
 
 /** Basic lands are free to obtain, so they never count toward "cards to buy". */

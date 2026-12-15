@@ -15,6 +15,7 @@ import { DeckStatistics, StatFilter } from '../../utils/deckStatistics';
 import { CHART_BAR_RADIUS_VERTICAL, CHART_SEQUENTIAL, CHART_TICK_STYLE } from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
+import { formatNumber } from '../../utils/numberFormat';
 
 interface ManaCurvePanelProps {
   stats: DeckStatistics;
@@ -96,7 +97,7 @@ export function ManaCurvePanel({ stats, activeFilter, setActiveFilter }: ManaCur
 
       <div className="text-xs text-fg-muted text-center">
         {t('stats.averageCmc')}:{' '}
-        <span className="font-semibold text-fg tabular-nums">{stats.averageConvertedManaCost}</span>
+        <span className="font-semibold text-fg tabular-nums">{formatNumber(Number(stats.averageConvertedManaCost), 2)}</span>
       </div>
     </div>
   );

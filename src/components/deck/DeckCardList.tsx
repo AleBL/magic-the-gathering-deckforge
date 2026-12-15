@@ -9,7 +9,7 @@ import {
   DeckCardGrouped,
   groupCardsByUnique,
   getCardImageUrl,
-  groupTitleKey
+  translateGroupTitle
 } from '../../utils/deckGrouping';
 import { deckEntryId } from '../../utils/deckEntry';
 import CardGrid from '../card/CardGrid';
@@ -171,8 +171,7 @@ const DeckCardList = memo(function DeckCardList({
         {!isTokenZone && commandersHeader}
         <div className="space-y-6">
           {groups.map((group) => {
-            const titleKey = groupTitleKey(group.title);
-            const title = titleKey ? t(titleKey) : group.title;
+            const title = translateGroupTitle(group.title, t);
             return (
               <div key={group.title} className="space-y-2">
                 <h4 className="deck-group-heading">
@@ -209,8 +208,7 @@ const DeckCardList = memo(function DeckCardList({
       {!isTokenZone && commandersHeader}
       <div className="space-y-6 @4xl:space-y-0 @4xl:columns-2 @4xl:gap-x-10">
         {groups.map((group) => {
-          const titleKey = groupTitleKey(group.title);
-          const title = titleKey ? t(titleKey) : group.title;
+          const title = translateGroupTitle(group.title, t);
 
           return (
             <div key={group.title} className="space-y-2 @4xl:break-inside-avoid @4xl:mb-6">

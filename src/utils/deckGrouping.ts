@@ -67,8 +67,16 @@ const TRANSLATABLE_GROUP_TITLES = new Set([
 ]);
 
 /** The i18n key that names a group, or null for a title shown as it is ("CMC 3"). */
-export const groupTitleKey = (title: string): string | null =>
-  TRANSLATABLE_GROUP_TITLES.has(title) ? `search.${title}` : null;
+/**
+ * A group's title in the reader's language: types, colours and the lands group by their keys,
+ * a mana value group as "Mana value 3" ("CMC 3" was the jargon of a rules engine).
+ */
+export const translateGroupTitle = (title: string, t: (key: string, options?: Record<string, unknown>) => string) => {
+  if (TRANSLATABLE_GROUP_TITLES.has(title)) return t(`search.${title}`);
+  const manaValue = title.match(/^CMC (\d+\+?)$/);
+  if (manaValue) return t('search.manaValueGroup', { value: manaValue[1] });
+  return title;
+};
 
 /**
  * The type line of the face a card is cast as. A battle that transforms into a creature, or an
