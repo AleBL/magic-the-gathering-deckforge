@@ -54,7 +54,9 @@ export function DeckManagerToolbar({
   // every action here is in the page menu: the title band only pushed the list down.
   const hideOnPhone = Boolean(editingDeckId) && !selectedDeck;
 
-  if (selectedDeck) return <h2 className="sr-only">{t('deck.deckManager')}</h2>;
+  // Outside the editor there is nothing here: New deck and Import live in the contents page's
+  // heading, and the opening page names where the data is kept.
+  if (selectedDeck || !editingDeckId) return <h2 className="sr-only">{t('deck.deckManager')}</h2>;
 
   return (
     <div className={`workspace-header ${hideOnPhone ? 'max-sm:hidden' : ''}`}>

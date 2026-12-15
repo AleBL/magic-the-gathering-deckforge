@@ -39,9 +39,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
 
   return (
     <div
-      className={`deck-collection-summary rounded-xl border p-3 ${
-        complete ? 'bg-success-soft border-success/40 ' : 'bg-warning-soft border-warning/40 '
-      }`}
+      className="deck-collection-summary"
     >
       <div className="flex items-center gap-2 flex-wrap">
         {complete ? (
@@ -58,7 +56,8 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
               })}
         </span>
         {/* fg-muted drops under 4.5:1 on the dark warning tint; secondary holds on both. */}
-        <span className="text-xs text-fg-secondary">
+        {/* On a phone the line keeps to the count and the shopping list. */}
+        <span className="text-xs text-fg-secondary max-sm:hidden">
           {t('collection.deckOwnedOf', { owned: gap.totalOwned, total: gap.totalNeeded })}
         </span>
         {!complete && missingRows.length > 0 ? (
@@ -84,7 +83,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
       </div>
 
       {expanded && !complete ? (
-        <ul className="mt-2 pt-2 border-t border-warning/40 flex flex-col gap-1">
+        <ul className="mt-2 pt-2 border-t border-line flex flex-col gap-1">
           {missingRows.map((row) => (
             <li key={row.name} className="flex items-center justify-between text-xs text-fg-secondary">
               <span className="truncate">

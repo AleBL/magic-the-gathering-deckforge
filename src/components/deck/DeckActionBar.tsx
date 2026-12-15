@@ -4,17 +4,23 @@ import {
   LuChevronDown,
   LuClipboardList,
   LuCopy,
+  LuCopyPlus,
   LuDices,
   LuDownload,
   LuEllipsis,
   LuFileOutput,
+  LuGitCompareArrows,
   LuHistory,
+  LuImage,
   LuLink,
   LuPanelLeftClose,
   LuPanelLeftOpen,
+  LuPlus,
   LuPrinter,
   LuSlidersHorizontal,
   LuSquarePen,
+  LuTag,
+  LuTrash2,
   LuX
 } from 'react-icons/lu';
 import { Card } from '../../types/Card';
@@ -23,6 +29,9 @@ import { DeckFormatType } from '../../types/enums';
 import { downloadAsJson } from '../../services/fileDownload';
 import { buildShareUrl } from '../../services/deckShare';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { dispatchPendingAction } from '../../hooks/usePendingAction';
+import type { PendingAction } from '../../store/useDeckStore';
+import type { IconType } from 'react-icons';
 
 /** One shape for every action in the bar; only Edit, on a saved deck, is primary. */
 const BAR_BUTTON =
@@ -179,6 +188,17 @@ function DeckActionBar({
     closeMenu();
     onClick();
   };
+
+  // What the deck's entry in the contents offers, here too: looking for "Duplicate" with the
+  // deck open found nothing. Delete is last, in the danger role.
+  const deckActions: { key: PendingAction; icon: IconType; label: string; danger?: boolean }[] = [
+    { key: 'duplicate-selected-deck', icon: LuCopyPlus, label: t('deck.duplicateDeck') },
+    { key: 'new-from-selected-deck', icon: LuPlus, label: t('deck.newDeckFromThis') },
+    { key: 'cover-selected-deck', icon: LuImage, label: t('deck.setCover') },
+    { key: 'tag-selected-deck', icon: LuTag, label: t('deckTags.edit') },
+    { key: 'compare-selected-deck', icon: LuGitCompareArrows, label: t('deckCompare.compareWith') },
+    { key: 'delete-selected-deck', icon: LuTrash2, label: t('deck.delete'), danger: true }
+  ];
 
   // The ways out of the app for this list, shared by the editor's Export menu and a saved
   // deck's More menu.
@@ -371,6 +391,27 @@ function DeckActionBar({
                   <LuHistory className="text-fg-muted shrink-0" />
                   {t('deck.versionHistory')}
                 </button>
+              ) : null}
+              {selectedDeck ? (
+                <>
+                  <div className="my-1 h-px bg-line" role="separator" />
+                  {deckActions.map(({ key, icon: Icon, label, danger }) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="menuitem"
+                      onClick={item(() => dispatchPendingAction(key))}
+                      className={`w-full text-left px-4 py-2 text-sm flex items-center gap-2 cursor-pointer ${
+                        danger
+                          ? 'text-danger hover:bg-danger-soft'
+                          : 'text-fg-secondary hover:bg-surface-2 hover:text-fg'
+                      }`}
+                    >
+                      <Icon className={`shrink-0 ${danger ? '' : 'text-fg-muted'}`} />
+                      {label}
+                    </button>
+                  ))}
+                </>
               ) : null}
               {onToggleDeckList ? (
                 <button

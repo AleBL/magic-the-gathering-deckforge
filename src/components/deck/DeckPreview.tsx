@@ -299,8 +299,8 @@ function DeckPreview({
       }
     >
       {showSummary ? (
-        <div className="mb-4 flex flex-col gap-3">
-          <DeckValidationBadge validation={validation} formatKey={deckFormat} />
+        <div className="mb-4 flex flex-col gap-2 empty:hidden">
+          <DeckValidationBadge validation={validation} formatKey={deckFormat} hideWhenValid={Boolean(selectedDeck)} />
           <DeckCollectionSummary cards={deckCards} />
         </div>
       ) : null}

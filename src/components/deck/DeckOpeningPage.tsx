@@ -1,0 +1,110 @@
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { LuFileInput, LuPlus, LuSparkles } from 'react-icons/lu';
+import { Deck } from '../../types/Deck';
+import { DeckFormatType } from '../../types/enums';
+import { resolveDeckCoverArt } from '../../utils/deckCover';
+import { validateDeck } from '../../utils/deckValidator';
+import { FormatChip } from './FormatChip';
+
+interface DeckOpeningPageProps {
+  decks: Deck[];
+  onSelectDeck: (deck: Deck) => void;
+  onNewDeck: () => void;
+  onImport: () => void;
+  onSample: () => void;
+}
+
+const RECENT_COUNT = 3;
+
+/**
+ * The right page when no deck is open. It used to read "No deck open" over "Your deck is empty",
+ * with Cards, Analysis and Notes tabs that led nowhere, while the decks were listed beside it.
+ * Now it offers the latest decks by their covers and the three ways to start one.
+ */
+export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSample }: DeckOpeningPageProps) {
+  const { t } = useTranslation();
+  const recent = useMemo(
+    () => [...decks].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, RECENT_COUNT),
+    [decks]
+  );
+
+  const starts = [
+    { key: 'new', icon: <LuPlus />, title: t('deck.newDeck'), note: t('deck.openingNewNote'), onClick: onNewDeck },
+    {
+      key: 'import',
+      icon: <LuFileInput />,
+      title: t('deck.openingImport'),
+      note: t('deck.openingImportNote'),
+      onClick: onImport
+    },
+    {
+      key: 'sample',
+      icon: <LuSparkles />,
+      title: t('deck.trySampleDeck'),
+      note: t('deck.openingSampleNote'),
+      onClick: onSample
+    }
+  ];
+
+  return (
+    <section className="deck-opening" aria-labelledby="deck-opening-title">
+      <h3 id="deck-opening-title" className="deck-title deck-opening-title">
+        {recent.length > 0 ? t('deck.openingTitle') : t('deck.openingTitleFirst')}
+      </h3>
+
+      {recent.length > 0 ? (
+        <>
+          <h4 className="deck-group-heading mt-6">
+            <span className="section-label">{t('deck.openingRecent')}</span>
+          </h4>
+          <ul className="deck-opening-recent">
+            {recent.map((deck) => {
+              const art = resolveDeckCoverArt(deck);
+              const format = deck.format || DeckFormatType.FREEFORM;
+              return (
+                <li key={deck.id}>
+                  <button type="button" className="deck-opening-deck" onClick={() => onSelectDeck(deck)}>
+                    <span
+                      className="deck-opening-art"
+                      style={art ? { backgroundImage: `url(${art})` } : undefined}
+                      aria-hidden="true"
+                    />
+                    <span className="deck-opening-name">{deck.name}</span>
+                    <span className="flex items-center gap-2">
+                      <FormatChip format={format} isValid={validateDeck(deck.cards, format).isValid} />
+                      <span className="text-xs text-fg-secondary">
+                        {t('deck.cardCount', { count: deck.cards.length })}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : null}
+
+      <h4 className="deck-group-heading mt-8">
+        <span className="section-label">{t('deck.openingStart')}</span>
+      </h4>
+      <ul className="deck-opening-starts">
+        {starts.map((start) => (
+          <li key={start.key}>
+            <button type="button" className="deck-opening-start" onClick={start.onClick}>
+              <span className="deck-opening-start-icon" aria-hidden="true">
+                {start.icon}
+              </span>
+              <span>
+                <span className="deck-opening-start-title">{start.title}</span>
+                <span className="deck-opening-start-note">{start.note}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <p className="deck-opening-note">{t('validation.savedLocationNote')}</p>
+    </section>
+  );
+}

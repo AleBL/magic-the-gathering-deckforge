@@ -89,6 +89,7 @@
   /* An open deck's name on its line, and the field that renames it in place. */
   --text-deck-name: 1.625rem;
   --text-deck-name--line-height: 1.15;
+  --text-deck-name-narrow: 1.375rem;
   --text-heading: 1.25rem;
   --text-heading--line-height: 1.3;
   --text-heading--letter-spacing: -0.01em;

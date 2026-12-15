@@ -106,7 +106,13 @@ export type PendingAction =
   | 'open-suggestions'
   | 'toggle-deck-list'
   | 'show-collection-owned'
-  | 'show-collection-wishlist';
+  | 'show-collection-wishlist'
+  | 'duplicate-selected-deck'
+  | 'new-from-selected-deck'
+  | 'cover-selected-deck'
+  | 'tag-selected-deck'
+  | 'compare-selected-deck'
+  | 'delete-selected-deck';
 
 const INITIAL_EDITING_STATE: EditingDeckState = {
   deckId: null,

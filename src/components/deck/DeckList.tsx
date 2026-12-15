@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { hasTag, tagsInUse } from '../../utils/deckTags';
 import { useTranslation } from 'react-i18next';
-import { LuLayers, LuSearch } from 'react-icons/lu';
+import { LuDownload, LuFileInput, LuLayers, LuPlus, LuSearch } from 'react-icons/lu';
+import { MenuButton } from '../ui/MenuButton';
+import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { Deck, DeckFormat } from '../../types/Deck';
 import { DeckListItem } from '../deck/DeckListItem';
 
@@ -69,6 +71,35 @@ function DeckList({
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const libraryTags = useMemo(() => tagsInUse(decks), [decks]);
   const showTools = decks.length >= TOOLS_FROM;
+  const importMenu = (
+    <MenuButton
+      label={t('deck.importExport')}
+      icon={<LuFileInput aria-hidden="true" />}
+      labelClassName="sr-only"
+      buttonClassName="secondary-button h-9 px-2.5 text-sm"
+      items={[
+        {
+          key: 'text',
+          label: t('deck.importTextList'),
+          icon: <LuFileInput aria-hidden="true" />,
+          onSelect: () => dispatchPendingAction('import-deck-text')
+        },
+        {
+          key: 'file',
+          label: t('deck.importDeckFile'),
+          icon: <LuFileInput aria-hidden="true" />,
+          onSelect: () => dispatchPendingAction('import-deck-file')
+        },
+        {
+          key: 'export-all',
+          label: t('deck.exportAllDecks'),
+          icon: <LuDownload aria-hidden="true" />,
+          onSelect: () => dispatchPendingAction('export-all-decks'),
+          disabled: decks.length === 0
+        }
+      ]}
+    />
+  );
 
   const visibleDecks = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -88,10 +119,24 @@ function DeckList({
           pinned above the decks, so scrolling to the open deck never loses them. */}
       <div className="deck-list-pinned">
         {hideHeading ? null : (
-          // Below lg the "Saved decks" toggle above the list already names it.
-          <h3 className="hidden lg:block font-display text-xl leading-tight text-fg mb-3">
-            {t('deck.savedDecks')} ({decks.length})
-          </h3>
+          // Below lg the "Saved decks" toggle above the list already names it. Beside the name,
+          // the ways to add a deck, in view even while a deck is open (they used to live only in
+          // a toolbar that disappeared as soon as one was).
+          <div className="deck-list-heading hidden lg:flex">
+            <h3 className="font-display text-xl leading-tight text-fg mr-auto whitespace-nowrap">
+              {t('deck.savedDecks')} ({decks.length})
+            </h3>
+            {showTools ? null : importMenu}
+            <button
+              type="button"
+              className="secondary-button h-9 px-3 text-sm"
+              onClick={() => dispatchPendingAction('new-deck')}
+              aria-label={t('deck.newDeck')}
+            >
+              <LuPlus aria-hidden="true" />
+              {t('deck.newDeckShort')}
+            </button>
+          </div>
         )}
         {showTools && (
           <div className="mb-3 flex items-center gap-2">
@@ -118,6 +163,7 @@ function DeckList({
                 <option value="format">{t('deck.sortFormat')}</option>
               </select>
             </label>
+            {hideHeading ? null : <div className="hidden lg:block">{importMenu}</div>}
           </div>
         )}
         {libraryTags.length > 0 && (

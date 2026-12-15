@@ -16,6 +16,7 @@ import {
   LuDownload,
   LuEllipsis,
   LuGitCompareArrows,
+  LuHistory,
   LuImage,
   LuLayers,
   LuPlus,
@@ -29,6 +30,7 @@ import { validateDeck } from '../../utils/deckValidator';
 import { resolveDeckCoverArt } from '../../utils/deckCover';
 import { getSymbolUrl } from '../../utils/symbolHelper';
 import { FormatChip } from './FormatChip';
+import { dispatchPendingAction } from '../../hooks/usePendingAction';
 
 /** The nearest ancestor that scrolls vertically, or null when only the page does. */
 function scrollParentOf(node: HTMLElement): HTMLElement | null {
@@ -298,6 +300,19 @@ export const DeckListItem = memo(function DeckListItem({
                 <button type="button" role="menuitem" onClick={runFromMenu(() => onExport(deck))} className={MENU_ITEM}>
                   <LuDownload className="shrink-0" />
                   {t('deck.export')}
+                </button>
+                {/* The version history, as in the open deck's More menu: open the deck, then it. */}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={runFromMenu(() => {
+                    onSelect(deck);
+                    dispatchPendingAction('open-history');
+                  })}
+                  className={MENU_ITEM}
+                >
+                  <LuHistory className="shrink-0" />
+                  {t('deck.versionHistory')}
                 </button>
                 <button
                   type="button"

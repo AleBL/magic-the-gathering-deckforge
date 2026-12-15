@@ -7,10 +7,12 @@ import { formatLabelKey } from '../../utils/formatLabel';
 interface DeckValidationBadgeProps {
   validation: ValidationResult;
   formatKey: string;
+  /** Where the format tag beside the name already carries the check, a valid deck needs no line. */
+  hideWhenValid?: boolean;
 }
 
 /** The open deck's verdict and its problems. A library row shows the same verdict as a FormatChip. */
-function DeckValidationBadge({ validation, formatKey }: DeckValidationBadgeProps) {
+function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: DeckValidationBadgeProps) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -30,6 +32,7 @@ function DeckValidationBadge({ validation, formatKey }: DeckValidationBadgeProps
   // outranked the list it described and, on a phone, pushed the first card off the screen.
   // Only a problem earns the banner.
   if (validation.isValid && !hasErrors) {
+    if (hideWhenValid) return null;
     return (
       <p className="flex items-center gap-2 text-sm text-fg-secondary">
         <LuCircleCheck className="shrink-0 text-success" aria-hidden="true" />

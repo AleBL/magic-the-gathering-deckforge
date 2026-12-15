@@ -537,7 +537,16 @@ body {
 
 /* A saved deck's name keeps to one line beside its actions; its format and size sit under it. */
 .deck-title-line {
-  @apply lg:text-deck-name line-clamp-1;
+  @apply line-clamp-2 xl:line-clamp-1 xl:text-deck-name;
+}
+
+/* Below xl the actions leave the name less room: it takes two lines at a smaller size rather
+   than ending as "03 · …". */
+@media (max-width: 1279px) {
+  .deck-title-line {
+    font-size: var(--text-deck-name-narrow);
+    line-height: 1.2;
+  }
 }
 
 /* The deck's cover art behind its pinned header, fading out toward the name. It sits under the
@@ -884,20 +893,23 @@ html.dark .deck-header-cover {
     text-decoration-color: var(--color-gilt);
     text-underline-offset: 4px;
   }
+}
 
-  /* The verdict and the missing-cards note as notes on the page between gilt rules. */
-  .book-spread .alert-banner,
-  .book-spread .deck-collection-summary {
-    background: transparent;
-    border-width: 1px 0;
-    border-color: color-mix(in srgb, var(--color-gilt) 55%, transparent);
-    border-radius: 0;
-    padding: 6px 0;
-  }
+/* The verdict and the missing-cards note as notes on the deck's page between gilt rules, at
+   every width and in the editor too: as boxes they were cards inside the deck's card, and on a
+   phone or in the editor's narrow pane they pushed the first card off the screen. */
+.deck-preview-section .alert-banner,
+.deck-preview-section .deck-collection-summary {
+  background: transparent;
+  border-width: 1px 0;
+  border-color: color-mix(in srgb, var(--color-gilt) 55%, transparent);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 6px 0;
+}
 
-  .book-spread .alert-banner .font-medium {
-    font-style: italic;
-  }
+.deck-preview-section .alert-banner .font-medium {
+  font-style: italic;
 }
 
 /* A commander row's edit buttons take no room until the row is hovered or focused, so the name
@@ -915,4 +927,92 @@ html.dark .deck-header-cover {
   .commander-row-actions {
     display: flex;
   }
+}
+
+/* The contents page's heading: its name, then the ways to add a deck. */
+.deck-list-heading {
+  @apply mb-3 items-center gap-2;
+}
+
+/* The opening page: with no deck open, the right page lists the latest decks by their covers
+   and the three ways to start one. */
+.deck-opening {
+  @apply max-w-5xl px-2 pt-4 pb-8 sm:px-4;
+}
+
+.deck-opening-title {
+  @apply text-display;
+}
+
+.deck-opening-recent {
+  @apply mt-4 grid grid-cols-1 gap-5 sm:grid-cols-3;
+}
+
+.deck-opening-deck {
+  @apply flex w-full cursor-pointer flex-col gap-1.5 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:ring-offset-surface-1;
+}
+
+.deck-opening-art {
+  @apply block aspect-[16/9] rounded-lg border border-line bg-surface-2 bg-cover;
+  background-position: center 25%;
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.deck-opening-deck:hover .deck-opening-art {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.18);
+}
+
+.deck-opening-name {
+  @apply text-lg leading-snug text-fg;
+  font-family: var(--font-book);
+}
+
+.deck-opening-starts {
+  @apply mt-4 grid grid-cols-1 gap-x-4 sm:grid-cols-3;
+}
+
+.deck-opening-start {
+  @apply flex h-full w-full cursor-pointer items-start gap-3 border-t border-line-strong px-1 py-3.5 text-left transition-colors outline-none hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+.deck-opening-start-icon {
+  @apply mt-0.5 shrink-0 text-xl text-gilt;
+}
+
+.deck-opening-start-title {
+  @apply block text-base font-medium text-fg;
+}
+
+.deck-opening-start-note {
+  @apply mt-0.5 block text-xs text-fg-secondary;
+}
+
+.deck-opening-note {
+  @apply mt-8 text-xs text-fg-muted;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-opening-art {
+    transition: none;
+  }
+}
+
+/* The spine's tab: on the gilt rule between the pages from lg, at the left edge once the
+   contents are folded away. */
+.deck-spine-tab {
+  @apply absolute top-1/2 z-[var(--z-raised)] hidden h-13 w-7 -translate-y-1/2 items-center justify-center rounded-lg border-[1.5px] border-gilt bg-surface-1 text-gilt shadow-sm transition-colors hover:bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-focus lg:flex;
+  left: calc(340px - 0.875rem);
+}
+
+@media (min-width: 1280px) {
+  .deck-spine-tab {
+    left: calc(360px - 0.875rem);
+  }
+}
+
+.deck-spine-tab.deck-spine-tab-folded {
+  left: 0.375rem;
 }

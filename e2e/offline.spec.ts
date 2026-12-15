@@ -127,7 +127,7 @@ test.describe('offline', () => {
 
     await goOffline(appPage);
     await importExport.click();
-    await appPage.getByRole('button', { name: /text/i }).first().click();
+    await appPage.getByRole('menuitem', { name: /text/i }).first().click();
 
     const dialog = appPage.getByRole('dialog');
     await dialog.getByRole('textbox').first().fill('4 Lightning Bolt');

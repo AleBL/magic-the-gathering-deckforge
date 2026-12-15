@@ -26,6 +26,7 @@ import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingA
 import { flushDeckWrite, snapshotDeck } from '../../store/deckAutosave';
 import { newId } from '../../utils/id';
 import DeckSaveDialog from './DeckSaveDialog';
+import { DeckOpeningPage } from './DeckOpeningPage';
 
 interface DeckManagerProps {
   readonly showToast: ShowToastFn;
@@ -406,6 +407,25 @@ function DeckManager({ showToast }: DeckManagerProps) {
       setSelectedDeck(null);
     },
     'open-history': () => setIsHistoryOpen(true),
+    // The open deck's More menu carries the same deck actions as its entry in the contents.
+    'duplicate-selected-deck': () => {
+      if (selectedDeck) void handleDuplicateDeck(selectedDeck);
+    },
+    'new-from-selected-deck': () => {
+      if (selectedDeck) handleNewDeckFromThis(selectedDeck);
+    },
+    'cover-selected-deck': () => {
+      if (selectedDeck) setDeckForCover(selectedDeck);
+    },
+    'tag-selected-deck': () => {
+      if (selectedDeck) setDeckForTags(selectedDeck);
+    },
+    'compare-selected-deck': () => {
+      if (selectedDeck) setDeckToCompare(selectedDeck);
+    },
+    'delete-selected-deck': () => {
+      if (selectedDeck) confirmDeleteDeck(selectedDeck);
+    },
     'toggle-deck-list': () => {
       setShowDeckList((visible) => !visible);
       setIsMobileDeckListOpen((open) => !open);
@@ -428,7 +448,17 @@ function DeckManager({ showToast }: DeckManagerProps) {
   );
 
   // Shared between the standalone preview column and the two-pane editor's right side.
-  const deckPreviewElement = (
+  // With no deck open, the right page offers the recent decks and the ways to start one.
+  const showOpeningPage = !selectedDeck && !editingDeckId && currentDeck.length === 0;
+  const deckPreviewElement = showOpeningPage ? (
+    <DeckOpeningPage
+      decks={savedDecks}
+      onSelectDeck={handleSelectDeck}
+      onNewDeck={openNewDeckDialog}
+      onImport={openTextImport}
+      onSample={openSampleImport}
+    />
+  ) : (
     <DeckPreview
       selectedDeck={selectedDeck}
       currentDeck={currentDeck}
