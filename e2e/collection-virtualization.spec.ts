@@ -80,9 +80,10 @@ test.describe('ownership on a phone', () => {
 
     const firstCard = appPage.locator(CARD_SELECTOR).first();
     await expect(firstCard).toBeVisible();
-    // Visibility, not text: the badge is in the DOM either way, and `toContainText` matches
-    // a `display: none` element — which is exactly the bug being guarded against.
-    await expect(firstCard.getByText('1x', { exact: true })).toBeVisible();
+    // Visibility, not text: the seal is in the DOM either way, and `toContainText` matches
+    // a `display: none` element — which is exactly the bug being guarded against. The seal shows
+    // the count with the collection's icon; its accessible name says what the count is.
+    await expect(firstCard.getByRole('img', { name: '1 owned' })).toBeVisible();
 
     // The editing controls stay out of the way at this width.
     await expect(appPage.getByRole('button', { name: 'Add one copy' })).toHaveCount(0);
