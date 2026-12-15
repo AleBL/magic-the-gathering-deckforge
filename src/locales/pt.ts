@@ -489,6 +489,7 @@ const pt = {
         validationCommanderColorIdentity: 'Cartas fora da identidade de cor',
         validationPauperCommonsOnly: 'Cartas que não são comuns',
         validationBanlist: 'Cartas banidas',
+        validationNotLegal: 'Cartas não permitidas no formato',
         validationRestrictedList: 'Cartas restritas demais'
       },
       basicLandCheckList: 'básico,básica',
@@ -528,6 +529,7 @@ const pt = {
       validationFormatSuccess: '✓ Deck cumpre todos os requisitos do formato',
       validationMaxCopies: 'Limite de cópias excedido: "{{name}}" tem {{count}} cópias (máximo permitido é {{max}}).',
       validationMinCards: 'O deck deve ter no mínimo 60 cartas (atualmente tem {{count}}).',
+      validationNotLegal: 'Cartas não permitidas em {{format}}: {{list}}.',
       validationPauperCommonsOnly: 'Pauper permite apenas cartas comuns. As seguintes cartas não são comuns: {{list}}.',
       validationRestrictedList:
         'Limite de cartas restritas excedido: as seguintes cartas são restritas a 1 cópia no Vintage: {{list}}.',

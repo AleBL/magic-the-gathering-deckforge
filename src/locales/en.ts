@@ -487,6 +487,7 @@ const en = {
         validationCommanderColorIdentity: 'Cards outside the color identity',
         validationPauperCommonsOnly: 'Cards that are not common',
         validationBanlist: 'Banned cards',
+        validationNotLegal: 'Cards not legal in the format',
         validationRestrictedList: 'Too many restricted cards'
       },
       basicLandCheckList: 'basic',
@@ -526,6 +527,7 @@ const en = {
       validationFormatSuccess: '✓ Deck complies with all format requirements',
       validationMaxCopies: 'Limit of copies exceeded: "{{name}}" has {{count}} copies (maximum allowed is {{max}}).',
       validationMinCards: 'The deck must have at least 60 cards (currently has {{count}}).',
+      validationNotLegal: 'Cards not legal in {{format}}: {{list}}.',
       validationPauperCommonsOnly: 'Pauper allows only common cards. The following cards are not common: {{list}}.',
       validationRestrictedList:
         'Restricted cards exceeded: the following cards are restricted to 1 copy in Vintage: {{list}}.',

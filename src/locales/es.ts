@@ -489,6 +489,7 @@ const es = {
         validationCommanderColorIdentity: 'Cartas fuera de la identidad de color',
         validationPauperCommonsOnly: 'Cartas que no son comunes',
         validationBanlist: 'Cartas prohibidas',
+        validationNotLegal: 'Cartas no permitidas en el formato',
         validationRestrictedList: 'Demasiadas cartas restringidas'
       },
       basicLandCheckList: 'básica,básico',
@@ -531,6 +532,7 @@ const es = {
       validationMaxCopies:
         'Límite de copias excedido: "{{name}}" tiene {{count}} copias (máximo permitido es {{max}}).',
       validationMinCards: 'El mazo debe tener al menos 60 cartas (actualmente tiene {{count}}).',
+      validationNotLegal: 'Cartas no permitidas en {{format}}: {{list}}.',
       validationPauperCommonsOnly:
         'Pauper permite solo cartas comunes. Las siguientes cartas no son comunes: {{list}}.',
       validationRestrictedList:
