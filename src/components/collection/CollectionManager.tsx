@@ -227,6 +227,7 @@ function CollectionManager() {
                 onClick={toggleTools}
                 aria-expanded={areToolsOpen}
                 aria-controls="collection-tools"
+                aria-label={areToolsOpen ? t('collection.hideTools') : t('collection.showTools')}
                 title={areToolsOpen ? t('collection.hideTools') : t('collection.showTools')}
                 className="flex items-center justify-center gap-2 px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 transition-colors"
               >

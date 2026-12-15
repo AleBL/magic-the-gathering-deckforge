@@ -226,7 +226,7 @@ function CardItem({
             e.stopPropagation();
             setIsFlipped((prev) => !prev);
           }}
-          className={`flip-toggle-btn absolute bottom-2 left-2 z-30 w-9 h-9 sm:w-7 sm:h-7 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 ${isFlipped ? 'is-flipped' : ''}`}
+          className={`flip-toggle-btn absolute bottom-2 left-2 z-30 w-9 h-9 sm:w-7 sm:h-7 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 ${isFlipped ? 'is-flipped' : ''}`}
           title={t('cardDetails.flipAction')}
           aria-label={t('cardDetails.flipAction')}
           aria-pressed={isFlipped}

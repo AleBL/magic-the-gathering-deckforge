@@ -96,7 +96,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
 
           {!isMulliganPhase && (
             <div className="hidden sm:flex items-center ml-1">
-              <span className="font-display text-[19px] tracking-[0.05em] text-accent">
+              <span className="font-display text-xl tracking-[0.05em] text-accent">
                 {t('playtest.turnLabel', { turn })}
               </span>
             </div>
@@ -113,11 +113,11 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             >
               <LuInbox className="text-fg-muted" />
               {t('playtest.library')}:{' '}
-              <strong className="font-display text-[19px] text-gilt ml-0.5">{library.length}</strong>
+              <strong className="font-display text-xl text-gilt ml-0.5">{library.length}</strong>
             </button>
             <span className="flex items-center gap-1.5">
               <LuCheck className="text-fg-muted" />
-              {t('playtest.hand')}: <strong className="font-display text-[19px] text-gilt ml-0.5">{hand.length}</strong>
+              {t('playtest.hand')}: <strong className="font-display text-xl text-gilt ml-0.5">{hand.length}</strong>
             </span>
             <button
               type="button"
@@ -127,7 +127,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             >
               <LuSkull className="text-fg-muted" />
               {t('playtest.graveyard')}:{' '}
-              <strong className="font-display text-[19px] text-gilt ml-0.5">{graveyard.length}</strong>
+              <strong className="font-display text-xl text-gilt ml-0.5">{graveyard.length}</strong>
             </button>
             {mulligans > 0 && (
               <span className="bg-warning-soft text-warning border border-warning/40 px-2 py-0.5 rounded-full">

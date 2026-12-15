@@ -791,10 +791,15 @@ html.dark .deck-header-cover {
   }
 
   /* The page scrolls inside its own padding, and a sticky header stops at the padding's edge:
-     the list showed through a 16px band above it. Pinned that much higher, its own top padding
-     covers the band. */
-  .book-spread > :last-child .panel-header-sticky {
-    top: -1rem;
+     the list showed through a 16px band above it. The header paints that band itself, so it
+     stays where it is (moving it up would jolt it on the first scroll). */
+  .book-spread > :last-child .panel-header-sticky::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 1rem;
+    background: var(--color-surface-1);
   }
 
   .book-spread .deck-list-section,

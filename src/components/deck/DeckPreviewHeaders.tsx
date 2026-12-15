@@ -92,7 +92,7 @@ function EditableDeckName({ name }: { name: string }) {
         }}
         aria-label={t('deck.deckNamePlaceholder')}
         maxLength={80}
-        className="deck-edit-name w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-[26px] font-display text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
+        className="deck-edit-name w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-deck-name font-display text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
       />
     );
   }

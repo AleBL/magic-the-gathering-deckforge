@@ -298,9 +298,9 @@ function CardSearch({
           {isBrowsing && !error ? (
             <>
               <SearchStartShelf onSearch={(query, order) => void runPreset(query, order)} />
-              <h3 className="deck-group-heading search-browse-heading">
+              <h2 className="deck-group-heading search-browse-heading">
                 <span className="section-label">{t('search.browseTitle')}</span>
-              </h3>
+              </h2>
             </>
           ) : null}
 

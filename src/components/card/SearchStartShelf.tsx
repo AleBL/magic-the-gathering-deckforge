@@ -42,9 +42,9 @@ export function SearchStartShelf({ onSearch }: SearchStartShelfProps) {
 
   return (
     <section className="search-start" aria-labelledby={titleId}>
-      <h3 id={titleId} className="section-label">
+      <h2 id={titleId} className="section-label">
         {t('search.startTitle')}
-      </h3>
+      </h2>
       <div className="search-start-row">
         <button type="button" className="search-start-chip" onClick={openNewestSet} aria-busy={isFindingSet}>
           <LuSparkles aria-hidden="true" />
