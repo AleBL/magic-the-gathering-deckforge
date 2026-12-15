@@ -116,7 +116,15 @@ describe('validateDeck', () => {
     const vortex = makeCard({
       name: 'Sulfuric Vortex',
       rarity: 'rare',
-      legalities: { modern: 'not_legal', legacy: 'legal', vintage: 'legal', commander: 'legal' }
+      legalities: {
+        standard: 'not_legal',
+        modern: 'not_legal',
+        legacy: 'legal',
+        commander: 'legal',
+        pauper: 'not_legal',
+        vintage: 'legal',
+        pioneer: 'not_legal'
+      }
     });
     const deck = [vortex, ...copies(59, { name: 'Filler', rarity: 'common' })];
     const result = validateDeck(deck, DeckFormatType.MODERN);
