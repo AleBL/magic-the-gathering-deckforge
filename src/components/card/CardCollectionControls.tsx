@@ -185,10 +185,19 @@ export function CardCollectionControls({
 
   // Phones: the count is the point of the collection tab, so it shows over the art, read-only.
   // From sm up the bar under the card says it.
+  // A small seal in the art's corner with the collection's icon and the count; an asterisk marks
+  // copies of other printings. The sentence ("3 in all, across printings") ran across the rules
+  // text, and stays as the seal's accessible name.
   if (totalOwned === 0) return null;
   return (
-    <span className="sm:hidden absolute bottom-2 left-2 z-30 pointer-events-none rounded-full bg-black/70 border border-white/20 px-2 py-0.5 text-xs font-semibold text-white tabular-nums shadow-md">
-      {quantity > 0 ? `${quantity}x` : otherPrintingsNote}
+    <span
+      className="owned-seal sm:hidden"
+      role="img"
+      aria-label={quantity > 0 ? t('collection.ownedCount', { count: quantity }) : otherPrintingsNote}
+    >
+      <LuPackageOpen aria-hidden="true" />
+      {quantity > 0 ? quantity : totalOwned}
+      {quantity > 0 ? null : <span aria-hidden="true">*</span>}
     </span>
   );
 }
