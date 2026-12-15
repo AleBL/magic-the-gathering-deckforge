@@ -22,6 +22,7 @@ const pt = {
       cancel: 'Cancelar',
       cards: 'cartas',
       close: 'Fechar',
+      skipToContent: 'Pular para o conteúdo',
       confirm: 'Confirmar',
       copy: 'Cópia',
       decksTab: 'Meus decks',

@@ -69,6 +69,10 @@ export default function RootLayout({
 
   return (
     <div className="page-container">
+      {/* The first stop for Tab: past the header's tabs and menu to the page itself. */}
+      <a href="#main-content" className="skip-link">
+        {t('common.skipToContent')}
+      </a>
       {isLifeCounterOpen ? <LifeCounter onClose={() => setIsLifeCounterOpen(false)} /> : null}
       {!isOnline && <OfflineIndicator />}
       <Header
@@ -80,7 +84,9 @@ export default function RootLayout({
         setIsDarkMode={setIsDarkMode}
       />
 
-      <main className="main-content">{children}</main>
+      <main id="main-content" tabIndex={-1} className="main-content">
+        {children}
+      </main>
 
       <nav className="bottom-tab-bar" aria-label={t('common.mainNavigation')}>
         <button

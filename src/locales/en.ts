@@ -22,6 +22,7 @@ const en = {
       cancel: 'Cancel',
       cards: 'Cards',
       close: 'Close',
+      skipToContent: 'Skip to content',
       confirm: 'Confirm',
       copy: 'Copy',
       decksTab: 'My decks',

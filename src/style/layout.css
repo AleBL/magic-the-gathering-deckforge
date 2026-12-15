@@ -667,3 +667,12 @@ html.dark .panel-header-sticky {
     margin: 0mm;
   }
 }
+
+/* Off screen until Tab reaches it, then a parchment tab over the desk's top-left corner. */
+.skip-link {
+  @apply absolute left-3 top-3 z-[var(--z-toast)] -translate-y-24 rounded-lg bg-surface-1 px-4 py-2 text-sm font-medium text-fg shadow-lg outline-none focus-visible:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+.main-content:focus {
+  outline: none;
+}

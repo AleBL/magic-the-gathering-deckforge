@@ -22,6 +22,7 @@ const es = {
       cancel: 'Cancelar',
       cards: 'cartas',
       close: 'Cerrar',
+      skipToContent: 'Saltar al contenido',
       confirm: 'Confirmar',
       copy: 'Copia',
       decksTab: 'Mis mazos',
