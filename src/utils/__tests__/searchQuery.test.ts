@@ -104,9 +104,15 @@ describe('countActiveFilters', () => {
     expect(countActiveFilters(EMPTY_SEARCH_FILTERS)).toBe(0);
   });
 
-  // One per field, however many values it holds: two colours are one colour filter.
+  // One per field, however many values it holds.
   it('counts each set field once', () => {
-    expect(countActiveFilters(withFilters({ colors: ['R', 'G'], rarity: 'rare', text: 'draw' }))).toBe(3);
+    expect(countActiveFilters(withFilters({ rarity: 'rare', text: 'draw', cmc: '3' }))).toBe(3);
+  });
+
+  // Colours and types are the quick chips outside the panel; they show their own state.
+  it('leaves out the quick colour and type chips', () => {
+    expect(countActiveFilters(withFilters({ colors: ['R'], types: ['creature'] }))).toBe(0);
+    expect(countActiveFilters(withFilters({ colors: ['R', 'G'], rarity: 'rare' }))).toBe(1);
   });
 
   // A comparison the query cannot use filters nothing, so it is not counted either.

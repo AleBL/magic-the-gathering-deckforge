@@ -68,5 +68,10 @@ export function buildFilterTerms(filters: SearchFilters): string[] {
 
 export const hasActiveFilters = (filters: SearchFilters): boolean => buildFilterTerms(filters).length > 0;
 
-/** How many filters are set, one per field: the count on the advanced filters button. */
-export const countActiveFilters = (filters: SearchFilters): number => buildFilterTerms(filters).length;
+/**
+ * How many of the panel's own filters are set, one per field: the count on the advanced filters
+ * button. Colours and types are the quick chips beside it, which show their own state; counting
+ * them lit the button as "2" with nothing chosen inside the panel.
+ */
+export const countActiveFilters = (filters: SearchFilters): number =>
+  buildFilterTerms({ ...filters, colors: [], types: [] }).length;
