@@ -87,7 +87,9 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
                 {plan.cuts.map((card) => (
                   <li key={card.id} className="flex items-center justify-between gap-2 text-xs">
                     <span className="truncate text-fg-secondary">{card.name}</span>
-                    <span className="tabular-nums font-semibold text-danger shrink-0">−{formatPrice(card.price, 'usd')}</span>
+                    <span className="tabular-nums font-semibold text-danger shrink-0">
+                      −{formatPrice(card.price, 'usd')}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -133,7 +135,12 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
                         active={active}
                         title={d.name}
                         rows={[
-                          { key: 'price', label: t('stats.prices'), value: formatPrice(d.price, 'usd'), swatch: BAR_COLOR }
+                          {
+                            key: 'price',
+                            label: t('stats.prices'),
+                            value: formatPrice(d.price, 'usd'),
+                            swatch: BAR_COLOR
+                          }
                         ]}
                       />
                     );

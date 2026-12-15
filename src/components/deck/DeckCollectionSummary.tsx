@@ -38,9 +38,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
   const missingRows = gap.rows.filter((row) => row.missing > 0);
 
   return (
-    <div
-      className="deck-collection-summary"
-    >
+    <div className="deck-collection-summary">
       <div className="flex items-center gap-2 flex-wrap">
         {complete ? (
           <LuCircleCheck className="text-success shrink-0" />

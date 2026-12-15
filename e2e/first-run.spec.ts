@@ -12,7 +12,10 @@ test.describe('first run', () => {
   });
 
   test('a new deck asks for its name and format', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: /^New deck/ }).last().click();
+    await appPage
+      .getByRole('button', { name: /^New deck/ })
+      .last()
+      .click();
     await expect(appPage.getByRole('dialog', { name: 'New deck' })).toBeVisible();
   });
 

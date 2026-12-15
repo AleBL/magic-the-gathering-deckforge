@@ -97,7 +97,9 @@ export function ManaCurvePanel({ stats, activeFilter, setActiveFilter }: ManaCur
 
       <div className="text-xs text-fg-muted text-center">
         {t('stats.averageCmc')}:{' '}
-        <span className="font-semibold text-fg tabular-nums">{formatNumber(Number(stats.averageConvertedManaCost), 2)}</span>
+        <span className="font-semibold text-fg tabular-nums">
+          {formatNumber(Number(stats.averageConvertedManaCost), 2)}
+        </span>
       </div>
     </div>
   );

@@ -214,8 +214,7 @@ describe('getCardImageUrl', () => {
 });
 
 describe('translateGroupTitle', () => {
-  const t = (key: string, options?: Record<string, unknown>) =>
-    options ? `${key}(${JSON.stringify(options)})` : key;
+  const t = (key: string, options?: Record<string, unknown>) => (options ? `${key}(${JSON.stringify(options)})` : key);
 
   it('names type and colour groups through the search labels', () => {
     expect(translateGroupTitle('battle', t)).toBe('search.battle');
