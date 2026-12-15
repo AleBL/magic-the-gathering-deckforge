@@ -51,11 +51,6 @@ function App() {
     dispatchPendingAction('save-deck');
   }, []);
 
-  const handlePlaytest = useCallback(() => {
-    setActiveTab('deck');
-    dispatchPendingAction('playtest-deck');
-  }, []);
-
   const handleEscape = useCallback(() => {
     emitAppEvent(APP_EVENTS.escape);
   }, []);
@@ -63,8 +58,7 @@ function App() {
   useShortcuts({
     onSearchFocus: handleSearchFocus,
     onEscape: handleEscape,
-    onSaveDeck: handleSaveDeck,
-    onPlaytest: handlePlaytest
+    onSaveDeck: handleSaveDeck
   });
 
   // On startup, a `?deck=` share link hands its payload to the deck manager and

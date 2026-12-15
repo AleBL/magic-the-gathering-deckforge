@@ -9,8 +9,7 @@ export interface AppShortcut {
  */
 export const APP_SHORTCUTS: readonly AppShortcut[] = [
   { keys: ['Ctrl', 'K'], labelKey: 'commandPalette.title' },
-  { keys: ['Ctrl', 'F'], labelKey: 'commandPalette.goToSearch' },
+  { keys: ['/'], labelKey: 'commandPalette.goToSearch' },
   { keys: ['Ctrl', 'S'], labelKey: 'commandPalette.saveDeck' },
-  { keys: ['Ctrl', 'P'], labelKey: 'commandPalette.playtest' },
   { keys: ['?'], labelKey: 'commandPalette.shortcuts' }
 ];

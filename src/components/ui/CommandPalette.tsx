@@ -120,7 +120,6 @@ export default function CommandPalette({
       {
         id: 'playtest',
         label: t('commandPalette.playtest'),
-        hint: 'Ctrl+P',
         icon: <LuFlaskConical />,
         keywords: 'playtest simular test jugar jogar',
         run: () => {
