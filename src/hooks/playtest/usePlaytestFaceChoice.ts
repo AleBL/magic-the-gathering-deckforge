@@ -4,6 +4,7 @@ import { PlaytestCard } from '../../types/Playtest';
 import { PlaytestZone } from '../../types/enums';
 import { cardWithFace, isDoubleFaced } from '../../utils/cardFaces';
 import { applyZoneTransform, playtestCardName } from '../../utils/playtestBoard';
+import { isInstantOrSorcery } from '../../utils/cardTypePredicates';
 import { LogAction } from './usePlaytestLog';
 import { PlaytestZones } from './usePlaytestZones';
 
@@ -20,6 +21,12 @@ export function usePlaytestFaceChoice(zones: PlaytestZones, logAction: LogAction
       const inHand = hand.find((item) => item.playtestId === playtestId);
       if (inHand && isDoubleFaced(inHand.card)) {
         setPendingFaceChoice(inHand);
+        return;
+      }
+      // An instant or sorcery resolves and goes to the graveyard; it never stays on the table.
+      if (inHand && isInstantOrSorcery(inHand.card)) {
+        const cast = moveCard(playtestId, PlaytestZone.HAND, PlaytestZone.GRAVEYARD);
+        if (cast) logAction(t('playtest.castSpellLog', { name: playtestCardName(cast) }));
         return;
       }
       const moved = moveCard(playtestId, PlaytestZone.HAND, PlaytestZone.BATTLEFIELD);
@@ -39,6 +46,12 @@ export function usePlaytestFaceChoice(zones: PlaytestZones, logAction: LogAction
       if (!stillInHand) return;
 
       const playedCard = cardWithFace(pending.card, faceIndex);
+      // A modal card cast as its instant or sorcery face resolves into the graveyard.
+      if (isInstantOrSorcery(playedCard)) {
+        const cast = moveCard(pending.playtestId, PlaytestZone.HAND, PlaytestZone.GRAVEYARD);
+        if (cast) logAction(t('playtest.castSpellLog', { name: playedCard.printed_name || playedCard.name }));
+        return;
+      }
       // Route battlefield entry through the same normalization every other
       // zone move uses, so DFCs can't drift from regular cards.
       const entering = applyZoneTransform(
@@ -49,7 +62,7 @@ export function usePlaytestFaceChoice(zones: PlaytestZones, logAction: LogAction
       setBattlefield((previousBattlefield) => [...previousBattlefield, entering]);
       logAction(t('playtest.playedCardLog', { name: playedCard.printed_name || playedCard.name }));
     },
-    [pendingFaceChoice, hand, setHand, setBattlefield, logAction, t]
+    [pendingFaceChoice, hand, setHand, setBattlefield, moveCard, logAction, t]
   );
 
   const handleCancelFaceChoice = useCallback(() => {

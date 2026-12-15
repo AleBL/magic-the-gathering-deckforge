@@ -69,6 +69,20 @@ describe('usePlaytestSimulator', () => {
     expect(result.current.battlefield.some((c) => c.playtestId === cardId)).toBe(true);
   });
 
+  it('sends an instant or a sorcery to the graveyard instead of the battlefield', () => {
+    const spells = Array.from({ length: 10 }, (_, i) =>
+      makeCard({ id: `spell-${i}`, name: `Spell ${i}`, type_line: i % 2 ? 'Sorcery' : 'Instant' })
+    );
+    const { result } = renderHook(() => usePlaytestSimulator(spells));
+    act(() => result.current.startSimulation());
+
+    const cardId = result.current.hand[0].playtestId;
+    act(() => result.current.handlePlayCard(cardId));
+
+    expect(result.current.battlefield).toHaveLength(0);
+    expect(result.current.graveyard.some((c) => c.playtestId === cardId)).toBe(true);
+  });
+
   it('advances the turn and draws for the turn', () => {
     const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
     act(() => result.current.startSimulation());

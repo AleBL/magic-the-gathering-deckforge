@@ -3,6 +3,8 @@ import { LuArrowRight, LuDices, LuLayers, LuPlus, LuRefreshCw, LuUndo2 } from 'r
 import { usePlaytestContext } from './PlaytestContext';
 import { useRipple } from '../../hooks/useRipple';
 import { Card } from '../../types/Card';
+import useDialog from '../../hooks/useDialog';
+import CustomDialog from '../ui/CustomDialog';
 
 export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
   const { t } = useTranslation();
@@ -17,8 +19,34 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
     startSimulation,
     isMulliganPhase,
     library,
-    battlefield
+    battlefield,
+    graveyard,
+    exile,
+    turn
   } = usePlaytestContext();
+  const { dialogState, showConfirm, closeDialog } = useDialog();
+
+  // Mulligan and Restart wipe the table; in the middle of a game they ask first.
+  const hasProgress = turn > 1 || battlefield.length > 0 || graveyard.length > 0 || exile.length > 0;
+  const guarded = (action: () => void, title: string, message: string, label: string) => () => {
+    if (!hasProgress) {
+      action();
+      return;
+    }
+    showConfirm(title, message, action, 'warning', label);
+  };
+  const requestMulligan = guarded(
+    handleMulligan,
+    t('playtest.mulliganConfirmTitle'),
+    t('playtest.mulliganConfirmMessage'),
+    t('playtest.mulligan')
+  );
+  const requestRestart = guarded(
+    startSimulation,
+    t('playtest.restartConfirmTitle'),
+    t('playtest.restartConfirmMessage'),
+    t('playtest.resetSimulator')
+  );
 
   return (
     <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
@@ -118,7 +146,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           type="button"
           onClick={(event) => {
             createRipple(event);
-            handleMulligan();
+            requestMulligan();
           }}
           disabled={deckCards.length === 0 || isMulliganPhase}
           className="ripple-container min-h-11 min-w-11 justify-center px-3 sm:px-4 rounded-xl text-sm font-medium text-fg-secondary hover:bg-surface-3 hover:text-fg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
@@ -130,7 +158,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           type="button"
           onClick={(event) => {
             createRipple(event);
-            startSimulation();
+            requestRestart();
           }}
           className="ripple-container min-h-11 min-w-11 justify-center px-3 sm:px-4 rounded-xl text-sm font-medium text-fg-secondary hover:bg-surface-3 hover:text-fg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
@@ -138,6 +166,19 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           <span className="max-sm:sr-only">{t('playtest.resetSimulator')}</span>
         </button>
       </div>
+      {dialogState.isOpen ? (
+        <CustomDialog
+          isOpen={dialogState.isOpen}
+          type={dialogState.type}
+          title={dialogState.title}
+          message={dialogState.message}
+          onConfirm={dialogState.onConfirm}
+          onCancel={closeDialog}
+          variant={dialogState.variant}
+          confirmLabel={dialogState.confirmLabel}
+          overPlaytest
+        />
+      ) : null}
     </div>
   );
 }

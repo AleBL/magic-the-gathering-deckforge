@@ -19,6 +19,8 @@ import LowLifeWash from '../ui/LowLifeWash';
 import { useRipple } from '../../hooks/useRipple';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useShortcutHandler } from '../../hooks/useShortcutHandler';
+import useDialog from '../../hooks/useDialog';
+import CustomDialog from '../ui/CustomDialog';
 
 interface PlaytestSimulatorProps {
   isOpen: boolean;
@@ -52,8 +54,29 @@ function PlaytestSimulatorContent({
     handleUndo,
     handleRedo,
     setIsShortcutsOpen,
-    lifeTotal
+    lifeTotal,
+    turn,
+    battlefield,
+    graveyard,
+    exile
   } = usePlaytestContext();
+  const { dialogState, showConfirm, closeDialog } = useDialog();
+
+  // Closing discards the game; once there is something to lose, ask first.
+  const hasProgress = turn > 1 || battlefield.length > 0 || graveyard.length > 0 || exile.length > 0;
+  const requestClose = () => {
+    if (!hasProgress) {
+      onClose();
+      return;
+    }
+    showConfirm(
+      t('playtest.discardGameTitle'),
+      t('playtest.discardGameMessage'),
+      onClose,
+      'warning',
+      t('playtest.discardGameAction')
+    );
+  };
 
   const remainingToSelect = mulligans - selectedToBottom.size;
 
@@ -72,7 +95,7 @@ function PlaytestSimulatorContent({
       // the layer above, so only a bare board closes, the same as the close button.
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        requestClose();
         return true;
       }
 
@@ -130,7 +153,7 @@ function PlaytestSimulatorContent({
         aria-label={t('playtest.playtestSimulator')}
         className="bg-surface-2 sm:border border-line text-fg sm:rounded-2xl w-full h-full max-w-none shadow-2xl flex flex-col overflow-hidden transition duration-300"
       >
-        <PlaytestControlBarTop onClose={onClose} />
+        <PlaytestControlBarTop onClose={requestClose} />
 
         {isMulliganPhase ? (
           <div className="bg-warning-soft border-b border-warning/40 px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
@@ -198,6 +221,19 @@ function PlaytestSimulatorContent({
       </div>
 
       <PlaytestModals deckRelatedTokens={deckRelatedTokens} />
+      {dialogState.isOpen ? (
+        <CustomDialog
+          isOpen={dialogState.isOpen}
+          type={dialogState.type}
+          title={dialogState.title}
+          message={dialogState.message}
+          onConfirm={dialogState.onConfirm}
+          onCancel={closeDialog}
+          variant={dialogState.variant}
+          confirmLabel={dialogState.confirmLabel}
+          overPlaytest
+        />
+      ) : null}
       <PlaytestFaceChoiceModal />
       <PlaytestShortcutsOverlay />
     </div>

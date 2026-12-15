@@ -31,6 +31,8 @@ export function PlaytestLibraryGraveyard() {
         role="button"
         tabIndex={0}
         aria-label={t('playtest.draw')}
+        // The table opens with focus here, the first thing a turn does, not on "Lose 1 life".
+        data-autofocus
         onClick={handleDrawCard}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {

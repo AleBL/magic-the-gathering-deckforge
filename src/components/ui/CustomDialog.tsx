@@ -16,6 +16,8 @@ interface CustomDialogProps {
   variant?: AlertVariant;
   /** The confirm button's verb; falls back to "Confirm". */
   confirmLabel?: string;
+  /** Asked from inside the fullscreen playtest, which sits above every other layer. */
+  overPlaytest?: boolean;
 }
 
 function CustomDialog({
@@ -26,7 +28,8 @@ function CustomDialog({
   onConfirm,
   onCancel,
   variant = AlertVariant.INFO,
-  confirmLabel
+  confirmLabel,
+  overPlaytest = false
 }: CustomDialogProps) {
   const { t } = useTranslation();
 
@@ -60,6 +63,7 @@ function CustomDialog({
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
     <div
       className="modal-overlay animate-fadeIn"
+      style={overPlaytest ? { zIndex: 'calc(var(--z-playtest) + 1)' } : undefined}
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
