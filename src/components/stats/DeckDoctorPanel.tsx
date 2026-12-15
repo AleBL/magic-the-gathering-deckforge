@@ -166,7 +166,7 @@ function ScoreBreakdownRow({ component }: { component: ScoreComponent }) {
       </div>
       <div className="h-1.5 rounded-full bg-surface-3 overflow-hidden">
         <div
-          className="h-full rounded-full bg-accent transition-[width] duration-300"
+          className="h-full rounded-full bg-gilt transition-[width] duration-300"
           style={{ width: `${pct * 100}%` }}
         />
       </div>

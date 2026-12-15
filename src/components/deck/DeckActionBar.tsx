@@ -24,7 +24,7 @@ import { downloadAsJson } from '../../services/fileDownload';
 import { buildShareUrl } from '../../services/deckShare';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
-/** One shape for every action in the bar; only Playtest is primary. */
+/** One shape for every action in the bar; only Edit, on a saved deck, is primary. */
 const BAR_BUTTON =
   'flex items-center justify-center gap-1.5 w-11 h-11 sm:w-8 sm:h-8 lg:w-auto lg:px-3 rounded-lg text-xs font-medium transition-colors duration-150 active:scale-[0.98]';
 /** An icon-only button at every width: a saved deck's close, beside the More menu. */
@@ -293,8 +293,9 @@ function DeckActionBar({
             id="playtest-btn"
             type="button"
             onClick={onPlaytest}
-            // On a saved deck Edit is the primary action; in the editor Playtest is.
-            className={`${BAR_BUTTON} ${selectedDeck && onLoadDeckToEdit ? BAR_SECONDARY : BAR_PRIMARY}`}
+            // One primary per screen: Edit on a saved deck, Done in the editor. Playtest is
+            // secondary in both, beside them.
+            className={`${BAR_BUTTON} ${BAR_SECONDARY}`}
             aria-label={t('playtest.playtest')}
           >
             <LuDices className="text-sm shrink-0" />

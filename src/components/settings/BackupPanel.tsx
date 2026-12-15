@@ -73,7 +73,7 @@ export default function BackupPanel() {
             <button
               type="button"
               onClick={enablePersistence}
-              className="self-start px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-on-primary hover:opacity-90 transition-opacity"
+              className="self-start px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-1 text-fg border border-line-strong hover:bg-surface-2 transition-colors"
             >
               {t('backup.enablePersistence')}
             </button>

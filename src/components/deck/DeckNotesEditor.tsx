@@ -117,7 +117,7 @@ function DeckNotesEditor({ initialNotes, isEditable = true, onSave }: DeckNotesE
           <span>{t('strategy.strategyGuide')}</span>
         </h4>
         {isEditable && (
-          <button type="button" onClick={handleToggleEdit} className="primary-button text-xs py-1 px-3 shadow-xs">
+          <button type="button" onClick={handleToggleEdit} className="secondary-button text-xs py-1 px-3">
             {editMode ? t('deck.save') : t('common.edit')}
           </button>
         )}

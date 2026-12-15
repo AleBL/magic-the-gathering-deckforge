@@ -109,7 +109,7 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
             className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg"
           />
         </label>
-        <button type="submit" className="primary-button">
+        <button type="submit" className="secondary-button">
           {t('matchLog.logGame')}
         </button>
       </form>

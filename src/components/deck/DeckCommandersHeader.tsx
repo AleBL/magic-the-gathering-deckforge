@@ -96,14 +96,19 @@ function DeckCommandersHeader({
                 onMouseMove={onHoverMove}
                 onMouseLeave={onHoverLeave}
               >
-                <div className="flex items-center min-w-0 pr-2">
+                {/* The name keeps room of its own: beside the tag, the cost and the edit buttons it
+                    shrank to "Atra…", and on a phone the cost ran over the tag. */}
+                <div className="flex flex-1 items-center min-w-0 overflow-hidden pr-2">
                   <span className="quantity-badge bg-warning-soft text-warning border-warning/40">{count}x</span>
-                  <span className="font-semibold truncate text-sm text-fg hover:text-accent transition-colors">
+                  <span className="min-w-[6rem] font-semibold truncate text-sm text-fg hover:text-accent transition-colors">
                     {card.printed_name || card.name}
                   </span>
-                  <span className="ml-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold bg-warning-soft text-warning border border-warning/40 shrink-0 shadow-sm">
-                    <LuCrown className="text-warning shrink-0 text-xs" />
-                    {t('cardDetails.commanderBadge')}
+                  <span
+                    className="ml-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold bg-warning-soft text-warning border border-warning/40 shrink-0 shadow-sm"
+                    title={t('cardDetails.commanderBadge')}
+                  >
+                    <LuCrown className="text-warning shrink-0 text-xs" aria-hidden="true" />
+                    <span className="max-sm:sr-only">{t('cardDetails.commanderBadge')}</span>
                   </span>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
@@ -116,7 +121,7 @@ function DeckCommandersHeader({
                     // Only guards against triggering the row's onCardSelect; the buttons inside are the real interactive surface.
                     // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
                     <div
-                      className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                      className="commander-row-actions items-center gap-1"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button

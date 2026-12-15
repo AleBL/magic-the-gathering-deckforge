@@ -442,8 +442,10 @@ html.dark .panel-header-sticky {
 }
 
 /* The product name in the decorative capitals, parchment on the desk. */
+/* The wordmark shows from lg: between md and lg it ran under the centred book tabs (820px).
+   Below that it stays for screen readers, as the page's one h1. */
 .app-brand-title {
-  @apply text-[21px] leading-none tracking-[0.03em] text-on-chrome hidden md:block select-none;
+  @apply text-[21px] leading-none tracking-[0.03em] text-on-chrome sr-only lg:not-sr-only select-none;
 }
 
 .tab-button-icon {

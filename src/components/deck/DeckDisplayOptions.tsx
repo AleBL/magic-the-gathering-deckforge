@@ -115,6 +115,7 @@ export function DeckDisplayOptions({
                         key={mode}
                         type="button"
                         onClick={() => setViewMode(mode)}
+                        aria-pressed={viewMode === mode}
                         className={`option-toggle-btn ${viewMode === mode ? 'option-toggle-btn-active' : ''}`}
                       >
                         <Icon className="text-sm" />
@@ -139,6 +140,7 @@ export function DeckDisplayOptions({
                         key={key}
                         type="button"
                         onClick={() => setGroupBy(key)}
+                        aria-pressed={groupBy === key}
                         className={`option-toggle-btn-compact ${groupBy === key ? 'option-toggle-btn-compact-active' : ''}`}
                         title={label}
                       >
@@ -162,6 +164,7 @@ export function DeckDisplayOptions({
                         key={key}
                         type="button"
                         onClick={() => setSortBy(key)}
+                        aria-pressed={sortBy === key}
                         className={`option-toggle-btn-compact ${sortBy === key ? 'option-toggle-btn-compact-active' : ''}`}
                         title={label}
                       >
@@ -187,6 +190,7 @@ export function DeckDisplayOptions({
                           key={key}
                           type="button"
                           onClick={() => onCardSizeChange(key)}
+                          aria-pressed={cardSize === key}
                           className={`option-toggle-btn-compact ${cardSize === key ? 'option-toggle-btn-compact-active' : ''}`}
                           title={t(`search.${key}`)}
                         >

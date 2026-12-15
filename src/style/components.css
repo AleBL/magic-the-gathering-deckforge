@@ -30,8 +30,9 @@
   @apply flex flex-col items-center justify-center py-2.5 rounded-xl border transition cursor-pointer gap-1.5 bg-surface-1 border-line text-fg-secondary hover:text-fg hover:bg-surface-2 hover:border-line-strong font-semibold shadow-sm;
 }
 
+/* Selected, in the book's one selection look: the sea-green tint and edge. */
 .option-toggle-btn-active {
-  @apply bg-surface-3 border-accent text-fg shadow-md font-semibold scale-[1.02];
+  @apply bg-select-soft border-select text-fg font-semibold;
 }
 
 /* Compact variant for Group By and Sort By (smaller padding) */
@@ -40,7 +41,7 @@
 }
 
 .option-toggle-btn-compact-active {
-  @apply bg-surface-3 border-accent text-fg shadow-md scale-[1.02];
+  @apply bg-select-soft border-select text-fg;
 }
 
 /* ── Display Settings Trigger Button ────────────────────────
@@ -278,8 +279,10 @@ html.dark .import-export-dropdown {
   @apply flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface-1 text-sm font-semibold text-fg-secondary transition;
 }
 
+/* The open pane is a selection, not an action: sea green, so the vermilion Search button
+   under it stays the one action on the screen. */
 .deck-edit-mobile-tab-active {
-  @apply border-accent/50 bg-primary text-on-primary shadow-sm;
+  @apply border-select bg-select-soft text-fg;
 }
 
 .deck-edit-panes {
@@ -766,6 +769,13 @@ html.dark .deck-header-cover {
     padding: 1rem 1.25rem;
   }
 
+  /* The page scrolls inside its own padding, and a sticky header stops at the padding's edge:
+     the list showed through a 16px band above it. Pinned that much higher, its own top padding
+     covers the band. */
+  .book-spread > :last-child .panel-header-sticky {
+    top: -1rem;
+  }
+
   .book-spread .deck-list-section,
   .book-spread .deck-preview-section {
     background: transparent;
@@ -861,5 +871,22 @@ html.dark .deck-header-cover {
 
   .book-spread .alert-banner .font-medium {
     font-style: italic;
+  }
+}
+
+/* A commander row's edit buttons take no room until the row is hovered or focused, so the name
+   keeps it; on touch, where nothing hovers, they always show. */
+.commander-row-actions {
+  display: none;
+}
+
+.group:hover .commander-row-actions,
+.group:focus-within .commander-row-actions {
+  display: flex;
+}
+
+@media (hover: none) {
+  .commander-row-actions {
+    display: flex;
   }
 }
