@@ -1,9 +1,12 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuBan, LuCheck, LuCircleAlert, LuCrown, LuMinus } from 'react-icons/lu';
 import { Card, CardFace } from '../../types/Card';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { DECK_FORMATS, LEGALITY } from '../../types/enums';
 import { formatLabelKey } from '../../utils/formatLabel';
+import { useEnglishPrices } from '../../hooks/search/useEnglishPrices';
+import { formatPrice } from '../../utils/numberFormat';
 
 interface CardDetailDataProps {
   readonly card: Card;
@@ -51,38 +54,13 @@ const EXTRA_FORMAT_NAMES: Record<string, string> = {
   premodern: 'Premodern'
 };
 
-/** Status always carries an icon and a word, never colour alone; on a legal or not-legal stamp
- *  the word is for screen readers, a ban or restriction shows it. */
-function LegalityStatus({ status }: { status: string }) {
-  const { t } = useTranslation();
-  if (status === LEGALITY.LEGAL)
-    return (
-      <span className="inline-flex items-center gap-1 whitespace-nowrap text-success">
-        <LuCheck className="shrink-0" aria-hidden="true" />
-        <span className="sr-only">{t('cardDetails.legal')}</span>
-      </span>
-    );
-  if (status === LEGALITY.BANNED)
-    return (
-      <span className="inline-flex items-center gap-1 whitespace-nowrap text-danger">
-        <LuBan className="shrink-0" aria-hidden="true" />
-        {t('cardDetails.banned')}
-      </span>
-    );
-  if (status === LEGALITY.RESTRICTED)
-    return (
-      <span className="inline-flex items-center gap-1 whitespace-nowrap text-warning">
-        <LuCircleAlert className="shrink-0" aria-hidden="true" />
-        {t('cardDetails.restricted')}
-      </span>
-    );
-  return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap text-fg-muted">
-      <LuMinus className="shrink-0" aria-hidden="true" />
-      <span className="sr-only">{t('cardDetails.notLegal')}</span>
-    </span>
-  );
-}
+/** The legality lines in order, each with an icon as well as its word: never colour alone. */
+const LEGALITY_LINES = [
+  { status: LEGALITY.LEGAL, icon: LuCheck, tone: 'text-success', labelKey: 'cardDetails.legalIn' },
+  { status: LEGALITY.RESTRICTED, icon: LuCircleAlert, tone: 'text-warning', labelKey: 'cardDetails.restrictedIn' },
+  { status: LEGALITY.BANNED, icon: LuBan, tone: 'text-danger', labelKey: 'cardDetails.bannedIn' },
+  { status: LEGALITY.NOT_LEGAL, icon: LuMinus, tone: 'text-fg-muted', labelKey: 'cardDetails.notLegalIn' }
+] as const;
 
 const hasText = (source: FaceLike) => Boolean(source.printed_text || source.oracle_text);
 
@@ -95,6 +73,10 @@ const STATUS_ORDER: Record<string, number> = {
 
 export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToken, allFaces }: CardDetailDataProps) {
   const { t } = useTranslation();
+  // A non-English printing has no Scryfall price; the English printing's stands in, as the
+  // search's caption already shows it. The sheet said "No price" beside a card the grid priced.
+  const asList = useMemo(() => [card], [card]);
+  const english = useEnglishPrices(asList).get(card.id);
 
   // Rules-reference order: name and cost on one line, type, rules text, then the body.
   const renderFace = (source: FaceLike, isTitle: boolean, key?: string | number) => (
@@ -197,6 +179,22 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
                     </span>
                   ))}
                 </span>
+              ) : english && (english.usd || english.eur) ? (
+                <span className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
+                  {english.usd ? (
+                    <span>
+                      <span className="text-fg-muted">{t('common.usd')}</span>{' '}
+                      <span className="text-gilt tabular-nums">~{formatPrice(Number(english.usd), 'usd')}</span>
+                    </span>
+                  ) : null}
+                  {english.eur ? (
+                    <span>
+                      <span className="text-fg-muted">{t('common.eur')}</span>{' '}
+                      <span className="text-gilt tabular-nums">~{formatPrice(Number(english.eur), 'eur')}</span>
+                    </span>
+                  ) : null}
+                  <span className="basis-full text-xs text-fg-muted">{t('search.englishPriceHint')}</span>
+                </span>
               ) : (
                 <span className="text-fg-muted">{t('cardDetails.noPrice')}</span>
               )}
@@ -208,15 +206,25 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
       {legalities.length > 0 && !isToken && !hidePriceAndLegality && (
         <div className="pt-2.5">
           <h3 className="rule-heading font-display mb-2.5">{t('cardDetails.legality')}</h3>
-          {/* Each format as a stamped tag, like the format tag on a deck. */}
-          <ul className="flex flex-wrap gap-1.5">
-            {legalities.map((format) => (
-              <li key={format} className={`legality-stamp legality-stamp-${legalityMap[format]!.replace('_', '-')}`}>
-                <span className="font-display">{EXTRA_FORMAT_NAMES[format] ?? t(formatLabelKey(format))}</span>
-                <LegalityStatus status={legalityMap[format]!} />
-              </li>
-            ))}
-          </ul>
+          {/* Where the card is allowed, then where it is restricted or banned, then where it is
+              not: plain lists, where thirteen tags differed only by their edge. */}
+          <div className="legality-lines">
+            {LEGALITY_LINES.map(({ status, icon: Icon, tone, labelKey }) => {
+              const formats = legalities.filter((format) => legalityMap[format] === status);
+              if (formats.length === 0) return null;
+              return (
+                <p key={status} className={`legality-line legality-line-${status.replace('_', '-')}`}>
+                  <span className="legality-line-label">
+                    <Icon className={tone} aria-hidden="true" />
+                    {t(labelKey)}
+                  </span>
+                  <span className="legality-line-formats">
+                    {formats.map((format) => EXTRA_FORMAT_NAMES[format] ?? t(formatLabelKey(format))).join(' · ')}
+                  </span>
+                </p>
+              );
+            })}
+          </div>
         </div>
       )}
     </>

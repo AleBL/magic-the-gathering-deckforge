@@ -610,36 +610,6 @@ html.dark .deck-header-cover {
   @apply py-1.5 border-b border-dotted border-line-strong;
 }
 
-/* A format's legality as a stamped tag, like a deck's format tag. Legal ones are framed in
-   gilt on a gilt-tinted ground; 1.5px, so the frame reads as gold on the light page too. The
-   rest are muted; a ban or restriction takes its status colour and keeps its word. */
-.legality-stamp {
-  @apply inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[13px] leading-none;
-}
-
-.legality-stamp .font-display {
-  @apply text-[13px] tracking-[0.04em];
-}
-
-.legality-stamp-legal {
-  border-width: 1.5px;
-  border-color: var(--color-gilt);
-  background: color-mix(in srgb, var(--color-gilt) 10%, var(--color-surface-1));
-  color: var(--color-fg);
-}
-
-.legality-stamp-not-legal {
-  @apply border-line-strong text-fg-muted;
-}
-
-.legality-stamp-banned {
-  @apply border-danger bg-danger-soft text-fg;
-}
-
-.legality-stamp-restricted {
-  @apply border-warning bg-warning-soft text-fg;
-}
-
 /* The playtest hand held as a fan: each card turns a little and drops with its distance from
    the middle (--fan-offset, set per card); the one under the pointer or focus rises and
    straightens. The turn and the drop stop growing past the fourth card out. */
@@ -1161,4 +1131,44 @@ html.dark .deck-header-cover {
 
 .card-actions-row > :first-child {
   @apply mt-0 min-w-0 flex-1;
+}
+
+/* A printing's languages, as small chips under its line in the card sheet. */
+.print-languages {
+  @apply mt-1.5 flex flex-wrap gap-1;
+}
+
+.print-language {
+  @apply min-w-[2.1rem] cursor-pointer rounded border border-line px-1 text-xs leading-snug text-fg-secondary transition-colors hover:border-line-strong hover:text-fg;
+  font-variant-numeric: lining-nums;
+}
+
+.print-language[aria-pressed='true'] {
+  @apply border-select bg-select-soft text-fg;
+}
+
+/* Legality as lines: where the card is allowed, restricted, banned, and where it is not. */
+.legality-lines {
+  @apply grid gap-2;
+}
+
+.legality-line {
+  @apply grid grid-cols-[auto_1fr] gap-x-3 text-sm leading-relaxed;
+}
+
+.legality-line-label {
+  @apply inline-flex items-center gap-1.5 whitespace-nowrap text-fg-secondary;
+}
+
+.legality-line-formats {
+  @apply text-fg;
+}
+
+.legality-line-not-legal .legality-line-formats {
+  @apply text-fg-muted;
+}
+
+.legality-line-banned .legality-line-formats,
+.legality-line-restricted .legality-line-formats {
+  @apply font-medium;
 }

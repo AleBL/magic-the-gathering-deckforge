@@ -19,7 +19,7 @@ export function CardDetailPrintsSidebar({
   onSelectPrint,
   getCardFaceImageUrl
 }: CardDetailPrintsSidebarProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const listRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<HTMLButtonElement>(null);
@@ -71,43 +71,82 @@ export function CardDetailPrintsSidebar({
 
   if (prints.length <= 1) return null;
 
-  // Each edition as a line in the book's index: set code and number, its price in gilt, the
-  // set's name under them. The chosen one takes the selection's sea green.
+  // One line per printing (set and number), its price from the English printing, and its
+  // languages as small chips: a line per language made the Adult Gold Dragon 27 lines long.
+  // The chosen printing takes the selection's sea green, its language chip too.
+  const groups: Card[][] = [];
+  const byKey = new Map<string, Card[]>();
+  for (const print of prints) {
+    const key = `${print.set}#${print.collector_number}`;
+    const group = byKey.get(key);
+    if (group) group.push(print);
+    else {
+      const fresh = [print];
+      byKey.set(key, fresh);
+      groups.push(fresh);
+    }
+  }
+  const shownOf = (group: Card[]) =>
+    group.find((print) => print.lang === currentCard.lang) ??
+    group.find((print) => print.lang === i18n.language) ??
+    group.find((print) => print.lang === 'en') ??
+    group[0];
+
   return (
     <div
       ref={listRef}
-      className="flex flex-row md:flex-col gap-1 md:gap-0.5 overflow-x-auto md:overflow-y-auto max-w-full md:w-56 max-h-24 md:max-h-[560px] md:pr-2.5 md:border-r md:border-line pb-1 md:pb-0 py-0.5 select-none shrink-0 animate-fadeIn custom-scrollbar"
+      className="flex flex-row md:flex-col gap-1 md:gap-0.5 overflow-x-auto md:overflow-y-auto max-w-full md:w-60 max-h-32 md:max-h-[560px] md:pr-2.5 md:border-r md:border-line pb-1 md:pb-0 py-0.5 select-none shrink-0 animate-fadeIn custom-scrollbar"
       aria-label={t('cardDetails.cardEditions')}
     >
-      {prints.map((printCard) => {
-        const isSelected = selectedPrintId === printCard.id;
-        const lang = printCard.lang && printCard.lang !== 'en' ? ` · ${printCard.lang}` : '';
-
+      <p className="hidden md:block px-2.5 pb-1 text-xs text-fg-muted">
+        {t('cardDetails.printingsCount', { count: groups.length, languages: prints.length })}
+      </p>
+      {groups.map((group) => {
+        const shown = shownOf(group);
+        const isSelected = group.some((print) => print.id === selectedPrintId);
+        const english = group.find((print) => print.lang === 'en');
+        const price = english?.prices?.usd ?? shown.prices?.usd;
         return (
-          <button
-            type="button"
-            key={printCard.id}
-            ref={isSelected ? selectedRef : undefined}
-            onMouseEnter={() => onHoverImageUrl(getCardFaceImageUrl(printCard))}
-            onMouseLeave={() => onHoverImageUrl(null)}
-            onClick={() => onSelectPrint(printCard)}
-            title={`${printCard.set_name} · ${printCard.set?.toUpperCase()} #${printCard.collector_number || ''}${printCard.lang ? ` · ${printCard.lang.toUpperCase()}` : ''}`}
-            aria-pressed={isSelected}
-            className={`shrink-0 w-44 md:w-full grid grid-cols-[1fr_auto] items-baseline gap-x-2 rounded-md border px-2.5 py-1.5 text-left transition-colors cursor-pointer ${
+          <div
+            key={`${shown.set}#${shown.collector_number}`}
+            className={`shrink-0 w-52 md:w-full rounded-md border px-2.5 py-1.5 transition-colors ${
               isSelected ? 'border-select bg-select-soft' : 'border-transparent hover:bg-surface-2'
             }`}
           >
-            <span className="font-display text-sm tracking-[0.04em] text-fg truncate">
-              {printCard.set} #{printCard.collector_number || ''}
-              {lang}
-            </span>
-            {printCard.prices?.usd ? (
-              <span className="text-sm text-gilt tabular-nums">${printCard.prices.usd}</span>
-            ) : (
-              <span />
-            )}
-            <span className="col-span-2 truncate text-xs text-fg-muted">{printCard.set_name}</span>
-          </button>
+            <button
+              type="button"
+              ref={isSelected ? selectedRef : undefined}
+              onMouseEnter={() => onHoverImageUrl(getCardFaceImageUrl(shown))}
+              onMouseLeave={() => onHoverImageUrl(null)}
+              onClick={() => onSelectPrint(shown)}
+              title={`${shown.set_name} · ${shown.set?.toUpperCase()} #${shown.collector_number || ''}`}
+              aria-pressed={isSelected}
+              className="w-full grid grid-cols-[1fr_auto] items-baseline gap-x-2 text-left cursor-pointer"
+            >
+              <span className="font-display text-sm tracking-[0.04em] text-fg truncate">
+                {shown.set} #{shown.collector_number || ''}
+              </span>
+              {price ? <span className="text-sm text-gilt tabular-nums">${price}</span> : <span />}
+              <span className="col-span-2 truncate text-xs text-fg-muted">{shown.set_name}</span>
+            </button>
+            {group.length > 1 ? (
+              <div className="print-languages" role="group" aria-label={t('cardDetails.printLanguages')}>
+                {group.map((print) => (
+                  <button
+                    key={print.id}
+                    type="button"
+                    aria-pressed={print.id === selectedPrintId}
+                    className="print-language"
+                    onMouseEnter={() => onHoverImageUrl(getCardFaceImageUrl(print))}
+                    onMouseLeave={() => onHoverImageUrl(null)}
+                    onClick={() => onSelectPrint(print)}
+                  >
+                    {(print.lang ?? 'en').toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
         );
       })}
     </div>
