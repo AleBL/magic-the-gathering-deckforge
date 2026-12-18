@@ -338,7 +338,7 @@ const es = {
       delete: 'Eliminar',
       deleteError: 'No se pudo eliminar el mazo. Inténtalo de nuevo.',
       deleted: 'eliminado',
-      editingDeck: 'Editando el Mazo',
+      editingDeck: 'Editando el mazo',
       emptyDeck: 'Tu mazo está vacío',
       export: 'Exportar',
       exportAllDecks: 'Exportar Todos los Mazos',

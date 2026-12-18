@@ -11,7 +11,6 @@ import CustomDialog from '../ui/CustomDialog';
 import CommandPalette from '../ui/CommandPalette';
 import AppShortcutsOverlay from '../ui/AppShortcutsOverlay';
 import useDarkMode from '../../hooks/useDarkMode';
-import { useDeckStore } from '../../store/useDeckStore';
 import useDialog from '../../hooks/useDialog';
 import { useShortcutHandler } from '../../hooks/useShortcutHandler';
 import { ToastItem } from '../../types/Toast';
@@ -61,8 +60,6 @@ export default function RootLayout({
     { layer: 'app' }
   );
 
-  const editingDeck = useDeckStore((state) => state.editingDeck);
-  const cancelEdit = useDeckStore((state) => state.cancelEdit);
   const [isLifeCounterOpen, setIsLifeCounterOpen] = useState(false);
 
   useEffect(() => onAppEvent(APP_EVENTS.openLifeCounter, () => setIsLifeCounterOpen(true)), []);
@@ -75,14 +72,7 @@ export default function RootLayout({
       </a>
       {isLifeCounterOpen ? <LifeCounter onClose={() => setIsLifeCounterOpen(false)} /> : null}
       {!isOnline && <OfflineIndicator />}
-      <Header
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        editingDeck={editingDeck}
-        onCancelEdit={cancelEdit}
-        isDarkMode={isDarkMode}
-        setIsDarkMode={setIsDarkMode}
-      />
+      <Header activeTab={activeTab} setActiveTab={setActiveTab} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
 
       <main id="main-content" tabIndex={-1} className="main-content">
         {children}

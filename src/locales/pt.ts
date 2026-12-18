@@ -338,7 +338,7 @@ const pt = {
       delete: 'Excluir',
       deleteError: 'Falha ao excluir o deck. Tente novamente.',
       deleted: 'deletado',
-      editingDeck: 'Editando o Deck',
+      editingDeck: 'Editando o deck',
       emptyDeck: 'Seu deck está vazio',
       export: 'Exportar',
       exportAllDecks: 'Exportar Todos os Decks',

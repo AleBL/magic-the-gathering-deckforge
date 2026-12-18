@@ -7,14 +7,16 @@ import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { formatLabelKey } from '../../utils/formatLabel';
 import { AutosaveIndicator } from './AutosaveIndicator';
 
-interface EditingDeckBannerProps {
-  deckName: string;
-  deckFormat: string;
-  onCancelEdit: () => void;
-}
-
-function EditingDeckBanner({ deckName, deckFormat, onCancelEdit }: EditingDeckBannerProps) {
+/**
+ * On the search page while a deck is being edited: a ruled line at the top of the page naming
+ * the deck the results go into, with Done. It used to be a band under the header, between the
+ * desk and the book, where the book's other tabs were drawn over it and all but vanished.
+ */
+function EditingDeckBanner() {
   const { t } = useTranslation();
+  const editingDeck = useDeckStore((state) => state.editingDeck);
+  const onCancelEdit = useDeckStore((state) => state.cancelEdit);
+  const { deckName, deckFormat } = editingDeck;
   const [isEditingName, setIsEditingName] = useState(false);
   const [isEditingFormat, setIsEditingFormat] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -31,11 +33,11 @@ function EditingDeckBanner({ deckName, deckFormat, onCancelEdit }: EditingDeckBa
     if (isEditingFormat) formatSelectRef.current?.focus();
   }, [isEditingFormat]);
 
+  if (!editingDeck.deckId) return null;
+
   return (
     <div className="editing-banner">
-      {/* Left: Status indicator + deck info */}
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
-        <span className="banner-status-dot shrink-0" />
         <div className="flex flex-col min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-0.5 min-w-0">
             <span className="text-xs font-semibold text-warning flex items-center gap-1 leading-none shrink-0">

@@ -31,13 +31,9 @@
   @apply bg-danger-soft border-danger/40 text-danger;
 }
 
-/* Editing Deck Banner */
+/* The deck being edited, heading the search page: a ruled line on the page, not a band. */
 .editing-banner {
-  @apply bg-surface-2 border-b border-line text-fg px-4 py-2 flex items-center justify-between text-xs sm:text-sm;
-}
-
-.banner-status-dot {
-  @apply font-semibold flex h-2 w-2 rounded-full bg-success;
+  @apply flex items-center justify-between gap-3 border-b border-dotted border-line-strong bg-surface-0 px-4 py-2 text-xs text-fg sm:px-6 sm:text-sm;
 }
 
 .text-muted {

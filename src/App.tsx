@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import CardSearch from './components/card/CardSearch';
+import EditingDeckBanner from './components/deck/EditingDeckBanner';
 import { AppTab } from './types';
 import { fetchSymbols } from './utils/symbolHelper';
 import useToast from './hooks/useToast';
@@ -144,11 +145,17 @@ function App() {
           (overflow-hidden) clips everything below the fold. */}
       <div key={activeTab} className={motionEnabled && tabTurn.turn ? `view-turn-${tabTurn.turn} h-full` : 'h-full'}>
         {activeTab === 'search' ? (
-          <CardSearch
-            onAddToDeck={handleAddToDeck}
-            onAddTokenToDeck={handleAddTokenToDeck}
-            activeFormat={editingDeck.deckFormat}
-          />
+          // While a deck is edited, its line heads the search page: the results go into it.
+          <div className="flex h-full flex-col">
+            <EditingDeckBanner />
+            <div className="min-h-0 flex-1">
+              <CardSearch
+                onAddToDeck={handleAddToDeck}
+                onAddTokenToDeck={handleAddTokenToDeck}
+                activeFormat={editingDeck.deckFormat}
+              />
+            </div>
+          </div>
         ) : (
           // Scoped so a failed IndexedDB read inside one tab degrades that tab instead of
           // the whole app: Dexie's useLiveQuery throws during render, and the only other

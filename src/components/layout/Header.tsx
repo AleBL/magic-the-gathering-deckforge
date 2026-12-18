@@ -3,23 +3,16 @@ import { LuLayers, LuPackageOpen, LuSearch } from 'react-icons/lu';
 import { BrandMark } from './BrandMark';
 import ProfileMenu from './ProfileMenu';
 import MobilePageMenu from './MobilePageMenu';
-import EditingDeckBanner from '../deck/EditingDeckBanner';
 import { AppTab } from '../../types';
 
 interface HeaderProps {
   activeTab: AppTab;
   setActiveTab: (tab: AppTab) => void;
-  editingDeck: {
-    deckId: string | null;
-    deckName: string;
-    deckFormat: string;
-  };
-  onCancelEdit: () => void;
   isDarkMode: boolean;
   setIsDarkMode: (val: boolean) => void;
 }
 
-function Header({ activeTab, setActiveTab, editingDeck, onCancelEdit, isDarkMode, setIsDarkMode }: HeaderProps) {
+function Header({ activeTab, setActiveTab, isDarkMode, setIsDarkMode }: HeaderProps) {
   const { t } = useTranslation();
 
   return (
@@ -66,16 +59,6 @@ function Header({ activeTab, setActiveTab, editingDeck, onCancelEdit, isDarkMode
           <ProfileMenu isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
         </div>
       </div>
-
-      {/* Only a reminder for when you're away from the deck editor — on the
-          deck and collection tabs the editor UI already makes it obvious. */}
-      {editingDeck.deckId && activeTab === 'search' && (
-        <EditingDeckBanner
-          deckName={editingDeck.deckName}
-          deckFormat={editingDeck.deckFormat}
-          onCancelEdit={onCancelEdit}
-        />
-      )}
     </header>
   );
 }
