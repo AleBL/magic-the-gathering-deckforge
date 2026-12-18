@@ -9,7 +9,8 @@ test.describe('sample hand', () => {
     for (let copy = 0; copy < 10; copy += 1) await addCopy.click();
 
     await appPage.getByRole('button', { name: 'My decks' }).click();
-    await appPage.getByRole('button', { name: /^Analysis$/ }).click();
+    // The editor's left page switches between the search and the analysis: one of two options.
+    await appPage.getByRole('radio', { name: /^Analysis$/ }).click();
     await appPage.getByRole('button', { name: 'Sample hand', exact: true }).click();
 
     const hand = appPage.getByRole('list', { name: 'Sample hand' });
