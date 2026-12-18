@@ -108,16 +108,15 @@
     border-radius: 4px;
   }
 
-  /* ── Subtle active press feedback ── */
-  button:not(:disabled):active,
+  /* ── Press feedback: the button system's 0.98 (DESIGN.md), for every button ──
+     Not on a button stretched over its row with ::after (.deck-box-open): a transform makes
+     the button the containing block of its ::after, so the press shrank the target to the
+     name and the release landed on the row, and a tap on the row's free space opened nothing.
+     Not on a card's image either: it was a 3D tilt, outside the book. */
+  button:not(:disabled):not(.deck-box-open):not(.card-image-button):active,
   [role='button']:not([aria-disabled='true']):not(.modal-overlay):not(.no-active-scale):active {
-    transform: scale(0.96);
+    transform: scale(0.98);
     transition: transform 100ms var(--ease-out);
-  }
-
-  /* Exclude card image buttons from the above (they have their own 3D hover) */
-  .card-image-button:active {
-    transform: translateY(-4px) rotateX(2deg) rotateY(-2deg);
   }
 
   /* ── Text selection highlight ── */

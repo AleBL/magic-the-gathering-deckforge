@@ -840,9 +840,10 @@ html.dark .deck-header-cover {
     display: none;
   }
 
+  /* Not positioned: the name's ::after (.deck-box-open) must take the whole entry as its box,
+     cover band included. Positioned, the body held it to the name's column and a press on the
+     cover, most of the entry, opened nothing. The name and the cover sit in separate columns. */
   .book-spread .deck-box-entry .deck-box-body {
-    position: relative;
-    z-index: 1;
     grid-column: 1;
     grid-row: 1;
     padding-right: 10px;
