@@ -99,7 +99,7 @@ function DeckZoneTabs({
     <div
       role="tablist"
       aria-label={t('deck.zonesLabel')}
-      className="flex flex-nowrap items-end overflow-x-auto scrollbar-hide gap-1 select-none"
+      className="zone-tabs-scroller flex flex-nowrap items-end overflow-x-auto scrollbar-hide gap-1 select-none"
     >
       <button {...tabProps('main')} {...dropProps('main')}>
         {dropOutline('main', 'border-accent/50')}

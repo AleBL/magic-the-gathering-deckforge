@@ -319,7 +319,7 @@ function DeckActionBar({
             aria-label={t('playtest.playtest')}
           >
             <LuDices className="text-sm shrink-0" />
-            <span className="hidden lg:inline">{t('playtest.playtest')}</span>
+            <span className="hidden md:inline">{t('playtest.playtest')}</span>
           </button>
           <ActionTooltip label={t('playtest.playtest')} />
         </div>
@@ -334,7 +334,7 @@ function DeckActionBar({
             aria-label={t('common.edit')}
           >
             <LuSquarePen className="text-sm shrink-0" />
-            <span className="hidden lg:inline">{t('common.edit')}</span>
+            <span className="hidden md:inline">{t('common.edit')}</span>
           </button>
           <ActionTooltip label={t('common.edit')} />
         </div>
@@ -353,7 +353,7 @@ function DeckActionBar({
               aria-expanded={showExportMenu}
             >
               <LuEllipsis className="text-sm shrink-0" />
-              <span className="hidden lg:inline">{t('collection.moreActions')}</span>
+              <span className="hidden md:inline">{t('collection.moreActions')}</span>
               <LuChevronDown
                 className={`text-xs transition-transform duration-200 ${showExportMenu ? 'rotate-180' : ''}`}
               />

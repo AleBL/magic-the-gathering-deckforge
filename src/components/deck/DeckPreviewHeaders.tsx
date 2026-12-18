@@ -43,7 +43,7 @@ export function SavedDeckHeader({ deck, isValid }: SavedDeckHeaderProps) {
       <h3 className="deck-title deck-title-line min-w-0 break-words" title={deck.name}>
         {deck.name}
       </h3>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="deck-header-meta mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
         <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={isValid} size="large" />
         <span className="text-sm text-fg-muted">{t('deck.cardCount', { count: deck.cards.length })}</span>
       </div>

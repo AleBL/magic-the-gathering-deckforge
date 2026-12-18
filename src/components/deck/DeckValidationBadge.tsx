@@ -50,7 +50,8 @@ function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: D
         aria-expanded={hasErrors ? isExpanded : undefined}
         disabled={!hasErrors}
       >
-        <span className="flex min-w-0 items-center gap-2">
+        {/* Wraps: on a phone the summary truncated to "36 de …". */}
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           <StatusIcon
             className={`shrink-0 ${validation.isValid ? 'text-success' : 'text-danger'}`}
             aria-hidden="true"
@@ -58,7 +59,7 @@ function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: D
           <span className="font-medium text-fg shrink-0">
             {validation.isValid ? t('validation.validFor', { format }) : t('validation.invalidFor', { format })}
           </span>
-          {summary ? <span className="truncate text-fg-secondary">{summary}</span> : null}
+          {summary ? <span className="text-fg-secondary">{summary}</span> : null}
           {validation.errors.length > 1 ? (
             <span className="shrink-0 text-fg-muted">
               {t('validation.moreIssues', { count: validation.errors.length - 1 })}

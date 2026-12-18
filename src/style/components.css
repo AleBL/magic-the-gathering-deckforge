@@ -1271,3 +1271,31 @@ html.dark .deck-header-cover {
     font-variant-numeric: lining-nums tabular-nums;
   }
 }
+
+/* The zone tabs scroll sideways on a phone, where four of them do not fit, and nothing said so:
+   "Fichas" sat past the edge. The row fades out at the right, and ends with room so the last
+   tab scrolls clear of the fade. */
+@media (max-width: 639px) {
+  .zone-tabs-scroller {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    padding-right: 2.5rem;
+  }
+}
+
+/* A phone's pinned deck header (DeckPreviewShell sets data-stuck once the list scrolls under it):
+   the name on one line at heading size and no format line, so the list keeps the screen. */
+@media (max-width: 639px) {
+  .panel-header-sticky[data-stuck] {
+    @apply pt-3 pb-2;
+  }
+
+  .panel-header-sticky[data-stuck] .deck-title-line {
+    -webkit-line-clamp: 1;
+    font-size: var(--text-heading);
+  }
+
+  .panel-header-sticky[data-stuck] .deck-header-meta,
+  .panel-header-sticky[data-stuck] .deck-edit-meta {
+    display: none;
+  }
+}

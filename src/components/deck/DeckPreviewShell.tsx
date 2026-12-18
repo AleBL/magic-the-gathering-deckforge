@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 
 interface DeckPreviewShellProps {
   /** Deck identity: a name and its metadata, or the editing/unsaved state. */
@@ -23,11 +23,29 @@ interface DeckPreviewShellProps {
  * twice and drifting apart.
  */
 export function DeckPreviewShell({ header, controls, layout = 'inline', children }: DeckPreviewShellProps) {
+  // Whether the header is pinned: a sentinel at the section's top leaves view as the list
+  // scrolls under the header. On a phone the pinned header then keeps the name on one line and
+  // drops the format line (components.css), so the list is not read through a 140px strip.
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      // Out of view above, not below (the section can start under the fold).
+      setStuck(!entry.isIntersecting && entry.boundingClientRect.top < window.innerHeight / 2);
+    });
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
+
   // No rail down the edge while editing: the editing badge and the banner above already say
   // it, and a stripe down one side of a panel is decoration the design system rules out.
   return (
     <div className="deck-preview-section relative">
+      <div ref={sentinelRef} className="pointer-events-none absolute top-0 h-px w-px" aria-hidden="true" />
       <div
+        data-stuck={stuck || undefined}
         className={`panel-header panel-header-inline panel-header-sticky relative ${
           layout === 'editing' ? 'panel-header-editing' : ''
         }`}
