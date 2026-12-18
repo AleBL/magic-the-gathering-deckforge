@@ -236,6 +236,9 @@ const es = {
       tryAdjustingFilters: 'Intente ajustar sus términos de búsqueda o filtros',
       trySearchingFor: 'Intente buscar:',
       types: 'Tipos:',
+      typeMenu: 'Tipo',
+      typeMenuOne: 'Tipo: {{name}}',
+      typeMenuMany: 'Tipos: {{count}}',
       uncommon: 'Infrecuente',
       white: 'Blanco',
       xlarge: 'Extra grande'

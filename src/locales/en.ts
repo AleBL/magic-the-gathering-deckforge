@@ -234,6 +234,9 @@ const en = {
       tryAdjustingFilters: 'Try adjusting your search terms or filters',
       trySearchingFor: 'Try searching for:',
       types: 'Types:',
+      typeMenu: 'Type',
+      typeMenuOne: 'Type: {{name}}',
+      typeMenuMany: 'Types: {{count}}',
       uncommon: 'Uncommon',
       white: 'White',
       xlarge: 'Extra large'
