@@ -1,6 +1,6 @@
 import { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuFileInput, LuHistory, LuCheck, LuLightbulb, LuPlus, LuWandSparkles } from 'react-icons/lu';
+import { LuChevronDown, LuFileInput, LuHistory, LuCheck, LuPlus, LuWandSparkles } from 'react-icons/lu';
 import { Deck } from '../../types/Deck';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { AutosaveIndicator } from './AutosaveIndicator';
@@ -62,14 +62,6 @@ export function DeckManagerToolbar({
     <div className={`workspace-header ${hideOnPhone ? 'max-sm:hidden' : ''}`}>
       <div className="manager-title-row">
         <h2 className="sr-only">{t('deck.deckManager')}</h2>
-        <div className="manager-info-tooltip-trigger group/tooltip">
-          <button type="button" className="manager-info-tooltip-btn" aria-label={t('common.info')}>
-            <LuLightbulb className="text-warning text-base" />
-          </button>
-          <div className="manager-info-tooltip-panel">
-            <p className="font-medium leading-relaxed">{t('validation.savedLocationNote')}</p>
-          </div>
-        </div>
 
         {/* Deck actions live beside the title on md+; hidden on phones, where the
             navbar's MobilePageMenu covers save/clear/import and the
@@ -107,7 +99,8 @@ export function DeckManagerToolbar({
                   id="finish-editing-btn"
                   type="button"
                   onClick={onFinishEditing}
-                  className={`primary-button text-xs py-1.5 px-3 ${responsiveActionClasses}`}
+                  // Gilt, not vermilion: the search's Search is the screen's one action button.
+                  className={`secondary-button finish-editing-button text-xs py-1.5 px-3 ${responsiveActionClasses}`}
                   aria-label={t('deck.finishEditing')}
                   title={t('deck.finishEditing')}
                 >

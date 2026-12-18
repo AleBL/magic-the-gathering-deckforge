@@ -89,25 +89,6 @@ html.dark .display-settings-dropdown {
    Shown in DeckPreview when currentDeck is empty
    ─────────────────────────────────────────────────────────── */
 
-/* ── Deck Manager: Info Tooltip ─────────────────────────────
-   The lightbulb tooltip next to the "Deck Manager" title
-   ─────────────────────────────────────────────────────────── */
-
-.manager-info-tooltip-trigger {
-  @apply relative inline-flex items-center ml-1;
-}
-
-.manager-info-tooltip-btn {
-  /* relative + .touch-hitarea (utilities.css) widen the tap box to 44px on
-     touch layouts without growing the small inline glyph */
-  @apply relative touch-hitarea text-gray-400 hover:text-warning transition-colors p-1 cursor-pointer;
-}
-
-.manager-info-tooltip-panel {
-  @apply absolute left-1/2 md:left-0 top-full mt-2 w-72 p-3 bg-slate-900 dark:bg-slate-950 text-white text-xs rounded-lg shadow-xl border border-slate-700 dark:border-slate-800 opacity-0 pointer-events-none group-hover/tooltip:opacity-100 transition duration-300 transform translate-y-1 group-hover/tooltip:translate-y-0 -translate-x-1/2 md:translate-x-0;
-  z-index: var(--z-dropdown);
-}
-
 /* ── Deck Manager: Import/Export Dropdown ───────────────────
    The floating menu for import/export actions
    ─────────────────────────────────────────────────────────── */
@@ -322,6 +303,54 @@ html.dark .import-export-dropdown {
 /* Holds the deck preview/editor; scrolls independently of the search results. */
 .deck-edit-pane-deck {
   @apply min-h-0 min-w-0 overflow-auto rounded-xl transition duration-200;
+}
+
+/* From lg the editor is the book's spread, as the deck manager is: the search on the darker left
+   page, the deck on the right, the gilt spine between them, and no framed panels inside. It
+   used to fall back to rounded cards on the page, the one place the work happens. */
+@media (min-width: 1024px) {
+  .deck-edit-workspace {
+    gap: 0;
+    padding: 0;
+  }
+
+  .deck-edit-panes {
+    gap: 0;
+  }
+
+  .deck-edit-pane-search {
+    border: 0;
+    border-right: 2px solid var(--color-gilt);
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--color-surface-0);
+    padding: 0.5rem 1rem 0;
+  }
+
+  .deck-edit-pane-deck {
+    border-radius: 0;
+    background: var(--color-surface-1);
+    padding: 0.75rem 1.25rem 0;
+  }
+
+  .deck-edit-pane-deck .deck-preview-section {
+    background: transparent;
+    border-color: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  /* The pane scrolls inside its padding: the pinned header paints the band above itself, as the
+     spread's right page does, or the list shows through it. */
+  .deck-edit-pane-deck .panel-header-sticky::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 0.75rem;
+    background: var(--color-surface-1);
+  }
 }
 
 /* Highlight while a searched card is being dragged over the deck side. */

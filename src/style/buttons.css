@@ -56,6 +56,12 @@
     @apply text-on-primary;
   }
 
+  /* The editor's Done: leaving is not the screen's action (the search's Search is), so it is a
+     page button edged in gilt, like a ribbon marking the page. */
+  .finish-editing-button {
+    @apply border-[1.5px] border-gilt;
+  }
+
   /* Modifiers using class composition */
   .button-small {
     @apply px-2 py-1 text-xs rounded;
