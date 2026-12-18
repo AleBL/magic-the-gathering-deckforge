@@ -1438,3 +1438,73 @@ html[data-visual-effects='off'] .segmented-mark {
     -webkit-line-clamp: 1;
   }
 }
+
+/* The binder (CollectionBinderView): each page a parchment leaf, its pockets ruled by the sheet's
+   seams, the card sleeved inside at actual size, the count in gilt like every count in the book. */
+@layer components {
+  .binder-leaf {
+    @apply flex flex-col gap-2 rounded-md border border-line-strong bg-surface-1 p-4;
+    box-shadow: 0 10px 24px -12px rgb(39 28 21 / 0.4);
+  }
+
+  .binder-pockets {
+    @apply grid border border-line-strong;
+  }
+
+  .binder-pocket {
+    @apply relative block aspect-[5/7] bg-surface-2 p-[5px] transition-colors duration-150;
+    outline: 1px solid var(--color-line-strong);
+    outline-offset: -0.5px;
+  }
+
+  .binder-pocket:not(.binder-pocket-empty):hover {
+    @apply bg-select-soft;
+  }
+
+  .binder-pocket-empty {
+    @apply bg-surface-2/60;
+  }
+
+  .binder-pocket-card {
+    @apply block h-full w-full select-none object-cover;
+    border-radius: 4.5% / 3.2%;
+    pointer-events: none;
+  }
+
+  .binder-pocket-count {
+    @apply absolute bottom-2 right-2 rounded-full bg-gilt px-1.5 py-0.5 text-xs font-semibold leading-none text-surface-1 tabular-nums;
+    box-shadow: 0 2px 4px rgb(39 28 21 / 0.3);
+  }
+
+  .binder-leaf-number {
+    @apply text-center font-display text-sm text-fg-muted tabular-nums;
+  }
+}
+
+/* A turn: the new leaves come in from the side turned to (220ms), as a page laid over. */
+.binder-turn-next {
+  animation: binderTurnNext 220ms var(--ease-out) backwards;
+}
+
+.binder-turn-previous {
+  animation: binderTurnPrevious 220ms var(--ease-out) backwards;
+}
+
+@keyframes binderTurnNext {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes binderTurnPrevious {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+html[data-visual-effects='off'] .binder-turn-next,
+html[data-visual-effects='off'] .binder-turn-previous {
+  animation: none;
+}

@@ -395,14 +395,14 @@ test.describe('collection binder view', () => {
     const sheets = await appPage.locator('[data-binder-page]').count();
     expect(sheets, 'a wide viewport should fit more than one sheet').toBeGreaterThan(1);
 
-    // A card is 63mm wide, which is 238px at the CSS reference 96dpi. The pocket must be that
-    // size whatever the screen — this is the whole claim the binder makes.
+    // A card is 63mm wide, which is 238px at the CSS reference 96dpi. The card in its pocket
+    // must be that size whatever the screen — this is the whole claim the binder makes.
     const width = await appPage.evaluate(() => {
-      const pocket = document.querySelector('[data-binder-page] > *');
-      return pocket ? Math.round(pocket.getBoundingClientRect().width) : -1;
+      const card = document.querySelector('[data-binder-page] .binder-pocket-card');
+      return card ? Math.round(card.getBoundingClientRect().width) : -1;
     });
-    expect(width, `pocket width ${width}px, expected ~238`).toBeGreaterThan(230);
-    expect(width, `pocket width ${width}px, expected ~238`).toBeLessThan(246);
+    expect(width, `card width ${width}px, expected ~238`).toBeGreaterThan(230);
+    expect(width, `card width ${width}px, expected ~238`).toBeLessThan(246);
   });
 
   test('2x2 gives four pockets a sheet', async ({ appPage }) => {

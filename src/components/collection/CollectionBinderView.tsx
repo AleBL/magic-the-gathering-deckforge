@@ -31,12 +31,18 @@ export type BinderLayout = keyof typeof LAYOUTS;
  * scrolls sideways rather than shrinking, since a shrunk pocket is no longer actual size.
  */
 const POCKET_WIDTH_PX = Math.round((63 * 96) / 25.4);
+/** The pocket's own margin round the card, so the card inside stays at actual size. */
+const POCKET_INSET_PX = 5;
+/** The leaf's margin round its pockets and its frame (binder-leaf in components.css). */
+const LEAF_PADDING_PX = 16;
+const LEAF_BORDER_PX = 1;
 
 const artOf = (card: Card): string | undefined =>
   card.image_uris?.normal ?? card.image_uris?.art_crop ?? card.card_faces?.[0]?.image_uris?.normal;
 
 /**
- * The collection as a ring binder: pages of 3×3 pockets, filed by set and collector number.
+ * The collection as a ring binder: parchment leaves of 3×3 pockets, each card sleeved in its
+ * pocket, filed by set and collector number. Turning moves the leaves in from the side turned to.
  *
  * Two rules come from the physical object rather than from convenience. Every page always draws
  * **nine slots**, even the last one — an empty pocket is information, and reflowing would break
@@ -50,6 +56,8 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
   const [pagesPerSpread, setPagesPerSpread] = useState(1);
   const { t, i18n } = useTranslation();
   const [page, setPage] = useState(0);
+  // Which way the last turn went, so the new leaves come in from that side.
+  const [turn, setTurn] = useState<'next' | 'previous' | null>(null);
 
   const ordered = useMemo(
     () =>
@@ -66,7 +74,7 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
     const element = sheetRef.current;
     if (!element) return;
     const measure = () => {
-      const pageWidth = columns * POCKET_WIDTH_PX + (columns - 1) * 8;
+      const pageWidth = columns * (POCKET_WIDTH_PX + 2 * POCKET_INSET_PX) + 2 * (LEAF_PADDING_PX + LEAF_BORDER_PX);
       const available = element.clientWidth;
       setPagesPerSpread(Math.max(1, Math.floor((available + 24) / (pageWidth + 24))));
     };
@@ -111,14 +119,18 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
 
   return (
     <div ref={sheetRef} className="flex flex-col gap-3">
-      {/* Scrolls rather than scales: shrinking the pocket would defeat the point of the view. */}
-      <div className="flex flex-wrap justify-center gap-6 overflow-x-auto">
+      {/* Scrolls rather than scales: shrinking the pocket would defeat the point of the view.
+          Keyed on the spread, so a turn mounts the new leaves and they come in from its side. */}
+      <div
+        key={spread}
+        className={`flex flex-wrap justify-center gap-6 overflow-x-auto ${turn ? `binder-turn-${turn}` : ''}`}
+      >
         {visiblePages.map((binderPage) => (
-          <div key={binderPage.number} className="flex flex-col gap-1.5">
+          <div key={binderPage.number} className="binder-leaf">
             <div
               data-binder-page
-              className="grid gap-2"
-              style={{ gridTemplateColumns: `repeat(${columns}, ${POCKET_WIDTH_PX}px)` }}
+              className="binder-pockets"
+              style={{ gridTemplateColumns: `repeat(${columns}, ${POCKET_WIDTH_PX + 2 * POCKET_INSET_PX}px)` }}
             >
               {binderPage.slots.map((entry, index) =>
                 entry ? (
@@ -126,41 +138,26 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
                     key={entry.id}
                     type="button"
                     onClick={() => onSelectCard(entry.card)}
-                    className="relative aspect-[5/7] rounded-lg overflow-hidden border border-line bg-surface-2 hover:ring-2 hover:ring-focus transition"
+                    className="binder-pocket"
                     aria-label={`${entry.card.printed_name || entry.name} — ${entry.quantity}x`}
                   >
                     {artOf(entry.card) ? (
-                      <img
-                        src={artOf(entry.card)}
-                        alt=""
-                        loading="lazy"
-                        className="w-full h-full object-cover pointer-events-none select-none"
-                      />
+                      <img src={artOf(entry.card)} alt="" loading="lazy" className="binder-pocket-card" />
                     ) : (
-                      <span className="absolute inset-0 flex items-center justify-center p-2 text-xs font-semibold text-center text-fg-secondary">
+                      <span className="binder-pocket-card flex items-center justify-center p-2 text-xs font-semibold text-center text-fg-secondary">
                         {entry.card.printed_name || entry.name}
                       </span>
                     )}
-                    {entry.quantity > 1 ? (
-                      <span className="absolute bottom-1 right-1 rounded-full bg-black/75 text-white text-xs font-semibold px-1.5 py-0.5 tabular-nums">
-                        {entry.quantity}x
-                      </span>
-                    ) : null}
+                    {entry.quantity > 1 ? <span className="binder-pocket-count">{entry.quantity}</span> : null}
                   </button>
                 ) : (
                   // An empty pocket, drawn on purpose: it shows the gap in the page.
-                  <div
-                    key={`empty-${index}`}
-                    aria-hidden="true"
-                    className="aspect-[5/7] rounded-lg border border-dashed border-line bg-surface-2/60"
-                  />
+                  <div key={`empty-${index}`} aria-hidden="true" className="binder-pocket binder-pocket-empty" />
                 )
               )}
             </div>
             {/* Each sheet says which page it is, so a spread of three is not a puzzle. */}
-            <span className="text-center text-xs font-semibold text-fg-muted tabular-nums">
-              {t('collection.binderSheet', { page: binderPage.number })}
-            </span>
+            <span className="binder-leaf-number">{t('collection.binderSheet', { page: binderPage.number })}</span>
           </div>
         ))}
       </div>
@@ -168,7 +165,10 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
       <div className="flex items-center justify-center gap-3">
         <button
           type="button"
-          onClick={() => setPage((current) => Math.max(0, current - pagesPerSpread))}
+          onClick={() => {
+            setTurn('previous');
+            setPage((current) => Math.max(0, current - pagesPerSpread));
+          }}
           disabled={spread === 0}
           aria-label={t('collection.binderPrevious', { count: pagesPerSpread })}
           className="w-9 h-9 flex items-center justify-center rounded-lg border border-line text-fg-secondary disabled:opacity-40 hover:bg-surface-2 transition-colors"
@@ -184,7 +184,10 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
         </span>
         <button
           type="button"
-          onClick={() => setPage((current) => Math.min((spreadCount - 1) * pagesPerSpread, current + pagesPerSpread))}
+          onClick={() => {
+            setTurn('next');
+            setPage((current) => Math.min((spreadCount - 1) * pagesPerSpread, current + pagesPerSpread));
+          }}
           disabled={spread >= spreadCount - 1}
           aria-label={t('collection.binderNext', { count: pagesPerSpread })}
           className="w-9 h-9 flex items-center justify-center rounded-lg border border-line text-fg-secondary disabled:opacity-40 hover:bg-surface-2 transition-colors"
