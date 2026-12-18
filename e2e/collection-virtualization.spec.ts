@@ -444,16 +444,19 @@ test.describe('collection toolbar layout', () => {
     expect(box!.x + box!.width, 'the dropdown runs past the right edge').toBeLessThanOrEqual(1441);
   });
 
-  // Laid out as the search tab is: the name search on its own full-width line, then the
-  // quick filters, then the advanced panel, the set and the card size together.
-  test('the name search spans the tools, above the filters', async ({ appPage }) => {
+  // One row of tools: the filters, the name search taking the free width, the set and the card
+  // size. On rows of their own they and the quick add filled half the window before a card.
+  test('the name search shares the tools row and takes its free width', async ({ appPage }) => {
     await openTab(appPage, 1440);
 
     const search = await appPage.getByPlaceholder('Card name…').boundingBox();
     const tools = await appPage.locator('#collection-tools').boundingBox();
     const filters = await appPage.getByRole('button', { name: 'Advanced Filters' }).boundingBox();
-    expect(search!.width / tools!.width, 'the name search does not span the tools').toBeGreaterThan(0.95);
-    expect(search!.y, 'the name search is not above the filters').toBeLessThan(filters!.y);
+    expect(search!.width / tools!.width, 'the name search is squeezed').toBeGreaterThan(0.4);
+    expect(
+      Math.abs(search!.y + search!.height / 2 - (filters!.y + filters!.height / 2)),
+      'the name search is not on the filters row'
+    ).toBeLessThan(30);
   });
 
   test('the advanced filters, the set and the card size share one row', async ({ appPage }) => {
@@ -471,16 +474,16 @@ test.describe('collection toolbar layout', () => {
     expect(Math.abs(filters - sizes), 'the card size dropped below the filters button').toBeLessThan(30);
   });
 
-  // The quick add has its own row under the totals, its label and examples in view: squeezed
-  // onto the totals' line its label was for screen readers only and its syntax in a tooltip.
-  test('the quick add sits under the totals with its label in view', async ({ appPage }) => {
+  // "Add cards" beside the totals opens the quick add in a sheet, its label and examples in
+  // view: once its label was for screen readers only and its syntax in a tooltip.
+  test('Add cards opens the quick add with its label and examples in view', async ({ appPage }) => {
     await openTab(appPage, 1440);
 
-    const total = await appPage.locator('.collection-stat').first().boundingBox();
-    const field = await appPage.getByLabel('Add by set and number').boundingBox();
-    expect(field!.y, 'the quick add is not under the totals').toBeGreaterThan(total!.y + total!.height);
-    await expect(appPage.locator('label[for="collection-quick-add"]')).toBeVisible();
-    await expect(appPage.getByRole('button', { name: '4 mh3 123' })).toBeVisible();
+    await appPage.getByRole('button', { name: 'Add cards' }).click();
+    const sheet = appPage.getByRole('dialog', { name: 'Add cards' });
+    await expect(sheet.getByLabel('Add by set and number')).toBeVisible();
+    await expect(sheet.locator('label[for="collection-quick-add"]')).toBeVisible();
+    await expect(sheet.getByRole('button', { name: '4 mh3 123' })).toBeVisible();
   });
 });
 
