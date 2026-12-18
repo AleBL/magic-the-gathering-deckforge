@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  LuColumns2,
   LuDices,
   LuFileInput,
   LuFileOutput,
@@ -98,13 +97,6 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
         action: 'export-deck',
         group: 'use',
         disabled: !hasSelectedCards
-      },
-      {
-        key: 'toggle-list',
-        label: t('deck.hideDeckList'),
-        icon: <LuColumns2 />,
-        action: 'toggle-deck-list',
-        group: 'library'
       },
       { key: 'saved', label: t('deck.savedDecks'), icon: <LuLayers />, action: 'show-saved-decks', group: 'library' }
     ];

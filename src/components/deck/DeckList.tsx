@@ -119,10 +119,10 @@ function DeckList({
           pinned above the decks, so scrolling to the open deck never loses them. */}
       <div className="deck-list-pinned">
         {hideHeading ? null : (
-          // Below lg the "Saved decks" toggle above the list already names it. Beside the name,
+          // The contents' name, at every width: below lg the list is a page of its own. Beside it,
           // the ways to add a deck, in view even while a deck is open (they used to live only in
           // a toolbar that disappeared as soon as one was).
-          <div className="deck-list-heading hidden lg:flex">
+          <div className="deck-list-heading flex">
             <h3 className="font-display text-xl leading-tight text-fg mr-auto whitespace-nowrap">
               {t('deck.savedDecks')} ({decks.length})
             </h3>

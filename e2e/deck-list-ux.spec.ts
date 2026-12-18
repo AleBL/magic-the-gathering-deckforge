@@ -13,10 +13,6 @@ async function withDecks(page: Page) {
   await seedDecks(page, DECK_NAMES);
   await page.reload();
   await page.getByRole('button', { name: 'My Decks' }).click();
-  const toggle = page.getByRole('button', { name: /Saved decks/i }).first();
-  if (await toggle.isVisible().catch(() => false)) {
-    if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
-  }
 }
 
 test.describe('all-decks modal', () => {
@@ -328,4 +324,23 @@ test.describe('the open deck', () => {
 
     await expect(appPage.getByRole('heading', { name: 'Deck 05' })).toBeVisible();
   });
+});
+
+test.describe('a deck entry', () => {
+  // The entry's name is a button stretched over the whole entry with ::after. A press used to
+  // scale every button, which made the button the containing block of its ::after: the target
+  // shrank to the name mid-press, the release landed on the entry and nothing opened.
+  for (const width of [390, 1440]) {
+    test(`opens from a press on its free space at ${width}px`, async ({ appPage }) => {
+      await appPage.setViewportSize({ width, height: 900 });
+      await withDecks(appPage);
+
+      const entry = appPage.locator('.deck-box').filter({ hasText: 'Deck 03' }).first();
+      await entry.scrollIntoViewIfNeeded();
+      const box = (await entry.boundingBox())!;
+      await appPage.mouse.click(box.x + box.width * 0.55, box.y + box.height * 0.75);
+
+      await expect(appPage.getByRole('heading', { name: 'Deck 03' })).toBeVisible();
+    });
+  }
 });

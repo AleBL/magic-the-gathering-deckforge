@@ -130,10 +130,8 @@ test.describe('saved deck rows at in-between widths', () => {
       await appPage.reload();
       await appPage.getByRole('button', { name: 'My Decks' }).click();
 
-      // Below lg the list sits behind this toggle, which is where the report came from.
-      const toggle = appPage.getByRole('button', { name: /Saved decks/i }).first();
-      await expect(toggle).toBeVisible();
-      if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+      // Below lg the contents are the page while no deck is open: no toggle stands before them.
+      await expect(appPage.getByRole('heading', { name: /Saved decks \(4\)/ })).toBeVisible();
 
       // No artwork at this width — that is the point.
       await expect(appPage.locator('.deck-box-art').first()).toBeHidden();
@@ -157,5 +155,30 @@ test.describe('saved deck rows at in-between widths', () => {
     await expect(cover).toBeVisible();
     const share = await cover.evaluate((el) => el.getBoundingClientRect().height / window.innerHeight);
     expect(share, `the deck cover takes ${Math.round(share * 100)}% of the viewport height`).toBeLessThan(0.35);
+  });
+});
+
+test.describe('decks on a phone', () => {
+  // Below lg the contents and an open deck are each a page: the deck replaces the list, and
+  // "‹ My Decks" at its top brings the list back.
+  test('an open deck replaces the contents and its back link returns to them', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 390, height: 844 });
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await seedDecks(appPage, ['Aggro', 'Control']);
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+
+    const contents = appPage.getByRole('heading', { name: /Saved decks \(2\)/ });
+    await expect(contents).toBeVisible();
+
+    await appPage.locator('.deck-box').filter({ hasText: 'Control' }).first().click();
+    await expect(contents).toBeHidden();
+    const back = appPage.locator('.deck-back-link');
+    await expect(back).toBeVisible();
+
+    await back.click();
+    await expect(contents).toBeVisible();
+    await expect(back).toBeHidden();
   });
 });

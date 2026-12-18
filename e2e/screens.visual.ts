@@ -159,9 +159,7 @@ test.describe('visual baseline', () => {
 
       await step(page, 'deck library', async () => {
         await openTab(page, /my decks/i);
-        const savedDecksToggle = page.locator('[aria-controls="saved-decks-panel"]');
-        // Below lg (phone and tablet) the saved decks fold behind a toggle.
-        if (mode.viewport.width < 1024) await savedDecksToggle.click();
+        // Below lg (phone and tablet) the contents are the page itself while no deck is open.
         await page.locator('text=/Burn/ >> visible=true').first().waitFor();
         await capture(page, mode.name, '06-deck-library');
       });

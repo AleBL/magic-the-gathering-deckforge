@@ -49,16 +49,21 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
 
   return (
     <section className="deck-opening" aria-labelledby="deck-opening-title">
-      <h3 id="deck-opening-title" className="deck-title deck-opening-title">
+      {/* Below lg the contents page above already lists every deck, latest first: this page
+          keeps only the ways to start one there. */}
+      <h3
+        id="deck-opening-title"
+        className={`deck-title deck-opening-title ${recent.length > 0 ? 'max-lg:sr-only' : ''}`}
+      >
         {recent.length > 0 ? t('deck.openingTitle') : t('deck.openingTitleFirst')}
       </h3>
 
       {recent.length > 0 ? (
         <>
-          <h4 className="deck-group-heading mt-6">
+          <h4 className="deck-group-heading mt-6 max-lg:hidden!">
             <span className="section-label">{t('deck.openingRecent')}</span>
           </h4>
-          <ul className="deck-opening-recent">
+          <ul className="deck-opening-recent max-lg:hidden!">
             {recent.map((deck) => {
               const art = resolveDeckCoverArt(deck);
               const format = deck.format || DeckFormatType.FREEFORM;
@@ -88,7 +93,7 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
       {/* With no deck yet the page's title already says "Start a deck"; a section of the same
           name under it read as a stutter. */}
       {recent.length > 0 ? (
-        <h4 className="deck-group-heading mt-8">
+        <h4 className="deck-group-heading mt-8 max-lg:mt-2">
           <span className="section-label">{t('deck.openingStart')}</span>
         </h4>
       ) : null}

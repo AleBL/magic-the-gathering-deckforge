@@ -38,7 +38,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
   const [showDeckList, setShowDeckList] = useState(true);
   // Below lg the saved-decks list is collapsed by default so the main deck
   // area gets the whole viewport; the toggle (or the navbar page menu) opens it.
-  const [isMobileDeckListOpen, setIsMobileDeckListOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
   const [showImportExportDropdown, setShowImportExportDropdown] = useState(false);
@@ -343,14 +342,16 @@ function DeckManager({ showToast }: DeckManagerProps) {
     setNewDeckDraft(null);
   }, [newDeckDraft, setSelectedDeck, onLoadDeckToEdit, t]);
 
-  // On a phone the deck sits under the saved-decks list, so opening one used to look like
-  // nothing happened. Opening a deck folds the list away and brings the deck to the top.
+  // Below lg the contents and an open deck are each a page: opening a deck, or going back to the
+  // contents, starts the new page at its top.
   const handleSelectDeck = useCallback(
     (deck: Deck | null) => {
       setSelectedDeck(deck);
-      if (deck && window.matchMedia('(max-width: 639px)').matches) {
-        setIsMobileDeckListOpen(false);
-        requestAnimationFrame(() => document.querySelector('.workspace-body')?.scrollTo({ top: 0 }));
+      if (window.matchMedia('(max-width: 1023px)').matches) {
+        requestAnimationFrame(() => {
+          document.querySelector('.workspace-body')?.scrollTo({ top: 0 });
+          window.scrollTo({ top: 0 });
+        });
       }
     },
     [setSelectedDeck]
@@ -403,8 +404,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
     },
     'show-saved-decks': () => {
       setShowDeckList(true);
-      setIsMobileDeckListOpen(true);
-      setSelectedDeck(null);
+      handleSelectDeck(null);
     },
     'open-history': () => setIsHistoryOpen(true),
     // The open deck's More menu carries the same deck actions as its entry in the contents.
@@ -426,10 +426,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
     'delete-selected-deck': () => {
       if (selectedDeck) confirmDeleteDeck(selectedDeck);
     },
-    'toggle-deck-list': () => {
-      setShowDeckList((visible) => !visible);
-      setIsMobileDeckListOpen((open) => !open);
-    }
+    'toggle-deck-list': () => setShowDeckList((visible) => !visible)
   });
 
   const handleSaveTokens = useCallback(
@@ -538,8 +535,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
             savedDeckCount={savedDecks.length}
             selectedDeckId={selectedDeck?.id ?? null}
             editingDeckId={editingDeckId}
-            isMobileDeckListOpen={isMobileDeckListOpen}
-            onToggleMobileDeckList={() => setIsMobileDeckListOpen((open) => !open)}
             onSelectDeck={handleSelectDeck}
             onEditDeck={handleEditDeck}
             onExportDeck={(deck) => setDeckToExport(deck)}

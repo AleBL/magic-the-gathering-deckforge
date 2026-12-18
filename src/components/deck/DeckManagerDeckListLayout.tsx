@@ -11,8 +11,6 @@ interface DeckManagerDeckListLayoutProps {
   readonly savedDeckCount: number;
   readonly selectedDeckId: string | null;
   readonly editingDeckId: string | null;
-  readonly isMobileDeckListOpen: boolean;
-  readonly onToggleMobileDeckList: () => void;
   readonly onSelectDeck: (deck: Deck | null) => void;
   readonly onEditDeck: (
     id: string,
@@ -47,8 +45,6 @@ export function DeckManagerDeckListLayout({
   savedDeckCount,
   selectedDeckId,
   editingDeckId,
-  isMobileDeckListOpen,
-  onToggleMobileDeckList,
   onSelectDeck,
   onEditDeck,
   onExportDeck,
@@ -72,8 +68,6 @@ export function DeckManagerDeckListLayout({
           savedDeckCount={savedDeckCount}
           selectedDeckId={selectedDeckId}
           editingDeckId={editingDeckId}
-          isMobileOpen={isMobileDeckListOpen}
-          onToggleMobileOpen={onToggleMobileDeckList}
           onSelectDeck={onSelectDeck}
           onEditDeck={onEditDeck}
           onExportDeck={onExportDeck}
@@ -102,6 +96,17 @@ export function DeckManagerDeckListLayout({
         </button>
       ) : null}
       <div className="col-span-1 min-w-0 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
+        {/* Below lg an open deck is a page of its own, and this is the way back to the contents. */}
+        {selectedDeckId ? (
+          <button
+            type="button"
+            onClick={() => onSelectDeck(null)}
+            className="deck-back-link lg:hidden mb-3 flex min-h-11 w-full items-center gap-1.5 border-b border-line-strong text-sm font-semibold text-accent"
+          >
+            <LuChevronLeft aria-hidden="true" />
+            {t('common.decksTab')}
+          </button>
+        ) : null}
         {deckPreview}
       </div>
     </div>
