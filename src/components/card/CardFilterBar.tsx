@@ -7,11 +7,10 @@ interface CardFilterBarProps {
   filters: SearchFiltersType;
   setFilters: Dispatch<SetStateAction<SearchFiltersType>>;
   /**
-   * Full-text, two-column layout for the mobile filters sheet: colors on the
-   * left and types on the right, each stacked vertically with their complete
-   * localized name — neither a swatch letter nor a hover title works on
-   * touch, and a horizontal scroll strip hides most types off-screen with no
-   * hint that there's more to swipe to.
+   * Full-text layout for the mobile filters sheet, every colour and type with its complete
+   * localized name — neither a swatch letter nor a hover title works on touch, and a
+   * horizontal scroll strip hides most types off-screen with no hint that there's more to
+   * swipe to.
    */
   mobileLayout?: boolean;
 }
@@ -25,10 +24,11 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
   const pipClass = 'w-5 h-5 shrink-0 select-none';
 
   if (mobileLayout) {
+    // The colours three across and the types as chips that wrap, all by name: two columns of
+    // eight full-width rows filled the sheet's first screen before the collection and rarity.
     return (
-      <div className="flex flex-row gap-3 py-2 w-full items-start">
-        {/* Colors — left column */}
-        <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+      <div className="flex flex-col gap-3 py-2 w-full">
+        <div className="grid grid-cols-3 gap-1.5">
           {colors.map((color: { code: string; name: string }) => {
             const isActive = filters.colors.includes(color.code);
             return (
@@ -37,7 +37,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
                 type="button"
                 onClick={() => toggleColor(color.code)}
                 aria-pressed={isActive}
-                className={`flex items-center gap-2 w-full min-h-11 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer border ${
+                className={`flex items-center gap-1.5 w-full min-w-0 min-h-11 px-2 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer border ${
                   isActive
                     ? 'bg-select-soft text-fg border-select'
                     : 'bg-surface-1 text-fg-secondary border-line hover:bg-surface-2'
@@ -50,11 +50,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
           })}
         </div>
 
-        {/* Divider */}
-        <div className="w-px self-stretch bg-surface-3" />
-
-        {/* Types — right column */}
-        <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {types.map((type: { code: string; name: string }) => {
             const isActive = filters.types.includes(type.code);
             return (
@@ -63,10 +59,10 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
                 type="button"
                 onClick={() => toggleType(type.code)}
                 aria-pressed={isActive}
-                className={`flex items-center w-full min-h-11 px-3 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer truncate ${
+                className={`flex items-center min-h-11 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer border ${
                   isActive
-                    ? 'bg-select-soft text-fg border border-select'
-                    : 'bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2'
+                    ? 'bg-select-soft text-fg border-select'
+                    : 'bg-surface-1 text-fg-secondary border-line hover:bg-surface-2'
                 }`}
               >
                 {type.name}

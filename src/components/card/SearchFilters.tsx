@@ -160,16 +160,15 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
   // groups scroll, so clearing and closing never need a scroll down.
   //
   // In the dropdown, a container wide enough (@4xl, the search and collection tabs; not the
-  // editor's search pane) lays the groups out as two columns: what the card is on the left,
-  // its text on the right. The whole panel then fits without scrolling.
-  const leftColumn = '@4xl:col-start-1';
-  const rightColumn = `@4xl:col-start-2 @4xl:row-start-1 ${extraFilters ? '@4xl:row-span-3' : '@4xl:row-span-2'}`;
+  // editor's search pane) lays the groups out as two columns: the collection and what the card
+  // is on the left, its text and its stats on the right. With the stats under the left column it
+  // was the tallest by far and "Atributos" fell below the panel's fold.
   const renderFilterFields = (wide: boolean) => {
-    const groups = (
+    const leftGroups = (
       <>
-        {extraFilters ? <div className={wide ? leftColumn : undefined}>{extraFilters}</div> : null}
+        {extraFilters ? <div>{extraFilters}</div> : null}
 
-        <div className={wide ? leftColumn : undefined}>
+        <div>
           {groupTitle(t('search.groupCard'))}
           <div className="space-y-4">
             <div>
@@ -233,13 +232,16 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
             </div>
           </div>
         </div>
-
-        <div className={wide ? rightColumn : undefined}>
+      </>
+    );
+    const rightGroups = (
+      <>
+        <div>
           {groupTitle(t('search.groupText'))}
           {renderTextFields(wide)}
         </div>
 
-        <div className={wide ? leftColumn : undefined}>
+        <div>
           {groupTitle(t('search.groupStats'))}
           <div className={wide ? 'grid grid-cols-4 gap-3' : 'grid grid-cols-2 gap-3'}>
             <div>
@@ -273,7 +275,17 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
 
     return (
       <>
-        {wide ? <div className="grid gap-5 @4xl:grid-cols-2 @4xl:gap-x-8 @4xl:items-start">{groups}</div> : groups}
+        {wide ? (
+          <div className="grid gap-5 @4xl:grid-cols-2 @4xl:gap-x-8 @4xl:items-start">
+            <div className="grid gap-5">{leftGroups}</div>
+            <div className="grid gap-5">{rightGroups}</div>
+          </div>
+        ) : (
+          <>
+            {leftGroups}
+            {rightGroups}
+          </>
+        )}
 
         <div
           className={`sticky bottom-0 z-10 flex items-center gap-2.5 pt-3 bg-surface-1 border-t border-line-strong ${
@@ -287,7 +299,8 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
               setIsExpanded(false);
             }}
             disabled={!hasActiveFilters}
-            className="flex-1 min-h-11 flex items-center justify-center gap-2 px-4 bg-surface-2 hover:bg-danger-soft text-fg-secondary hover:text-danger border border-transparent hover:border-danger/40 text-sm font-semibold rounded-xl transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            // With nothing to clear it is quiet text, not a grey slab beside "Show cards".
+            className="flex-1 min-h-11 flex items-center justify-center gap-2 px-4 bg-surface-2 hover:bg-danger-soft text-fg-secondary hover:text-danger border border-transparent hover:border-danger/40 text-sm font-semibold rounded-xl transition-colors duration-300 disabled:bg-transparent disabled:text-fg-muted disabled:hover:border-transparent disabled:cursor-not-allowed"
           >
             <LuUndo2 className={hasActiveFilters ? 'animate-spin-slow once' : ''} />
             {t('search.clearFilters')}
