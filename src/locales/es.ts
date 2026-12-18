@@ -597,6 +597,7 @@ const es = {
       addToNamedDeck: 'Añadir {{card}} a {{deck}}',
       addToNewDeck: 'Añadir {{card}} a un mazo nuevo',
       addPlaysetHint: 'Mayús+clic añade cuatro copias',
+      addPlaysetTouchHint: 'Mantén pulsado para añadir cuatro copias',
       inDeckCount_one: 'En el mazo: {{count}}',
       inDeckCount_other: 'En el mazo: {{count}}',
       addedToDeck: '{{card}} añadida a {{deck}} ({{count}})',

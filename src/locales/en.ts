@@ -591,6 +591,7 @@ const en = {
       addToNamedDeck: 'Add {{card}} to {{deck}}',
       addToNewDeck: 'Add {{card}} to a new deck',
       addPlaysetHint: 'Shift+click adds four copies',
+      addPlaysetTouchHint: 'Touch and hold to add four copies',
       inDeckCount_one: 'In deck: {{count}}',
       inDeckCount_other: 'In deck: {{count}}',
       addedToDeck: '{{card}} added to {{deck}} ({{count}})',

@@ -594,6 +594,7 @@ const pt = {
       addToNamedDeck: 'Adicionar {{card}} a {{deck}}',
       addToNewDeck: 'Adicionar {{card}} a um deck novo',
       addPlaysetHint: 'Shift+clique adiciona quatro cópias',
+      addPlaysetTouchHint: 'Toque e segure para adicionar quatro cópias',
       inDeckCount_one: 'No deck: {{count}}',
       inDeckCount_other: 'No deck: {{count}}',
       addedToDeck: '{{card}} adicionada a {{deck}} ({{count}})',

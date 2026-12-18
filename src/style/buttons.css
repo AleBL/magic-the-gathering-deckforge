@@ -42,6 +42,20 @@
     @apply bg-success text-on-success hover:bg-success-hover disabled:bg-surface-3 disabled:text-fg-muted;
   }
 
+  /* Add, under a search result: a screen holds a dozen, so at rest it is a quiet page button with
+     a vermilion plus, and the action's colour fills it only under the pointer. */
+  .card-add-button {
+    @apply hover:border-primary hover:bg-primary hover:text-on-primary;
+  }
+
+  .card-add-plus {
+    @apply text-primary;
+  }
+
+  .card-add-button:hover .card-add-plus {
+    @apply text-on-primary;
+  }
+
   /* Modifiers using class composition */
   .button-small {
     @apply px-2 py-1 text-xs rounded;
