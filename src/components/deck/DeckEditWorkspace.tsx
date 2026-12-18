@@ -14,7 +14,7 @@ interface DeckEditWorkspaceProps {
 
 /**
  * Arena-style two-pane deck editor: card search on the left, the deck itself on
- * the right. Below `lg` the panes collapse behind a Search/Deck toggle so each
+ * the right. Below `lg` (tablets too) the panes collapse behind a Search/Deck toggle so each
  * gets the full width on phones. Both panes scroll independently.
  */
 export default function DeckEditWorkspace({ search, deck, onDropCard }: DeckEditWorkspaceProps) {
@@ -75,7 +75,7 @@ export default function DeckEditWorkspace({ search, deck, onDropCard }: DeckEdit
         <div className="deck-edit-panes">
           <section
             aria-label={leftView === 'analysis' ? t('deck.tabAnalysis') : t('search.searchButton')}
-            className={`deck-edit-pane-search ${mobileView === 'search' ? '' : 'hidden md:block'}`}
+            className={`deck-edit-pane-search ${mobileView === 'search' ? '' : 'hidden lg:block'}`}
           >
             <div className="deck-edit-left-switch" role="group" aria-label={t('deck.editorLeftPane')}>
               <button
@@ -100,7 +100,7 @@ export default function DeckEditWorkspace({ search, deck, onDropCard }: DeckEdit
           </section>
           <section
             aria-label={t('deck.currentDeck')}
-            className={`deck-edit-pane-deck ${isDropTarget ? 'deck-edit-pane-deck-drop' : ''} ${mobileView === 'deck' ? '' : 'hidden md:block'}`}
+            className={`deck-edit-pane-deck ${isDropTarget ? 'deck-edit-pane-deck-drop' : ''} ${mobileView === 'deck' ? '' : 'hidden lg:block'}`}
             onDragOver={handleDragOver}
             onDragLeave={() => setIsDropTarget(false)}
             onDrop={handleDrop}
