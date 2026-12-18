@@ -29,6 +29,7 @@ import { DeckPreviewNoteTabs, noteTabId } from './DeckPreviewNoteTabs';
 import { DeckPreviewZoneCards } from './DeckPreviewZoneCards';
 import { useDeckStore } from '../../store/useDeckStore';
 import { DeckCurveStrip } from './DeckCurveStrip';
+import { PageSkeleton } from '../ui/PageSkeleton';
 
 const DeckStats = lazy(() => import('../stats/DeckStats'));
 
@@ -76,11 +77,10 @@ function EditorPaneAnalysis({
   onApplySuggestedLands?: (landCounts: Record<string, number>) => void;
   renderFilteredCards: (cards: Card[]) => ReactNode;
 }) {
-  const { t } = useTranslation();
   const pane = useEditorPane();
   if (!pane || pane.leftView !== 'analysis' || !pane.analysisSlot) return null;
   return createPortal(
-    <Suspense fallback={<div className="p-8 text-center text-fg-muted">{t('common.loading')}...</div>}>
+    <Suspense fallback={<PageSkeleton />}>
       <DeckStats
         currentDeck={cards}
         onApplySuggestedLands={onApplySuggestedLands}
@@ -362,7 +362,7 @@ function DeckPreview({
         ) : shownNoteTab === 'stats' ? (
           /* Inline for a saved deck and for the draft. Only the two-pane editor sends the tab
            to a modal instead (see onSelectStatsTab), where the list beside it has no room. */
-          <Suspense fallback={<div className="p-8 text-center text-fg-muted">{t('common.loading')}...</div>}>
+          <Suspense fallback={<PageSkeleton />}>
             <DeckStats
               currentDeck={activeCards}
               deckId={selectedDeck?.id}

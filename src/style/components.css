@@ -1566,3 +1566,19 @@ html[data-visual-effects='off'] .binder-turn-previous {
     @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-on-chrome transition-colors hover:bg-on-chrome/10;
   }
 }
+
+/* A page still loading (PageSkeleton): its title and ruled lines on the parchment, shown only
+   after 200ms so a quick load draws nothing. */
+.page-skeleton {
+  @apply flex flex-col gap-4 p-6 sm:p-8;
+  animation: fadeIn 300ms var(--ease-out) 200ms backwards;
+}
+
+.page-skeleton-title {
+  @apply mb-2 block h-8 w-2/5 rounded-md bg-surface-2;
+}
+
+.page-skeleton-line {
+  @apply block h-3.5 rounded-sm bg-surface-2;
+  box-shadow: 0 10px 0 -9px color-mix(in srgb, var(--color-gilt) 45%, transparent);
+}

@@ -15,12 +15,16 @@ import { useVisualEffects } from './hooks/useVisualEffects';
 import useOnlineStatus from './hooks/useOnlineStatus';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import { APP_EVENTS, emitAppEvent, onAppEvent } from './constants/appEvents';
+import { PageSkeleton } from './components/ui/PageSkeleton';
 
 // 'search' is the landing tab and stays in the entry chunk so first paint costs no
 // extra round trip. The other two are split out and then warmed on idle below, so
 // switching tabs still feels instant without their cost landing on startup.
 const DeckManager = lazy(() => import('./components/deck/DeckManager'));
 const CollectionManager = lazy(() => import('./components/collection/CollectionManager'));
+
+/** The book's tabs, left to right: a change to a later one turns the page forward. */
+const TAB_ORDER: AppTab[] = ['search', 'deck', 'collection'];
 
 /** Pull the deferred tab chunks into cache once the app is done booting. */
 const prefetchTabs = () => {
@@ -33,6 +37,17 @@ function App() {
   const { motionEnabled } = useVisualEffects();
   useGlobalRipple();
   const [activeTab, setActiveTab] = useState<AppTab>('search');
+  // Which way the last tab change went, so the new page comes in from that side (a page turn).
+  const [tabTurn, setTabTurn] = useState<{ tab: AppTab; turn: 'forward' | 'back' | null }>({
+    tab: activeTab,
+    turn: null
+  });
+  if (tabTurn.tab !== activeTab) {
+    setTabTurn({
+      tab: activeTab,
+      turn: TAB_ORDER.indexOf(activeTab) > TAB_ORDER.indexOf(tabTurn.tab) ? 'forward' : 'back'
+    });
+  }
   const { toasts, showToast, dismissToast } = useToast();
   const isOnline = useOnlineStatus();
 
@@ -129,7 +144,7 @@ function App() {
           view's own body (workspace-body / results area) is the scroll container;
           without it this wrapper grows to content height and .main-content
           (overflow-hidden) clips everything below the fold. */}
-      <div key={activeTab} className={motionEnabled ? 'view-fade h-full' : 'h-full'}>
+      <div key={activeTab} className={motionEnabled && tabTurn.turn ? `view-turn-${tabTurn.turn} h-full` : 'h-full'}>
         {activeTab === 'search' ? (
           <CardSearch
             onAddToDeck={handleAddToDeck}
@@ -141,7 +156,7 @@ function App() {
           // the whole app: Dexie's useLiveQuery throws during render, and the only other
           // boundary is the root one in main.tsx.
           <ErrorBoundary variant="section">
-            <Suspense fallback={<div className="p-8 text-center text-fg-muted">{t('common.loading')}...</div>}>
+            <Suspense fallback={<PageSkeleton />}>
               {activeTab === 'collection' ? <CollectionManager /> : <DeckManager showToast={showToast} />}
             </Suspense>
           </ErrorBoundary>
