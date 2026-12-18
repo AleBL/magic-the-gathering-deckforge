@@ -139,3 +139,85 @@
     opacity: 0;
   }
 }
+
+/* ── Life changing (LifeFigure) ───────────────────────────
+   The figure nudges 3px the way the life went and the run's sum ("−3") stands beside it for a
+   moment, so the table reads the change and not only the total. */
+.life-figure {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  font-family: var(--font-decor);
+  line-height: 1;
+}
+
+.life-figure > [aria-live] {
+  transition: color 200ms var(--ease-out);
+}
+
+.life-nudge-down,
+.life-nudge-up {
+  display: inline-block;
+  animation: lifeNudgeDown 220ms var(--ease-out);
+}
+
+.life-nudge-up {
+  animation-name: lifeNudgeUp;
+}
+
+@keyframes lifeNudgeDown {
+  40% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes lifeNudgeUp {
+  40% {
+    transform: translateY(-3px);
+  }
+}
+
+.life-delta {
+  position: absolute;
+  left: 100%;
+  top: -0.1em;
+  margin-left: 0.2em;
+  font-family: var(--font-display);
+  font-size: max(0.4em, 13px);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: lifeDelta 1500ms var(--ease-out) both;
+}
+
+.life-delta-down {
+  color: var(--color-danger);
+}
+
+.life-delta-up {
+  color: var(--color-success);
+}
+
+@keyframes lifeDelta {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  12%,
+  78% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+html[data-visual-effects='off'] .life-nudge-down,
+html[data-visual-effects='off'] .life-nudge-up {
+  animation: none;
+}
+
+html[data-visual-effects='off'] .life-delta {
+  animation: none;
+}

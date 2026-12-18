@@ -14,6 +14,7 @@ import {
   LuX
 } from 'react-icons/lu';
 import { usePlaytestContext } from './PlaytestContext';
+import { LifeFigure } from '../ui/LifeFigure';
 
 export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
@@ -79,14 +80,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             </button>
             {/* Critical life turns the figure crimson: a colour on the number, where the eye already
                 is, instead of a red wash over the table (DESIGN: no radial washes). */}
-            <span
-              className={`font-decor text-[32px] leading-none min-w-[2ch] text-center select-none transition-colors duration-200 ${
-                lifeTotal <= 5 ? 'text-danger' : 'text-gilt'
-              }`}
-              aria-live="polite"
-            >
-              {lifeTotal}
-            </span>
+            <LifeFigure life={lifeTotal} className="text-[32px] min-w-[2ch] select-none" />
             <button
               type="button"
               onClick={() => setLifeTotal((prev: number) => prev + 1)}

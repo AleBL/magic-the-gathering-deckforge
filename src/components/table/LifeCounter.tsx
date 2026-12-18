@@ -5,6 +5,7 @@ import { STORAGE_KEYS } from '../../constants/storage';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useWakeLock } from '../../hooks/useWakeLock';
+import { LifeFigure } from '../ui/LifeFigure';
 import {
   adjust,
   adjustCommanderDamage,
@@ -63,38 +64,33 @@ function PlayerPanel({
   return (
     <section
       aria-label={player.name}
-      className={`relative flex min-h-0 flex-col rounded-xl border border-line bg-surface-1 p-3 ${flipped ? 'max-sm:rotate-180' : ''} ${out ? 'opacity-60' : ''}`}
+      className={`life-player ${flipped ? 'max-sm:rotate-180' : ''} ${out ? 'opacity-60' : ''}`}
     >
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="font-medium text-fg">{player.name}</span>
+        <span className="life-player-name">{player.name}</span>
         {out ? <span className="text-danger">{t('lifeCounter.out')}</span> : null}
       </div>
 
       {/* The life total fills the panel; each half is a big tap target for -1 / +1. */}
       <div className="relative flex flex-1 items-center justify-center py-2">
+        {/* No fill on the halves: one painted under half the number split it in two (and
+            stuck after a tap on touch screens). The sign darkens instead. */}
         <button
           type="button"
           onClick={() => onChange(adjust(game, player.id, 'life', -1))}
           aria-label={t('lifeCounter.loseLife', { name: player.name })}
-          className="absolute inset-y-0 left-0 w-1/2 rounded-l-lg hover:bg-surface-2 transition-colors"
+          className="life-half group/half absolute inset-y-0 left-0 w-1/2"
         >
-          <LuMinus className="ml-4 text-2xl text-fg-muted" aria-hidden="true" />
+          <LuMinus className="ml-4 text-2xl text-fg-muted group-hover/half:text-fg" aria-hidden="true" />
         </button>
-        {/* Above the two halves: their hover fill (sticky after a tap on touch screens) painted
-            over the number. */}
-        <span
-          className="pointer-events-none relative z-10 select-none font-display text-7xl text-fg"
-          aria-live="polite"
-        >
-          {player.life}
-        </span>
+        <LifeFigure life={player.life} className="life-total pointer-events-none relative z-10 select-none" />
         <button
           type="button"
           onClick={() => onChange(adjust(game, player.id, 'life', 1))}
           aria-label={t('lifeCounter.gainLife', { name: player.name })}
-          className="absolute inset-y-0 right-0 flex w-1/2 items-center justify-end rounded-r-lg hover:bg-surface-2 transition-colors"
+          className="life-half group/half absolute inset-y-0 right-0 flex w-1/2 items-center justify-end"
         >
-          <LuPlus className="mr-4 text-2xl text-fg-muted" aria-hidden="true" />
+          <LuPlus className="mr-4 text-2xl text-fg-muted group-hover/half:text-fg" aria-hidden="true" />
         </button>
       </div>
 
@@ -151,7 +147,8 @@ function PlayerPanel({
 }
 
 /**
- * Table mode: a life counter for 2 to 4 players, with poison, energy and commander damage,
+ * Table mode, on the playmat: the felt, each player a parchment plaque in the book's double gilt
+ * rule, the totals in gilt. A life counter for 2 to 4 players, with poison, energy and commander damage,
  * that keeps the screen awake while open. The game is kept locally, so closing the counter by
  * accident does not lose it.
  */
@@ -191,16 +188,16 @@ function LifeCounter({ onClose }: LifeCounterProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="life-counter-title"
-      className="fixed inset-0 z-[var(--z-modal)] flex flex-col gap-3 bg-surface-0 p-3 sm:p-4"
+      className="life-counter fixed inset-0 z-[var(--z-modal)] flex flex-col gap-3 p-3 sm:p-4"
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
-          <h2 id="life-counter-title" className="font-display text-xl text-fg">
+          <h2 id="life-counter-title" className="font-display text-xl text-on-chrome">
             {t('lifeCounter.title')}
           </h2>
           {/* On a phone the close sits beside the title; from sm up it ends the controls row. */}
           <div className="sm:hidden">
-            <button type="button" className="ghost-button px-2" onClick={onClose} aria-label={t('common.close')}>
+            <button type="button" className="life-counter-close" onClick={onClose} aria-label={t('common.close')}>
               <LuX aria-hidden="true" />
             </button>
           </div>
@@ -239,7 +236,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             {t('lifeCounter.newGame')}
           </button>
           <div className="hidden sm:block">
-            <button type="button" className="ghost-button px-2" onClick={onClose} aria-label={t('common.close')}>
+            <button type="button" className="life-counter-close" onClick={onClose} aria-label={t('common.close')}>
               <LuX aria-hidden="true" />
             </button>
           </div>
@@ -283,7 +280,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
         ))}
       </div>
 
-      {!keepsScreenOn ? <p className="text-xs text-fg-muted">{t('lifeCounter.noWakeLock')}</p> : null}
+      {!keepsScreenOn ? <p className="text-xs text-on-chrome-muted">{t('lifeCounter.noWakeLock')}</p> : null}
     </div>
   );
 }
