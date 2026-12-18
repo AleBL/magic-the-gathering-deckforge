@@ -336,3 +336,26 @@ html[data-visual-effects='off'] .in-deck-count-bump {
 html[data-visual-effects='off'] .motion-row-entering::after {
   display: none;
 }
+
+/* ── A deck turning legal ──────────────────────────────────
+   The check is stamped on: it lands from a little above the page, slightly turned, and settles,
+   the way a seal is pressed. Only when the verdict changes while shown. */
+.validity-stamp {
+  transform-origin: center;
+  animation: validityStamp 380ms var(--ease-out) backwards;
+}
+
+@keyframes validityStamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.9) rotate(0deg);
+  }
+}
+
+html[data-visual-effects='off'] .validity-stamp {
+  animation: none;
+}

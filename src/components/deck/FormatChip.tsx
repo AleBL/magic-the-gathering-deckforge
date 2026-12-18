@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck, LuX } from 'react-icons/lu';
 import { formatLabelKey } from '../../utils/formatLabel';
@@ -16,6 +17,8 @@ interface FormatChipProps {
  */
 export function FormatChip({ format, isValid, size = 'small' }: FormatChipProps) {
   const { t } = useTranslation();
+  // A deck that turns legal while shown gets its check stamped on (a deck shown legal does not).
+  const [shownValid] = useState(isValid);
   const formatName = t(formatLabelKey(format));
   const verdict = isValid ? t('validation.valid') : t('validation.invalid');
   const Mark = isValid ? LuCheck : LuX;
@@ -26,7 +29,12 @@ export function FormatChip({ format, isValid, size = 'small' }: FormatChipProps)
       title={`${formatName}: ${verdict}`}
     >
       <span>{formatName}</span>
-      <Mark className="shrink-0" role="img" aria-label={verdict} />
+      <Mark
+        key={String(isValid)}
+        className={`shrink-0 ${isValid && !shownValid ? 'validity-stamp' : ''}`}
+        role="img"
+        aria-label={verdict}
+      />
     </span>
   );
 }

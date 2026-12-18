@@ -27,6 +27,8 @@ function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: D
       })
     : null;
   const StatusIcon = validation.isValid ? LuCircleCheck : LuTriangleAlert;
+  // Shown legal from the start, the check sits still; turned legal while editing, it is stamped.
+  const [shownValid] = useState(validation.isValid);
 
   // Valid is the ordinary state, so it is a line of text rather than a green panel: the panel
   // outranked the list it described and, on a phone, pushed the first card off the screen.
@@ -35,7 +37,7 @@ function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: D
     if (hideWhenValid) return null;
     return (
       <p className="flex items-center gap-2 text-sm text-fg-secondary">
-        <LuCircleCheck className="shrink-0 text-success" aria-hidden="true" />
+        <LuCircleCheck className={`shrink-0 text-success ${shownValid ? '' : 'validity-stamp'}`} aria-hidden="true" />
         {t('validation.validFor', { format })}
       </p>
     );

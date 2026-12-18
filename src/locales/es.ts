@@ -333,6 +333,8 @@ const es = {
       deckNamePlaceholder: 'Nombre del mazo',
       renameDeck: 'Renombrar mazo',
       deckSaved: 'Mazo guardado',
+      finishedValid: 'Mazo guardado · válido en {{format}}',
+      finishedInvalid: 'Mazo guardado · aún no es válido en {{format}}',
       delete: 'Eliminar',
       deleteError: 'No se pudo eliminar el mazo. Inténtalo de nuevo.',
       deleted: 'eliminado',

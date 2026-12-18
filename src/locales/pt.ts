@@ -333,6 +333,8 @@ const pt = {
       deckNamePlaceholder: 'Nome do deck',
       renameDeck: 'Renomear deck',
       deckSaved: 'Deck salvo',
+      finishedValid: 'Deck salvo · válido no {{format}}',
+      finishedInvalid: 'Deck salvo · ainda não é válido no {{format}}',
       delete: 'Excluir',
       deleteError: 'Falha ao excluir o deck. Tente novamente.',
       deleted: 'deletado',

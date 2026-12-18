@@ -4,6 +4,9 @@ import DeckTagsDialog from './DeckTagsDialog';
 import DeckCompareModal from './DeckCompareModal';
 import { SAMPLE_DECK_TEXT } from '../../constants/sampleDeck';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
+import { validateDeck } from '../../utils/deckValidator';
+import { formatLabelKey } from '../../utils/formatLabel';
 import { Card } from '../../types/Card';
 import { Deck, DeckFormat, DeckRelatedToken } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
@@ -30,6 +33,15 @@ import { DeckOpeningPage } from './DeckOpeningPage';
 
 interface DeckManagerProps {
   readonly showToast: ShowToastFn;
+}
+
+/** "Deck saved · legal in Modern", or "· not yet legal in Modern"; freeform has no verdict. */
+function finishedDeckMessage(t: TFunction, deck: Deck): string {
+  if (deck.format === DeckFormatType.FREEFORM) return t('deck.deckSaved');
+  const format = t(formatLabelKey(deck.format));
+  return validateDeck(deck.cards, deck.format).isValid
+    ? t('deck.finishedValid', { format })
+    : t('deck.finishedInvalid', { format });
 }
 
 function DeckManager({ showToast }: DeckManagerProps) {
@@ -304,16 +316,24 @@ function DeckManager({ showToast }: DeckManagerProps) {
   );
 
   // Done: every change is already saved, so leaving the editor just shows the deck again.
+  // Done closes the editor on a verdict, so finishing a deck says where it stands.
   const handleFinishEditing = useCallback(() => {
     if (!editingDeckId) return;
     const stored = savedDecks.find((deck: Deck) => deck.id === editingDeckId);
-    setSelectedDeck({
-      ...stored,
-      ...buildEditingDeckSnapshot(editingDeckFormat),
-      createdAt: stored?.createdAt ?? new Date().toISOString()
-    });
+    const snapshot = buildEditingDeckSnapshot(editingDeckFormat);
+    setSelectedDeck({ ...stored, ...snapshot, createdAt: stored?.createdAt ?? new Date().toISOString() });
     onCancelEdit();
-  }, [editingDeckId, savedDecks, setSelectedDeck, buildEditingDeckSnapshot, editingDeckFormat, onCancelEdit]);
+    showToast(finishedDeckMessage(t, snapshot), 'success');
+  }, [
+    editingDeckId,
+    savedDecks,
+    setSelectedDeck,
+    buildEditingDeckSnapshot,
+    editingDeckFormat,
+    onCancelEdit,
+    showToast,
+    t
+  ]);
 
   // Ctrl+S, the palette and the page menu: there is nothing left to save, so they keep a
   // version in the history instead.

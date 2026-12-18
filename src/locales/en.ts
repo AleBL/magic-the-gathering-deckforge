@@ -331,6 +331,8 @@ const en = {
       deckNamePlaceholder: 'Deck name',
       renameDeck: 'Rename deck',
       deckSaved: 'Deck saved',
+      finishedValid: 'Deck saved · legal in {{format}}',
+      finishedInvalid: 'Deck saved · not yet legal in {{format}}',
       delete: 'Delete',
       deleteError: 'Failed to delete the deck. Please try again.',
       deleted: 'Deleted',
