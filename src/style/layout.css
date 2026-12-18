@@ -113,8 +113,13 @@ html.dark .surface-glass {
 }
 
 /* Panel and Header layouts */
-.panel-header {
-  @apply flex flex-col sm:flex-row sm:items-center justify-between border-b border-line-strong pb-3 mb-4 gap-3 transition-colors duration-300;
+/* In the components layer so a header's own utilities win: unlayered, its `sm:flex-row` kept the
+   collection's header on one row at 820, where it ran off the edge. The modifiers below stay
+   unlayered and still override it, as they did. */
+@layer components {
+  .panel-header {
+    @apply flex flex-col sm:flex-row sm:items-center justify-between border-b border-line-strong pb-3 mb-4 gap-3 transition-colors duration-300;
+  }
 }
 
 /* Identity and controls side by side at every width. Stacked on a phone, the one-button

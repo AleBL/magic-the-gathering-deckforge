@@ -168,25 +168,27 @@ function CollectionManager() {
     <div className="workspace-container">
       <div ref={scrollRef} className="workspace-body">
         <div className="flex flex-col gap-4 p-4">
-          <div className="panel-header panel-header-tabs relative z-10 flex-col items-start gap-3 md:flex-row md:items-end">
-            <h2 className="text-fg text-xl font-display flex items-center gap-2 shrink-0 md:pb-2.5">
+          {/* One row from lg. md: the title and the actions, the tabs under them across the width
+              (at 820 one row ran past the edge, "Ocultar filtros" off screen). Phones: stacked. */}
+          <div className="panel-header panel-header-tabs relative z-10 flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-center lg:flex-nowrap lg:items-end">
+            <h2 className="text-fg text-xl font-display flex items-center gap-2 shrink-0 lg:pb-2.5">
               <LuPackageOpen className="text-accent shrink-0" />
               {t('collection.title')}
             </h2>
 
             {/* The tabs live in the header's middle, which was empty on wide screens while they
-                sat on a row of their own below. Centred at md+ so they read as the header's
-                subject rather than as another toolbar; last below md, so they still stand on
+                sat on a row of their own below. Centred at lg+ so they read as the header's
+                subject rather than as another toolbar; last below lg, so they still stand on
                 the rule. */}
-            <div className="order-last md:order-none flex w-full md:w-auto md:flex-1 md:justify-center items-end gap-1">
+            <div className="order-last lg:order-none flex w-full lg:w-auto lg:flex-1 lg:justify-center items-end gap-1">
               {viewTab('owned', <LuPackageOpen className="text-xs" />, t('collection.owned'), summary.uniquePrintings)}
               {viewTab('wishlist', <LuBookmark className="text-xs" />, t('collection.wishlist'), summary.wishlistCount)}
             </div>
 
-            {/* Below md: three equal compact buttons filling the row. The view picker lives
+            {/* Below lg: three equal compact buttons filling the row. The view picker lives
                 here rather than in the filter panel, so collapsing the panel cannot strand
                 someone inside the binder with no way back to the grid. */}
-            <div className="grid grid-cols-3 gap-2 w-full md:w-auto md:flex md:items-center md:pb-2">
+            <div className="grid grid-cols-3 gap-2 w-full md:flex md:w-auto md:ml-auto md:items-center lg:ml-0 lg:pb-2">
               {/* Import, export and clearing share one menu: the destructive one is out of the
                   toolbar (DESIGN.md) and still asks, naming how much it deletes. */}
               <MenuButton
@@ -238,9 +240,9 @@ function CollectionManager() {
                 <LuChevronUp
                   className={`text-xs shrink-0 transition-transform duration-200 ${areToolsOpen ? '' : 'rotate-180'}`}
                 />
-                <span className="truncate hidden lg:inline">
-                  {areToolsOpen ? t('collection.hideTools') : t('collection.showTools')}
-                </span>
+                {/* Named at every width: a bare chevron did not say what it opened. The full
+                    "Show/Hide filters" stays the accessible name and the tooltip. */}
+                <span className="truncate">{t('collection.toolsLabel')}</span>
               </button>
             </div>
           </div>

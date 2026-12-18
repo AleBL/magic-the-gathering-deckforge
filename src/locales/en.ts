@@ -448,6 +448,7 @@ const en = {
       viewGrid: 'Grid',
       hideTools: 'Hide filters',
       showTools: 'Show filters',
+      toolsLabel: 'Filters',
       viewList: 'List',
       viewChecklist: 'Checklist',
       viewBySet: 'By set',

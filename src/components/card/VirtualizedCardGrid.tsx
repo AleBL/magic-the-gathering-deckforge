@@ -178,7 +178,9 @@ export default function VirtualizedCardGrid({
                     name on the art cannot be read, and the value of a copy meant opening it. */}
                 {englishPrices ? (
                   <div className="collection-card-caption">
-                    <p className="collection-card-name">{card.printed_name || card.name}</p>
+                    <p className="collection-card-name" title={card.printed_name || card.name}>
+                      {card.printed_name || card.name}
+                    </p>
                     <CardPrintCaption card={card} englishPrices={englishPrices.get(card.id) ?? null} />
                   </div>
                 ) : null}

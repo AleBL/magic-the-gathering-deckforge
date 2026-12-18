@@ -450,6 +450,7 @@ const pt = {
       viewGrid: 'Grade',
       hideTools: 'Ocultar filtros',
       showTools: 'Mostrar filtros',
+      toolsLabel: 'Filtros',
       viewList: 'Lista',
       viewChecklist: 'Checklist',
       viewBySet: 'Por edição',

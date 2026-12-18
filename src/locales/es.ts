@@ -450,6 +450,7 @@ const es = {
       viewGrid: 'Cuadrícula',
       hideTools: 'Ocultar filtros',
       showTools: 'Mostrar filtros',
+      toolsLabel: 'Filtros',
       viewList: 'Lista',
       viewChecklist: 'Lista de control',
       viewBySet: 'Por edición',
