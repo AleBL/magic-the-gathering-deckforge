@@ -95,9 +95,9 @@ function CollectionQuickAdd() {
   };
 
   return (
-    // Its own row under the totals: the label, the field and its examples in view, and under them
-    // what this session added. The label used to be for screen readers only, and the syntax only
-    // in a tooltip.
+    // In the "Add cards" sheet: the label over the field, the field and its button across the
+    // sheet, its examples in view, and under them what this session added. The label used to be
+    // for screen readers only, and the syntax only in a tooltip.
     <form
       className="flex flex-col gap-1.5"
       onSubmit={(event) => {
@@ -105,11 +105,8 @@ function CollectionQuickAdd() {
         void add();
       }}
     >
-      <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
-        <label
-          htmlFor="collection-quick-add"
-          className="text-sm font-medium text-fg-secondary whitespace-nowrap sm:pt-2"
-        >
+      <div className="flex flex-col gap-2">
+        <label htmlFor="collection-quick-add" className="text-sm font-medium text-fg-secondary">
           {t('collection.quickAddLabel')}
         </label>
         <div className="flex flex-1 items-start gap-2 min-w-0">

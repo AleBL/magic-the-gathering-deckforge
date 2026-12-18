@@ -406,6 +406,8 @@ const pt = {
       clearConfirmAction_one: 'Apagar {{count}} carta',
       clearConfirmAction_other: 'Apagar {{count}} cartas',
       quickAddLabel: 'Adicionar por coleção e número',
+      addCards: 'Adicionar cartas',
+      colorsTypes: 'Cores e tipos',
       quickAddExamples: 'Exemplos:',
       quickAddExampleLines: 'várias linhas',
       quickAddLog: 'Adicionadas nesta sessão',

@@ -406,6 +406,8 @@ const es = {
       clearConfirmAction_one: 'Borrar {{count}} carta',
       clearConfirmAction_other: 'Borrar {{count}} cartas',
       quickAddLabel: 'Agregar por set y número',
+      addCards: 'Añadir cartas',
+      colorsTypes: 'Colores y tipos',
       quickAddExamples: 'Ejemplos:',
       quickAddExampleLines: 'varias líneas',
       quickAddLog: 'Añadidas en esta sesión',

@@ -7,8 +7,8 @@ interface CardFilterBarProps {
   filters: SearchFiltersType;
   setFilters: Dispatch<SetStateAction<SearchFiltersType>>;
   /**
-   * Full-text layout for the mobile filters sheet, every colour and type with its complete
-   * localized name — neither a swatch letter nor a hover title works on touch, and a
+   * Full-text layout for the mobile filters sheet and the collection's filters panel, every
+   * colour and type with its complete localized name — neither a swatch letter nor a hover title works on touch, and a
    * horizontal scroll strip hides most types off-screen with no hint that there's more to
    * swipe to.
    */

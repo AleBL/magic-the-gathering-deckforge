@@ -10,7 +10,9 @@ import {
   LuPackageOpen,
   LuTrash2,
   LuEllipsis,
-  LuSearch
+  LuPlus,
+  LuSearch,
+  LuX
 } from 'react-icons/lu';
 import { SearchFilters } from '../../types';
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
@@ -38,6 +40,7 @@ import VirtualizedCardGrid from '../card/VirtualizedCardGrid';
 import EmptyState from '../ui/EmptyState';
 import CardSkeleton from '../card/CardSkeleton';
 import CustomDialog from '../ui/CustomDialog';
+import BottomSheet from '../ui/BottomSheet';
 import useDialog from '../../hooks/useDialog';
 import { CollectionSummaryBar } from './CollectionSummaryBar';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
@@ -54,6 +57,9 @@ function CollectionManager() {
   const [filters, setFilters] = useState<SearchFilters>(EMPTY_SEARCH_FILTERS);
   const [setFilter, setSetFilter] = useState('');
   const [nameQuery, setNameQuery] = useState('');
+  // The quick add opens in a sheet: inline, with its hint and examples, it and the totals took
+  // about half of a 900px window before the first card.
+  const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [cardSize, setCardSize] = useCardSizePreference();
   const [viewMode, setViewMode] = useState<CollectionViewMode>('grid');
   const [binderLayout, setBinderLayout] = useState<BinderLayout>('3x3');
@@ -247,6 +253,28 @@ function CollectionManager() {
             </div>
           </div>
 
+          <BottomSheet
+            isOpen={isQuickAddOpen}
+            onClose={() => setIsQuickAddOpen(false)}
+            labelledBy="collection-quick-add-title"
+            className="space-y-4 sm:max-w-2xl!"
+          >
+            <div className="flex items-center justify-between">
+              <h2 id="collection-quick-add-title" className="rule-heading font-display flex-1">
+                {t('collection.addCards')}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsQuickAddOpen(false)}
+                className="text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer p-2 -my-2"
+                aria-label={t('common.close')}
+              >
+                <LuX />
+              </button>
+            </div>
+            <CollectionQuickAdd />
+          </BottomSheet>
+
           <input
             ref={fileInputRef}
             type="file"
@@ -293,9 +321,8 @@ function CollectionManager() {
           {/* Summary and filters collapse together: they are the "set up what I am looking at"
               block, and the binder wants that height for pockets. */}
           <div id="collection-tools" className={areToolsOpen ? 'flex flex-col gap-4' : 'hidden'}>
-            {/* The totals and the quick add share a line from sm up, the quick add at the end; on
-                a screen too narrow for both it drops under the totals. */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7 sm:gap-y-3">
+            {/* The totals and "Add cards" on one line; the quick add itself opens in a sheet. */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7">
               <div className="sm:flex-auto">
                 <CollectionSummaryBar
                   summary={summary}
@@ -305,19 +332,24 @@ function CollectionManager() {
                 />
               </div>
               {view === 'owned' ? (
-                <div className="w-full max-w-3xl">
-                  <CollectionQuickAdd />
-                </div>
+                <button
+                  type="button"
+                  className="primary-button min-h-11 px-4 text-sm max-sm:w-full"
+                  onClick={() => setIsQuickAddOpen(true)}
+                >
+                  <LuPlus aria-hidden="true" />
+                  {t('collection.addCards')}
+                </button>
               ) : null}
             </div>
 
-            {/* Laid out as the search tab is: the name search across the whole width, the colour
-                and type quick filters under it, then the advanced panel, the set and the card
-                size on one row. Below `sm` the quick filters and the size move into the sheet,
-                which is why they are hidden rather than duplicated. Rarity lives in the advanced
-                panel only: a second rarity select on this row set the same filter. */}
-            <div className="@container flex flex-col gap-3 pt-3 border-t border-line-strong">
-              <label className="relative block">
+            {/* One row of tools: the filters, the name, the set and the card size. The colour and
+                type quick filters live in the filters panel (and in the phone's sheet), not on a
+                row of their own. The filters come first so the panel opens from the left edge.
+                Rarity lives in the advanced panel only: a second rarity select on this row set
+                the same filter. */}
+            <div className="@container flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-3 border-t border-line-strong">
+              <label className="relative block sm:order-2 sm:flex-1 sm:min-w-[14rem]">
                 <span className="sr-only">{t('collection.searchLabel')}</span>
                 <LuSearch
                   className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted"
@@ -331,14 +363,17 @@ function CollectionManager() {
                   className="w-full pl-11 pr-4 py-2.5 bg-surface-1 border border-line-strong rounded-xl text-base text-fg placeholder:text-fg-muted focus:outline-none focus:border-fg-muted focus-visible:outline-2 focus-visible:outline-focus transition-colors duration-150"
                 />
               </label>
-              <div className="hidden sm:block">
-                <CardFilterBar filters={filters} setFilters={setFilters} />
-              </div>
-              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+              <div className="contents">
                 <SearchFiltersPanel
                   filters={filters}
                   setFilters={setFilters}
                   hideOracleTag
+                  extraFilters={
+                    <div className="max-sm:hidden">
+                      <h3 className="rule-heading font-display mb-3">{t('collection.colorsTypes')}</h3>
+                      <CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />
+                    </div>
+                  }
                   mobileExtras={
                     <div className="space-y-3">
                       <CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />
@@ -351,7 +386,7 @@ function CollectionManager() {
                     </div>
                   }
                 />
-                <label className="flex items-center justify-between sm:justify-start gap-2 text-sm font-medium text-fg-secondary">
+                <label className="sm:order-3 flex items-center justify-between sm:justify-start gap-2 text-sm font-medium text-fg-secondary">
                   {t('collection.set')}
                   <select
                     value={setFilter}
@@ -368,7 +403,7 @@ function CollectionManager() {
                 </label>
                 {/* Card size only means anything where cards are drawn at a chosen size. */}
                 {viewMode === 'grid' ? (
-                  <div className="hidden sm:flex items-center gap-3">
+                  <div className="hidden sm:order-4 sm:flex items-center gap-3">
                     <div className="w-px h-6 bg-surface-3" aria-hidden="true"></div>
                     <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
                   </div>

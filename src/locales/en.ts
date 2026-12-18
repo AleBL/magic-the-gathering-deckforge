@@ -404,6 +404,8 @@ const en = {
       clearConfirmAction_one: 'Delete {{count}} card',
       clearConfirmAction_other: 'Delete {{count}} cards',
       quickAddLabel: 'Add by set and number',
+      addCards: 'Add cards',
+      colorsTypes: 'Colors and types',
       quickAddExamples: 'Examples:',
       quickAddExampleLines: 'several lines',
       quickAddLog: 'Added in this session',
