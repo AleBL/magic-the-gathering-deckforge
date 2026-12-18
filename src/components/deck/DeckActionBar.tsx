@@ -35,7 +35,7 @@ import type { IconType } from 'react-icons';
 
 /** One shape for every action in the bar; only Edit, on a saved deck, is primary. */
 const BAR_BUTTON =
-  'flex items-center justify-center gap-1.5 w-11 h-11 sm:w-8 sm:h-8 lg:w-auto lg:px-3 rounded-lg text-xs font-medium transition-colors duration-150 active:scale-[0.98]';
+  'flex items-center justify-center gap-1.5 w-11 h-11 sm:w-8 sm:h-8 md:w-auto md:px-3 rounded-lg text-xs font-medium transition-colors duration-150 active:scale-[0.98]';
 /** An icon-only button at every width: a saved deck's close, beside the More menu. */
 const BAR_ICON =
   'flex items-center justify-center w-11 h-11 sm:w-8 sm:h-8 rounded-lg text-xs font-medium transition-colors duration-150 active:scale-[0.98]';

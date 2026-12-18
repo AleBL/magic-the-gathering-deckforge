@@ -53,7 +53,11 @@ export function DeckPreviewShell({ header, controls, layout = 'inline', children
         {/* `min-w-0` so a long deck name truncates instead of pushing the controls off. On a
             phone it also takes the free width, so the one control there stays beside it. */}
         <div className="panel-header-identity min-w-0 max-sm:flex-1">{header}</div>
-        {controls ? <div className="panel-header-controls flex flex-wrap gap-2 items-center">{controls}</div> : null}
+        {/* `shrink-0`: the name gives way, not the actions; shrunk, their labels ran into
+            each other ("Playt", "Edit") at 820px. */}
+        {controls ? (
+          <div className="panel-header-controls flex shrink-0 flex-wrap gap-2 items-center">{controls}</div>
+        ) : null}
       </div>
       {children}
     </div>
