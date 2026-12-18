@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuBan, LuEllipsis, LuInbox, LuInfo, LuRefreshCw, LuSkull } from 'react-icons/lu';
 import cardBack from '../../assets/card-back.svg';
 import { usePlaytestContext } from './PlaytestContext';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { Card } from '../../types/Card';
 import { PlaytestCard, PlaytestDragData } from '../../types/Playtest';
 import { PLAYTEST_CARD_SIZE_CLASSES, PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX } from '../../constants';
@@ -92,7 +93,35 @@ const PlaytestBattlefieldCard = memo(
           </div>
         </div>
 
-        <div className="absolute -top-5 sm:-top-4 left-1/2 -translate-x-1/2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition duration-200 flex items-center gap-1 sm:gap-1.5 z-30 bg-surface-1/95 border border-line-strong/80 rounded-full px-1.5 sm:px-2 py-1 shadow-2xl backdrop-blur-sm no-active-scale">
+        {/* Touch: the hand's two corner buttons, details and the named actions menu; tapping the
+            card still taps it. The six unlabelled icons sat over the card's name on a phone. */}
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onShowDetails(card);
+          }}
+          title={t('cardDetails.viewCardDetails')}
+          aria-label={`${t('cardDetails.viewCardDetails')}: ${card.printed_name || card.name}`}
+          className="touch-hitarea absolute -top-3 -left-2.5 z-30 hidden pointer-coarse:flex w-7 h-7 rounded-full items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary text-xs cursor-pointer"
+        >
+          <LuInfo />
+        </button>
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onContextMenu(event, playtestId);
+          }}
+          title={t('common.moreActions')}
+          aria-label={`${t('common.moreActions')}: ${card.printed_name || card.name}`}
+          className="touch-hitarea absolute -top-3 -right-2.5 z-30 hidden pointer-coarse:flex w-7 h-7 rounded-full items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary text-xs cursor-pointer"
+        >
+          <LuEllipsis />
+        </button>
+
+        {/* Mouse: the full toolbar on hover, and on keyboard focus too. */}
+        <div className="absolute -top-4 left-1/2 -translate-x-1/2 pointer-coarse:hidden opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition duration-200 flex items-center gap-1.5 z-30 bg-surface-1/95 border border-line-strong/80 rounded-full px-2 py-1 shadow-2xl backdrop-blur-sm no-active-scale">
           <button
             type="button"
             onClick={(event) => {
@@ -100,7 +129,7 @@ const PlaytestBattlefieldCard = memo(
               onShowDetails(card);
             }}
             title={t('cardDetails.viewCardDetails')}
-            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-surface-2 text-accent border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
+            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-accent border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
             <LuInfo />
           </button>
@@ -111,7 +140,7 @@ const PlaytestBattlefieldCard = memo(
               onTap(playtestId);
             }}
             title={t('playtest.tapUntap')}
-            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-surface-2 text-warning border border-line-strong hover:bg-warning hover:text-on-warning transition text-xs cursor-pointer"
+            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-warning border border-line-strong hover:bg-warning hover:text-on-warning transition text-xs cursor-pointer"
           >
             <LuRefreshCw />
           </button>
@@ -122,7 +151,7 @@ const PlaytestBattlefieldCard = memo(
               onReturnToHand(playtestId, 'battlefield');
             }}
             title={t('playtest.returnToHand')}
-            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-surface-2 text-accent border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
+            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-accent border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
             <LuInbox />
           </button>
@@ -133,7 +162,7 @@ const PlaytestBattlefieldCard = memo(
               onSendToGraveyard(playtestId);
             }}
             title={t('playtest.sendToGraveyard')}
-            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-surface-2 text-danger border border-line-strong hover:bg-danger hover:text-on-danger transition text-xs cursor-pointer"
+            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-danger border border-line-strong hover:bg-danger hover:text-on-danger transition text-xs cursor-pointer"
           >
             <LuSkull />
           </button>
@@ -144,7 +173,7 @@ const PlaytestBattlefieldCard = memo(
               onSendToExile(playtestId);
             }}
             title={t('playtest.moveToExile')}
-            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-surface-2 text-fg-secondary border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
+            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-fg-secondary border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
             <LuBan />
           </button>
@@ -155,7 +184,7 @@ const PlaytestBattlefieldCard = memo(
               onContextMenu(event, playtestId);
             }}
             title={t('common.moreActions')}
-            className="relative touch-hitarea w-8 h-8 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-surface-2 text-fg-secondary border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
+            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-fg-secondary border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
             <LuEllipsis />
           </button>
@@ -169,6 +198,7 @@ PlaytestBattlefieldCard.displayName = 'PlaytestBattlefieldCard';
 
 export function PlaytestBattlefield() {
   const { t } = useTranslation();
+  const isCoarse = useMediaQuery('(pointer: coarse)');
   const {
     battlefield,
     dragOverZone,
@@ -222,7 +252,9 @@ export function PlaytestBattlefield() {
       {battlefield.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center text-center p-6 pointer-events-none w-full mx-auto">
           <p className="text-sm text-fg-secondary font-medium">{t('playtest.emptyBattlefieldMessage')}</p>
-          <p className="text-xs text-fg-muted mt-1">{t('playtest.playCardsHint')}</p>
+          <p className="text-xs text-fg-muted mt-1">
+            {t(isCoarse ? 'playtest.tapPlayCardsHint' : 'playtest.playCardsHint')}
+          </p>
         </div>
       ) : (
         <div className="w-full h-full flex flex-wrap gap-4 items-center justify-center p-2 relative z-10">

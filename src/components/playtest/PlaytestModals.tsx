@@ -39,6 +39,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
     handleSummonToken,
     moveCard,
     library,
+    hand,
     graveyard,
     exile,
     setLibrary,
@@ -88,6 +89,20 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
 
           {contextMenu.zone === 'hand' && (
             <>
+              {/* First, as on a touch screen this menu is the hand card's one control (its
+                  details button is mouse-only there: two per card crowded a closed fan). */}
+              <button
+                type="button"
+                className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
+                onClick={() => {
+                  const card = hand.find((entry) => entry.playtestId === contextMenu.playtestId)?.card;
+                  if (card) setSelectedDetailCard(card);
+                  setContextMenu(null);
+                }}
+              >
+                {t('cardDetails.viewCardDetails')}
+              </button>
+              <div className="h-px bg-surface-2 my-1"></div>
               <button
                 type="button"
                 className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"

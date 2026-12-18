@@ -38,10 +38,10 @@ export function PlaytestLog() {
         type="button"
         aria-label={t('playtest.toggleLogPanel')}
         onClick={() => setIsLogOpen(false)}
-        className={`lg:hidden fixed inset-0 z-[var(--z-playtest-dialog)] bg-slate-950/50 backdrop-blur-sm cursor-default ${isClosing ? 'motion-overlay-closing' : 'animate-fadeIn'}`}
+        className={`xl:hidden fixed inset-0 z-[var(--z-playtest-dialog)] bg-slate-950/50 backdrop-blur-sm cursor-default ${isClosing ? 'motion-overlay-closing' : 'animate-fadeIn'}`}
       />
       <div
-        className={`fixed inset-y-0 right-0 z-[var(--z-playtest-dialog)] w-80 max-w-[85vw] bg-surface-1 shadow-2xl lg:static lg:inset-auto lg:z-auto lg:w-72 lg:max-w-none lg:shadow-none border-l border-line flex flex-col h-full shrink-0 no-active-scale ${isClosing ? 'motion-drawer-closing' : 'animate-drawerEnter'}`}
+        className={`fixed inset-y-0 right-0 z-[var(--z-playtest-dialog)] w-80 max-w-[85vw] bg-surface-1 shadow-2xl xl:static xl:inset-auto xl:z-auto xl:w-72 xl:max-w-none xl:shadow-none border-l border-line flex flex-col h-full shrink-0 no-active-scale ${isClosing ? 'motion-drawer-closing' : 'animate-drawerEnter'}`}
       >
         <div className="px-3.5 pt-4 pb-2 flex justify-between items-center gap-3">
           <h4 className="rule-heading font-display flex-1 select-none">{t('playtest.playtestLog')}</h4>

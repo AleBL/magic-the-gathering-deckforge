@@ -56,7 +56,9 @@ export function PlaytestProvider({ children, deckCards, deckFormat, isOpen }: Pl
   const baseState = usePlaytestSimulator(deckCards, deckFormat, isOpen);
 
   // Start open on desktop, collapsed on small screens where it would overlay the board.
-  const [isLogOpen, setIsLogOpen] = useState(() => window.innerWidth >= 1024);
+  // Docked open from xl only: at 1024 its column left the battlefield about 90px tall and the
+  // bottom bar in three rows. Below xl it is a drawer over the board, opened from the top bar.
+  const [isLogOpen, setIsLogOpen] = useState(() => window.innerWidth >= 1280);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [dragOverZone, setDragOverZone] = useState<PlaytestDragZone | null>(null);
   const [contextMenu, setContextMenu] = useState<{

@@ -1320,3 +1320,45 @@ html.dark .deck-header-cover {
     display: none;
   }
 }
+
+/* A playtest hand card. From lg the table fits the window, so the hand gives way to the
+   battlefield on a short one: at 1024x768 fixed 136px cards left the battlefield about 90px.
+   It keeps its 152px at 1440x900 and shrinks with the height below that. The width lives on
+   the hand's scroller (--hand-card-w) so the fan can reckon its overlap from it. */
+.playtest-hand-fan {
+  container-type: inline-size;
+  --hand-card-w: 6rem;
+}
+
+@media (min-width: 640px) {
+  .playtest-hand-fan {
+    --hand-card-w: 7rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .playtest-hand-fan {
+    --hand-card-w: clamp(6rem, calc((100dvh - 600px) * 5 / 7), 8.5rem);
+  }
+}
+
+@media (min-width: 1280px) {
+  .playtest-hand-fan {
+    --hand-card-w: clamp(6rem, calc((100dvh - 600px) * 5 / 7), 9.5rem);
+  }
+}
+
+.playtest-hand-card-size {
+  width: var(--hand-card-w, 6rem);
+  aspect-ratio: 5 / 7;
+}
+
+/* The fan closes up to fit the hand in the width (--hand-n cards), down to cards overlapping by
+   about 70%; past that it scrolls. On a phone seven cards ran off both edges. */
+.playtest-hand-fan .playtest-fan-slot {
+  margin-inline: clamp(
+    calc(var(--hand-card-w) * -0.36),
+    calc((100cqi - 1.25rem - var(--hand-n, 1) * var(--hand-card-w)) / (2 * max(var(--hand-n, 1) - 1, 1))),
+    -10px
+  );
+}

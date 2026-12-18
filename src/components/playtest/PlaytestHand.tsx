@@ -2,6 +2,7 @@ import React, { memo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuEllipsis, LuInfo } from 'react-icons/lu';
 import { usePlaytestContext } from './PlaytestContext';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { Card } from '../../types/Card';
 import { PlaytestCard, PlaytestDragData } from '../../types/Playtest';
 import { PLAYTEST_HAND_CARD_SIZE_CLASSES, PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX } from '../../constants';
@@ -108,7 +109,7 @@ const PlaytestHandCard = memo(
               title={t('cardDetails.viewCardDetails')}
               // Seven hands of "View details" and "More actions" told a screen reader nothing.
               aria-label={`${t('cardDetails.viewCardDetails')}: ${card.printed_name || card.name}`}
-              className="touch-hitarea absolute -top-3 -left-2.5 sm:-top-2.5 sm:-left-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-accent hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity z-20 text-xs cursor-pointer"
+              className="touch-hitarea absolute -top-3 -left-2.5 sm:-top-2.5 sm:-left-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex pointer-coarse:hidden items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-accent hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity z-20 text-xs cursor-pointer"
             >
               <LuInfo />
             </button>
@@ -135,6 +136,7 @@ PlaytestHandCard.displayName = 'PlaytestHandCard';
 
 export function PlaytestHand() {
   const { t } = useTranslation();
+  const isCoarse = useMediaQuery('(pointer: coarse)');
   const {
     hand,
     dragOverZone,
@@ -193,18 +195,23 @@ export function PlaytestHand() {
           {t('playtest.hand')} ({hand.length})
         </span>
         {!isMulliganPhase && hand.length > 0 ? (
-          <span className="text-xs text-fg-secondary">{t('playtest.clickCardHint')}</span>
+          <span className="text-xs text-fg-secondary">
+            {t(isCoarse ? 'playtest.tapCardHint' : 'playtest.clickCardHint')}
+          </span>
         ) : null}
       </div>
 
       {/* Room above for the card that rises and below for the ones that drop at the edges. */}
-      <div className="flex items-start justify-start min-h-[140px] px-4 pt-5 pb-6 overflow-x-auto">
+      <div className="playtest-hand-fan flex items-start justify-start min-h-[140px] px-4 pt-5 pb-6 overflow-x-auto">
         {hand.length === 0 ? (
           <p className="text-sm text-fg-muted py-4">{t('playtest.handEmpty')}</p>
         ) : (
           // Auto margins centre the fan while it fits and leave it scrollable from its first card
           // once it does not.
-          <div className="flex flex-nowrap items-start mx-auto px-2.5">
+          <div
+            className="flex flex-nowrap items-start mx-auto px-2.5"
+            style={{ '--hand-n': hand.length } as React.CSSProperties}
+          >
             {hand.map((playtestCard, index) => (
               <div
                 key={playtestCard.playtestId}
