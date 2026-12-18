@@ -8,6 +8,8 @@ import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { AutosaveIndicator } from './AutosaveIndicator';
 import { FormatChip } from './FormatChip';
 import { resolveDeckCoverArt } from '../../utils/deckCover';
+import { getCardImageUrl } from '../../utils/deckGrouping';
+import { Card } from '../../types/Card';
 
 /**
  * The two deck-preview headers. They stay separate on purpose: beyond sitting in the same slot
@@ -21,6 +23,15 @@ interface SavedDeckHeaderProps {
   isValid: boolean;
 }
 
+/** The card a deck is pictured by: its commander, else its first creature, else its first spell. */
+function frontispieceCard(cards: Card[]): Card | undefined {
+  return (
+    cards.find((card) => card.isCommander) ??
+    cards.find((card) => card.type_line?.includes('Creature')) ??
+    cards.find((card) => !card.type_line?.includes('Land'))
+  );
+}
+
 /**
  * A stored deck: its name on one line, its format and verdict on a chip and its size under it,
  * and its cover art fading in behind the header. Nothing here edits it: name, format and cards
@@ -30,6 +41,8 @@ interface SavedDeckHeaderProps {
 export function SavedDeckHeader({ deck, isValid }: SavedDeckHeaderProps) {
   const { t } = useTranslation();
   const cover = resolveDeckCoverArt(deck);
+  const featured = frontispieceCard(deck.cards);
+  const featuredImage = featured ? getCardImageUrl(featured) : '';
 
   return (
     <>
@@ -40,12 +53,19 @@ export function SavedDeckHeader({ deck, isValid }: SavedDeckHeaderProps) {
           aria-hidden="true"
         />
       ) : null}
-      <h3 className="deck-title deck-title-line min-w-0 break-words" title={deck.name}>
-        {deck.name}
-      </h3>
-      <div className="deck-header-meta mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={isValid} size="large" />
-        <span className="text-sm text-fg-muted">{t('deck.cardCount', { count: deck.cards.length })}</span>
+      <div className={`flex min-w-0 items-start gap-4 ${featuredImage ? 'deck-header-plate' : ''}`}>
+        {/* The frontispiece: the commander, else the first creature, beside the title as a
+            book's plate faces its title page. From sm, and gone once the header is pinned. */}
+        {featuredImage ? <img src={featuredImage} alt="" className="deck-frontispiece" loading="lazy" /> : null}
+        <div className="min-w-0 flex-1">
+          <h3 className="deck-title deck-title-line min-w-0 break-words" title={deck.name}>
+            {deck.name}
+          </h3>
+          <div className="deck-header-meta mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={isValid} size="large" />
+            <span className="text-sm text-fg-muted">{t('deck.cardCount', { count: deck.cards.length })}</span>
+          </div>
+        </div>
       </div>
     </>
   );

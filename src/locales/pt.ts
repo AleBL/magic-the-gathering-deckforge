@@ -1126,7 +1126,7 @@ const pt = {
       profileMenu: 'Perfil & Configurações',
       resourceLands: 'Terrenos & Recursos',
       sideboard: 'Sideboard',
-      stackView: 'Mesa de Jogo',
+      stackView: 'Pilhas',
       strategyGuide: 'Guia de Estratégia',
       strategyGuidePlaceholder:
         '# Guia de Estratégia\n\nEscreva as notas do deck em markdown.\n## Combos\n- Combo 1\n- Dicas',

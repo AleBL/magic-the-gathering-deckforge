@@ -1129,7 +1129,7 @@ const es = {
       profileMenu: 'Perfil y Configuración',
       resourceLands: 'Tierras y Recursos',
       sideboard: 'Sideboard',
-      stackView: 'Mesa de Juego',
+      stackView: 'Pilas',
       strategyGuide: 'Guía de Estrategia',
       strategyGuidePlaceholder:
         '# Guia de Estrategia\\n\\nEscribe notas del mazo en markdown.\\n## Combos\\n- Combo 1\\n- Consejos',

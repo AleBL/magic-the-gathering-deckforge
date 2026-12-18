@@ -1371,3 +1371,70 @@ html.dark .deck-header-cover {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 4.5rem + 4rem);
   }
 }
+
+/* One choice out of a few (SegmentedControl): the card size, the open deck's view. The chosen
+   option takes the selection's sea-green tint and edge, one mark that slides between options. */
+@layer components {
+  .segmented {
+    @apply relative flex items-stretch rounded-xl border border-line bg-surface-2 p-1;
+  }
+
+  .segmented-mark {
+    @apply pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg border border-select bg-select-soft;
+    transition:
+      transform 200ms var(--ease-out),
+      width 200ms var(--ease-out);
+  }
+
+  .segmented-option {
+    @apply relative flex items-center justify-center rounded-lg px-3 py-1.5 text-xs font-medium text-fg-muted transition-colors duration-150 hover:text-fg;
+  }
+
+  .segmented-option[aria-checked='true'] {
+    @apply text-fg;
+  }
+}
+
+html[data-visual-effects='off'] .segmented-mark {
+  transition: none;
+}
+
+/* The open deck's frontispiece (SavedDeckHeader): its commander or first creature beside the
+   title, a plate facing the title page. Not on a phone, where the name needs the width, and not
+   in the pinned header, which would grow by a card's height over the list. */
+.deck-frontispiece {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .deck-frontispiece {
+    display: block;
+    width: 84px;
+    flex-shrink: 0;
+    aspect-ratio: 5 / 7;
+    border-radius: 4.5% / 3.2%;
+    object-fit: cover;
+    box-shadow: 0 6px 14px -4px rgb(39 28 21 / 0.35);
+  }
+
+  .panel-header-sticky[data-stuck] .deck-frontispiece {
+    display: none;
+  }
+
+  /* Facing the contents page below xl the deck's page is too narrow for a plate beside its name. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .book-spread .deck-frontispiece {
+      display: none;
+    }
+  }
+
+  /* Beside the plate the header is a card tall anyway: the name takes two lines there rather
+     than ending as "03 · Commander…", and one again once pinned. */
+  .deck-header-plate .deck-title-line {
+    -webkit-line-clamp: 2;
+  }
+
+  .panel-header-sticky[data-stuck] .deck-header-plate .deck-title-line {
+    -webkit-line-clamp: 1;
+  }
+}

@@ -18,6 +18,7 @@ import DeckNotesEditor from '../deck/DeckNotesEditor';
 import { DeckPreviewShell } from '../deck/DeckPreviewShell';
 import { SavedDeckHeader, WorkingDeckHeader } from '../deck/DeckPreviewHeaders';
 import { DeckDisplayOptions } from '../deck/DeckDisplayOptions';
+import { DeckViewSwitch } from '../deck/DeckViewSwitch';
 import { DeckStatsFilteredCards } from '../deck/DeckStatsFilteredCards';
 import { DeckCollectionSummary } from '../deck/DeckCollectionSummary';
 import CardDetailModal from '../card/CardDetailModal';
@@ -290,6 +291,8 @@ function DeckPreview({
       controls={
         showSummary ? (
           <>
+            {/* A saved deck's views, in reach in its header from xl; below, in More › View. */}
+            <DeckViewSwitch viewMode={viewMode} setViewMode={setViewMode} isShown={selectedDeck !== null} />
             <DeckDisplayOptions
               viewMode={viewMode}
               setViewMode={setViewMode}

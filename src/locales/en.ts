@@ -1121,7 +1121,7 @@ const en = {
       profileMenu: 'Profile & settings',
       resourceLands: 'Lands & resources',
       sideboard: 'Sideboard',
-      stackView: 'Playmat',
+      stackView: 'Piles',
       strategyGuide: 'Strategy guide',
       strategyGuidePlaceholder: '# Strategy Guide\n\nWrite deck notes in markdown.\n## Combos\n- Combo 1\n- Tips',
       version: 'Version'
