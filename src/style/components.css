@@ -1096,16 +1096,9 @@ html.dark .deck-header-cover {
 
 /* The editor's left pane switches between the search and the deck's analysis, so the analysis
    sits beside the deck it describes instead of in a window over it. */
+/* The editor's left page: the search or the deck's analysis (a SegmentedControl). */
 .deck-edit-left-switch {
-  @apply mx-4 mt-3 mb-1 flex w-fit gap-1 rounded-xl border border-line bg-surface-1 p-1 sm:mx-6;
-}
-
-.deck-edit-left-option {
-  @apply flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-fg-secondary transition-colors hover:text-fg;
-}
-
-.deck-edit-left-option[aria-pressed='true'] {
-  @apply bg-select-soft text-fg ring-1 ring-select;
+  @apply mx-4 mt-3 mb-1 w-fit sm:mx-6;
 }
 
 .deck-edit-analysis {

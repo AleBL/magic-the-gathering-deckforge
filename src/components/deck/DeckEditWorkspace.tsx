@@ -4,6 +4,7 @@ import { LuChartColumn, LuLayers, LuSearch } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { ADD_CARD_DRAG_TYPE } from '../card/CardItem';
 import { EditorLeftView, EditorPaneContext } from './editorPaneContext';
+import { SegmentedControl } from '../ui/SegmentedControl';
 
 interface DeckEditWorkspaceProps {
   search: ReactNode;
@@ -77,24 +78,31 @@ export default function DeckEditWorkspace({ search, deck, onDropCard }: DeckEdit
             aria-label={leftView === 'analysis' ? t('deck.tabAnalysis') : t('search.searchButton')}
             className={`deck-edit-pane-search ${mobileView === 'search' ? '' : 'hidden lg:block'}`}
           >
-            <div className="deck-edit-left-switch" role="group" aria-label={t('deck.editorLeftPane')}>
-              <button
-                type="button"
-                aria-pressed={leftView === 'search'}
-                onClick={() => setLeftView('search')}
-                className="deck-edit-left-option"
-              >
-                <LuSearch aria-hidden="true" /> {t('deck.editorSearchCards')}
-              </button>
-              <button
-                type="button"
-                aria-pressed={leftView === 'analysis'}
-                onClick={() => setLeftView('analysis')}
-                className="deck-edit-left-option"
-              >
-                <LuChartColumn aria-hidden="true" /> {t('deck.tabAnalysis')}
-              </button>
-            </div>
+            <SegmentedControl
+              ariaLabel={t('deck.editorLeftPane')}
+              value={leftView}
+              onChange={setLeftView}
+              options={[
+                {
+                  value: 'search',
+                  label: (
+                    <>
+                      <LuSearch aria-hidden="true" /> {t('deck.editorSearchCards')}
+                    </>
+                  )
+                },
+                {
+                  value: 'analysis',
+                  label: (
+                    <>
+                      <LuChartColumn aria-hidden="true" /> {t('deck.tabAnalysis')}
+                    </>
+                  )
+                }
+              ]}
+              className="deck-edit-left-switch"
+              optionClassName="min-h-9 gap-1.5 px-3 text-sm"
+            />
             <div className={leftView === 'search' ? 'contents' : 'hidden'}>{search}</div>
             <div ref={setAnalysisSlot} className={leftView === 'analysis' ? 'deck-edit-analysis' : 'hidden'} />
           </section>

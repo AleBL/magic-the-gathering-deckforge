@@ -3,6 +3,7 @@ import { LuInfo } from 'react-icons/lu';
 import { Currency } from '../../types/Collection';
 import { CollectionSummary, formatCurrency } from '../../utils/collectionMath';
 import { CollectionView } from '../../hooks/useCollection';
+import { SegmentedControl } from '../ui/SegmentedControl';
 
 interface CollectionSummaryBarProps {
   summary: CollectionSummary;
@@ -51,21 +52,17 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
         )}
         {stat(valueLabel, formatCurrency(value, currency))}
 
-        <div className="w-fit flex items-center rounded-full bg-surface-1 border border-line p-0.5 shadow-sm sm:ml-2">
-          {(['usd', 'eur'] as const).map((code) => (
-            <button
-              key={code}
-              type="button"
-              onClick={() => onCurrencyChange(code)}
-              aria-pressed={currency === code}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                currency === code ? 'bg-select-soft text-fg ring-1 ring-select' : 'text-fg-muted hover:text-fg '
-              }`}
-            >
-              {code.toUpperCase()}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          ariaLabel={t('collection.currency')}
+          value={currency}
+          onChange={onCurrencyChange}
+          options={[
+            { value: 'usd', label: 'USD' },
+            { value: 'eur', label: 'EUR' }
+          ]}
+          className="w-fit sm:ml-2"
+          optionClassName="px-3 font-semibold"
+        />
       </div>
 
       {/* Scryfall has no prices for non-English printings; when we borrowed the

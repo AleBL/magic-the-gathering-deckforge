@@ -443,6 +443,7 @@ const es = {
       increment: 'Añadir una copia',
       decrement: 'Quitar una copia',
       totalCards: 'Total de cartas',
+      currency: 'Moneda',
       uniquePrintings_one: 'Edición única',
       uniquePrintings_other: 'Ediciones únicas',
       ownedValue: 'Valor de las copias que tengo',

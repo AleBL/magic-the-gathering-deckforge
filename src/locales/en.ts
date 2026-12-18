@@ -441,6 +441,7 @@ const en = {
       increment: 'Add one copy',
       decrement: 'Remove one copy',
       totalCards: 'Total cards',
+      currency: 'Currency',
       uniquePrintings_one: 'Unique printing',
       uniquePrintings_other: 'Unique printings',
       ownedValue: 'Value of owned copies',
