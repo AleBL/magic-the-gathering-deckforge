@@ -22,7 +22,7 @@ afterEach(() => {
 //   - hooks: tokens/useTokenSearch and tokens/useDeckTokenAnalysis, the other open front
 //   - utils: cardTypePredicates, formatLabel
 //
-// Deliberately not on this list: contextMenuPosition and rippleEffect. Both are
-// geometry and visual effect whose failure mode is "looks wrong", which a unit test
-// asserting numbers does not catch and the E2E suite does. Adding tests there would
-// move the coverage number without making a regression more likely to be caught.
+// Deliberately not on this list: contextMenuPosition. It is geometry whose failure mode is
+// "looks wrong", which a unit test asserting numbers does not catch and the E2E suite does.
+// Adding tests there would move the coverage number without making a regression more likely
+// to be caught.

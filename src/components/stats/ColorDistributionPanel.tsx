@@ -98,7 +98,11 @@ export function ColorDistributionPanel({
                       fillOpacity={isOtherSelected ? 0.2 : 1}
                       stroke={isSelected ? 'var(--chart-text-primary)' : CHART_SEGMENT_GAP.stroke}
                       strokeWidth={isSelected ? 3 : CHART_SEGMENT_GAP.strokeWidth}
-                      style={{ outline: 'none', cursor: 'pointer', transition: 'all 0.3s ease' }}
+                      style={{
+                        outline: 'none',
+                        cursor: 'pointer',
+                        transition: 'fill-opacity 300ms ease-out, stroke-width 300ms ease-out'
+                      }}
                     />
                   );
                 })}

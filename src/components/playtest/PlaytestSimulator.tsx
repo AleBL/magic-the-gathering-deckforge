@@ -14,8 +14,6 @@ import { PlaytestLog } from '../playtest/PlaytestLog';
 import { PlaytestModals } from '../playtest/PlaytestModals';
 import { PlaytestFaceChoiceModal } from '../playtest/PlaytestFaceChoiceModal';
 import { PlaytestShortcutsOverlay } from '../playtest/PlaytestShortcutsOverlay';
-import { PlaytestParticles } from './PlaytestParticles';
-import { useRipple } from '../../hooks/useRipple';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useShortcutHandler } from '../../hooks/useShortcutHandler';
 import useDialog from '../../hooks/useDialog';
@@ -39,7 +37,6 @@ function PlaytestSimulatorContent({
   deckRelatedTokens: DeckRelatedToken[];
 }) {
   const { t } = useTranslation();
-  const createRipple = useRipple();
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
   const {
     isMulliganPhase,
@@ -168,11 +165,8 @@ function PlaytestSimulatorContent({
               {mulligans > 0 && remainingToSelect === 0 ? (
                 <button
                   type="button"
-                  onClick={(event) => {
-                    createRipple(event);
-                    handleConfirmMulligan();
-                  }}
-                  className="ripple-container bg-warning hover:bg-warning-hover text-on-warning text-xs font-medium px-4 py-1.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                  onClick={() => handleConfirmMulligan()}
+                  className="bg-warning hover:bg-warning-hover text-on-warning text-xs font-medium px-4 py-1.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   <LuCheck />
                   {t('playtest.confirmMulligan')}
@@ -180,11 +174,8 @@ function PlaytestSimulatorContent({
               ) : null}
               <button
                 type="button"
-                onClick={(event) => {
-                  createRipple(event);
-                  handleKeepHand();
-                }}
-                className="ripple-container bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                onClick={() => handleKeepHand()}
+                className="bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
               >
                 {t('playtest.keepHand')}
               </button>
@@ -197,8 +188,6 @@ function PlaytestSimulatorContent({
               height at the bottom and the battlefield takes what is left, scrolling inside
               itself. Below lg the column scrolls as a whole. */}
           <div className="flex-1 min-h-0 p-3 sm:p-4 max-sm:overflow-hidden overflow-y-auto lg:overflow-hidden flex flex-col gap-3 sm:gap-4 relative bg-surface-0">
-            <PlaytestParticles />
-
             {/* On a phone the board scrolls in the space above the hand, which stays in reach. */}
             <div className="relative flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch z-10 lg:flex-1 lg:min-h-0 max-sm:flex-1 max-sm:min-h-0 max-sm:overflow-y-auto">
               <PlaytestLibraryGraveyard />

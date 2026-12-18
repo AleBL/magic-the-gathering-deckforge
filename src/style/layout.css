@@ -203,7 +203,6 @@ html.dark .surface-glass {
 html.dark .panel-header-sticky {
   background-color: var(--color-surface-1);
   border-bottom-color: var(--color-line-strong);
-  box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.5);
 }
 
 /* Workspace main areas */
@@ -340,13 +339,13 @@ html.dark .panel-header-sticky {
 
 .modal-container-small {
   border-radius: 1rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 25px 50px -12px rgb(39 28 21 / 0.45);
   @apply bg-surface-1/95;
 }
 
 .modal-container-medium {
   border-radius: 1rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 25px 50px -12px rgb(39 28 21 / 0.45);
   @apply bg-surface-1/95 w-[calc(100%-2rem)] max-w-[1000px] mx-auto;
 }
 
@@ -382,7 +381,7 @@ html.dark .panel-header-sticky {
 
 .floating-card-preview {
   @apply fixed pointer-events-none z-[var(--z-preview)] rounded-2xl overflow-hidden border border-white/20 dark:border-white/10 bg-slate-900/90 dark:bg-slate-950/90 backdrop-blur-md transition duration-150 ease-out;
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 25px 60px -15px rgb(39 28 21 / 0.55);
   height: auto;
   aspect-ratio: 5/7;
 }

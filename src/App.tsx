@@ -10,7 +10,6 @@ import { useDeckStore } from './store/useDeckStore';
 import { dispatchPendingAction } from './hooks/usePendingAction';
 import { extractShareParam, SHARE_PARAM } from './services/deckShare';
 import { useDeckActions } from './hooks/useDeckActions';
-import { useGlobalRipple } from './hooks/useGlobalRipple';
 import { useVisualEffects } from './hooks/useVisualEffects';
 import useOnlineStatus from './hooks/useOnlineStatus';
 import ErrorBoundary from './components/ui/ErrorBoundary';
@@ -35,7 +34,6 @@ const prefetchTabs = () => {
 function App() {
   const { t, i18n } = useTranslation();
   const { motionEnabled } = useVisualEffects();
-  useGlobalRipple();
   const [activeTab, setActiveTab] = useState<AppTab>('search');
   // Which way the last tab change went, so the new page comes in from that side (a page turn).
   const [tabTurn, setTabTurn] = useState<{ tab: AppTab; turn: 'forward' | 'back' | null }>({

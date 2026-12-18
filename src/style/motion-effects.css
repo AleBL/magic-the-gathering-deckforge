@@ -1,9 +1,9 @@
 /* ──────────────────────────────────────────────────────────
-   Advanced motion effects (opt-in "Visual Effects" layer)
-   Every effect here animates only transform / opacity, and is
-   neutralised by the global prefers-reduced-motion rule in
-   index.css. Components additionally gate rendering on the
-   `motionEnabled` flag from useVisualEffects.
+   Motion effects (the "Visual effects" switch)
+   Transform and opacity only, neutralised by the global
+   prefers-reduced-motion rule in index.css and switched off by
+   html[data-visual-effects='off'] (useVisualEffects). Components
+   that render an effect also gate it on `motionEnabled`.
    ────────────────────────────────────────────────────────── */
 
 /* ── 3D double-face flip ──────────────────────────────────── */
@@ -135,30 +135,6 @@
 
 html[data-visual-effects='off'] .tab-button-active {
   animation: none;
-}
-
-/* ── Playtest event particle burst ────────────────────────── */
-.particle-burst {
-  position: absolute;
-  left: var(--bx);
-  top: var(--by);
-  width: var(--bs);
-  height: var(--bs);
-  border-radius: 9999px;
-  pointer-events: none;
-  will-change: transform, opacity;
-  animation: particleBurst var(--bd, 1100ms) var(--ease-out) forwards;
-}
-
-@keyframes particleBurst {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.9;
-  }
-  to {
-    transform: translate3d(var(--btx), var(--bty), 0) scale(0.2);
-    opacity: 0;
-  }
 }
 
 /* ── Life changing (LifeFigure) ───────────────────────────

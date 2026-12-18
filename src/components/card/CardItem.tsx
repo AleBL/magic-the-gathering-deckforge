@@ -72,33 +72,9 @@ function CardItem({
   const [isFlipped, setIsFlipped] = useState(false);
   // A failed or empty image leaves a named card-shaped placeholder instead of a blank frame.
   const [imageFailed, setImageFailed] = useState(false);
-  const [rotate, setRotate] = useState({ x: 0, y: 0 });
-  const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 });
 
   const faceImages = useMemo(() => getCardFaceImages(card), [card]);
   const canFlip = faceImages !== null;
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    // The tilt is part of the effects package: off with the toggle or reduced motion.
-    if (!motionEnabled) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const rotateY = (x / rect.width - 0.5) * 10;
-    const rotateX = (y / rect.height - 0.5) * -10;
-
-    const glareX = (x / rect.width) * 100;
-    const glareY = (y / rect.height) * 100;
-
-    setRotate({ x: rotateX, y: rotateY });
-    setGlare({ x: glareX, y: glareY, opacity: 0.15 });
-  };
-
-  const handleMouseLeave = () => {
-    setRotate({ x: 0, y: 0 });
-    setGlare({ x: 50, y: 50, opacity: 0 });
-  };
 
   const imageUrl = useMemo(() => getCardItemImageUrl(card, size), [card, size]);
 
@@ -124,11 +100,9 @@ function CardItem({
           : 'rounded-[4.5%]'
   }`;
 
+  // The page's ink for the shadow, not black: the No Glow rule's small neutral shadows.
   const imageStyle = {
-    boxShadow:
-      glare.opacity > 0
-        ? '0 20px 25px -5px rgba(0, 0, 0, 0.4)'
-        : '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+    boxShadow: '0 4px 6px -1px rgb(39 28 21 / 0.14), 0 2px 4px -1px rgb(39 28 21 / 0.08)'
   };
 
   return (
@@ -170,13 +144,6 @@ function CardItem({
         type="button"
         onClick={() => setIsDetailOpen(true)}
         className={`card-image-button animate-fadeIn relative group-hover:z-20`}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          transform: `perspective(800px) rotateX(${rotate.x}deg) rotateY(${rotate.y}deg)`,
-          transition: glare.opacity === 0 ? 'transform 0.4s ease-out' : 'transform 0.1s ease-out',
-          transformStyle: 'preserve-3d'
-        }}
         aria-label={card.name}
       >
         {canFlip && faceImages ? (
@@ -208,14 +175,6 @@ function CardItem({
             onError={() => setImageFailed(true)}
           />
         )}
-        {/* 3D Glare Overlay */}
-        <div
-          className="absolute inset-0 pointer-events-none rounded-lg mix-blend-overlay transition-opacity duration-300 z-10"
-          style={{
-            opacity: glare.opacity,
-            background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 60%)`
-          }}
-        />
       </button>
 
       {/* Flip button for double-faced cards */}

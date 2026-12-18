@@ -985,7 +985,7 @@ html.dark .deck-header-cover {
 
 .deck-opening-deck:hover .deck-opening-art {
   transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgb(0 0 0 / 0.18);
+  box-shadow: 0 6px 14px rgb(39 28 21 / 0.2);
 }
 
 .deck-opening-name {
