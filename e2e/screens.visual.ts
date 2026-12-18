@@ -4,7 +4,8 @@ import { test, type Page } from '@playwright/test';
 import { mockScryfall } from './fixtures';
 
 /**
- * Visual baseline: walks the main screens in light/dark at desktop and phone sizes and
+ * Visual baseline: walks the main screens in light/dark at desktop and phone sizes (plus a
+ * tablet and a small laptop in light) and
  * saves one screenshot per screen under `visual-results/<mode>/`.
  *
  * It asserts nothing about pixels on purpose. Fonts and antialiasing differ between
@@ -24,6 +25,10 @@ const OUT = join(ROOT, 'visual-results');
 const MODES = [
   { name: 'desktop-light', viewport: { width: 1440, height: 900 }, colorScheme: 'light' },
   { name: 'desktop-dark', viewport: { width: 1440, height: 900 }, colorScheme: 'dark' },
+  // The tier between phone and desktop, where the card sheet, the editor and the playtest
+  // squeezed before they had layouts of their own: a tablet and a small laptop.
+  { name: 'tablet-light', viewport: { width: 820, height: 1180 }, colorScheme: 'light' },
+  { name: 'laptop-light', viewport: { width: 1024, height: 768 }, colorScheme: 'light' },
   { name: 'mobile-light', viewport: { width: 390, height: 844 }, colorScheme: 'light' },
   { name: 'mobile-dark', viewport: { width: 390, height: 844 }, colorScheme: 'dark' }
 ] as const;
@@ -102,7 +107,7 @@ test.describe('visual baseline', () => {
         viewport: mode.viewport,
         colorScheme: mode.colorScheme,
         serviceWorkers: 'block',
-        hasTouch: mode.name.startsWith('mobile')
+        hasTouch: mode.name.startsWith('mobile') || mode.name.startsWith('tablet')
       });
       await context.addInitScript(() => window.localStorage.setItem('deckforge_language', 'en'));
       const page = await context.newPage();
@@ -155,8 +160,8 @@ test.describe('visual baseline', () => {
       await step(page, 'deck library', async () => {
         await openTab(page, /my decks/i);
         const savedDecksToggle = page.locator('[aria-controls="saved-decks-panel"]');
-        // The phone layout folds the saved decks behind a toggle.
-        if (mode.name.startsWith('mobile')) await savedDecksToggle.click();
+        // Below lg (phone and tablet) the saved decks fold behind a toggle.
+        if (mode.viewport.width < 1024) await savedDecksToggle.click();
         await page.locator('text=/Burn/ >> visible=true').first().waitFor();
         await capture(page, mode.name, '06-deck-library');
       });
@@ -168,8 +173,9 @@ test.describe('visual baseline', () => {
       });
 
       await step(page, 'deck stats', async () => {
+        // The deck's sections are tabs (Cards, Analysis, Notes) since they became a tablist.
         await page
-          .getByRole('button', { name: /^analysis$/i })
+          .getByRole('tab', { name: /analysis/i })
           .first()
           .click();
         await page.waitForTimeout(1200);
