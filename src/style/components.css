@@ -811,13 +811,22 @@ html.dark .deck-header-cover {
     border-bottom: 1px solid var(--color-accent);
   }
 
-  /* The deck's cover as a band behind the right of its entry, fading in from under the name
-     (.art-fade-right), so each deck reads by its art without the list growing taller. */
+  /* The deck's cover as a band at the right of its entry, fading in (.art-fade-right), so each
+     deck reads by its art without the list growing taller. A grid column that starts where the
+     name's column ends: placed at 40% of the entry, the art ran under two-line names. */
+  .book-spread .deck-box-entry {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(30%, 1fr) auto;
+    column-gap: 0;
+  }
+
   .book-spread .deck-box-entry .deck-box-art {
-    position: absolute;
-    inset: 0 0 0 40%;
+    grid-column: 2 / -1;
+    grid-row: 1;
+    align-self: stretch;
     width: auto;
     height: auto;
+    margin: -10px -6px -10px 0;
     border-radius: 0;
     background: transparent;
   }
@@ -834,7 +843,9 @@ html.dark .deck-header-cover {
   .book-spread .deck-box-entry .deck-box-body {
     position: relative;
     z-index: 1;
-    max-width: 60%;
+    grid-column: 1;
+    grid-row: 1;
+    padding-right: 10px;
   }
 
   .book-spread .deck-box-entry .deck-box-title-compact {
@@ -843,8 +854,9 @@ html.dark .deck-header-cover {
 
   .book-spread .deck-box-entry .deck-box-menu {
     z-index: 1;
-    align-self: flex-start;
-    margin-left: auto;
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
   }
 
   .book-spread .deck-box-entry .deck-box-menu > button {
@@ -916,16 +928,25 @@ html.dark .deck-header-cover {
   @apply text-display;
 }
 
+/* Three across from sm. On a phone a shelf that scrolls sideways, each cover most of the width:
+   stacked full width, the three covers pushed "Start a deck" three screens down. */
 .deck-opening-recent {
-  @apply mt-4 grid grid-cols-1 gap-5 sm:grid-cols-3;
+  @apply mt-4 -mx-2 flex snap-x snap-mandatory gap-4 overflow-x-auto px-2 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0;
+  scrollbar-width: none;
+}
+
+.deck-opening-recent > li {
+  @apply w-[62%] shrink-0 snap-start sm:w-auto;
 }
 
 .deck-opening-deck {
   @apply flex w-full cursor-pointer flex-col gap-1.5 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:ring-offset-surface-1;
 }
 
+/* The felt shows where a cover has no art or did not load (offline, not cached yet): a blank
+   parchment box read as a broken image. */
 .deck-opening-art {
-  @apply block aspect-[16/9] rounded-lg border border-line bg-surface-2 bg-cover;
+  @apply block aspect-[16/9] rounded-lg border border-line bg-chrome bg-cover;
   background-position: center 25%;
   transition:
     transform 160ms var(--ease-out),

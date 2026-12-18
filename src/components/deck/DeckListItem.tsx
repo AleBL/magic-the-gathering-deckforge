@@ -235,8 +235,10 @@ export const DeckListItem = memo(function DeckListItem({
               ))}
             </span>
           )}
-          <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={validation.isValid} />
+          {/* The count beside the colours, then the format: last, the count wrapped to a line
+              of its own under a wide format tag. */}
           <span className="shrink-0 text-xs text-fg-muted">{deck.cards.length}</span>
+          <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={validation.isValid} />
           {deck.tags?.length ? (
             <span className="min-w-0 truncate text-xs text-fg-muted">{deck.tags.join(', ')}</span>
           ) : null}

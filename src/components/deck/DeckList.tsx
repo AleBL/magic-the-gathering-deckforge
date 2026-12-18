@@ -139,8 +139,10 @@ function DeckList({
           </div>
         )}
         {showTools && (
-          <div className="mb-3 flex items-center gap-2">
-            <label className="relative min-w-0 flex-1">
+          // On the contents page (lg+) the search takes its own line and the sort and the import
+          // share the next: beside them it was cut to "Buscar de". Elsewhere they wrap as needed.
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <label className="relative min-w-[10rem] flex-1 lg:basis-full">
               <span className="sr-only">{t('deck.searchDecks')}</span>
               <LuSearch className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-muted" />
               <input
@@ -151,12 +153,12 @@ function DeckList({
                 className="h-9 w-full rounded-lg border border-line-strong bg-surface-1 pl-8 pr-2 text-sm text-fg placeholder:text-fg-muted"
               />
             </label>
-            <label className="shrink-0">
+            <label className="shrink-0 lg:flex-1">
               <span className="sr-only">{t('deck.sortDecks')}</span>
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value as DeckSort)}
-                className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg cursor-pointer"
+                className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg cursor-pointer lg:w-full"
               >
                 <option value="recent">{t('deck.sortRecent')}</option>
                 <option value="name">{t('deck.sortName')}</option>

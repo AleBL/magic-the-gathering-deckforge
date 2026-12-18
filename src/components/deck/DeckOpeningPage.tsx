@@ -85,10 +85,14 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
         </>
       ) : null}
 
-      <h4 className="deck-group-heading mt-8">
-        <span className="section-label">{t('deck.openingStart')}</span>
-      </h4>
-      <ul className="deck-opening-starts">
+      {/* With no deck yet the page's title already says "Start a deck"; a section of the same
+          name under it read as a stutter. */}
+      {recent.length > 0 ? (
+        <h4 className="deck-group-heading mt-8">
+          <span className="section-label">{t('deck.openingStart')}</span>
+        </h4>
+      ) : null}
+      <ul className={`deck-opening-starts ${recent.length > 0 ? '' : 'mt-6'}`}>
         {starts.map((start) => (
           <li key={start.key}>
             <button type="button" className="deck-opening-start" onClick={start.onClick}>
