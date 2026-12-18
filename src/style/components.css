@@ -1362,3 +1362,11 @@ html.dark .deck-header-cover {
     -10px
   );
 }
+
+/* On a phone with a deck open its Playtest / Edit bar sits above the bottom navigation; a toast
+   at the usual height covered both buttons ("Conexão restabelecida" over them). */
+@media (max-width: 639px) {
+  body:has(.deck-phone-actions) .toast-stack {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 4.5rem + 4rem);
+  }
+}

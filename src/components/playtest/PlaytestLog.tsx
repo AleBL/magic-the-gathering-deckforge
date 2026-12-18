@@ -51,7 +51,7 @@ export function PlaytestLog() {
               onClick={handleCopyLog}
               title={t('playtest.copyLog')}
               aria-label={t('playtest.copyLog')}
-              className="text-fg-muted hover:text-accent transition-colors cursor-pointer"
+              className="relative touch-hitarea -m-1.5 p-1.5 rounded-md text-fg-muted hover:text-accent hover:bg-surface-2 transition-colors cursor-pointer"
             >
               <LuCopy className="text-xs" />
             </button>

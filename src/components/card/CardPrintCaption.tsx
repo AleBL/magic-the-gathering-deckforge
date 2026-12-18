@@ -36,7 +36,10 @@ export function CardPrintCaption({ card, englishPrices }: CardPrintCaptionProps)
 
   return (
     <p className="card-print-caption">
-      <span className="card-print-caption-set">
+      <span
+        className="card-print-caption-set"
+        title={`${card.set_name ?? card.set?.toUpperCase()} · ${t(`search.${card.rarity}`, { defaultValue: card.rarity })}`}
+      >
         {card.set?.toUpperCase()} · {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
       </span>
       {price ? (

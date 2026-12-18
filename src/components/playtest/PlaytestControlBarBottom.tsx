@@ -140,7 +140,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           {t('playtest.nextTurn')}
           <kbd
             aria-hidden="true"
-            className="hidden sm:inline-flex items-center justify-center min-w-5 h-5 px-1 rounded border border-on-primary/40 bg-on-primary/15 text-xs font-medium leading-none text-on-primary"
+            className="hidden sm:inline-flex pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-on-primary/60 text-xs font-medium leading-none text-on-primary"
           >
             T
           </kbd>
@@ -173,7 +173,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             <span className="max-sm:sr-only">{t('playtest.drawCard')}</span>
             <kbd
               aria-hidden="true"
-              className="hidden sm:inline-flex items-center justify-center min-w-5 h-5 px-1 rounded border border-line-strong bg-surface-2 text-xs font-medium leading-none text-fg-muted"
+              className="hidden sm:inline-flex pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-line-strong bg-surface-2 text-xs font-medium leading-none text-fg-muted"
             >
               D
             </kbd>
@@ -193,7 +193,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             <span className="max-sm:sr-only">{t('playtest.shuffle')}</span>
             <kbd
               aria-hidden="true"
-              className="hidden sm:inline-flex items-center justify-center min-w-5 h-5 px-1 rounded border border-line-strong bg-surface-2 text-xs font-medium leading-none text-fg-muted"
+              className="hidden sm:inline-flex pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-line-strong bg-surface-2 text-xs font-medium leading-none text-fg-muted"
             >
               S
             </kbd>
