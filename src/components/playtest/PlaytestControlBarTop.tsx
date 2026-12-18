@@ -77,8 +77,12 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             >
               <LuMinus className="text-sm" />
             </button>
+            {/* Critical life turns the figure crimson: a colour on the number, where the eye already
+                is, instead of a red wash over the table (DESIGN: no radial washes). */}
             <span
-              className="font-decor text-[32px] leading-none text-gilt min-w-[2ch] text-center select-none"
+              className={`font-decor text-[32px] leading-none min-w-[2ch] text-center select-none transition-colors duration-200 ${
+                lifeTotal <= 5 ? 'text-danger' : 'text-gilt'
+              }`}
               aria-live="polite"
             >
               {lifeTotal}

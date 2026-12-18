@@ -15,7 +15,6 @@ import { PlaytestModals } from '../playtest/PlaytestModals';
 import { PlaytestFaceChoiceModal } from '../playtest/PlaytestFaceChoiceModal';
 import { PlaytestShortcutsOverlay } from '../playtest/PlaytestShortcutsOverlay';
 import { PlaytestParticles } from './PlaytestParticles';
-import LowLifeWash from '../ui/LowLifeWash';
 import { useRipple } from '../../hooks/useRipple';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useShortcutHandler } from '../../hooks/useShortcutHandler';
@@ -54,7 +53,6 @@ function PlaytestSimulatorContent({
     handleUndo,
     handleRedo,
     setIsShortcutsOpen,
-    lifeTotal,
     turn,
     battlefield,
     graveyard,
@@ -199,7 +197,6 @@ function PlaytestSimulatorContent({
               height at the bottom and the battlefield takes what is left, scrolling inside
               itself. Below lg the column scrolls as a whole. */}
           <div className="flex-1 min-h-0 p-3 sm:p-4 max-sm:overflow-hidden overflow-y-auto lg:overflow-hidden flex flex-col gap-3 sm:gap-4 relative bg-surface-0">
-            <LowLifeWash active={lifeTotal <= 5} />
             <PlaytestParticles />
 
             {/* On a phone the board scrolls in the space above the hand, which stays in reach. */}
