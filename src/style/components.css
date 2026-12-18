@@ -1251,7 +1251,11 @@ html.dark .deck-header-cover {
 }
 
 /* On a phone, the copies owned: a small seal in the art's corner, gilt-edged on the dark. */
-.owned-seal {
-  @apply pointer-events-none absolute bottom-2 left-2 z-30 inline-flex items-center gap-1 rounded-full border border-chrome-accent bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white shadow-md;
-  font-variant-numeric: lining-nums tabular-nums;
+/* In the components layer so `sm:hidden` on the element wins: unlayered, its `inline-flex` kept
+   the seal over the art on desktop too, where the bar under the card already says the count. */
+@layer components {
+  .owned-seal {
+    @apply pointer-events-none absolute bottom-2 left-2 z-30 inline-flex items-center gap-1 rounded-full border border-chrome-accent bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white shadow-md;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
 }

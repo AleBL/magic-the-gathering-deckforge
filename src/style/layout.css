@@ -514,8 +514,12 @@ html.dark .panel-header-sticky {
   @apply h-px bg-surface-2 mx-0;
 }
 
-.profile-menu-item {
-  @apply w-full flex items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-fg-secondary hover:bg-surface-2 transition-colors duration-150 cursor-pointer text-left;
+/* In the components layer: an unlayered `display` beat `hidden sm:flex` on the Help item, which
+   then showed on phones where the shortcuts it lists do not exist. */
+@layer components {
+  .profile-menu-item {
+    @apply w-full flex items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-fg-secondary hover:bg-surface-2 transition-colors duration-150 cursor-pointer text-left;
+  }
 }
 
 .profile-menu-row {
