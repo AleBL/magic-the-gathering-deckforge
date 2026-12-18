@@ -97,20 +97,24 @@ function CardGrid({
           {count > 2 ? <div className="card-grid-stack-shadow card-grid-stack-shadow-two" /> : null}
           {count > 1 ? <div className="card-grid-stack-shadow card-grid-stack-shadow-one" /> : null}
           {/* Pointer events, mouse only: a touch has no hover, and its synthetic enter would
-              leave a preview standing over the grid. A press hides it before the detail opens. */}
+              leave a preview standing over the grid. A press hides it before the detail opens.
+              Only from the cell's own DOM: the card's detail sheet is this cell's React child
+              through a portal, and its moves would bubble here and raise the zoom over it. */}
           <div
             className={count > 1 ? 'card-grid-stack-top' : undefined}
             onPointerEnter={
               onCardHover
                 ? (event) => {
-                    if (event.pointerType === 'mouse') onCardHover({ card, x: event.clientX, y: event.clientY });
+                    if (event.pointerType === 'mouse' && event.currentTarget.contains(event.target as Node))
+                      onCardHover({ card, x: event.clientX, y: event.clientY });
                   }
                 : undefined
             }
             onPointerMove={
               onCardHover
                 ? (event) => {
-                    if (event.pointerType === 'mouse') onCardHover({ card, x: event.clientX, y: event.clientY });
+                    if (event.pointerType === 'mouse' && event.currentTarget.contains(event.target as Node))
+                      onCardHover({ card, x: event.clientX, y: event.clientY });
                   }
                 : undefined
             }
