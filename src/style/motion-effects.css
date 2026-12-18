@@ -242,3 +242,97 @@ html[data-visual-effects='off'] .life-nudge-up {
 html[data-visual-effects='off'] .life-delta {
   animation: none;
 }
+
+/* ── Gilt rules drawing in ─────────────────────────────────
+   A section's rule runs out from its name (320ms) as the section appears, and its count lands
+   at the end of the rule. */
+.deck-group-heading::after,
+.rule-heading::after {
+  transform-origin: left center;
+  animation: ruleDraw 320ms var(--ease-out) backwards;
+}
+
+.deck-group-heading .section-count {
+  animation: countLand 200ms var(--ease-out) 240ms backwards;
+}
+
+@keyframes ruleDraw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes countLand {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+html[data-visual-effects='off'] .deck-group-heading::after,
+html[data-visual-effects='off'] .rule-heading::after,
+html[data-visual-effects='off'] .deck-group-heading .section-count {
+  animation: none;
+}
+
+/* ── A card entering the deck ──────────────────────────────
+   The new row opens (200ms) under a sea-green tint that fades, so the eye finds what was added;
+   a count that changes rolls to its number; the search's "In deck" check bumps. The rows the
+   deck opened with do not move: the rules drawing in are that moment. */
+.motion-row-entering {
+  position: relative;
+  animation: rowEnter 200ms var(--ease-out) backwards;
+}
+
+.motion-row-entering::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: var(--color-select-soft);
+  border-bottom: 1px solid var(--color-select);
+  animation: rowTint 1400ms var(--ease-out) forwards;
+}
+
+@keyframes rowEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes rowTint {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.count-roll {
+  display: inline-block;
+  animation: countRoll 200ms var(--ease-out) backwards;
+}
+
+@keyframes countRoll {
+  from {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+}
+
+.in-deck-count-bump {
+  animation: countLand 220ms var(--ease-out) backwards;
+}
+
+html[data-visual-effects='off'] .motion-row-entering,
+html[data-visual-effects='off'] .count-roll,
+html[data-visual-effects='off'] .in-deck-count-bump {
+  animation: none;
+}
+
+html[data-visual-effects='off'] .motion-row-entering::after {
+  display: none;
+}

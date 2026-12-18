@@ -1,4 +1,4 @@
-import { memo, useId } from 'react';
+import { memo, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuBan, LuCircleX, LuCrown, LuMinus, LuPalette, LuPlus, LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 import { Card } from '../../types/Card';
@@ -15,6 +15,8 @@ interface DeckCardListItemProps {
   isRemovable: boolean;
   isTokenZone: boolean;
   isLeaving?: boolean;
+  /** Just added (not one the deck opened with): the row opens with a fading tint. */
+  isEntering?: boolean;
   onToggleCommander: (card: Card) => void;
   onUpdateCard?: (card: Card) => void;
   onAddToDeck: (card: Card) => void;
@@ -32,6 +34,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
   isRemovable,
   isTokenZone,
   isLeaving = false,
+  isEntering = false,
   onToggleCommander,
   onUpdateCard,
   onAddToDeck,
@@ -58,8 +61,11 @@ export const DeckCardListItem = memo(function DeckCardListItem({
     /legendary/i.test(card.type_line ?? '') ||
     (card.card_faces ?? []).some((face) => /legendary/i.test(face.type_line ?? ''));
 
+  // The copies count rolls to its new number when it changes, not when the deck opens.
+  const [openedWithCount] = useState(count);
+
   return (
-    <div className={isLeaving ? 'motion-row-leaving' : 'animate-fadeIn'}>
+    <div className={isLeaving ? 'motion-row-leaving' : isEntering ? 'motion-row-entering' : undefined}>
       {/* The row is not itself a button: it holds the quick actions, and a button inside a
           button is announced as one control with the others lost. The name is the button for
           keyboards and screen readers; a mouse click anywhere else on the row still opens the
@@ -118,7 +124,9 @@ export const DeckCardListItem = memo(function DeckCardListItem({
               aria-hidden="true"
               className={`deck-card-qty font-semibold w-6 text-center text-sm mr-1 shrink-0 tabular-nums ${isBanned ? 'text-danger ' : 'text-fg-secondary '}`}
             >
-              {count}
+              <span key={count} className={count === openedWithCount ? undefined : 'count-roll'}>
+                {count}
+              </span>
             </span>
             <span id={countId} className="sr-only">
               {t('cardDetails.copiesInDeck', { count })}

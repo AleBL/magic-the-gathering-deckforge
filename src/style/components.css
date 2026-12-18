@@ -1057,6 +1057,8 @@ html.dark .deck-header-cover {
 
 .deck-curve-strip-bar {
   @apply block w-full min-h-[2px] max-h-[2.5rem] rounded-t-sm bg-gilt;
+  /* A card added grows its bar of the curve rather than redrawing it. */
+  transition: height 240ms var(--ease-out);
 }
 
 .deck-curve-strip-count,

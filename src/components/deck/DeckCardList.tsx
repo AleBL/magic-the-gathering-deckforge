@@ -47,8 +47,15 @@ function AnimatedDeckCardGroup({ cards, ...itemProps }: AnimatedDeckCardGroupPro
 
   return (
     <div className="deck-list-compact">
-      {animatedCards.map(({ key, item: { count, card }, isLeaving }) => (
-        <DeckCardListItem key={key} card={card} count={count} isLeaving={isLeaving} {...itemProps} />
+      {animatedCards.map(({ key, item: { count, card }, isLeaving, isEntering }) => (
+        <DeckCardListItem
+          key={key}
+          card={card}
+          count={count}
+          isLeaving={isLeaving}
+          isEntering={isEntering}
+          {...itemProps}
+        />
       ))}
     </div>
   );

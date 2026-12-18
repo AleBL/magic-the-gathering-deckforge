@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPlus } from 'react-icons/lu';
+import { LuCheck, LuPlus } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 
@@ -28,6 +28,7 @@ const PLAYSET = 4;
 export function CardAddBar({ card, onAdd, inDeckCount, targetName }: CardAddBarProps) {
   const { t } = useTranslation();
   const isCoarse = useMediaQuery('(pointer: coarse)');
+  const [shownWithCount] = useState(inDeckCount);
   const pressTimer = useRef<number | null>(null);
   // Set when a long press already added the playset, so the click that ends it adds nothing.
   const pressAdded = useRef(false);
@@ -84,9 +85,16 @@ export function CardAddBar({ card, onAdd, inDeckCount, targetName }: CardAddBarP
         {t('cardDetails.add')}
       </button>
       {inDeckCount > 0 ? (
-        // Keyed on the count: each change mounts it again, which replays its short bump (M3).
-        <span key={inDeckCount} className="in-deck-count text-xs text-fg-secondary tabular-nums truncate">
-          {t('cardDetails.inDeckCount', { count: inDeckCount })}
+        // Keyed on the count: an add mounts it again, which replays its bump; a result shown
+        // with copies already in the deck does not bump.
+        <span
+          key={inDeckCount}
+          className={`in-deck-count inline-flex items-center gap-1 text-xs text-fg-secondary tabular-nums min-w-0 ${
+            inDeckCount === shownWithCount ? '' : 'in-deck-count-bump'
+          }`}
+        >
+          <LuCheck aria-hidden="true" className="shrink-0 text-select" />
+          <span className="truncate">{t('cardDetails.inDeckCount', { count: inDeckCount })}</span>
         </span>
       ) : null}
     </div>
