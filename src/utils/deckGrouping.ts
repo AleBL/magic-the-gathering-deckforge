@@ -1,7 +1,7 @@
 import { Card } from '../types/Card';
 import { GroupCriteria, SortCriteria } from '../types/enums';
 import locales from '../locales';
-import { scryfallNamedImageUrl } from '../constants/urls';
+import { scryfallNamedImageUrl, scryfallPrintingUrl } from '../constants/urls';
 import { localizedCardName } from './cardFaces';
 
 interface CardWithSelectedPrintImage extends Card {
@@ -218,6 +218,13 @@ export const getCardImageUrl = (card: Card): string => {
   if (cardWithSelectedPrintImage.selectedPrintImageUri) return cardWithSelectedPrintImage.selectedPrintImageUri;
 
   if (card.image_uris?.gatherer) return card.image_uris.gatherer;
+
+  // A localized printing Scryfall has no scan for shows its "Localized image not available"
+  // stand-in; the English scan of the same printing pictures the card (as the grid does).
+  const isStandIn = card.image_status === 'placeholder' || card.image_status === 'missing';
+  if (isStandIn && card.lang && card.lang !== 'en' && card.set && card.collector_number) {
+    return `${scryfallPrintingUrl(card.set, card.collector_number, 'en')}?format=image&version=normal`;
+  }
 
   const imageUris = card.image_uris ?? card.card_faces?.[0]?.image_uris;
   const baseUrl = imageUris ? imageUris.normal || imageUris.large || '' : '';
