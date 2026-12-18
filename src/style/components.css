@@ -1105,17 +1105,45 @@ html.dark .deck-header-cover {
   @apply block p-4 sm:p-6;
 }
 
-/* The analysis's chapters: a row of names, the open one in the selection's sea green. */
+/* The analysis's chapters: one ruled line of the book's contents, the names apart by gilt
+   points, the open one in rubric over a rubric rule (as the open deck in the contents). */
 .analysis-chapters {
-  @apply mb-7 flex flex-wrap gap-1.5 border-b border-line pb-3;
+  @apply mb-7 flex flex-wrap items-center gap-y-1 border-b border-line-strong;
 }
 
 .analysis-chapter {
-  @apply min-h-9 rounded-full border border-line-strong px-3.5 text-sm text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg;
+  @apply relative min-h-10 px-2.5 font-book text-[16px] text-fg-secondary transition-colors hover:text-fg;
+}
+
+.analysis-chapter + .analysis-chapter::before {
+  content: '·';
+  position: absolute;
+  left: -0.2em;
+  color: var(--color-gilt);
+  pointer-events: none;
+}
+
+.analysis-chapter::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0.625rem;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transition: transform 200ms var(--ease-out);
 }
 
 .analysis-chapter[aria-pressed='true'] {
-  @apply border-select bg-select-soft text-fg;
+  @apply text-accent;
+}
+
+.analysis-chapter[aria-pressed='true']::after {
+  transform: scaleX(1);
+}
+
+.analysis-chapter-select {
+  @apply mb-6 flex items-center gap-3;
 }
 
 /* Where "Add" puts a card, under the search tools: the deck's name on a sea-green chip that

@@ -80,7 +80,9 @@ function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredC
   // single focus, and the price sat at the bottom of a long scroll inside a closed block.
   return (
     <div className="deck-stats-container">
-      <nav className="analysis-chapters" aria-label={t('stats.chapters')}>
+      {/* The chapters as one ruled line of the book's contents, the open one in rubric; on a
+          phone, where six names wrapped to three lines of pills, a chooser. */}
+      <nav className="analysis-chapters max-sm:hidden!" aria-label={t('stats.chapters')}>
         {chapterItems.map(({ id, label }) => (
           <button
             key={id}
@@ -93,6 +95,20 @@ function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredC
           </button>
         ))}
       </nav>
+      <label className="analysis-chapter-select sm:hidden">
+        <span className="font-display text-sm text-accent">{t('stats.chapters')}</span>
+        <select
+          value={chapter}
+          onChange={(event) => setChapter(event.target.value as AnalysisChapter)}
+          className="h-11 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg"
+        >
+          {chapterItems.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
 
       {chapter === 'doctor' ? <DeckDoctorPanel currentDeck={currentDeck} stats={stats} /> : null}
       {chapter === 'hand' ? <SampleHandPanel currentDeck={currentDeck} /> : null}
