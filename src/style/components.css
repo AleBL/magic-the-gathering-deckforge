@@ -1138,8 +1138,9 @@ html.dark .deck-header-cover {
   @apply mt-1.5 flex flex-wrap gap-1;
 }
 
+/* On touch the chips grow to the 44px target: at 34×20 a finger picked the neighbour's language. */
 .print-language {
-  @apply min-w-[2.1rem] cursor-pointer rounded border border-line px-1 text-xs leading-snug text-fg-secondary transition-colors hover:border-line-strong hover:text-fg;
+  @apply inline-flex min-w-[2.1rem] cursor-pointer items-center justify-center rounded border border-line px-1 text-xs leading-snug text-fg-secondary transition-colors hover:border-line-strong hover:text-fg pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:text-sm;
   font-variant-numeric: lining-nums;
 }
 
@@ -1148,12 +1149,21 @@ html.dark .deck-header-cover {
 }
 
 /* Legality as lines: where the card is allowed, restricted, banned, and where it is not. */
+/* The label beside its formats once the column has room; above them in a narrow one (the card
+   sheet's text column at 820 clipped "Permitido" under the list). */
 .legality-lines {
   @apply grid gap-2;
+  container-type: inline-size;
 }
 
 .legality-line {
-  @apply grid grid-cols-[auto_1fr] gap-x-3 text-sm leading-relaxed;
+  @apply grid grid-cols-1 gap-x-3 text-sm leading-relaxed;
+}
+
+@container (min-width: 22rem) {
+  .legality-line {
+    grid-template-columns: auto 1fr;
+  }
 }
 
 .legality-line-label {

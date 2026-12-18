@@ -67,7 +67,12 @@ export function CardDetailImagePanel({
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-col md:flex-row gap-4 items-center md:items-start shrink-0 animate-fadeIn md:min-h-0 md:overflow-y-auto md:overscroll-contain custom-scrollbar md:pr-1">
+    // Phones: `contents`, so the art, the card's text and the editions order themselves in the
+    // sheet's one scroller (the editions last; first, they pushed the name below the fold). From
+    // md the art lane is a column with the editions under the art, its own scroller beside the
+    // text; three columns (editions, art, text) only from xl, where the text keeps a readable
+    // width. At 820 the third column left the rules about 120px, one word per line.
+    <div className="max-md:contents flex flex-col xl:flex-row gap-4 items-center xl:items-start shrink-0 animate-fadeIn md:min-h-0 md:overflow-y-auto md:overscroll-contain custom-scrollbar md:pr-1">
       {showPrintsSidebar && !hidePrintsSidebar && (
         <CardDetailPrintsSidebar
           isLoading={isPrintsLoading}

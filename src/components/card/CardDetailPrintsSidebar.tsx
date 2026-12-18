@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
+import { formatPrice } from '../../utils/numberFormat';
 
 interface CardDetailPrintsSidebarProps {
   isLoading: boolean;
@@ -55,16 +56,15 @@ export function CardDetailPrintsSidebar({
 
   if (isLoading) {
     return (
-      <div
-        className="flex flex-row md:flex-col gap-1 max-w-full md:w-56 max-h-24 md:max-h-[560px] py-0.5 shrink-0 animate-pulse select-none"
-        aria-label={t('cardDetails.loadingEditions')}
-      >
-        {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="shrink-0 w-44 md:w-auto rounded-md px-2.5 py-2 space-y-1.5">
-            <span className="block h-3 w-20 rounded bg-surface-3" />
-            <span className="block h-2.5 w-32 rounded bg-surface-2" />
-          </div>
-        ))}
+      <div className="card-detail-prints animate-pulse select-none" aria-label={t('cardDetails.loadingEditions')}>
+        <div className="card-detail-prints-list">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="card-detail-print rounded-md px-2.5 py-2 space-y-1.5">
+              <span className="block h-3 w-20 rounded bg-surface-3" />
+              <span className="block h-2.5 w-32 rounded bg-surface-2" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -92,63 +92,70 @@ export function CardDetailPrintsSidebar({
     group.find((print) => print.lang === 'en') ??
     group[0];
 
+  // Where the list sits follows the sheet's width (`.card-detail-prints` in layout.css): last, as a
+  // strip, on a phone, so the card's name is not below the fold; under the art from md; a column
+  // beside it from xl.
   return (
-    <div
-      ref={listRef}
-      className="flex flex-row md:flex-col gap-1 md:gap-0.5 overflow-x-auto md:overflow-y-auto max-w-full md:w-60 max-h-32 md:max-h-[560px] md:pr-2.5 md:border-r md:border-line pb-1 md:pb-0 py-0.5 select-none shrink-0 animate-fadeIn custom-scrollbar"
-      aria-label={t('cardDetails.cardEditions')}
-    >
-      <p className="hidden md:block px-2.5 pb-1 text-xs text-fg-muted">
+    <section className="card-detail-prints select-none animate-fadeIn" aria-label={t('cardDetails.cardEditions')}>
+      <p className="px-2.5 pb-1 text-xs text-fg-muted">
         {t('cardDetails.printingsCount', { count: groups.length, languages: prints.length })}
       </p>
-      {groups.map((group) => {
-        const shown = shownOf(group);
-        const isSelected = group.some((print) => print.id === selectedPrintId);
-        const english = group.find((print) => print.lang === 'en');
-        const price = english?.prices?.usd ?? shown.prices?.usd;
-        return (
-          <div
-            key={`${shown.set}#${shown.collector_number}`}
-            className={`shrink-0 w-52 md:w-full rounded-md border px-2.5 py-1.5 transition-colors ${
-              isSelected ? 'border-select bg-select-soft' : 'border-transparent hover:bg-surface-2'
-            }`}
-          >
-            <button
-              type="button"
-              ref={isSelected ? selectedRef : undefined}
-              onMouseEnter={() => onHoverImageUrl(getCardFaceImageUrl(shown))}
-              onMouseLeave={() => onHoverImageUrl(null)}
-              onClick={() => onSelectPrint(shown)}
-              title={`${shown.set_name} · ${shown.set?.toUpperCase()} #${shown.collector_number || ''}`}
-              aria-pressed={isSelected}
-              className="w-full grid grid-cols-[1fr_auto] items-baseline gap-x-2 text-left cursor-pointer"
+      <div ref={listRef} className="card-detail-prints-list custom-scrollbar">
+        {groups.map((group) => {
+          const shown = shownOf(group);
+          const isSelected = group.some((print) => print.id === selectedPrintId);
+          const english = group.find((print) => print.lang === 'en');
+          const price = english?.prices?.usd ?? shown.prices?.usd;
+          const priceValue = price ? Number(price) : NaN;
+          return (
+            <div
+              key={`${shown.set}#${shown.collector_number}`}
+              className={`card-detail-print rounded-md border px-2.5 py-1.5 transition-colors ${
+                isSelected ? 'border-select bg-select-soft' : 'border-transparent hover:bg-surface-2'
+              }`}
             >
-              <span className="font-display text-sm tracking-[0.04em] text-fg truncate">
-                {shown.set} #{shown.collector_number || ''}
-              </span>
-              {price ? <span className="text-sm text-gilt tabular-nums">${price}</span> : <span />}
-              <span className="col-span-2 truncate text-xs text-fg-muted">{shown.set_name}</span>
-            </button>
-            {group.length > 1 ? (
-              <div className="print-languages" role="group" aria-label={t('cardDetails.printLanguages')}>
-                {group.map((print) => (
-                  <button
-                    key={print.id}
-                    type="button"
-                    aria-pressed={print.id === selectedPrintId}
-                    className="print-language"
-                    onMouseEnter={() => onHoverImageUrl(getCardFaceImageUrl(print))}
-                    onMouseLeave={() => onHoverImageUrl(null)}
-                    onClick={() => onSelectPrint(print)}
-                  >
-                    {(print.lang ?? 'en').toUpperCase()}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        );
-      })}
-    </div>
+              <button
+                type="button"
+                ref={isSelected ? selectedRef : undefined}
+                onMouseEnter={() => onHoverImageUrl(getCardFaceImageUrl(shown))}
+                onMouseLeave={() => onHoverImageUrl(null)}
+                onClick={() => onSelectPrint(shown)}
+                title={`${shown.set_name} · ${shown.set?.toUpperCase()} #${shown.collector_number || ''}`}
+                aria-pressed={isSelected}
+                className="w-full grid grid-cols-[1fr_auto] items-baseline gap-x-2 text-left cursor-pointer"
+              >
+                <span className="font-display text-sm tracking-[0.04em] text-fg truncate">
+                  {shown.set} #{shown.collector_number || ''}
+                </span>
+                {/* In the reader's number format, as every other price in the app. */}
+                {Number.isFinite(priceValue) ? (
+                  <span className="text-sm text-gilt tabular-nums">{formatPrice(priceValue, 'usd')}</span>
+                ) : (
+                  <span />
+                )}
+                <span className="col-span-2 truncate text-xs text-fg-muted">{shown.set_name}</span>
+              </button>
+              {group.length > 1 ? (
+                <div className="print-languages" role="group" aria-label={t('cardDetails.printLanguages')}>
+                  {group.map((print) => (
+                    <button
+                      key={print.id}
+                      type="button"
+                      aria-pressed={print.id === selectedPrintId}
+                      className="print-language"
+                      onMouseEnter={() => onHoverImageUrl(getCardFaceImageUrl(print))}
+                      onMouseLeave={() => onHoverImageUrl(null)}
+                      onClick={() => onSelectPrint(print)}
+                    >
+                      {(print.lang ?? 'en').toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

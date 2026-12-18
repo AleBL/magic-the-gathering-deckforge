@@ -269,6 +269,20 @@ html.dark .panel-header-sticky {
   @apply flex-shrink-0 flex justify-center w-full md:w-[320px] lg:w-[384px] max-w-[300px] mx-auto md:max-w-full;
 }
 
+/* A card's editions (CardDetailPrintsSidebar). Phones: a strip after the card's text. From md: a
+   list under the art, in the art's lane. From xl: a column of its own left of the art. */
+.card-detail-prints {
+  @apply order-last w-full min-w-0 shrink-0 xl:order-none xl:w-60 xl:border-r xl:border-line xl:pr-2.5;
+}
+
+.card-detail-prints-list {
+  @apply flex flex-row gap-1 overflow-x-auto pb-1 md:flex-col md:gap-0.5 md:overflow-visible md:pb-0 xl:max-h-[560px] xl:overflow-y-auto;
+}
+
+.card-detail-print {
+  @apply w-60 shrink-0 md:w-full;
+}
+
 .card-detail-image {
   @apply rounded-lg w-full max-w-[280px] md:max-w-full max-h-[40vh] md:max-h-[500px] lg:max-h-[min(600px,calc(90vh-330px))] object-contain shadow-md;
 }

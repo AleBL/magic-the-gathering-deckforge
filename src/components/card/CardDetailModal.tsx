@@ -36,7 +36,7 @@ interface CardDetailModalProps {
   showCollectionControls?: boolean;
 }
 
-import { CardDetailActions } from './CardDetailActions';
+import { CardDetailActions, CardExternalLinks } from './CardDetailActions';
 import { CardDetailData } from './CardDetailData';
 import { CardDetailEditControls } from './CardDetailEditControls';
 import { CardDetailRelatedTokens } from './CardDetailRelatedTokens';
@@ -333,6 +333,9 @@ function CardDetailModal({
               <CardDetailRelatedTokens relatedTokens={relatedTokens} onCardClick={setSelectedToken} />
 
               {!isToken ? <CardDetailRulings cardId={card.id} oracleId={card.oracle_id} /> : null}
+
+              {/* Phones: the card's pages close its text; the footer keeps only "Add to deck". */}
+              <CardExternalLinks card={card} className="sm:hidden pt-2" />
 
               {/* Edit and Copy controls for Deck Cards */}
               <div className="w-full mt-auto">
