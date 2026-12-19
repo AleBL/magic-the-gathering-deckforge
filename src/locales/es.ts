@@ -543,7 +543,8 @@ const es = {
       clearDeck: 'Limpiar mazo',
       lightMode: 'Cambiar a modo claro',
       darkMode: 'Cambiar a modo oscuro',
-      language: 'Idioma',
+      switchLanguage: 'Cambiar el idioma a {{language}}',
+      editDeck: 'Editar {{name}}',
       shortcuts: 'Atajos de teclado',
       shortcutsTitle: 'Atajos de teclado'
     },

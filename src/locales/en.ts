@@ -541,7 +541,8 @@ const en = {
       clearDeck: 'Clear deck',
       lightMode: 'Switch to light mode',
       darkMode: 'Switch to dark mode',
-      language: 'Language',
+      switchLanguage: 'Switch language to {{language}}',
+      editDeck: 'Edit {{name}}',
       shortcuts: 'Keyboard shortcuts',
       shortcutsTitle: 'Keyboard shortcuts'
     },

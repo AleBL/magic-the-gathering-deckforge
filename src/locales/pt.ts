@@ -544,7 +544,8 @@ const pt = {
       clearDeck: 'Limpar deck',
       lightMode: 'Mudar para modo claro',
       darkMode: 'Mudar para modo escuro',
-      language: 'Idioma',
+      switchLanguage: 'Mudar o idioma para {{language}}',
+      editDeck: 'Editar {{name}}',
       shortcuts: 'Atalhos de teclado',
       shortcutsTitle: 'Atalhos de teclado'
     },

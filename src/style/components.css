@@ -1664,3 +1664,12 @@ html[data-visual-effects='off'] .binder-turn-previous {
 .offline-seal {
   @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-chrome-accent/40 px-2.5 text-xs font-medium text-on-chrome;
 }
+
+/* The command palette's keyboard cursor: a slip of parchment raised on a gilt thread. It is a
+   cursor, not a selection, so neither the sea green nor the rubric. */
+.palette-cursor {
+  background: var(--color-surface-0);
+  box-shadow:
+    0 1px 3px rgb(39 28 21 / 0.16),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-gilt) 55%, transparent);
+}

@@ -5,14 +5,18 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
   LuBook,
+  LuCopyPlus,
   LuFlaskConical,
+  LuGitCompareArrows,
   LuGlobe,
+  LuHistory,
   LuKeyboard,
   LuMoon,
   LuPackageOpen,
   LuPlus,
   LuSave,
   LuSearch,
+  LuSquarePen,
   LuSun,
   LuSwords
 } from 'react-icons/lu';
@@ -61,9 +65,10 @@ export default function CommandPalette({
   const setPendingSearchQuery = useDeckStore((state) => state.setPendingSearchQuery);
   // Names only, read while the palette is open: decks are found by name, never by their cards.
   const deckNames = useLiveQuery(
-    async () => (isOpen ? (await db.decks.toArray()).map(({ id, name }) => ({ id, name })) : []),
+    async () => (isOpen ? (await db.decks.toArray()).map(({ id, name, createdAt }) => ({ id, name, createdAt })) : []),
     [isOpen]
   );
+  const openDeck = useDeckStore((state) => state.selectedDeckSummary);
 
   const run = (action: () => void) => {
     action();
@@ -151,24 +156,73 @@ export default function CommandPalette({
       }
     ];
 
-    const languageCommands: Command[] = SUPPORTED_LANGUAGES.map((lng) => ({
-      id: `lang-${lng}`,
-      label: `${t('commandPalette.language')}: ${LANGUAGE_LABELS[lng] ?? lng}`,
-      icon: <LuGlobe />,
-      keywords: `language idioma ${lng} ${LANGUAGE_LABELS[lng] ?? ''}`,
-      run: () => i18n.changeLanguage(lng)
-    }));
+    // An action, not a state: "Idioma: English" read as the language in use. The one in use is
+    // left out.
+    const languageCommands: Command[] = SUPPORTED_LANGUAGES.filter((lng) => !i18n.language?.startsWith(lng)).map(
+      (lng) => ({
+        id: `lang-${lng}`,
+        label: t('commandPalette.switchLanguage', { language: LANGUAGE_LABELS[lng] ?? lng }),
+        icon: <LuGlobe />,
+        keywords: `language idioma ${lng} ${LANGUAGE_LABELS[lng] ?? ''}`,
+        run: () => i18n.changeLanguage(lng)
+      })
+    );
 
     return [...base, ...languageCommands];
   }, [t, i18n, isDarkMode, setActiveTab, setIsDarkMode, onShowShortcuts]);
+
+  const deckCommands = useMemo<Command[]>(() => {
+    // The open deck's own actions, first: they are what Ctrl+K is opened for while it is on screen.
+    return openDeck
+      ? (
+          [
+            ['edit-selected-deck', t('commandPalette.editDeck', { name: openDeck.name }), <LuSquarePen key="i" />],
+            ['duplicate-selected-deck', t('deck.duplicateDeck'), <LuCopyPlus key="i" />],
+            ['compare-selected-deck', t('deckCompare.compareWith'), <LuGitCompareArrows key="i" />],
+            ['open-history', t('deck.versionHistory'), <LuHistory key="i" />]
+          ] as const
+        ).map(([action, label, icon]) => ({
+          id: `deck-action-${action}`,
+          label,
+          icon,
+          keywords: `${openDeck.name} ${action.replace(/-/g, ' ')}`,
+          run: () => {
+            setActiveTab('deck');
+            dispatchPendingAction(action);
+          }
+        }))
+      : [];
+  }, [openDeck, setActiveTab, t]);
+
+  // With nothing typed, the latest decks lead: reopening one is the commonest reason to come here.
+  const recentDecks = useMemo<Command[]>(
+    () =>
+      [...(deckNames ?? [])]
+        .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
+        .filter((deck) => deck.id !== openDeck?.id)
+        .slice(0, 3)
+        .map((deck) => ({
+          id: `recent-${deck.id}`,
+          label: t('commandPalette.openDeck', { name: deck.name }),
+          icon: <LuBook />,
+          keywords: deck.name,
+          run: () => {
+            setActiveTab('deck');
+            setPendingOpenDeckId(deck.id);
+          }
+        })),
+    [deckNames, openDeck, setActiveTab, setPendingOpenDeckId, t]
+  );
 
   // Beyond its commands the palette finds a saved deck by name and hands anything typed to card
   // search, so it is one place to go for all three instead of only for commands.
   const filtered = useMemo(() => {
     const raw = query.trim();
     const q = raw.toLowerCase();
-    if (!q) return commands;
-    const matchingCommands = commands.filter((c) => `${c.label} ${c.keywords}`.toLowerCase().includes(q));
+    if (!q) return [...deckCommands, ...recentDecks, ...commands];
+    const matchingCommands = [...deckCommands, ...commands].filter((c) =>
+      `${c.label} ${c.keywords}`.toLowerCase().includes(q)
+    );
     const matchingDecks: Command[] = (deckNames ?? [])
       .filter((deck) => deck.name.toLowerCase().includes(q))
       .slice(0, 6)
@@ -193,7 +247,17 @@ export default function CommandPalette({
       }
     };
     return [...matchingCommands, ...matchingDecks, searchCards];
-  }, [commands, deckNames, query, setActiveTab, setPendingOpenDeckId, setPendingSearchQuery, t]);
+  }, [
+    commands,
+    deckCommands,
+    recentDecks,
+    deckNames,
+    query,
+    setActiveTab,
+    setPendingOpenDeckId,
+    setPendingSearchQuery,
+    t
+  ]);
 
   useEffect(() => {
     if (isOpen) {
@@ -270,7 +334,8 @@ export default function CommandPalette({
                 onMouseEnter={() => setSelectedIndex(index)}
                 onClick={() => run(command.run)}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
-                  index === selectedIndex ? 'bg-accent-soft text-accent ' : 'text-fg-secondary hover:bg-surface-2 '
+                  // The keyboard's cursor: a slip of parchment raised on a gilt thread.
+                  index === selectedIndex ? 'palette-cursor text-fg' : 'text-fg-secondary hover:bg-surface-2 '
                 }`}
               >
                 <span className="text-sm shrink-0 opacity-80">{command.icon}</span>
