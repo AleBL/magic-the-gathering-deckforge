@@ -65,7 +65,10 @@ export const DeckCardListItem = memo(function DeckCardListItem({
   const [openedWithCount] = useState(count);
 
   return (
-    <div className={isLeaving ? 'motion-row-leaving' : isEntering ? 'motion-row-entering' : undefined}>
+    <div
+      data-deck-card-id={card.id}
+      className={isLeaving ? 'motion-row-leaving' : isEntering ? 'motion-row-entering' : undefined}
+    >
       {/* The row is not itself a button: it holds the quick actions, and a button inside a
           button is announced as one control with the others lost. The name is the button for
           keyboards and screen readers; a mouse click anywhere else on the row still opens the

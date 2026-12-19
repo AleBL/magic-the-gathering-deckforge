@@ -1,10 +1,11 @@
-import { DragEvent, ReactNode, useMemo, useState } from 'react';
+import { DragEvent, ReactNode, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuChartColumn, LuLayers, LuSearch } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { ADD_CARD_DRAG_TYPE } from '../card/CardItem';
 import { EditorLeftView, EditorPaneContext } from './editorPaneContext';
 import { SegmentedControl } from '../ui/SegmentedControl';
+import { DeckAddedPill } from './DeckAddedPill';
 
 interface DeckEditWorkspaceProps {
   search: ReactNode;
@@ -25,6 +26,7 @@ export default function DeckEditWorkspace({ search, deck, onDropCard }: DeckEdit
   // The left pane shows the search or, beside the deck it describes, the deck's analysis.
   const [leftView, setLeftView] = useState<EditorLeftView>('search');
   const [analysisSlot, setAnalysisSlot] = useState<HTMLElement | null>(null);
+  const deckPaneRef = useRef<HTMLElement>(null);
   const pane = useMemo(() => ({ leftView, setLeftView, analysisSlot }), [leftView, analysisSlot]);
 
   const acceptsDrag = (e: DragEvent) => Boolean(onDropCard) && e.dataTransfer.types.includes(ADD_CARD_DRAG_TYPE);
@@ -112,8 +114,10 @@ export default function DeckEditWorkspace({ search, deck, onDropCard }: DeckEdit
             onDragOver={handleDragOver}
             onDragLeave={() => setIsDropTarget(false)}
             onDrop={handleDrop}
+            ref={deckPaneRef}
           >
             {deck}
+            <DeckAddedPill paneRef={deckPaneRef} />
           </section>
         </div>
       </div>

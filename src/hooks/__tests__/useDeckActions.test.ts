@@ -32,20 +32,37 @@ describe('useDeckActions', () => {
   });
 
   it('adds a card to the deck and confirms it by name', async () => {
-    const card = makeCard({ name: 'Lightning Bolt' });
+    const card = makeCard({ name: 'Lightning Bolt', printed_name: 'Lightning Bolt' });
     const { showToast, result } = setup();
 
     await act(async () => result.current.handleAddToDeck(card));
 
     expect(useDeckStore.getState().currentDeck.map((c) => c.name)).toEqual(['Lightning Bolt']);
     // Keyed, so a run of adds updates one toast instead of stacking a copy per click.
-    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('Lightning Bolt'), 'success', undefined, {
-      key: 'deck-add'
-    });
+    expect(showToast).toHaveBeenCalledWith(
+      expect.stringContaining('Lightning Bolt'),
+      'success',
+      expect.objectContaining({ label: i18n.t('common.undo') }),
+      { key: 'deck-add' }
+    );
+  });
+
+  // The toast names the card as the list does, and its Undo takes back the copy it names.
+  it('names the card in the reader language and undoes the add', async () => {
+    const card = makeCard({ name: 'Counterspell', printed_name: 'Contramágica' });
+    const { showToast, result } = setup();
+
+    await act(async () => result.current.handleAddToDeck(card));
+    const [message, , action] = showToast.mock.calls[0];
+    expect(message).toContain('Contramágica');
+    expect(message).not.toContain('Counterspell');
+
+    act(() => (action as { onClick: () => void }).onClick());
+    expect(useDeckStore.getState().currentDeck).toHaveLength(0);
   });
 
   it('removes a card and offers an undo action', async () => {
-    const card = makeCard({ name: 'Counterspell' });
+    const card = makeCard({ name: 'Counterspell', printed_name: 'Counterspell' });
     const { showToast, result } = setup();
     await act(async () => result.current.handleAddToDeck(card));
     showToast.mockClear();
@@ -65,7 +82,7 @@ describe('useDeckActions', () => {
     await act(async () => {
       await i18n.changeLanguage('en');
     });
-    const card = makeCard({ name: 'Counterspell' });
+    const card = makeCard({ name: 'Counterspell', printed_name: 'Counterspell' });
     const { showToast, result } = setup();
     await act(async () => result.current.handleAddToDeck(card));
     showToast.mockClear();
@@ -80,7 +97,7 @@ describe('useDeckActions', () => {
   });
 
   it('puts the card back when undo is invoked', async () => {
-    const card = makeCard({ name: 'Brainstorm' });
+    const card = makeCard({ name: 'Brainstorm', printed_name: 'Brainstorm' });
     const { showToast, result } = setup();
     await act(async () => result.current.handleAddToDeck(card));
     act(() => result.current.handleRemoveFromDeckWithToast(card));
@@ -93,7 +110,11 @@ describe('useDeckActions', () => {
 
   // A failed token lookup used to replace "added" with a red error, which read as a failed add.
   it('keeps the card and says so when its token lookup fails', async () => {
-    const card = makeCard({ name: 'Raise the Alarm', oracle_text: 'Create two 1/1 white Soldier creature tokens.' });
+    const card = makeCard({
+      name: 'Raise the Alarm',
+      printed_name: 'Raise the Alarm',
+      oracle_text: 'Create two 1/1 white Soldier creature tokens.'
+    });
     const { showToast, result } = setup();
 
     await act(async () => result.current.handleAddToDeck(card));
@@ -146,7 +167,7 @@ describe('useDeckActions', () => {
 
   // The row's delete button removes a 4-of with four calls. Undo used to bring back one copy.
   it('puts every copy back when undoing a whole-row removal', async () => {
-    const card = makeCard({ name: 'Ponder' });
+    const card = makeCard({ name: 'Ponder', printed_name: 'Ponder' });
     const { showToast, result } = setup();
     for (let copy = 0; copy < 4; copy++) {
       await act(async () => result.current.handleAddToDeck(card));
@@ -168,7 +189,7 @@ describe('useDeckActions', () => {
   it('says nothing when removing a card the deck does not hold', () => {
     const { showToast, result } = setup();
 
-    act(() => result.current.handleRemoveFromDeckWithToast(makeCard({ name: 'Absent' })));
+    act(() => result.current.handleRemoveFromDeckWithToast(makeCard({ name: 'Absent', printed_name: 'Absent' })));
 
     expect(showToast).not.toHaveBeenCalled();
   });

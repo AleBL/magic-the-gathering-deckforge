@@ -276,6 +276,7 @@ const pt = {
       cardCount_other: '{{count}} cartas',
       noDeckOpen: 'Nenhum deck aberto',
       closeDeck: 'Fechar deck',
+      showAddedCard: 'Mostrar a carta adicionada',
       manageDeck: 'Gerenciar',
       printFilters: {
         main: 'Deck principal',

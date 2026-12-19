@@ -274,6 +274,7 @@ const en = {
       cardCount_other: '{{count}} cards',
       noDeckOpen: 'No deck open',
       closeDeck: 'Close deck',
+      showAddedCard: 'Show the card just added',
       manageDeck: 'Manage',
       printFilters: {
         main: 'Main deck',
