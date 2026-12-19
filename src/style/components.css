@@ -1675,3 +1675,34 @@ html[data-visual-effects='off'] .binder-turn-previous {
     0 1px 3px rgb(39 28 21 / 0.16),
     inset 0 0 0 1px color-mix(in srgb, var(--color-gilt) 55%, transparent);
 }
+
+/* The life counter's player name, renamed in place, and the short history under the plaques. */
+@layer components {
+  .life-player-name-input {
+    @apply w-full max-w-[14rem] rounded-md border border-gilt bg-surface-0 px-2 py-0.5 font-display text-[17px] text-accent;
+  }
+
+  .life-history {
+    @apply text-sm text-on-chrome;
+  }
+
+  .life-history > summary {
+    @apply inline-flex min-h-9 cursor-pointer items-center gap-1.5 font-display text-on-chrome-muted hover:text-on-chrome;
+  }
+
+  .life-history-mark {
+    @apply transition-transform duration-150;
+  }
+
+  .life-history[open] .life-history-mark {
+    @apply rotate-90;
+  }
+
+  .life-history ol {
+    @apply mt-1 flex flex-col gap-0.5 tabular-nums;
+  }
+
+  .life-history-empty {
+    @apply text-on-chrome-muted;
+  }
+}

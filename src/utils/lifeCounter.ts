@@ -9,10 +9,22 @@ export interface TablePlayer {
   commanderDamage: Record<number, number>;
 }
 
+/** One run of a player's life changes: from where it began to where it ended. */
+export interface LifeLogEntry {
+  playerId: number;
+  from: number;
+  to: number;
+}
+
 export interface TableGame {
   startingLife: number;
   players: TablePlayer[];
+  /** The latest life changes, oldest first; consecutive ones of a player are one run. */
+  history?: LifeLogEntry[];
 }
+
+/** How many runs of life changes the table keeps. */
+export const HISTORY_LENGTH = 8;
 
 export const STARTING_LIFE_OPTIONS = [20, 30, 40] as const;
 export const PLAYER_COUNT_OPTIONS = [2, 3, 4] as const;
@@ -24,6 +36,7 @@ export const COMMANDER_DAMAGE_LIMIT = 21;
 export function newGame(playerCount: number, startingLife: number, names: (index: number) => string): TableGame {
   return {
     startingLife,
+    history: [],
     players: Array.from({ length: playerCount }, (_, index) => ({
       id: index,
       name: names(index),
@@ -94,4 +107,35 @@ export function isTableGame(value: unknown): value is TableGame {
     Array.isArray(game.players) &&
     game.players.every((player) => typeof player?.life === 'number' && typeof player?.name === 'string')
   );
+}
+
+/** A player's name, changed in place; an empty one keeps the old name. */
+export function renamePlayer(game: TableGame, playerId: number, name: string): TableGame {
+  const trimmed = name.trim();
+  if (!trimmed) return game;
+  return {
+    ...game,
+    players: game.players.map((player) => (player.id === playerId ? { ...player, name: trimmed } : player))
+  };
+}
+
+/**
+ * The game after a change, with its life changes written into the history. A change right after
+ * another of the same player extends that run ("20 → 15"); a run that comes back to where it
+ * began is dropped.
+ */
+export function withLifeHistory(previous: TableGame, next: TableGame): TableGame {
+  let history = [...(previous.history ?? [])];
+  for (const player of next.players) {
+    const before = previous.players.find((candidate) => candidate.id === player.id);
+    if (!before || before.life === player.life) continue;
+    const last = history[history.length - 1];
+    if (last && last.playerId === player.id) {
+      history = history.slice(0, -1);
+      if (last.from !== player.life) history.push({ ...last, to: player.life });
+    } else {
+      history.push({ playerId: player.id, from: before.life, to: player.life });
+    }
+  }
+  return { ...next, history: history.slice(-HISTORY_LENGTH) };
 }

@@ -790,6 +790,11 @@ const pt = {
       differentCounts: 'Quantidades diferentes'
     },
     lifeCounter: {
+      rename: 'Renomear {{name}}',
+      holdHint: 'Toque e segure para mudar cinco',
+      history: 'Histórico',
+      historyEmpty: 'Nenhuma mudança de vida ainda',
+      historyEntry: '{{name}}: {{from}} → {{to}} ({{delta}})',
       title: 'Contador de vida',
       players: 'Jogadores',
       startingLife: 'Vida inicial',

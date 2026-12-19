@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuMinus, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
+import { LuChevronRight, LuMinus, LuPencil, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
 import { STORAGE_KEYS } from '../../constants/storage';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { LifeFigure } from '../ui/LifeFigure';
+import { useLongPress } from '../../hooks/useLongPress';
 import {
   adjust,
   adjustCommanderDamage,
@@ -14,9 +15,11 @@ import {
   isTableGame,
   newGame,
   PLAYER_COUNT_OPTIONS,
+  renamePlayer,
   STARTING_LIFE_OPTIONS,
   TableGame,
-  TablePlayer
+  TablePlayer,
+  withLifeHistory
 } from '../../utils/lifeCounter';
 
 interface LifeCounterProps {
@@ -45,6 +48,86 @@ function StepButton({ label, onClick, children }: { label: string; onClick: () =
   );
 }
 
+/** How far a held half moves life: a quick five for a creature's hit or a burn spell. */
+const HELD_STEP = 5;
+
+/**
+ * One half of a player's total: a tap moves life by one, a press held half a second by five. The
+ * sign darkens under the pointer; a fill painted under half the number split it in two.
+ */
+function LifeHalf({ sign, label, onStep }: { sign: 1 | -1; label: string; onStep: (delta: number) => void }) {
+  const { t } = useTranslation();
+  const longPress = useLongPress(() => onStep(sign * HELD_STEP));
+  const Icon = sign < 0 ? LuMinus : LuPlus;
+  return (
+    <button
+      type="button"
+      {...longPress.handlers}
+      onClick={() => {
+        if (longPress.consumeLongPress()) return;
+        onStep(sign);
+      }}
+      aria-label={label}
+      title={t('lifeCounter.holdHint')}
+      className={`life-half group/half absolute inset-y-0 flex w-1/2 items-center ${
+        sign < 0 ? 'left-0 justify-start' : 'right-0 justify-end'
+      }`}
+    >
+      <Icon
+        className={`text-2xl text-fg-muted group-hover/half:text-fg ${sign < 0 ? 'ml-4' : 'mr-4'}`}
+        aria-hidden="true"
+      />
+    </button>
+  );
+}
+
+/** A player's name, renamed in place: "Player 1" means nothing at a table of four. */
+function PlayerName({ name, onRename }: { name: string; onRename: (name: string) => void }) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState<string | null>(null);
+
+  if (draft !== null) {
+    const commit = () => {
+      onRename(draft);
+      setDraft(null);
+    };
+    return (
+      <input
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- opened by the user's own click on the name
+        autoFocus
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') commit();
+          if (event.key === 'Escape') {
+            event.stopPropagation();
+            setDraft(null);
+          }
+        }}
+        aria-label={t('lifeCounter.rename', { name })}
+        maxLength={24}
+        className="life-player-name-input"
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setDraft(name)}
+      aria-label={t('lifeCounter.rename', { name })}
+      className="life-player-name group/name inline-flex items-center gap-1.5"
+    >
+      {name}
+      <LuPencil
+        className="text-xs text-fg-muted opacity-0 group-hover/name:opacity-100 group-focus-visible/name:opacity-100"
+        aria-hidden="true"
+      />
+    </button>
+  );
+}
+
 function PlayerPanel({
   player,
   game,
@@ -67,7 +150,7 @@ function PlayerPanel({
       className={`life-player ${flipped ? 'max-sm:rotate-180' : ''} ${out ? 'opacity-60' : ''}`}
     >
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="life-player-name">{player.name}</span>
+        <PlayerName name={player.name} onRename={(name) => onChange(renamePlayer(game, player.id, name))} />
         {out ? <span className="text-danger">{t('lifeCounter.out')}</span> : null}
       </div>
 
@@ -75,23 +158,17 @@ function PlayerPanel({
       <div className="relative flex flex-1 items-center justify-center py-2">
         {/* No fill on the halves: one painted under half the number split it in two (and
             stuck after a tap on touch screens). The sign darkens instead. */}
-        <button
-          type="button"
-          onClick={() => onChange(adjust(game, player.id, 'life', -1))}
-          aria-label={t('lifeCounter.loseLife', { name: player.name })}
-          className="life-half group/half absolute inset-y-0 left-0 w-1/2"
-        >
-          <LuMinus className="ml-4 text-2xl text-fg-muted group-hover/half:text-fg" aria-hidden="true" />
-        </button>
+        <LifeHalf
+          sign={-1}
+          label={t('lifeCounter.loseLife', { name: player.name })}
+          onStep={(delta) => onChange(adjust(game, player.id, 'life', delta))}
+        />
         <LifeFigure life={player.life} className="life-total pointer-events-none relative z-10 select-none" />
-        <button
-          type="button"
-          onClick={() => onChange(adjust(game, player.id, 'life', 1))}
-          aria-label={t('lifeCounter.gainLife', { name: player.name })}
-          className="life-half group/half absolute inset-y-0 right-0 flex w-1/2 items-center justify-end"
-        >
-          <LuPlus className="mr-4 text-2xl text-fg-muted group-hover/half:text-fg" aria-hidden="true" />
-        </button>
+        <LifeHalf
+          sign={1}
+          label={t('lifeCounter.gainLife', { name: player.name })}
+          onStep={(delta) => onChange(adjust(game, player.id, 'life', delta))}
+        />
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
@@ -143,6 +220,40 @@ function PlayerPanel({
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** The latest runs of life changes, newest first, folded under the plaques. */
+function LifeHistory({ game }: { game: TableGame }) {
+  const { t } = useTranslation();
+  const entries = [...(game.history ?? [])].reverse();
+  const nameOf = (id: number) => game.players.find((player) => player.id === id)?.name ?? '';
+  return (
+    <details className="life-history">
+      <summary>
+        <LuChevronRight aria-hidden="true" className="life-history-mark" />
+        {t('lifeCounter.history')}
+      </summary>
+      {entries.length === 0 ? (
+        <p className="life-history-empty">{t('lifeCounter.historyEmpty')}</p>
+      ) : (
+        <ol>
+          {entries.map((entry, index) => {
+            const delta = entry.to - entry.from;
+            return (
+              <li key={`${entry.playerId}-${index}`}>
+                {t('lifeCounter.historyEntry', {
+                  name: nameOf(entry.playerId),
+                  from: entry.from,
+                  to: entry.to,
+                  delta: delta < 0 ? `−${Math.abs(delta)}` : `+${delta}`
+                })}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </details>
   );
 }
 
@@ -275,10 +386,12 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             game={game}
             // Face to face on a phone: the first player's panel reads from the other side.
             flipped={game.players.length === 2 && index === 0}
-            onChange={setGame}
+            onChange={(next) => setGame((previous) => withLifeHistory(previous, next))}
           />
         ))}
       </div>
+
+      <LifeHistory game={game} />
 
       {!keepsScreenOn ? <p className="text-xs text-on-chrome-muted">{t('lifeCounter.noWakeLock')}</p> : null}
     </div>

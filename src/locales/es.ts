@@ -793,6 +793,11 @@ const es = {
       differentCounts: 'Cantidades distintas'
     },
     lifeCounter: {
+      rename: 'Renombrar a {{name}}',
+      holdHint: 'Mantén pulsado para mover cinco',
+      history: 'Historial',
+      historyEmpty: 'Aún no hay cambios de vida',
+      historyEntry: '{{name}}: {{from}} → {{to}} ({{delta}})',
       title: 'Contador de vidas',
       players: 'Jugadores',
       startingLife: 'Vida inicial',

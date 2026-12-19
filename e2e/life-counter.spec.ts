@@ -35,4 +35,31 @@ test.describe('life counter', () => {
     await appPage.getByRole('menuitem', { name: 'Life counter' }).click();
     await expect(appPage.getByRole('dialog', { name: 'Life counter' }).getByRole('region')).toHaveCount(4);
   });
+
+  // A table of named players, a quick five on a held press, and the changes kept as runs.
+  test('renames a player, moves five on a held press and keeps the run in the history', async ({ appPage }) => {
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+    await appPage.getByRole('menuitem', { name: 'Life counter' }).click();
+    const counter = appPage.getByRole('dialog', { name: 'Life counter' });
+
+    await counter.getByRole('button', { name: 'Rename Player 2' }).click();
+    await appPage.keyboard.press('ControlOrMeta+a');
+    await appPage.keyboard.type('Ana');
+    await appPage.keyboard.press('Enter');
+    const ana = counter.getByRole('region', { name: 'Ana' });
+    await expect(ana).toBeVisible();
+
+    const lose = counter.getByRole('button', { name: 'Ana loses 1 life' });
+    const box = (await lose.boundingBox())!;
+    await appPage.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await appPage.mouse.down();
+    await appPage.waitForTimeout(700);
+    await appPage.mouse.up();
+    await expect(ana.getByText('15', { exact: true })).toBeVisible();
+
+    await lose.click();
+    await counter.getByText('History', { exact: true }).click();
+    await expect(counter.getByText('Ana: 20 → 14 (−6)')).toBeVisible();
+  });
 });

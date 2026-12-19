@@ -786,6 +786,11 @@ const en = {
       differentCounts: 'Different counts'
     },
     lifeCounter: {
+      rename: 'Rename {{name}}',
+      holdHint: 'Touch and hold to move five',
+      history: 'History',
+      historyEmpty: 'No life changes yet',
+      historyEntry: '{{name}}: {{from}} → {{to}} ({{delta}})',
       title: 'Life counter',
       players: 'Players',
       startingLife: 'Starting life',
