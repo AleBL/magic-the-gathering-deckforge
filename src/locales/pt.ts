@@ -269,6 +269,7 @@ const pt = {
       cardCount_other: '{{count}} cartas',
       noDeckOpen: 'Nenhum deck aberto',
       closeDeck: 'Fechar deck',
+      manageDeck: 'Gerenciar',
       printFilters: {
         main: 'Deck principal',
         sideboard: 'Sideboard',
@@ -301,7 +302,7 @@ const pt = {
         'Tem certeza que deseja limpar o deck atual? Todas as alterações não salvas serão perdidas.',
       clearDeckConfirmationTitle: 'Limpar deck',
       confirmDelete: 'Tem certeza que deseja excluir este deck?',
-      copyList: 'Copiar Lista do Deck',
+      copyList: 'Copiar lista',
       currentDeck: 'Deck atual',
       deckCleared: 'Deck limpo',
       deckExported: 'Deck exportado',
@@ -1115,9 +1116,9 @@ const pt = {
       appDescription:
         'Um app desktop premium para jogadores de Magic: The Gathering. Busque cartas, construa decks, analise estatísticas e faça simulações de playtest.',
       backline: 'Zona de Suporte',
-      downloadDec: 'Baixar .DEC',
+      downloadDec: 'Baixar arquivo .dec',
       emptyZone: 'Nenhuma carta posicionada nesta zona',
-      exportArena: 'Copiar MTG Arena',
+      exportArena: 'Copiar para o MTG Arena',
       exportArenaCopied: 'Lista copiada no formato do MTG Arena',
       frontline: 'Zona de Batalha',
       gitHub: 'Ver no GitHub',
@@ -1136,7 +1137,7 @@ const pt = {
       version: 'Versão'
     },
     export: {
-      downloadJson: 'Baixar JSON',
+      downloadJson: 'Baixar arquivo .json',
       exportDecDesc: 'Para MTG Online e simuladores',
       exportImage: 'Imagem (PNG)',
       exportImageDesc: 'Uma imagem do deck para compartilhar',

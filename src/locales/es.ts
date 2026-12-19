@@ -269,6 +269,7 @@ const es = {
       cardCount_other: '{{count}} cartas',
       noDeckOpen: 'Ningún mazo abierto',
       closeDeck: 'Cerrar mazo',
+      manageDeck: 'Gestionar',
       printFilters: {
         main: 'Mazo principal',
         sideboard: 'Banquillo',
@@ -301,7 +302,7 @@ const es = {
         '¿Estás seguro de que quieres limpiar el mazo actual? Todos los cambios no guardados se perderán.',
       clearDeckConfirmationTitle: 'Limpiar mazo',
       confirmDelete: '¿Estás seguro de que quieres eliminar este mazo?',
-      copyList: 'Copiar Lista del Mazo',
+      copyList: 'Copiar lista',
       currentDeck: 'Mazo actual',
       deckCleared: 'Mazo limpiado',
       deckExported: 'Mazo exportado',
@@ -1118,9 +1119,9 @@ const es = {
       appDescription:
         'Una app de escritorio premium para jugadores de Magic: The Gathering. Busca cartas, crea mazos, analiza estadísticas y simula partidas.',
       backline: 'Zona de Soporte',
-      downloadDec: 'Descargar .DEC',
+      downloadDec: 'Descargar archivo .dec',
       emptyZone: 'No hay cartas colocadas en esta zona',
-      exportArena: 'Copiar MTG Arena',
+      exportArena: 'Copiar para MTG Arena',
       exportArenaCopied: 'Lista copiada en el formato de MTG Arena',
       frontline: 'Zona de Combate',
       gitHub: 'Ver en GitHub',
@@ -1139,7 +1140,7 @@ const es = {
       version: 'Versión'
     },
     export: {
-      downloadJson: 'Descargar JSON',
+      downloadJson: 'Descargar archivo .json',
       exportDecDesc: 'Para MTG Online y simuladores',
       exportImage: 'Imagen (PNG)',
       exportImageDesc: 'Una imagen del mazo para compartir',

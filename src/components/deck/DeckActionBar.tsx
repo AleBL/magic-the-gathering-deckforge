@@ -1,7 +1,9 @@
-import { RefObject, useState, useRef, useEffect } from 'react';
+import { ReactNode, RefObject, useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   LuChevronDown,
+  LuChevronLeft,
+  LuChevronRight,
   LuClipboardList,
   LuCopy,
   LuCopyPlus,
@@ -17,6 +19,7 @@ import {
   LuPanelLeftOpen,
   LuPlus,
   LuPrinter,
+  LuSettings2,
   LuSlidersHorizontal,
   LuSquarePen,
   LuTag,
@@ -42,6 +45,160 @@ const BAR_ICON =
 const BAR_PRIMARY = 'bg-primary text-on-primary hover:bg-primary-hover';
 const BAR_SECONDARY = 'bg-surface-1 border border-line-strong text-fg hover:bg-surface-2';
 const BAR_GHOST = 'text-fg-secondary hover:bg-surface-2 hover:text-fg';
+const MENU_ITEM =
+  'w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer';
+
+interface DeckAction {
+  key: PendingAction;
+  icon: IconType;
+  label: string;
+  danger?: boolean;
+}
+
+interface DeckMoreMenuPanelProps {
+  className: string;
+  item: (onClick: () => void) => () => void;
+  exportItems: ReactNode;
+  printItem: ReactNode;
+  deckActions: DeckAction[];
+  onOpenDisplaySettings?: () => void;
+  onOpenHistory?: () => void;
+  onToggleDeckList?: () => void;
+  isDeckListShown: boolean;
+}
+
+/**
+ * A saved deck's More menu, in pages like the profile menu: the first holds what is used most
+ * (the view, Export ›, print, the history, Manage ›, the contents page, Delete), and Export and
+ * Manage open their own page with a way back. Seventeen items in one column had no order.
+ */
+function DeckMoreMenuPanel({
+  className,
+  item,
+  exportItems,
+  printItem,
+  deckActions,
+  onOpenDisplaySettings,
+  onOpenHistory,
+  onToggleDeckList,
+  isDeckListShown
+}: DeckMoreMenuPanelProps) {
+  const { t } = useTranslation();
+  const [page, setPage] = useState<'main' | 'export' | 'manage'>('main');
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // A new page takes the focus to its first item, so the keyboard does not stay on a button
+  // that has gone.
+  useEffect(() => {
+    panelRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+  }, [page]);
+
+  const manageActions = deckActions.filter((action) => !action.danger);
+  const dangerActions = deckActions.filter((action) => action.danger);
+  const back = (title: string) => (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={() => setPage('main')}
+      className={`${MENU_ITEM} font-semibold text-fg`}
+    >
+      <LuChevronLeft className="shrink-0 text-fg-muted" />
+      {title}
+    </button>
+  );
+  const actionButton = ({ key, icon: Icon, label, danger }: DeckAction) => (
+    <button
+      key={key}
+      type="button"
+      role="menuitem"
+      onClick={item(() => dispatchPendingAction(key))}
+      className={
+        danger
+          ? 'w-full text-left px-4 py-2 text-sm flex items-center gap-2 cursor-pointer text-danger hover:bg-danger-soft'
+          : MENU_ITEM
+      }
+    >
+      <Icon className={`shrink-0 ${danger ? '' : 'text-fg-muted'}`} />
+      {label}
+    </button>
+  );
+
+  if (page === 'export') {
+    return (
+      <div ref={panelRef} className={className} role="menu" aria-label={t('deck.export')}>
+        {back(t('deck.export'))}
+        <div className="my-1 h-px bg-line" role="separator" />
+        {exportItems}
+      </div>
+    );
+  }
+
+  if (page === 'manage') {
+    return (
+      <div ref={panelRef} className={className} role="menu" aria-label={t('deck.manageDeck')}>
+        {back(t('deck.manageDeck'))}
+        <div className="my-1 h-px bg-line" role="separator" />
+        {manageActions.map(actionButton)}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={panelRef} className={className} role="menu" aria-label={t('common.moreActions')}>
+      {onOpenDisplaySettings ? (
+        <button type="button" role="menuitem" onClick={item(onOpenDisplaySettings)} className={MENU_ITEM}>
+          <LuSlidersHorizontal className="text-fg-muted shrink-0" />
+          {t('common.viewMode')}
+        </button>
+      ) : null}
+      {exportItems ? (
+        <button
+          type="button"
+          role="menuitem"
+          aria-haspopup="menu"
+          onClick={() => setPage('export')}
+          className={MENU_ITEM}
+        >
+          <LuFileOutput className="text-fg-muted shrink-0" />
+          <span className="flex-1">{t('deck.export')}</span>
+          <LuChevronRight className="shrink-0 text-fg-muted" />
+        </button>
+      ) : null}
+      {printItem}
+      {onOpenHistory ? (
+        <button type="button" role="menuitem" onClick={item(onOpenHistory)} className={MENU_ITEM}>
+          <LuHistory className="text-fg-muted shrink-0" />
+          {t('deck.versionHistory')}
+        </button>
+      ) : null}
+      {manageActions.length > 0 ? (
+        <button
+          type="button"
+          role="menuitem"
+          aria-haspopup="menu"
+          onClick={() => setPage('manage')}
+          className={MENU_ITEM}
+        >
+          <LuSettings2 className="text-fg-muted shrink-0" />
+          <span className="flex-1">{t('deck.manageDeck')}</span>
+          <LuChevronRight className="shrink-0 text-fg-muted" />
+        </button>
+      ) : null}
+      {onToggleDeckList ? (
+        <button type="button" role="menuitem" onClick={item(onToggleDeckList)} className={MENU_ITEM}>
+          {isDeckListShown ? (
+            <LuPanelLeftClose className="text-fg-muted shrink-0" />
+          ) : (
+            <LuPanelLeftOpen className="text-fg-muted shrink-0" />
+          )}
+          {isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList')}
+        </button>
+      ) : null}
+      {dangerActions.length > 0 ? <div className="my-1 h-px bg-line" role="separator" /> : null}
+      {dangerActions.map(actionButton)}
+    </div>
+  );
+}
 
 /**
  * Hover tooltip for the icon-only action buttons. Hidden at lg and up, where
@@ -191,7 +348,7 @@ function DeckActionBar({
 
   // What the deck's entry in the contents offers, here too: looking for "Duplicate" with the
   // deck open found nothing. Delete is last, in the danger role.
-  const deckActions: { key: PendingAction; icon: IconType; label: string; danger?: boolean }[] = [
+  const deckActions: DeckAction[] = [
     { key: 'duplicate-selected-deck', icon: LuCopyPlus, label: t('deck.duplicateDeck') },
     { key: 'new-from-selected-deck', icon: LuPlus, label: t('deck.newDeckFromThis') },
     { key: 'cover-selected-deck', icon: LuImage, label: t('deck.setCover') },
@@ -204,67 +361,40 @@ function DeckActionBar({
   // deck's More menu.
   const exportItems = (
     <>
-      <button
-        type="button"
-        role="menuitem"
-        onClick={item(handleCopyShareLink)}
-        className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-      >
+      <button type="button" role="menuitem" onClick={item(handleCopyShareLink)} className={MENU_ITEM}>
         <LuLink className="text-fg-muted shrink-0" />
         {t('export.copyLink')}
       </button>
-      <button
-        type="button"
-        role="menuitem"
-        onClick={item(handleDownloadDecFile)}
-        className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-      >
+      <button type="button" role="menuitem" onClick={item(handleDownloadDecFile)} className={MENU_ITEM}>
         <LuDownload className="text-fg-muted shrink-0" />
-        {t('strategy.downloadDec')} (.dec)
+        {t('strategy.downloadDec')}
       </button>
       <button
         type="button"
         role="menuitem"
         onClick={item(() => downloadAsJson(selectedDeck || { cards }, `${selectedDeck?.name || 'deck'}.json`))}
-        className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
+        className={MENU_ITEM}
       >
         <LuDownload className="text-fg-muted shrink-0" />
-        {t('export.downloadJson') || 'Download'} (.json)
+        {t('export.downloadJson')}
       </button>
-      <button
-        type="button"
-        role="menuitem"
-        onClick={item(handleCopyArenaFormat)}
-        className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-      >
+      <button type="button" role="menuitem" onClick={item(handleCopyArenaFormat)} className={MENU_ITEM}>
         <LuClipboardList className="text-fg-muted shrink-0" />
-        {t('strategy.exportArena')} (Arena)
+        {t('strategy.exportArena')}
       </button>
-      <button
-        type="button"
-        role="menuitem"
-        onClick={item(handleCopyDeckList)}
-        className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-      >
+      <button type="button" role="menuitem" onClick={item(handleCopyDeckList)} className={MENU_ITEM}>
         <LuCopy className="text-fg-muted shrink-0" />
-        {t('deck.copyList')} (.txt)
+        {t('deck.copyList')}
       </button>
-      {onPrintProxies ? (
-        <>
-          <div className="my-1 h-px bg-line" role="separator" />
-          <button
-            type="button"
-            role="menuitem"
-            onClick={item(onPrintProxies)}
-            className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-          >
-            <LuPrinter className="text-fg-muted shrink-0" />
-            {t('print.printProxies')}
-          </button>
-        </>
-      ) : null}
     </>
   );
+
+  const printItem = onPrintProxies ? (
+    <button type="button" role="menuitem" onClick={item(onPrintProxies)} className={MENU_ITEM}>
+      <LuPrinter className="text-fg-muted shrink-0" />
+      {t('print.printProxies')}
+    </button>
+  ) : null;
 
   const menuPanel =
     'absolute top-full right-0 mt-2 w-60 rounded-lg shadow-lg bg-surface-1 border border-line z-50 py-1.5 animate-in fade-in slide-in-from-top-2 duration-200 origin-top-right';
@@ -300,6 +430,12 @@ function DeckActionBar({
           {showExportMenu ? (
             <div className={menuPanel} role="menu">
               {exportItems}
+              {printItem ? (
+                <>
+                  <div className="my-1 h-px bg-line" role="separator" />
+                  {printItem}
+                </>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -361,74 +497,17 @@ function DeckActionBar({
             {!showExportMenu && <ActionTooltip label={t('common.moreActions')} />}
           </div>
           {showExportMenu ? (
-            <div className={menuPanel} role="menu">
-              {onOpenDisplaySettings ? (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={item(onOpenDisplaySettings)}
-                  className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-                >
-                  <LuSlidersHorizontal className="text-fg-muted shrink-0" />
-                  {t('common.viewMode')}
-                </button>
-              ) : null}
-              {cards.length > 0 ? (
-                <>
-                  <div className="my-1 h-px bg-line" role="separator" />
-                  <p className="px-4 pt-1.5 pb-1 text-xs font-medium text-fg-muted">{t('deck.export')}</p>
-                  {exportItems}
-                </>
-              ) : null}
-              {onOpenHistory || onToggleDeckList ? <div className="my-1 h-px bg-line" role="separator" /> : null}
-              {onOpenHistory ? (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={item(onOpenHistory)}
-                  className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-                >
-                  <LuHistory className="text-fg-muted shrink-0" />
-                  {t('deck.versionHistory')}
-                </button>
-              ) : null}
-              {selectedDeck ? (
-                <>
-                  <div className="my-1 h-px bg-line" role="separator" />
-                  {deckActions.map(({ key, icon: Icon, label, danger }) => (
-                    <button
-                      key={key}
-                      type="button"
-                      role="menuitem"
-                      onClick={item(() => dispatchPendingAction(key))}
-                      className={`w-full text-left px-4 py-2 text-sm flex items-center gap-2 cursor-pointer ${
-                        danger
-                          ? 'text-danger hover:bg-danger-soft'
-                          : 'text-fg-secondary hover:bg-surface-2 hover:text-fg'
-                      }`}
-                    >
-                      <Icon className={`shrink-0 ${danger ? '' : 'text-fg-muted'}`} />
-                      {label}
-                    </button>
-                  ))}
-                </>
-              ) : null}
-              {onToggleDeckList ? (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={item(onToggleDeckList)}
-                  className="w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer"
-                >
-                  {isDeckListShown ? (
-                    <LuPanelLeftClose className="text-fg-muted shrink-0" />
-                  ) : (
-                    <LuPanelLeftOpen className="text-fg-muted shrink-0" />
-                  )}
-                  {isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList')}
-                </button>
-              ) : null}
-            </div>
+            <DeckMoreMenuPanel
+              className={menuPanel}
+              item={item}
+              exportItems={cards.length > 0 ? exportItems : null}
+              printItem={cards.length > 0 ? printItem : null}
+              deckActions={deckActions}
+              onOpenDisplaySettings={onOpenDisplaySettings}
+              onOpenHistory={onOpenHistory}
+              onToggleDeckList={onToggleDeckList}
+              isDeckListShown={isDeckListShown}
+            />
           ) : null}
         </div>
       ) : null}

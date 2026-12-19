@@ -267,6 +267,7 @@ const en = {
       cardCount_other: '{{count}} cards',
       noDeckOpen: 'No deck open',
       closeDeck: 'Close deck',
+      manageDeck: 'Manage',
       printFilters: {
         main: 'Main deck',
         sideboard: 'Sideboard',
@@ -299,7 +300,7 @@ const en = {
         'Are you sure you want to clear the current deck? All unsaved changes will be lost.',
       clearDeckConfirmationTitle: 'Clear deck',
       confirmDelete: 'Are you sure you want to delete this deck?',
-      copyList: 'Copy deck list',
+      copyList: 'Copy list',
       currentDeck: 'Current deck',
       deckCleared: 'Deck cleared',
       deckExported: 'Deck exported',
@@ -1110,9 +1111,9 @@ const en = {
       appDescription:
         'A premium desktop app for Magic: The Gathering players. Search cards, build decks, analyze stats, and playtest simulations.',
       backline: 'Support zone',
-      downloadDec: 'Download .DEC',
+      downloadDec: 'Download .dec file',
       emptyZone: 'No cards positioned in this zone',
-      exportArena: 'Copy MTG Arena',
+      exportArena: 'Copy for MTG Arena',
       exportArenaCopied: 'Decklist copied in MTG Arena format',
       frontline: 'Combat zone',
       gitHub: 'View on GitHub',
@@ -1130,7 +1131,7 @@ const en = {
       version: 'Version'
     },
     export: {
-      downloadJson: 'Download JSON',
+      downloadJson: 'Download .json file',
       exportDecDesc: 'For MTG Online and simulators',
       exportImage: 'Image (PNG)',
       exportImageDesc: 'A shareable picture of the decklist',
