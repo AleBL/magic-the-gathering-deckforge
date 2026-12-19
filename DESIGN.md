@@ -1016,9 +1016,9 @@ replaced a card on an anvil, which had replaced the Planeswalker symbol.
 
 - `yarn style:check` counts the signals above against ceilings in
   `scripts/style-baseline.json` that only go down. The world holds `heavyWeights` at 1 (the
-  single display-weight rule for the Cinzel faces) and `uppercase` at 2 (set and language
-  codes; the editions list now sets its codes in Cinzel). Raising either needs a new decision
-  here.
+  single display-weight rule for the Cinzel faces) and `uppercase` at 1 (language codes; the
+  editions list and the by-set view set their codes in Cinzel). Raising either needs a new
+  decision here.
 - `yarn test:e2e:visual` captures the main screens in light and dark, desktop and phone, into
   `visual-results/` for review by eye.
 - `e2e/contrast.spec.ts` keeps text roles at WCAG AA in both themes; the Grimório build passes
