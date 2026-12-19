@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck, LuPlus } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useLongPress } from '../../hooks/useLongPress';
 
 interface CardAddBarProps {
   readonly card: Card;
@@ -13,9 +14,8 @@ interface CardAddBarProps {
   readonly targetName: string | null;
 }
 
-/** How long a finger rests on Add before it adds a playset instead of one copy. */
-const LONG_PRESS_MS = 500;
 const PLAYSET = 4;
+const TOUCH = ['touch'] as const;
 
 /**
  * The search result's one way into a deck: a labelled button the card's width under it, always
@@ -29,48 +29,19 @@ export function CardAddBar({ card, onAdd, inDeckCount, targetName }: CardAddBarP
   const { t } = useTranslation();
   const isCoarse = useMediaQuery('(pointer: coarse)');
   const [shownWithCount] = useState(inDeckCount);
-  const pressTimer = useRef<number | null>(null);
-  // Set when a long press already added the playset, so the click that ends it adds nothing.
-  const pressAdded = useRef(false);
-
   const add = (copies: number) => {
     for (let copy = 0; copy < copies; copy += 1) onAdd(card);
   };
-
-  const cancelPress = () => {
-    if (pressTimer.current !== null) window.clearTimeout(pressTimer.current);
-    pressTimer.current = null;
-  };
-
-  useEffect(() => cancelPress, []);
+  // Touch has no Shift: holding the button adds the playset.
+  const longPress = useLongPress(() => add(PLAYSET), { pointerTypes: TOUCH });
 
   return (
     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
       <button
         type="button"
-        onPointerDown={(event) => {
-          if (event.pointerType !== 'touch') return;
-          pressAdded.current = false;
-          cancelPress();
-          pressTimer.current = window.setTimeout(() => {
-            pressTimer.current = null;
-            pressAdded.current = true;
-            add(PLAYSET);
-            navigator.vibrate?.(12);
-          }, LONG_PRESS_MS);
-        }}
-        onPointerUp={cancelPress}
-        onPointerLeave={cancelPress}
-        onPointerCancel={cancelPress}
-        // A long press opens the system menu on Android; here it means "four".
-        onContextMenu={(event) => {
-          if (isCoarse) event.preventDefault();
-        }}
+        {...longPress.handlers}
         onClick={(event) => {
-          if (pressAdded.current) {
-            pressAdded.current = false;
-            return;
-          }
+          if (longPress.consumeLongPress()) return;
           add(event.shiftKey ? PLAYSET : 1);
         }}
         className="card-add-button secondary-button w-full h-9 px-2.5 text-sm font-semibold gap-1"
