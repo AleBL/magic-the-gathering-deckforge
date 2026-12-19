@@ -668,7 +668,11 @@ the toolbar above the spread shows only while editing. A **tab on the spine** (g
 The **editor** is the same spread from `lg`: the search (or the deck's analysis, by a two-option
 switch) on the darker left page, the deck being edited on the right, a 2px gilt spine between
 them, no framed panels inside. Below `lg` a "Search | Current deck" switch shows one at a time.
-While a deck is edited, the search page opens on a dotted-ruled line naming it, with Done.
+While a deck is edited, the search page opens on a dotted-ruled line naming it, with Done. A card
+added that lands out of the deck page's view is pointed to by a pill at the page's foot
+("↓ Counterspell", in the list's language, sea-green edge), above any toast; pressed, its row
+comes into view and is lit again. The add's toast names the card as the list does and offers
+Undo.
 
 ### Deck shelf (all decks)
 
@@ -872,6 +876,10 @@ The **life counter** is the playmat: the felt, each player a parchment plaque in
 rule (a 1px gilt border and an outline 3px out), the name in rubric Cinzel, the total in gilt
 Cinzel Decorative as large as the plaque allows, crimson at 5 or less, with the run's sum beside
 it. The halves that add and take life have no fill: one painted under half the number split it.
+A tap moves life by one, a press held half a second by five (a `useLongPress`, the same as the
+search's Add). A player's name is a button that renames in place (24 characters at most). Under
+the plaques, on the felt, a folded **History** keeps the latest eight runs ("Ana: 20 → 14 (−6)"),
+newest first, saved with the game.
 
 ### Open deck
 
