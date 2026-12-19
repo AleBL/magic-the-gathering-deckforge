@@ -851,9 +851,16 @@ const en = {
         colorSources: 'Color sources'
       },
       note: {
-        manaRatio: 'How close your land count sits to the ideal for this curve',
-        keepableHands: '{{percent}} of opening hands hold 2–5 lands',
-        colorSources: 'Avg. {{percent}} chance to see each needed color early.'
+        manaRatio: '{{lands}} lands · ideal about {{ideal}} for {{total}} cards',
+        keepableHands: '{{percent}} of opening hands hold 2–5 lands · ideal {{ideal}} or more',
+        colorSources: '{{percent}} average chance to see each colour early · ideal {{ideal}} or more'
+      },
+      why: 'Why?',
+      whyNote: {
+        manaRatio:
+          'Too few lands leave spells stuck in hand; too many leave you drawing lands. The ideal comes from your curve.',
+        keepableHands: 'An opening hand with fewer than 2 or more than 5 lands is almost always a mulligan.',
+        colorSources: 'A card that needs a colour is cast on time only if enough of your lands make that colour.'
       },
       openingHands: 'Opening-hand simulation',
       handOdds: 'Odds for a seven-card opening hand',

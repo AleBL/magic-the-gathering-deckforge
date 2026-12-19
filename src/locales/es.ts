@@ -858,9 +858,16 @@ const es = {
         colorSources: 'Fuentes de color'
       },
       note: {
-        manaRatio: 'Qué tan cerca está tu cantidad de tierras del ideal para esta curva.',
-        keepableHands: '{{percent}} de las manos iniciales tienen de 2 a 5 tierras',
-        colorSources: 'Probabilidad media del {{percent}} de ver cada color necesario pronto.'
+        manaRatio: '{{lands}} tierras · ideal unas {{ideal}} para {{total}} cartas',
+        keepableHands: '{{percent}} de las manos iniciales tienen de 2 a 5 tierras · ideal {{ideal}} o más',
+        colorSources: '{{percent}} de probabilidad media de ver cada color pronto · ideal {{ideal}} o más'
+      },
+      why: '¿Por qué?',
+      whyNote: {
+        manaRatio:
+          'Con pocas tierras los hechizos se quedan en la mano; con demasiadas robas tierras. El ideal sale de tu curva.',
+        keepableHands: 'Una mano inicial con menos de 2 o más de 5 tierras casi siempre acaba en mulligan.',
+        colorSources: 'Una carta que pide un color solo se lanza a tiempo si bastantes de tus tierras dan ese color.'
       },
       openingHands: 'Simulación de manos iniciales',
       handOdds: 'Probabilidades para una mano inicial de siete cartas',

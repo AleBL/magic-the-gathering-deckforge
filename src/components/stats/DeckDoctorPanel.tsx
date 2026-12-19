@@ -147,14 +147,15 @@ function StatTile({ label, value, tone }: { label: string; value: string; tone?:
 }
 
 /** One explainable row of the consistency-score breakdown. */
-function ScoreBreakdownRow({ component }: { component: ScoreComponent }) {
+function ScoreBreakdownRow({ component, deckSize }: { component: ScoreComponent; deckSize: number }) {
   const { t } = useTranslation();
   const pct = component.max > 0 ? component.score / component.max : 0;
   const label = t(`deckDoctor.component.${component.key}`);
+  // What the deck has against what earns every point, so a low score says what to change.
   const note =
     component.key === 'manaRatio'
-      ? t('deckDoctor.note.manaRatio')
-      : t(`deckDoctor.note.${component.key}`, { percent: percent(component.value) });
+      ? t('deckDoctor.note.manaRatio', { lands: component.actual, ideal: component.ideal, total: deckSize })
+      : t(`deckDoctor.note.${component.key}`, { percent: percent(component.actual), ideal: percent(component.ideal) });
 
   return (
     <div>
@@ -172,6 +173,10 @@ function ScoreBreakdownRow({ component }: { component: ScoreComponent }) {
         />
       </div>
       <p className="text-xs text-fg-muted mt-1">{note}</p>
+      <details className="doctor-why">
+        <summary>{t('deckDoctor.why')}</summary>
+        <p>{t(`deckDoctor.whyNote.${component.key}`)}</p>
+      </details>
     </div>
   );
 }
@@ -265,7 +270,7 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
             <ScoreGauge score={score} />
             <div className="space-y-3">
               {score.components.map((component) => (
-                <ScoreBreakdownRow key={component.key} component={component} />
+                <ScoreBreakdownRow key={component.key} component={component} deckSize={stats.totalCards} />
               ))}
             </div>
           </div>

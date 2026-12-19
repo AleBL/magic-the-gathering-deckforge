@@ -1142,8 +1142,11 @@ html.dark .deck-header-cover {
   transform: scaleX(1);
 }
 
-.analysis-chapter-select {
-  @apply mb-6 flex items-center gap-3;
+/* In the components layer: its `flex` must yield to the `sm:hidden` on the element. */
+@layer components {
+  .analysis-chapter-select {
+    @apply mb-6 flex items-center gap-3;
+  }
 }
 
 /* Where "Add" puts a card, under the search tools: the deck's name on a sea-green chip that
@@ -1604,4 +1607,17 @@ html[data-visual-effects='off'] .binder-turn-previous {
 .page-skeleton-line {
   @apply block h-3.5 rounded-sm bg-surface-2;
   box-shadow: 0 10px 0 -9px color-mix(in srgb, var(--color-gilt) 45%, transparent);
+}
+
+/* The Deck Doctor's "Why?" under each score: one sentence, opened on demand. */
+.doctor-why {
+  @apply mt-0.5 text-xs;
+}
+
+.doctor-why > summary {
+  @apply inline-flex min-h-8 cursor-pointer items-center font-medium text-accent hover:underline;
+}
+
+.doctor-why > p {
+  @apply max-w-prose text-fg-secondary;
 }

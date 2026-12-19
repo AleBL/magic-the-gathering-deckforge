@@ -855,9 +855,16 @@ const pt = {
         colorSources: 'Fontes de cor'
       },
       note: {
-        manaRatio: 'O quão perto sua contagem de terrenos está do ideal para esta curva.',
-        keepableHands: '{{percent}} das mãos iniciais têm de 2 a 5 terrenos',
-        colorSources: 'Chance média de {{percent}} de ver cada cor necessária cedo.'
+        manaRatio: '{{lands}} terrenos · ideal cerca de {{ideal}} para {{total}} cartas',
+        keepableHands: '{{percent}} das mãos iniciais têm de 2 a 5 terrenos · ideal {{ideal}} ou mais',
+        colorSources: 'Chance média de {{percent}} de ver cada cor cedo · ideal {{ideal}} ou mais'
+      },
+      why: 'Por quê?',
+      whyNote: {
+        manaRatio:
+          'Terrenos de menos deixam mágicas presas na mão; terrenos demais fazem você comprar terreno. O ideal vem da sua curva.',
+        keepableHands: 'Uma mão inicial com menos de 2 ou mais de 5 terrenos quase sempre vira mulligan.',
+        colorSources: 'Uma carta que pede uma cor só sai na hora se terrenos suficientes geram essa cor.'
       },
       openingHands: 'Simulação de mãos iniciais',
       handOdds: 'Chances para uma mão inicial de sete cartas',

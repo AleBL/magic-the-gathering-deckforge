@@ -165,6 +165,10 @@ export interface ScoreComponent {
   max: number;
   /** Raw value behind the score (a probability or ratio), for an explainable note. */
   value: number;
+  /** What the deck has, beside the ideal it is scored against: lands, or a probability. */
+  actual: number;
+  /** The full-marks mark: the curve's land target, or the probability that earns every point. */
+  ideal: number;
 }
 
 export interface ConsistencyScore {
@@ -176,6 +180,10 @@ export interface ConsistencyScore {
 const MANA_RATIO_MAX = 30;
 const KEEPABLE_MAX = 40;
 const COLOR_SOURCES_MAX = 30;
+/** Keepable hands at or above this earn every point. */
+const KEEPABLE_FULL = 0.82;
+/** Each colour seen early at or above this earns every point. */
+const COLOR_FULL = 0.92;
 
 function ratingFor(total: number): ConsistencyScore['rating'] {
   if (total >= 80) return 'excellent';
@@ -196,7 +204,9 @@ export function computeConsistencyScore(stats: DeckStatistics, colorSources: Col
     key: 'manaRatio',
     score: MANA_RATIO_MAX * ratioValue,
     max: MANA_RATIO_MAX,
-    value: ratioValue
+    value: ratioValue,
+    actual: totalLands,
+    ideal: targetTotalLands
   };
 
   const distribution = landDrawProbabilities(totalCards, totalLands, OPENING_HAND_SIZE);
@@ -205,20 +215,26 @@ export function computeConsistencyScore(stats: DeckStatistics, colorSources: Col
     .reduce((sum, d) => sum + d.prob, 0);
   const keepableHands: ScoreComponent = {
     key: 'keepableHands',
-    score: KEEPABLE_MAX * bandScore(keepable, 0.45, 0.82),
+    score: KEEPABLE_MAX * bandScore(keepable, 0.45, KEEPABLE_FULL),
     max: KEEPABLE_MAX,
-    value: keepable
+    value: keepable,
+    actual: keepable,
+    ideal: KEEPABLE_FULL
   };
 
   const colorValue =
     colorSources.length === 0
       ? 1 // no colored requirement ⇒ no color risk
-      : colorSources.reduce((sum, c) => sum + bandScore(c.openingHandProb, 0.55, 0.92), 0) / colorSources.length;
+      : colorSources.reduce((sum, c) => sum + bandScore(c.openingHandProb, 0.55, COLOR_FULL), 0) / colorSources.length;
+  const averageColorOdds =
+    colorSources.length === 0 ? 1 : colorSources.reduce((sum, c) => sum + c.openingHandProb, 0) / colorSources.length;
   const colorScore: ScoreComponent = {
     key: 'colorSources',
     score: COLOR_SOURCES_MAX * colorValue,
     max: COLOR_SOURCES_MAX,
-    value: colorValue
+    value: colorValue,
+    actual: averageColorOdds,
+    ideal: COLOR_FULL
   };
 
   const components = [manaRatio, keepableHands, colorScore];
