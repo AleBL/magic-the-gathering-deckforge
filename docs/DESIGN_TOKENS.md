@@ -161,53 +161,67 @@ The world's components are classes in [`components.css`](../src/style/components
 "Grimório" section), [`buttons.css`](../src/style/buttons.css) and
 [`layout.css`](../src/style/layout.css). They take every colour from the roles above.
 
-| Class                                                                   | Usage                                                                                                                            |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `.page-container` / `.header-container`                                 | The felt desk and the header lying on it                                                                                         |
-| `.main-content`                                                         | The book: from `sm`, a page in a 4px double gilt frame, 8px corners, lifted off the desk                                         |
-| `.tab-button` / `-active`                                               | The book's tabs (from `sm`), standing on the header's bottom edge; the current one is the page in the double gilt frame          |
-| `.bottom-tab-bar` / `-button-active`                                    | The phone's bottom bar on the desk; the current tab in bright gilt                                                               |
-| `.book-spread`                                                          | The deck manager from `lg`: left page `surface-0`, 2px gilt spine, right page `surface-1`; ruled contents entries and page notes |
-| `.deck-list-pinned`                                                     | The contents' name, search and tag filter, pinned from `lg`                                                                      |
-| `.deck-box-entry`                                                       | A contents entry; from `lg` in the spread, 92px with the deck's cover as a band behind its right 60% (`.art-fade-right`)         |
-| `.deck-box-cover`                                                       | An entry of the all-decks shelf: the 4:3 cover, the name and format under it; the open one with a 2px sea-green edge             |
-| `.filter-count`                                                         | How many filters are set, on the advanced filters button: a 22px gilt count                                                      |
-| `.card-print-caption`                                                   | A search result's set and rarity (13px, muted) and its price (gilt Cinzel 14px), between the card and its Add                    |
-| `.search-start` / `.search-start-chip`                                  | An empty search's starting points: 40px chips in Alegreya with a gilt edge and icon, one sideways-scrolling row on a phone       |
-| `.deck-stack-board` / `.deck-stack-column` / `.deck-pile-card`          | The table view: a pile per group, each card overlapping the one above to its name strip, rising on hover or focus                |
-| `.deck-pile-count`                                                      | A card's copies in a pile: a 22px gilt pill on its name strip                                                                    |
-| `.panel-header-editing`                                                 | The edited deck's header: status and actions, then the name on a line of its own, then format and size                           |
-| `.deck-title`                                                           | The open deck's title in `--font-decor`, 24px / 32px from `lg`                                                                   |
-| `.deck-group-heading` / `.section-label` / `.section-count`             | A section: rubric Cinzel name, gilt rule at 55%, gilt count                                                                      |
-| `.deck-card-name` / `.deck-card-qty`                                    | Card names in Alegreya; quantities in gilt Cinzel                                                                                |
-| `.zone-divider` / `-active` / `-count`                                  | Deck zones as bookmarks; the open one `surface-1` with a rubric outline and a gilt count                                         |
-| `.format-chip` / `-pass` / `-fail` / `-large`                           | Format tag: Cinzel, 4px corners, gilt border at 50%; large adds a status fill and border                                         |
-| `.rule-heading`                                                         | Minor heading: rubric Cinzel 15px with a gilt rule; the card sheet's sections, the filters' groups, the game log                 |
-| `.card-facts`                                                           | The card sheet's facts as ruled entries on dotted lines                                                                          |
-| `.legality-stamp` / `-legal` / `-not-legal` / `-banned` / `-restricted` | A format's legality as a stamped tag; legal ones in a 1.5px gilt frame on a gilt tint                                            |
-| `.playtest-fan-slot`                                                    | One card of the playtest hand in the fan, turned and dropped by `--fan-offset`                                                   |
-| `.deck-content-tab` / `-active`                                         | Text tabs on a hairline; the current one takes a 2px rubric rule                                                                 |
-| `.theme-swatches` / `.theme-swatch` / `-page-light` / `-page-dark`      | Light and Dark as two small pages in the menu                                                                                    |
-| `.deck-opening` / `-recent` / `-start`                                  | The opening page with no deck open: recent decks as covers, the ways to start as ruled entries                                   |
-| `.deck-list-heading`                                                    | The contents page's name with New and the import menu beside it                                                                  |
-| `.deck-spine-tab` / `-folded`                                           | The tab on the spine that folds the contents page away                                                                           |
-| `.deck-curve-strip`                                                     | The editor's mana curve in gilt bars and its counts, above the list                                                              |
-| `.deck-edit-left-switch` / `-option`                                    | The editor's left pane switch: Search cards or Analysis                                                                          |
-| `.analysis-chapters` / `.analysis-chapter`                              | The analysis's chapter names; the open one in sea green                                                                          |
-| `.search-add-target` / `-deck`                                          | Where Add puts a card, on a sea-green chip that switches deck                                                                    |
-| `.search-syntax` / `-panel` / `-row`                                    | The search's help mark and its clickable Scryfall terms                                                                          |
-| `.card-actions-row`                                                     | A result's Add, Owned and wishlist on one row                                                                                    |
-| `.print-languages` / `.print-language`                                  | A printing's languages as chips in the card sheet                                                                                |
-| `.legality-lines` / `.legality-line`                                    | Legality as lines: legal, restricted, banned, not legal                                                                          |
-| `.collection-card-caption` / `-name`                                    | A collection card's name and printing under it                                                                                   |
-| `.quick-add-examples` / `.quick-add-log`                                | The quick add's example chips and this session's adds with Undo                                                                  |
-| `.set-completion` / `.set-missing-link`                                 | How much of a set is owned, as a gilt rule, and the link to its missing cards                                                    |
-| `.collection-list-stepper`                                              | A list row's copies, changed in place                                                                                            |
-| `.playtest-actions-sheet` / `.playtest-action`                          | The playtest's named tools in a sheet on a phone                                                                                 |
-| `.playtest-count`                                                       | The phone playtest's counts in gilt                                                                                              |
-| `.owned-seal`                                                           | The copies owned on a phone, a small gilt-edged seal on the art                                                                  |
-| `.commander-row-actions`                                                | A commander row's edit buttons, shown on hover, focus or touch                                                                   |
-| `.skip-link`                                                            | The first Tab stop, from the header to the page                                                                                  |
+| Class                                                                      | Usage                                                                                                                            |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `.page-container` / `.header-container`                                    | The felt desk and the header lying on it                                                                                         |
+| `.main-content`                                                            | The book: from `sm`, a page in a 4px double gilt frame, 8px corners, lifted off the desk                                         |
+| `.tab-button` / `-active`                                                  | The book's tabs (from `sm`), standing on the header's bottom edge; the current one is the page in the double gilt frame          |
+| `.bottom-tab-bar` / `-button-active`                                       | The phone's bottom bar on the desk; the current tab in bright gilt                                                               |
+| `.book-spread`                                                             | The deck manager from `lg`: left page `surface-0`, 2px gilt spine, right page `surface-1`; ruled contents entries and page notes |
+| `.deck-list-pinned`                                                        | The contents' name, search and tag filter, pinned from `lg`                                                                      |
+| `.deck-box-entry`                                                          | A contents entry; from `lg` in the spread, 92px with the deck's cover as a band behind its right 60% (`.art-fade-right`)         |
+| `.deck-box-cover`                                                          | An entry of the all-decks shelf: the 4:3 cover, the name and format under it; the open one with a 2px sea-green edge             |
+| `.filter-count`                                                            | How many filters are set, on the advanced filters button: a 22px gilt count                                                      |
+| `.card-print-caption`                                                      | A search result's set and rarity (13px, muted) and its price (gilt Cinzel 14px), between the card and its Add                    |
+| `.search-start` / `.search-start-chip`                                     | An empty search's starting points: 40px chips in Alegreya with a gilt edge and icon, one sideways-scrolling row on a phone       |
+| `.deck-stack-board` / `.deck-stack-column` / `.deck-pile-card`             | The table view: a pile per group, each card overlapping the one above to its name strip, rising on hover or focus                |
+| `.deck-pile-count`                                                         | A card's copies in a pile: a 22px gilt pill on its name strip                                                                    |
+| `.panel-header-editing`                                                    | The edited deck's header: status and actions, then the name on a line of its own, then format and size                           |
+| `.deck-title`                                                              | The open deck's title in `--font-decor`, 24px / 32px from `lg`                                                                   |
+| `.deck-group-heading` / `.section-label` / `.section-count`                | A section: rubric Cinzel name, gilt rule at 55%, gilt count                                                                      |
+| `.deck-card-name` / `.deck-card-qty`                                       | Card names in Alegreya; quantities in gilt Cinzel                                                                                |
+| `.zone-divider` / `-active` / `-count`                                     | Deck zones as bookmarks; the open one `surface-1` with a rubric outline and a gilt count                                         |
+| `.format-chip` / `-pass` / `-fail` / `-large`                              | Format tag: Cinzel, 4px corners, gilt border at 50%; large adds a status fill and border                                         |
+| `.rule-heading`                                                            | Minor heading: rubric Cinzel 15px with a gilt rule; the card sheet's sections, the filters' groups, the game log                 |
+| `.card-facts`                                                              | The card sheet's facts as ruled entries on dotted lines                                                                          |
+| `.legality-stamp` / `-legal` / `-not-legal` / `-banned` / `-restricted`    | A format's legality as a stamped tag; legal ones in a 1.5px gilt frame on a gilt tint                                            |
+| `.playtest-fan-slot`                                                       | One card of the playtest hand in the fan, turned and dropped by `--fan-offset`                                                   |
+| `.deck-content-tab` / `-active`                                            | Text tabs on a hairline; the current one takes a 2px rubric rule                                                                 |
+| `.theme-swatches` / `.theme-swatch` / `-page-light` / `-page-dark`         | Light and Dark as two small pages in the menu                                                                                    |
+| `.deck-opening` / `-recent` / `-start`                                     | The opening page with no deck open: recent decks as covers, the ways to start as ruled entries                                   |
+| `.deck-list-heading`                                                       | The contents page's name with New and the import menu beside it                                                                  |
+| `.deck-spine-tab` / `-folded`                                              | The tab on the spine that folds the contents page away                                                                           |
+| `.deck-curve-strip`                                                        | The editor's mana curve in gilt bars and its counts, above the list                                                              |
+| `.deck-edit-left-switch`                                                   | The editor's left page switch (a `SegmentedControl`): Search cards or Analysis                                                   |
+| `.analysis-chapters` / `.analysis-chapter` / `-select`                     | The analysis's chapters on one ruled line, gilt points between, the open one in rubric; a chooser on a phone                     |
+| `.segmented` / `-mark` / `-option`                                         | One choice of a few (card size, deck view, editor left page, currency); one sea-green mark slides to the chosen option           |
+| `.card-add-button` / `.card-add-plus`                                      | A search result's Add: a quiet page button with a vermilion plus, vermilion on hover                                             |
+| `.finish-editing-button`                                                   | The editor's Done: a page button edged in 1.5px gilt                                                                             |
+| `.deck-frontispiece` / `.deck-header-plate`                                | The open deck's commander or first creature beside its title, from `sm`, gone when the header is pinned                          |
+| `.binder-leaf` / `-pockets` / `-pocket` / `-pocket-card` / `-pocket-count` | The binder: parchment leaves of ruled pockets, each card sleeved at actual size, its count in gilt                               |
+| `.set-entry` / `-head`                                                     | An edition in the by-set view: a dotted-ruled entry, no box                                                                      |
+| `.life-counter` / `.life-player` / `-name` / `.life-total`                 | The life counter on the felt: parchment plaques in a double gilt rule, the total in gilt                                         |
+| `.life-figure` / `.life-delta`                                             | A life total that nudges with each change and shows the run's sum beside it                                                      |
+| `.state-note` / `-title` / `-rule` / `-line` / `-actions`                  | An empty or failed page: Cinzel title, short gilt rule, one line, the ways on                                                    |
+| `.page-skeleton` / `-title` / `-line`                                      | A page still loading: its title block and ruled lines, after 200ms                                                               |
+| `.editing-banner`                                                          | The deck being edited, heading the search page on a dotted rule                                                                  |
+| `.offline-seal`                                                            | Offline: a small seal on the felt beside the gear                                                                                |
+| `.palette-cursor`                                                          | The command palette's keyboard cursor: parchment raised on a gilt thread                                                         |
+| `.doctor-why`                                                              | The Deck Doctor's one-line "Why?" under each score                                                                               |
+| `.search-add-target` / `-deck`                                             | Where Add puts a card, on a sea-green chip that switches deck                                                                    |
+| `.search-syntax` / `-panel` / `-row`                                       | The search's help mark and its clickable Scryfall terms                                                                          |
+| `.card-actions-row`                                                        | A result's Add, Owned and wishlist on one row                                                                                    |
+| `.print-languages` / `.print-language`                                     | A printing's languages as chips in the card sheet                                                                                |
+| `.legality-lines` / `.legality-line`                                       | Legality as lines: legal, restricted, banned, not legal                                                                          |
+| `.collection-card-caption` / `-name`                                       | A collection card's name and printing under it                                                                                   |
+| `.quick-add-examples` / `.quick-add-log`                                   | The quick add's example chips and this session's adds with Undo                                                                  |
+| `.set-completion` / `.set-missing-link`                                    | How much of a set is owned, as a gilt rule, and the link to its missing cards                                                    |
+| `.collection-list-stepper`                                                 | A list row's copies, changed in place                                                                                            |
+| `.playtest-actions-sheet` / `.playtest-action`                             | The playtest's named tools in a sheet on a phone                                                                                 |
+| `.playtest-count`                                                          | The phone playtest's counts in gilt                                                                                              |
+| `.owned-seal`                                                              | The copies owned on a phone, a small gilt-edged seal on the art                                                                  |
+| `.commander-row-actions`                                                   | A commander row's edit buttons, shown on hover, focus or touch                                                                   |
+| `.skip-link`                                                               | The first Tab stop, from the header to the page                                                                                  |
 
 ## Radius
 
@@ -281,6 +295,22 @@ and never scales, and everything decorative checks `motionEnabled`
 | `--transition-fast` | `150ms` | Hover, press, toggles |
 | `--transition-base` | `220ms` | Menus, popovers       |
 | `--transition-slow` | `400ms` | Entrances, sheets     |
+
+Named motions (round 14), in [`motion-effects.css`](../src/style/motion-effects.css) unless
+noted, each off under `html[data-visual-effects='off']` and with reduced motion:
+
+| Class                                                | Motion                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------------------ |
+| `.view-turn-forward` / `.view-turn-back`             | A tab's page comes in 12px from its side (240ms)                         |
+| `.tab-button-active`                                 | The tab turned to rises 5px (220ms)                                      |
+| `.deck-group-heading::after`, `.rule-heading::after` | The gilt rule draws out from the name (320ms)                            |
+| `.motion-row-entering`                               | A card added: its row opens (200ms) under a fading sea-green tint (1.4s) |
+| `.count-roll` / `.in-deck-count-bump`                | A changed count rolls to its number; the search's "In deck" bumps        |
+| `.life-nudge-up` / `-down` / `.life-delta`           | Life nudges 3px; the run's sum shows for 1.5s                            |
+| `.segmented-mark` (`components.css`)                 | The selection slides (200ms)                                             |
+| `.validity-stamp`                                    | A deck turning legal: the check pressed on (380ms)                       |
+| `.binder-turn-next` / `-previous` (`components.css`) | Binder leaves come in from the side paged to (220ms)                     |
+| `.holo-foil`                                         | A parchment-white band of light follows the pointer on a rare's sheet    |
 
 ## Data visualization (charts)
 

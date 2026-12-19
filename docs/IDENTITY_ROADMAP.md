@@ -105,6 +105,13 @@ there are more than two, with "Match system" as the first entry.
   owned printings with an owned tick first, and a set's missing cards are reached from the
   by-set view's "see the missing" search instead of being listed inside the checklist; the list
   has no finish column, since the collection does not record foils.
+- **Whole-app plan, round 14.** Left for later, by choice of the medium motion level: cards
+  travelling between zones in the playtest (draw, play, shuffle, mulligan) and the card sheet
+  growing out of the card clicked (M4, M6). Not built from the catalogue: a "↓ the card just
+  added" pill when it lands below the fold in the editor (E3), the zone bookmarks and tabs
+  sliding their selection like the segmented controls, and the rest of the life counter's
+  catalogue item (renaming players, a long press for 5, a short history, L1). Critique (25/40),
+  captures and the comparison page in `.impeccable/review/round14/` and `.impeccable/review/tweaks8/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.
