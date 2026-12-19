@@ -119,7 +119,7 @@ function CardDetailModal({
   const isSameSideMultiFace = hasMultipleFaces && (isSameSideLayout || !faceImages);
   const canRotate = isSameSideMultiFace && (card.layout === 'split' || card.layout === 'aftermath');
 
-  // Holographic foil sheen that tracks the cursor on rare & mythic cards.
+  // A parchment-white sheen, no colour, that tracks the cursor on rare & mythic cards.
   // CSS custom props are written straight to the DOM node so the pointer move
   // never triggers a React re-render of the modal.
   const foilRef = useRef<HTMLDivElement>(null);

@@ -68,7 +68,10 @@
   transform: rotateY(180deg);
 }
 
-/* ── Holographic / foil sheen (rare & mythic) ─────────────── */
+/* ── Foil sheen (rare & mythic, CardDetailModal) ──────────
+   No colour: a band of parchment-white light that follows the pointer across the card, as on
+   a sleeved card under a lamp. A rainbow over the art broke the No Glow rule and tinted the
+   card's own colours. */
 .holo-foil {
   position: absolute;
   inset: 0;
@@ -77,21 +80,14 @@
   opacity: var(--holo-opacity, 0);
   transition: opacity 220ms var(--ease-out);
   background:
-    radial-gradient(
-      circle at var(--holo-x, 50%) var(--holo-y, 50%),
-      rgba(255, 255, 255, 0.55),
-      rgba(255, 255, 255, 0) 42%
+    linear-gradient(
+      115deg,
+      rgb(255 247 228 / 0) calc(var(--holo-x, 50%) - 18%),
+      rgb(255 247 228 / 0.95) var(--holo-x, 50%),
+      rgb(255 247 228 / 0) calc(var(--holo-x, 50%) + 18%)
     ),
-    conic-gradient(
-      from 90deg at var(--holo-x, 50%) var(--holo-y, 50%),
-      rgba(255, 0, 128, 0.35),
-      rgba(255, 214, 0, 0.35),
-      rgba(0, 255, 153, 0.35),
-      rgba(0, 179, 255, 0.35),
-      rgba(163, 0, 255, 0.35),
-      rgba(255, 0, 128, 0.35)
-    );
-  mix-blend-mode: color-dodge;
+    radial-gradient(circle at var(--holo-x, 50%) var(--holo-y, 50%), rgb(255 247 228 / 0.5), rgb(255 247 228 / 0) 40%);
+  mix-blend-mode: overlay;
 }
 
 /* ── Turning to another tab (App) ─────────────────────────
