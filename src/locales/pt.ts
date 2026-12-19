@@ -78,6 +78,7 @@ const pt = {
       usd: 'USD',
       viewMode: 'Visualização',
       visualEffects: 'Efeitos visuais',
+      visualEffectsHint: 'Páginas virando, réguas douradas, o reflexo das raras',
       continue: 'Continuar'
     },
     search: {

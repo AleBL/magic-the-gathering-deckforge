@@ -78,6 +78,7 @@ const es = {
       usd: 'USD',
       viewMode: 'Visualización',
       visualEffects: 'Efectos visuales',
+      visualEffectsHint: 'Páginas que pasan, filetes dorados, el brillo de las raras',
       continue: 'Continuar'
     },
     search: {

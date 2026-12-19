@@ -22,6 +22,7 @@ import {
   LuSettings2,
   LuSlidersHorizontal,
   LuSquarePen,
+  LuSwords,
   LuTag,
   LuTrash2,
   LuX
@@ -33,6 +34,7 @@ import { downloadAsJson } from '../../services/fileDownload';
 import { buildShareUrl } from '../../services/deckShare';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
+import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import type { PendingAction } from '../../store/useDeckStore';
 import type { IconType } from 'react-icons';
 
@@ -171,6 +173,15 @@ function DeckMoreMenuPanel({
           {t('deck.versionHistory')}
         </button>
       ) : null}
+      <button
+        type="button"
+        role="menuitem"
+        onClick={item(() => emitAppEvent(APP_EVENTS.openLifeCounter))}
+        className={MENU_ITEM}
+      >
+        <LuSwords className="text-fg-muted shrink-0" />
+        {t('lifeCounter.title')}
+      </button>
       {manageActions.length > 0 ? (
         <button
           type="button"

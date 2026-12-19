@@ -13,12 +13,14 @@ import {
   LuPrinter,
   LuSave,
   LuSquarePen,
+  LuSwords,
   LuWandSparkles
 } from 'react-icons/lu';
 import { PendingAction, useDeckStore } from '../../store/useDeckStore';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import BottomSheet from '../ui/BottomSheet';
 import { AppTab } from '../../types';
+import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 
 interface MobilePageMenuProps {
   activeTab: AppTab;
@@ -30,7 +32,9 @@ interface PageMenuItem {
   key: string;
   label: string;
   icon: React.ReactNode;
-  action: PendingAction;
+  /** A page action, run by the screen that owns it; or `run` for one that is not the page's. */
+  action?: PendingAction;
+  run?: () => void;
   group: PageMenuGroup;
   disabled?: boolean;
 }
@@ -191,9 +195,23 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
     ];
   }
 
-  const handleItemClick = (action: PendingAction) => {
+  // The life counter, the one tool for the table, a tap from the deck on a phone: it used to be
+  // three taps away inside the settings.
+  items = [
+    ...items,
+    {
+      key: 'life-counter',
+      label: t('lifeCounter.title'),
+      icon: <LuSwords />,
+      run: () => emitAppEvent(APP_EVENTS.openLifeCounter),
+      group: 'use'
+    }
+  ];
+
+  const handleItemClick = (item: PageMenuItem) => {
     setIsOpen(false);
-    dispatchPendingAction(action);
+    if (item.run) item.run();
+    else if (item.action) dispatchPendingAction(item.action);
   };
 
   // Only the deck tab has page actions. Search already shows its filters button next to
@@ -233,7 +251,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
                     key={item.key}
                     type="button"
                     disabled={item.disabled}
-                    onClick={() => handleItemClick(item.action)}
+                    onClick={() => handleItemClick(item)}
                     className="flex items-center gap-3 w-full min-h-11 px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-fg hover:bg-surface-2 active:scale-[0.99] transition duration-150 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <span className="text-fg-muted shrink-0 w-5 flex justify-center" aria-hidden="true">
