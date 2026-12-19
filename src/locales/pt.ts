@@ -350,7 +350,7 @@ const pt = {
       editingDeck: 'Editando o deck',
       emptyDeck: 'Seu deck está vazio',
       export: 'Exportar',
-      exportAllDecks: 'Exportar Todos os Decks',
+      exportAllDecks: 'Exportar todos os decks',
       groupBy: 'Agrupar por',
       groupCmc: 'Por valor de mana',
       groupColor: 'Por cor',
@@ -362,7 +362,7 @@ const pt = {
       importDeckFile: 'Importar um arquivo (.json, .dec)',
       importError: 'Erro ao importar algumas cartas. Verifique os nomes.',
       importExport: 'Importar / Exportar',
-      importTextList: 'Importar Lista de Texto',
+      importTextList: 'Importar lista de texto',
       importTextListTitle: 'Importar Deck em Texto',
       importedDeckName: 'Deck importado',
       importing: 'Importando cartas...',
@@ -679,7 +679,7 @@ const pt = {
       setAsCommander: 'Definir como comandante',
       setLabel: 'Coleção',
       updateArt: 'Atualizar arte',
-      viewCardDetails: 'Ver Detalhes da Carta'
+      viewCardDetails: 'Ver detalhes da carta'
     },
     land: {
       forest: 'Floresta',
@@ -733,7 +733,7 @@ const pt = {
       landsAvailable: 'Fontes',
       manaBaseExplanation:
         'Esta análise calcula a quantidade ideal de fontes de mana colorida com base nos símbolos exigidos pelas cartas no deck. Utiliza um modelo matemático proporcional à sua devoção.',
-      playout: 'Simulação Turno a Turno',
+      playout: 'Simulação turno a turno',
       playoutRerun: 'Simular de novo',
       playoutExplanation:
         'Joga o deck sozinho {{runs}} vezes até o turno {{turns}}, com mulligan de Londres e acompanhando quais cores estão em jogo. O Diagnóstico acima avalia sua mão inicial; aqui você vê o que acontece depois que ela é mantida.',
@@ -758,11 +758,11 @@ const pt = {
       playoutCaveat:
         'O texto das cartas não é lido, então aceleração, rituais, compra e terrenos que entram virados contam como cartas comuns. Leia como o mana se comporta, não como o deck joga.',
       playoutTooSmall: 'Adicione ao menos sete cartas para simular uma mão inicial',
-      manaBaseOptimizer: 'Otimizador de Base de Mana',
+      manaBaseOptimizer: 'Otimizador da base de mana',
       manaBaseWarning:
         'Aviso: Adicionar estes terrenos fará o deck ter {{finalSize}} cartas (limite de {{limit}}). Recomendamos remover {{removeCount}} mágicas para otimizar o deck.',
       manaCurve: 'Curva de Mana',
-      manaPipAnalysis: 'Análise de Símbolos de Mana',
+      manaPipAnalysis: 'Análise de símbolos de mana',
       manaPipAnalysisDesc:
         'Compara a quantidade de símbolos de cada cor no custo das suas mágicas com a quantidade de fontes de mana (terrenos) daquela cor.',
       percentage: 'Porcentagem',
@@ -934,9 +934,9 @@ const pt = {
       printRealSize: 'Imprimir tamanho real (63mm x 88mm)',
       printSpacing: 'Espaçamento entre Cartas',
       printZoneAll: 'Todas as Cartas',
-      printZoneMainTokens: 'Deck Principal + Fichas',
+      printZoneMainTokens: 'Deck principal + fichas',
       printZoneTokens: 'Apenas fichas',
-      realSizeGuaranteed: 'Proxy - Tamanho Real Oficial',
+      realSizeGuaranteed: 'Proxy - tamanho real oficial',
       scaleOption: 'Escala para 100%',
       selectZoneToPrint: 'Zona para Imprimir',
       spacingLarge: 'Grande',
@@ -1090,9 +1090,9 @@ const pt = {
       tapUntap: 'Virar / Desvirar',
       tapped: 'Virado',
       tappedCardLog: 'Virou {{name}}',
-      toLibraryBottom: 'Para o Fundo do Grimório',
-      toLibraryPosition: 'Para Posição no Grimório...',
-      toLibraryTop: 'Para o Topo do Grimório',
+      toLibraryBottom: 'Para o fundo do grimório',
+      toLibraryPosition: 'Para uma posição no grimório...',
+      toLibraryTop: 'Para o topo do grimório',
       toggleFaceDown: 'Virar para Baixo',
       toggleFaceUp: 'Virar para Cima',
       toggleLogPanel: 'Exibir/Ocultar log',

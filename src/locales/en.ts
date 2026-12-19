@@ -1086,7 +1086,7 @@ const en = {
       tapped: 'Tapped',
       tappedCardLog: 'Tapped {{name}}',
       toLibraryBottom: 'To bottom of library',
-      toLibraryPosition: 'To Position in Library...',
+      toLibraryPosition: 'To a position in library...',
       toLibraryTop: 'To top of library',
       toggleFaceDown: 'Turn face down',
       toggleFaceUp: 'Turn face up',
