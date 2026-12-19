@@ -1294,12 +1294,22 @@ html.dark .deck-header-cover {
 }
 
 /* How complete a set is: a gilt rule under its heading, filled to the share owned. */
+/* An edition in the collection (CollectionBySetView): a ruled entry, not a box. */
+.set-entry {
+  @apply border-b border-dotted border-line-strong;
+}
+
+.set-entry-head {
+  @apply flex w-full items-center gap-2 px-1 py-2.5 text-left transition-colors hover:bg-accent-soft;
+}
+
+/* How much of the set is here: a gilt rule along the entry, on a faint one for the rest. */
 .set-completion {
-  @apply h-[3px] bg-line;
+  @apply mx-1 mb-1.5 h-[3px] rounded-full bg-line;
 }
 
 .set-completion > span {
-  @apply block h-full bg-gilt;
+  @apply block h-full rounded-full bg-gilt;
 }
 
 .set-missing-link {

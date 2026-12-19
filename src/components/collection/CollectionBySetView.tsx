@@ -14,7 +14,8 @@ interface CollectionBySetViewProps {
 }
 
 /**
- * Collapsible sections, one per edition — the way a physical collection is actually filed.
+ * One ruled entry per edition, the way a physical collection is filed, with a gilt rule for how
+ * much of the set is here and the most complete sets first.
  *
  * Each set says how much of it is owned ("12 of 280 · 4%", by printing) once Scryfall's list of
  * sets has answered: one request for every set. Offline, or for a set it does not list, the
@@ -68,6 +69,17 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [entries]);
 
+  // Most complete first once the sets' sizes are known: the sets nearly finished are the ones
+  // to work on. Until then, and offline, by name.
+  const ordered = useMemo(() => {
+    if (!setSizes) return groups;
+    const shareOf = (group: (typeof groups)[number]) => {
+      const size = setSizes.get(group.code);
+      return size ? group.printings / size : -1;
+    };
+    return [...groups].sort((a, b) => shareOf(b) - shareOf(a) || a.name.localeCompare(b.name));
+  }, [groups, setSizes]);
+
   const toggle = (code: string) =>
     setCollapsed((current) => {
       const next = new Set(current);
@@ -77,22 +89,17 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
     });
 
   return (
-    <div className="flex flex-col gap-3">
-      {groups.map((group) => {
+    <div className="flex flex-col">
+      {ordered.map((group) => {
         const isOpen = !collapsed.has(group.code);
         const size = setSizes?.get(group.code);
         const share = size ? Math.min(1, group.printings / size) : null;
         return (
-          <section key={group.code} className="rounded-xl border border-line overflow-hidden">
-            <button
-              type="button"
-              onClick={() => toggle(group.code)}
-              aria-expanded={isOpen}
-              className="w-full flex items-center gap-2 px-3 py-2 bg-surface-2 hover:bg-surface-2 transition-colors"
-            >
+          <section key={group.code} className="set-entry">
+            <button type="button" onClick={() => toggle(group.code)} aria-expanded={isOpen} className="set-entry-head">
               <LuLayers className="text-accent text-xs shrink-0" />
-              <span className="font-semibold text-sm text-fg truncate">{group.name}</span>
-              <span className="text-xs uppercase text-fg-muted shrink-0">{group.code}</span>
+              <span className="font-book text-[16px] text-fg truncate">{group.name}</span>
+              <span className="font-display text-xs text-fg-muted shrink-0">{group.code}</span>
               <span className="ml-auto text-xs font-semibold text-fg-muted tabular-nums shrink-0">
                 {size && share !== null
                   ? t('collection.setCompletion', {
