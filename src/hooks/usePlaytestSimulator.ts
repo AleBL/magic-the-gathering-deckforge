@@ -18,7 +18,7 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
   const log = usePlaytestLog();
   const { logAction } = log;
   const zones = usePlaytestZones();
-  const life = usePlaytestLife(logAction);
+  const life = usePlaytestLife(log.logLife);
   const turnState = usePlaytestTurn(zones, logAction);
   const history = usePlaytestHistory({
     zones,

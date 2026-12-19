@@ -1012,7 +1012,7 @@ const pt = {
       libraryBottom: 'Fundo do Grimório',
       libraryPositionLog: 'Colocou {{name}} na posição {{pos}} do grimório',
       life: 'Vida',
-      lifeChangedLog: 'Vida alterada: {{from}} -> {{to}}',
+      lifeChangedLog: 'Vida {{from}} → {{to}} ({{delta}})',
       loseLife: 'Perder 1 vida',
       gainLife: 'Ganhar 1 vida',
       mulliganCount: 'Mulligans',

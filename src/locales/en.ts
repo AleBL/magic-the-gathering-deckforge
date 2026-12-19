@@ -1007,7 +1007,7 @@ const en = {
       libraryBottom: 'Bottom of library',
       libraryPositionLog: 'Put {{name}} on library position {{pos}}',
       life: 'Life',
-      lifeChangedLog: 'Life total changed: {{from}} -> {{to}}',
+      lifeChangedLog: 'Life {{from}} → {{to}} ({{delta}})',
       loseLife: 'Lose 1 life',
       gainLife: 'Gain 1 life',
       mulliganCount: 'Mulligans',

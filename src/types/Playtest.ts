@@ -15,6 +15,8 @@ export interface LogEntry {
   id: string;
   text: string;
   timestamp: string;
+  /** A life change: consecutive ones merge into one line from the run's start to its end. */
+  life?: { from: number; to: number };
 }
 
 // Zone subsets derived from the canonical PlaytestZone so they never drift apart.

@@ -258,7 +258,23 @@ describe('usePlaytestSimulator — undo/redo', () => {
     // restore flag never reached the life effect.
     expect(result.current.gameLog.length).toBe(logAfterDamage + 1);
     // Matched on the numbers, which every locale renders the same way in this line.
-    expect(result.current.gameLog.filter((entry) => entry.text.includes('20 -> 17'))).toHaveLength(1);
+    expect(result.current.gameLog.filter((entry) => entry.text.includes('20 → 17'))).toHaveLength(1);
+  });
+
+  // A run of life changes is one line of the log, from its start to its end.
+  it('writes a run of life changes as one line, and none when it comes back to its start', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
+    act(() => result.current.startSimulation());
+    const before = result.current.gameLog.length;
+
+    act(() => result.current.setLifeTotal(19));
+    act(() => result.current.setLifeTotal(18));
+    act(() => result.current.setLifeTotal(15));
+    expect(result.current.gameLog.length).toBe(before + 1);
+    expect(result.current.gameLog.at(-1)?.text).toContain('20 → 15 (−5)');
+
+    act(() => result.current.setLifeTotal(20));
+    expect(result.current.gameLog.length).toBe(before);
   });
 
   it('drops the redone future once a new move is made after an undo', () => {

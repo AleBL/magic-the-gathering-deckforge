@@ -1016,7 +1016,7 @@ const es = {
       libraryBottom: 'Fondo de la Biblioteca',
       libraryPositionLog: 'Puso {{name}} en la posición {{pos}} de la biblioteca',
       life: 'Vida',
-      lifeChangedLog: 'Vida cambiada: {{from}} -> {{to}}',
+      lifeChangedLog: 'Vida {{from}} → {{to}} ({{delta}})',
       loseLife: 'Perder 1 vida',
       gainLife: 'Ganar 1 vida',
       mulliganCount: 'Mulligans',

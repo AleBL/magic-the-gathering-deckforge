@@ -58,7 +58,7 @@ const PlaytestBattlefieldCard = memo(
               }
             }}
             onContextMenu={(event) => onContextMenu(event, playtestId)}
-            className={`absolute w-full h-full rounded-xl overflow-hidden shadow-lg border bg-slate-900 cursor-pointer select-none transition duration-300 ${isTapped ? 'border-warning ring-2 ring-warning/40 rotate-90 scale-90' : 'border-slate-800 hover:border-accent/50'}`}
+            className={`absolute w-full h-full rounded-xl overflow-hidden shadow-lg border bg-slate-900 cursor-pointer select-none transition duration-300 ${isTapped ? 'border-line-strong rotate-90 scale-90' : 'border-line-strong hover:border-accent/50'}`}
           >
             {isFaceDown ? (
               <img src={cardBack} alt="Card Back" className="w-full h-full object-cover pointer-events-none" />
@@ -81,7 +81,8 @@ const PlaytestBattlefieldCard = memo(
             )}
 
             {isTapped && (
-              <div className="absolute top-1.5 right-1.5 bg-warning text-on-warning text-xs font-semibold px-1 rounded shadow">
+              // The turn says it; the word is for whoever cannot see the angle. Not an alert.
+              <div className="absolute top-1.5 right-1.5 bg-chrome/85 text-on-chrome text-xs font-semibold px-1 rounded">
                 {t('playtest.tapped')}
               </div>
             )}

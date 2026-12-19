@@ -1,9 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { startingLifeTotal } from '../../utils/playtestBoard';
-import { LogAction } from './usePlaytestLog';
+import { LogLife } from './usePlaytestLog';
 
-export function usePlaytestLife(logAction: LogAction) {
+/** "−15" or "+3": the run's net change, with a true minus sign. */
+const signed = (delta: number): string => (delta < 0 ? `−${Math.abs(delta)}` : `+${delta}`);
+
+export function usePlaytestLife(logLife: LogLife) {
   const { t } = useTranslation();
   const [lifeTotal, setLifeTotal] = useState(startingLifeTotal());
   const [previousLifeTotal, setPreviousLifeTotal] = useState<number | null>(null);
@@ -28,10 +31,12 @@ export function usePlaytestLife(logAction: LogAction) {
       return;
     }
     if (previousLifeTotal !== null && previousLifeTotal !== lifeTotal) {
-      logAction(t('playtest.lifeChangedLog', { from: previousLifeTotal, to: lifeTotal }));
+      logLife(previousLifeTotal, lifeTotal, (from, to) =>
+        t('playtest.lifeChangedLog', { from, to, delta: signed(to - from) })
+      );
     }
     setPreviousLifeTotal(lifeTotal);
-  }, [lifeTotal, previousLifeTotal, logAction, t]);
+  }, [lifeTotal, previousLifeTotal, logLife, t]);
 
   return { lifeTotal, setLifeTotal, restoreLifeTotal, resetLife, logLifeChange };
 }
