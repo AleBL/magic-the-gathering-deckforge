@@ -1631,3 +1631,36 @@ html[data-visual-effects='off'] .binder-turn-previous {
 .doctor-why > p {
   @apply max-w-prose text-fg-secondary;
 }
+
+/* An empty or failed page (EmptyState, ErrorState): a note in the book's hand, centred, the
+   title in Cinzel rubric over a short gilt rule, one line, then the ways on. */
+@layer components {
+  .state-note {
+    @apply mx-auto flex max-w-xl flex-col items-center gap-3 px-4 py-16 text-center sm:py-20;
+  }
+
+  .state-note-icon {
+    @apply text-2xl text-gilt;
+  }
+
+  .state-note-title {
+    @apply font-display text-xl leading-tight text-accent text-balance;
+  }
+
+  .state-note-rule {
+    @apply block h-px w-16 bg-gilt;
+  }
+
+  .state-note-line {
+    @apply max-w-prose text-base text-fg-secondary text-pretty;
+  }
+
+  .state-note-actions {
+    @apply mt-2 flex flex-wrap items-center justify-center gap-2;
+  }
+}
+
+/* Offline (OfflineIndicator): a small seal on the felt beside the settings, not a band. */
+.offline-seal {
+  @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-chrome-accent/40 px-2.5 text-xs font-medium text-on-chrome;
+}

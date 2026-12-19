@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { LuLayers, LuPackageOpen, LuSearch } from 'react-icons/lu';
 import { AppTab } from '../../types';
 import Header from './Header';
-import OfflineIndicator from '../ui/OfflineIndicator';
 import ToastStack from '../ui/Toast';
 import CustomDialog from '../ui/CustomDialog';
 import CommandPalette from '../ui/CommandPalette';
@@ -71,8 +70,13 @@ export default function RootLayout({
         {t('common.skipToContent')}
       </a>
       {isLifeCounterOpen ? <LifeCounter onClose={() => setIsLifeCounterOpen(false)} /> : null}
-      {!isOnline && <OfflineIndicator />}
-      <Header activeTab={activeTab} setActiveTab={setActiveTab} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
+      <Header
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        isOnline={isOnline}
+        isDarkMode={isDarkMode}
+        setIsDarkMode={setIsDarkMode}
+      />
 
       <main id="main-content" tabIndex={-1} className="main-content">
         {children}

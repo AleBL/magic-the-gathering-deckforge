@@ -23,10 +23,33 @@ import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingA
 import { useCollectionOwnership, OwnershipFilter } from '../../hooks/useCollectionOwnership';
 import ErrorState from '../ui/ErrorState';
 import EmptyState from '../ui/EmptyState';
-import { APP_EVENTS, onAppEvent } from '../../constants/appEvents';
+import { APP_EVENTS, emitAppEvent, onAppEvent } from '../../constants/appEvents';
+import useOnlineStatus from '../../hooks/useOnlineStatus';
 import { useDeckStore } from '../../store/useDeckStore';
 import { DeckFormatType } from '../../types/enums';
 import { formatLabelKey } from '../../utils/formatLabel';
+
+/**
+ * A failed search. Offline, in an offline-first app, it says so and points to what works without
+ * the network, the collection and the decks, instead of a bare "Error" with a retry.
+ */
+function SearchErrorNote({ error, onRetry }: { error: string; onRetry: () => void }) {
+  const { t } = useTranslation();
+  const isOnline = useOnlineStatus();
+  if (isOnline) return <ErrorState title={t('common.errorTitle')} message={error} onRetry={onRetry} />;
+  return (
+    <ErrorState
+      title={t('search.offlineTitle')}
+      message={error}
+      note={t('search.offlineMessage')}
+      onRetry={onRetry}
+      actions={[
+        { label: t('search.offlineCollection'), onClick: () => emitAppEvent(APP_EVENTS.navigateTab, 'collection') },
+        { label: t('search.offlineDecks'), onClick: () => emitAppEvent(APP_EVENTS.navigateTab, 'deck') }
+      ]}
+    />
+  );
+}
 
 interface CardSearchProps {
   onAddToDeck?: (card: Card) => void;
@@ -280,11 +303,7 @@ function CardSearch({
           )}
 
           {!isLoadingInitial && error && (
-            <ErrorState
-              title={t('common.errorTitle')}
-              message={error}
-              onRetry={() => loadFirstPage(buildQuery(searchQuery))}
-            />
+            <SearchErrorNote error={error} onRetry={() => loadFirstPage(buildQuery(searchQuery))} />
           )}
 
           {!isLoadingInitial && !error && visibleCards.length === 0 && (

@@ -3,16 +3,18 @@ import { LuLayers, LuPackageOpen, LuSearch } from 'react-icons/lu';
 import { BrandMark } from './BrandMark';
 import ProfileMenu from './ProfileMenu';
 import MobilePageMenu from './MobilePageMenu';
+import OfflineIndicator from '../ui/OfflineIndicator';
 import { AppTab } from '../../types';
 
 interface HeaderProps {
   activeTab: AppTab;
   setActiveTab: (tab: AppTab) => void;
+  isOnline: boolean;
   isDarkMode: boolean;
   setIsDarkMode: (val: boolean) => void;
 }
 
-function Header({ activeTab, setActiveTab, isDarkMode, setIsDarkMode }: HeaderProps) {
+function Header({ activeTab, setActiveTab, isOnline, isDarkMode, setIsDarkMode }: HeaderProps) {
   const { t } = useTranslation();
 
   return (
@@ -55,6 +57,7 @@ function Header({ activeTab, setActiveTab, isDarkMode, setIsDarkMode }: HeaderPr
           </button>
         </nav>
         <div className="header-actions">
+          {isOnline ? null : <OfflineIndicator />}
           <MobilePageMenu activeTab={activeTab} />
           <ProfileMenu isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
         </div>

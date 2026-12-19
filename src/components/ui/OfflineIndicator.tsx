@@ -1,18 +1,18 @@
 import { useTranslation } from 'react-i18next';
-import { LuTriangleAlert } from 'react-icons/lu';
+import { LuWifiOff } from 'react-icons/lu';
 
+/**
+ * A small seal on the desk beside the settings while the network is away. It used to be a
+ * yellow band across the top of the app, an alarm for an app that works offline by design.
+ */
 function OfflineIndicator() {
   const { t } = useTranslation();
 
   return (
-    <div
-      className="flex items-center justify-center gap-2 py-1.5 px-3 text-xs font-semibold text-on-warning bg-warning shrink-0"
-      role="status"
-      aria-live="polite"
-    >
-      <LuTriangleAlert className="text-xs shrink-0" />
-      <span>{t('common.offlineIndicator')}</span>
-    </div>
+    <span className="offline-seal" role="status" aria-live="polite" title={t('common.offlineSealHint')}>
+      <LuWifiOff className="shrink-0" aria-hidden="true" />
+      <span className="max-sm:sr-only">{t('common.offlineIndicator')}</span>
+    </span>
   );
 }
 
