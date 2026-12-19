@@ -1116,7 +1116,9 @@ html.dark .deck-header-cover {
 }
 
 .analysis-chapter + .analysis-chapter::before {
-  content: '·';
+  /* Empty alt text: the point is seen, not read, so a chapter's name stays its own ("Games",
+     not "· Games"). */
+  content: '·' / '';
   position: absolute;
   left: -0.2em;
   color: var(--color-gilt);
