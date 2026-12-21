@@ -67,14 +67,18 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
         </div>
       </div>
 
-      <ul className="flex gap-2 overflow-x-auto pb-1" aria-label={t('stats.sampleHand')}>
+      <ul
+        className="sample-hand"
+        style={{ '--hand-n': cards.length } as React.CSSProperties}
+        aria-label={t('stats.sampleHand')}
+      >
         {cards.map((card, index) => (
-          <li key={`${card.instanceId ?? card.id}-${index}`} className="shrink-0">
+          <li key={`${card.instanceId ?? card.id}-${index}`}>
             <img
-              src={getCardItemImageUrl(card, 'small')}
+              src={getCardItemImageUrl(card, 'large')}
               alt={card.name}
               loading="lazy"
-              className={`w-24 aspect-[5/7] rounded-md border object-cover ${
+              className={`aspect-[5/7] w-full rounded-[4.5%/3.2%] border object-cover ${
                 index >= handSize(hand) ? 'border-accent' : 'border-line'
               }`}
             />

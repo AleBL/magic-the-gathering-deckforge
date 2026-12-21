@@ -15,6 +15,9 @@ test.describe('sample hand', () => {
 
     const hand = appPage.getByRole('list', { name: 'Sample hand' });
     await expect(hand.getByRole('listitem')).toHaveCount(7);
+    // The hand is all this chapter shows, so its cards are large enough to read.
+    const card = (await hand.getByRole('img').first().boundingBox())!;
+    expect(card.width).toBeGreaterThan(180);
 
     await appPage.getByRole('button', { name: 'Mulligan to 6' }).click();
     await expect(hand.getByRole('listitem')).toHaveCount(6);

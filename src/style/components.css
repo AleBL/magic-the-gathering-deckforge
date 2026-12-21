@@ -1720,3 +1720,17 @@ html[data-visual-effects='off'] .binder-turn-previous {
     @apply text-on-chrome-muted;
   }
 }
+
+/* The sample hand's cards, as large as the page lets them be: at least 188px, two abreast on a
+   phone, and no wider than a card is worth when only one or two are left. */
+.sample-hand {
+  @apply grid gap-3.5;
+  max-width: calc(var(--hand-n, 7) * 18.5rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.75rem), 1fr));
+}
+
+@media (max-width: 639px) {
+  .sample-hand {
+    @apply grid-cols-2 gap-2.5;
+  }
+}
