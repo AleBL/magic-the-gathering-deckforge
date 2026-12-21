@@ -740,7 +740,7 @@ const es = {
       playout: 'Simulación turno a turno',
       playoutRerun: 'Simular de nuevo',
       playoutExplanation:
-        'Juega el mazo en solitario {{runs}} veces hasta el turno {{turns}}, con mulligan de Londres y siguiendo qué colores están en juego. El Diagnóstico de arriba evalúa tu mano inicial; aquí ves qué pasa después de quedártela.',
+        'Juega el mazo en solitario {{runs}} veces hasta el turno {{turns}}, con mulligan de Londres y siguiendo qué colores están en juego. El capítulo Diagnóstico evalúa tu mano inicial; aquí ves qué pasa después de quedártela.',
       playoutMulligan: 'Tasa de mulligan',
       playoutMulliganHelp:
         'En cuántas partidas se devolvió la mano inicial de siete — una mano se conserva con 2 a 5 tierras.',

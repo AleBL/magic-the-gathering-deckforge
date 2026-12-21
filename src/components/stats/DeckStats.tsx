@@ -80,8 +80,8 @@ function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredC
   // single focus, and the price sat at the bottom of a long scroll inside a closed block.
   return (
     <div className="deck-stats-container">
-      {/* The chapters as one ruled line of the book's contents, the open one in rubric; on a
-          phone, where six names wrapped to three lines of pills, a chooser. */}
+      {/* The chapters as one segmented row; on a phone, where six names wrapped to three lines
+          of pills, a chooser. */}
       <nav className="analysis-chapters max-sm:hidden!" aria-label={t('stats.chapters')}>
         {chapterItems.map(({ id, label }) => (
           <button

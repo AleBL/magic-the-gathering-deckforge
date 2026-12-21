@@ -734,7 +734,7 @@ const en = {
       playout: 'Turn-by-turn simulation',
       playoutRerun: 'Simulate again',
       playoutExplanation:
-        'Plays the deck alone {{runs}} times through turn {{turns}}, taking London mulligans and tracking which colors are in play. The Deck Doctor above scores your opening hand; this shows what happens after you keep it.',
+        'Plays the deck alone {{runs}} times through turn {{turns}}, taking London mulligans and tracking which colors are in play. The Diagnosis chapter scores your opening hand; this shows what happens after you keep it.',
       playoutMulligan: 'Mulligan rate',
       playoutMulliganHelp: 'Share of games where the opening seven was thrown back — a hand is kept with 2 to 5 lands.',
       playoutStalled: 'Stuck on 2 lands',

@@ -737,7 +737,7 @@ const pt = {
       playout: 'Simulação turno a turno',
       playoutRerun: 'Simular de novo',
       playoutExplanation:
-        'Joga o deck sozinho {{runs}} vezes até o turno {{turns}}, com mulligan de Londres e acompanhando quais cores estão em jogo. O Diagnóstico acima avalia sua mão inicial; aqui você vê o que acontece depois que ela é mantida.',
+        'Joga o deck sozinho {{runs}} vezes até o turno {{turns}}, com mulligan de Londres e acompanhando quais cores estão em jogo. O capítulo Diagnóstico avalia sua mão inicial; aqui você vê o que acontece depois que ela é mantida.',
       playoutMulligan: 'Taxa de mulligan',
       playoutMulliganHelp:
         'Em quantos jogos a mão inicial de sete foi devolvida — uma mão é mantida quando tem de 2 a 5 terrenos.',

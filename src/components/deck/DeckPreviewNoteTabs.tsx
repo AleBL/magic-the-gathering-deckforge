@@ -55,7 +55,7 @@ export function DeckPreviewNoteTabs({
 
   return (
     <div className="deck-content-tab-bar">
-      <div role="tablist" aria-label={t('deck.sectionsLabel')} className="flex gap-4">
+      <div role="tablist" aria-label={t('deck.sectionsLabel')} className="flex gap-1.5">
         <button {...tabProps('cards', onSelectCardsTab)}>
           <LuLayers className="text-sm" aria-hidden="true" /> {t('deck.tabCards')}
         </button>

@@ -9,17 +9,21 @@
    ─────────────────────────────────────────────────────────── */
 
 .deck-content-tab-bar {
-  @apply flex flex-wrap border-b border-line mb-4 text-sm gap-4 select-none;
+  @apply flex flex-wrap border-b-2 border-gilt mb-5 select-none;
 }
 
-/* A text tab on a hairline: the active one takes the ink colour and a 2px vermilion rule, the
-   rest stay secondary. */
+/* The deck's pages as folder tabs on a gilt rule: the open one is the page's own colour, edged in
+   gilt, and covers the rule under it. As text over a hairline they did not read as tabs. */
 .deck-content-tab {
-  @apply relative -mb-px py-2 min-h-11 sm:min-h-0 whitespace-nowrap border-b-2 border-transparent flex items-center gap-1.5 cursor-pointer text-fg-secondary hover:text-fg transition-colors duration-150;
+  @apply relative min-h-11 px-3.5 sm:px-5.5 py-2 whitespace-nowrap rounded-t-lg border-2 border-b-0 border-transparent bg-surface-2 flex items-center gap-2 cursor-pointer text-[17px] font-medium text-fg-secondary hover:text-fg transition-colors duration-150;
 }
 
 .deck-content-tab-active {
-  @apply border-accent text-fg font-medium;
+  @apply -mb-0.5 border-gilt bg-surface-1 text-fg font-semibold;
+}
+
+.deck-content-tab-active svg {
+  @apply text-accent;
 }
 
 /* ── Option Toggle Button (View Mode / Group By / Sort By) ──
@@ -1105,43 +1109,18 @@ html.dark .deck-header-cover {
   @apply block p-4 sm:p-6;
 }
 
-/* The analysis's chapters: one ruled line of the book's contents, the names apart by gilt
-   points, the open one in rubric over a rubric rule (as the open deck in the contents). */
+/* The analysis's chapters, one level under the deck's pages: the app's segmented look, the open
+   one on the selection's sea green. */
 .analysis-chapters {
-  @apply mb-7 flex flex-wrap items-center gap-y-1 border-b border-line-strong;
+  @apply mb-6 inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-line bg-surface-2 p-1;
 }
 
 .analysis-chapter {
-  @apply relative min-h-10 px-2.5 font-book text-[16px] text-fg-secondary transition-colors hover:text-fg;
-}
-
-.analysis-chapter + .analysis-chapter::before {
-  /* Empty alt text: the point is seen, not read, so a chapter's name stays its own ("Games",
-     not "· Games"). */
-  content: '·' / '';
-  position: absolute;
-  left: -0.2em;
-  color: var(--color-gilt);
-  pointer-events: none;
-}
-
-.analysis-chapter::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0.625rem;
-  bottom: -1px;
-  height: 2px;
-  background: var(--color-accent);
-  transform: scaleX(0);
-  transition: transform 200ms var(--ease-out);
+  @apply min-h-10 rounded-lg border border-transparent px-4 text-base font-medium text-fg-secondary transition-colors hover:text-fg;
 }
 
 .analysis-chapter[aria-pressed='true'] {
-  @apply text-accent;
-}
-
-.analysis-chapter[aria-pressed='true']::after {
-  transform: scaleX(1);
+  @apply border-select bg-select-soft text-fg;
 }
 
 /* In the components layer: its `flex` must yield to the `sm:hidden` on the element. */
