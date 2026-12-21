@@ -55,7 +55,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
         </span>
         {/* fg-muted drops under 4.5:1 on the dark warning tint; secondary holds on both. */}
         {/* On a phone the line keeps to the count and the shopping list. */}
-        <span className="text-xs text-fg-secondary max-sm:hidden">
+        <span className="deck-gap-owned text-xs text-fg-secondary max-sm:hidden">
           {t('collection.deckOwnedOf', { owned: gap.totalOwned, total: gap.totalNeeded })}
         </span>
         {!complete && missingRows.length > 0 ? (

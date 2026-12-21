@@ -61,7 +61,7 @@ function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: D
           <span className="font-medium text-fg shrink-0">
             {validation.isValid ? t('validation.validFor', { format }) : t('validation.invalidFor', { format })}
           </span>
-          {summary ? <span className="text-fg-secondary">{summary}</span> : null}
+          {summary ? <span className="validation-summary text-fg-secondary">{summary}</span> : null}
           {validation.errors.length > 1 ? (
             <span className="shrink-0 text-fg-muted">
               {t('validation.moreIssues', { count: validation.errors.length - 1 })}

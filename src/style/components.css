@@ -930,6 +930,27 @@ html.dark .deck-header-cover {
   font-style: italic;
 }
 
+/* Both notes share a line where each keeps a readable width; an open one takes the whole line. */
+.deck-notices {
+  @apply mb-4 flex flex-wrap gap-x-8 gap-y-2 empty:hidden;
+  container-type: inline-size;
+}
+
+.deck-notices > * {
+  @apply flex-[1_1_27rem] content-center;
+}
+
+.deck-notices > :has([aria-expanded='true']) {
+  @apply basis-full;
+}
+
+/* Sharing the line, each keeps to its first words until there is room for the rest. */
+@container (min-width: 56rem) and (max-width: 70rem) {
+  .deck-notices > :not(:only-child, :has([aria-expanded='true'])) :is(.validation-summary, .deck-gap-owned) {
+    display: none;
+  }
+}
+
 /* A commander row's edit buttons take no room until the row is hovered or focused, so the name
    keeps it; on touch, where nothing hovers, they always show. */
 .commander-row-actions {
