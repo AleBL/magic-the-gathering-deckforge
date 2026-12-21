@@ -427,7 +427,6 @@ function CollectionManager() {
                   size={cardSize}
                   scrollRef={scrollRef}
                   showCollectionControls
-                  showPrintingBadge
                   englishPrices={englishPrices}
                 />
               ) : viewMode === 'list' ? (

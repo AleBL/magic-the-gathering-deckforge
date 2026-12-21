@@ -103,8 +103,8 @@ test.describe('collection tab', () => {
     await appPage.getByRole('button', { name: 'My Collection' }).click();
 
     // One row per printing, each labelled — and the language only when it is not English.
-    await expect(appPage.getByText('m10', { exact: true })).toBeVisible();
-    await expect(appPage.getByText('lea · pt', { exact: true })).toBeVisible();
+    await expect(appPage.getByText(/^M10 · Common$/)).toBeVisible();
+    await expect(appPage.getByText(/^LEA PT · Common$/)).toBeVisible();
 
     // 15 copies across 2 printings, valued independently: 10 × $2 + 5 × $9.
     await expect(appPage.getByText('15')).toBeVisible();

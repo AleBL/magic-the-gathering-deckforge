@@ -35,8 +35,6 @@ interface CardItemProps {
   collectionReadOnly?: boolean;
   /** Search results with the add bar under them (CardGrid) drop the hover "+". */
   hideHoverAdd?: boolean;
-  /** Set code, plus language when not English — two printings differ only by art otherwise. */
-  showPrintingBadge?: boolean;
   /** Lets a (non-deck) search result be dragged into the deck editor. Emits the
    *  full card as JSON under a custom MIME so it never collides with the
    *  zone-move drag (which carries only the deck card id via `text/plain`). */
@@ -63,7 +61,6 @@ function CardItem({
   showCollectionControls = false,
   collectionReadOnly = false,
   hideHoverAdd,
-  showPrintingBadge = false,
   isAddDraggable = false
 }: CardItemProps) {
   const { t } = useTranslation();
@@ -197,13 +194,6 @@ function CardItem({
       {showCollectionControls && !isToken && (
         <CardCollectionControls card={card} variant="overlay" readOnly={collectionReadOnly} />
       )}
-
-      {showPrintingBadge && card.set ? (
-        <span className="absolute bottom-2 right-2 z-30 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
-          {card.set}
-          {card.lang && card.lang !== 'en' ? ` · ${card.lang}` : ''}
-        </span>
-      ) : null}
 
       <CardItemHoverControls
         card={card}

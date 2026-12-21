@@ -8,6 +8,8 @@ interface CardPrintCaptionProps {
   readonly card: Card;
   /** The English printing's prices, for a printing with none: absent while still asked for. */
   readonly englishPrices?: EnglishPrices | null;
+  /** Names the printing's language when it is not English: owned copies of a card can differ by it alone. */
+  readonly showLanguage?: boolean;
 }
 
 /**
@@ -15,7 +17,7 @@ interface CardPrintCaptionProps {
  * on the left, the price in gilt on the right, in the collection's currency. Building to a budget
  * or choosing between printings no longer means opening each card.
  */
-export function CardPrintCaption({ card, englishPrices }: CardPrintCaptionProps) {
+export function CardPrintCaption({ card, englishPrices, showLanguage = false }: CardPrintCaptionProps) {
   const { t } = useTranslation();
   const currency = useCollectionSettings((state) => state.currency);
 
@@ -40,7 +42,9 @@ export function CardPrintCaption({ card, englishPrices }: CardPrintCaptionProps)
         className="card-print-caption-set"
         title={`${card.set_name ?? card.set?.toUpperCase()} · ${t(`search.${card.rarity}`, { defaultValue: card.rarity })}`}
       >
-        {card.set?.toUpperCase()} · {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
+        {card.set?.toUpperCase()}
+        {showLanguage && card.lang && card.lang !== 'en' ? ` ${card.lang.toUpperCase()}` : ''} ·{' '}
+        {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
       </span>
       {price ? (
         <span className="card-print-caption-price" title={priceTitle}>

@@ -20,7 +20,6 @@ interface VirtualizedCardGridProps {
   /** The scrolling ancestor — `.workspace-body`, not the window. */
   scrollRef: RefObject<HTMLElement | null>;
   showCollectionControls?: boolean;
-  showPrintingBadge?: boolean;
   /** The collection's stored English prices, by card id: shown under a card with no price of its own. */
   englishPrices?: ReadonlyMap<string, EnglishPrices | null>;
 }
@@ -46,7 +45,6 @@ export default function VirtualizedCardGrid({
   size,
   scrollRef,
   showCollectionControls = false,
-  showPrintingBadge = false,
   englishPrices
 }: VirtualizedCardGridProps) {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -168,12 +166,7 @@ export default function VirtualizedCardGrid({
           >
             {cards.slice(start, start + columns).map((card, index) => (
               <div key={`${card.id}-${start + index}`} className="animate-fadeIn">
-                <CardItem
-                  card={card}
-                  size={size}
-                  showCollectionControls={showCollectionControls}
-                  showPrintingBadge={showPrintingBadge}
-                />
+                <CardItem card={card} size={size} showCollectionControls={showCollectionControls} />
                 {/* The card's name and printing under it, as in the search: in the small size the
                     name on the art cannot be read, and the value of a copy meant opening it. */}
                 {englishPrices ? (
@@ -181,7 +174,7 @@ export default function VirtualizedCardGrid({
                     <p className="collection-card-name" title={card.printed_name || card.name}>
                       {card.printed_name || card.name}
                     </p>
-                    <CardPrintCaption card={card} englishPrices={englishPrices.get(card.id) ?? null} />
+                    <CardPrintCaption card={card} englishPrices={englishPrices.get(card.id) ?? null} showLanguage />
                   </div>
                 ) : null}
                 {showCollectionControls ? <CardCollectionControls card={card} variant="bar" /> : null}

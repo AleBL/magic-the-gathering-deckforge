@@ -35,7 +35,6 @@ interface CardGridProps {
   /** Copies per card name in the open deck. */
   inDeckCounts?: ReadonlyMap<string, number>;
   addTargetName?: string | null;
-  showPrintingBadge?: boolean;
   isAddDraggable?: boolean;
   /** Search results: the printing and its price on a line under the card. */
   showPrintCaption?: boolean;
@@ -72,7 +71,6 @@ function CardGrid({
   showAddBar = false,
   inDeckCounts,
   addTargetName = null,
-  showPrintingBadge = false,
   isAddDraggable = false,
   showPrintCaption = false,
   englishPrices,
@@ -138,7 +136,6 @@ function CardGrid({
               showCollectionControls={showCollectionControls}
               collectionReadOnly={collectionReadOnly}
               hideHoverAdd={showAddBar}
-              showPrintingBadge={showPrintingBadge}
               isAddDraggable={isAddDraggable}
             />
             {count > 1 ? <span className="deck-stack-count-badge">{count}x</span> : null}
