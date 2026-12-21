@@ -182,3 +182,31 @@ test.describe('decks on a phone', () => {
     await expect(back).toBeHidden();
   });
 });
+
+test.describe('the settings menu on a short window', () => {
+  // It hung past the bottom edge with no way to scroll to its last entries.
+  test('scrolls to its last entry and closes with Escape', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 1280, height: 560 });
+    await appPage.goto('/');
+    const trigger = appPage.locator('.profile-menu-trigger');
+    await trigger.click();
+
+    const menu = appPage.locator('.profile-menu-panel');
+    await expect(menu).toBeVisible();
+    await expect
+      .poll(async () => {
+        const box = (await menu.boundingBox())!;
+        return box.y + box.height;
+      })
+      .toBeLessThanOrEqual(560);
+
+    const last = menu.getByRole('link').or(menu.getByRole('button')).or(menu.getByRole('menuitem')).last();
+    await last.scrollIntoViewIfNeeded();
+    const box = (await last.boundingBox())!;
+    expect(box.y + box.height, 'the last entry is out of reach').toBeLessThanOrEqual(560);
+
+    await appPage.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+});

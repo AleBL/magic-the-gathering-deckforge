@@ -3,6 +3,7 @@ import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { useTranslation } from 'react-i18next';
 import { LuChevronDown, LuSettings } from 'react-icons/lu';
 import { useVisualEffects } from '../../hooks/useVisualEffects';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import useInstallPrompt from '../../hooks/useInstallPrompt';
 import { PROFILE_MENU_LANGUAGES } from './profileMenuLanguages';
 import { ProfileMenuMainSection } from './ProfileMenuMainSection';
@@ -24,6 +25,7 @@ function ProfileMenu({ isDarkMode, setIsDarkMode }: ProfileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<'main' | 'about' | 'help' | 'language' | 'backup'>('main');
   const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -56,11 +58,17 @@ function ProfileMenu({ isDarkMode, setIsDarkMode }: ProfileMenuProps) {
     setActiveSection('main');
   };
 
+  useEscapeKey(() => {
+    closeMenu();
+    triggerRef.current?.focus();
+  }, isOpen);
+
   const backToMain = () => setActiveSection('main');
 
   return (
     <div className="profile-menu-wrapper" ref={menuRef}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={handleToggle}
         className="profile-menu-trigger"
@@ -79,7 +87,10 @@ function ProfileMenu({ isDarkMode, setIsDarkMode }: ProfileMenuProps) {
       </button>
 
       {isOpen ? (
-        <div className="profile-menu-panel animate-dropdownEnter origin-top-right z-[var(--z-modal)]" role="menu">
+        <div
+          className="profile-menu-panel custom-scrollbar animate-dropdownEnter origin-top-right z-[var(--z-modal)]"
+          role="menu"
+        >
           {activeSection === 'main' ? (
             <ProfileMenuMainSection
               isDarkMode={isDarkMode}

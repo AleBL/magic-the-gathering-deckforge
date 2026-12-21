@@ -541,7 +541,9 @@ html.dark .panel-header-sticky {
 }
 
 .profile-menu-panel {
-  @apply absolute right-0 top-full mt-2 w-72 rounded-2xl overflow-hidden border border-line z-[var(--z-modal)] origin-top-right;
+  @apply absolute right-0 top-full mt-2 w-72 rounded-2xl overflow-x-hidden overflow-y-auto overscroll-contain border border-line z-[var(--z-modal)] origin-top-right;
+  /* It hangs from the header, so what is left of the window below it is all it can take. */
+  max-height: calc(100dvh - 5rem);
   /* More opaque than the shared --glass-fill-* tokens: the dropdown sits
      over busy card art, so a stronger fill keeps its content readable. */
   background-color: color-mix(in srgb, var(--color-surface-1) 97%, transparent);
