@@ -836,7 +836,7 @@ const pt = {
       title: 'Diário de partidas',
       result: 'Resultado',
       opponent: 'Oponente',
-      opponentPlaceholder: 'Mono-vermelho, controle Azorius…',
+      opponentPlaceholder: 'ex. controle Azorius',
       onPlay: 'Comecei jogando',
       notes: 'Notas',
       logGame: 'Registrar partida',

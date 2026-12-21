@@ -839,7 +839,7 @@ const es = {
       title: 'Diario de partidas',
       result: 'Resultado',
       opponent: 'Rival',
-      opponentPlaceholder: 'Rojo mono, control Azorius…',
+      opponentPlaceholder: 'ej. control Azorius',
       onPlay: 'Empecé yo',
       notes: 'Notas',
       logGame: 'Registrar partida',

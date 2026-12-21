@@ -97,7 +97,7 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
             ))}
           </datalist>
         </label>
-        <label className="flex items-center gap-2 text-sm text-fg-secondary">
+        <label className="flex min-h-9 items-center gap-2 text-sm text-fg-secondary">
           <input type="checkbox" checked={onPlay} onChange={(event) => setOnPlay(event.target.checked)} />
           {t('matchLog.onPlay')}
         </label>
@@ -109,7 +109,7 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
             className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg"
           />
         </label>
-        <button type="submit" className="secondary-button">
+        <button type="submit" className="secondary-button sm:h-9">
           {t('matchLog.logGame')}
         </button>
       </form>

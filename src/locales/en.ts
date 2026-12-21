@@ -832,7 +832,7 @@ const en = {
       title: 'Match log',
       result: 'Result',
       opponent: 'Opponent',
-      opponentPlaceholder: 'Mono-red, Azorius control…',
+      opponentPlaceholder: 'e.g. Azorius control',
       onPlay: 'On the play',
       notes: 'Notes',
       logGame: 'Log game',
