@@ -210,3 +210,44 @@ test.describe('the settings menu on a short window', () => {
     await expect(trigger).toBeFocused();
   });
 });
+
+test.describe('an open deck on a phone', () => {
+  // The rows' text carried its own z-index out of the row and painted over the pinned buttons.
+  test('its rows pass under the Playtest and Edit bar', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 390, height: 844 });
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    const cards = Array.from({ length: 24 }, (_, index) => ({
+      id: `row-${index}`,
+      name: `Row Card ${index}`,
+      type_line: 'Instant',
+      cmc: 1,
+      rarity: 'common'
+    }));
+    await seedDecks(appPage, ['Long Deck'], cards);
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await appPage.locator('.deck-box').first().click();
+
+    const bar = appPage.locator('.deck-phone-actions');
+    await expect(bar).toBeVisible();
+    const row = appPage.locator('[data-deck-card-id="row-3"]');
+    await expect(row).toBeAttached();
+
+    const onTop = await row.evaluate((el) => {
+      const strip = document.querySelector('.deck-phone-actions')!;
+      const middle = (box: DOMRect) => box.top + box.height / 2;
+      let scroller = el.parentElement!;
+      while (scroller.scrollHeight <= scroller.clientHeight || getComputedStyle(scroller).overflowY === 'visible')
+        scroller = scroller.parentElement!;
+      scroller.scrollTop += middle(el.getBoundingClientRect()) - middle(strip.getBoundingClientRect());
+      const box = strip.getBoundingClientRect();
+      const under = el.getBoundingClientRect();
+      if (Math.abs(middle(box) - middle(under)) > 4) return 'the row never reached the bar';
+      return [0.1, 0.3, 0.5, 0.7, 0.9]
+        .map((x) => document.elementFromPoint(box.left + box.width * x, middle(box)))
+        .every((hit) => strip.contains(hit));
+    });
+    expect(onTop, 'a deck row paints over the bar').toBe(true);
+  });
+});

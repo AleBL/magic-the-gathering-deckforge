@@ -569,9 +569,10 @@ function DeckManager({ showToast }: DeckManagerProps) {
         )}
 
         {/* Phones: the deck's two main actions stay in reach of the thumb instead of behind the
-            page menu. The toolbars that carry them are hidden below `sm`. */}
+            page menu. The toolbars that carry them are hidden below `sm`. Above the layers the
+            cards use inside themselves (up to z-30), which painted over the buttons. */}
         {selectedDeck && !editingDeckId ? (
-          <div className="deck-phone-actions sm:hidden sticky bottom-0 z-[var(--z-raised)] flex gap-2 border-t border-line bg-surface-0 px-4 py-2">
+          <div className="deck-phone-actions sm:hidden sticky bottom-0 z-40 flex gap-2 border-t border-line bg-surface-0 px-4 py-2">
             <button
               type="button"
               className="secondary-button flex-1 h-11"
