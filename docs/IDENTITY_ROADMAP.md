@@ -110,6 +110,10 @@ there are more than two, with "Match system" as the first entry.
   growing out of the card clicked (M4, M6). Not built from the catalogue: the zone bookmarks
   and tabs sliding their selection like the segmented controls. Critique (25/40),
   captures and the comparison page in `.impeccable/review/round14/` and `.impeccable/review/tweaks8/`.
+- **Whole-app plan, round 15.** Left for later: a "Text size" setting (5S), which still breaks
+  parts of the layout. Passed over: the sample hand on one row of smaller cards (7A), and the
+  search's one-row tools at every width (8A), kept under 1280px and in the editor. Captures and
+  the comparison page in `.impeccable/review/tweaks9/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

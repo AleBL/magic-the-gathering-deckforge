@@ -126,19 +126,19 @@ Semantic size rungs on the Tailwind v4 `--text-*` namespace, each carrying a pai
 line-height and letter-spacing. They **add to** (never replace) the built-in
 `text-xs…text-9xl` scale.
 
-| Token            | Utility        | Size        | Leading | Tracking  | Usage                       |
-| ---------------- | -------------- | ----------- | ------- | --------- | --------------------------- |
-| `--text-display` | `text-display` | `1.875rem`  | `1.15`  | `-0.02em` | Hero/section display titles |
-| `--text-heading` | `text-heading` | `1.25rem`   | `1.3`   | `-0.01em` | Modal/panel titles          |
-| `--text-body`    | `text-body`    | `0.9375rem` | `1.6`   | —         | Long-form body copy         |
-| `--text-caption` | `text-caption` | `0.75rem`   | `1.4`   | `0.02em`  | Meta, labels, captions      |
+| Token            | Utility        | Size       | Leading | Tracking  | Usage                       |
+| ---------------- | -------------- | ---------- | ------- | --------- | --------------------------- |
+| `--text-display` | `text-display` | `1.875rem` | `1.15`  | `-0.02em` | Hero/section display titles |
+| `--text-heading` | `text-heading` | `1.25rem`  | `1.3`   | `-0.01em` | Modal/panel titles          |
+| `--text-body`    | `text-body`    | `1rem`     | `1.6`   | —         | Long-form body copy         |
+| `--text-caption` | `text-caption` | `0.875rem` | `1.4`   | `0.02em`  | Meta, labels, captions      |
 
 Alegreya Sans is used at 400 and 500 for text. The display faces are set at 700 by one rule in
 `components.css` (the "Grimório" section), the only weight above 600 in the app
 (`heavyWeights: 1` in `scripts/style-baseline.json`). The open deck's title is 24px, 32px from
 `lg`; section names 18px; counts 20px; the wordmark 21px; the collection's totals 22px; panel
-titles 17px; format tags 13px at 600. Tab labels are Alegreya Sans 14px (the current tab
-semibold), field labels (`.form-label`) 15px at 500, and 13px (`text-xs`) is the floor for any
+titles 17px; format tags 14px at 600. Tab labels are Alegreya Sans 15px (the current tab
+semibold), field labels (`.form-label`) 16px at 500, and 14px (`text-xs`) is the floor for any
 interface text. Capitals come from Cinzel's letterforms, lightly tracked (0.03-0.05em), never
 from `text-transform`; interface labels are sentence case and capitals elsewhere appear only
 where the game's own data uses them (set and language codes), `uppercase: 4`.
@@ -172,7 +172,7 @@ The world's components are classes in [`components.css`](../src/style/components
 | `.deck-box-entry`                                                          | A contents entry; from `lg` in the spread, 92px with the deck's cover as a band behind its right 60% (`.art-fade-right`)         |
 | `.deck-box-cover`                                                          | An entry of the all-decks shelf: the 4:3 cover, the name and format under it; the open one with a 2px sea-green edge             |
 | `.filter-count`                                                            | How many filters are set, on the advanced filters button: a 22px gilt count                                                      |
-| `.card-print-caption`                                                      | A search result's set and rarity (13px, muted) and its price (gilt Cinzel 14px), between the card and its Add                    |
+| `.card-print-caption`                                                      | A search result's set and rarity (14px, muted) and its price (gilt Cinzel 14px), between the card and its Add                    |
 | `.search-start` / `.search-start-chip`                                     | An empty search's starting points: 40px chips in Alegreya with a gilt edge and icon, one sideways-scrolling row on a phone       |
 | `.deck-stack-board` / `.deck-stack-column` / `.deck-pile-card`             | The table view: a pile per group, each card overlapping the one above to its name strip, rising on hover or focus                |
 | `.deck-pile-count`                                                         | A card's copies in a pile: a 22px gilt pill on its name strip                                                                    |
@@ -182,18 +182,18 @@ The world's components are classes in [`components.css`](../src/style/components
 | `.deck-card-name` / `.deck-card-qty`                                       | Card names in Alegreya; quantities in gilt Cinzel                                                                                |
 | `.zone-divider` / `-active` / `-count`                                     | Deck zones as bookmarks; the open one `surface-1` with a rubric outline and a gilt count                                         |
 | `.format-chip` / `-pass` / `-fail` / `-large`                              | Format tag: Cinzel, 4px corners, gilt border at 50%; large adds a status fill and border                                         |
-| `.rule-heading`                                                            | Minor heading: rubric Cinzel 15px with a gilt rule; the card sheet's sections, the filters' groups, the game log                 |
+| `.rule-heading`                                                            | Minor heading: rubric Cinzel 16px with a gilt rule; the card sheet's sections, the filters' groups, the game log                 |
 | `.card-facts`                                                              | The card sheet's facts as ruled entries on dotted lines                                                                          |
 | `.legality-stamp` / `-legal` / `-not-legal` / `-banned` / `-restricted`    | A format's legality as a stamped tag; legal ones in a 1.5px gilt frame on a gilt tint                                            |
 | `.playtest-fan-slot`                                                       | One card of the playtest hand in the fan, turned and dropped by `--fan-offset`                                                   |
-| `.deck-content-tab` / `-active`                                            | Text tabs on a hairline; the current one takes a 2px rubric rule                                                                 |
+| `.deck-content-tab` / `-active`                                            | Folder tabs on a 2px gilt rule; the current one is page-coloured and opens into the page                                         |
 | `.theme-swatches` / `.theme-swatch` / `-page-light` / `-page-dark`         | Light and Dark as two small pages in the menu                                                                                    |
 | `.deck-opening` / `-recent` / `-start`                                     | The opening page with no deck open: recent decks as covers, the ways to start as ruled entries                                   |
 | `.deck-list-heading`                                                       | The contents page's name with New and the import menu beside it                                                                  |
 | `.deck-spine-tab` / `-folded`                                              | The tab on the spine that folds the contents page away                                                                           |
 | `.deck-curve-strip`                                                        | The editor's mana curve in gilt bars and its counts, above the list                                                              |
 | `.deck-edit-left-switch`                                                   | The editor's left page switch (a `SegmentedControl`): Search cards or Analysis                                                   |
-| `.analysis-chapters` / `.analysis-chapter` / `-select`                     | The analysis's chapters on one ruled line, gilt points between, the open one in rubric; a chooser on a phone                     |
+| `.analysis-chapters` / `.analysis-chapter` / `-select`                     | The analysis's chapters as a segmented row, the open one in the sea-green tint; a chooser on a phone                             |
 | `.segmented` / `-mark` / `-option`                                         | One choice of a few (card size, deck view, editor left page, currency); one sea-green mark slides to the chosen option           |
 | `.card-add-button` / `.card-add-plus`                                      | A search result's Add: a quiet page button with a vermilion plus, vermilion on hover                                             |
 | `.finish-editing-button`                                                   | The editor's Done: a page button edged in 1.5px gilt                                                                             |
@@ -204,7 +204,7 @@ The world's components are classes in [`components.css`](../src/style/components
 | `.life-figure` / `.life-delta`                                             | A life total that nudges with each change and shows the run's sum beside it                                                      |
 | `.state-note` / `-title` / `-rule` / `-line` / `-actions`                  | An empty or failed page: Cinzel title, short gilt rule, one line, the ways on                                                    |
 | `.page-skeleton` / `-title` / `-line`                                      | A page still loading: its title block and ruled lines, after 200ms                                                               |
-| `.editing-banner`                                                          | The deck being edited, heading the search page on a dotted rule                                                                  |
+| `.editing-banner`                                                          | The search page's first line: the deck the results go into; `-open` tints it while one is edited                                 |
 | `.offline-seal`                                                            | Offline: a small seal on the felt beside the gear                                                                                |
 | `.palette-cursor`                                                          | The command palette's keyboard cursor: parchment raised on a gilt thread                                                         |
 | `.doctor-why`                                                              | The Deck Doctor's one-line "Why?" under each score                                                                               |

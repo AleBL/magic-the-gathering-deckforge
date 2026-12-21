@@ -67,7 +67,7 @@ typography:
     fontFeature: 'lnum, tnum'
   tab-label:
     fontFamily: "'Alegreya Sans', ui-sans-serif, system-ui, sans-serif"
-    fontSize: '14px'
+    fontSize: '15px'
     fontWeight: 500
   total:
     fontFamily: "'Grimoire Figures', 'Cinzel Decorative', 'Cinzel Variable', ui-serif, Georgia, serif"
@@ -77,7 +77,7 @@ typography:
     fontFeature: 'lnum, tnum'
   format-tag:
     fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
-    fontSize: '12px'
+    fontSize: '14px'
     fontWeight: 600
     lineHeight: '20px'
     letterSpacing: '0.03em'
@@ -89,22 +89,22 @@ typography:
     fontFeature: 'lnum, tnum'
   body:
     fontFamily: "'Alegreya Sans', ui-sans-serif, system-ui, sans-serif"
-    fontSize: '0.9375rem'
+    fontSize: '1rem'
     fontWeight: 400
     lineHeight: 1.6
   field-label:
     fontFamily: "'Alegreya Sans', ui-sans-serif, system-ui, sans-serif"
-    fontSize: '0.9375rem'
+    fontSize: '1rem'
     fontWeight: 500
     lineHeight: 1.375
   label:
     fontFamily: "'Alegreya Sans', ui-sans-serif, system-ui, sans-serif"
-    fontSize: '0.8125rem'
+    fontSize: '0.875rem'
     fontWeight: 500
     lineHeight: 1.4
   minor-heading:
     fontFamily: "'Cinzel Variable', ui-serif, Georgia, serif"
-    fontSize: '15px'
+    fontSize: '16px'
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: '0.05em'
@@ -372,14 +372,14 @@ catalog challengers), code-led.
   pages dark.
 - The book's tabs for navigation: the others are faint parchment tabs on the felt, the current
   one is the page itself in the double gilt frame, running into the page. Labels in Alegreya
-  Sans 14px, mixed case.
+  Sans 15px, mixed case.
 - The deck manager has no title band (the current tab names the section). An open deck shows
   its name on one line with its cover art fading in behind the header, and only Playtest, Edit
   and a More menu (view, export, version history, the contents page) beside it; with no deck
   open a slim row keeps New deck and Import/Export.
-- Tailwind's small steps are one notch up (`text-xs` 13px, `text-sm` 15px), and 13px is the
+- Tailwind's small steps are two pixels up (`text-xs` 14px, `text-sm` 16px), and 14px is the
   floor: nothing in the interface is set smaller. Card names read at 16px, section names at
-  18px, field labels at 15px in the secondary ink.
+  18px, field labels at 16px in the secondary ink.
 - Lining figures everywhere: the body sets `font-feature-settings: 'lnum'`, so a 0 never reads
   as an o.
 - Alegreya and Alegreya Sans have short lowercase letters, so the body sets
@@ -488,21 +488,21 @@ operate. All four are self-hosted (`@fontsource`), open licence, not WotC faces.
   outranks the page title above it. The wordmark on the desk uses the same face at 21px.
 - **Section name** (Cinzel 700, 16px, 0.04em tracking): a deck section's name in rubric.
 - **Count** (Cinzel 700, 18px, 1): a section's card count in gilt at the end of its rule.
-- **Tab label** (Alegreya Sans 500, 14px; the current tab bold): the book's tabs in the header.
+- **Tab label** (Alegreya Sans 500, 15px; the current tab bold): the book's tabs in the header.
 - **Total** (Cinzel Decorative, 22px, gilt): the collection's figures, followed by their label
-  in Alegreya Sans 15px.
+  in Alegreya Sans 16px.
 - **Panel title** (Cinzel 600, 17px): the advanced filters panel and sheet.
-- **Format tag** (Cinzel 600, 12px; 14px large): the format and its verdict.
+- **Format tag** (Cinzel 600, 14px; 16px large): the format and its verdict.
 - **Book text** (Alegreya 400): deck names in the contents and card names in the list; card
   quantities take Cinzel in gilt.
-- **Body** (Alegreya Sans 400, 15px, 1.6): running text. Interface text is 15px at 500.
-- **Field label** (`.form-label`, Alegreya Sans 500, 15px, secondary ink): the label over or
+- **Body** (Alegreya Sans 400, 16px, 1.6): running text. Interface text is 16px at 500.
+- **Field label** (`.form-label`, Alegreya Sans 500, 16px, secondary ink): the label over or
   beside a field, in the filters and in forms.
-- **Label** (Alegreya Sans 500-600, 13px, 1.4): zone bookmarks, badges, hints, meta and small
-  controls. 13px is the floor; nothing is set at 11 or 12px.
+- **Label** (Alegreya Sans 500-600, 14px, 1.4): zone bookmarks, badges, hints, meta and small
+  controls. 14px is the floor; nothing is set smaller.
 - **Result count** (Alegreya italic, 16px): the search's "22 cartas", a caption in the book's
   face.
-- **Minor heading** (`.rule-heading`, Cinzel 700, 15px, 0.05em, rubric, a gilt rule after it):
+- **Minor heading** (`.rule-heading`, Cinzel 700, 16px, 0.05em, rubric, a gilt rule after it):
   the card sheet's Legality, Rulings and Related tokens, the advanced filters' groups and the
   game log's title. The deck section heading a size down.
 - **Card name** (Alegreya 600, 30px): the card sheet's title, in the face the book uses for card
@@ -529,9 +529,8 @@ setting, so `tabular-nums` still adds on), every element set in a book face also
 `Grimoire Figures` face (digits only, by `unicode-range`, scaled to 112%): Cinzel's own 1 has no
 flag, so "Turn 1" and a section count of 1 read as a capital I.
 
-**The 13px Floor Rule.** The smallest interface text is `text-xs` (13px). The old 11px labels,
-badges and hints were all raised to it; a new `text-[11px]` or `text-[12px]` needs a decision
-here.
+**The 14px Floor Rule.** The smallest interface text is `text-xs` (14px; 13px until round 15,
+which was still small over a long session). A new `text-[13px]` or smaller needs a decision here.
 
 ## Layout
 
@@ -543,16 +542,20 @@ book: 4px top and 16px side and bottom margin on the desk, a 4px double gilt fra
 corners, no top padding of its own. Below `sm` the page fills the screen and the tabs become
 the bottom tab bar on the desk.
 
-My decks is a two-page spread from `lg` (1024px): a 300px (320px from `xl`) contents page on
-the left in the ground colour, a 2px gilt spine, and the open deck on the right in the panel
+My decks is a two-page spread from `lg` (1024px): a contents page of 360px (400px from
+`xl`, 440px from 1600px: `--contents-page`) on the left in the ground colour, a 2px gilt spine, and the open deck on the right in the panel
 colour, with no gap or card frames between them. Below `lg` the panes stack as panels. The
 rail's name, search and tag filter stay pinned at the top of the contents page while the decks
 scroll under them.
 
-Search is compact: a 44px field with the Search button, the colour and type filters, then one
-row with the advanced filters, the size picker (no caption; the group keeps its name for screen
-readers), the result count and the sort (once something is searched; see Card search). Under
-that row, when the advanced panel holds any filter, a row of chips names each one, removable,
+Search opens with one line naming the deck the results go into (see Card search). From `xl` it is
+a spread too: the filters stay open on a 340px left page (colours and types, the collection,
+rarity and cost, text, stats, "Clear filters" pinned at its foot) behind a 2px gilt spine, and the
+right page holds a 44px field with the Search button, then one line with the result count, the
+sort (both once something is searched) and the size picker (no caption; the group keeps its name
+for screen readers). Below `xl`, and in the editor, where the deck has that side, the filters fold
+behind their button, on one row with the colours, the Type menu and that same line. Under the
+tools, when the advanced panel holds any filter, a row of chips names each one, removable,
 with "Clear all" at its end (at every width: on a phone it is the only place they show). Under
 each card, its printing and price, then the add button the card's width, and under it the
 collection row: "+ Owned", or the owned count with − and +, on the left; the wishlist bookmark
@@ -615,7 +618,7 @@ gilt border, like a stamped label, not a pill.
   in sea green, which bumps when a copy is added.
 - **Done (editor):** a page button edged in 1.5px gilt, not vermilion: the search's Search is the
   screen's one primary.
-- **Advanced filters:** a tool, not a tag: 1.5px gilt outline, gilt filter icon, 15px semibold
+- **Advanced filters:** a tool, not a tag: 1.5px gilt outline, gilt filter icon, 16px semibold
   label; sea-green tint and edge while open or while any filter is set.
 - **Collection row (under a card):** "+ Owned" as a 32px parchment button with a strong
   hairline and a vermilion plus; once owned, "Owned − N +" with the count in gilt Cinzel and the
@@ -638,8 +641,10 @@ gilt border, like a stamped label, not a pill.
 
 - **Book tabs (from `sm`):** Alegreya Sans labels with their icons; the current tab is the
   page, its icon in rubric. Focus on them is parchment.
-- **Content tabs (Cards, Strategy, Stats):** text tabs on a hairline; the current one takes ink
-  and a 2px rubric rule.
+- **Content tabs (Cards, Analysis, Notes):** folder tabs in 17px standing on a 2px gilt rule: the
+  others raised parchment, the current one page-coloured in a gilt outline that opens into the
+  page. The analysis's chapters under them are a segmented row, so the two levels never look
+  alike.
 - **Bottom tabs (phone):** icon over label on the felt bar; inactive in `on-desk-muted`, the
   current one bright gilt.
 
@@ -655,11 +660,12 @@ included. Below `lg` the contents and an open deck are each a page: with no deck
 contents are the page (text-only entries, two across from `sm`) above the ways to start one; an
 open deck takes the page with "‹ My decks" at its top. "View all decks" is a rubric line underlined in
 gilt, not a boxed button. The verdict banner and the missing-cards note become page notes: no
-fill, gilt rules above and below, the banner's lead in italics.
+fill, gilt rules above and below, the banner's lead in italics. They share one line where the
+page has room, each keeping to its first words until it is opened.
 
 With no deck open the right page is the **opening page**: the title "Open a deck" ("Start a
-deck" with none yet), the three latest decks as 16:9 covers with their name, format tag and
-size, then three ways to start (New deck, Import a list, a sample deck) as ruled entries with a
+deck" with none yet), the three latest decks (four from 1600px) as 16:9 covers with their name
+(22px), format tag and size, across the page's whole width, then three ways to start (New deck, Import a list, a sample deck) as ruled entries with a
 line each, and the note on where the data is kept. The contents page's heading carries **New**
 (secondary) and an import menu (paste a list, a file, export all), in view while a deck is open;
 the toolbar above the spread shows only while editing. A **tab on the spine** (gilt-edged, 28 ×
@@ -693,7 +699,7 @@ Cinzel numerals and the name in Alegreya.
 A deck's zones (main deck, sideboard, maybe, tokens) as bookmarks on one row, each with its
 count in a small 4px-cornered tab. Inactive bookmarks are raised parchment with secondary text;
 the open one is page-coloured with a sea-green outline and its count turns solid gilt. The
-collection's owned / wishlist views use the same bookmarks a size up (15px), standing on the
+collection's owned / wishlist views use the same bookmarks a size up (16px), standing on the
 collection header's rule.
 
 ### Filters
@@ -730,16 +736,15 @@ figures, lining), announced as "2 active"; it replaces the sea-green dot.
   rule, and the cards most played in Commander (`f:commander order:edhrec`), whatever the sort.
   While browsing the toolbar shows no count and no sort; both return with the first search.
 - **Printing caption:** a line between each result and its Add: the set code and rarity in
-  13px muted ink on the left, the price in gilt Cinzel 14px (semibold, lining figures) on the
+  14px muted ink on the left, the price in gilt Cinzel 14px (semibold, lining figures) on the
   right, in the collection's currency. A printing with no price of its own (nearly every
   non-English one) shows the English printing's price, fetched in batches per page and marked
   as such in its tooltip; a dash when Scryfall has none.
 - **Zoom:** a mouse resting on a result for 350ms opens it large beside the pointer (the deck
   list's floating preview); not at the XL size, not on touch, gone on the next press, and never
   over the card sheet the result opened.
-- **Quick filters:** the colours and the eight type chips share one row where it is at least
-  64rem wide (a container query); narrower (a tablet, a small laptop, the editor's search pane)
-  the types fold into one **Type ▾** chip that names what it holds ("Type: Creature", "Types: 2"),
+- **Quick filters:** by name on the open left page. In the folded row (a tablet, a small laptop,
+  the editor's search pane) the colours are pips and the types fold into one **Type ▾** chip that names what it holds ("Type: Creature", "Types: 2"),
   takes the sea-green tint while any is set, and opens a two-column list of checks that stays
   open while several are ticked.
 - **Card size:** a segmented control (P M G GG) whose chosen option is one sea-green mark that
@@ -748,9 +753,11 @@ figures, lining), announced as "2 active"; it replaces the sea-green dot.
   search needs the network and offers the collection and the decks, which do not.
 
 Under a result, **Add** takes the row and Owned (the collection's icon, so it is not a second
-"+") and the wishlist sit beside it as icons. Under the tools, **"Adding to"** names the deck the
-card goes into on a sea-green chip whose menu switches to another recent deck ("a new deck"
-when none is being edited); the card sheet's button says the same ("Add to 03 · …"). A **help
+"+") and the wishlist sit beside it as icons. At the top of the page, **"Adding to"** names the deck
+the card goes into on a sea-green chip whose menu switches to another recent deck ("a new deck"
+when none is being edited). While one is, the line takes the sea-green tint and adds its format and
+size, the autosave note, **Open deck** and **Done**; the name and the format are changed in the
+editor only. The editor's own search has no such line, the deck being beside it. The card sheet's button says the same ("Add to 03 · …"). A **help
 mark** beside the field opens the common Scryfall terms, each a click away from the box (hidden
 on phones). The advanced panel has a **Legal in** group, the edited deck's format first, and
 while a deck with a format is edited the empty search browses that format's staples ("Popular
@@ -760,7 +767,7 @@ in Modern"). The panel's button counts only its own filters, not the colour and 
 
 The card's detail dialog, read like an entry in the book. Its editions are a list beside the art
 (224px, a hairline after it; the dialog widens to 72rem to hold it): code and number in Cinzel,
-the price in gilt, the set's name under them in 13px; the chosen edition takes the sea-green
+the price in gilt, the set's name under them in 14px; the chosen edition takes the sea-green
 tint and edge. The title is the card's name in Alegreya 30px, the type line in Alegreya italic;
 the rules text sits in a raised parchment box in Alegreya 17px, with the power and toughness in
 a gilt-framed Cinzel stamp on its lower right corner, as on the printed card. Rarity, set,
@@ -781,7 +788,7 @@ shows the English printing's, marked "~" and explained.
 
 The simulator as a printed playmat on the page: the table is the ground parchment, and the
 piles, the battlefield and the hand are zones drawn in a 1.5px dashed gilt line (60%), named in
-rubric Cinzel 15px, with no fill. The hand is held as a fan: each card turns 3.5° and drops a
+rubric Cinzel 16px, with no fill. The hand is held as a fan: each card turns 3.5° and drops a
 little more per step from the middle (both stop growing past the fourth card), the one under
 the pointer or focus rises 18px and straightens; no transition with reduced motion. The top bar
 sits on a 4px double gilt rule: life in gilt Cinzel Decorative between round − and + buttons,
@@ -810,7 +817,7 @@ buttons in an **Actions** sheet; scry, surveil, the log and the shortcuts leave 
 ### Table view
 
 The deck laid out on the table: one pile per group of the view's "Group by", side by side and
-wrapping to a new row (never scrolling sideways), each under a section heading (15px label, 17px
+wrapping to a new row (never scrolling sideways), each under a section heading (16px label, 17px
 count). In a pile each card overlaps the one above it so only its name strip shows (a sixth of
 the card); the copies are a gilt pill on that strip, sticking out of the card's left edge. A card
 rises over the pile under the pointer or keyboard focus, with its legality badge and its copy
@@ -823,7 +830,7 @@ their own: "Battle — Siege // Creature — Dragon" used to land among the crea
 
 ### Collection totals
 
-One line of text: each figure in gilt Cinzel Decorative (22px) followed by its label (15px,
+One line of text: each figure in gilt Cinzel Decorative (22px) followed by its label (16px,
 secondary ink), a gilt middle dot between them from `sm` (CSS generated, hidden from screen
 readers), the USD / EUR choice at the end. Replaces the three stat boxes.
 
@@ -861,9 +868,9 @@ sea-green tint and edge. The effects setting stays an on/off switch with a worn-
 
 The settings menu hangs from a gear on the desk (the app has no account, so no person icon).
 It opens on the app's mark on a square of felt with the name in Cinzel and the version, then
-three groups under minor headings at 13px: Appearance (theme, effects with a line on what they
+three groups under minor headings at 14px: Appearance (theme, effects with a line on what they
 are, language, install), Your data and the table (backup, life counter), About and help (about,
-keyboard help, GitHub). The About page shows the same mark. The life counter is also in the
+keyboard help, GitHub). It never runs past the window (it scrolls inside) and closes with Escape. The About page shows the same mark. The life counter is also in the
 deck's More menu and the phone's page menu. Offline, a small seal ("You're offline", the icon
 alone on a phone) sits on the felt beside the gear; there is no band across the app.
 
@@ -918,11 +925,12 @@ minor headings (no icons), 32px apart across and 40px down. Figures (playable ha
 curve, the land odds, the playout and budget numbers) are Cinzel numerals at 24px in gilt under
 a gilt hairline, warnings keep their status colour; the consistency score is Cinzel Decorative
 46px in gilt with a gilt ring. Charts draw in a gilt ramp (the ideal land counts and the land
-bars in full gilt), in plain hairline frames, with axis labels at 13px.
+bars in full gilt), in plain hairline frames, with axis labels at 14px.
 
 The analysis is in **chapters**: Diagnosis, Sample hand, Curve and colours, Mana base, Games,
-Price and rarity, one at a time under one ruled line of their names in Alegreya, gilt points
-between them, the open one in rubric over a rubric rule; on a phone, a chooser. The Deck Doctor
+Price and rarity, one at a time under a segmented row of their names, the open one in the
+sea-green tint; on a phone, a chooser. The sample hand's cards are as large as the page allows (two
+across on a phone), so they need no zoom. The Deck Doctor
 sets each part of its score against its ideal ("20 lands · ideal about 15 for 36 cards"), with a
 one-line **Why?** under it. In the
 editor it no longer opens a window: the left pane switches between Search cards and Analysis,
@@ -995,7 +1003,7 @@ replaced a card on an anvil, which had replaced the Planeswalker symbol.
 - **Don't** use W/U/B/R/G hues for chrome, brand or chart series that are not colour identity.
 - **Don't** fill a surface with vermilion other than the primary button, the add button's hover
   and a card's plus; selected states use the sea-green tint and edge.
-- **Don't** set interface text below 13px.
+- **Don't** set interface text below 14px.
 - **Don't** set any weight above 600 outside the display rule.
 - **Don't** use `text-transform` capitals or tracking on interface text; capitals come from
   Cinzel, on names of places in the book, and no kickers or eyebrow labels.
