@@ -67,7 +67,7 @@ function EmptyState({ icon, title, compact, description, action, secondaryAction
                 key={suggestion.label}
                 type="button"
                 onClick={suggestion.onClick}
-                className="min-h-9 rounded-full border border-line-strong bg-surface-1 px-3.5 font-book text-[15px] text-fg-secondary transition-colors hover:border-accent hover:text-accent"
+                className="min-h-9 rounded-full border border-line-strong bg-surface-1 px-3.5 font-book text-[16px] text-fg-secondary transition-colors hover:border-accent hover:text-accent"
               >
                 {suggestion.label}
               </button>

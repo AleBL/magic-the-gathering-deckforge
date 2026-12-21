@@ -191,7 +191,7 @@ export function PlaytestHand() {
       }}
     >
       <div className="flex items-center justify-between gap-3 select-none">
-        <span className="font-display text-[15px] tracking-[0.05em] text-accent">
+        <span className="font-display text-[16px] tracking-[0.05em] text-accent">
           {t('playtest.hand')} ({hand.length})
         </span>
         {!isMulliganPhase && hand.length > 0 ? (

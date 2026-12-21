@@ -89,7 +89,7 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
                       tick={CHART_TICK_STYLE}
                       tickLine={false}
                       axisLine={false}
-                      width={64}
+                      width="auto"
                     />
                     <RechartsTooltip
                       cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}

@@ -41,7 +41,7 @@ export const CHART_TEXT_MUTED = 'var(--chart-text-muted)';
 /** Shared tick label style for XAxis/YAxis. */
 export const CHART_TICK_STYLE = {
   fill: CHART_TEXT_MUTED,
-  fontSize: 13,
+  fontSize: 14,
   fontWeight: 500
 } as const;
 

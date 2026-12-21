@@ -75,7 +75,7 @@ export function CardCollectionControls({
             >
               <LuMinus className="text-xs" />
             </button>
-            <span className="min-w-[2ch] text-center font-display text-[15px] leading-none text-gilt">{quantity}</span>
+            <span className="min-w-[2ch] text-center font-display text-[16px] leading-none text-gilt">{quantity}</span>
             <button
               type="button"
               onClick={increment}

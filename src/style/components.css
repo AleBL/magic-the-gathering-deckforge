@@ -203,7 +203,7 @@ html.dark .import-export-dropdown {
 /* Two lines, not one: a single line cut a deck's name before the part that tells
    it apart from its neighbours. */
 .deck-box-title-compact {
-  @apply line-clamp-2 break-words text-[15px] font-medium leading-snug text-fg;
+  @apply line-clamp-2 break-words text-[16px] font-medium leading-snug text-fg;
 }
 
 /* The deck's name is the entry's button; its hit area covers the whole entry, and the entry
@@ -440,8 +440,9 @@ html.dark .import-export-dropdown {
    Repeated verbatim across all three before this. */
 /* A figure under a gilt hairline: its label, then the value in Cinzel numerals (the markup adds
    `font-display` and the colour, gilt unless the value is a warning). */
+/* The value sits at the foot, so a label on two lines leaves the row's numbers level. */
 .stat-tile {
-  @apply pt-1.5 border-t border-gilt/45;
+  @apply flex flex-col pt-1.5 border-t border-gilt/45;
 }
 
 .stat-tile-label {
@@ -449,7 +450,7 @@ html.dark .import-export-dropdown {
 }
 
 .stat-tile-value {
-  @apply block mt-0.5 text-2xl leading-tight;
+  @apply block mt-auto pt-0.5 text-2xl leading-tight;
 }
 
 /* ─── Grimório: the book, its titles, rules and bookmarks ───────
@@ -628,7 +629,7 @@ html.dark .deck-header-cover {
 /* A smaller section heading for the card sheet, the filters' groups and the game log: the name
    in vermilion capitals and a gilt rule running out to the right. */
 .rule-heading {
-  @apply flex items-center gap-2.5 text-[15px] leading-tight tracking-[0.05em] text-accent;
+  @apply flex items-center gap-2.5 text-[16px] leading-tight tracking-[0.05em] text-accent;
 }
 
 .rule-heading::after {
@@ -672,7 +673,7 @@ html.dark .deck-header-cover {
 
 /* The format verdict as a gilt-ruled tag in small capitals. */
 .format-chip {
-  @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border border-gilt/50 px-1.5 text-[13px] font-semibold leading-5 tracking-[0.03em] text-fg;
+  @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border border-gilt/50 px-1.5 text-[14px] font-semibold leading-5 tracking-[0.03em] text-fg;
 }
 
 .format-chip svg {
@@ -735,14 +736,14 @@ html.dark .deck-header-cover {
 
 /* How many filters are set, on the advanced filters button: a count, so in gilt. */
 .filter-count {
-  @apply inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-gilt px-1.5 text-[13px] font-semibold leading-none text-surface-1;
+  @apply inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-gilt px-1.5 text-[14px] font-semibold leading-none text-surface-1;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* A search result's printing and price, between the card and its Add: set and rarity muted on
    the left, the price in gilt on the right. */
 .card-print-caption {
-  @apply mt-1.5 flex items-baseline justify-between gap-2 px-0.5 text-[13px] leading-tight;
+  @apply mt-1.5 flex items-baseline justify-between gap-2 px-0.5 text-[14px] leading-tight;
 }
 
 .card-print-caption-set {
@@ -1158,7 +1159,7 @@ html.dark .deck-header-cover {
 }
 
 .search-add-target-deck {
-  @apply inline-flex min-w-0 max-w-[22rem] items-center gap-1.5 rounded-full border border-select bg-select-soft px-2.5 py-0.5 text-[15px] text-fg;
+  @apply inline-flex min-w-0 max-w-[22rem] items-center gap-1.5 rounded-full border border-select bg-select-soft px-2.5 py-0.5 text-[16px] text-fg;
   font-family: var(--font-book);
 }
 
@@ -1291,7 +1292,7 @@ html.dark .deck-header-cover {
 }
 
 .collection-card-name {
-  @apply truncate text-[15px] leading-tight text-fg;
+  @apply truncate text-[16px] leading-tight text-fg;
   font-family: var(--font-book);
 }
 

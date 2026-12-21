@@ -356,7 +356,7 @@ html[data-visual-effects='off'] .validity-stamp {
   background: var(--color-surface-1);
   padding: 0 1rem;
   font-family: var(--font-book);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--color-fg);
   box-shadow: 0 6px 16px -6px rgb(39 28 21 / 0.35);
 }

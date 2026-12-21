@@ -69,7 +69,7 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
                 tick={CHART_TICK_STYLE}
                 tickLine={false}
                 axisLine={false}
-                width={84}
+                width="auto"
               />
               <RechartsTooltip
                 cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
