@@ -790,8 +790,21 @@ html.dark .deck-header-cover {
    open deck on the right, a gilt rule for the spine. Below lg they stack as before. */
 @media (min-width: 1024px) {
   .book-spread {
+    --contents-page: 360px;
     gap: 0;
     padding: 0;
+  }
+
+  @media (min-width: 1280px) {
+    .book-spread {
+      --contents-page: 400px;
+    }
+  }
+
+  @media (min-width: 1600px) {
+    .book-spread {
+      --contents-page: 440px;
+    }
   }
 
   .book-spread > :first-child {
@@ -884,7 +897,7 @@ html.dark .deck-header-cover {
   }
 
   .book-spread .deck-box-entry .deck-box-title-compact {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .book-spread .deck-box-entry .deck-box-menu {
@@ -975,16 +988,16 @@ html.dark .deck-header-cover {
 }
 
 /* The opening page: with no deck open, the right page lists the latest decks by their covers
-   and the three ways to start one. */
+   and the three ways to start one, across the page's whole width. */
 .deck-opening {
-  @apply max-w-5xl px-2 pt-4 pb-8 sm:px-4;
+  @apply px-2 pt-4 pb-8 sm:px-4;
 }
 
 .deck-opening-title {
   @apply text-display;
 }
 
-/* Three across from sm. On a phone a shelf that scrolls sideways, each cover most of the width:
+/* Three across from sm, four from 1600px. On a phone a shelf that scrolls sideways, each cover most of the width:
    stacked full width, the three covers pushed "Start a deck" three screens down. */
 .deck-opening-recent {
   @apply mt-4 -mx-2 flex snap-x snap-mandatory gap-4 overflow-x-auto px-2 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0;
@@ -993,6 +1006,18 @@ html.dark .deck-header-cover {
 
 .deck-opening-recent > li {
   @apply w-[62%] shrink-0 snap-start sm:w-auto;
+}
+
+@media (min-width: 640px) and (max-width: 1599px) {
+  .deck-opening-recent > li:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (min-width: 1600px) {
+  .deck-opening-recent {
+    @apply grid-cols-4;
+  }
 }
 
 .deck-opening-deck {
@@ -1015,7 +1040,7 @@ html.dark .deck-header-cover {
 }
 
 .deck-opening-name {
-  @apply text-lg leading-snug text-fg;
+  @apply text-[22px] leading-snug text-fg;
   font-family: var(--font-book);
 }
 
@@ -1032,15 +1057,15 @@ html.dark .deck-header-cover {
 }
 
 .deck-opening-start-title {
-  @apply block text-base font-medium text-fg;
+  @apply block text-lg font-medium text-fg;
 }
 
 .deck-opening-start-note {
-  @apply mt-0.5 block text-xs text-fg-secondary;
+  @apply mt-0.5 block text-sm text-fg-secondary;
 }
 
 .deck-opening-note {
-  @apply mt-8 text-xs text-fg-muted;
+  @apply mt-8 max-w-[75ch] text-sm text-fg-muted;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1053,13 +1078,7 @@ html.dark .deck-header-cover {
    contents are folded away. */
 .deck-spine-tab {
   @apply absolute top-1/2 z-[var(--z-raised)] hidden h-13 w-7 -translate-y-1/2 items-center justify-center rounded-lg border-[1.5px] border-gilt bg-surface-1 text-gilt shadow-sm transition-colors hover:bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-focus lg:flex;
-  left: calc(340px - 0.875rem);
-}
-
-@media (min-width: 1280px) {
-  .deck-spine-tab {
-    left: calc(360px - 0.875rem);
-  }
+  left: calc(var(--contents-page, 360px) - 0.875rem);
 }
 
 .deck-spine-tab.deck-spine-tab-folded {

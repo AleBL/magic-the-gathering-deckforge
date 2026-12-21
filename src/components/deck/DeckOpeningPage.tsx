@@ -15,7 +15,8 @@ interface DeckOpeningPageProps {
   onSample: () => void;
 }
 
-const RECENT_COUNT = 3;
+/** The fourth shows only where the row has room for it (`.deck-opening-recent`). */
+const RECENT_COUNT = 4;
 
 /**
  * The right page when no deck is open. It used to read "No deck open" over "Your deck is empty",
@@ -76,9 +77,9 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
                       aria-hidden="true"
                     />
                     <span className="deck-opening-name">{deck.name}</span>
-                    <span className="flex items-center gap-2">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <FormatChip format={format} isValid={validateDeck(deck.cards, format).isValid} />
-                      <span className="text-xs text-fg-secondary">
+                      <span className="text-sm text-fg-secondary">
                         {t('deck.cardCount', { count: deck.cards.length })}
                       </span>
                     </span>
