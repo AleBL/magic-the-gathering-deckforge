@@ -25,7 +25,7 @@ export function PlaytestLibraryGraveyard() {
   } = usePlaytestContext();
 
   return (
-    <div className="flex flex-row lg:flex-col gap-3 items-center justify-center lg:justify-start p-3 border-[1.5px] border-dashed border-gilt/60 rounded-2xl w-full lg:w-28 xl:w-32 shrink-0 lg:min-h-0 lg:overflow-y-auto">
+    <div className="playtest-piles flex flex-row lg:flex-col gap-3 items-center justify-center lg:justify-start p-3 border-[1.5px] border-dashed border-gilt/60 rounded-2xl w-full lg:w-28 xl:w-32 shrink-0 lg:min-h-0 lg:overflow-y-auto">
       {/* Library Pile */}
       <div
         role="button"

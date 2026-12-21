@@ -32,6 +32,37 @@ test.describe('playtest layout', () => {
     expect(box!.y + box!.height, 'the card in hand ends below the window').toBeLessThanOrEqual(720);
   });
 
+  // The fan's outer cards drop and turn past the row they were given, and the third pile ran
+  // past its rail: both lost their lower edge.
+  test('a hand of seven and the three piles are whole at 1440x900', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 1440, height: 900 });
+    await appPage.goto('/');
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
+    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    const addCopy = appPage.getByRole('button', { name: /^Add .+ to / }).first();
+    for (let copy = 0; copy < 10; copy += 1) await addCopy.click();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await appPage
+      .getByRole('button', { name: /playtest/i })
+      .first()
+      .click();
+    const simulator = appPage.getByRole('dialog', { name: /playtest/i });
+    await expect(simulator.locator('.playtest-hand-card-size')).toHaveCount(7);
+
+    await expect
+      .poll(() =>
+        simulator.evaluate((table) => {
+          const past = (inner: Element, outer: Element) =>
+            Math.round(inner.getBoundingClientRect().bottom - outer.getBoundingClientRect().bottom);
+          const fan = table.querySelector('.playtest-hand-fan')!;
+          const cards = [...fan.querySelectorAll('.playtest-hand-card-size')].map((card) => past(card, fan));
+          const rail = table.querySelector('.playtest-piles')!;
+          return Math.max(...cards, past(rail.lastElementChild!, rail));
+        })
+      )
+      .toBeLessThanOrEqual(0);
+  });
+
   // The card menu (counters, face down, zone moves) closed only on Escape or on one of its own
   // items: a click on the table left "+1 counter" floating over it.
   test('a card menu on the battlefield closes on a click elsewhere', async ({ appPage }) => {

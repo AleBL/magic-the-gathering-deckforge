@@ -201,8 +201,8 @@ export function PlaytestHand() {
         ) : null}
       </div>
 
-      {/* Room above for the card that rises and below for the ones that drop at the edges. */}
-      <div className="playtest-hand-fan flex items-start justify-start min-h-[140px] px-4 pt-5 pb-6 overflow-x-auto">
+      {/* Room above for the card that rises; the room below is the fan's own (components.css). */}
+      <div className="playtest-hand-fan flex items-start justify-start min-h-[140px] px-4 pt-5 overflow-x-auto">
         {hand.length === 0 ? (
           <p className="text-sm text-fg-muted py-4">{t('playtest.handEmpty')}</p>
         ) : (
