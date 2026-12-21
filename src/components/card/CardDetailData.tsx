@@ -7,6 +7,7 @@ import { DECK_FORMATS, LEGALITY } from '../../types/enums';
 import { formatLabelKey } from '../../utils/formatLabel';
 import { useEnglishPrices } from '../../hooks/search/useEnglishPrices';
 import { formatPrice } from '../../utils/numberFormat';
+import { facePrintedText, localizedCardName } from '../../utils/cardFaces';
 
 interface CardDetailDataProps {
   readonly card: Card;
@@ -146,9 +147,9 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
       {showAllFaces ? (
         <div className="flex flex-col gap-3 divide-y divide-line [&>*+*]:pt-3">
           <h2 id="modal-card-title" className="font-book text-[30px] font-semibold leading-tight text-fg lining-nums">
-            {card.printed_name || card.name}
+            {localizedCardName(card)}
           </h2>
-          {allFaces!.map((face, index) => renderFace(face, false, index))}
+          {allFaces!.map((face, index) => renderFace({ ...face, ...facePrintedText(face, index) }, false, index))}
         </div>
       ) : (
         renderFace(titleSource, true)
