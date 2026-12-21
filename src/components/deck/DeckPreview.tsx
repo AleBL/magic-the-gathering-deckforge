@@ -402,7 +402,7 @@ function DeckPreview({
         />
       ) : null}
 
-      {viewMode === 'list' && shownNoteTab === 'cards' && hoveredCard ? (
+      {viewMode === 'list' && shownNoteTab !== 'notes' && hoveredCard ? (
         <DeckFloatingPreview card={hoveredCard} mousePos={mousePos} />
       ) : null}
 
