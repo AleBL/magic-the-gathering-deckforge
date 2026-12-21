@@ -23,6 +23,8 @@ interface SearchFiltersProps {
    * quick filters, card size — are re-homed here to stay reachable.
    */
   mobileExtras?: ReactNode;
+  /** The fields laid out in place, always open: no button, no panel to close. */
+  inline?: boolean;
   /** Extra controls for the advanced panel, shared by the desktop dropdown and the sheet. */
   extraFilters?: ReactNode;
   /**
@@ -42,7 +44,14 @@ const FIELD_CLASS =
 /** Mana values offered as one-click choices; the last one means "this much or more". */
 const CMC_CHOICES = ['0', '1', '2', '3', '4', '5', '6', '7+'];
 
-function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOracleTag }: SearchFiltersProps) {
+function SearchFilters({
+  filters,
+  setFilters,
+  mobileExtras,
+  inline = false,
+  extraFilters,
+  hideOracleTag
+}: SearchFiltersProps) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const isMobile = useMediaQuery(MOBILE_QUERY);
@@ -215,7 +224,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
               <span id="filter-cmc-label" className="form-label">
                 {t('search.cmc')}
               </span>
-              <div role="radiogroup" aria-labelledby="filter-cmc-label" className="flex flex-wrap gap-1.5">
+              <div role="radiogroup" aria-labelledby="filter-cmc-label" className="filter-cmc flex flex-wrap gap-1.5">
                 {CMC_CHOICES.map((value) => (
                   <button
                     key={value}
@@ -288,8 +297,8 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
         )}
 
         <div
-          className={`sticky bottom-0 z-10 flex items-center gap-2.5 pt-3 bg-surface-1 border-t border-line-strong ${
-            wide ? '-mx-5 px-5 pb-4' : 'pb-1'
+          className={`sticky bottom-0 z-10 flex items-center gap-2.5 pt-3 border-t border-line-strong ${
+            inline ? 'bg-surface-0 pb-3' : wide ? 'bg-surface-1 -mx-5 px-5 pb-4' : 'bg-surface-1 pb-1'
           }`}
         >
           <button
@@ -305,13 +314,21 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
             <LuUndo2 className={hasActiveFilters ? 'animate-spin-slow once' : ''} />
             {t('search.clearFilters')}
           </button>
-          <button type="button" onClick={() => setIsExpanded(false)} className="primary-button flex-1 min-h-11 text-sm">
-            {t('search.showCards')}
-          </button>
+          {inline ? null : (
+            <button
+              type="button"
+              onClick={() => setIsExpanded(false)}
+              className="primary-button flex-1 min-h-11 text-sm"
+            >
+              {t('search.showCards')}
+            </button>
+          )}
         </div>
       </>
     );
   };
+
+  if (inline) return renderFilterFields(false);
 
   return (
     <div className="relative inline-block text-left z-20">

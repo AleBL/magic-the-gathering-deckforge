@@ -30,7 +30,7 @@ export function AutosaveIndicator() {
     <span
       role="status"
       aria-live="polite"
-      className={`inline-flex items-center gap-1.5 text-xs ${status === 'error' ? 'text-danger' : 'text-fg-muted'}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap text-xs ${status === 'error' ? 'text-danger' : 'text-fg-muted'}`}
     >
       {icon}
       {label}

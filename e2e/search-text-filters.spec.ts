@@ -21,8 +21,8 @@ async function capturedQuery(page: Page, act: () => Promise<void>) {
  * attached yet. A controlled input swallows that keystroke silently and the search then goes
  * out with no filter at all — which is exactly how this used to fail under load.
  */
-const openAdvanced = async (page: Page, panel = 'Advanced Filters') => {
-  const trigger = page.getByRole('button', { name: panel });
+const openAdvanced = async (page: Page) => {
+  const trigger = page.getByRole('button', { name: 'Advanced Filters' });
   await trigger.click();
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 };
@@ -34,6 +34,9 @@ const closeAdvancedAndSearch = async (page: Page) => {
 };
 
 test.describe('text filters', () => {
+  // Under 1280px, where the filters fold into their panel (search-layout covers the open column).
+  test.use({ viewport: { width: 1024, height: 768 } });
+
   test.beforeEach(async ({ appPage }) => {
     await appPage.goto('/');
     await openAdvanced(appPage);
@@ -162,7 +165,6 @@ test.describe('search language', () => {
   test('sends the browsing language alongside the text filter', async ({ appPage }) => {
     await appPage.addInitScript(() => window.localStorage.setItem('deckforge_language', 'pt'));
     await appPage.goto('/');
-    await openAdvanced(appPage, 'Filtros Avançados');
 
     const query = await capturedQuery(appPage, async () => {
       // By role: once set, the filter's chip carries the same words in its own name.
@@ -170,7 +172,6 @@ test.describe('search language', () => {
       await field.fill('voar');
       // The field is controlled: if React reverts it, the search would go out unfiltered.
       await expect(field).toHaveValue('voar');
-      await appPage.keyboard.press('Escape');
       await appPage.getByRole('button', { name: 'Buscar', exact: true }).click();
     });
 

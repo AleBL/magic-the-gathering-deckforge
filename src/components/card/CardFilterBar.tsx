@@ -140,7 +140,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
     // eight full-width rows filled the sheet's first screen before the collection and rarity.
     return (
       <div className="flex flex-col gap-3 py-2 w-full">
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="filter-colors grid grid-cols-3 gap-1.5">
           {colors.map((color: { code: string; name: string }) => {
             const isActive = filters.colors.includes(color.code);
             return (

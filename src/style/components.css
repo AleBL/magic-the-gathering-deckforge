@@ -1174,7 +1174,7 @@ html.dark .deck-header-cover {
 /* Where "Add" puts a card, under the search tools: the deck's name on a sea-green chip that
    opens the recent decks to switch to. */
 .search-add-target {
-  @apply mt-1.5 flex min-w-0 items-center gap-2 text-sm;
+  @apply flex min-w-0 items-center gap-2 text-sm;
 }
 
 .search-add-target-deck {
@@ -1184,6 +1184,33 @@ html.dark .deck-header-cover {
 
 .search-add-target-deck svg {
   @apply shrink-0 text-gilt;
+}
+
+/* The search on a wide window: the filters open on the left page, the results on the right. */
+.search-spread {
+  @apply grid h-full;
+  grid-template: minmax(0, 1fr) / 340px minmax(0, 1fr);
+}
+
+.search-spread-tools {
+  @apply flex flex-col gap-5 overflow-y-auto border-r-2 border-gilt bg-surface-0 px-5 pt-4;
+}
+
+.search-spread-tools .filter-colors {
+  @apply grid-cols-2;
+}
+
+.search-spread-tools .filter-cmc {
+  @apply grid grid-cols-8;
+}
+
+.search-spread-tools .filter-cmc > button {
+  @apply min-w-0 px-0;
+}
+
+/* What the results are and how they show: the count, the order, the card size. */
+.search-result-line {
+  @apply flex min-w-0 grow flex-wrap items-center gap-x-4 gap-y-2 max-sm:hidden;
 }
 
 /* How to search: a help mark beside the field, opening the common Scryfall terms. The examples

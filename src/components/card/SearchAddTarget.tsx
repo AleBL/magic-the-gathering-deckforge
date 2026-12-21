@@ -11,7 +11,7 @@ import { MenuButton, MenuButtonItem } from '../ui/MenuButton';
 const RECENT_TARGETS = 6;
 
 /**
- * Where "Add" puts a card, always in view under the search tools: the deck being edited, or a new
+ * Where "Add" puts a card, always in view at the top of the search page: the deck being edited, or a new
  * deck that the first add would start. The button only said "Add"; the deck was in its accessible
  * name and in a toast after the click. Its menu switches the target to another recent deck.
  */
@@ -65,7 +65,7 @@ export function SearchAddTarget() {
 
   return (
     <div className="search-add-target">
-      <span className="text-fg-secondary">{t('search.addTargetLabel')}</span>
+      <span className="whitespace-nowrap text-fg-secondary">{t('search.addTargetLabel')}</span>
       {items.length > 0 ? (
         <MenuButton
           label={label}
