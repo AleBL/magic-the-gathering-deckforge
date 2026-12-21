@@ -1,0 +1,69 @@
+import type { Page } from '@playwright/test';
+import { expect, stubCard, test } from './fixtures';
+import { seedDecks } from './seed';
+
+const copies = (count: number, card: object) => Array.from({ length: count }, () => card);
+
+/** Red leads by far, so white's rows are the short ones the chart used to leave unnamed. */
+const BOROS = [
+  ...copies(4, { ...stubCard({ name: 'Goblin Guide', typeLine: 'Creature — Goblin Scout' }), mana_cost: '{R}' }),
+  ...copies(2, {
+    ...stubCard({ name: 'Isamaru, Hound of Konda', typeLine: 'Legendary Creature — Dog', colors: ['W'] }),
+    mana_cost: '{W}'
+  }),
+  {
+    ...stubCard({ name: 'Ragavan, Nimble Pilferer', typeLine: 'Legendary Creature — Monkey Pirate' }),
+    mana_cost: '{R}',
+    prices: { usd: '60.00', eur: '55.00' }
+  },
+  ...copies(3, { ...stubCard({ name: 'Mountain', typeLine: 'Basic Land — Mountain', cmc: 0 }), mana_cost: '' }),
+  ...copies(3, { ...stubCard({ name: 'Plains', typeLine: 'Basic Land — Plains', cmc: 0 }), mana_cost: '' })
+];
+
+async function openAnalysis(page: Page, chapter: string) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'My Decks' }).click();
+  // Dexie must create the stores before the seed can write to them.
+  await expect(page.getByRole('heading', { name: /Open a deck|Saved decks/ }).first()).toBeVisible();
+  await seedDecks(page, ['Boros'], BOROS);
+  await page.reload();
+  await page.getByRole('button', { name: 'My Decks' }).click();
+  await page.locator('.deck-box').first().click();
+  await page.getByRole('tab', { name: 'Analysis' }).click();
+  await page.getByRole('button', { name: chapter, exact: true }).click();
+}
+
+test.describe('deck analysis', () => {
+  // The preview was mounted for the Cards page only, though these rows report the same hover.
+  test('a card in the filtered list opens its preview under the mouse', async ({ appPage }) => {
+    await openAnalysis(appPage, 'Curve and colours');
+    await appPage.getByRole('listitem').filter({ hasText: 'Red' }).click();
+
+    const row = appPage.locator('[data-deck-card-id]').filter({ hasText: 'Goblin Guide' });
+    await row.scrollIntoViewIfNeeded();
+    await row.hover();
+    await expect(appPage.locator('.floating-card-preview img')).toHaveAttribute('alt', 'Goblin Guide');
+
+    await appPage.mouse.move(5, 5);
+    await expect(appPage.locator('.floating-card-preview')).toHaveCount(0);
+  });
+
+  test('the mana symbols chart names every colour and its legend uses the colours drawn', async ({ appPage }) => {
+    await openAnalysis(appPage, 'Mana base');
+    await expect(appPage.locator('svg image[aria-label="{R}"]')).toBeVisible();
+    await expect(appPage.locator('svg image[aria-label="{W}"]')).toBeVisible();
+
+    // The deck has no blue card, and the dot was always blue.
+    const dots = appPage.getByText('Symbols', { exact: true }).locator('xpath=preceding-sibling::span');
+    await expect(dots).toHaveCount(2);
+    await expect(dots.first()).toHaveAttribute('style', /--chart-mana-w/);
+    await expect(dots.last()).toHaveAttribute('style', /--chart-mana-r/);
+  });
+
+  test('the price chart writes the names in full', async ({ appPage }) => {
+    await openAnalysis(appPage, 'Price and rarity');
+    await expect(appPage.locator('svg text').filter({ hasText: 'Pilferer' })).toBeVisible();
+    await expect(appPage.locator('svg text').filter({ hasText: '…' })).toHaveCount(0);
+  });
+});

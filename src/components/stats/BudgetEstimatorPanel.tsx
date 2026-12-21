@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bar, BarChart, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from 'recharts';
 import { LuStar } from 'react-icons/lu';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { DeckStatistics } from '../../utils/deckStatistics';
 import { planBudgetCuts } from '../../utils/budgetPlanner';
 import { STORAGE_KEYS } from '../../constants/storage';
@@ -18,6 +19,7 @@ const BUDGET_TARGET_KEY = STORAGE_KEYS.budgetTarget;
 
 export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
   const { t } = useTranslation();
+  const isMobile = useMediaQuery('(max-width: 639px)');
 
   const chartData = useMemo(
     () =>
@@ -122,8 +124,9 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
                   tick={CHART_TICK_STYLE}
                   tickLine={false}
                   axisLine={false}
-                  width={100}
-                  tickFormatter={(name: string) => (name.length > 14 ? `${name.slice(0, 13)}…` : name)}
+                  // A name past this width wraps to a second line; it was cut at 14 letters.
+                  width={isMobile ? 130 : 190}
+                  interval={0}
                 />
                 <RechartsTooltip
                   cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}

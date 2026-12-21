@@ -62,6 +62,7 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
       })).filter((d) => d.pips > 0 || d.lands > 0),
     [stats.manaColorSymbolCounts, stats.landColorCounts]
   );
+  const pipColors = chartData.filter((d) => d.pips > 0).map((d) => MANA_CHART_COLOR[d.color]);
   const ready = useChartReady([chartData]);
   const rowHeight = Math.max(chartData.length, 1) * 44 + 24;
 
@@ -96,6 +97,8 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
                   tickLine={false}
                   axisLine={false}
                   width={28}
+                  // Every row keeps its symbol; recharts' default interval left the shorter rows without one.
+                  interval={0}
                 />
                 <RechartsTooltip
                   cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
@@ -139,7 +142,11 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
           </ChartFrame>
           <ChartLegend
             items={[
-              { key: 'pips', label: t('stats.pipsNeeded'), swatch: 'var(--chart-mana-u)' },
+              {
+                key: 'pips',
+                label: t('stats.pipsNeeded'),
+                swatch: pipColors.length > 0 ? pipColors : MANA_CHART_COLOR.C
+              },
               { key: 'lands', label: t('stats.landsAvailable'), swatch: LANDS_COLOR }
             ]}
           />

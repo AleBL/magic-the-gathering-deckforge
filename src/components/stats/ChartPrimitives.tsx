@@ -107,7 +107,8 @@ export function ChartTooltip({ active, title, rows }: ChartTooltipProps) {
 export interface ChartLegendItem {
   key: string;
   label: ReactNode;
-  swatch: string;
+  /** Several colours, a dot each, for a series drawn in more than one. */
+  swatch: string | string[];
   value?: ReactNode;
   active?: boolean;
   muted?: boolean;
@@ -132,7 +133,13 @@ export function ChartLegend({ items }: { items: ChartLegendItem[] }) {
                 : 'border-line '
             } ${item.muted ? 'opacity-40' : 'opacity-90 hover:opacity-100'} ${item.onClick ? 'cursor-pointer' : ''}`}
           >
-            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: item.swatch }} />
+            {[item.swatch].flat().map((color) => (
+              <span
+                key={color}
+                className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
+                style={{ backgroundColor: color }}
+              />
+            ))}
             <span className="flex items-center gap-1 text-fg-secondary">{item.label}</span>
             {item.value !== undefined ? (
               <span className="text-fg-muted font-normal tabular-nums">{item.value}</span>
