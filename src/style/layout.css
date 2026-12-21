@@ -294,6 +294,27 @@ html.dark .panel-header-sticky {
   @apply rounded-lg w-full max-w-[280px] md:max-w-full max-h-[40vh] md:max-h-[500px] lg:max-h-[min(600px,calc(90vh-330px))] object-contain shadow-md;
 }
 
+/* A split card turned on its side: the box takes the landscape shape and the art, laid upright in
+   its middle at the box's height, turns into it. A bare rotation kept the upright box, and the
+   column cut what stood past it. From xl the editions step aside for a card wide enough to read. */
+.card-detail-turned .card-detail-image-wrapper {
+  @apply max-w-none xl:w-[39.5rem];
+}
+
+.card-detail-turned > .card-detail-prints {
+  @apply xl:hidden;
+}
+
+.card-detail-turned .card-detail-art {
+  @apply w-full aspect-[7/5];
+}
+
+.card-detail-turned .card-detail-image {
+  @apply absolute inset-0 m-auto h-auto max-h-none max-w-none;
+  width: calc(100% * 5 / 7);
+  transform: rotate(90deg);
+}
+
 .card-detail-info {
   @apply flex-1 text-fg space-y-3 transition-colors duration-300 text-left;
 }
