@@ -56,7 +56,6 @@
 .flip-toggle-btn {
   transition:
     transform 200ms var(--ease-out),
-    opacity 200ms var(--ease-out),
     background-color 200ms var(--ease-out);
 }
 

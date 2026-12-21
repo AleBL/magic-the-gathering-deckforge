@@ -1359,6 +1359,11 @@ html.dark .deck-header-cover {
     @apply pointer-events-none absolute bottom-2 left-2 z-30 inline-flex items-center gap-1 rounded-full border border-chrome-accent bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white shadow-md;
     font-variant-numeric: lining-nums tabular-nums;
   }
+
+  /* A two-sided card keeps its flip button in that corner; the seal stands to its right. */
+  .flip-toggle-btn ~ .owned-seal {
+    @apply bottom-3.5 left-13 sm:bottom-2.5 sm:left-11;
+  }
 }
 
 /* The zone tabs scroll sideways on a phone, where four of them do not fit, and nothing said so:
