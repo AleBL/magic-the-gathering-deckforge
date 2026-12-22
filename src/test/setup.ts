@@ -5,6 +5,10 @@ import { cleanup } from '@testing-library/react';
 // Initialize the shared i18next instance so components/hooks using useTranslation
 // and helpers reading i18n resources behave the same as in the running app.
 import '../plugins/i18n';
+import { searchLine } from '../services/scryfallPacing';
+
+// The half second between searches is paid only in the tests that are about it.
+searchLine.gapMs = 0;
 
 // Unmount React trees rendered by Testing Library between tests to avoid leakage.
 afterEach(() => {

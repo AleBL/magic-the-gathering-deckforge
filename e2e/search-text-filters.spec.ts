@@ -7,9 +7,14 @@ import type { Page } from '@playwright/test';
  * default query and returned unrelated cards — a filter that silently did nothing.
  */
 
-/** The query Scryfall was actually asked for, read off the request the app made. */
+/**
+ * The query Scryfall was actually asked for, read off the request the app made. Not the popular
+ * cards' of the start page: requests go out one at a time, so theirs can leave after the search.
+ */
 async function capturedQuery(page: Page, act: () => Promise<void>) {
-  const request = page.waitForRequest((req) => req.url().includes('/cards/search'));
+  const request = page.waitForRequest(
+    (req) => req.url().includes('/cards/search') && !decodeURIComponent(req.url()).includes('order:edhrec')
+  );
   await act();
   const url = new URL((await request).url());
   return url.searchParams.get('q') ?? '';

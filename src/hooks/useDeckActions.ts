@@ -10,6 +10,7 @@ import { translateCards } from '../utils/translationHelper';
 import { isTokenPart, mentionsTokenCreation, uniqueTokenId, withoutKnownTokens } from '../utils/tokenCards';
 import { localizedCardName } from '../utils/cardFaces';
 import { APP_EVENTS, emitAppEvent } from '../constants/appEvents';
+import { searchLine, takeTurn } from '../services/scryfallPacing';
 
 /**
  * The tokens a card makes, translated. Cards added from a search carry no `all_parts`, so the
@@ -19,6 +20,7 @@ async function fetchRelatedTokens(card: Card, language: string): Promise<DeckRel
   let allParts = card.all_parts;
   if (!allParts) {
     if (!mentionsTokenCreation(card)) return [];
+    await takeTurn(searchLine);
     const fullCard = (await Scry.Cards.byName(card.name)) as Card;
     allParts = fullCard.all_parts || [];
   }

@@ -8,6 +8,7 @@ import {
   resolveCollectionCsvRows,
   serializeCollectionCsv
 } from '../collectionCsv';
+import { searchLine } from '../scryfallPacing';
 
 const entry = (overrides: Partial<CollectionEntry> = {}): CollectionEntry => {
   const card = makeCard({ name: 'Sol Ring', set: 'c21', collector_number: '263', ...overrides.card });
@@ -214,7 +215,7 @@ describe('resolveCollectionCsvRows', () => {
 
   /** Pacing off: these cases are about resolution shape, not about the 150 ms spacing. */
   const resolve = (rows: CollectionCsvRow[], options: ResolveCollectionCsvOptions = {}) =>
-    resolveCollectionCsvRows(rows, { chunkDelayMs: 0, retryBaseMs: 0, ...options });
+    resolveCollectionCsvRows(rows, { retryBaseMs: 0, ...options });
 
   afterEach(() => vi.unstubAllGlobals());
 
@@ -402,9 +403,11 @@ describe('resolveCollectionCsvRows', () => {
 
     const rows = Array.from({ length: 151 }, (_, index) => row({ name: `Card ${index}` }));
     const startedAt = Date.now();
-    // 20 ms rather than the production 150 ms: what is under test is that it waits between
+    // 20 ms rather than the production 500 ms: what is under test is that it waits between
     // chunks at all, not the constant.
-    await resolveCollectionCsvRows(rows, { chunkDelayMs: 20, retryBaseMs: 0 });
+    searchLine.gapMs = 20;
+    await resolveCollectionCsvRows(rows, { retryBaseMs: 0 });
+    searchLine.gapMs = 0;
 
     // Three chunks, so two gaps.
     expect(Date.now() - startedAt).toBeGreaterThanOrEqual(40);

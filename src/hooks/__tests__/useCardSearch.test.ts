@@ -71,6 +71,7 @@ vi.mock('scryfall-sdk', () => {
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
 
 const { useCardSearch } = await import('../useCardSearch');
+const { clearRememberedPages } = await import('../search/useScryfallEmitters');
 
 /** A script the test settles by hand, so it decides which search answers first. */
 const deferScript = () => {
@@ -105,6 +106,7 @@ const withResults = async (payload: unknown[]) => {
 const resetSearchStub = () => {
   emitted.length = 0;
   script.respond = null;
+  clearRememberedPages();
   vi.clearAllMocks();
   // An empty result is explained with one direct request to Scryfall. By default it answers
   // 404, "nothing matches", which is what the empty-result tests mean.
@@ -436,6 +438,20 @@ describe('useCardSearch network endings', () => {
 
     expect(pagesAsked).toEqual([2, 3]);
     expect(result.current.cards.map((card) => card.name)).toEqual(['First Page', 'Page 2', 'Page 3']);
+  });
+
+  it('answers a search already made without asking Scryfall again', async () => {
+    const result = await withResults([]);
+    const asked: string[] = [];
+    script.respond = (query) => {
+      asked.push(query);
+      return { ending: 'done', cards: [{ id: query, name: query, oracle_id: query }] };
+    };
+
+    for (const query of ['bolt', 'shock', 'bolt']) await act(() => result.current.loadFirstPage(query));
+
+    expect(asked).toEqual(['bolt lang:en', 'shock lang:en']);
+    expect(result.current.cards.map((card) => card.name)).toEqual(['bolt lang:en']);
   });
 
   // A failed page 2 has to close paging as well as report: leaving `hasMore` true asks the

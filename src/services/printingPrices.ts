@@ -39,7 +39,7 @@ interface CollectionResponse {
  * asked for yet, in batches of 75, one request after another. A failed batch is left out of the
  * cache, so a later page asks for it again.
  */
-export async function loadEnglishPrices(cards: Card[], pacing: PacingOptions = {}): Promise<void> {
+export async function loadEnglishPrices(cards: Card[], pacing?: PacingOptions): Promise<void> {
   const wanted = new Map<string, { set: string; collector_number: string }>();
   for (const card of cards) {
     if (!needsEnglishPrice(card) || !card.set || !card.collector_number) continue;
