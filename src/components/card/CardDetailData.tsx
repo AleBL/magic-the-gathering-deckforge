@@ -6,7 +6,7 @@ import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { DECK_FORMATS, LEGALITY } from '../../types/enums';
 import { formatLabelKey } from '../../utils/formatLabel';
 import { useEnglishPrices } from '../../hooks/search/useEnglishPrices';
-import { formatPrice } from '../../utils/numberFormat';
+import { formatNumber, formatPrice } from '../../utils/numberFormat';
 import { facePrintedText, localizedCardName } from '../../utils/cardFaces';
 
 interface CardDetailDataProps {
@@ -125,9 +125,17 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
   const showAllFaces = !!allFaces && allFaces.length > 1;
   const titleSource: FaceLike = currentFace ?? card;
   const prices = [
-    { key: 'usd', label: t('common.usd'), value: card.prices?.usd ? `$${card.prices.usd}` : null },
-    { key: 'eur', label: t('common.eur'), value: card.prices?.eur ? `€${card.prices.eur}` : null },
-    { key: 'tix', label: t('common.tix'), value: card.prices?.tix ?? null }
+    {
+      key: 'usd',
+      label: t('common.usd'),
+      value: card.prices?.usd ? formatPrice(Number(card.prices.usd), 'usd') : null
+    },
+    {
+      key: 'eur',
+      label: t('common.eur'),
+      value: card.prices?.eur ? formatPrice(Number(card.prices.eur), 'eur') : null
+    },
+    { key: 'tix', label: t('common.tix'), value: card.prices?.tix ? formatNumber(Number(card.prices.tix), 2) : null }
   ].filter((price) => price.value);
   // Scryfall sends every format it tracks; the Card type only names the ones the app validates.
   const legalityMap: Record<string, string | undefined> = card.legalities ?? {};

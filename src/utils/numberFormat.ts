@@ -14,6 +14,14 @@ export function formatNumber(value: number, fractionDigits = 0): string {
   }).format(value);
 }
 
+/** A day in the app's language, not the browser's: "3 de dez. de 2026". */
+export const formatDay = (iso: string): string =>
+  new Intl.DateTimeFormat(numberLocale(), { dateStyle: 'medium' }).format(new Date(iso));
+
+/** The same with the time, for what is saved several times a day. */
+export const formatMoment = (iso: string): string =>
+  new Intl.DateTimeFormat(numberLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+
 /**
  * A price in dollars or euros, written the reader's way: "$13.54", "$ 13,54", "13,54 €". The
  * narrow symbol keeps it short beside a card ("US$" would not fit a caption).

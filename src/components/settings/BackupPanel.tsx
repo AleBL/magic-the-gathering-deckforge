@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuDatabase, LuDownload, LuLock, LuTriangleAlert, LuUpload } from 'react-icons/lu';
 import { useProfileBackup } from '../../hooks/useProfileBackup';
 import { ProfileBackup } from '../../services/profileBackup';
-import { formatNumber } from '../../utils/numberFormat';
+import { formatDay, formatNumber } from '../../utils/numberFormat';
 
 const formatBytes = (bytes: number): string => {
   if (bytes < 1024) return `${bytes} B`;
@@ -115,7 +115,7 @@ export default function BackupPanel() {
         <div className="rounded-xl border border-line p-3 flex flex-col gap-3">
           <p className="text-xs text-fg-secondary">
             {t('backup.fileSummary', {
-              date: new Date(pending.exportedAt).toLocaleDateString(),
+              date: formatDay(pending.exportedAt),
               decks: pending.decks.length,
               cards: pending.collection.length
             })}

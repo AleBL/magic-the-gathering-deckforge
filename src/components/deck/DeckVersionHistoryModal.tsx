@@ -6,6 +6,7 @@ import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { listDeckVersions, deleteDeckVersion } from '../../services/deckVersionService';
 import { diffDeckVersions, DeckVersionChange, DeckVersionChangeType } from '../../utils/deckVersionDiff';
+import { formatMoment } from '../../utils/numberFormat';
 
 interface DeckVersionHistoryModalProps {
   deck: Deck;
@@ -114,7 +115,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                   <div className="flex items-center justify-between gap-2 p-2.5">
                     <div className="min-w-0">
                       <span className="block text-xs font-semibold text-fg truncate">
-                        {new Date(version.createdAt).toLocaleString()}
+                        {formatMoment(version.createdAt)}
                       </span>
                       <span className="block text-xs text-fg-muted">
                         {t('deck.versionCards', { n: version.cards.length })}
