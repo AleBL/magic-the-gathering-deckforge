@@ -181,11 +181,11 @@ function CardSearch({
     </div>
   );
 
-  const resultLine = (
+  // Browsing (an empty search) has a fixed order and its own heading over the results, so a count
+  // and a sort for it would describe nothing, and the card size sits on that heading's line.
+  const resultLine = isBrowsing ? null : (
     <div className="search-result-line">
-      {/* Browsing (an empty search) has a fixed order and its own heading over the
-          results, so a count and a sort for it would describe nothing. */}
-      {!isBrowsing && !isLoadingInitial && !error && cards.length > 0 ? (
+      {!isLoadingInitial && !error && cards.length > 0 ? (
         <span className="font-book italic text-base text-fg-secondary" aria-live="polite">
           {hasMore
             ? t('search.resultCountMore', { count: visibleCards.length })
@@ -193,22 +193,20 @@ function CardSearch({
         </span>
       ) : null}
       <div className="ml-auto flex items-center gap-3">
-        {isBrowsing ? null : (
-          <label className="flex items-center gap-2 text-sm text-fg-secondary">
-            <span className="whitespace-nowrap">{t('search.sortBy')}</span>
-            <select
-              value={sortOrder}
-              onChange={(event) => setSortOrder(event.target.value as SearchSortOrder)}
-              className="h-9 px-2.5 rounded-lg bg-surface-1 border border-line-strong text-sm text-fg cursor-pointer"
-            >
-              {SEARCH_SORT_ORDERS.map((order) => (
-                <option key={order} value={order}>
-                  {t(`search.sortOrders.${order}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        <label className="flex items-center gap-2 text-sm text-fg-secondary">
+          <span className="whitespace-nowrap">{t('search.sortBy')}</span>
+          <select
+            value={sortOrder}
+            onChange={(event) => setSortOrder(event.target.value as SearchSortOrder)}
+            className="h-9 px-2.5 rounded-lg bg-surface-1 border border-line-strong text-sm text-fg cursor-pointer"
+          >
+            {SEARCH_SORT_ORDERS.map((order) => (
+              <option key={order} value={order}>
+                {t(`search.sortOrders.${order}`)}
+              </option>
+            ))}
+          </select>
+        </label>
         <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
       </div>
     </div>
@@ -359,13 +357,19 @@ function CardSearch({
             {isBrowsing && !error ? (
               <>
                 <SearchStartShelf onSearch={(query, order) => void runPreset(query, order)} />
-                <h2 className="deck-group-heading search-browse-heading">
-                  <span className="section-label">
-                    {browseFormat === 'commander'
-                      ? t('search.browseTitle')
-                      : t('search.browseTitleFormat', { format: t(formatLabelKey(browseFormat)) })}
-                  </span>
-                </h2>
+                <div className="mb-3 flex items-center gap-4">
+                  <h2 className="deck-group-heading min-w-0 flex-1">
+                    <span className="section-label">
+                      {browseFormat === 'commander'
+                        ? t('search.browseTitle')
+                        : t('search.browseTitleFormat', { format: t(formatLabelKey(browseFormat)) })}
+                    </span>
+                  </h2>
+                  {/* A phone has it in the filters sheet. */}
+                  <div className="max-sm:hidden">
+                    <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
+                  </div>
+                </div>
               </>
             ) : null}
 

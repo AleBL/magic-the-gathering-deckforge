@@ -737,10 +737,6 @@ html.dark .deck-header-cover {
   @apply cursor-progress opacity-70;
 }
 
-.search-browse-heading {
-  @apply mb-3;
-}
-
 /* The deck manager's two panes as facing pages from lg up: the contents on the left page, the
    open deck on the right, a gilt rule for the spine. Below lg they stack as before. */
 @media (min-width: 1024px) {

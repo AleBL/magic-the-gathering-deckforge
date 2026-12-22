@@ -63,16 +63,17 @@ test.describe('the search page on a wide window', () => {
 test.describe('the search page on a tablet', () => {
   test.use({ viewport: { width: 1024, height: 768 } });
 
-  test('puts filters, colours, type and card size on one line', async ({ appPage }) => {
+  test('puts filters, colours and type on one line, the card size on the heading', async ({ appPage }) => {
     await appPage.goto('/');
-    const middle = async (name: string, role: 'button' | 'radio' = 'button') => {
+    const middle = async (name: string | RegExp, role: 'button' | 'radio' | 'heading' = 'button') => {
       const box = await appPage.getByRole(role, { name }).first().boundingBox();
       return box!.y + box!.height / 2;
     };
     const filters = await middle('Advanced Filters');
     expect(Math.abs((await middle('Red')) - filters)).toBeLessThan(6);
     expect(Math.abs((await middle('Type')) - filters)).toBeLessThan(6);
-    expect(Math.abs((await middle('Small', 'radio')) - filters)).toBeLessThan(6);
+    const heading = await middle(/^Popular in/, 'heading');
+    expect(Math.abs((await middle('Small', 'radio')) - heading)).toBeLessThan(6);
   });
 });
 
