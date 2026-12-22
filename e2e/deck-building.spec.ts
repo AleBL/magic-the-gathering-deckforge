@@ -12,7 +12,7 @@ test.describe('deck building', () => {
   test.beforeEach(async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: search }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: search }).press('Enter');
     await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
   });
 
@@ -66,7 +66,7 @@ test.describe('deck building', () => {
     // The editor's own search pane adds to it, and each result counts what the deck holds.
     const searchPane = appPage.getByRole('region', { name: 'Search' });
     await searchPane.getByRole('combobox', { name: search }).fill('bolt');
-    await searchPane.getByRole('button', { name: 'Search', exact: true }).click();
+    await searchPane.getByRole('combobox', { name: search }).press('Enter');
     await searchPane.getByRole('button', { name: 'Add Lightning Bolt to Burn' }).click();
     await expect(searchPane.locator('.card-add-stepper')).toContainText('1');
     await expect(deckPane.getByRole('button', { name: 'Lightning Bolt', exact: true }).first()).toBeVisible();

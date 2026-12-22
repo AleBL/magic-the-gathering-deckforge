@@ -57,7 +57,7 @@ test.describe('card detail scrolling', () => {
     await appPage.setViewportSize({ width: 1440, height: 800 });
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     await appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).first().click();
 
     const dialog = appPage.getByRole('dialog');
@@ -78,7 +78,7 @@ test.describe('card detail scrolling', () => {
     await appPage.setViewportSize({ width: 600, height: 800 });
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     await appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).first().click();
 
     const dialog = appPage.getByRole('dialog');

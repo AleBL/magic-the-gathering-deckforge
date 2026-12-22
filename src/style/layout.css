@@ -238,12 +238,11 @@ html.dark .panel-header-sticky {
     box-shadow 0.5s ease;
 }
 
-/* Elegant keyboard focus for the card hero — a token-colored ring that
-   sits just off the artwork instead of the generic global outline. */
+/* The keyboard's place in a grid of cards, off the art and round its corners: the arrows move it. */
 .card-image-button:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
-  border-radius: var(--radius-lg);
+  border-radius: 4.5%;
 }
 
 .card-image-content {
@@ -683,7 +682,7 @@ html.dark .panel-header-sticky {
 
 /* Off screen until Tab reaches it, then a parchment tab over the desk's top-left corner. */
 .skip-link {
-  @apply absolute left-3 top-3 z-[var(--z-toast)] -translate-y-24 rounded-lg bg-surface-1 px-4 py-2 text-sm font-medium text-fg shadow-lg outline-none focus-visible:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus;
+  @apply pointer-events-none absolute left-3 top-3 z-[var(--z-toast)] -translate-y-24 rounded-lg bg-surface-1 px-4 py-2 text-sm font-medium text-fg opacity-0 shadow-lg outline-none focus-visible:pointer-events-auto focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-focus;
 }
 
 .main-content:focus {

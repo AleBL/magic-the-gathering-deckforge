@@ -4,7 +4,7 @@ test.describe('sample hand', () => {
   test('deals seven, mulligans to six and draws the next card', async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     const addCopy = appPage.getByRole('button', { name: /^Add (a copy of|.+ to) / }).first();
     for (let copy = 0; copy < 10; copy += 1) await addCopy.click();
 

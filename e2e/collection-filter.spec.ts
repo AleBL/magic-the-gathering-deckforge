@@ -6,7 +6,7 @@ test.describe('collection filter on search', () => {
   test.beforeEach(async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
   });
 

@@ -39,7 +39,7 @@ async function searchFor(page: Page, card: object, text: string) {
   );
   await page.goto('/');
   await page.getByRole('combobox', { name: 'Search cards...' }).fill(text);
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
 }
 
 test.describe('cards with two faces', () => {

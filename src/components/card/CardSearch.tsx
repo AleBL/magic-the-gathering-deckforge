@@ -1,12 +1,11 @@
 import { useCallback, useState, useEffect, useMemo, useRef } from 'react';
-import { SearchSuggestInput } from './SearchSuggestInput';
-import { rememberSearch } from '../../utils/recentSearches';
 import { useTranslation } from 'react-i18next';
 import { LuFilter, LuSearch } from 'react-icons/lu';
 import CardGrid, { CardHoverHandler } from './CardGrid';
 import { CardHoverZoom } from './CardHoverZoom';
 import { SearchFallback } from './SearchFallback';
 import { SearchStartShelf } from './SearchStartShelf';
+import { SearchSuggestInput } from './SearchSuggestInput';
 import { SearchSyntaxHelp } from './SearchSyntaxHelp';
 import { useEnglishPrices } from '../../hooks/search/useEnglishPrices';
 import CardSizeSelector from './CardSizeSelector';
@@ -112,6 +111,7 @@ function CardSearch({
 
   const sentinelRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   usePendingAction({
     'focus-search': () => {
@@ -208,7 +208,14 @@ function CardSearch({
   );
 
   return (
-    <div className={filtersOpen ? 'search-spread' : 'h-full'}>
+    <div className={`relative ${filtersOpen ? 'search-spread' : 'h-full'}`}>
+      <button
+        type="button"
+        className="skip-link"
+        onClick={() => resultsRef.current?.querySelector<HTMLElement>('.card-image-button')?.focus()}
+      >
+        {t('search.skipToCards')}
+      </button>
       {filtersOpen ? (
         <aside className="search-spread-tools custom-scrollbar" aria-label={t('search.advancedFilters')}>
           <div>
@@ -238,15 +245,6 @@ function CardSearch({
                   searchInputRef.current?.focus();
                 }}
               />
-              <button
-                onClick={() => {
-                  rememberSearch(searchQuery);
-                  loadFirstPage(buildQuery(searchQuery));
-                }}
-                className="px-5 sm:px-8 py-2.5 bg-primary hover:bg-primary-hover text-on-primary rounded-xl font-medium transition-colors duration-150 active:scale-[0.98] whitespace-nowrap"
-              >
-                {t('search.searchButton')}
-              </button>
               {/* Below sm the filter row is hidden; this opens the same filters
                   sheet — needed inside the deck editor, where the navbar shows the
                   page menu instead of the search filter button. */}
@@ -301,7 +299,7 @@ function CardSearch({
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto bg-surface-0 p-4 sm:p-6">
+        <div ref={resultsRef} className="flex-1 overflow-auto bg-surface-0 p-4 sm:p-6">
           <div className="w-full">
             {isLoadingInitial && (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-4">

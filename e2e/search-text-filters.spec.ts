@@ -35,7 +35,7 @@ const openAdvanced = async (page: Page) => {
 /** The open panel lays a backdrop over the page, so a user closes it before searching. */
 const closeAdvancedAndSearch = async (page: Page) => {
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
 };
 
 test.describe('text filters', () => {
@@ -177,7 +177,7 @@ test.describe('search language', () => {
       await field.fill('voar');
       // The field is controlled: if React reverts it, the search would go out unfiltered.
       await expect(field).toHaveValue('voar');
-      await appPage.getByRole('button', { name: 'Buscar', exact: true }).click();
+      await appPage.getByRole('combobox', { name: 'Buscar cartas...' }).press('Enter');
     });
 
     expect(query).toContain('(o:voar or fo:voar)');

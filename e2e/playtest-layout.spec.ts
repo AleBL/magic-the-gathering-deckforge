@@ -11,7 +11,7 @@ test.describe('playtest layout', () => {
   test('the hand is visible without scrolling at 1280x720', async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await appPage
@@ -38,7 +38,7 @@ test.describe('playtest layout', () => {
     await appPage.setViewportSize({ width: 1440, height: 900 });
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     const addCopy = appPage.getByRole('button', { name: /^Add (a copy of|.+ to) / }).first();
     for (let copy = 0; copy < 10; copy += 1) await addCopy.click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
@@ -70,7 +70,7 @@ test.describe('playtest layout', () => {
     await mockScryfall(appPage, [stubCard({ name: 'Goblin Guide', typeLine: 'Creature — Goblin Scout' })]);
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('goblin');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await appPage
@@ -96,7 +96,7 @@ test.describe('playtest layout', () => {
   test('an instant played from the hand goes to the graveyard', async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await appPage

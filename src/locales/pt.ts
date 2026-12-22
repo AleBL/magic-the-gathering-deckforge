@@ -221,6 +221,7 @@ const pt = {
       manaValueGroup: 'Valor de mana {{value}}',
       mythic: 'Mítica',
       noResults: 'Nenhuma carta encontrada',
+      skipToCards: 'Ir para as cartas (setas andam entre elas, + e − mudam o deck)',
       fallbackBusy: 'O Scryfall não respondeu.',
       fallbackRetry:
         'Quando recebe buscas demais, ele faz uma pausa de 30 segundos. Nova tentativa em {{seconds}}\u00a0s.',

@@ -23,7 +23,7 @@ test.describe('printings inside a deck', () => {
     await mockScryfall(appPage, PRINTINGS);
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('island');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     await expect(appPage.getByRole('button', { name: 'Island', exact: true }).first()).toBeVisible();
   });
 

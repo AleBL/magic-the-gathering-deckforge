@@ -1,4 +1,5 @@
-import { memo, useMemo } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
+import { handleCardGridKeys, keepOneTabStop } from './gridKeys';
 import CardItem from './CardItem';
 import { DeckZone } from '../../types/enums';
 import { Card } from '../../types/Card';
@@ -84,8 +85,20 @@ function CardGrid({
     [cards, stackDuplicates]
   );
 
+  const gridRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (showAddBar) keepOneTabStop(gridRef.current, document.activeElement);
+  });
+
   return (
-    <div className={GRID_CLASSES[size]}>
+    // The keys act for the card button in focus; the grid itself is not a control.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div
+      ref={gridRef}
+      className={GRID_CLASSES[size]}
+      onKeyDown={showAddBar ? handleCardGridKeys : undefined}
+      onFocus={showAddBar ? (event) => keepOneTabStop(gridRef.current, event.target) : undefined}
+    >
       {entries.map(({ key, count, card }) => (
         <div
           key={key}

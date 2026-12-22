@@ -220,6 +220,7 @@ const en = {
       manaValueGroup: 'Mana value {{value}}',
       mythic: 'Mythic',
       noResults: 'No cards found',
+      skipToCards: 'Skip to the cards (arrows move between them, + and − change the deck)',
       fallbackBusy: 'Scryfall did not answer.',
       fallbackRetry: 'When it gets too many searches it pauses for 30 seconds. Trying again in {{seconds}}\u00a0s.',
       fallbackOffline: 'You are offline.',

@@ -38,7 +38,7 @@ async function goOffline(page: Page) {
  */
 async function openTokensTab(page: Page, cardName: string) {
   await page.getByRole('combobox', { name: 'Search cards...' }).fill(cardName);
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
   await page
     .getByRole('button', { name: /^Add .+ to / })
     .first()
@@ -70,7 +70,7 @@ test.describe('offline', () => {
     await goOffline(appPage);
 
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
 
     // Deliberately not `offline|No cards found`: the empty state is the failure this test
     // exists to catch, so tolerating it would make the assertion unfalsifiable.
@@ -105,7 +105,7 @@ test.describe('offline', () => {
   test('the editions control reports a failed lookup rather than showing none', async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     await appPage
       .getByRole('button', { name: /^Add .+ to / })
       .first()
