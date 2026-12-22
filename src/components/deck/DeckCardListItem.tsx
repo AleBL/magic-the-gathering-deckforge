@@ -1,12 +1,23 @@
 import { memo, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuCircleX, LuCrown, LuMinus, LuPalette, LuPlus, LuTrash2, LuTriangleAlert } from 'react-icons/lu';
+import {
+  LuBan,
+  LuCircleX,
+  LuCrown,
+  LuEllipsis,
+  LuMinus,
+  LuPalette,
+  LuPlus,
+  LuTrash2,
+  LuTriangleAlert
+} from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { DeckFormat } from '../../types/Deck';
 import { getCardArtCropUrl } from '../../utils/deckGrouping';
 import { localizedCardName } from '../../utils/cardFaces';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { cardFormatStatus } from '../../utils/deckValidator';
+import { MenuButton } from '../ui/MenuButton';
 
 interface DeckCardListItemProps {
   card: Card;
@@ -63,6 +74,13 @@ export const DeckCardListItem = memo(function DeckCardListItem({
 
   // The copies count rolls to its new number when it changes, not when the deck opens.
   const [openedWithCount] = useState(count);
+  const rollingCount = (
+    <span key={count} className={count === openedWithCount ? undefined : 'count-roll'}>
+      {count}
+    </span>
+  );
+
+  const hasStepper = isRemovable && !isTokenZone;
 
   return (
     <div
@@ -75,16 +93,16 @@ export const DeckCardListItem = memo(function DeckCardListItem({
           card, which is a convenience on top of that button, not a second control. */}
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
       <div
-        className={`group relative overflow-hidden transition duration-200 h-11 border-b border-line-strong cursor-pointer ${
+        className={`group relative has-[[aria-expanded=true]]:z-[25] transition duration-200 h-11 border-b border-line-strong cursor-pointer ${
           isBanned
             ? 'ring-1 ring-inset ring-danger/40 bg-danger-soft '
             : isRestricted
               ? 'ring-1 ring-inset ring-warning/40 bg-warning-soft '
               : 'bg-surface-1 hover:bg-surface-2 '
         }`}
-        draggable={isRemovable && !isTokenZone}
+        draggable={hasStepper}
         onDragStart={(e) => {
-          if (isRemovable && !isTokenZone) {
+          if (hasStepper) {
             e.dataTransfer.setData('text/plain', card.id);
             e.dataTransfer.effectAllowed = 'move';
             // Hide the floating card preview so it doesn't cover the zone tabs
@@ -112,7 +130,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
         {artCropUrl ? (
           <div
             aria-hidden="true"
-            className="art-fade-right absolute inset-y-0 right-0 z-0 w-2/5 bg-no-repeat bg-cover opacity-70 group-hover:opacity-90 transition-opacity duration-200"
+            className="art-fade-right absolute inset-y-0 right-0 z-0 w-[30%] bg-no-repeat bg-cover opacity-70 group-hover:opacity-90 transition-opacity duration-200"
             style={{
               backgroundImage: `url(${artCropUrl})`,
               backgroundPosition: '50% 25%'
@@ -123,14 +141,38 @@ export const DeckCardListItem = memo(function DeckCardListItem({
         {/* Content */}
         <div className="relative z-20 flex items-center justify-between h-full px-2">
           <div className="flex items-center min-w-0 pr-2">
-            <span
-              aria-hidden="true"
-              className={`deck-card-qty font-semibold w-6 text-center text-sm mr-1 shrink-0 tabular-nums ${isBanned ? 'text-danger ' : 'text-fg-secondary '}`}
-            >
-              <span key={count} className={count === openedWithCount ? undefined : 'count-roll'}>
-                {count}
+            {hasStepper ? (
+              // A miss between the two buttons lands on the count, and must not open the card.
+              // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
+              <span className="deck-row-stepper" onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  onClick={() => onRemoveFromDeck(card)}
+                  title={t('cardDetails.removeCopy')}
+                  aria-label={t('cardDetails.removeCopyOf', { name: displayName })}
+                >
+                  <LuMinus aria-hidden="true" />
+                </button>
+                <span aria-hidden="true" className={isBanned ? 'text-danger' : undefined}>
+                  {rollingCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onAddToDeck(card)}
+                  title={t('cardDetails.addCopy')}
+                  aria-label={t('cardDetails.addCopyOf', { name: displayName })}
+                >
+                  <LuPlus aria-hidden="true" />
+                </button>
               </span>
-            </span>
+            ) : (
+              <span
+                aria-hidden="true"
+                className={`deck-card-qty font-semibold w-6 text-center text-sm mr-1 shrink-0 tabular-nums ${isBanned ? 'text-danger ' : 'text-fg-secondary '}`}
+              >
+                {rollingCount}
+              </span>
+            )}
             <span id={countId} className="sr-only">
               {t('cardDetails.copiesInDeck', { count })}
             </span>
@@ -182,88 +224,89 @@ export const DeckCardListItem = memo(function DeckCardListItem({
               </span>
             )}
 
-            {/* Quick Edit Buttons on Hover */}
-            {isRemovable && (
-              // Only guards against triggering the row's onSelectCard; the buttons/select inside are the real interactive surface.
+            {isRemovable ? (
+              // Only guards against triggering the row's onSelectCard; the buttons inside are the real interactive surface.
               // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-              <div
-                className="flex items-center gap-1 transition-opacity duration-200"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {activeFormat === 'commander' && !isTokenZone && isLegendary && (
-                  <button
-                    type="button"
-                    onClick={() => onToggleCommander(card)}
-                    className="deck-quick-action-commander"
-                    title={card.isCommander ? t('cardDetails.removeAsCommander') : t('cardDetails.setAsCommander')}
-                    aria-label={`${card.isCommander ? t('cardDetails.removeAsCommander') : t('cardDetails.setAsCommander')}: ${displayName}`}
-                  >
-                    <LuCrown className="text-xs" />
-                  </button>
+              <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                {isTokenZone ? (
+                  <>
+                    {onUpdateCard ? (
+                      <button
+                        type="button"
+                        onClick={() => onUpdateCard(card)}
+                        className="deck-quick-action max-sm:hidden"
+                        title={t('cardDetails.changeArt')}
+                        aria-label={t('cardDetails.changeArtOf', { name: displayName })}
+                      >
+                        <LuPalette className="text-xs" />
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => onAddToDeck(card)}
+                      className="deck-quick-action"
+                      title={t('cardDetails.addCopy')}
+                      aria-label={t('cardDetails.addCopyOf', { name: displayName })}
+                    >
+                      <LuPlus className="text-xs" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveFromDeck(card)}
+                      className="deck-quick-action hover:text-danger"
+                      title={t('tokens.deleteToken')}
+                      aria-label={`${t('tokens.deleteToken')}: ${displayName}`}
+                    >
+                      <LuTrash2 className="text-xs" />
+                    </button>
+                  </>
+                ) : (
+                  // On a phone the row keeps the stepper alone; the rest is in the card's sheet.
+                  <div className="max-sm:hidden">
+                    <MenuButton
+                      label={t('cardDetails.moreOptionsFor', { name: displayName })}
+                      icon={<LuEllipsis aria-hidden="true" />}
+                      buttonClassName="deck-quick-action"
+                      labelClassName="sr-only"
+                      chevron={false}
+                      items={[
+                        ...(activeFormat === 'commander' && isLegendary
+                          ? [
+                              {
+                                key: 'commander',
+                                label: card.isCommander
+                                  ? t('cardDetails.removeAsCommander')
+                                  : t('cardDetails.setAsCommander'),
+                                icon: <LuCrown aria-hidden="true" />,
+                                onSelect: () => onToggleCommander(card)
+                              }
+                            ]
+                          : []),
+                        ...(onUpdateCard
+                          ? [
+                              {
+                                key: 'printing',
+                                label: t('cardDetails.changeArt'),
+                                icon: <LuPalette aria-hidden="true" />,
+                                onSelect: () => onUpdateCard(card)
+                              }
+                            ]
+                          : []),
+                        {
+                          key: 'delete',
+                          label: t('cardDetails.deleteCard'),
+                          icon: <LuTrash2 aria-hidden="true" />,
+                          danger: true,
+                          onSelect: () => {
+                            for (let copyIndex = 0; copyIndex < count; copyIndex++) onRemoveFromDeck(card);
+                          }
+                        }
+                      ]}
+                    />
+                  </div>
                 )}
-
-                {onUpdateCard && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onUpdateCard(card);
-                    }}
-                    // On a phone the row keeps one stepper; art and removal are in the card's sheet.
-                    className="deck-quick-action-art deck-quick-action-phone-hidden"
-                    title={t('cardDetails.changeArt')}
-                    aria-label={t('cardDetails.changeArtOf', { name: displayName })}
-                  >
-                    <LuPalette className="text-xs" />
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => onAddToDeck(card)}
-                  className="deck-quick-action-add deck-quick-action-stepper"
-                  title={t('cardDetails.addCopy')}
-                  aria-label={t('cardDetails.addCopyOf', { name: displayName })}
-                >
-                  <LuPlus className="text-xs" />
-                </button>
-
-                {!isTokenZone && (
-                  <button
-                    type="button"
-                    onClick={() => onRemoveFromDeck(card)}
-                    className="deck-quick-action-remove deck-quick-action-stepper"
-                    title={t('cardDetails.removeCopy')}
-                    aria-label={t('cardDetails.removeCopyOf', { name: displayName })}
-                  >
-                    <LuMinus className="text-xs" />
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (isTokenZone) {
-                      onRemoveFromDeck(card);
-                    } else {
-                      for (let copyIndex = 0; copyIndex < count; copyIndex++) {
-                        onRemoveFromDeck(card);
-                      }
-                    }
-                  }}
-                  // Tokens have no minus button, so on a phone their delete stays.
-                  className={`deck-quick-action-delete ${isTokenZone ? '' : 'deck-quick-action-phone-hidden'}`}
-                  title={isTokenZone ? t('tokens.deleteToken') : t('cardDetails.deleteCard')}
-                  aria-label={
-                    isTokenZone
-                      ? `${t('tokens.deleteToken')}: ${displayName}`
-                      : t('cardDetails.deleteCardOf', { name: displayName })
-                  }
-                >
-                  <LuTrash2 className="text-xs" />
-                </button>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       </div>

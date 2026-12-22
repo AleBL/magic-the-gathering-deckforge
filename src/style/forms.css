@@ -5,6 +5,9 @@
   @apply block text-sm font-medium text-fg-secondary mb-1.5;
 }
 
-.dropdown-item {
-  @apply flex items-center w-full gap-2 px-3 py-2 text-sm text-left text-fg-secondary font-medium hover:bg-accent-soft dark:hover:bg-gray-700 transition-colors duration-150 cursor-pointer;
+/* In the components layer so utilities on the element (text-danger) win. */
+@layer components {
+  .dropdown-item {
+    @apply flex items-center w-full gap-2 px-3 py-2 text-sm text-left text-fg-secondary font-medium hover:bg-accent-soft dark:hover:bg-gray-700 transition-colors duration-150 cursor-pointer;
+  }
 }

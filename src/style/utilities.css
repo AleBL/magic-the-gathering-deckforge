@@ -85,29 +85,23 @@
 
 /* Row actions are neutral: colour already means mana here, and a green/amber/red trio per row
    read as status. 32px keeps them a real target; the label is each button's aria-label. */
-.deck-quick-action-commander,
-.deck-quick-action-art,
-.deck-quick-action-add,
-.deck-quick-action-remove,
-.deck-quick-action-delete {
-  @apply w-8 h-8 rounded-full flex items-center justify-center transition-colors duration-150 bg-surface-2 border border-line text-fg-secondary hover:bg-surface-3 hover:text-fg;
+.deck-quick-action {
+  @apply flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface-1 text-fg-secondary transition-colors duration-150 hover:bg-surface-2 hover:text-fg;
 }
 
-.deck-quick-action-delete {
-  @apply hover:text-danger;
+/* The count between the two buttons that change it. As four circles at the row's far end the
+   minus was as easy to hit as the bin beside it. */
+.deck-row-stepper {
+  @apply mr-3 inline-flex shrink-0 cursor-default items-center rounded-lg border border-line bg-surface-1 text-fg max-sm:mr-2;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* A phone row keeps one stepper, grown to a thumb-sized target: changing the art and removing
-   every copy live in the card's sheet, and four 32px circles left the name a few letters.
-   Written here, after the rules above, because a `max-sm:` utility loses to them. */
-@media (width < 40rem) {
-  .deck-quick-action-phone-hidden {
-    display: none;
-  }
+.deck-row-stepper > button {
+  @apply flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-xs text-fg-secondary transition-colors duration-150 hover:bg-surface-2 hover:text-fg max-sm:h-10 max-sm:w-9;
+}
 
-  .deck-quick-action-stepper {
-    @apply w-10 h-10;
-  }
+.deck-row-stepper > span {
+  @apply min-w-5 text-center text-sm font-semibold;
 }
 
 @utility scrollbar-hide {
