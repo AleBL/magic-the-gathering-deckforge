@@ -62,4 +62,43 @@ test.describe('life counter', () => {
     await counter.getByText('History', { exact: true }).click();
     await expect(counter.getByText('Ana: 20 → 14 (−6)')).toBeVisible();
   });
+
+  // WCAG 2.2 AA asks for 24px targets; the commander damage steppers were 22 by 14.
+  test('every button is a target a thumb can hit', async ({ appPage }) => {
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+    await appPage.getByRole('menuitem', { name: 'Life counter' }).click();
+    const counter = appPage.getByRole('dialog', { name: 'Life counter' });
+    await counter.getByRole('combobox').first().selectOption('4');
+    await counter.getByRole('combobox').nth(1).selectOption('40');
+    await expect(counter.getByRole('region')).toHaveCount(4);
+
+    const small = await counter
+      .getByRole('region')
+      .first()
+      .getByRole('button')
+      .evaluateAll((buttons) =>
+        buttons
+          .map((button) => ({ name: button.getAttribute('aria-label'), box: button.getBoundingClientRect() }))
+          .filter(({ box }) => box.width < 24 || box.height < 24)
+          .map(({ name }) => name)
+      );
+    expect(small).toEqual([]);
+  });
+
+  // Four plaques shared the phone's height and each covered the end of the one above.
+  test('a phone table of four reaches every counter', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 390, height: 844 });
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+    await appPage.getByRole('menuitem', { name: 'Life counter' }).click();
+    const counter = appPage.getByRole('dialog', { name: 'Life counter' });
+    await counter.getByRole('combobox').first().selectOption('4');
+    await counter.getByRole('combobox').nth(1).selectOption('40');
+
+    await counter
+      .getByRole('button', { name: 'Player 1 takes 1 commander damage from Player 4' })
+      .click({ timeout: 5000 });
+    await expect(counter.getByRole('region', { name: 'Player 1' })).toContainText('39');
+  });
 });

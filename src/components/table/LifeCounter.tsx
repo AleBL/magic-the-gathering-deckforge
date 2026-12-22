@@ -53,7 +53,7 @@ const HELD_STEP = 5;
 
 /**
  * One half of a player's total: a tap moves life by one, a press held half a second by five. The
- * sign darkens under the pointer; a fill painted under half the number split it in two.
+ * round sign is what shows; the whole half takes the tap.
  */
 function LifeHalf({ sign, label, onStep }: { sign: 1 | -1; label: string; onStep: (delta: number) => void }) {
   const { t } = useTranslation();
@@ -69,14 +69,13 @@ function LifeHalf({ sign, label, onStep }: { sign: 1 | -1; label: string; onStep
       }}
       aria-label={label}
       title={t('lifeCounter.holdHint')}
-      className={`life-half group/half absolute inset-y-0 flex w-1/2 items-center ${
-        sign < 0 ? 'left-0 justify-start' : 'right-0 justify-end'
+      className={`life-half group/half absolute inset-y-0 flex w-1/2 items-center justify-center ${
+        sign < 0 ? 'left-0 pr-[18%]' : 'right-0 pl-[18%]'
       }`}
     >
-      <Icon
-        className={`text-2xl text-fg-muted group-hover/half:text-fg ${sign < 0 ? 'ml-4' : 'mr-4'}`}
-        aria-hidden="true"
-      />
+      <span className="life-sign group-hover/half:bg-surface-2">
+        <Icon aria-hidden="true" />
+      </span>
     </button>
   );
 }
@@ -157,7 +156,7 @@ function PlayerPanel({
       {/* The life total fills the panel; each half is a big tap target for -1 / +1. */}
       <div className="relative flex flex-1 items-center justify-center py-2">
         {/* No fill on the halves: one painted under half the number split it in two (and
-            stuck after a tap on touch screens). The sign darkens instead. */}
+            stuck after a tap on touch screens). The sign fills instead. */}
         <LifeHalf
           sign={-1}
           label={t('lifeCounter.loseLife', { name: player.name })}
@@ -196,13 +195,13 @@ function PlayerPanel({
       {showCommander ? (
         <div className="mt-2 flex flex-wrap gap-2 text-xs">
           {opponents.map((opponent) => (
-            <div key={opponent.id} className="flex items-center gap-1 rounded-md border border-line px-1.5 py-1">
+            <div key={opponent.id} className="flex items-center rounded-md border border-line pl-2">
               <span className="text-fg-muted">{t('lifeCounter.commanderFrom', { name: opponent.name })}</span>
               <button
                 type="button"
                 onClick={() => onChange(adjustCommanderDamage(game, player.id, opponent.id, -1))}
                 aria-label={t('lifeCounter.removeCommanderDamage', { name: player.name, source: opponent.name })}
-                className="px-1 text-fg-secondary hover:text-fg"
+                className="commander-step"
               >
                 <LuMinus aria-hidden="true" />
               </button>
@@ -211,7 +210,7 @@ function PlayerPanel({
                 type="button"
                 onClick={() => onChange(adjustCommanderDamage(game, player.id, opponent.id, 1))}
                 aria-label={t('lifeCounter.addCommanderDamage', { name: player.name, source: opponent.name })}
-                className="px-1 text-fg-secondary hover:text-fg"
+                className="commander-step"
               >
                 <LuPlus aria-hidden="true" />
               </button>
@@ -377,7 +376,8 @@ function LifeCounter({ onClose }: LifeCounterProps) {
       ) : null}
 
       <div
-        className={`grid min-h-0 flex-1 gap-3 ${game.players.length === 2 ? 'grid-rows-2 sm:grid-rows-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}
+        // The margin and padding cancel out: they keep the plaques' outline inside the scroll box.
+        className="-m-1 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-1 sm:grid-cols-2"
       >
         {game.players.map((player, index) => (
           <PlayerPanel
