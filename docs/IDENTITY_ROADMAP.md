@@ -118,10 +118,11 @@ there are more than two, with "Match system" as the first entry.
   for later: the four life totals of a Commander table in sight at once on a phone, which the
   scrolling plaques do not give. Captures and the comparison page in
   `.impeccable/review/tweaks10/`.
+- **Whole-app plan, round 17.** Built: the "Text size" setting, the playtest's travelling cards, the
+  phone's four life totals and the mana palette that earlier rounds left for later. Passed over:
+  changing the owned count from the seal on the card (10B), the analysis's chapters down the left
+  (14B) and the binder at reading size with scrolling (22B). Captures and the comparison page in
+  `.impeccable/review/tweaks12/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.
-
-Separate from themes, and worth doing first: a **colour-blind-safe mana palette** for charts
-and pips (already validated for one pair in `variables.css`), offered as a setting that works
-with every theme.
