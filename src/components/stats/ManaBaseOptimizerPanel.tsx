@@ -5,6 +5,7 @@ import { LuDroplet, LuTriangleAlert } from 'react-icons/lu';
 import { DeckStatistics, MANA_COLOR_TO_BASIC_LAND } from '../../utils/deckStatistics';
 import { CHART_BAR_RADIUS_HORIZONTAL, CHART_TICK_STYLE, MANA_CHART_COLOR, ManaColorKey } from './chartTheme';
 import { ChartFrame, ChartTooltip } from './ChartPrimitives';
+import { formatNumber } from '../../utils/numberFormat';
 
 interface ManaBaseOptimizerPanelProps {
   stats: DeckStatistics;
@@ -38,7 +39,10 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
     <div className="space-y-4">
       <h4 className="rule-heading font-display">{t('stats.manaBaseOptimizer')}</h4>
       <p className="text-xs text-fg-muted">
-        {t('stats.manaBaseExplanation').replace('{{target}}', String(stats.targetTotalLands))}
+        {t('stats.manaBaseExplanation', {
+          target: stats.targetTotalLands,
+          average: formatNumber(Number(stats.averageConvertedManaCost), 2)
+        })}
       </p>
       {stats.neededBasicLands > 0 ? (
         <>

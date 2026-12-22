@@ -15,7 +15,7 @@ import {
 import { LuCircleAlert, LuCircleCheck, LuDices, LuFish, LuInfo, LuStethoscope, LuTriangleAlert } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { analyzeDeck, ConsistencyScore, DeckRecommendation, ScoreComponent } from '../../utils/deckDoctor';
-import { DeckStatistics, landDrawProbabilities } from '../../utils/deckStatistics';
+import { DeckStatistics, LAND_FORMULA, landDrawProbabilities } from '../../utils/deckStatistics';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { useColorLabels } from './colorLabels';
 import {
@@ -147,14 +147,16 @@ function StatTile({ label, value, tone }: { label: string; value: string; tone?:
 }
 
 /** One explainable row of the consistency-score breakdown. */
-function ScoreBreakdownRow({ component, deckSize }: { component: ScoreComponent; deckSize: number }) {
+function ScoreBreakdownRow({ component, stats }: { component: ScoreComponent; stats: DeckStatistics }) {
   const { t } = useTranslation();
+  const average = formatNumber(Number(stats.averageConvertedManaCost), 2);
+  const landFormula = LAND_FORMULA[stats.targetDeckLimit];
   const pct = component.max > 0 ? component.score / component.max : 0;
   const label = t(`deckDoctor.component.${component.key}`);
   // What the deck has against what earns every point, so a low score says what to change.
   const note =
     component.key === 'manaRatio'
-      ? t('deckDoctor.note.manaRatio', { lands: component.actual, ideal: component.ideal, total: deckSize })
+      ? t('deckDoctor.note.manaRatio', { lands: component.actual, ideal: component.ideal, average })
       : t(`deckDoctor.note.${component.key}`, { percent: percent(component.actual), ideal: percent(component.ideal) });
 
   return (
@@ -175,7 +177,14 @@ function ScoreBreakdownRow({ component, deckSize }: { component: ScoreComponent;
       <p className="text-xs text-fg-muted mt-1">{note}</p>
       <details className="doctor-why">
         <summary>{t('deckDoctor.why')}</summary>
-        <p>{t(`deckDoctor.whyNote.${component.key}`)}</p>
+        <p>
+          {t(`deckDoctor.whyNote.${component.key}`, {
+            average,
+            size: stats.targetDeckLimit,
+            base: formatNumber(landFormula.base, 2),
+            perMana: formatNumber(landFormula.perMana, 2)
+          })}
+        </p>
       </details>
     </div>
   );
@@ -270,7 +279,7 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
             <ScoreGauge score={score} />
             <div className="space-y-3">
               {score.components.map((component) => (
-                <ScoreBreakdownRow key={component.key} component={component} deckSize={stats.totalCards} />
+                <ScoreBreakdownRow key={component.key} component={component} stats={stats} />
               ))}
             </div>
           </div>

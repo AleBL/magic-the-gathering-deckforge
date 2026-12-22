@@ -747,7 +747,7 @@ const pt = {
       landsAlreadySufficient: 'A quantidade de terrenos está boa — os terrenos não-básicos já cobrem o alvo.',
       landsAvailable: 'Fontes',
       manaBaseExplanation:
-        'Esta análise calcula a quantidade ideal de fontes de mana colorida com base nos símbolos exigidos pelas cartas no deck. Utiliza um modelo matemático proporcional à sua devoção.',
+        'O alvo vem do custo médio das suas mágicas ({{average}}): cerca de {{target}} terrenos. A divisão por cor segue os símbolos de mana que as cartas pedem.',
       playout: 'Simulação turno a turno',
       playoutRerun: 'Simular de novo',
       playoutExplanation:
@@ -891,14 +891,14 @@ const pt = {
         colorSources: 'Fontes de cor'
       },
       note: {
-        manaRatio: '{{lands}} terrenos · ideal cerca de {{ideal}} para {{total}} cartas',
+        manaRatio: '{{lands}} terrenos · ideal cerca de {{ideal}} para um custo médio de {{average}}',
         keepableHands: '{{percent}} das mãos iniciais têm de 2 a 5 terrenos · ideal {{ideal}} ou mais',
         colorSources: 'Chance média de {{percent}} de ver cada cor cedo · ideal {{ideal}} ou mais'
       },
       why: 'Por quê?',
       whyNote: {
         manaRatio:
-          'Terrenos de menos deixam mágicas presas na mão; terrenos demais fazem você comprar terreno. O ideal vem da sua curva.',
+          'Terrenos de menos deixam mágicas presas na mão; terrenos demais fazem você comprar terreno. O ideal segue a fórmula de Frank Karsten para decks de {{size}} cartas: {{base}} + {{perMana}} × custo médio ({{average}}). Cada 3 ou 4 mágicas baratas de compra ou de mana podem ocupar o lugar de um terreno.',
         keepableHands: 'Uma mão inicial com menos de 2 ou mais de 5 terrenos quase sempre vira mulligan.',
         colorSources: 'Uma carta que pede uma cor só sai na hora se terrenos suficientes geram essa cor.'
       },

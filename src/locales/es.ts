@@ -750,7 +750,7 @@ const es = {
       landsAlreadySufficient: 'La cantidad de tierras está bien — las tierras no básicas ya cubren el objetivo.',
       landsAvailable: 'Fuentes',
       manaBaseExplanation:
-        'Este análisis calcula la cantidad ideal de fuentes de maná de color basado en los símbolos necesarios por las cartas del mazo. Utiliza un modelo matemático proporcional a tu devoción.',
+        'El objetivo sale del coste medio de tus hechizos ({{average}}): unas {{target}} tierras. El reparto por color sigue los símbolos de maná que piden las cartas.',
       playout: 'Simulación turno a turno',
       playoutRerun: 'Simular de nuevo',
       playoutExplanation:
@@ -894,14 +894,14 @@ const es = {
         colorSources: 'Fuentes de color'
       },
       note: {
-        manaRatio: '{{lands}} tierras · ideal unas {{ideal}} para {{total}} cartas',
+        manaRatio: '{{lands}} tierras · ideal unas {{ideal}} para un coste medio de {{average}}',
         keepableHands: '{{percent}} de las manos iniciales tienen de 2 a 5 tierras · ideal {{ideal}} o más',
         colorSources: '{{percent}} de probabilidad media de ver cada color pronto · ideal {{ideal}} o más'
       },
       why: '¿Por qué?',
       whyNote: {
         manaRatio:
-          'Con pocas tierras los hechizos se quedan en la mano; con demasiadas robas tierras. El ideal sale de tu curva.',
+          'Con pocas tierras los hechizos se quedan en la mano; con demasiadas robas tierras. El ideal sigue la fórmula de Frank Karsten para mazos de {{size}} cartas: {{base}} + {{perMana}} × coste medio ({{average}}). Cada 3 o 4 hechizos baratos de robo o de maná pueden ocupar el lugar de una tierra.',
         keepableHands: 'Una mano inicial con menos de 2 o más de 5 tierras casi siempre acaba en mulligan.',
         colorSources: 'Una carta que pide un color solo se lanza a tiempo si bastantes de tus tierras dan ese color.'
       },

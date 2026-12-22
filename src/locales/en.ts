@@ -744,7 +744,7 @@ const en = {
       landsAlreadySufficient: 'Land count looks good — non-basic lands already cover the target.',
       landsAvailable: 'Sources',
       manaBaseExplanation:
-        'Analyze colors in your spells and auto-add basic lands to reach a solid {{target}} lands ratio.',
+        'The target comes from the average cost of your spells ({{average}}): about {{target}} lands. The split by color follows the mana symbols your cards ask for.',
       playout: 'Turn-by-turn simulation',
       playoutRerun: 'Simulate again',
       playoutExplanation:
@@ -887,14 +887,14 @@ const en = {
         colorSources: 'Color sources'
       },
       note: {
-        manaRatio: '{{lands}} lands · ideal about {{ideal}} for {{total}} cards',
+        manaRatio: '{{lands}} lands · ideal about {{ideal}} for an average cost of {{average}}',
         keepableHands: '{{percent}} of opening hands hold 2–5 lands · ideal {{ideal}} or more',
         colorSources: '{{percent}} average chance to see each colour early · ideal {{ideal}} or more'
       },
       why: 'Why?',
       whyNote: {
         manaRatio:
-          'Too few lands leave spells stuck in hand; too many leave you drawing lands. The ideal comes from your curve.',
+          'Too few lands leave spells stuck in hand; too many leave you drawing lands. The ideal follows Frank Karsten’s formula for {{size}}-card decks: {{base}} + {{perMana}} × average cost ({{average}}). Every 3 or 4 cheap draw or mana spells can take the place of one land.',
         keepableHands: 'An opening hand with fewer than 2 or more than 5 lands is almost always a mulligan.',
         colorSources: 'A card that needs a colour is cast on time only if enough of your lands make that colour.'
       },
