@@ -39,19 +39,26 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
 
   return (
     <div className="deck-collection-summary">
-      <div className="flex items-center gap-2 flex-wrap">
+      <div className="flex items-center gap-2 max-sm:flex-wrap">
         {complete ? (
           <LuCircleCheck className="text-success shrink-0" />
         ) : (
           <LuPackageOpen className="text-warning shrink-0" />
         )}
         <span className="text-sm font-semibold text-fg">
-          {complete
-            ? t('collection.deckComplete')
-            : t('collection.deckMissing', {
-                count: gap.missingCopies,
-                value: formatCurrency(gap.missingValue, currency)
-              })}
+          {complete ? (
+            t('collection.deckComplete')
+          ) : (
+            <>
+              <span className="max-sm:hidden">
+                {t('collection.deckMissing', {
+                  count: gap.missingCopies,
+                  value: formatCurrency(gap.missingValue, currency)
+                })}
+              </span>
+              <span className="sm:hidden">{t('collection.deckMissingShort', { count: gap.missingCopies })}</span>
+            </>
+          )}
         </span>
         {/* fg-muted drops under 4.5:1 on the dark warning tint; secondary holds on both. */}
         {/* On a phone the line keeps to the count and the shopping list. */}
@@ -63,10 +70,10 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            className="ml-auto flex items-center gap-1 text-xs font-semibold text-warning hover:underline max-sm:min-h-11 max-sm:pl-2"
+            className="ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold text-warning hover:underline max-sm:min-h-11 max-sm:pl-2"
           >
             <span className="max-sm:hidden">{t('collection.deckShoppingList')}</span>
-            <span className="sm:hidden">{t('collection.deckShoppingListShort')}</span>
+            <span className="sr-only sm:hidden">{t('collection.deckShoppingListShort')}</span>
             <LuChevronDown className={`text-xs transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </button>
         ) : null}

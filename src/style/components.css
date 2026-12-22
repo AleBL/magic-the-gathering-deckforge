@@ -957,15 +957,23 @@ html.dark .deck-header-cover {
   }
 }
 
-/* A phone gives each note one line, the reasons behind the arrow. */
+/* A phone keeps both notes on one line, in few words, and an open one takes the whole width. */
 @media (max-width: 639px) {
   .deck-notices {
-    @apply mb-2 gap-y-0;
+    @apply mb-1 flex-nowrap justify-between gap-x-3 gap-y-0 border-b border-line;
+  }
+
+  .deck-notices:has([aria-expanded='true']) {
+    @apply flex-wrap;
+  }
+
+  .deck-notices > :not(:has([aria-expanded='true'])) {
+    flex: 0 1 auto;
   }
 
   .deck-preview-section .deck-notices :is(.alert-banner, .deck-collection-summary) {
     padding-block: 0;
-    border-top: 0;
+    border: 0;
   }
 
   .deck-notices .validation-badge-header {

@@ -378,12 +378,7 @@ function DeckPreview({
     >
       {showSummary ? (
         <div className="deck-notices">
-          <DeckValidationBadge
-            validation={validation}
-            formatKey={deckFormat}
-            hideWhenValid={Boolean(selectedDeck)}
-            brief={analysisInPane}
-          />
+          <DeckValidationBadge validation={validation} formatKey={deckFormat} hideWhenValid={Boolean(selectedDeck)} />
           <DeckCollectionSummary cards={deckCards} />
         </div>
       ) : null}

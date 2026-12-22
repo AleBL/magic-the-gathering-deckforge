@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { LuPencil } from 'react-icons/lu';
 import { useDeckStore } from '../../store/useDeckStore';
 import { Deck, DeckFormat } from '../../types/Deck';
-import { DeckFormatType } from '../../types/enums';
+import { DeckFormatType, DeckZone } from '../../types/enums';
 import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { AutosaveIndicator } from './AutosaveIndicator';
 import { FinishEditingButton } from './FinishEditingButton';
 import { FormatChip } from './FormatChip';
 import { resolveDeckCoverArt } from '../../utils/deckCover';
 import { getCardImageUrl } from '../../utils/deckGrouping';
+import { requiredDeckSize } from '../../utils/deckValidator';
 import { Card } from '../../types/Card';
 
 /**
@@ -42,6 +43,8 @@ function frontispieceCard(cards: Card[]): Card | undefined {
 export function SavedDeckHeader({ deck, isValid }: SavedDeckHeaderProps) {
   const { t } = useTranslation();
   const cover = resolveDeckCoverArt(deck);
+  const size = requiredDeckSize(deck.format);
+  const mainCount = deck.cards.filter((card) => (card.zone ?? DeckZone.MAIN) === DeckZone.MAIN).length;
   const featured = frontispieceCard(deck.cards);
   const featuredImage = featured ? getCardImageUrl(featured) : '';
 
@@ -64,7 +67,11 @@ export function SavedDeckHeader({ deck, isValid }: SavedDeckHeaderProps) {
           </h3>
           <div className="deck-header-meta mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={isValid} size="large" />
-            <span className="text-sm text-fg-muted">{t('deck.cardCount', { count: deck.cards.length })}</span>
+            <span className="text-sm text-fg-muted">
+              {mainCount < size
+                ? t('deck.cardCountOf', { count: mainCount, size })
+                : t('deck.cardCount', { count: deck.cards.length })}
+            </span>
           </div>
         </div>
       </div>

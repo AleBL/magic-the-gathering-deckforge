@@ -76,6 +76,12 @@ export function cardFormatStatus(card: Card, format?: DeckFormat): CardFormatSta
   return 'legal';
 }
 
+/** The main deck a format asks for: exactly in Commander, at least elsewhere, 0 where any size goes. */
+export function requiredDeckSize(format?: DeckFormat): number {
+  if (!format || format === DeckFormatType.FREEFORM) return 0;
+  return format === DeckFormatType.COMMANDER ? COMMANDER_DECK_SIZE : MIN_DECK_SIZE;
+}
+
 export function validateDeck(cards: Card[], format: DeckFormat): ValidationResult {
   const errors: ValidationError[] = [];
 
@@ -124,7 +130,7 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
     if (mainDeck.length < MIN_DECK_SIZE) {
       errors.push({
         key: 'validationMinCards',
-        params: { count: mainDeck.length }
+        params: { count: mainDeck.length, size: MIN_DECK_SIZE }
       });
     }
 
@@ -142,7 +148,7 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
     if (mainDeck.length !== COMMANDER_DECK_SIZE) {
       errors.push({
         key: 'validationCommanderExactCards',
-        params: { count: mainDeck.length }
+        params: { count: mainDeck.length, size: COMMANDER_DECK_SIZE }
       });
     }
 

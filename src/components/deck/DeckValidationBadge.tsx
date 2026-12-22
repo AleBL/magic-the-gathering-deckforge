@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { LuChevronDown, LuChevronUp, LuCircleCheck, LuTriangleAlert } from 'react-icons/lu';
 import { ValidationResult, ValidationError } from '../../utils/deckValidator';
@@ -9,30 +10,30 @@ interface DeckValidationBadgeProps {
   formatKey: string;
   /** Where the format tag beside the name already carries the check, a valid deck needs no line. */
   hideWhenValid?: boolean;
-  /** In the editor the format is on the line above: only the verdict, the reasons when opened. */
-  brief?: boolean;
+}
+
+/** The first problem in a few words, for the closed line; the list below has the full sentences. */
+function shortReason({ key, params }: ValidationError, t: TFunction): string {
+  // The two size problems: what is missing, or what is over in a Commander deck, not the total.
+  if (typeof params?.size === 'number') {
+    const missing = params.size - Number(params.count);
+    return t(missing > 0 ? 'validation.short.missingCards' : 'validation.short.extraCards', {
+      count: Math.abs(missing),
+      size: params.size
+    });
+  }
+  return t(`validation.short.${key}`, { ...params, defaultValue: t(`validation.${key}`, params) });
 }
 
 /** The open deck's verdict and its problems. A library row shows the same verdict as a FormatChip. */
-function DeckValidationBadge({
-  validation,
-  formatKey,
-  hideWhenValid = false,
-  brief = false
-}: DeckValidationBadgeProps) {
+function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: DeckValidationBadgeProps) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
 
   const hasErrors = validation.errors.length > 0;
   const format = t(formatLabelKey(formatKey));
   const [firstError] = validation.errors;
-  // The header names the first problem in a few words; the list below has the full sentences.
-  const summary = firstError
-    ? t(`validation.short.${firstError.key}`, {
-        ...firstError.params,
-        defaultValue: t(`validation.${firstError.key}`, firstError.params)
-      })
-    : null;
+  const summary = firstError ? shortReason(firstError, t) : null;
   const StatusIcon = validation.isValid ? LuCircleCheck : LuTriangleAlert;
   // Shown legal from the start, the check sits still; turned legal while editing, it is stamped.
   const [shownValid] = useState(validation.isValid);
@@ -64,18 +65,18 @@ function DeckValidationBadge({
             className={`shrink-0 ${validation.isValid ? 'text-success' : 'text-danger'}`}
             aria-hidden="true"
           />
-          <span className="font-medium text-fg shrink-0">
-            {validation.isValid
-              ? t('validation.validFor', { format })
-              : brief
-                ? t('validation.invalidDeck')
-                : t('validation.invalidFor', { format })}
+          <span className="font-medium text-fg min-w-0">
+            {validation.isValid ? (
+              t('validation.validFor', { format })
+            ) : (
+              <>
+                <span className="line-clamp-1 max-sm:hidden">{summary}</span>
+                <span className="sm:hidden">{t('validation.issueCount', { count: validation.errors.length })}</span>
+              </>
+            )}
           </span>
           {/* A phone keeps the line to the verdict too; opened, the list has every reason. */}
-          {summary && !brief ? (
-            <span className="validation-summary text-fg-secondary max-sm:hidden">{summary}</span>
-          ) : null}
-          {validation.errors.length > 1 && !brief ? (
+          {validation.errors.length > 1 ? (
             <span className="shrink-0 text-fg-muted max-sm:hidden">
               {t('validation.moreIssues', { count: validation.errors.length - 1 })}
             </span>
