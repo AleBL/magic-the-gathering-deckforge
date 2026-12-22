@@ -19,12 +19,6 @@ export function AutosaveIndicator() {
     ) : (
       <LuCheck aria-hidden="true" />
     );
-  const label =
-    status === 'error'
-      ? t('deck.autosaveError')
-      : status === 'saving'
-        ? t('deck.autosaveSaving')
-        : t('deck.autosaveSaved');
 
   return (
     <span
@@ -33,7 +27,10 @@ export function AutosaveIndicator() {
       className={`inline-flex items-center gap-1.5 whitespace-nowrap ${status === 'error' ? 'text-danger' : 'text-fg-muted'}`}
     >
       {icon}
-      {label}
+      {/* No word for the half second a save takes: "Saving…" wrapped the line and moved the list. */}
+      <span className={status === 'saving' ? 'invisible' : undefined}>
+        {status === 'error' ? t('deck.autosaveError') : t('deck.autosaveSaved')}
+      </span>
     </span>
   );
 }

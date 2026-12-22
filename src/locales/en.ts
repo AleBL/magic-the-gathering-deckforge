@@ -400,7 +400,6 @@ const en = {
       versionSaved: 'Version saved to the history',
       versionUnchanged: 'No changes since the last version',
       versionRestored: 'Version restored. The list you had is saved in the history.',
-      autosaveSaving: 'Saving…',
       autosaveSaved: 'Saved',
       autosaveError: 'Not saved yet. Your changes are kept in this window',
       versionAutoHint: 'A version is saved when you open or close the deck, and whenever you choose Save a version.',

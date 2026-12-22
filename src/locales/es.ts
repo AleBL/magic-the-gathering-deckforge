@@ -403,7 +403,6 @@ const es = {
       versionSaved: 'Versión guardada en el historial',
       versionUnchanged: 'Sin cambios desde la última versión',
       versionRestored: 'Versión restaurada. La lista que tenías quedó guardada en el historial.',
-      autosaveSaving: 'Guardando…',
       autosaveSaved: 'Guardado',
       autosaveError: 'Aún sin guardar. Tus cambios se conservan en esta ventana',
       versionAutoHint: 'Se guarda una versión al abrir o cerrar el mazo y cada vez que eliges Guardar una versión.',

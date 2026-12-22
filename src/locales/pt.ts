@@ -403,7 +403,6 @@ const pt = {
       versionSaved: 'Versão salva no histórico',
       versionUnchanged: 'Nada mudou desde a última versão',
       versionRestored: 'Versão restaurada. A lista que você tinha ficou salva no histórico.',
-      autosaveSaving: 'Salvando…',
       autosaveSaved: 'Salvo',
       autosaveError: 'Ainda não salvo. Suas alterações ficam nesta janela',
       versionAutoHint: 'Uma versão é salva quando você abre ou fecha o deck e sempre que escolhe Salvar uma versão.',
