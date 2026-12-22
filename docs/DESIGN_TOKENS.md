@@ -176,7 +176,7 @@ The world's components are classes in [`components.css`](../src/style/components
 | `.search-start` / `.search-start-chip`                                     | An empty search's starting points: 40px chips in Alegreya with a gilt edge and icon, one sideways-scrolling row on a phone       |
 | `.deck-stack-board` / `.deck-stack-column` / `.deck-pile-card`             | The table view: a pile per group, each card overlapping the one above to its name strip, rising on hover or focus                |
 | `.deck-pile-count`                                                         | A card's copies in a pile: a 22px gilt pill on its name strip                                                                    |
-| `.panel-header-editing`                                                    | The edited deck's header: status and actions, then the name on a line of its own, then format and size                           |
+| `.panel-header-editing` / `.deck-edit-name` / `-meta`                      | The edited deck's header: name and Done, then format, size, save state and actions                                               |
 | `.deck-title`                                                              | The open deck's title in `--font-decor`, 24px / 32px from `lg`                                                                   |
 | `.deck-group-heading` / `.section-label` / `.section-count`                | A section: rubric Cinzel name, gilt rule at 55%, gilt count                                                                      |
 | `.deck-card-name` / `.deck-card-qty`                                       | Card names in Alegreya; quantities in gilt Cinzel                                                                                |
@@ -192,7 +192,7 @@ The world's components are classes in [`components.css`](../src/style/components
 | `.deck-list-heading`                                                       | The contents page's name with New and the import menu beside it                                                                  |
 | `.deck-spine-tab` / `-folded`                                              | The tab on the spine that folds the contents page away                                                                           |
 | `.deck-curve-strip`                                                        | The editor's mana curve in gilt bars and its counts, above the list                                                              |
-| `.deck-edit-left-switch`                                                   | The editor's left page switch (a `SegmentedControl`): Search cards or Analysis                                                   |
+| `.deck-edit-left-row`                                                      | The editor's left page switch (Search cards or Analysis) with Suggestions at its end                                             |
 | `.analysis-chapters` / `.analysis-chapter` / `-select`                     | The analysis's chapters as a segmented row, the open one in the sea-green tint; a chooser on a phone                             |
 | `.segmented` / `-mark` / `-option`                                         | One choice of a few (card size, deck view, editor left page, currency); one sea-green mark slides to the chosen option           |
 | `.card-add-button` / `.card-add-plus`                                      | A search result's Add: a quiet page button with a vermilion plus, vermilion on hover                                             |
@@ -200,7 +200,7 @@ The world's components are classes in [`components.css`](../src/style/components
 | `.deck-frontispiece` / `.deck-header-plate`                                | The open deck's commander or first creature beside its title, from `sm`, gone when the header is pinned                          |
 | `.binder-leaf` / `-pockets` / `-pocket` / `-pocket-card` / `-pocket-count` | The binder: parchment leaves of ruled pockets, each card sleeved at actual size, its count in gilt                               |
 | `.set-entry` / `-head`                                                     | An edition in the by-set view: a dotted-ruled entry, no box                                                                      |
-| `.life-counter` / `.life-player` / `-name` / `.life-total`                 | The life counter on the felt: parchment plaques in a double gilt rule, the total in gilt                                         |
+| `.life-counter` / `.life-player` / `-name` / `.life-total` / `.life-sign`  | The life counter on the felt: parchment plaques in a double gilt rule, the total in gilt, round − and +                          |
 | `.life-figure` / `.life-delta`                                             | A life total that nudges with each change and shows the run's sum beside it                                                      |
 | `.state-note` / `-title` / `-rule` / `-line` / `-actions`                  | An empty or failed page: Cinzel title, short gilt rule, one line, the ways on                                                    |
 | `.page-skeleton` / `-title` / `-line`                                      | A page still loading: its title block and ruled lines, after 200ms                                                               |
@@ -211,7 +211,9 @@ The world's components are classes in [`components.css`](../src/style/components
 | `.search-add-target` / `-deck`                                             | Where Add puts a card, on a sea-green chip that switches deck                                                                    |
 | `.search-syntax` / `-panel` / `-row`                                       | The search's help mark and its clickable Scryfall terms                                                                          |
 | `.card-actions-row`                                                        | A result's Add, Owned and wishlist on one row                                                                                    |
-| `.print-languages` / `.print-language`                                     | A printing's languages as chips in the card sheet                                                                                |
+| `.print-language-pick`                                                     | The one language the card sheet's printings are listed in                                                                        |
+| `.deck-row-stepper`                                                        | A deck row's copies, "− N +" in one bordered control                                                                             |
+| `.format-choice` / `-name` / `-rule`                                       | A new deck's formats as a ruled radio list, each with its rule                                                                   |
 | `.legality-lines` / `.legality-line`                                       | Legality as lines: legal, restricted, banned, not legal                                                                          |
 | `.collection-card-caption` / `-name`                                       | A collection card's name and printing under it                                                                                   |
 | `.quick-add-examples` / `.quick-add-log`                                   | The quick add's example chips and this session's adds with Undo                                                                  |
@@ -252,21 +254,6 @@ The book itself lifts off the desk with its own shadow in `layout.css`
 | `--shadow-lg`   | `shadow-lg`   | Popovers, dropdowns               |
 | `--shadow-xl`   | `shadow-xl`   | Floating panels, sidebars         |
 | `--shadow-2xl`  | `shadow-2xl`  | Modals, full-screen overlays      |
-
-## Glass (overlays only)
-
-A translucent fill over a `backdrop-blur`, with a hairline border, for things that float
-over content: the command palette, the profile menu and dropdowns. Modals and panels are
-solid `surface-1`. The `.surface-glass` helper class (in
-[`layout.css`](../src/style/layout.css)) bundles the four tokens.
-
-| Token                  | Value                     | Usage                        |
-| ---------------------- | ------------------------- | ---------------------------- |
-| `--glass-blur`         | `16px`                    | Backdrop blur radius         |
-| `--glass-fill-light`   | `rgb(251 244 228 / 0.92)` | Panel fill, light theme      |
-| `--glass-fill-dark`    | `rgb(30 42 38 / 0.94)`    | Panel fill, dark theme       |
-| `--glass-border-light` | `rgb(39 28 21 / 0.14)`    | Hairline border, light theme |
-| `--glass-border-dark`  | `rgb(246 234 210 / 0.15)` | Hairline border, dark theme  |
 
 ## Spacing
 

@@ -553,7 +553,8 @@ a spread too: the filters stay open on a 340px left page (colours and types, the
 rarity and cost, text, stats, "Clear filters" pinned at its foot) behind a 2px gilt spine, and the
 right page holds a 44px field with the Search button, then one line with the result count, the
 sort (both once something is searched) and the size picker (no caption; the group keeps its name
-for screen readers). Below `xl`, and in the editor, where the deck has that side, the filters fold
+for screen readers); before anything is searched the picker sits at the end of the "Popular in …"
+heading, so there is no line for it alone. Below `xl`, and in the editor, where the deck has that side, the filters fold
 behind their button, on one row with the colours, the Type menu and that same line. Under the
 tools, when the advanced panel holds any filter, a row of chips names each one, removable,
 with "Clear all" at its end (at every width: on a phone it is the only place they show). Under
@@ -570,7 +571,8 @@ drops under the totals; on a phone label and hint show). Then, under a strong ha
 tools laid out as Search's: the name search across the full width (44px, a search icon), the
 colour and type filters, and one row with the advanced filters, the set and, in the grid view,
 the size picker (in the filter sheet below `sm`; no longer in the View menu). Rarity lives in
-the advanced panel only. Then the cards.
+the advanced panel only. Then the cards. From 1400px the five views are a segmented control in the
+header, with the binder's pockets per page beside it; below, one button opens them.
 
 Spacing runs on an 8px base (`spacing` tokens). Touch targets are at least 44px below `sm`.
 
@@ -579,8 +581,9 @@ Spacing runs on an 8px base (`spacing` tokens). Touch targets are at least 44px 
 Flat inside the book. In dark mode depth comes from surface steps and hairlines; in light mode
 from small neutral shadows tinted with the ramp's ink (`rgb(39 28 21)`), never coloured. The one
 large shadow in the world is the book lifting off the desk (`0 20px 48px -20px rgb(0 0 0 /
-0.75)`), from `sm` up. Glass (16px blur, fill 0.92-0.94) is for things that float over content:
-the command palette and menus. Modals and panels are solid pages.
+0.75)`), from `sm` up. Everything that floats over content (windows, menus, the command palette)
+is a solid page with a hairline or gilt edge: the text under the old translucent fill showed
+through the text on it.
 
 **The No Glow Rule.** No coloured shadows, gradient text, halos or radial washes. Gilt is a line
 or a numeral, never a sheen.
@@ -668,12 +671,13 @@ deck" with none yet), the three latest decks (four from 1600px) as 16:9 covers w
 (22px), format tag and size, across the page's whole width, then three ways to start (New deck, Import a list, a sample deck) as ruled entries with a
 line each, and the note on where the data is kept. The contents page's heading carries **New**
 (secondary) and an import menu (paste a list, a file, export all), in view while a deck is open;
-the toolbar above the spread shows only while editing. A **tab on the spine** (gilt-edged, 28 ×
+no toolbar runs above the spread. A **tab on the spine** (gilt-edged, 28 ×
 52px) folds the contents page away and, folded, waits at the left edge to bring it back.
 
 The **editor** is the same spread from `lg`: the search (or the deck's analysis, by a two-option
-switch) on the darker left page, the deck being edited on the right, a 2px gilt spine between
-them, no framed panels inside. Below `lg` a "Search | Current deck" switch shows one at a time.
+switch, with "Suggestions" at the end of its row) on the darker left page, the deck being edited
+on the right, a 2px gilt spine between them, no framed panels inside. With an empty deck the
+analysis says what it is waiting for and leads back to the search. Below `lg` a "Search | Current deck" switch shows one at a time.
 While a deck is edited, the search page opens on a dotted-ruled line naming it, with Done. A card
 added that lands out of the deck page's view is pointed to by a pill at the page's foot
 ("↓ Counterspell", in the list's language, sea-green edge), above any toast; pressed, its row
@@ -694,10 +698,19 @@ A deck section's name in rubric Cinzel capitals, a gilt hairline (55% opacity) r
 right, and the count in gilt Cinzel at its end. Card rows under it show the quantity in gilt
 Cinzel numerals and the name in Alegreya.
 
+### Deck row
+
+One card of the list: a stepper, "− N +" in one bordered control (32px buttons), then the name,
+the cost and the art fading in over the last 30%, and a **⋯** menu with the rest (make commander,
+change printing, remove all copies in the danger role). The minus is the count's neighbour, never
+the bin's. On a phone the menu's actions are in the card's sheet. Token rows keep their own
+buttons.
+
 ### Zone bookmarks
 
 A deck's zones (main deck, sideboard, maybe, tokens) as bookmarks on one row, each with its
-count in a small 4px-cornered tab. Inactive bookmarks are raised parchment with secondary text;
+count in a small 4px-cornered tab. In the editor the deck's notes are the last bookmark, so one
+row of tabs does for the page (two rows from `lg` to `xl`). Inactive bookmarks are raised parchment with secondary text;
 the open one is page-coloured with a sea-green outline and its count turns solid gilt. The
 collection's owned / wishlist views use the same bookmarks a size up (16px), standing on the
 collection header's rule.
@@ -779,8 +792,8 @@ art, the collection as two ruled rows: Owned with − and + (34px, 44px on a pho
 vermilion, the count in gilt) and the wishlist with a labelled toggle (Add / On the list).
 
 The editions list has **one line per printing** (set and number, the English printing's price)
-with its languages as small chips under it, the chosen one in sea green; a header counts the
-printings. **Legality is lines**: "Legal in …", then "Restricted in" and "Banned in" when they
+in **one language chosen once for the whole list** (a select with each language's name and its
+number of printings), which starts on the card's own; a header counts the printings. **Legality is lines**: "Legal in …", then "Restricted in" and "Banned in" when they
 apply, then "Not legal in …" muted, each with its icon. A printing with no price of its own
 shows the English printing's, marked "~" and explained.
 
@@ -792,13 +805,15 @@ rubric Cinzel 16px, with no fill. The hand is held as a fan: each card turns 3.5
 little more per step from the middle (both stop growing past the fourth card), the one under
 the pointer or focus rises 18px and straightens; no transition with reduced motion. The top bar
 sits on a 4px double gilt rule: life in gilt Cinzel Decorative between round − and + buttons,
-the turn in rubric Cinzel, the pile counts in gilt Cinzel; the tools (Game log, Shortcuts,
+the turn in rubric Cinzel, the pile counts in gilt Cinzel; the tools (Log, Shortcuts,
 Scry, Surveil) are labelled 36px parchment buttons with gilt icons, the open log in sea green.
-The bottom bar: Next turn as a 44px primary; Draw, Shuffle, Untap all and Summon token joined
+Over the opening hand the table asks whether to keep it, counting its lands and spells, with
+Mulligan and **Keep hand** (the primary, Next turn stepping down to secondary meanwhile); a card
+played or drawn answers it too. The bottom bar: Next turn as a 44px primary; Draw, Shuffle, Untap all and Summon token joined
 into one group from `sm` (separate buttons on a phone); Mulligan and Restart quiet on the right.
 Draw, Shuffle and Next turn show their keys (D, S, T) as small keycaps from `sm`, never on touch.
 The game log is a page: a minor heading, each entry in Alegreya 16px on a dotted rule, its time
-small on the right; a run of life changes is one entry ("Life 20 → 5 (−15)"), and a run that
+(24h) small on the right; a run of life changes is one entry ("Life 20 → 5 (−15)"), and a run that
 comes back to where it began leaves none. Life is a **life figure** (see Motion): gilt, crimson at
 5 or less, nudged by each change with the run's sum beside it. A tapped card only turns 90°;
 the cards chosen in a mulligan take the sea-green edge, not an alert ring. No confetti, no
@@ -883,6 +898,8 @@ The **life counter** is the playmat: the felt, each player a parchment plaque in
 rule (a 1px gilt border and an outline 3px out), the name in rubric Cinzel, the total in gilt
 Cinzel Decorative as large as the plaque allows, crimson at 5 or less, with the run's sum beside
 it. The halves that add and take life have no fill: one painted under half the number split it.
+Their signs are round 52-80px buttons, the commander damage steps 32px. On a phone the plaques keep
+their height and the table scrolls: four of them sharing the screen covered each other's counters.
 A tap moves life by one, a press held half a second by five (a `useLongPress`, the same as the
 search's Add). A player's name is a button that renames in place (24 characters at most). Under
 the plaques, on the felt, a folded **History** keeps the latest eight runs ("Ana: 20 → 14 (−6)"),
@@ -902,11 +919,13 @@ history, Life counter, Manage › (duplicate, new from it, cover, tags, compare)
 and Delete last in the danger role; Export and Manage open their own page with a way back. The
 export labels are plain ("Download .dec file", "Copy for MTG Arena", "Copy list").
 
-While a deck is edited, its header is three lines in the pane's whole width: the status
-("Editing") with the view, export and playtest actions on the first, the name on the second
-(one line, 26px from `lg`, the full name in its tooltip, the rename pencil beside it), the format
-and size on the third. Beside the actions in the editor's half-width pane, the name was
-squeezed to "01 · BU…". The list's sections run in two columns once the pane is 56rem wide (a container query,
+While a deck is edited, its header is two lines: the name (26px from `lg`, the full name in its
+tooltip, the rename pencil beside it) with **Done** at its end, then the format, the size and the
+save state ("Saved") with Playtest and More, which holds the view, the export and the version
+history. The verdict ("Invalid deck", the reasons behind its arrow) and the missing cards share the
+next line, the curve and its figures the one after, so the list starts about 410px down at
+1440 × 900. From `sm` to `lg` Done is in the Search / Current deck row, and on a phone in the page
+menu, where each note is one line of its own. The list's sections run in two columns once the pane is 56rem wide (a container query,
 so the editor's narrow pane keeps one).
 
 Round 13: a valid saved deck has no "Valid for" line (its format tag carries the check); the
@@ -937,7 +956,15 @@ editor it no longer opens a window: the left pane switches between Search cards 
 beside the deck it describes, and the deck's own tabs are Cards and Notes. Figures are written
 the reader's way ("1,5" and "$ 13,54" in Portuguese).
 
+### New deck
+
+The new deck window lists the formats as one ruled radio list, each with its own rule beside it
+("Exactly 100 cards, 1 copy of each, with a commander"); the chosen one takes the sea-green tint.
+
 ### Empty and failed pages
+
+The first visit gets a next step, not a zero: the collection says what recording cards is for, the
+contents page what will be listed there, the empty deck where to begin.
 
 An empty page, or one that failed, is a note in the book's hand, centred: the title in rubric
 Cinzel 20px over a short gilt rule (64px), one line in secondary ink, then the ways on as page

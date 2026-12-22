@@ -114,6 +114,10 @@ there are more than two, with "Match system" as the first entry.
   parts of the layout. Passed over: the sample hand on one row of smaller cards (7A), and the
   search's one-row tools at every width (8A), kept under 1280px and in the editor. Captures and
   the comparison page in `.impeccable/review/tweaks9/`.
+- **Whole-app plan, round 16.** Passed over: the editor's header with its top bar kept (6A). Left
+  for later: the four life totals of a Commander table in sight at once on a phone, which the
+  scrolling plaques do not give. Captures and the comparison page in
+  `.impeccable/review/tweaks10/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.
