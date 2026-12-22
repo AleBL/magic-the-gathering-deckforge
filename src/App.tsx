@@ -16,6 +16,8 @@ import useOnlineStatus from './hooks/useOnlineStatus';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import { APP_EVENTS, emitAppEvent, onAppEvent } from './constants/appEvents';
 import { PageSkeleton } from './components/ui/PageSkeleton';
+import { currentRoute, goTo, listenToRoutes } from './services/backStack';
+import { deckIdOfRoute, TAB_ROUTES, tabOfRoute } from './constants/routes';
 
 // 'search' is the landing tab and stays in the entry chunk so first paint costs no
 // extra round trip. The other two are split out and then warmed on idle below, so
@@ -35,7 +37,22 @@ const prefetchTabs = () => {
 function App() {
   const { t, i18n } = useTranslation();
   const { motionEnabled } = useVisualEffects();
-  const [activeTab, setActiveTab] = useState<AppTab>('search');
+  const [activeTab, setActiveTab] = useState<AppTab>(() => tabOfRoute(currentRoute()));
+  const setPendingOpenDeckId = useDeckStore((state) => state.setPendingOpenDeckId);
+
+  // Back, Forward and a reload: the page the address names, and its deck. With the decks page
+  // already on screen, it follows the address itself.
+  useEffect(() => {
+    setPendingOpenDeckId(deckIdOfRoute(currentRoute()));
+    return listenToRoutes((route, previous) => {
+      setActiveTab(tabOfRoute(route));
+      if (tabOfRoute(previous) !== 'deck') setPendingOpenDeckId(deckIdOfRoute(route));
+    });
+  }, [setPendingOpenDeckId]);
+  useEffect(() => {
+    if (tabOfRoute(currentRoute()) !== activeTab) goTo(TAB_ROUTES[activeTab]);
+  }, [activeTab]);
+
   // Which way the last tab change went, so the new page comes in from that side (a page turn).
   const [tabTurn, setTabTurn] = useState<{ tab: AppTab; turn: 'forward' | 'back' | null }>({
     tab: activeTab,

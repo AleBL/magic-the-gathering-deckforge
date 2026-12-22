@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useEffect, useRef } from 'react';
+import { Dispatch, SetStateAction, useCallback, useEffect, useRef } from 'react';
 import { Deck } from '../types/Deck';
 import { useDeckStore } from '../store/useDeckStore';
 
@@ -12,14 +12,15 @@ interface UseSelectedDeckSyncParams {
 
 /**
  * Owns the selected saved deck: restores it when an edit session ends, and mirrors it into
- * the store for the navbar's page menu, which renders outside this subtree.
+ * the store for the navbar's page menu, which renders outside this subtree. Returns a way to end an
+ * edit session without that: for when another deck, or the list, is what opens next.
  */
 export function useSelectedDeckSync({
   selectedDeck,
   setSelectedDeck,
   savedDecks,
   editingDeckId
-}: UseSelectedDeckSyncParams): void {
+}: UseSelectedDeckSyncParams): () => void {
   const setSelectedDeckSummary = useDeckStore((state) => state.setSelectedDeckSummary);
   const setSavedDeckCount = useDeckStore((state) => state.setSavedDeckCount);
 
@@ -51,4 +52,8 @@ export function useSelectedDeckSync({
     }
     lastEditingIdRef.current = null;
   }, [editingDeckId, savedDecks, selectedDeck, setSelectedDeck]);
+
+  return useCallback(() => {
+    lastEditingIdRef.current = null;
+  }, []);
 }

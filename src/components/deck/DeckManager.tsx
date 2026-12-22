@@ -23,6 +23,7 @@ import { DeckManagerDeckListLayout } from '../deck/DeckManagerDeckListLayout';
 import { useDeckTextImport } from '../../hooks/useDeckTextImport';
 import { useSuggestedLands } from '../../hooks/useSuggestedLands';
 import { useCardSizePreference } from '../../hooks/useCardSizePreference';
+import { useDeckRoute } from '../../hooks/useDeckRoute';
 import { useSelectedDeckSync } from '../../hooks/useSelectedDeckSync';
 import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingAction';
 import { flushDeckWrite, snapshotDeck } from '../../store/deckAutosave';
@@ -111,7 +112,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
   // the toolbar's own input lives inside a dropdown that is hidden below `sm`.
   const menuImportFileInputRef = useRef<HTMLInputElement>(null);
 
-  useSelectedDeckSync({ selectedDeck, setSelectedDeck, savedDecks, editingDeckId });
+  const forgetEditedDeck = useSelectedDeckSync({ selectedDeck, setSelectedDeck, savedDecks, editingDeckId });
 
   // Import a deck handed over from a `?deck=` share link (see App). Consume the
   // payload exactly once so re-renders don't re-trigger the network import.
@@ -366,8 +367,31 @@ function DeckManager({ showToast }: DeckManagerProps) {
     if (!pendingOpenDeckId || savedDecks.length === 0) return;
     setPendingOpenDeckId(null);
     const deck = savedDecks.find((candidate) => candidate.id === pendingOpenDeckId);
-    if (deck) handleSelectDeck(deck);
-  }, [pendingOpenDeckId, savedDecks, setPendingOpenDeckId, handleSelectDeck]);
+    if (!deck || deck.id === editingDeckId) return;
+    if (editingDeckId) {
+      forgetEditedDeck();
+      onCancelEdit();
+    }
+    handleSelectDeck(deck);
+  }, [
+    pendingOpenDeckId,
+    savedDecks,
+    setPendingOpenDeckId,
+    handleSelectDeck,
+    editingDeckId,
+    forgetEditedDeck,
+    onCancelEdit
+  ]);
+
+  useDeckRoute({
+    editingDeckId,
+    selectedDeckId: selectedDeck?.id ?? null,
+    onFinishEditing: handleFinishEditing,
+    onShowList: () => {
+      forgetEditedDeck();
+      handleSelectDeck(null);
+    }
+  });
 
   // Keyboard shortcuts, command palette and the mobile page menu all arrive here.
   usePendingAction({
