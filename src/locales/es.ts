@@ -336,7 +336,6 @@ const es = {
       coverUpdated: 'Portada del mazo actualizada',
       newDeckFromCopy: 'Editando una nueva copia del mazo',
       invalidShareLink: 'Este enlace de mazo es inválido o está dañado',
-      deckGoneError: 'Este mazo ya no existe. Puede que se haya eliminado en otra pestaña.',
       deckManager: 'Gestor de Mazos',
       deckNamePlaceholder: 'Nombre del mazo',
       renameDeck: 'Renombrar mazo',
@@ -1175,16 +1174,16 @@ const es = {
       gitHub: 'Ver en GitHub',
       keyboardShortcuts: 'Atajos de Teclado',
       mainDeck: 'Mazo principal',
+      notesHint: 'Se guarda sola. Acepta **negrita**, *cursiva*, # título y - lista.',
+      notesWrite: 'Escribir',
+      notesRead: 'Leer',
+      notesPlaceholder: 'Cómo gana el mazo, qué conservar en la mano inicial, qué cambiar contra cada rival...',
       maybeboard: 'Quizás',
-      noStrategyNotes: 'Aún no se han escrito notas de estrategia',
-      preview: 'Vista previa...',
       profileMenu: 'Perfil y Configuración',
       resourceLands: 'Tierras y Recursos',
       sideboard: 'Sideboard',
       stackView: 'Pilas',
       strategyGuide: 'Guía de Estrategia',
-      strategyGuidePlaceholder:
-        '# Guia de Estrategia\\n\\nEscribe notas del mazo en markdown.\\n## Combos\\n- Combo 1\\n- Consejos',
       version: 'Versión'
     },
     export: {

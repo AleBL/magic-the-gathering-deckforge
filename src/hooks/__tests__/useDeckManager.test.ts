@@ -32,6 +32,7 @@ vi.mock('../../db/database', () => ({
           decks.set(deck.id, deck);
         }
       },
+      update: async (id: string, changes: Partial<Deck>) => void decks.set(id, { ...decks.get(id)!, ...changes }),
       get: async (id: string) => decks.get(id),
       delete: async (id: string) => void decks.delete(id),
       orderBy: () => ({ toArray: async () => [...decks.values()] }),
@@ -80,56 +81,17 @@ describe('useDeckManager', () => {
     resolveList.mockReset();
   });
 
-  describe('saveEditedDeck', () => {
-    it('merges the edit into the stored deck without touching what was not sent', async () => {
-      decks.set('a', { ...aDeck('a', 'Burn'), notes: 'sideboard notes', relatedTokens: [] });
-      const { result } = setup();
+  describe('setDeckNotes', () => {
+    it('writes the notes and nothing else of the record', async () => {
       const cards = [makeCard({ name: 'Shock' })];
-
-      let outcome;
-      await act(async () => {
-        outcome = await result.current.saveEditedDeck('a', '  Burn v2  ', DeckFormatType.MODERN, cards);
-      });
-
-      expect(outcome).toMatchObject({ success: true });
-      const stored = decks.get('a')!;
-      expect(stored.name).toBe('Burn v2');
-      expect(stored.format).toBe(DeckFormatType.MODERN);
-      expect(stored.cards).toEqual(cards);
-      // Untouched fields survive: the info editor sends only name and format.
-      expect(stored.createdAt).toBe('2026-01-01T00:00:00.000Z');
-      expect(stored.relatedTokens).toEqual([]);
-    });
-
-    // The edit dialog can outlive the deck — deleted in another tab, or undone. Writing here
-    // would resurrect it under an id the deck list has already forgotten, so the callers get an
-    // error to show instead of a success they would echo back into the screen.
-    it('reports the deck is gone instead of claiming a write that never happened', async () => {
+      decks.set('a', { ...aDeck('a', 'Burn'), cards });
       const { result } = setup();
 
-      let outcome;
       await act(async () => {
-        outcome = await result.current.saveEditedDeck('ghost', 'Whatever', DeckFormatType.FREEFORM, [makeCard()]);
+        await result.current.setDeckNotes('a', 'keep one-drops');
       });
 
-      expect(putSpy).not.toHaveBeenCalled();
-      expect(decks.has('ghost')).toBe(false);
-      expect(outcome).toMatchObject({ success: false, errorKey: 'deck.deckGoneError' });
-    });
-
-    it('reports a write failure instead of claiming success', async () => {
-      decks.set('a', aDeck('a'));
-      putSpy.mockImplementationOnce(() => {
-        throw new Error('QuotaExceededError');
-      });
-      const { result } = setup();
-
-      let outcome;
-      await act(async () => {
-        outcome = await result.current.saveEditedDeck('a', 'Burn', DeckFormatType.FREEFORM, [makeCard()]);
-      });
-
-      expect(outcome).toMatchObject({ success: false, errorKey: 'deck.saveError' });
+      expect(decks.get('a')).toMatchObject({ name: 'Burn', cards, notes: 'keep one-drops' });
     });
   });
 

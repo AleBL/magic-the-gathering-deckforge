@@ -336,7 +336,6 @@ const pt = {
       coverUpdated: 'Capa do deck atualizada',
       newDeckFromCopy: 'Editando uma nova cópia do deck',
       invalidShareLink: 'Este link de deck é inválido ou está corrompido',
-      deckGoneError: 'Este deck não existe mais. Ele pode ter sido excluído em outra aba.',
       deckManager: 'Gerenciador de Decks',
       deckNamePlaceholder: 'Nome do deck',
       renameDeck: 'Renomear deck',
@@ -1173,15 +1172,15 @@ const pt = {
       keyboardShortcuts: 'Atalhos de teclado',
       mainDeck: 'Deck principal',
       maybeboard: 'Talvez',
-      noStrategyNotes: 'Nenhuma nota de estratégia escrita ainda',
-      preview: 'Pré-visualização...',
+      notesHint: 'Salva sozinho. Aceita **negrito**, *itálico*, # título e - lista.',
+      notesWrite: 'Escrever',
+      notesRead: 'Ler',
+      notesPlaceholder: 'Como o deck ganha, o que segurar na mão inicial, o que trocar contra cada oponente...',
       profileMenu: 'Perfil & Configurações',
       resourceLands: 'Terrenos & Recursos',
       sideboard: 'Sideboard',
       stackView: 'Pilhas',
       strategyGuide: 'Guia de Estratégia',
-      strategyGuidePlaceholder:
-        '# Guia de Estratégia\n\nEscreva as notas do deck em markdown.\n## Combos\n- Combo 1\n- Dicas',
       version: 'Versão'
     },
     export: {

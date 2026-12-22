@@ -31,6 +31,9 @@ import { useDeckStore } from '../../store/useDeckStore';
 import { DeckCurveStrip } from './DeckCurveStrip';
 import { PageSkeleton } from '../ui/PageSkeleton';
 
+/** A stored deck's notes are written once the typing rests; the editor's own autosave waits by itself. */
+const NOTES_SAVE_DELAY_MS = 500;
+
 const DeckStats = lazy(() => import('../stats/DeckStats'));
 
 interface DeckPreviewProps {
@@ -292,7 +295,9 @@ function DeckPreview({
   const notePanelId = `${noteTabsId}-panel`;
   const validation = validateDeck(deckCards, deckFormat);
 
-  const editingNotes = <DeckNotesEditor initialNotes={editingDeckNotes} isEditable={true} onSave={onUpdateNotes} />;
+  const editingNotes = (
+    <DeckNotesEditor key={editingDeckId} initialNotes={editingDeckNotes} onSave={(notes) => onUpdateNotes?.(notes)} />
+  );
   const emptyDeckNote = (
     <EmptyState
       icon={<LuLayers />}
@@ -411,9 +416,10 @@ function DeckPreview({
             {shownNoteTab === 'notes' ? (
               selectedDeck ? (
                 <DeckNotesEditor
+                  key={selectedDeck.id}
                   initialNotes={selectedDeck.notes || ''}
-                  isEditable={true}
                   onSave={(notes) => onSaveNotesDirectly?.(selectedDeck.id, notes)}
+                  saveDelay={NOTES_SAVE_DELAY_MS}
                 />
               ) : (
                 editingNotes

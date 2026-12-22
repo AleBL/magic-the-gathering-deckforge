@@ -81,7 +81,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
     selectedDeck,
     setSelectedDeck,
     importProgress: fileImportProgress,
-    saveEditedDeck,
     deleteDeck,
     exportDeck,
     exportDeckAsDec,
@@ -92,6 +91,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
     saveTokensToDeck,
     setDeckCover,
     setDeckTags,
+    setDeckNotes,
     restoreDeck,
     fileMissingCards,
     fileImportError,
@@ -220,27 +220,9 @@ function DeckManager({ showToast }: DeckManagerProps) {
     );
   };
 
-  const handleSaveDeckNotesDirectly = async (deckId: string, notes: string) => {
-    const deckToUpdate = savedDecks.find((deck: Deck) => deck.id === deckId);
-    if (!deckToUpdate) return;
-
-    const result = await saveEditedDeck(
-      deckToUpdate.id,
-      deckToUpdate.name,
-      deckToUpdate.format,
-      deckToUpdate.cards,
-      notes
-    );
-    if (!result.success) {
-      showAlert(t('common.errorTitle'), t(result.errorKey || 'deck.saveError'), 'danger');
-      return;
-    }
-    setSelectedDeck((previousSelectedDeck: Deck | null) =>
-      previousSelectedDeck && previousSelectedDeck.id === deckId
-        ? { ...previousSelectedDeck, notes }
-        : previousSelectedDeck
-    );
-    showToast(t('deck.deckSaved'));
+  const handleSaveDeckNotesDirectly = (deckId: string, notes: string) => {
+    setSelectedDeck((shown: Deck | null) => (shown?.id === deckId ? { ...shown, notes } : shown));
+    void setDeckNotes(deckId, notes);
   };
 
   const handleImportDeck = async (event: ChangeEvent<HTMLInputElement>) => {

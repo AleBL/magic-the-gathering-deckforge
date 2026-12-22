@@ -95,5 +95,9 @@ export function useDeckRecords({ onDeckDeleted }: DeckRecordsArgs) {
   const setDeckTags = (deckId: string, tags: string[]) =>
     write(() => db.decks.update(deckId, { tags }), 'Failed to set deck tags:', 'deck.saveError');
 
-  return { deleteDeck, restoreDeck, duplicateDeck, saveTokensToDeck, setDeckCover, setDeckTags };
+  /** Only the notes: the rest of the record may have changed since the page showed it. */
+  const setDeckNotes = (deckId: string, notes: string) =>
+    write(() => db.decks.update(deckId, { notes }), 'Failed to set deck notes:', 'deck.saveError');
+
+  return { deleteDeck, restoreDeck, duplicateDeck, saveTokensToDeck, setDeckCover, setDeckTags, setDeckNotes };
 }

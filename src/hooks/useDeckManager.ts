@@ -7,7 +7,6 @@ import { db } from '../db/database';
 import { useDeckExport } from './deck/useDeckExport';
 import { useDeckFileImport } from './deck/useDeckFileImport';
 import { useDeckRecords } from './deck/useDeckRecords';
-import { useDeckSaving } from './deck/useDeckSaving';
 import { useDeckValidation } from './deck/useDeckValidation';
 
 /**
@@ -44,8 +43,6 @@ export default function useDeckManager(
   // to an empty workspace.
   const deckValidation = useDeckValidation(currentDeck, editingDeckId, editingDeckFormat, DeckFormatType.FREEFORM);
 
-  const saving = useDeckSaving();
-
   const records = useDeckRecords({
     onDeckDeleted: (deckId) => {
       if (selectedDeck?.id === deckId) {
@@ -66,7 +63,6 @@ export default function useDeckManager(
     setSelectedDeck,
     deckValidation,
     importProgress: fileImport.importProgress,
-    saveEditedDeck: saving.saveEditedDeck,
     deleteDeck: records.deleteDeck,
     exportDeck: deckExport.exportDeck,
     exportDeckAsDec: deckExport.exportDeckAsDec,
@@ -77,6 +73,7 @@ export default function useDeckManager(
     saveTokensToDeck: records.saveTokensToDeck,
     setDeckCover: records.setDeckCover,
     setDeckTags: records.setDeckTags,
+    setDeckNotes: records.setDeckNotes,
     restoreDeck: records.restoreDeck,
     fileMissingCards: fileImport.fileMissingCards,
     fileImportError: fileImport.fileImportError,

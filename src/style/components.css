@@ -1475,6 +1475,19 @@ html.dark .deck-header-cover {
   }
 }
 
+/* A deck's notes (DeckNotesEditor): a page to write on, in the book's own face. */
+.deck-notes {
+  @apply flex flex-col gap-2;
+}
+
+.deck-notes-bar {
+  @apply flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-fg-muted;
+}
+
+.deck-notes-page {
+  @apply block min-h-[24rem] w-full max-w-[75ch] resize-y rounded-lg border border-line-strong bg-surface-1 px-5 py-4 font-book text-[length:calc(18px*var(--text-k,1))] leading-relaxed text-fg outline-none placeholder:text-fg-muted focus-visible:ring-2 focus-visible:ring-focus;
+}
+
 /* A playtest hand card. From lg the table fits the window, so the hand gives way to the
    battlefield on a short one: at 1024x768 fixed 136px cards left the battlefield about 90px.
    It takes 142px at 1440x900 and shrinks with the height below that. The width lives on
