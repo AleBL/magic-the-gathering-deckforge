@@ -39,7 +39,7 @@ test.describe('playtest layout', () => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
-    const addCopy = appPage.getByRole('button', { name: /^Add .+ to / }).first();
+    const addCopy = appPage.getByRole('button', { name: /^Add (a copy of|.+ to) / }).first();
     for (let copy = 0; copy < 10; copy += 1) await addCopy.click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await appPage

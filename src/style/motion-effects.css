@@ -294,13 +294,8 @@ html[data-visual-effects='off'] .deck-group-heading .section-count {
   }
 }
 
-.in-deck-count-bump {
-  animation: countLand 220ms var(--ease-out) backwards;
-}
-
 html[data-visual-effects='off'] .motion-row-entering,
-html[data-visual-effects='off'] .count-roll,
-html[data-visual-effects='off'] .in-deck-count-bump {
+html[data-visual-effects='off'] .count-roll {
   animation: none;
 }
 

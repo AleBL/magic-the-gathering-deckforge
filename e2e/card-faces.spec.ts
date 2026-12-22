@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, mockScryfall, stubCard, test } from './fixtures';
+import { ownFromSheet } from './seed';
 
 /** A card-shaped image: the shared stub is one square pixel, which fits whichever way it turns. */
 const CARD_IMAGE =
@@ -46,9 +47,7 @@ test.describe('cards with two faces', () => {
   test('the flip button of an owned card is in view and clear of the owned seal', async ({ appPage }) => {
     await appPage.setViewportSize({ width: 1440, height: 900 });
     await searchFor(appPage, TWO_SIDED, 'esika');
-    await appPage.getByRole('button', { name: 'Mark as owned' }).first().click();
-    // With a deck open the results show the copies owned as a seal over the art.
-    await appPage.getByRole('button', { name: /^Add .+ to / }).click();
+    await ownFromSheet(appPage, TWO_SIDED.printed_name);
     await appPage.mouse.move(5, 5);
 
     const flip = appPage.getByRole('button', { name: 'Flip card' });

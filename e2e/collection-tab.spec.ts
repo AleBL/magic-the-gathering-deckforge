@@ -1,4 +1,5 @@
 import { expect, test, stubCard, mockScryfall } from './fixtures';
+import { ownFromSheet } from './seed';
 
 /** The totals strip used to print the owned value on both tabs; these pin the two apart. */
 test.describe('collection tab', () => {
@@ -11,14 +12,11 @@ test.describe('collection tab', () => {
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('a');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
     await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
-    // Search only overlays the collection controls at the larger card sizes — at S/M
-    // they would swallow a card that is already hard to read.
-    await appPage.getByRole('radio', { name: 'Large', exact: true }).click();
   });
 
   test('reports owned value and wishlist value as different figures', async ({ appPage }) => {
     // One card owned, a different one wanted, so the two totals cannot coincide.
-    await appPage.getByRole('button', { name: 'Mark as owned' }).first().click();
+    await ownFromSheet(appPage, 'Lightning Bolt');
     await appPage.getByRole('button', { name: 'Wishlist' }).last().click();
 
     await appPage.getByRole('button', { name: 'My Collection' }).click();
@@ -32,8 +30,8 @@ test.describe('collection tab', () => {
   });
 
   test('narrows the collection by card name', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Mark as owned' }).first().click();
-    await appPage.getByRole('button', { name: 'Mark as owned' }).last().click();
+    await ownFromSheet(appPage, 'Lightning Bolt');
+    await ownFromSheet(appPage, 'Counterspell');
 
     await appPage.getByRole('button', { name: 'My Collection' }).click();
     await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
@@ -46,7 +44,7 @@ test.describe('collection tab', () => {
   });
 
   test('says nothing matched when the name filter excludes everything', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Mark as owned' }).first().click();
+    await ownFromSheet(appPage, 'Lightning Bolt');
     await appPage.getByRole('button', { name: 'My Collection' }).click();
 
     await appPage.getByPlaceholder(/card name/i).fill('zzzzz');

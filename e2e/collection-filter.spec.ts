@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { ownFromSheet } from './seed';
 
 /** Ownership is stored per printing and matched by oracle id; this drives the whole path. */
 test.describe('collection filter on search', () => {
@@ -7,9 +8,6 @@ test.describe('collection filter on search', () => {
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('button', { name: 'Search', exact: true }).click();
     await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
-    // Search only overlays the collection controls at the larger card sizes — at S/M
-    // they would swallow a card that is already hard to read.
-    await appPage.getByRole('radio', { name: 'Large', exact: true }).click();
   });
 
   test('defaults to showing everything', async ({ appPage }) => {
@@ -20,7 +18,7 @@ test.describe('collection filter on search', () => {
   });
 
   test('hides a card once it is owned and the filter asks for what is missing', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Mark as owned' }).click();
+    await ownFromSheet(appPage, 'Lightning Bolt');
 
     await appPage.getByRole('radiogroup', { name: 'Collection' }).getByRole('radio', { name: "Don't own" }).click();
 
@@ -28,7 +26,7 @@ test.describe('collection filter on search', () => {
   });
 
   test('keeps an owned card when the filter asks for what is owned', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Mark as owned' }).click();
+    await ownFromSheet(appPage, 'Lightning Bolt');
 
     await appPage.getByRole('radiogroup', { name: 'Collection' }).getByRole('radio', { name: 'Owned' }).click();
 

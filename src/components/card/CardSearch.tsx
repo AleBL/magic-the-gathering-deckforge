@@ -73,9 +73,8 @@ function CardSearch({
   // The open filters take a column of their own, which the editor gives to the deck.
   const filtersOpen = useMediaQuery('(min-width: 1280px)') && !enableAddDrag;
 
-  // While a deck is open, results add to it: each card says how many copies it holds, and the
-  // collection shows read-only (a "– N +" beside "Add" read as the deck quantity). With no deck
-  // open the first add starts one, and ownership can be edited here.
+  // Results add to the open deck, and each card says how many copies it holds; with no deck open
+  // the first add starts one. The collection shows read-only: two quantities on a card read as one.
   const openDeckId = useDeckStore((state) => state.editingDeck.deckId);
   const openDeckName = useDeckStore((state) => state.editingDeck.deckName);
   const openDeckCards = useDeckStore((state) => state.currentDeck);
@@ -381,10 +380,8 @@ function CardSearch({
                   onAddToDeck={onAddToDeck}
                   onAddTokenToDeck={onAddTokenToDeck}
                   activeFormat={activeFormat}
-                  // Offered at every size: at S/M the overlay fades in on hover instead of
-                  // covering the art, which is why it used to be withheld there entirely.
                   showCollectionControls
-                  collectionReadOnly={Boolean(openDeckId)}
+                  collectionReadOnly
                   showAddBar={Boolean(onAddToDeck)}
                   inDeckCounts={inDeckCounts}
                   addTargetName={addTargetName}

@@ -1266,13 +1266,50 @@ html.dark .deck-header-cover {
   @apply mt-2.5 text-xs text-fg-muted;
 }
 
-/* Under a search result, Add takes the row and Owned and the wishlist sit beside it as icons. */
+/* Under a search result: its copies in the open deck take the row, the wishlist's bookmark beside
+   them. A finger gets 44px. */
 .card-actions-row {
   @apply mt-1.5 flex min-w-0 items-center gap-1.5;
 }
 
 .card-actions-row > :first-child {
   @apply mt-0 min-w-0 flex-1;
+}
+
+.card-add-stepper {
+  @apply flex h-9 items-center justify-between rounded-lg border border-select bg-select-soft text-sm text-fg;
+}
+
+.card-add-stepper > button {
+  @apply flex h-full w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors outline-none hover:bg-surface-1 focus-visible:ring-2 focus-visible:ring-focus max-sm:w-11;
+}
+
+.card-add-stepper b {
+  @apply inline-block font-semibold tabular-nums;
+}
+
+/* Its own container: on a small card the number stays and "in deck" is only read aloud. */
+.in-deck-count {
+  @apply min-w-0 flex-1 truncate text-center;
+  container-type: inline-size;
+}
+
+@container (max-width: 70px) {
+  .in-deck-word {
+    @apply sr-only;
+  }
+}
+
+.card-wish {
+  @apply flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors outline-none hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+@media (max-width: 639px) {
+  .card-add-stepper,
+  .card-wish,
+  .card-actions-row .card-add-button {
+    @apply h-11;
+  }
 }
 
 /* Time for a backup (BackupReminder): the same line, edged in gilt, on the decks' opening page. */

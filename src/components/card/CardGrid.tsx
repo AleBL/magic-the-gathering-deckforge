@@ -141,8 +141,8 @@ function CardGrid({
             {count > 1 ? <span className="deck-stack-count-badge">{count}x</span> : null}
           </div>
           {showPrintCaption ? <CardPrintCaption card={card} englishPrices={englishPrices?.get(card.id)} /> : null}
-          {/* Add, Owned and the wishlist on one row under the card, not over its art: two rows
-              of controls under every result left one row of cards on a laptop screen. */}
+          {/* In the search this row is about the open deck, and how many copies are owned is a seal on
+              the card; in the collection it is about the copies. */}
           <div className="card-actions-row">
             {showAddBar && onAddToDeck ? (
               <CardAddBar
@@ -152,8 +152,8 @@ function CardGrid({
                 targetName={addTargetName}
               />
             ) : null}
-            {showCollectionControls && !collectionReadOnly && !isToken ? (
-              <CardCollectionControls card={card} variant="bar" compact={Boolean(showAddBar && onAddToDeck)} />
+            {showCollectionControls && !isToken ? (
+              <CardCollectionControls card={card} variant={collectionReadOnly ? 'wishlist' : 'bar'} />
             ) : null}
           </div>
         </div>

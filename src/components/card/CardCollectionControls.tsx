@@ -7,28 +7,22 @@ import { useCardCollection } from '../../hooks/useCardCollection';
 interface CardCollectionControlsProps {
   card: Card;
   /**
-   * `bar` — the row under a card in a grid, off the art: "+ Owned" (or the owned copies with
-   * − and +) and the wishlist toggle. From sm up; on phones the grid is dense and mis-taps were
-   * constant, so editing lives in the detail panel there.
+   * `bar` — the row under a card in the collection's grid, off the art: "+ Owned" (or the owned
+   * copies with − and +) and the wishlist toggle. From sm up; on phones the grid is dense and
+   * mis-taps were constant, so editing lives in the detail panel there.
    * `overlay` — the owned count over the art: on phones only, or at every size with `readOnly`.
    * `panel` — the detail modal's two ruled rows, owned copies and the wishlist.
+   * `wishlist` — the bookmark alone, beside a search result's Add.
    */
-  variant?: 'bar' | 'overlay' | 'panel';
+  variant?: 'bar' | 'overlay' | 'panel' | 'wishlist';
   /**
-   * Overlay only: show how many copies are owned, with no controls. The deck editor uses it, where
-   * a "– N +" on a result reads as the quantity in the deck while it changes the collection.
+   * Overlay only: show how many copies are owned, with no controls. Search results use it, where
+   * a "– N +" reads as the quantity in the deck while it changes the collection.
    */
   readOnly?: boolean;
-  /** In a row beside the Add button: icons only, the owned button with the collection's icon. */
-  compact?: boolean;
 }
 
-export function CardCollectionControls({
-  card,
-  variant = 'overlay',
-  readOnly = false,
-  compact = false
-}: CardCollectionControlsProps) {
+export function CardCollectionControls({ card, variant = 'overlay', readOnly = false }: CardCollectionControlsProps) {
   const { t } = useTranslation();
   const { quantity, totalOwned, wishlist, increment, decrement, toggleWishlist } = useCardCollection(card);
   const wishlistLabelId = useId();
@@ -46,24 +40,31 @@ export function CardCollectionControls({
     <LuBookmark className={wishlist ? 'text-select' : 'text-gilt'} fill={wishlist ? 'currentColor' : 'none'} />
   );
 
+  if (variant === 'wishlist') {
+    return (
+      <button
+        type="button"
+        onClick={toggleWishlist}
+        aria-pressed={wishlist}
+        title={t('collection.wishlist')}
+        aria-label={t('collection.wishlist')}
+        className="card-wish"
+      >
+        {wishlistIcon}
+      </button>
+    );
+  }
+
   if (variant === 'bar') {
     return (
       // A container, so a narrow card keeps the icons and drops the words. The wishlist sits
       // beside the owned control, not pushed to the far edge of a wide card. "Owned" beside the
       // stepper needs about 14rem with the wishlist's word: below that (the M size) it clipped
       // the stepper's "+", so it shows from G up, as the small size never showed it.
-      <div
-        className={
-          compact
-            ? 'hidden sm:flex items-center gap-1 shrink-0'
-            : '@container hidden sm:flex items-center gap-1.5 mt-1.5 min-w-0'
-        }
-      >
+      <div className="@container hidden sm:flex items-center gap-1.5 mt-1.5 min-w-0">
         {quantity > 0 ? (
           <div className="flex items-center gap-0.5 h-8 pl-1 @[11rem]:pl-2.5 pr-[3px] rounded-lg border border-line-strong bg-surface-1">
-            <span
-              className={compact ? 'sr-only' : 'hidden @[14.5rem]:inline mr-1 text-sm font-medium text-fg-secondary'}
-            >
+            <span className="hidden @[14.5rem]:inline mr-1 text-sm font-medium text-fg-secondary">
               {t('collection.owned')}
             </span>
             <button
@@ -83,7 +84,7 @@ export function CardCollectionControls({
               onClick={increment}
               title={t('collection.increment')}
               aria-label={t('collection.increment')}
-              className="w-[26px] h-[26px] rounded-md flex items-center justify-center bg-primary text-on-primary hover:bg-primary-hover transition-colors"
+              className="w-[26px] h-[26px] rounded-md flex items-center justify-center text-fg-secondary hover:bg-surface-2 transition-colors"
             >
               <LuPlus className="text-xs" />
             </button>
@@ -96,14 +97,8 @@ export function CardCollectionControls({
             aria-label={t('collection.markOwned')}
             className="h-8 px-2.5 rounded-lg border border-line-strong bg-surface-1 flex items-center gap-1 text-sm font-medium text-fg hover:border-primary transition-colors"
           >
-            {/* Beside Add, a second "+" read as another way to add to the deck: compact, the
-                button takes the collection's own icon. */}
-            {compact ? (
-              <LuPackageOpen className="text-sm text-fg-secondary shrink-0" aria-hidden="true" />
-            ) : (
-              <LuPlus className="text-xs text-primary shrink-0" aria-hidden="true" />
-            )}
-            <span className={compact ? 'sr-only' : 'hidden @[8rem]:inline'}>{t('collection.owned')}</span>
+            <LuPlus className="text-xs text-primary shrink-0" aria-hidden="true" />
+            <span className="hidden @[8rem]:inline">{t('collection.owned')}</span>
           </button>
         )}
 
@@ -120,7 +115,7 @@ export function CardCollectionControls({
           }`}
         >
           {wishlistIcon}
-          <span className={compact ? 'sr-only' : 'hidden @[11rem]:inline'}>{t('collection.wishShort')}</span>
+          <span className="hidden @[11rem]:inline">{t('collection.wishShort')}</span>
         </button>
       </div>
     );
@@ -149,7 +144,7 @@ export function CardCollectionControls({
               type="button"
               onClick={increment}
               aria-label={t('collection.increment')}
-              className="w-11 h-11 sm:w-[34px] sm:h-[34px] rounded-md flex items-center justify-center bg-primary text-on-primary hover:bg-primary-hover transition-colors"
+              className="w-11 h-11 sm:w-[34px] sm:h-[34px] rounded-md flex items-center justify-center text-fg-secondary hover:bg-surface-2 transition-colors"
             >
               <LuPlus className="text-xs" />
             </button>
@@ -177,7 +172,7 @@ export function CardCollectionControls({
   }
 
   // Phones: the count is the point of the collection tab, so it shows over the art, read-only.
-  // From sm up the bar under the card says it; the deck editor (`readOnly`) has no bar, so there
+  // From sm up the bar under the card says it; a search result (`readOnly`) has no bar, so there
   // the seal stays at every size. One seal everywhere: the collection's icon and the count, an
   // asterisk for copies of other printings. The sentence ("3 in all, across printings") ran across
   // the rules text, and stays as the seal's accessible name.

@@ -68,7 +68,7 @@ test.describe('deck building', () => {
     await searchPane.getByRole('combobox', { name: search }).fill('bolt');
     await searchPane.getByRole('button', { name: 'Search', exact: true }).click();
     await searchPane.getByRole('button', { name: 'Add Lightning Bolt to Burn' }).click();
-    await expect(searchPane.getByText('In deck: 1')).toBeVisible();
+    await expect(searchPane.locator('.card-add-stepper')).toContainText('1');
     await expect(deckPane.getByRole('button', { name: 'Lightning Bolt', exact: true }).first()).toBeVisible();
   });
 

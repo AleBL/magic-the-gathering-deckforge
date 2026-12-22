@@ -112,5 +112,14 @@ export async function seedDecks(page: Page, names: string[], cards?: object[]) {
   );
 }
 
+/** Records one copy of a search result in the collection, from its card sheet. */
+export async function ownFromSheet(page: Page, name: string) {
+  await page.getByRole('button', { name, exact: true }).first().click();
+  const sheet = page.getByRole('dialog').first();
+  await sheet.getByRole('button', { name: 'Add one copy' }).click();
+  await page.keyboard.press('Escape');
+  await sheet.waitFor({ state: 'hidden' });
+}
+
 /** CardGrid and VirtualizedCardGrid both render one wrapper per card under a `card-grid-*`. */
 export const CARD_SELECTOR = '[class*="card-grid-"] > div.animate-fadeIn';
