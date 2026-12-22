@@ -3,9 +3,9 @@ import type { Page } from '@playwright/test';
 
 const search = 'Search cards...';
 
-/** Autosave reports in the editor toolbar; "All changes saved" means the write landed. */
+/** Autosave reports in the editor toolbar; "Saved" means the write landed. */
 async function expectSaved(page: Page) {
-  await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: /^Saved$/ })).toBeVisible();
 }
 
 test.describe('deck building', () => {
@@ -61,7 +61,7 @@ test.describe('deck building', () => {
 
     const deckPane = appPage.getByRole('region', { name: 'Current deck' });
     await expect(deckPane.getByRole('heading', { name: 'Burn' })).toBeVisible();
-    await expect(appPage.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+    await expect(appPage.getByRole('status').filter({ hasText: /^Saved$/ })).toBeVisible();
 
     // The editor's own search pane adds to it, and each result counts what the deck holds.
     const searchPane = appPage.getByRole('region', { name: 'Search' });
@@ -73,8 +73,8 @@ test.describe('deck building', () => {
   });
 
   // In the editor's half-width pane the name sat beside the view, export and playtest buttons
-  // and was squeezed to "01 · BU…" over two lines. It now has a line of its own, the pane's width.
-  test('the edited deck keeps its whole name on one line in a narrow window', async ({ appPage }) => {
+  // and was squeezed to "01 · BU…". It now has only Done beside it, and a second line below xl.
+  test('the edited deck shows its whole name in a narrow window', async ({ appPage }) => {
     await appPage.setViewportSize({ width: 1100, height: 850 });
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await appPage.getByRole('button', { name: 'New deck' }).first().click();
@@ -86,13 +86,13 @@ test.describe('deck building', () => {
       .getByRole('region', { name: 'Current deck' })
       .getByRole('heading', { name: '01 · Burn (Modern legal)' });
     await expect(name).toBeVisible();
-    // The text's own line boxes: a clamped name still lays out its hidden second line.
-    const lines = await name.evaluate((element) => {
+    // The text's own line boxes: a clamped name still lays out its hidden lines.
+    const hidden = await name.evaluate((element) => {
       const range = document.createRange();
       range.selectNodeContents(element);
-      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+      return range.getBoundingClientRect().bottom - element.getBoundingClientRect().bottom;
     });
-    expect(lines).toBe(1);
+    expect(hidden).toBeLessThan(2);
   });
 
   test('a deck stays in the library after the editor closes and the app reloads', async ({ appPage }) => {
@@ -107,4 +107,33 @@ test.describe('deck building', () => {
     await expect(appPage.getByRole('heading', { name: /Saved decks \(1\)/ })).toBeVisible();
     await expect(appPage.getByText('Unnamed deck').first()).toBeVisible();
   });
+});
+
+// The left page was blank: nothing said why, or what to do about it.
+test('the analysis of an empty deck says what it is waiting for', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 1440, height: 900 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await appPage.getByRole('button', { name: 'New deck' }).first().click();
+  const dialog = appPage.getByRole('dialog', { name: 'New deck' });
+  await dialog.getByRole('button', { name: 'Create deck' }).click();
+
+  await appPage.getByRole('radio', { name: 'Analysis' }).click();
+  const analysis = appPage.getByRole('region', { name: 'Analysis' });
+  await expect(analysis.getByRole('heading', { name: 'Nothing to analyze yet' })).toBeVisible();
+  await analysis.getByRole('button', { name: 'Search cards' }).click();
+  await expect(appPage.getByRole('region', { name: 'Search' })).toBeVisible();
+});
+
+test('an empty deck on a phone leads back to the search', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await appPage.getByRole('button', { name: 'New deck' }).first().click();
+  await appPage.getByRole('dialog', { name: 'New deck' }).getByRole('button', { name: 'Create deck' }).click();
+  await appPage.getByRole('button', { name: 'Current deck' }).click();
+
+  const deckPane = appPage.getByRole('region', { name: 'Current deck' });
+  await deckPane.getByRole('button', { name: 'Search cards' }).click();
+  await expect(appPage.getByRole('combobox', { name: 'Search cards...' })).toBeFocused();
 });

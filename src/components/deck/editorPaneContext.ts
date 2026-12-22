@@ -5,7 +5,8 @@ export type EditorLeftView = 'search' | 'analysis';
 interface EditorPaneState {
   /** What the editor's left pane shows: the card search, or the deck's analysis. */
   leftView: EditorLeftView;
-  setLeftView: (view: EditorLeftView) => void;
+  /** Shows the search, wherever it is: the left page, or a phone's Search tab. */
+  openSearch: () => void;
   /** Where the analysis renders when the left pane shows it. */
   analysisSlot: HTMLElement | null;
 }

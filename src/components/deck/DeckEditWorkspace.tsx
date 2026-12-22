@@ -1,17 +1,21 @@
 import { DragEvent, ReactNode, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChartColumn, LuLayers, LuSearch } from 'react-icons/lu';
+import { LuChartColumn, LuLayers, LuSearch, LuWandSparkles } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { ADD_CARD_DRAG_TYPE } from '../card/CardItem';
 import { EditorLeftView, EditorPaneContext } from './editorPaneContext';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { DeckAddedPill } from './DeckAddedPill';
+import { FinishEditingButton } from './FinishEditingButton';
+import { dispatchPendingAction } from '../../hooks/usePendingAction';
 
 interface DeckEditWorkspaceProps {
   search: ReactNode;
   deck: ReactNode;
   /** Adds a card dropped from the search pane onto the deck side. */
   onDropCard?: (card: Card) => void;
+  /** Suggestions read the deck, so an empty one has none to offer. */
+  hasCards: boolean;
 }
 
 /**
@@ -19,7 +23,7 @@ interface DeckEditWorkspaceProps {
  * the right. Below `lg` (tablets too) the panes collapse behind a Search/Deck toggle so each
  * gets the full width on phones. Both panes scroll independently.
  */
-export default function DeckEditWorkspace({ search, deck, onDropCard }: DeckEditWorkspaceProps) {
+export default function DeckEditWorkspace({ search, deck, onDropCard, hasCards }: DeckEditWorkspaceProps) {
   const { t } = useTranslation();
   const [mobileView, setMobileView] = useState<'search' | 'deck'>('search');
   const [isDropTarget, setIsDropTarget] = useState(false);
@@ -27,7 +31,17 @@ export default function DeckEditWorkspace({ search, deck, onDropCard }: DeckEdit
   const [leftView, setLeftView] = useState<EditorLeftView>('search');
   const [analysisSlot, setAnalysisSlot] = useState<HTMLElement | null>(null);
   const deckPaneRef = useRef<HTMLElement>(null);
-  const pane = useMemo(() => ({ leftView, setLeftView, analysisSlot }), [leftView, analysisSlot]);
+  const pane = useMemo(
+    () => ({
+      leftView,
+      openSearch: () => {
+        setLeftView('search');
+        setMobileView('search');
+      },
+      analysisSlot
+    }),
+    [leftView, analysisSlot]
+  );
 
   const acceptsDrag = (e: DragEvent) => Boolean(onDropCard) && e.dataTransfer.types.includes(ADD_CARD_DRAG_TYPE);
 
@@ -71,6 +85,8 @@ export default function DeckEditWorkspace({ search, deck, onDropCard }: DeckEdit
           >
             <LuLayers className="text-xs" /> {t('deck.currentDeck')}
           </button>
+          {/* In reach from both pages; a phone has it in the page menu. */}
+          <FinishEditingButton className="max-sm:hidden" />
         </div>
 
         {/* Named regions: the same card can show in both panes, and a screen reader (or a test)
@@ -80,31 +96,43 @@ export default function DeckEditWorkspace({ search, deck, onDropCard }: DeckEdit
             aria-label={leftView === 'analysis' ? t('deck.tabAnalysis') : t('search.searchButton')}
             className={`deck-edit-pane-search ${mobileView === 'search' ? '' : 'hidden lg:block'}`}
           >
-            <SegmentedControl
-              ariaLabel={t('deck.editorLeftPane')}
-              value={leftView}
-              onChange={setLeftView}
-              options={[
-                {
-                  value: 'search',
-                  label: (
-                    <>
-                      <LuSearch aria-hidden="true" /> {t('deck.editorSearchCards')}
-                    </>
-                  )
-                },
-                {
-                  value: 'analysis',
-                  label: (
-                    <>
-                      <LuChartColumn aria-hidden="true" /> {t('deck.tabAnalysis')}
-                    </>
-                  )
-                }
-              ]}
-              className="deck-edit-left-switch"
-              optionClassName="min-h-9 gap-1.5 px-3 text-sm"
-            />
+            <div className="deck-edit-left-row">
+              <SegmentedControl
+                ariaLabel={t('deck.editorLeftPane')}
+                value={leftView}
+                onChange={setLeftView}
+                options={[
+                  {
+                    value: 'search',
+                    label: (
+                      <>
+                        <LuSearch aria-hidden="true" /> {t('deck.editorSearchCards')}
+                      </>
+                    )
+                  },
+                  {
+                    value: 'analysis',
+                    label: (
+                      <>
+                        <LuChartColumn aria-hidden="true" /> {t('deck.tabAnalysis')}
+                      </>
+                    )
+                  }
+                ]}
+                optionClassName="min-h-9 gap-1.5 px-3 text-sm"
+              />
+              {hasCards ? (
+                <button
+                  type="button"
+                  onClick={() => dispatchPendingAction('open-suggestions')}
+                  className="deck-toolbar-btn max-sm:hidden"
+                  title={t('deck.suggestionsTitle')}
+                >
+                  <LuWandSparkles className="text-xs shrink-0" aria-hidden="true" />
+                  {t('common.suggestions')}
+                </button>
+              ) : null}
+            </div>
             <div className={leftView === 'search' ? 'contents' : 'hidden'}>{search}</div>
             <div ref={setAnalysisSlot} className={leftView === 'analysis' ? 'deck-edit-analysis' : 'hidden'} />
           </section>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LuPencil } from 'react-icons/lu';
 import { DeckZone } from '../../types/enums';
 import { handleTabListKeyDown } from '../../utils/tabList';
 
@@ -11,6 +12,8 @@ interface DeckZoneTabsProps {
   activeZone: DeckZone;
   onZoneChange: (zone: DeckZone) => void;
   onUpdateCardZone?: (cardId: string, zone: 'main' | 'sideboard' | 'maybeboard') => void;
+  /** The editor's notes, as the row's last tab; while they are open no zone is. */
+  notes?: { isOpen: boolean; onOpen: () => void };
   /** Prefix for the tab ids; the panel below is labelled by the selected tab. */
   idPrefix: string;
   /** Id of the panel the tabs control. */
@@ -20,6 +23,7 @@ interface DeckZoneTabsProps {
 type DropZone = 'main' | 'sideboard' | 'maybeboard';
 
 export const zoneTabId = (idPrefix: string, zone: DeckZone) => `${idPrefix}-zone-${zone}`;
+export const notesTabId = (idPrefix: string) => `${idPrefix}-zone-notes`;
 
 function DeckZoneTabs({
   mainCount,
@@ -29,14 +33,17 @@ function DeckZoneTabs({
   activeZone,
   onZoneChange,
   onUpdateCardZone,
+  notes,
   idPrefix,
   panelId
 }: DeckZoneTabsProps) {
   const { t } = useTranslation();
   const [dragOverZone, setDragOverZone] = useState<string | null>(null);
 
-  const tabClass = (zone: string) => {
-    const isActive = activeZone === zone;
+  const isOpen = (zone: DeckZone) => !notes?.isOpen && activeZone === zone;
+
+  const tabClass = (zone: DeckZone) => {
+    const isActive = isOpen(zone);
     const isDragTarget = dragOverZone === zone;
 
     return [
@@ -75,9 +82,9 @@ function DeckZoneTabs({
     type: 'button' as const,
     role: 'tab',
     id: zoneTabId(idPrefix, zone),
-    'aria-selected': activeZone === zone,
+    'aria-selected': isOpen(zone),
     'aria-controls': panelId,
-    tabIndex: activeZone === zone ? 0 : -1,
+    tabIndex: isOpen(zone) ? 0 : -1,
     onClick: () => onZoneChange(zone),
     onKeyDown: handleTabListKeyDown,
     className: tabClass(zone)
@@ -120,6 +127,21 @@ function DeckZoneTabs({
         {t('tokens.tokensTab')}
         <span className="zone-divider-count">{tokensCount}</span>
       </button>
+      {notes ? (
+        <button
+          type="button"
+          role="tab"
+          id={notesTabId(idPrefix)}
+          aria-selected={notes.isOpen}
+          aria-controls={panelId}
+          tabIndex={notes.isOpen ? 0 : -1}
+          onClick={notes.onOpen}
+          onKeyDown={handleTabListKeyDown}
+          className={`zone-divider ${notes.isOpen ? 'zone-divider-active' : ''}`}
+        >
+          <LuPencil aria-hidden="true" /> {t('deck.tabNotes')}
+        </button>
+      ) : null}
     </div>
   );
 }

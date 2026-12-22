@@ -63,20 +63,20 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            // Phones: its own line under the title, a full-height target; the × stays on the
-            // title's line instead of wrapping alone under it.
-            className="ml-auto flex items-center gap-1 text-xs font-semibold text-warning hover:underline max-sm:order-last max-sm:ml-0 max-sm:min-h-11 max-sm:basis-full"
+            className="ml-auto flex items-center gap-1 text-xs font-semibold text-warning hover:underline max-sm:min-h-11 max-sm:pl-2"
           >
-            {t('collection.deckShoppingList')}
+            <span className="max-sm:hidden">{t('collection.deckShoppingList')}</span>
+            <span className="sm:hidden">{t('collection.deckShoppingListShort')}</span>
             <LuChevronDown className={`text-xs transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </button>
         ) : null}
+        {/* No × on a phone, where the line has no room for it: the view options hide the note. */}
         <button
           type="button"
           onClick={() => setShowDeckGap(false)}
           title={t('collection.deckGapHide')}
           aria-label={t('collection.deckGapHide')}
-          className={`${complete || missingRows.length === 0 ? 'ml-auto' : 'ml-1'} max-sm:ml-auto max-sm:min-h-11 max-sm:min-w-11 flex shrink-0 items-center justify-center p-1 rounded text-fg-muted hover:text-fg-secondary hover:bg-surface-2 transition-colors`}
+          className={`${complete || missingRows.length === 0 ? 'ml-auto' : 'ml-1'} max-sm:hidden flex shrink-0 items-center justify-center p-1 rounded text-fg-muted hover:text-fg-secondary hover:bg-surface-2 transition-colors`}
         >
           <LuX className="text-xs" />
         </button>

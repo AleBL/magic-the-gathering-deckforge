@@ -1,7 +1,7 @@
-import { lazy, ReactNode, Suspense, useCallback, useId, useMemo, useRef } from 'react';
+import { ComponentProps, lazy, ReactNode, Suspense, useCallback, useId, useMemo, useRef } from 'react';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { useTranslation } from 'react-i18next';
-import { LuLayers } from 'react-icons/lu';
+import { LuChartColumn, LuLayers } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { Deck, DeckFormat, DeckRelatedToken } from '../../types/Deck';
 import { CardSize } from '../../types';
@@ -77,8 +77,21 @@ function EditorPaneAnalysis({
   onApplySuggestedLands?: (landCounts: Record<string, number>) => void;
   renderFilteredCards: (cards: Card[]) => ReactNode;
 }) {
+  const { t } = useTranslation();
   const pane = useEditorPane();
   if (!pane || pane.leftView !== 'analysis' || !pane.analysisSlot) return null;
+  if (cards.length === 0) {
+    return createPortal(
+      <EmptyState
+        icon={<LuChartColumn />}
+        title={t('deck.analysisEmptyTitle')}
+        description={t('deck.analysisEmptyDescription')}
+        // Quiet: the deck page beside it already has the one red "Search cards".
+        secondaryActions={[{ label: t('search.searchForCards'), onClick: pane.openSearch }]}
+      />,
+      pane.analysisSlot
+    );
+  }
   return createPortal(
     <Suspense fallback={<PageSkeleton />}>
       <DeckStats
@@ -223,11 +236,18 @@ function DeckPreview({
     />
   );
 
-  const renderCards = (isRemovable: boolean) => (
+  const renderCards = (
+    isRemovable: boolean,
+    editor?: Pick<ComponentProps<typeof DeckPreviewZoneCards>, 'notes' | 'emptyState'>
+  ) => (
     <DeckPreviewZoneCards
+      {...editor}
       zoneCounts={zoneCounts}
       activeZone={activeZone}
-      onZoneChange={setActiveZone}
+      onZoneChange={(zone) => {
+        setActiveNoteTab('cards');
+        setActiveZone(zone);
+      }}
       onUpdateCardZone={onUpdateCardZone}
       activeCards={activeCards}
       deckRelatedTokens={deckRelatedTokens}
@@ -257,9 +277,7 @@ function DeckPreview({
    * everything else was written out twice and had already started to drift.
    */
   const deckCards = selectedDeck ? selectedDeck.cards : currentDeck;
-  const deckFormat = selectedDeck
-    ? selectedDeck.format || DeckFormatType.FREEFORM
-    : activeFormat || DeckFormatType.FREEFORM;
+  const deckFormat = (selectedDeck ? selectedDeck.format : activeFormat) || DeckFormatType.FREEFORM;
   // A saved deck always shows its summary; the working deck only once it holds something.
   const showSummary = Boolean(selectedDeck) || currentDeck.length > 0;
   // In the two-pane editor the analysis takes the left pane, beside the deck, so the deck's own
@@ -268,11 +286,35 @@ function DeckPreview({
   const analysisInPane = !selectedDeck && Boolean(editingDeckId) && editorPane !== null;
   const shownNoteTab = analysisInPane && activeNoteTab === 'stats' ? 'cards' : activeNoteTab;
   const noteTabsId = useId();
-  // A saved deck keeps Playtest and Edit in view and everything else in one More menu, the view
-  // options included: their panel hangs from that menu's button.
+  // Playtest (and a saved deck's Edit) stay in view and everything else is in one More menu, the
+  // view options included: their panel hangs from that menu's button.
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const notePanelId = `${noteTabsId}-panel`;
   const validation = validateDeck(deckCards, deckFormat);
+
+  const editingNotes = <DeckNotesEditor initialNotes={editingDeckNotes} isEditable={true} onSave={onUpdateNotes} />;
+  const emptyDeckNote = (
+    <EmptyState
+      icon={<LuLayers />}
+      title={t('deck.emptyDeck')}
+      description={t('deck.emptyDeckHint')}
+      action={{
+        label: t('search.searchForCards'),
+        onClick: () => {
+          // The editor has its own search: show it and put the cursor there.
+          // Outside it there is no search pane to focus: go to the search tab instead.
+          if (editorPane) {
+            editorPane.openSearch();
+            dispatchPendingAction('focus-search');
+          } else emitAppEvent(APP_EVENTS.navigateTab, 'search');
+        }
+      }}
+      secondaryActions={[
+        { label: t('deck.importDeck'), onClick: () => dispatchPendingAction('import-deck-text') },
+        { label: t('deck.trySampleDeck'), onClick: () => dispatchPendingAction('import-sample-deck') }
+      ]}
+    />
+  );
 
   return (
     <DeckPreviewShell
@@ -289,7 +331,8 @@ function DeckPreview({
         )
       }
       controls={
-        showSummary ? (
+        // An empty deck in the editor still has its history to go back to.
+        showSummary || editingDeckId ? (
           <>
             {/* A saved deck's views, in reach in its header from xl; below, in More › View. */}
             <DeckViewSwitch viewMode={viewMode} setViewMode={setViewMode} isShown={selectedDeck !== null} />
@@ -304,23 +347,23 @@ function DeckPreview({
               onCardSizeChange={onCardSizeChange}
               isOpen={isDisplaySettingsOpen}
               setIsOpen={setIsDisplaySettingsOpen}
-              anchorRef={selectedDeck ? moreButtonRef : undefined}
+              anchorRef={moreButtonRef}
             />
             <DeckActionBar
               cards={activeCards}
               showToast={showToast}
               onPlaytest={handleOpenPlaytest}
               onPrintProxies={handleOpenProxyPrint}
+              onOpenHistory={onOpenHistory}
+              onOpenDisplaySettings={() => setIsDisplaySettingsOpen(true)}
+              moreButtonRef={moreButtonRef}
               {...(selectedDeck
                 ? {
                     selectedDeck,
                     onLoadDeckToEdit: handleLoadSelectedDeckToEdit,
                     onDeselectDeck,
-                    onOpenHistory,
                     onToggleDeckList,
-                    isDeckListShown,
-                    onOpenDisplaySettings: () => setIsDisplaySettingsOpen(true),
-                    moreButtonRef
+                    isDeckListShown
                   }
                 : {})}
             />
@@ -330,7 +373,12 @@ function DeckPreview({
     >
       {showSummary ? (
         <div className="deck-notices">
-          <DeckValidationBadge validation={validation} formatKey={deckFormat} hideWhenValid={Boolean(selectedDeck)} />
+          <DeckValidationBadge
+            validation={validation}
+            formatKey={deckFormat}
+            hideWhenValid={Boolean(selectedDeck)}
+            brief={analysisInPane}
+          />
           <DeckCollectionSummary cards={deckCards} />
         </div>
       ) : null}
@@ -338,62 +386,55 @@ function DeckPreview({
       {/* While building, the curve and the counts stay above the list. */}
       {analysisInPane && activeCards.length > 0 ? <DeckCurveStrip cards={activeCards} /> : null}
 
-      <DeckPreviewNoteTabs
-        activeNoteTab={shownNoteTab}
-        hideAnalysis={analysisInPane}
-        idPrefix={noteTabsId}
-        panelId={notePanelId}
-        onSelectCardsTab={() => setActiveNoteTab('cards')}
-        onSelectStatsTab={() => setActiveNoteTab('stats')}
-        onSelectNotesTab={() => setActiveNoteTab('notes')}
-      />
-
-      <div role="tabpanel" id={notePanelId} aria-labelledby={noteTabId(noteTabsId, shownNoteTab)}>
-        {shownNoteTab === 'notes' ? (
-          selectedDeck ? (
-            <DeckNotesEditor
-              initialNotes={selectedDeck.notes || ''}
-              isEditable={true}
-              onSave={(notes) => onSaveNotesDirectly?.(selectedDeck.id, notes)}
-            />
-          ) : (
-            <DeckNotesEditor initialNotes={editingDeckNotes} isEditable={true} onSave={onUpdateNotes} />
-          )
-        ) : shownNoteTab === 'stats' ? (
-          /* Inline for a saved deck and for the draft. Only the two-pane editor sends the tab
-           to a modal instead (see onSelectStatsTab), where the list beside it has no room. */
-          <Suspense fallback={<PageSkeleton />}>
-            <DeckStats
-              currentDeck={activeCards}
-              deckId={selectedDeck?.id}
-              renderFilteredCards={renderStatsFilteredCards}
-            />
-          </Suspense>
-        ) : !selectedDeck && currentDeck.length === 0 ? (
-          <EmptyState
-            icon={<LuLayers />}
-            title={t('deck.emptyDeck')}
-            description={t('deck.addCardsMessage')}
-            action={{
-              label: t('search.searchForCards'),
-              onClick: () => {
-                // In the two-pane editor the search is already on screen, so focus it there.
-                // Outside it there is no search pane to focus: go to the search tab instead.
-                if (editingDeckId) dispatchPendingAction('focus-search');
-                else emitAppEvent(APP_EVENTS.navigateTab, 'search');
-              }
-            }}
-            secondaryActions={[
-              { label: t('deck.importDeck'), onClick: () => dispatchPendingAction('import-deck-text') },
-              { label: t('deck.trySampleDeck'), onClick: () => dispatchPendingAction('import-sample-deck') }
-            ]}
+      {analysisInPane ? (
+        // One row of tabs while building: the zones, and the notes after them.
+        renderCards(true, {
+          notes: {
+            isOpen: shownNoteTab === 'notes',
+            onOpen: () => setActiveNoteTab('notes'),
+            content: editingNotes
+          },
+          emptyState: currentDeck.length === 0 ? emptyDeckNote : undefined
+        })
+      ) : (
+        <>
+          <DeckPreviewNoteTabs
+            activeNoteTab={shownNoteTab}
+            idPrefix={noteTabsId}
+            panelId={notePanelId}
+            onSelectCardsTab={() => setActiveNoteTab('cards')}
+            onSelectStatsTab={() => setActiveNoteTab('stats')}
+            onSelectNotesTab={() => setActiveNoteTab('notes')}
           />
-        ) : (
-          // Only the working deck's cards can be removed from here.
-          renderCards(!selectedDeck)
-        )}
-      </div>
 
+          <div role="tabpanel" id={notePanelId} aria-labelledby={noteTabId(noteTabsId, shownNoteTab)}>
+            {shownNoteTab === 'notes' ? (
+              selectedDeck ? (
+                <DeckNotesEditor
+                  initialNotes={selectedDeck.notes || ''}
+                  isEditable={true}
+                  onSave={(notes) => onSaveNotesDirectly?.(selectedDeck.id, notes)}
+                />
+              ) : (
+                editingNotes
+              )
+            ) : shownNoteTab === 'stats' ? (
+              <Suspense fallback={<PageSkeleton />}>
+                <DeckStats
+                  currentDeck={activeCards}
+                  deckId={selectedDeck?.id}
+                  renderFilteredCards={renderStatsFilteredCards}
+                />
+              </Suspense>
+            ) : !selectedDeck && currentDeck.length === 0 ? (
+              emptyDeckNote
+            ) : (
+              // Only the working deck's cards can be removed from here.
+              renderCards(!selectedDeck)
+            )}
+          </div>
+        </>
+      )}
       {analysisInPane ? (
         <EditorPaneAnalysis
           cards={activeCards}
@@ -412,7 +453,7 @@ function DeckPreview({
         onClosePlaytest={handleClosePlaytest}
         isProxyPrintOpen={isProxyPrintOpen}
         onCloseProxyPrint={handleCloseProxyPrint}
-        deckFormat={selectedDeck ? selectedDeck.format || DeckFormatType.FREEFORM : activeFormat}
+        deckFormat={deckFormat}
         deckName={selectedDeck?.name}
         deckRelatedTokens={selectedDeck ? deckRelatedTokens || selectedDeck.relatedTokens : deckRelatedTokens}
       />

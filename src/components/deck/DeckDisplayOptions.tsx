@@ -20,10 +20,10 @@ interface DeckDisplayOptionsProps {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   /**
-   * A saved deck opens these options from its More menu: from sm up the own button hides and
-   * the panel hangs from this element instead. On a phone the own button stays.
+   * The deck's More menu opens these options: from sm up the own button hides and the panel
+   * hangs from this element instead. On a phone the own button stays.
    */
-  anchorRef?: RefObject<HTMLElement | null>;
+  anchorRef: RefObject<HTMLElement | null>;
 }
 
 /** Dropdown controlling deck view mode, grouping, sorting, and card size. */
@@ -55,7 +55,7 @@ export function DeckDisplayOptions({
     if (!isOpen) return undefined;
     const update = () => {
       const own = buttonRef.current;
-      const target = own && own.offsetParent !== null ? own : (anchorRef?.current ?? own);
+      const target = own && own.offsetParent !== null ? own : (anchorRef.current ?? own);
       const rect = target?.getBoundingClientRect();
       if (rect) setAnchor({ top: rect.bottom + 8, right: window.innerWidth - rect.right });
     };
@@ -70,7 +70,7 @@ export function DeckDisplayOptions({
 
   return (
     // The wrapper hides rather than the button: the button's own class sets its display.
-    <div className={`relative inline-block text-left ${anchorRef ? 'sm:hidden' : ''}`}>
+    <div className="relative inline-block text-left sm:hidden">
       <button
         ref={buttonRef}
         type="button"
@@ -80,8 +80,6 @@ export function DeckDisplayOptions({
         aria-label={t('common.viewMode')}
       >
         <LuSlidersHorizontal className="text-xs shrink-0 text-accent" />
-        {/* Icon only on a phone, so the deck's name keeps the width beside it. */}
-        <span className="hidden sm:inline">{t('common.viewMode')}</span>
         <LuChevronDown
           className="text-xs shrink-0 opacity-70 transition-transform duration-200"
           style={{ transform: isOpen ? 'rotate(180deg)' : 'none' }}

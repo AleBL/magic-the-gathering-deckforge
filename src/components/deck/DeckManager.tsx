@@ -18,7 +18,6 @@ import { useDeckStore } from '../../store/useDeckStore';
 import { useDeckActions } from '../../hooks/useDeckActions';
 import useDeckManager from '../../hooks/useDeckManager';
 import useDialog from '../../hooks/useDialog';
-import { DeckManagerToolbar } from '../deck/DeckManagerToolbar';
 import { DeckManagerModals } from '../deck/DeckManagerModals';
 import { DeckManagerDeckListLayout } from '../deck/DeckManagerDeckListLayout';
 import { useDeckTextImport } from '../../hooks/useDeckTextImport';
@@ -52,7 +51,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
   // area gets the whole viewport; the toggle (or the navbar page menu) opens it.
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
-  const [showImportExportDropdown, setShowImportExportDropdown] = useState(false);
 
   const currentDeck = useDeckStore((state) => state.currentDeck);
   const deckRelatedTokens = useDeckStore((state) => state.currentDeckRelatedTokens);
@@ -505,23 +503,10 @@ function DeckManager({ showToast }: DeckManagerProps) {
 
   return (
     <div className="workspace-container">
-      <DeckManagerToolbar
-        selectedDeck={selectedDeck}
-        editingDeckId={editingDeckId}
-        hasSavedDecks={savedDecks.length > 0}
-        showImportExportDropdown={showImportExportDropdown}
-        setShowImportExportDropdown={setShowImportExportDropdown}
-        onFinishEditing={handleFinishEditing}
-        onNewDeck={openNewDeckDialog}
-        onOpenTextImport={openTextImport}
-        onImportFile={handleImportDeck}
-        onExportAll={exportAllDecks}
-        onOpenHistory={() => setIsHistoryOpen(true)}
-        onOpenSuggestions={editingDeckId && currentDeck.length > 0 ? () => setIsSuggestionsOpen(true) : undefined}
-      />
+      {/* No visible title: the current tab already names the section. */}
+      <h2 className="sr-only">{t('deck.deckManager')}</h2>
 
-      {/* Hidden, always-mounted twin of the toolbar's file input: the mobile
-          page menu's "import deck" action clicks it programmatically. */}
+      {/* Always mounted: the "import deck" actions click it programmatically. */}
       <input
         ref={menuImportFileInputRef}
         type="file"
@@ -537,6 +522,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
           // Arena-style editor: card search on the left, the deck on the right.
           <DeckEditWorkspace
             onDropCard={handleAddToDeck}
+            hasCards={currentDeck.length > 0}
             search={
               <CardSearch
                 onAddToDeck={handleAddToDeck}

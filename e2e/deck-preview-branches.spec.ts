@@ -27,12 +27,14 @@ test.describe('DeckPreview — working deck branch', () => {
     await searchAndAdd(appPage);
     await appPage.getByRole('button', { name: 'My Decks' }).click();
 
-    await expect(appPage.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
+    await expect(appPage.getByRole('status').filter({ hasText: /^Saved$/ })).toBeVisible();
     await expect(appPage.getByText(/Not saved as a deck yet/i)).toHaveCount(0);
 
     // Shared furniture that must survive the merge.
     const deckPane = appPage.getByRole('region', { name: 'Current deck' });
-    await expect(deckPane.getByRole('button', { name: /View Mode|Display/i }).first()).toBeVisible();
+    await deckPane.getByRole('button', { name: 'More actions' }).click();
+    await expect(appPage.getByRole('menuitem', { name: /View/ }).first()).toBeVisible();
+    await appPage.keyboard.press('Escape');
     await expect(deckPane.getByRole('button', { name: 'Lightning Bolt', exact: true }).first()).toBeVisible();
   });
 

@@ -7,12 +7,6 @@ export type DeckPreviewNoteTab = 'cards' | 'stats' | 'notes';
 interface DeckPreviewNoteTabsProps {
   /** The tab whose content is on screen. */
   readonly activeNoteTab: DeckPreviewNoteTab;
-  /**
-   * Set in the two-pane editor, where Analysis opens in a window instead of below. It is then
-   * a button that says so, not a tab: a tab that opens a dialog announces the wrong thing.
-   */
-  /** In the two-pane editor the analysis lives in the left pane, so the deck has no tab for it. */
-  readonly hideAnalysis: boolean;
   /** Prefix for the tab ids; the panel below is labelled by the selected tab. */
   readonly idPrefix: string;
   readonly panelId: string;
@@ -23,10 +17,9 @@ interface DeckPreviewNoteTabsProps {
 
 export const noteTabId = (idPrefix: string, tab: DeckPreviewNoteTab) => `${idPrefix}-tab-${tab}`;
 
-/** The cards / analysis / notes tab bar above a deck's content. */
+/** The cards / analysis / notes tab bar above a saved deck's content; the editor has its own row. */
 export function DeckPreviewNoteTabs({
   activeNoteTab,
-  hideAnalysis,
   idPrefix,
   panelId,
   onSelectCardsTab,
@@ -47,19 +40,15 @@ export function DeckPreviewNoteTabs({
     className: `deck-content-tab ${activeNoteTab === tab ? 'deck-content-tab-active' : ''}`
   });
 
-  const analysisLabel = (
-    <>
-      <LuChartColumn className="text-sm" aria-hidden="true" /> {t('deck.tabAnalysis')}
-    </>
-  );
-
   return (
     <div className="deck-content-tab-bar">
       <div role="tablist" aria-label={t('deck.sectionsLabel')} className="flex gap-1.5">
         <button {...tabProps('cards', onSelectCardsTab)}>
           <LuLayers className="text-sm" aria-hidden="true" /> {t('deck.tabCards')}
         </button>
-        {hideAnalysis ? null : <button {...tabProps('stats', onSelectStatsTab)}>{analysisLabel}</button>}
+        <button {...tabProps('stats', onSelectStatsTab)}>
+          <LuChartColumn className="text-sm" aria-hidden="true" /> {t('deck.tabAnalysis')}
+        </button>
         <button {...tabProps('notes', onSelectNotesTab)}>
           <LuPencil className="text-sm" aria-hidden="true" /> {t('deck.tabNotes')}
         </button>

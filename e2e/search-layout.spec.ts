@@ -47,7 +47,7 @@ test.describe('the search page on a wide window', () => {
     expect(await top(appPage, CARD_SELECTOR)).toBeLessThan(310);
 
     await appPage.getByRole('button', { name: 'Open deck', exact: true }).click();
-    await expect(appPage.getByRole('button', { name: 'Version history' })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Done', exact: true }).first()).toBeVisible();
   });
 
   test('folds the filters behind their button inside the editor, where the deck takes that side', async ({

@@ -50,7 +50,7 @@ const GROUPS: ReadonlyArray<{ id: PageMenuGroup; labelKey: string }> = [
 /**
  * Mobile-only (< sm) page-actions menu in the navbar. Opens a bottom sheet with
  * the current page's actions. Below `sm` this menu REPLACES the on-screen
- * toolbars (search filter row, DeckManagerToolbar, DeckActionBar) — they are
+ * toolbars (search filter row, DeckActionBar) — they are
  * hidden at the same breakpoint that shows this button, so every action they
  * offer must exist here. Actions are dispatched through the store's
  * pendingAction channel — the same mechanism keyboard shortcuts use — so the
@@ -67,8 +67,8 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
   const hasDeckCards = currentDeckLength > 0;
   const isEditing = editingDeck.deckId !== null;
 
-  // The on-screen toolbars (DeckManagerToolbar, DeckActionBar) are hidden
-  // below `sm`, so every action they offer must be reachable from here. Items
+  // The on-screen toolbar (DeckActionBar) is hidden
+  // below `sm`, so every action it offers must be reachable from here. Items
   // mirror the deck screen's three states: viewing a saved deck, editing a
   // deck, or building the temporary deck. The search tab has no item list of
   // its own — see handleButtonClick below.

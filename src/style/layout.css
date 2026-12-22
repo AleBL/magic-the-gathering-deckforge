@@ -130,45 +130,42 @@
   @apply sm:flex-1;
 }
 
-/* While a deck is edited its name gets a line of its own, the pane's whole width: the status
-   and the actions share the first line, the name the second, its format and size the third.
-   Beside the actions, in the editor's half-width pane, the name was squeezed to "01 · BU…".
-   The identity's wrapper steps aside (`contents`) so its three parts sit in this grid. */
+/* While a deck is edited its name gets a line of its own, with Done at its end: beside the
+   actions, in the editor's half-width pane, it was squeezed to "01 · BU…". The second line has
+   the format, the size and the save state, and the actions where they fit beside them. The
+   identity's wrapper steps aside (`contents`) so its parts sit in this grid. */
 .panel-header-editing {
   display: grid;
-  /* The status badge keeps its width; the actions take the rest and wrap, right-aligned, where
-     the pane is narrow (the editor's deck page at lg): unwrapped they ran over "Editing". */
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 0.75rem;
-  row-gap: 0.25rem;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
 .panel-header-editing > .panel-header-identity {
   display: contents;
 }
 
-.panel-header-editing .deck-edit-status {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.panel-header-editing .deck-edit-name {
-  grid-column: 1 / -1;
+.panel-header-editing .deck-edit-meta {
   grid-row: 2;
 }
 
-.panel-header-editing .deck-edit-meta {
-  grid-column: 1 / -1;
-  grid-row: 3;
+/* On a phone the one control there is sits beside the name instead. */
+@media (min-width: 640px) {
+  .panel-header-editing .deck-edit-name {
+    grid-column: 1 / -1;
+  }
+
+  .panel-header-editing > .panel-header-controls {
+    grid-row: 2;
+  }
 }
 
-.panel-header-editing > .panel-header-controls {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
-  justify-content: flex-end;
-  flex-wrap: wrap;
+@media (max-width: 639px) {
+  .panel-header-editing .deck-edit-meta {
+    grid-column: 1 / -1;
+  }
 }
 
 /* The deck's header carries the view controls and the deck's identity, so it has to stay put
@@ -199,16 +196,6 @@ html.dark .panel-header-sticky {
 /* Workspace main areas */
 .workspace-container {
   @apply flex flex-col h-full bg-surface-0 transition-colors duration-300;
-}
-
-/* Printed on the page, above the spread: the page's own colour and a rule below. */
-.workspace-header {
-  @apply bg-surface-0 border-b border-line px-4 py-2 space-y-4 transition-colors duration-300 w-full relative;
-  z-index: var(--z-sticky);
-}
-
-.workspace-header > * {
-  @apply mx-auto w-full;
 }
 
 .workspace-body {
@@ -308,15 +295,6 @@ html.dark .panel-header-sticky {
 
 .card-detail-info {
   @apply flex-1 text-fg space-y-3 transition-colors duration-300 text-left;
-}
-
-.manager-title-row {
-  @apply flex flex-col md:flex-row md:items-center justify-between gap-4;
-}
-
-/* Deck actions sit beside the title on md+. */
-.manager-title-actions {
-  @apply flex flex-wrap items-center gap-2 md:ml-auto;
 }
 
 /* Card holographic and hover effects */

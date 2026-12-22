@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPencil, LuZap } from 'react-icons/lu';
+import { LuPencil } from 'react-icons/lu';
 import { useDeckStore } from '../../store/useDeckStore';
 import { Deck, DeckFormat } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { AutosaveIndicator } from './AutosaveIndicator';
+import { FinishEditingButton } from './FinishEditingButton';
 import { FormatChip } from './FormatChip';
 import { resolveDeckCoverArt } from '../../utils/deckCover';
 import { getCardImageUrl } from '../../utils/deckGrouping';
@@ -112,7 +113,7 @@ function EditableDeckName({ name }: { name: string }) {
         }}
         aria-label={t('deck.deckNamePlaceholder')}
         maxLength={80}
-        className="deck-edit-name w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-deck-name font-display text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
+        className="w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-deck-name font-display text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
       />
     );
   }
@@ -120,7 +121,7 @@ function EditableDeckName({ name }: { name: string }) {
   // One line, as the saved deck's name: the header gives it the pane's whole width, so only a
   // name longer than the pane ends in "…", and the full name is on hover.
   return (
-    <div className="deck-edit-name flex items-center gap-1 min-w-0">
+    <div className="flex items-center gap-1 min-w-0">
       <h3 className="deck-title deck-title-line min-w-0 break-words" title={name}>
         {name}
       </h3>
@@ -146,7 +147,9 @@ function DeckFormatPicker() {
 
   return (
     <span className="flex items-center gap-1.5">
-      <label htmlFor={id}>{t('validation.format')}:</label>
+      <label htmlFor={id} className="sr-only">
+        {t('validation.format')}
+      </label>
       <select
         id={id}
         value={format || DeckFormatType.FREEFORM}
@@ -178,23 +181,20 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDec
   if (isEditing) {
     return (
       <>
-        <div className="deck-edit-status flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="editing-mode-badge">
-            <LuZap className="text-xs shrink-0" />
-            {t('deck.activeEditingMode')}
-          </span>
-          {/* The toolbar that says "saved" on wider screens is hidden on phones. */}
-          <span className="sm:hidden">
-            <AutosaveIndicator />
-          </span>
+        <div className="deck-edit-name flex min-w-0 items-center justify-between gap-3">
+          <EditableDeckName name={deckName || t('deck.unnamedDeck')} />
+          <FinishEditingButton className="shrink-0 max-lg:hidden" />
         </div>
-        <EditableDeckName name={deckName || t('deck.unnamedDeck')} />
-        <div className="deck-edit-meta mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted leading-snug">
+        <div className="deck-edit-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted leading-snug">
           <DeckFormatPicker />
           {/* The point travels with its text, so a wrapped line never ends on a lone "•". */}
           <span>
             <span aria-hidden="true">• </span>
             {cardCount > 0 ? t('deck.cardCount', { count: cardCount }) : t('deck.emptyEditingHint')}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span aria-hidden="true">•</span>
+            <AutosaveIndicator />
           </span>
         </div>
       </>

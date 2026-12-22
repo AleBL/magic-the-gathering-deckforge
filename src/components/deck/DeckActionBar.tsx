@@ -63,14 +63,14 @@ interface DeckMoreMenuPanelProps {
   exportItems: ReactNode;
   printItem: ReactNode;
   deckActions: DeckAction[];
-  onOpenDisplaySettings?: () => void;
+  onOpenDisplaySettings: () => void;
   onOpenHistory?: () => void;
   onToggleDeckList?: () => void;
   isDeckListShown: boolean;
 }
 
 /**
- * A saved deck's More menu, in pages like the profile menu: the first holds what is used most
+ * The deck's More menu, in pages like the profile menu: the first holds what is used most
  * (the view, Export ›, print, the history, Manage ›, the contents page, Delete), and Export and
  * Manage open their own page with a way back. Seventeen items in one column had no order.
  */
@@ -147,12 +147,10 @@ function DeckMoreMenuPanel({
 
   return (
     <div ref={panelRef} className={className} role="menu" aria-label={t('common.moreActions')}>
-      {onOpenDisplaySettings ? (
-        <button type="button" role="menuitem" onClick={item(onOpenDisplaySettings)} className={MENU_ITEM}>
-          <LuSlidersHorizontal className="text-fg-muted shrink-0" />
-          {t('common.viewMode')}
-        </button>
-      ) : null}
+      <button type="button" role="menuitem" onClick={item(onOpenDisplaySettings)} className={MENU_ITEM}>
+        <LuSlidersHorizontal className="text-fg-muted shrink-0" />
+        {t('common.viewMode')}
+      </button>
       {exportItems ? (
         <button
           type="button"
@@ -237,10 +235,10 @@ interface DeckActionBarProps {
   /** Hides or shows the contents page (the saved decks list) beside the open deck. */
   onToggleDeckList?: () => void;
   isDeckListShown?: boolean;
-  /** Opens the view options (list, grid, stack, grouping) from the More menu of a saved deck. */
-  onOpenDisplaySettings?: () => void;
+  /** Opens the view options (list, grid, stack, grouping) from the More menu. */
+  onOpenDisplaySettings: () => void;
   /** The More button, which the view options panel hangs from. */
-  moreButtonRef?: RefObject<HTMLButtonElement | null>;
+  moreButtonRef: RefObject<HTMLButtonElement | null>;
 }
 
 function DeckActionBar({
@@ -349,8 +347,6 @@ function DeckActionBar({
     showToast(t('deck.deckExported'));
   };
 
-  if (cards.length === 0 && !selectedDeck) return null;
-
   const closeMenu = () => setShowExportMenu(false);
   const item = (onClick: () => void) => () => {
     closeMenu();
@@ -359,17 +355,18 @@ function DeckActionBar({
 
   // What the deck's entry in the contents offers, here too: looking for "Duplicate" with the
   // deck open found nothing. Delete is last, in the danger role.
-  const deckActions: DeckAction[] = [
-    { key: 'duplicate-selected-deck', icon: LuCopyPlus, label: t('deck.duplicateDeck') },
-    { key: 'new-from-selected-deck', icon: LuPlus, label: t('deck.newDeckFromThis') },
-    { key: 'cover-selected-deck', icon: LuImage, label: t('deck.setCover') },
-    { key: 'tag-selected-deck', icon: LuTag, label: t('deckTags.edit') },
-    { key: 'compare-selected-deck', icon: LuGitCompareArrows, label: t('deckCompare.compareWith') },
-    { key: 'delete-selected-deck', icon: LuTrash2, label: t('deck.delete'), danger: true }
-  ];
+  const deckActions: DeckAction[] = !selectedDeck
+    ? []
+    : [
+        { key: 'duplicate-selected-deck', icon: LuCopyPlus, label: t('deck.duplicateDeck') },
+        { key: 'new-from-selected-deck', icon: LuPlus, label: t('deck.newDeckFromThis') },
+        { key: 'cover-selected-deck', icon: LuImage, label: t('deck.setCover') },
+        { key: 'tag-selected-deck', icon: LuTag, label: t('deckTags.edit') },
+        { key: 'compare-selected-deck', icon: LuGitCompareArrows, label: t('deckCompare.compareWith') },
+        { key: 'delete-selected-deck', icon: LuTrash2, label: t('deck.delete'), danger: true }
+      ];
 
-  // The ways out of the app for this list, shared by the editor's Export menu and a saved
-  // deck's More menu.
+  // The ways out of the app for this list.
   const exportItems = (
     <>
       <button type="button" role="menuitem" onClick={item(handleCopyShareLink)} className={MENU_ITEM}>
@@ -410,48 +407,11 @@ function DeckActionBar({
   const menuPanel =
     'absolute top-full right-0 mt-2 w-60 rounded-lg shadow-lg bg-surface-1 border border-line z-50 py-1.5 animate-in fade-in slide-in-from-top-2 duration-200 origin-top-right';
 
-  // A saved deck shows its two actions, Playtest and Edit, and puts the rest — the view, export,
-  // version history and the contents page — behind one More button.
-  const grouped = Boolean(selectedDeck);
-
   return (
     // Hidden below `sm`: the navbar's MobilePageMenu (visible at the same
     // breakpoint) owns every action here — playtest/print/export plus
     // edit/back-to-decks when a saved deck is selected.
     <div className="hidden sm:flex flex-wrap gap-2 items-center">
-      {!grouped && cards.length > 0 ? (
-        <div className="relative inline-flex items-center" ref={dropdownRef}>
-          <div className="relative group/tooltip inline-flex items-center">
-            <button
-              type="button"
-              onClick={() => setShowExportMenu(!showExportMenu)}
-              className={`${BAR_BUTTON} ${BAR_SECONDARY} ${showExportMenu ? 'bg-surface-2' : ''}`}
-              aria-label={t('deck.export')}
-              aria-haspopup="menu"
-              aria-expanded={showExportMenu}
-            >
-              <LuFileOutput className="text-sm shrink-0" />
-              <span className="hidden lg:inline">{t('deck.export')}</span>
-              <LuChevronDown
-                className={`text-xs transition-transform duration-200 ${showExportMenu ? 'rotate-180' : ''}`}
-              />
-            </button>
-            {!showExportMenu && <ActionTooltip label={t('deck.export')} />}
-          </div>
-          {showExportMenu ? (
-            <div className={menuPanel} role="menu">
-              {exportItems}
-              {printItem ? (
-                <>
-                  <div className="my-1 h-px bg-line" role="separator" />
-                  {printItem}
-                </>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-
       {/* Playtest button — hidden below sm: the multi-zone simulator isn't
           usable on phone-width screens, so we don't expose an entry point there. */}
       {cards.length > 0 ? (
@@ -487,53 +447,50 @@ function DeckActionBar({
         </div>
       ) : null}
 
-      {grouped ? (
-        <div className="relative inline-flex items-center" ref={dropdownRef}>
-          <div className="relative group/tooltip inline-flex items-center">
-            <button
-              ref={moreButtonRef}
-              type="button"
-              onClick={() => setShowExportMenu(!showExportMenu)}
-              className={`${BAR_BUTTON} ${BAR_SECONDARY} ${showExportMenu ? 'bg-surface-2' : ''}`}
-              aria-label={t('common.moreActions')}
-              aria-haspopup="menu"
-              aria-expanded={showExportMenu}
-            >
-              <LuEllipsis className="text-sm shrink-0" />
-              <span className="hidden md:inline">{t('collection.moreActions')}</span>
-              <LuChevronDown
-                className={`text-xs transition-transform duration-200 ${showExportMenu ? 'rotate-180' : ''}`}
-              />
-            </button>
-            {!showExportMenu && <ActionTooltip label={t('common.moreActions')} />}
-          </div>
-          {showExportMenu ? (
-            <DeckMoreMenuPanel
-              className={menuPanel}
-              item={item}
-              exportItems={cards.length > 0 ? exportItems : null}
-              printItem={cards.length > 0 ? printItem : null}
-              deckActions={deckActions}
-              onOpenDisplaySettings={onOpenDisplaySettings}
-              onOpenHistory={onOpenHistory}
-              onToggleDeckList={onToggleDeckList}
-              isDeckListShown={isDeckListShown}
+      <div className="relative inline-flex items-center" ref={dropdownRef}>
+        <div className="relative group/tooltip inline-flex items-center">
+          <button
+            ref={moreButtonRef}
+            type="button"
+            onClick={() => setShowExportMenu(!showExportMenu)}
+            className={`${BAR_BUTTON} ${BAR_SECONDARY} ${showExportMenu ? 'bg-surface-2' : ''}`}
+            aria-label={t('common.moreActions')}
+            aria-haspopup="menu"
+            aria-expanded={showExportMenu}
+          >
+            <LuEllipsis className="text-sm shrink-0" />
+            <span className="hidden md:inline">{t('collection.moreActions')}</span>
+            <LuChevronDown
+              className={`text-xs transition-transform duration-200 ${showExportMenu ? 'rotate-180' : ''}`}
             />
-          ) : null}
+          </button>
+          {!showExportMenu && <ActionTooltip label={t('common.moreActions')} />}
         </div>
-      ) : null}
+        {showExportMenu ? (
+          <DeckMoreMenuPanel
+            className={menuPanel}
+            item={item}
+            exportItems={cards.length > 0 ? exportItems : null}
+            printItem={cards.length > 0 ? printItem : null}
+            deckActions={deckActions}
+            onOpenDisplaySettings={onOpenDisplaySettings}
+            onOpenHistory={onOpenHistory}
+            onToggleDeckList={onToggleDeckList}
+            isDeckListShown={isDeckListShown}
+          />
+        ) : null}
+      </div>
 
       {onDeselectDeck ? (
         <div className="relative group/tooltip inline-flex items-center">
           <button
             type="button"
             onClick={onDeselectDeck}
-            className={`${grouped ? BAR_ICON : BAR_BUTTON} ${BAR_GHOST}`}
+            className={`${BAR_ICON} ${BAR_GHOST}`}
             aria-label={t('deck.closeDeck')}
             title={t('deck.closeDeck')}
           >
             <LuX className="text-sm shrink-0" />
-            {grouped ? null : <span className="hidden lg:inline">{t('deck.closeDeck')}</span>}
           </button>
           <ActionTooltip label={t('deck.closeDeck')} />
         </div>

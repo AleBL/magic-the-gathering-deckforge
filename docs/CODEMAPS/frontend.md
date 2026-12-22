@@ -35,7 +35,6 @@ App.tsx (root)
 │   └── Tab: Deck
 │       ├── EditingDeckBanner (conditional)
 │       ├── DeckManager
-│       │   ├── DeckManagerToolbar
 │       │   ├── DeckManagerDeckListLayout
 │       │   ├── DeckManagerModals
 │       │   ├── DeckList

@@ -252,6 +252,27 @@ test.describe('an open deck on a phone', () => {
   });
 });
 
+// The view button covered the end of the saved note in the editor's header.
+test('the saved note is not covered in the phone editor', async ({ appPage }) => {
+  await appPage.addInitScript(() => window.localStorage.setItem('deckforge_language', 'pt'));
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  await appPage.goto('/');
+  await appPage
+    .getByRole('button', { name: /^Adicionar .+ a/ })
+    .first()
+    .click();
+  await appPage.getByRole('button', { name: 'Meus Decks' }).click();
+  await appPage.getByRole('button', { name: 'Deck atual' }).click();
+
+  const header = appPage.locator('.panel-header-editing');
+  await expect(header.getByText('Salvo', { exact: true })).toBeVisible();
+  const note = (await header.getByText('Salvo', { exact: true }).boundingBox())!;
+  const viewButton = (await header.locator('.display-settings-btn').boundingBox())!;
+  const beside = note.x + note.width <= viewButton.x;
+  const below = note.y >= viewButton.y + viewButton.height;
+  expect(beside || below).toBe(true);
+});
+
 // The formats and their rules are taller than a phone: the window ran past both ends of it.
 test('the new deck window fits a small phone, its buttons in reach', async ({ appPage }) => {
   await appPage.setViewportSize({ width: 1280, height: 560 });

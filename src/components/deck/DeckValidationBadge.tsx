@@ -9,10 +9,17 @@ interface DeckValidationBadgeProps {
   formatKey: string;
   /** Where the format tag beside the name already carries the check, a valid deck needs no line. */
   hideWhenValid?: boolean;
+  /** In the editor the format is on the line above: only the verdict, the reasons when opened. */
+  brief?: boolean;
 }
 
 /** The open deck's verdict and its problems. A library row shows the same verdict as a FormatChip. */
-function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: DeckValidationBadgeProps) {
+function DeckValidationBadge({
+  validation,
+  formatKey,
+  hideWhenValid = false,
+  brief = false
+}: DeckValidationBadgeProps) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -52,18 +59,24 @@ function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: D
         aria-expanded={hasErrors ? isExpanded : undefined}
         disabled={!hasErrors}
       >
-        {/* Wraps: on a phone the summary truncated to "36 de …". */}
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           <StatusIcon
             className={`shrink-0 ${validation.isValid ? 'text-success' : 'text-danger'}`}
             aria-hidden="true"
           />
           <span className="font-medium text-fg shrink-0">
-            {validation.isValid ? t('validation.validFor', { format }) : t('validation.invalidFor', { format })}
+            {validation.isValid
+              ? t('validation.validFor', { format })
+              : brief
+                ? t('validation.invalidDeck')
+                : t('validation.invalidFor', { format })}
           </span>
-          {summary ? <span className="validation-summary text-fg-secondary">{summary}</span> : null}
-          {validation.errors.length > 1 ? (
-            <span className="shrink-0 text-fg-muted">
+          {/* A phone keeps the line to the verdict too; opened, the list has every reason. */}
+          {summary && !brief ? (
+            <span className="validation-summary text-fg-secondary max-sm:hidden">{summary}</span>
+          ) : null}
+          {validation.errors.length > 1 && !brief ? (
+            <span className="shrink-0 text-fg-muted max-sm:hidden">
               {t('validation.moreIssues', { count: validation.errors.length - 1 })}
             </span>
           ) : null}
