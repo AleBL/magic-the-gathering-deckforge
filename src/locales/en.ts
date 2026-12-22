@@ -643,7 +643,7 @@ const en = {
       restrictedIn: 'Restricted in',
       bannedIn: 'Banned in',
       notLegalIn: 'Not legal in',
-      printLanguages: 'Languages of this printing',
+      printLanguage: 'Language',
       printingsCount_one: '{{count}} printing · {{languages}} in all languages',
       printingsCount_other: '{{count}} printings · {{languages}} in all languages',
       banned: 'Banned',

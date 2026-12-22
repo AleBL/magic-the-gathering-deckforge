@@ -1254,19 +1254,13 @@ html.dark .deck-header-cover {
   @apply mt-0 min-w-0 flex-1;
 }
 
-/* A printing's languages, as small chips under its line in the card sheet. */
-.print-languages {
-  @apply mt-1.5 flex flex-wrap gap-1;
+/* The one language the list of a card's printings is in. */
+.print-language-pick {
+  @apply mb-2 flex items-center gap-2 px-2.5 text-sm text-fg-secondary;
 }
 
-/* On touch the chips grow to the 44px target: at 34×20 a finger picked the neighbour's language. */
-.print-language {
-  @apply inline-flex min-w-[2.1rem] cursor-pointer items-center justify-center rounded border border-line px-1 text-xs leading-snug text-fg-secondary transition-colors hover:border-line-strong hover:text-fg pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:text-sm;
-  font-variant-numeric: lining-nums;
-}
-
-.print-language[aria-pressed='true'] {
-  @apply border-select bg-select-soft text-fg;
+.print-language-pick select {
+  @apply min-h-9 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm font-semibold text-fg;
 }
 
 /* A new deck's format, each with its own rule beside it. */

@@ -1,7 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
 import { formatPrice } from '../../utils/numberFormat';
+
+const langOf = (print: Card) => print.lang ?? 'en';
+
+/** Scryfall's codes that are not the browser's; Phyrexian, on a few printings, has none. */
+const BROWSER_CODES: Record<string, string> = { zhs: 'zh-Hans', zht: 'zh-Hant' };
+
+function languageName(code: string, locale: string): string {
+  if (code === 'ph') return 'Phyrexian';
+  const name = new Intl.DisplayNames(locale, { type: 'language' }).of(BROWSER_CODES[code] ?? code) ?? code;
+  return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+}
 
 interface CardDetailPrintsSidebarProps {
   isLoading: boolean;
@@ -21,6 +32,7 @@ export function CardDetailPrintsSidebar({
   getCardFaceImageUrl
 }: CardDetailPrintsSidebarProps) {
   const { t, i18n } = useTranslation();
+  const [chosenLanguage, setChosenLanguage] = useState(langOf(currentCard));
 
   const listRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<HTMLButtonElement>(null);
@@ -71,9 +83,8 @@ export function CardDetailPrintsSidebar({
 
   if (prints.length <= 1) return null;
 
-  // One line per printing (set and number), its price from the English printing, and its
-  // languages as small chips: a line per language made the Adult Gold Dragon 27 lines long.
-  // The chosen printing takes the selection's sea green, its language chip too.
+  // One line per printing (set and number), its price from the English printing, and one language
+  // for the whole list: a line per language made the Adult Gold Dragon 27 lines long.
   const groups: Card[][] = [];
   const byKey = new Map<string, Card[]>();
   for (const print of prints) {
@@ -86,11 +97,19 @@ export function CardDetailPrintsSidebar({
       groups.push(fresh);
     }
   }
-  const shownOf = (group: Card[]) =>
-    group.find((print) => print.lang === currentCard.lang) ??
-    group.find((print) => print.lang === i18n.language) ??
-    group.find((print) => print.lang === 'en') ??
-    group[0];
+  const inLanguage = (group: Card[], code: string) => group.find((print) => langOf(print) === code);
+  const languages = [...new Set(prints.map(langOf))];
+  // Offline or from the cache the card's own language may not be among its printings.
+  const language = [chosenLanguage, 'en'].find((code) => languages.includes(code)) ?? languages[0];
+  const listed = groups.filter((group) => inLanguage(group, language));
+
+  // The open printing follows the language where it exists in it.
+  const changeLanguage = (code: string) => {
+    setChosenLanguage(code);
+    const open = groups.find((group) => group.some((print) => print.id === selectedPrintId));
+    const sameInLanguage = open && inLanguage(open, code);
+    if (sameInLanguage && sameInLanguage.id !== selectedPrintId) onSelectPrint(sameInLanguage);
+  };
 
   // Where the list sits follows the sheet's width (`.card-detail-prints` in layout.css): last, as a
   // strip, on a phone, so the card's name is not below the fold; under the art from md; a column
@@ -100,12 +119,23 @@ export function CardDetailPrintsSidebar({
       <p className="px-2.5 pb-1 text-xs text-fg-muted">
         {t('cardDetails.printingsCount', { count: groups.length, languages: prints.length })}
       </p>
+      {languages.length > 1 ? (
+        <label className="print-language-pick">
+          {t('cardDetails.printLanguage')}
+          <select value={language} onChange={(event) => changeLanguage(event.target.value)}>
+            {languages.map((code) => (
+              <option key={code} value={code}>
+                {`${languageName(code, i18n.language)} (${groups.filter((group) => inLanguage(group, code)).length})`}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <div ref={listRef} className="card-detail-prints-list custom-scrollbar">
-        {groups.map((group) => {
-          const shown = shownOf(group);
-          const isSelected = group.some((print) => print.id === selectedPrintId);
-          const english = group.find((print) => print.lang === 'en');
-          const price = english?.prices?.usd ?? shown.prices?.usd;
+        {listed.map((group) => {
+          const shown = inLanguage(group, language) ?? group[0];
+          const isSelected = shown.id === selectedPrintId;
+          const price = inLanguage(group, 'en')?.prices?.usd ?? shown.prices?.usd;
           const priceValue = price ? Number(price) : NaN;
           return (
             <div
@@ -135,23 +165,6 @@ export function CardDetailPrintsSidebar({
                 )}
                 <span className="col-span-2 truncate text-xs text-fg-muted">{shown.set_name}</span>
               </button>
-              {group.length > 1 ? (
-                <div className="print-languages" role="group" aria-label={t('cardDetails.printLanguages')}>
-                  {group.map((print) => (
-                    <button
-                      key={print.id}
-                      type="button"
-                      aria-pressed={print.id === selectedPrintId}
-                      className="print-language"
-                      onMouseEnter={() => onHoverImageUrl(getCardFaceImageUrl(print))}
-                      onMouseLeave={() => onHoverImageUrl(null)}
-                      onClick={() => onSelectPrint(print)}
-                    >
-                      {(print.lang ?? 'en').toUpperCase()}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
             </div>
           );
         })}

@@ -649,7 +649,7 @@ const es = {
       restrictedIn: 'Restringida en',
       bannedIn: 'Prohibida en',
       notLegalIn: 'No permitida en',
-      printLanguages: 'Idiomas de esta edición',
+      printLanguage: 'Idioma',
       printingsCount_one: '{{count}} edición · {{languages}} en todos los idiomas',
       printingsCount_other: '{{count}} ediciones · {{languages}} en todos los idiomas',
       banned: 'Baneada',

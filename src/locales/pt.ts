@@ -646,7 +646,7 @@ const pt = {
       restrictedIn: 'Restrita em',
       bannedIn: 'Banida em',
       notLegalIn: 'Não permitida em',
-      printLanguages: 'Idiomas desta edição',
+      printLanguage: 'Idioma',
       printingsCount_one: '{{count}} edição · {{languages}} em todos os idiomas',
       printingsCount_other: '{{count}} edições · {{languages}} em todos os idiomas',
       banned: 'Banida',
