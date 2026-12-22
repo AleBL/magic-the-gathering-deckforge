@@ -22,20 +22,19 @@ const LAYOUTS = {
 export type BinderLayout = keyof typeof LAYOUTS;
 
 /**
- * Actual size, derived rather than eyeballed: a Magic card is 63×88mm, and at the CSS
- * reference 96dpi that is 63 × 96 / 25.4 ≈ 238px wide. Pockets stay this size instead of
- * stretching, because a binder page does not grow with the desk it sits on — spare width goes
- * to showing more pages side by side.
- *
- * A 3×3 sheet therefore needs ~730px and a 2×2 sheet ~484px. Narrower than that and the sheet
- * scrolls sideways rather than shrinking, since a shrunk pocket is no longer actual size.
+ * The widest a pocket gets: a Magic card is 63×88mm, and at the CSS reference 96dpi that is
+ * 63 × 96 / 25.4 ≈ 238px, so the card in it is drawn at its real size, plus 5px round it. A
+ * smaller window shrinks the pockets until whole leaves fit, down to a card still told by its art.
  */
-const POCKET_WIDTH_PX = Math.round((63 * 96) / 25.4);
-/** The pocket's own margin round the card, so the card inside stays at actual size. */
-const POCKET_INSET_PX = 5;
-/** The leaf's margin round its pockets and its frame (binder-leaf in components.css). */
-const LEAF_PADDING_PX = 16;
-const LEAF_BORDER_PX = 1;
+const MAX_POCKET_PX = Math.round((63 * 96) / 25.4) + 2 * 5;
+const MIN_POCKET_PX = 96;
+/** An open binder shows two leaves, where each gets enough width for its pockets. */
+const TWO_LEAVES_FROM_PX = 900;
+/** The leaf's margin and frame on both sides, and the wider margin at the rings (components.css). */
+const LEAF_CHROME_PX = 2 * (16 + 1);
+const RING_MARGIN_PX = 24;
+/** Under the pockets: the leaf's number, the row that turns it and the page's own margin. */
+const BELOW_POCKETS_PX = 112;
 
 const artOf = (card: Card): string | undefined =>
   card.image_uris?.normal ?? card.image_uris?.art_crop ?? card.card_faces?.[0]?.image_uris?.normal;
@@ -52,8 +51,8 @@ const artOf = (card: Card): string | undefined =>
 export function CollectionBinderView({ entries, onSelectCard, layout }: CollectionBinderViewProps) {
   const { columns, slots: slotsPerPage } = LAYOUTS[layout];
   const sheetRef = useRef<HTMLDivElement>(null);
-  // How many pages fit side by side at actual size. Recomputed on resize, never guessed.
   const [pagesPerSpread, setPagesPerSpread] = useState(1);
+  const [pocketWidth, setPocketWidth] = useState(MAX_POCKET_PX);
   const { t, i18n } = useTranslation();
   const [page, setPage] = useState(0);
   // Which way the last turn went, so the new leaves come in from that side.
@@ -74,15 +73,24 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
     const element = sheetRef.current;
     if (!element) return;
     const measure = () => {
-      const pageWidth = columns * (POCKET_WIDTH_PX + 2 * POCKET_INSET_PX) + 2 * (LEAF_PADDING_PX + LEAF_BORDER_PX);
-      const available = element.clientWidth;
-      setPagesPerSpread(Math.max(1, Math.floor((available + 24) / (pageWidth + 24))));
+      const pages = element.clientWidth >= TWO_LEAVES_FROM_PX ? 2 : 1;
+      const top = element.getBoundingClientRect().top + window.scrollY;
+      const height = window.innerHeight - top - LEAF_CHROME_PX - BELOW_POCKETS_PX;
+      const byHeight = ((height / (slotsPerPage / columns)) * 5) / 7;
+      const byWidth = (element.clientWidth / pages - RING_MARGIN_PX - LEAF_CHROME_PX) / columns;
+      setPagesPerSpread(pages);
+      setPocketWidth(Math.floor(Math.max(MIN_POCKET_PX, Math.min(byHeight, byWidth, MAX_POCKET_PX))));
     };
     measure();
+    // The window too: the element's own size does not tell when only the height changes.
     const observer = new ResizeObserver(measure);
     observer.observe(element);
-    return () => observer.disconnect();
-  }, [columns]);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [columns, slotsPerPage]);
 
   const pageCount = Math.max(1, Math.ceil(ordered.length / slotsPerPage));
   const spreadCount = Math.max(1, Math.ceil(pageCount / pagesPerSpread));
@@ -96,41 +104,37 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
   /** The pages visible together, each still a full sheet of pockets. */
   const visiblePages = useMemo(() => {
     const first = spread * pagesPerSpread;
-    return Array.from({ length: Math.min(pagesPerSpread, pageCount - first) }, (_, offset) => {
+    return Array.from({ length: pagesPerSpread }, (_, offset) => {
       const start = (first + offset) * slotsPerPage;
       return {
         number: first + offset + 1,
         slots: Array.from({ length: slotsPerPage }, (_, index) => ordered[start + index])
       };
     });
-  }, [ordered, spread, pagesPerSpread, pageCount, slotsPerPage]);
+  }, [ordered, spread, pagesPerSpread, slotsPerPage]);
 
   /**
-   * The page numbers on screen, as a sentence: "1", "1 and 2", "1, 2 and 3". The counter
+   * The page numbers on screen, as a sentence: "1", "1 and 2". The counter
    * used to report spreads ("spread 2 of 5"), a unit that exists nowhere in the binder and
    * changes meaning when the window resizes; the page numbers are what the sheets are
    * actually labelled with. `Intl.ListFormat` supplies each language's own conjunction,
    * so the joining word never has to live in the translation files.
    */
-  const visiblePageLabel = useMemo(() => {
-    const numbers = visiblePages.map((binderPage) => String(binderPage.number));
-    return new Intl.ListFormat(i18n.language || 'en', { style: 'long', type: 'conjunction' }).format(numbers);
-  }, [visiblePages, i18n.language]);
+  const visibleNumbers = visiblePages.map(({ number }) => number).filter((number) => number <= pageCount);
+  const visiblePageLabel = new Intl.ListFormat(i18n.language || 'en', { style: 'long', type: 'conjunction' }).format(
+    visibleNumbers.map(String)
+  );
 
   return (
     <div ref={sheetRef} className="flex flex-col gap-3">
-      {/* Scrolls rather than scales: shrinking the pocket would defeat the point of the view.
-          Keyed on the spread, so a turn mounts the new leaves and they come in from its side. */}
-      <div
-        key={spread}
-        className={`flex flex-wrap justify-center gap-6 overflow-x-auto ${turn ? `binder-turn-${turn}` : ''}`}
-      >
+      {/* Keyed on the spread, so a turn mounts the new leaves and they come in from its side. */}
+      <div key={spread} className={`binder-spread flex justify-center ${turn ? `binder-turn-${turn}` : ''}`}>
         {visiblePages.map((binderPage) => (
           <div key={binderPage.number} className="binder-leaf">
             <div
               data-binder-page
               className="binder-pockets"
-              style={{ gridTemplateColumns: `repeat(${columns}, ${POCKET_WIDTH_PX + 2 * POCKET_INSET_PX}px)` }}
+              style={{ gridTemplateColumns: `repeat(${columns}, ${pocketWidth}px)` }}
             >
               {binderPage.slots.map((entry, index) =>
                 entry ? (
@@ -156,8 +160,10 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
                 )
               )}
             </div>
-            {/* Each sheet says which page it is, so a spread of three is not a puzzle. */}
-            <span className="binder-leaf-number">{t('collection.binderSheet', { page: binderPage.number })}</span>
+            {/* A leaf past the last one closes the spread and has no number. */}
+            <span className="binder-leaf-number">
+              {binderPage.number > pageCount ? '\u00a0' : t('collection.binderSheet', { page: binderPage.number })}
+            </span>
           </div>
         ))}
       </div>
@@ -177,7 +183,7 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
         </button>
         <span className="text-xs font-semibold text-fg-secondary tabular-nums">
           {t('collection.binderPages', {
-            count: visiblePages.length,
+            count: visibleNumbers.length,
             pages: visiblePageLabel,
             total: pageCount
           })}

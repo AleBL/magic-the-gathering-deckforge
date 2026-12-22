@@ -390,21 +390,24 @@ test.describe('collection binder view', () => {
     ).toBe(true);
   });
 
-  /** Cards are drawn at a fixed size, so spare width shows more sheets rather than bigger cards. */
-  test('a wide screen shows more sheets instead of stretching the cards', async ({ appPage }) => {
+  /** An open binder is two whole leaves: the pockets shrink to the window, down to a readable card. */
+  test('a wide screen shows two leaves whole in the window', async ({ appPage }) => {
     await openBinder(appPage, 40, 1680);
 
-    const sheets = await appPage.locator('[data-binder-page]').count();
-    expect(sheets, 'a wide viewport should fit more than one sheet').toBeGreaterThan(1);
+    const leaves = appPage.locator('.binder-leaf');
+    await expect(leaves).toHaveCount(2);
+    for (const leaf of await leaves.all()) {
+      const box = await leaf.boundingBox();
+      expect(box!.y + box!.height, 'the leaf runs past the window').toBeLessThanOrEqual(900);
+    }
 
-    // A card is 63mm wide, which is 238px at the CSS reference 96dpi. The card in its pocket
-    // must be that size whatever the screen — this is the whole claim the binder makes.
+    // Never past its real size either: 63mm, 238px at the CSS reference 96dpi.
     const width = await appPage.evaluate(() => {
       const card = document.querySelector('[data-binder-page] .binder-pocket-card');
       return card ? Math.round(card.getBoundingClientRect().width) : -1;
     });
-    expect(width, `card width ${width}px, expected ~238`).toBeGreaterThan(230);
-    expect(width, `card width ${width}px, expected ~238`).toBeLessThan(246);
+    expect(width, `card width ${width}px`).toBeGreaterThanOrEqual(86);
+    expect(width, `card width ${width}px`).toBeLessThan(246);
   });
 
   test('2x2 gives four pockets a sheet', async ({ appPage }) => {

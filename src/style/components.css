@@ -1771,7 +1771,8 @@ html[data-visual-effects='off'] .segmented-mark {
 }
 
 /* The binder (CollectionBinderView): each page a parchment leaf, its pockets ruled by the sheet's
-   seams, the card sleeved inside at actual size, the count in gilt like every count in the book. */
+   seams, the card sleeved inside, the count in gilt like every count in the book. Open, two leaves
+   meet at the rings, each darker toward the fold and with the wider margin there. */
 @layer components {
   .binder-leaf {
     @apply flex flex-col gap-2 rounded-md border border-line-strong bg-surface-1 p-4;
@@ -1810,6 +1811,20 @@ html[data-visual-effects='off'] .segmented-mark {
   .binder-leaf-number {
     @apply text-center font-display text-sm text-fg-muted tabular-nums;
   }
+}
+
+.binder-spread > .binder-leaf:first-child:not(:only-child) {
+  @apply rounded-r-none border-r-0 pr-7;
+  box-shadow:
+    0 10px 24px -12px rgb(39 28 21 / 0.4),
+    inset -36px 0 28px -32px rgb(39 28 21 / 0.28);
+}
+
+.binder-spread > .binder-leaf:last-child:not(:only-child) {
+  @apply rounded-l-none pl-7;
+  box-shadow:
+    0 10px 24px -12px rgb(39 28 21 / 0.4),
+    inset 36px 0 28px -32px rgb(39 28 21 / 0.28);
 }
 
 /* A turn: the new leaves come in from the side turned to (220ms), as a page laid over. */
