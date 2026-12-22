@@ -1552,6 +1552,85 @@ html.dark .deck-header-cover {
   }
 }
 
+/* A phone's open deck: the name and the menu on one line, the format and the size on the next, and
+   the zone tabs pinned under them. The identity's wrappers step aside (`contents`), so its parts
+   sit in the header's grid. */
+@media (max-width: 639px) {
+  .deck-back-link {
+    @apply mb-2 min-h-10;
+  }
+
+  .panel-header-sticky {
+    @apply mb-0;
+  }
+
+  .panel-header-sticky:not(.panel-header-editing) {
+    @apply grid items-center gap-x-3 gap-y-1.5 pb-2;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .panel-header-sticky:not(.panel-header-editing)
+    :is(.panel-header-identity, .panel-header-identity > div, .panel-header-identity > div > div) {
+    display: contents;
+  }
+
+  .panel-header-sticky:not(.panel-header-editing) .deck-title-line {
+    -webkit-line-clamp: 1;
+  }
+
+  .panel-header-sticky:not(.panel-header-editing) .deck-header-meta {
+    @apply col-span-full mt-0 flex-nowrap whitespace-nowrap;
+  }
+
+  .panel-header-sticky:not(.panel-header-editing) .panel-header-controls {
+    @apply col-start-2 row-start-1;
+  }
+
+  .deck-content-tab-bar {
+    @apply mb-2.5;
+  }
+
+  .deck-preview-section .deck-zone-row {
+    @apply sticky isolate z-30 bg-surface-1 pt-1;
+    top: 3.5rem;
+  }
+
+  .deck-preview-section .zone-divider {
+    @apply px-2.5;
+  }
+}
+
+/* Over its analysis and its notes the deck's identity is one line (DeckPreviewShell sets
+   data-compact): the name, the format and the size, with the art left to the cards' page. */
+.panel-header[data-compact] {
+  @apply mb-3 items-center pt-3 pb-2;
+}
+
+.panel-header[data-compact] :is(.deck-frontispiece, .deck-header-cover) {
+  display: none;
+}
+
+.panel-header[data-compact] .panel-header-identity > div {
+  @apply items-center;
+}
+
+.panel-header[data-compact] .panel-header-identity > div > div {
+  @apply flex flex-wrap items-center gap-x-4 gap-y-1;
+}
+
+.panel-header[data-compact] .deck-title-line {
+  -webkit-line-clamp: 1;
+  font-size: var(--text-heading);
+}
+
+.panel-header[data-compact] .deck-header-meta {
+  @apply mt-0;
+}
+
+.panel-header[data-compact] ~ .deck-content-tab-bar {
+  @apply mb-3;
+}
+
 /* A deck's notes (DeckNotesEditor): a page to write on, in the book's own face. */
 .deck-notes {
   @apply flex flex-col gap-2;

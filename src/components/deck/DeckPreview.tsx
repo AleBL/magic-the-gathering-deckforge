@@ -279,15 +279,19 @@ function DeckPreview({
    * is the header, where stats are shown, whether cards can be removed, and the empty state —
    * everything else was written out twice and had already started to drift.
    */
-  const deckCards = selectedDeck ? selectedDeck.cards : currentDeck;
-  const deckFormat = (selectedDeck ? selectedDeck.format : activeFormat) || DeckFormatType.FREEFORM;
+  const shownDeck = selectedDeck ?? { cards: currentDeck, format: activeFormat };
+  const deckCards = shownDeck.cards;
+  const deckFormat = shownDeck.format || DeckFormatType.FREEFORM;
   // A saved deck always shows its summary; the working deck only once it holds something.
   const showSummary = Boolean(selectedDeck) || currentDeck.length > 0;
   // In the two-pane editor the analysis takes the left pane, beside the deck, so the deck's own
   // tabs are Cards and Notes; a "stats" tab left over from the saved-deck view shows the cards.
   const editorPane = useEditorPane();
-  const analysisInPane = !selectedDeck && Boolean(editingDeckId) && editorPane !== null;
+  const isEditing = !selectedDeck && Boolean(editingDeckId);
+  const analysisInPane = isEditing && editorPane !== null;
   const shownNoteTab = analysisInPane && activeNoteTab === 'stats' ? 'cards' : activeNoteTab;
+  // Over its analysis and its notes a saved deck keeps one line of header: the page is for them.
+  const isFolded = selectedDeck !== null && shownNoteTab !== 'cards';
   const noteTabsId = useId();
   // Playtest (and a saved deck's Edit) stay in view and everything else is in one More menu, the
   // view options included: their panel hangs from that menu's button.
@@ -323,7 +327,8 @@ function DeckPreview({
 
   return (
     <DeckPreviewShell
-      layout={!selectedDeck && editingDeckId ? 'editing' : 'inline'}
+      layout={isEditing ? 'editing' : 'inline'}
+      compact={isFolded}
       header={
         selectedDeck ? (
           <SavedDeckHeader deck={selectedDeck} isValid={validation.isValid} />
@@ -340,7 +345,11 @@ function DeckPreview({
         showSummary || editingDeckId ? (
           <>
             {/* A saved deck's views, in reach in its header from xl; below, in More › View. */}
-            <DeckViewSwitch viewMode={viewMode} setViewMode={setViewMode} isShown={selectedDeck !== null} />
+            <DeckViewSwitch
+              viewMode={viewMode}
+              setViewMode={setViewMode}
+              isShown={selectedDeck !== null && !isFolded}
+            />
             <DeckDisplayOptions
               viewMode={viewMode}
               setViewMode={setViewMode}
@@ -376,7 +385,7 @@ function DeckPreview({
         ) : null
       }
     >
-      {showSummary ? (
+      {showSummary && !isFolded ? (
         <div className="deck-notices">
           <DeckValidationBadge validation={validation} formatKey={deckFormat} hideWhenValid={Boolean(selectedDeck)} />
           <DeckCollectionSummary cards={deckCards} />

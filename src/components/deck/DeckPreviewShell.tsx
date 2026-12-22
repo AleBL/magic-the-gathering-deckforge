@@ -10,6 +10,8 @@ interface DeckPreviewShellProps {
    * them, in the editor's half-width pane, it was squeezed to "01 · BU…".
    */
   layout?: 'inline' | 'editing';
+  /** Analysis and notes: name, format and size share one line, and the art stays with the cards. */
+  compact?: boolean;
   children: ReactNode;
 }
 
@@ -22,7 +24,13 @@ interface DeckPreviewShellProps {
  * keeps the two headers free to be different without the surrounding chrome being written out
  * twice and drifting apart.
  */
-export function DeckPreviewShell({ header, controls, layout = 'inline', children }: DeckPreviewShellProps) {
+export function DeckPreviewShell({
+  header,
+  controls,
+  layout = 'inline',
+  compact = false,
+  children
+}: DeckPreviewShellProps) {
   // Whether the header is pinned: a sentinel at the section's top leaves view as the list
   // scrolls under the header. On a phone the pinned header then keeps the name on one line and
   // drops the format line (components.css), so the list is not read through a 140px strip.
@@ -46,6 +54,7 @@ export function DeckPreviewShell({ header, controls, layout = 'inline', children
       <div ref={sentinelRef} className="pointer-events-none absolute top-0 h-px w-px" aria-hidden="true" />
       <div
         data-stuck={stuck || undefined}
+        data-compact={compact || undefined}
         className={`panel-header panel-header-inline panel-header-sticky relative ${
           layout === 'editing' ? 'panel-header-editing' : ''
         }`}
