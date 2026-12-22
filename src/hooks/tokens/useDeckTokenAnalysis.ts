@@ -123,14 +123,25 @@ interface DeckTokenAnalysisArgs {
 export function useDeckTokenAnalysis({ cards, localTokens, addTokens, onTokensLoaded }: DeckTokenAnalysisArgs) {
   const { t, i18n } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
+  const [failure, setFailure] = useState<'offline' | 'error' | null>(null);
+  const [hasLookedUp, setHasLookedUp] = useState(false);
+
+  // The empty tab says so in place; with tokens on screen nothing would, so a toast does.
+  const reportFailure = (hasTokensOnScreen: boolean) => {
+    const isOffline = isBrowserOffline();
+    setFailure(isOffline ? 'offline' : 'error');
+    if (hasTokensOnScreen) dispatchToast(isOffline ? t('search.noConnection') : t('tokens.analysisError'), 'error');
+  };
 
   const handleAnalyzeDeck = async () => {
     if (isLoading) return;
     setIsLoading(true);
+    setFailure(null);
 
     const generators = findTokenGenerators(cards);
     if (generators.length === 0) {
       setIsLoading(false);
+      setHasLookedUp(true);
       onTokensLoaded?.([]);
       return;
     }
@@ -142,24 +153,16 @@ export function useDeckTokenAnalysis({ cards, localTokens, addTokens, onTokensLo
     try {
       const { partIdToGenerator, lookupFailed } = await collectTokenPartIds(generators, pacer);
 
-      // A generator whose parts could not be fetched contributes nothing, so an analysis that
-      // reached no one ends exactly like a deck that makes no tokens — and the empty state
-      // then states that as fact. Say a lookup failed, whether none or only some got through.
-      if (lookupFailed) {
-        dispatchToast(isBrowserOffline() ? t('search.noConnection') : t('tokens.analysisError'), 'error');
-      }
-
       const partIds = Array.from(partIdToGenerator.keys());
-      if (partIds.length === 0) {
-        onTokensLoaded?.(localTokens);
-        return;
-      }
-
       const { printings, failed: printingsFailed } = await fetchTokenPrintings(partIds, pacer);
-      // A batch that never came back used to vanish quietly, leaving the tab looking like
-      // Scryfall had answered with fewer tokens than the deck actually makes.
-      if (printingsFailed && !lookupFailed) {
-        dispatchToast(isBrowserOffline() ? t('search.noConnection') : t('tokens.analysisError'), 'error');
+
+      // An analysis that reached no one ends exactly like a deck that makes no tokens, so a
+      // failure is never recorded as "looked up, none found".
+      if (lookupFailed || printingsFailed) reportFailure(localTokens.length + printings.length > 0);
+      else setHasLookedUp(true);
+      if (printings.length === 0) {
+        if (!lookupFailed && !printingsFailed) onTokensLoaded?.(localTokens);
+        return;
       }
 
       const translated = await translateCards(printings, i18n.language || 'en');
@@ -171,11 +174,11 @@ export function useDeckTokenAnalysis({ cards, localTokens, addTokens, onTokensLo
       addTokens(withoutKnownTokens(localTokens, discovered));
     } catch (error) {
       logger.error('Failed to analyze deck for tokens:', error);
-      dispatchToast(t('tokens.analysisError'), 'error');
+      reportFailure(localTokens.length > 0);
     } finally {
       setIsLoading(false);
     }
   };
 
-  return { isLoading, handleAnalyzeDeck };
+  return { failure, hasLookedUp, isLoading, handleAnalyzeDeck };
 }

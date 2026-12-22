@@ -8,6 +8,7 @@ import { getCardImageUrl } from '../../utils/deckGrouping';
 import CardDetailModal from '../card/CardDetailModal';
 import { TokenSearchModal } from './TokenSearchModal';
 import EmptyState from '../ui/EmptyState';
+import ErrorState from '../ui/ErrorState';
 
 interface DeckTokensTabProps {
   cards: Card[];
@@ -42,6 +43,8 @@ function DeckTokensTab({
     tokenDetailImageUrl,
     handleViewTokenDetail,
     isLoading,
+    lookupFailure,
+    hasLookedUp,
     localTokens,
     handleDeleteToken,
     handlePresetClick,
@@ -49,6 +52,11 @@ function DeckTokensTab({
     handleConfirmAddToken,
     handleAnalyzeDeck
   } = useDeckTokens({ cards, cachedTokens, onTokensLoaded });
+
+  // A deck in the editor always carries a token list, so an empty one there does not say whether
+  // anyone ever looked.
+  const emptyText =
+    hasLookedUp || (cachedTokens && !isEditMode) ? 'noTokensFound' : isEditMode ? 'noTokensYet' : 'notLookedUp';
 
   if (isLoading) {
     return (
@@ -89,12 +97,22 @@ function DeckTokensTab({
         </div>
       )}
 
-      {localTokens.length === 0 ? (
+      {localTokens.length === 0 && lookupFailure ? (
+        <ErrorState
+          title={t('tokens.lookupFailed')}
+          message={lookupFailure === 'offline' ? t('search.noConnection') : t('tokens.lookupFailedNote')}
+          onRetry={handleAnalyzeDeck}
+        />
+      ) : localTokens.length === 0 ? (
         <EmptyState
           icon={<LuInfo />}
-          title={t('tokens.noTokensFound')}
-          description={t('tokens.noTokensExplanation')}
-          action={isEditMode ? { label: t('deck.analyzeDeck'), onClick: handleAnalyzeDeck } : undefined}
+          title={t(`tokens.${emptyText}`)}
+          description={t(`tokens.${emptyText}Note`)}
+          action={
+            isEditMode || emptyText !== 'noTokensFound'
+              ? { label: t('tokens.lookUp'), onClick: handleAnalyzeDeck }
+              : undefined
+          }
         />
       ) : (
         !onlyHeader && (

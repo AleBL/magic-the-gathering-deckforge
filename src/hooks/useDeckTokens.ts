@@ -54,6 +54,8 @@ export function useDeckTokens({ cards, cachedTokens, onTokensLoaded }: UseDeckTo
     tokenDetailImageUrl: search.tokenDetailImageUrl,
     handleViewTokenDetail: search.handleViewTokenDetail,
     isLoading: analysis.isLoading,
+    lookupFailure: analysis.failure,
+    hasLookedUp: analysis.hasLookedUp,
     localTokens: tokenList.localTokens,
     handleDeleteToken: tokenList.handleDeleteToken,
     handlePresetClick,

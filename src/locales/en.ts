@@ -978,8 +978,18 @@ const en = {
       foodToken: 'Food (Artifact)',
       goblinToken: 'Goblin 1/1 haste (red)',
       loadingTokens: 'Analyzing deck for related tokens...',
-      noTokensExplanation: '',
-      noTokensFound: 'No tokens found for this card',
+      noTokensFoundNote: 'No card in this deck makes a token that Scryfall knows of.',
+      noTokensFound: 'No tokens found for this deck',
+      lookUp: 'Look for tokens',
+      notLookedUp: 'This deck’s tokens have not been looked up yet',
+      notLookedUpNote:
+        'The search reads the cards’ text and brings the tokens they make, such as soldiers and treasures.',
+      noTokensYet: 'No tokens in this deck yet',
+      noTokensYetNote:
+        'The search reads the cards’ text and brings the tokens they make, such as soldiers and treasures.',
+      lookupFailed: 'The tokens could not be looked up',
+      lookupFailedNote:
+        'Scryfall did not answer, so the tokens this deck makes are still unknown. Your cards are safe.',
       noTokensFoundSearch: 'No tokens found with this name',
       quickPresets: 'Quick presets',
       relatedTokens: 'Related tokens',
