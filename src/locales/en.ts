@@ -828,6 +828,8 @@ const en = {
       gainLife: '{{name}} gains 1 life',
       poison: 'Poison',
       energy: 'Energy',
+      commander: 'Commander',
+      counters: 'Counters',
       commanderFrom: 'From {{name}}',
       addCommanderDamage: '{{name}} takes 1 commander damage from {{source}}',
       removeCommanderDamage: 'Remove 1 commander damage from {{source}} for {{name}}',

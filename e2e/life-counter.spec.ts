@@ -96,7 +96,9 @@ test.describe('life counter', () => {
     await counter.getByRole('combobox').first().selectOption('4');
     await counter.getByRole('combobox').nth(1).selectOption('40');
 
-    await counter
+    const first = counter.getByRole('region', { name: 'Player 1' });
+    await first.getByRole('button', { name: 'Counters' }).click();
+    await first
       .getByRole('button', { name: 'Player 1 takes 1 commander damage from Player 4' })
       .click({ timeout: 5000 });
     await expect(counter.getByRole('region', { name: 'Player 1' })).toContainText('39');

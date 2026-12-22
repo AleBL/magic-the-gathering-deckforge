@@ -1932,6 +1932,73 @@ html[data-visual-effects='off'] .binder-turn-previous {
   }
 }
 
+/* Three or four players on a phone: every total at once, two by two, the counters behind one
+   button that names those that are not zero. */
+.life-counters-toggle {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .life-grid[data-many] {
+    @apply grid-cols-2;
+  }
+
+  /* The first of three takes the first row. */
+  .life-grid[data-many] > :first-child:nth-last-child(3) {
+    @apply col-span-full;
+  }
+
+  .life-grid[data-many] .life-player {
+    @apply min-h-0 p-2;
+  }
+
+  .life-grid[data-many] .life-sign {
+    @apply h-10 w-10;
+  }
+
+  .life-grid[data-many] .life-total {
+    font-size: clamp(2.75rem, 7.5vh, 4rem);
+  }
+
+  /* The signs stand under the total, which has half the width to itself. */
+  .life-grid[data-many] .life-half {
+    @apply items-end px-0 pb-2;
+  }
+
+  .life-grid[data-many] .life-player:not([data-counters]) .life-score {
+    @apply pb-13;
+  }
+
+  .life-grid[data-many] .life-counters-toggle {
+    @apply flex min-h-11 items-center justify-center gap-1.5 border-t border-line text-sm text-fg-secondary;
+  }
+
+  .life-grid[data-many] .life-player:not([data-counters]) .life-counters {
+    display: none;
+  }
+
+  .life-grid[data-many] .life-counters {
+    @apply gap-1;
+  }
+
+  .life-grid[data-many] .life-counters > div {
+    @apply w-full justify-between whitespace-nowrap;
+  }
+
+  .life-grid[data-many] .commander-step {
+    @apply w-7;
+  }
+
+  /* Open, the counters take the height: a smaller total with a sign on each side. */
+  .life-grid[data-many] .life-player[data-counters] .life-total {
+    font-size: 2.25rem;
+  }
+
+  .life-grid[data-many] .life-player[data-counters] .life-half {
+    @apply items-center pb-0;
+  }
+}
+
 /* A page still loading (PageSkeleton): its title and ruled lines on the parchment, shown only
    after 200ms so a quick load draws nothing. */
 .page-skeleton {

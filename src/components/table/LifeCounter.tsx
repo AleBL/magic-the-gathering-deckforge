@@ -142,10 +142,22 @@ function PlayerPanel({
   const out = isOut(player);
   const opponents = game.players.filter((other) => other.id !== player.id);
   const showCommander = game.startingLife >= 40;
+  const [countersOpen, setCountersOpen] = useState(false);
+  const commanderTotal = Object.values(player.commanderDamage).reduce((sum, damage) => sum + damage, 0);
+  // With three or four players a phone shows only the totals, and this line names what is not zero.
+  const summary = [
+    { label: t('lifeCounter.poison'), value: player.poison },
+    { label: t('lifeCounter.energy'), value: player.energy },
+    { label: t('lifeCounter.commander'), value: commanderTotal }
+  ]
+    .filter(({ value }) => value > 0)
+    .map(({ label, value }) => `${label} ${value}`)
+    .join(', ');
 
   return (
     <section
       aria-label={player.name}
+      data-counters={countersOpen || undefined}
       className={`life-player ${flipped ? 'max-sm:rotate-180' : ''} ${out ? 'opacity-60' : ''}`}
     >
       <div className="flex items-center justify-between gap-2 text-sm">
@@ -154,7 +166,7 @@ function PlayerPanel({
       </div>
 
       {/* The life total fills the panel; each half is a big tap target for -1 / +1. */}
-      <div className="relative flex flex-1 items-center justify-center py-2">
+      <div className="life-score relative flex flex-1 items-center justify-center py-2">
         {/* No fill on the halves: one painted under half the number split it in two (and
             stuck after a tap on touch screens). The sign fills instead. */}
         <LifeHalf
@@ -170,7 +182,16 @@ function PlayerPanel({
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+      <button
+        type="button"
+        className="life-counters-toggle"
+        aria-expanded={countersOpen}
+        onClick={() => setCountersOpen((open) => !open)}
+      >
+        {summary || t('lifeCounter.counters')}
+        <LuChevronRight aria-hidden="true" className={countersOpen ? '-rotate-90' : 'rotate-90'} />
+      </button>
+      <div className="life-counters flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         {(['poison', 'energy'] as const).map((counter) => (
           <div key={counter} className="flex items-center gap-1.5">
             <StepButton
@@ -193,7 +214,7 @@ function PlayerPanel({
       </div>
 
       {showCommander ? (
-        <div className="mt-2 flex flex-wrap gap-2 text-xs">
+        <div className="life-counters mt-2 flex flex-wrap gap-2 text-xs">
           {opponents.map((opponent) => (
             <div key={opponent.id} className="flex items-center rounded-md border border-line pl-2">
               <span className="text-fg-muted">{t('lifeCounter.commanderFrom', { name: opponent.name })}</span>
@@ -377,7 +398,8 @@ function LifeCounter({ onClose }: LifeCounterProps) {
 
       <div
         // The margin and padding cancel out: they keep the plaques' outline inside the scroll box.
-        className="-m-1 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-1 sm:grid-cols-2"
+        className="life-grid -m-1 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-1 sm:grid-cols-2"
+        data-many={game.players.length > 2 || undefined}
       >
         {game.players.map((player, index) => (
           <PlayerPanel

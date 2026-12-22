@@ -836,6 +836,8 @@ const es = {
       gainLife: '{{name}} gana 1 vida',
       poison: 'Veneno',
       energy: 'Energía',
+      commander: 'Comandante',
+      counters: 'Contadores',
       commanderFrom: 'De {{name}}',
       addCommanderDamage: '{{name}} recibe 1 de daño de comandante de {{source}}',
       removeCommanderDamage: 'Quitar 1 de daño de comandante de {{source}} a {{name}}',
