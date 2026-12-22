@@ -605,19 +605,19 @@ html.dark .panel-header-sticky {
 }
 
 .proxy-settings-bar {
-  @apply flex flex-wrap items-center gap-4 px-5 py-3 border-b border-line bg-surface-2/80;
+  @apply flex flex-wrap items-end gap-x-5 gap-y-3 border-b border-line px-5 py-4;
 }
 
 .proxy-setting-group {
-  @apply flex items-center gap-2;
+  @apply flex flex-col items-start gap-1.5;
 }
 
 .proxy-setting-label {
-  @apply text-xs font-semibold text-fg-muted whitespace-nowrap;
+  @apply text-sm text-fg-secondary whitespace-nowrap;
 }
 
 .proxy-select {
-  @apply text-xs bg-surface-1 border border-line rounded-lg py-1 px-2 text-fg-secondary focus:outline-none focus:ring-1 focus:ring-focus cursor-pointer;
+  @apply h-10 cursor-pointer rounded-lg border border-line-strong bg-surface-1 px-2.5 text-sm text-fg;
 }
 
 .proxy-option-btn {
