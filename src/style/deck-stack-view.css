@@ -5,8 +5,9 @@
 }
 
 .deck-stack-column {
+  --pile-gutter: 1.75rem;
   @apply flex flex-col gap-2;
-  width: max(var(--stack-card-width), 9.5rem);
+  width: max(calc(var(--stack-card-width) + var(--pile-gutter)), 9.5rem);
 }
 
 .deck-stack-column .section-label {
@@ -19,6 +20,7 @@
 
 .deck-stack-pile {
   @apply flex flex-col;
+  padding-left: var(--pile-gutter);
 }
 
 /* Each card after the first overlaps the one above it, leaving that card's name strip showing
@@ -45,15 +47,13 @@
   z-index: 3;
 }
 
-/* The copies, on the name strip, so they read while the card sits under the next one. */
+/* The copies, in a gutter beside each name strip: over the strip they covered the name's first
+   letters. */
 .deck-pile-count {
-  @apply absolute -left-2 top-[7%] z-[4] inline-flex h-[22px] min-w-[26px] items-center justify-center rounded-full bg-gilt px-1.5 text-[length:calc(14px*var(--text-k,1))] font-semibold leading-none text-surface-1 shadow-md select-none pointer-events-none;
+  @apply absolute top-[3.5%] w-5.5 text-right text-[length:calc(19px*var(--text-k,1))] font-semibold leading-none text-gilt select-none pointer-events-none;
+  left: calc(var(--pile-gutter) * -1);
   font-family: var(--font-display);
   font-variant-numeric: lining-nums tabular-nums;
-}
-
-.deck-pile-card .deck-stack-status-badge {
-  @apply left-6;
 }
 
 /* The copies in a grid stack: a count, so gilt like every count in the book, not vermilion. */
