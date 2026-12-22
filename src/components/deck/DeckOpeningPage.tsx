@@ -6,6 +6,7 @@ import { DeckFormatType } from '../../types/enums';
 import { resolveDeckCoverArt } from '../../utils/deckCover';
 import { validateDeck } from '../../utils/deckValidator';
 import { FormatChip } from './FormatChip';
+import { BackupReminder } from '../settings/BackupReminder';
 
 interface DeckOpeningPageProps {
   decks: Deck[];
@@ -114,6 +115,7 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
         ))}
       </ul>
 
+      <BackupReminder />
       <p className="deck-opening-note">{t('validation.savedLocationNote')}</p>
     </section>
   );

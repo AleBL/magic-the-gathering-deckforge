@@ -16,6 +16,8 @@ import {
 import { APP_VERSION, APP_NAME } from '../../constants';
 import { ProfileMenuLanguageOption } from './profileMenuLanguages';
 import { BrandMark } from './BrandMark';
+import { useBackupRecord } from '../../store/useBackupRecord';
+import { formatDay } from '../../utils/numberFormat';
 
 interface ProfileMenuMainSectionProps {
   readonly isDarkMode: boolean;
@@ -53,6 +55,7 @@ export function ProfileMenuMainSection({
 }: ProfileMenuMainSectionProps) {
   const { t } = useTranslation();
   const themeLabelId = useId();
+  const lastBackup = useBackupRecord((state) => state.last);
 
   // Left picks light and right picks dark, focus following the choice, as in any radio group.
   const moveThemeChoice = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -183,7 +186,12 @@ export function ProfileMenuMainSection({
       <button type="button" className="profile-menu-item" onClick={onOpenBackup} role="menuitem">
         <div className="flex items-center gap-2">
           <LuShield className="text-fg-muted text-sm shrink-0" />
-          <span>{t('backup.title')}</span>
+          <span className="flex flex-col text-left">
+            <span>{t('backup.title')}</span>
+            <span className="text-xs text-fg-muted">
+              {lastBackup ? t('backup.lastOn', { date: formatDay(lastBackup) }) : t('backup.never')}
+            </span>
+          </span>
         </div>
         <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
       </button>

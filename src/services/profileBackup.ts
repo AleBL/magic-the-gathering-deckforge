@@ -35,9 +35,12 @@ export interface RestoreSummary {
   settings: number;
 }
 
+const DEVICE_KEYS: StorageKey[] = [STORAGE_KEYS.lastBackup, STORAGE_KEYS.backupSnooze];
+const PROFILE_KEYS = Object.values(STORAGE_KEYS).filter((key) => !DEVICE_KEYS.includes(key));
+
 function readSettings(): Partial<Record<StorageKey, string>> {
   const settings: Partial<Record<StorageKey, string>> = {};
-  for (const key of Object.values(STORAGE_KEYS)) {
+  for (const key of PROFILE_KEYS) {
     const value = window.localStorage.getItem(key);
     if (value !== null) settings[key] = value;
   }
@@ -116,7 +119,7 @@ export function serializeProfileBackup(backup: ProfileBackup): string {
 }
 
 function applySettings(settings: Partial<Record<StorageKey, string>>): number {
-  const owned = new Set<string>(Object.values(STORAGE_KEYS));
+  const owned = new Set<string>(PROFILE_KEYS);
   let applied = 0;
   for (const [key, value] of Object.entries(settings)) {
     // Only keys this build owns: a backup is not a channel for writing arbitrary storage.

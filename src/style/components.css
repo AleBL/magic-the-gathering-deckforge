@@ -1275,6 +1275,29 @@ html.dark .deck-header-cover {
   @apply mt-0 min-w-0 flex-1;
 }
 
+/* Time for a backup (BackupReminder): the same line, edged in gilt, on the decks' opening page. */
+.backup-reminder {
+  @apply mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-gilt bg-surface-2 px-4 py-3 text-sm text-fg-secondary;
+}
+
+.backup-reminder > p {
+  @apply min-w-0 flex-1 basis-72;
+}
+
+.search-fallback > svg,
+.backup-reminder > svg {
+  @apply shrink-0 text-xl text-gilt;
+}
+
+.search-fallback strong,
+.backup-reminder strong {
+  @apply font-semibold text-fg;
+}
+
+.backup-later {
+  @apply min-h-9 cursor-pointer rounded-lg px-2 text-sm font-medium text-fg-secondary underline underline-offset-4 outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-focus;
+}
+
 /* The one language the list of a card's printings is in. */
 .print-language-pick {
   @apply mb-2 flex items-center gap-2 px-2.5 text-sm text-fg-secondary;
