@@ -10,11 +10,11 @@
 }
 
 .deck-stack-column .section-label {
-  @apply text-[16px];
+  @apply text-[length:calc(16px*var(--text-k,1))];
 }
 
 .deck-stack-column .section-count {
-  @apply text-[17px];
+  @apply text-[length:calc(17px*var(--text-k,1))];
 }
 
 .deck-stack-pile {
@@ -47,7 +47,7 @@
 
 /* The copies, on the name strip, so they read while the card sits under the next one. */
 .deck-pile-count {
-  @apply absolute -left-2 top-[7%] z-[4] inline-flex h-[22px] min-w-[26px] items-center justify-center rounded-full bg-gilt px-1.5 text-[14px] font-semibold leading-none text-surface-1 shadow-md select-none pointer-events-none;
+  @apply absolute -left-2 top-[7%] z-[4] inline-flex h-[22px] min-w-[26px] items-center justify-center rounded-full bg-gilt px-1.5 text-[length:calc(14px*var(--text-k,1))] font-semibold leading-none text-surface-1 shadow-md select-none pointer-events-none;
   font-family: var(--font-display);
   font-variant-numeric: lining-nums tabular-nums;
 }

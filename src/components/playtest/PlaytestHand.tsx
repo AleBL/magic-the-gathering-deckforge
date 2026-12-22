@@ -196,7 +196,7 @@ export function PlaytestHand() {
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 select-none">
-        <span className="font-display text-[16px] tracking-[0.05em] text-accent">
+        <span className="font-display text-[length:calc(16px*var(--text-k,1))] tracking-[0.05em] text-accent">
           {t('playtest.hand')} ({hand.length})
         </span>
         {isHandOffered ? (

@@ -66,7 +66,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-2.5">
-            <span className="font-display text-[16px] tracking-[0.05em] text-fg-secondary max-sm:sr-only">
+            <span className="font-display text-[length:calc(16px*var(--text-k,1))] tracking-[0.05em] text-fg-secondary max-sm:sr-only">
               {t('playtest.life')}
             </span>
             <button

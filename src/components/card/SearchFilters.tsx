@@ -371,7 +371,7 @@ function SearchFilters({
               a fixed 34rem ran past the pane's edge. */}
           <div className="absolute left-0 mt-2 w-[34rem] @4xl:w-[54rem] max-w-[100cqw] max-h-[max(18rem,calc(100dvh-20rem))] overflow-y-auto overscroll-contain rounded-2xl shadow-2xl bg-surface-1/98 backdrop-blur-xl border border-line px-5 pt-5 z-40 space-y-5 animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-200">
             <div className="flex items-center justify-between">
-              <span className="font-display text-[17px] font-semibold text-fg block">
+              <span className="font-display text-[length:calc(17px*var(--text-k,1))] font-semibold text-fg block">
                 {t('search.advancedFilters')}
               </span>
               <button
@@ -396,7 +396,10 @@ function SearchFilters({
         className="search-filters-sheet space-y-5"
       >
         <div className="flex items-center justify-between">
-          <span id="search-filters-sheet-title" className="font-display text-[17px] font-semibold text-fg block">
+          <span
+            id="search-filters-sheet-title"
+            className="font-display text-[length:calc(17px*var(--text-k,1))] font-semibold text-fg block"
+          >
             {t('search.advancedFilters')}
           </span>
           <button

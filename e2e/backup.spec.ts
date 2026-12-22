@@ -13,11 +13,11 @@ const COLLECTION_SIZE = 25;
 
 async function openBackupPanel(page: Page) {
   await page.getByRole('button', { name: 'Profile & Settings' }).click();
-  await page.getByRole('menuitem', { name: 'Backup' }).click();
+  await page.getByRole('button', { name: /^Backup/ }).click();
 }
 
-/** Scoped to the menu: the deck tab has a file input of its own. */
-const backupFileInput = (page: Page) => page.getByRole('menu').locator('input[type="file"]');
+/** Scoped to the settings: the deck tab has a file input of its own. */
+const backupFileInput = (page: Page) => page.getByRole('dialog', { name: 'Settings' }).locator('input[type="file"]');
 
 test.describe('profile backup', () => {
   test('a backup restores decks and collection after the database is destroyed', async ({ appPage }) => {

@@ -1,4 +1,4 @@
-import { useId, type KeyboardEvent } from 'react';
+import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   LuChevronDown,
@@ -18,6 +18,8 @@ import { ProfileMenuLanguageOption } from './profileMenuLanguages';
 import { BrandMark } from './BrandMark';
 import { useBackupRecord } from '../../store/useBackupRecord';
 import { formatDay } from '../../utils/numberFormat';
+import { applyTextSize, readTextSize } from '../../utils/textSize';
+import { SegmentedControl } from '../ui/SegmentedControl';
 
 interface ProfileMenuMainSectionProps {
   readonly isDarkMode: boolean;
@@ -56,6 +58,7 @@ export function ProfileMenuMainSection({
   const { t } = useTranslation();
   const themeLabelId = useId();
   const lastBackup = useBackupRecord((state) => state.last);
+  const [textSize, setTextSize] = useState(readTextSize);
 
   // Left picks light and right picks dark, focus following the choice, as in any radio group.
   const moveThemeChoice = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -76,7 +79,7 @@ export function ProfileMenuMainSection({
             <BrandMark className="w-7 h-7" />
           </div>
           <div>
-            <p className="font-display text-[17px] text-fg">{APP_NAME}</p>
+            <p className="font-display text-[length:calc(17px*var(--text-k,1))] text-fg">{APP_NAME}</p>
             <p className="text-xs text-fg-muted">
               {t('strategy.version')} {APP_VERSION}
             </p>
@@ -139,6 +142,25 @@ export function ProfileMenuMainSection({
         </div>
       </div>
 
+      <div className="profile-menu-row profile-menu-row-stacked">
+        <span className="text-sm font-medium text-fg-secondary">{t('common.textSize')}</span>
+        <SegmentedControl
+          ariaLabel={t('common.textSize')}
+          value={textSize}
+          onChange={(size) => {
+            setTextSize(size);
+            applyTextSize(size);
+          }}
+          options={[
+            { value: 'md', label: t('common.textSizeNormal') },
+            { value: 'lg', label: t('common.textSizeLarge') },
+            { value: 'xl', label: t('common.textSizeLarger') }
+          ]}
+          className="w-full"
+          optionClassName="flex-1"
+        />
+      </div>
+
       <div className="profile-menu-row">
         <div className="flex items-center gap-2 text-fg-secondary">
           <LuWandSparkles className="text-sm text-fg-muted" aria-hidden="true" />
@@ -160,7 +182,7 @@ export function ProfileMenuMainSection({
         </button>
       </div>
 
-      <button type="button" className="profile-menu-item" onClick={onOpenLanguage} role="menuitem">
+      <button type="button" className="profile-menu-item" onClick={onOpenLanguage}>
         <div className="flex items-center gap-2">
           <LuEarth className="text-fg-muted text-sm shrink-0" />
           <span>{t('common.language')}</span>
@@ -173,7 +195,7 @@ export function ProfileMenuMainSection({
       </button>
 
       {canInstall ? (
-        <button type="button" className="profile-menu-item" onClick={onInstall} role="menuitem">
+        <button type="button" className="profile-menu-item" onClick={onInstall}>
           <div className="flex items-center gap-2">
             <LuDownload className="text-fg-muted text-sm shrink-0" />
             <span>{t('common.installApp')}</span>
@@ -183,7 +205,7 @@ export function ProfileMenuMainSection({
 
       <p className="profile-menu-group font-display">{t('common.menuDataTable')}</p>
 
-      <button type="button" className="profile-menu-item" onClick={onOpenBackup} role="menuitem">
+      <button type="button" className="profile-menu-item" onClick={onOpenBackup}>
         <div className="flex items-center gap-2">
           <LuShield className="text-fg-muted text-sm shrink-0" />
           <span className="flex flex-col text-left">
@@ -196,7 +218,7 @@ export function ProfileMenuMainSection({
         <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
       </button>
 
-      <button type="button" className="profile-menu-item" onClick={onOpenLifeCounter} role="menuitem">
+      <button type="button" className="profile-menu-item" onClick={onOpenLifeCounter}>
         <div className="flex items-center gap-2">
           <LuSwords className="text-fg-muted text-sm shrink-0" />
           <span>{t('lifeCounter.title')}</span>
@@ -205,7 +227,7 @@ export function ProfileMenuMainSection({
 
       <p className="profile-menu-group font-display">{t('common.menuAboutHelp')}</p>
 
-      <button type="button" className="profile-menu-item" onClick={onOpenAbout} role="menuitem">
+      <button type="button" className="profile-menu-item" onClick={onOpenAbout}>
         <div className="flex items-center gap-2">
           <LuInfo className="text-fg-muted text-sm shrink-0" />
           <span>{t('strategy.aboutApp')}</span>
@@ -215,7 +237,7 @@ export function ProfileMenuMainSection({
 
       {/* Keyboard-shortcuts reference — hidden below sm: no physical
           keyboard on phone-width screens, so the shortcuts are unusable there. */}
-      <button type="button" className="profile-menu-item hidden sm:flex" onClick={onOpenHelp} role="menuitem">
+      <button type="button" className="profile-menu-item hidden sm:flex" onClick={onOpenHelp}>
         <div className="flex items-center gap-2">
           <LuKeyboard className="text-fg-muted text-sm shrink-0" />
           <span>{t('common.help')}</span>
@@ -228,7 +250,6 @@ export function ProfileMenuMainSection({
         target="_blank"
         rel="noopener noreferrer"
         className="profile-menu-item"
-        role="menuitem"
       >
         <div className="flex items-center gap-2">
           <LuGithub className="text-fg-secondary text-sm shrink-0" />

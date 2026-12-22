@@ -99,20 +99,20 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
           </span>
         )}
       </div>
-      <p className="font-book italic text-[17px] text-fg-secondary lining-nums">
+      <p className="font-book italic text-[length:calc(17px*var(--text-k,1))] text-fg-secondary lining-nums">
         {source.printed_type_line || source.type_line}
       </p>
       {/* The rules text in its own box, as on the printed card, with the P/T stamped on its
           corner. */}
       {hasText(source) && (
-        <p className="font-book text-[17px] leading-relaxed text-fg whitespace-pre-line px-3.5 pt-3 pb-4 bg-surface-2 border border-line-strong rounded-lg lining-nums">
+        <p className="font-book text-[length:calc(17px*var(--text-k,1))] leading-relaxed text-fg whitespace-pre-line px-3.5 pt-3 pb-4 bg-surface-2 border border-line-strong rounded-lg lining-nums">
           {parseTextWithSymbols(source.printed_text || source.oracle_text)}
         </p>
       )}
       {source.power && source.toughness && (
         <p className={`flex justify-end ${hasText(source) ? 'relative -mt-[22px] mr-3' : ''}`}>
           <span
-            className="font-display text-[17px] px-3 py-0.5 rounded-md border-[1.5px] border-gilt bg-surface-1 text-fg"
+            className="font-display text-[length:calc(17px*var(--text-k,1))] px-3 py-0.5 rounded-md border-[1.5px] border-gilt bg-surface-1 text-fg"
             aria-label={t('cardDetails.powerToughnessLabel')}
           >
             {source.power}/{source.toughness}

@@ -18,6 +18,7 @@ import { APP_EVENTS, emitAppEvent, onAppEvent } from './constants/appEvents';
 import { PageSkeleton } from './components/ui/PageSkeleton';
 import { currentRoute, goTo, listenToRoutes } from './services/backStack';
 import { deckIdOfRoute, TAB_ROUTES, tabOfRoute } from './constants/routes';
+import { applyTextSize, readTextSize } from './utils/textSize';
 
 // 'search' is the landing tab and stays in the entry chunk so first paint costs no
 // extra round trip. The other two are split out and then warmed on idle below, so
@@ -33,6 +34,8 @@ const prefetchTabs = () => {
   void import('./components/deck/DeckManager');
   void import('./components/collection/CollectionManager');
 };
+
+applyTextSize(readTextSize());
 
 function App() {
   const { t, i18n } = useTranslation();

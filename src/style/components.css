@@ -15,7 +15,7 @@
 /* The deck's pages as folder tabs on a gilt rule: the open one is the page's own colour, edged in
    gilt, and covers the rule under it. As text over a hairline they did not read as tabs. */
 .deck-content-tab {
-  @apply relative min-h-11 px-3.5 sm:px-5.5 py-2 whitespace-nowrap rounded-t-lg border-2 border-b-0 border-transparent bg-surface-2 flex items-center gap-2 cursor-pointer text-[17px] font-medium text-fg-secondary hover:text-fg transition-colors duration-150;
+  @apply relative min-h-11 px-3.5 sm:px-5.5 py-2 whitespace-nowrap rounded-t-lg border-2 border-b-0 border-transparent bg-surface-2 flex items-center gap-2 cursor-pointer text-[length:calc(17px*var(--text-k,1))] font-medium text-fg-secondary hover:text-fg transition-colors duration-150;
 }
 
 .deck-content-tab-active {
@@ -158,7 +158,7 @@
 /* Two lines, not one: a single line cut a deck's name before the part that tells
    it apart from its neighbours. */
 .deck-box-title-compact {
-  @apply line-clamp-2 break-words text-[16px] font-medium leading-snug text-fg;
+  @apply line-clamp-2 break-words text-[length:calc(16px*var(--text-k,1))] font-medium leading-snug text-fg;
 }
 
 /* The deck's name is the entry's button; its hit area covers the whole entry, and the entry
@@ -203,7 +203,7 @@
 }
 
 .deck-box-cover .deck-box-title-compact {
-  @apply text-[17px] transition-colors duration-150;
+  @apply text-[length:calc(17px*var(--text-k,1))] transition-colors duration-150;
 }
 
 .deck-box-cover:hover .deck-box-title-compact {
@@ -584,7 +584,7 @@ html.dark .deck-header-cover {
 /* A smaller section heading for the card sheet, the filters' groups and the game log: the name
    in vermilion capitals and a gilt rule running out to the right. */
 .rule-heading {
-  @apply flex items-center gap-2.5 text-[16px] leading-tight tracking-[0.05em] text-accent;
+  @apply flex items-center gap-2.5 text-[length:calc(16px*var(--text-k,1))] leading-tight tracking-[0.05em] text-accent;
 }
 
 .rule-heading::after {
@@ -628,7 +628,7 @@ html.dark .deck-header-cover {
 
 /* The format verdict as a gilt-ruled tag in small capitals. */
 .format-chip {
-  @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border border-gilt/50 px-1.5 text-[14px] font-semibold leading-5 tracking-[0.03em] text-fg;
+  @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border border-gilt/50 px-1.5 text-[length:calc(14px*var(--text-k,1))] font-semibold leading-5 tracking-[0.03em] text-fg;
 }
 
 .format-chip svg {
@@ -691,14 +691,14 @@ html.dark .deck-header-cover {
 
 /* How many filters are set, on the advanced filters button: a count, so in gilt. */
 .filter-count {
-  @apply inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-gilt px-1.5 text-[14px] font-semibold leading-none text-surface-1;
+  @apply inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-gilt px-1.5 text-[length:calc(14px*var(--text-k,1))] font-semibold leading-none text-surface-1;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* A search result's printing and price, between the card and its Add: set and rarity muted on
    the left, the price in gilt on the right. */
 .card-print-caption {
-  @apply mt-1.5 flex items-baseline justify-between gap-2 px-0.5 text-[14px] leading-tight;
+  @apply mt-1.5 flex items-baseline justify-between gap-2 px-0.5 text-[length:calc(14px*var(--text-k,1))] leading-tight;
 }
 
 .card-print-caption-set {
@@ -1192,7 +1192,7 @@ html.dark .deck-header-cover {
 }
 
 .search-add-target-deck {
-  @apply inline-flex min-w-0 max-w-[22rem] items-center gap-1.5 rounded-full border border-select bg-select-soft px-2.5 py-0.5 text-[16px] text-fg;
+  @apply inline-flex min-w-0 max-w-[22rem] items-center gap-1.5 rounded-full border border-select bg-select-soft px-2.5 py-0.5 text-[length:calc(16px*var(--text-k,1))] text-fg;
   font-family: var(--font-book);
 }
 
@@ -1395,7 +1395,7 @@ html.dark .deck-header-cover {
 }
 
 .collection-card-name {
-  @apply truncate text-[16px] leading-tight text-fg;
+  @apply truncate text-[length:calc(16px*var(--text-k,1))] leading-tight text-fg;
   font-family: var(--font-book);
 }
 
@@ -1723,7 +1723,7 @@ html[data-visual-effects='off'] .binder-turn-previous {
   }
 
   .life-player-name {
-    @apply min-h-6 font-display text-[17px] leading-tight text-accent;
+    @apply min-h-6 font-display text-[length:calc(17px*var(--text-k,1))] leading-tight text-accent;
   }
 
   /* As large as the plaque allows: four players on a phone share the height. */
@@ -1820,7 +1820,7 @@ html[data-visual-effects='off'] .binder-turn-previous {
 /* The life counter's player name, renamed in place, and the short history under the plaques. */
 @layer components {
   .life-player-name-input {
-    @apply w-full max-w-[14rem] rounded-md border border-gilt bg-surface-0 px-2 py-0.5 font-display text-[17px] text-accent;
+    @apply w-full max-w-[14rem] rounded-md border border-gilt bg-surface-0 px-2 py-0.5 font-display text-[length:calc(17px*var(--text-k,1))] text-accent;
   }
 
   .life-history {

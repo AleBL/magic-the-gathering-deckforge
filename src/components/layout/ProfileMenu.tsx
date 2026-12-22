@@ -73,7 +73,7 @@ function ProfileMenu({ isDarkMode, setIsDarkMode }: ProfileMenuProps) {
         onClick={handleToggle}
         className="profile-menu-trigger"
         aria-label={t('strategy.profileMenu')}
-        aria-haspopup="menu"
+        aria-haspopup="dialog"
         aria-expanded={isOpen}
         title={t('strategy.profileMenu')}
       >
@@ -89,7 +89,8 @@ function ProfileMenu({ isDarkMode, setIsDarkMode }: ProfileMenuProps) {
       {isOpen ? (
         <div
           className="profile-menu-panel custom-scrollbar animate-dropdownEnter origin-top-right z-[var(--z-modal)]"
-          role="menu"
+          role="dialog"
+          aria-label={t('common.settings')}
         >
           {activeSection === 'main' ? (
             <ProfileMenuMainSection

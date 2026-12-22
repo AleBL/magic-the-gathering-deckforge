@@ -4,7 +4,7 @@ test.describe('life counter', () => {
   test('tracks life and commander damage and keeps the game after closing', async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'Profile & settings' }).click();
-    await appPage.getByRole('menuitem', { name: 'Life counter' }).click();
+    await appPage.getByRole('button', { name: 'Life counter' }).click();
 
     const counter = appPage.getByRole('dialog', { name: 'Life counter' });
     await expect(counter).toBeVisible();
@@ -32,7 +32,7 @@ test.describe('life counter', () => {
     await expect(counter).toBeHidden();
 
     await appPage.getByRole('button', { name: 'Profile & settings' }).click();
-    await appPage.getByRole('menuitem', { name: 'Life counter' }).click();
+    await appPage.getByRole('button', { name: 'Life counter' }).click();
     await expect(appPage.getByRole('dialog', { name: 'Life counter' }).getByRole('region')).toHaveCount(4);
   });
 
@@ -40,7 +40,7 @@ test.describe('life counter', () => {
   test('renames a player, moves five on a held press and keeps the run in the history', async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'Profile & settings' }).click();
-    await appPage.getByRole('menuitem', { name: 'Life counter' }).click();
+    await appPage.getByRole('button', { name: 'Life counter' }).click();
     const counter = appPage.getByRole('dialog', { name: 'Life counter' });
 
     await counter.getByRole('button', { name: 'Rename Player 2' }).click();
@@ -67,7 +67,7 @@ test.describe('life counter', () => {
   test('every button is a target a thumb can hit', async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'Profile & settings' }).click();
-    await appPage.getByRole('menuitem', { name: 'Life counter' }).click();
+    await appPage.getByRole('button', { name: 'Life counter' }).click();
     const counter = appPage.getByRole('dialog', { name: 'Life counter' });
     await counter.getByRole('combobox').first().selectOption('4');
     await counter.getByRole('combobox').nth(1).selectOption('40');
@@ -91,7 +91,7 @@ test.describe('life counter', () => {
     await appPage.setViewportSize({ width: 390, height: 844 });
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'Profile & settings' }).click();
-    await appPage.getByRole('menuitem', { name: 'Life counter' }).click();
+    await appPage.getByRole('button', { name: 'Life counter' }).click();
     const counter = appPage.getByRole('dialog', { name: 'Life counter' });
     await counter.getByRole('combobox').first().selectOption('4');
     await counter.getByRole('combobox').nth(1).selectOption('40');

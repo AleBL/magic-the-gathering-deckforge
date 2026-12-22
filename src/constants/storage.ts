@@ -13,6 +13,7 @@ export const STORAGE_KEYS = {
   draftDeck: 'deckforge_draft_deck',
   recentSearches: 'deckforge_recent_searches',
   tableGame: 'deckforge_table_game',
+  textSize: 'deckforge_text_size',
   /** About this device, so a backup file never carries these two. */
   lastBackup: 'deckforge_last_backup',
   backupSnooze: 'deckforge_backup_snooze'

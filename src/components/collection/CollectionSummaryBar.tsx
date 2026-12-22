@@ -31,8 +31,8 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
 
   const stat = (label: string, value: string) => (
     <div className="collection-stat flex items-baseline gap-1.5">
-      <span className="font-decor text-[22px] leading-none text-gilt">{value}</span>
-      <span className="text-[16px] text-fg-secondary">{label}</span>
+      <span className="font-decor text-[length:calc(22px*var(--text-k,1))] leading-none text-gilt">{value}</span>
+      <span className="text-[length:calc(16px*var(--text-k,1))] text-fg-secondary">{label}</span>
     </div>
   );
 

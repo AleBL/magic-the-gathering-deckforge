@@ -98,7 +98,7 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
           <section key={group.code} className="set-entry">
             <button type="button" onClick={() => toggle(group.code)} aria-expanded={isOpen} className="set-entry-head">
               <LuLayers className="text-accent text-xs shrink-0" />
-              <span className="font-book text-[16px] text-fg truncate">{group.name}</span>
+              <span className="font-book text-[length:calc(16px*var(--text-k,1))] text-fg truncate">{group.name}</span>
               <span className="font-display text-xs text-fg-muted shrink-0">{group.code}</span>
               <span className="ml-auto text-xs font-semibold text-fg-muted tabular-nums shrink-0">
                 {size && share !== null

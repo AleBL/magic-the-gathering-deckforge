@@ -325,3 +325,37 @@ html.dark {
   --chart-mana-g: #008300;
   --chart-mana-c: #898781;
 }
+
+/* Text size, from the settings menu (utils/textSize.ts): the scale above times 1.125 and 1.25.
+   Sizes written in px multiply by --text-k. */
+html[data-text='lg'] {
+  --text-k: 1.125;
+  --text-xs: 0.9844rem;
+  --text-xs--line-height: 1.4766rem;
+  --text-sm: 1.125rem;
+  --text-sm--line-height: 1.6875rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.2656rem;
+  --text-xl: 1.4062rem;
+  --text-body: 1.125rem;
+  --text-caption: 0.9844rem;
+  --text-heading: 1.4062rem;
+  --text-deck-name: 1.8281rem;
+  --text-deck-name-narrow: 1.5469rem;
+}
+
+html[data-text='xl'] {
+  --text-k: 1.25;
+  --text-xs: 1.0938rem;
+  --text-xs--line-height: 1.6406rem;
+  --text-sm: 1.25rem;
+  --text-sm--line-height: 1.875rem;
+  --text-base: 1.25rem;
+  --text-lg: 1.4062rem;
+  --text-xl: 1.5625rem;
+  --text-body: 1.25rem;
+  --text-caption: 1.0938rem;
+  --text-heading: 1.5625rem;
+  --text-deck-name: 2.0312rem;
+  --text-deck-name-narrow: 1.7188rem;
+}
