@@ -1,6 +1,6 @@
 /* Reusable structural layouts and containers */
 
-/* The leather desk the book lies on. */
+/* The felt the book lies on. */
 .page-container {
   @apply flex flex-col bg-chrome;
   /* dvh tracks the *visible* mobile viewport (URL bar shown/hidden), so the

@@ -1,19 +1,19 @@
 @theme {
-  /* ── Neutral ramp: parchment to oak-gall ink ───────────
-     The Grimório world: a book open on a leather desk. Cream parchment in light mode, candle-lit
-     dark parchment in dark mode. Every Tailwind grey family (gray, slate, zinc, neutral, stone)
-     resolves to this one ramp; components should use the semantic roles below. */
+  /* ── Neutral ramp: parchment to dark felt ──────────────
+     The Grimório world: a book open on a card table's green felt. Cream parchment for the light
+     steps, the felt's own dark greens for the dark ones. Every Tailwind grey family (gray, slate,
+     zinc) resolves to this one ramp; components should use the semantic roles below. */
   --color-gray-50: #fffbf2;
   --color-gray-100: #f3ead6;
   --color-gray-200: #eae0c9;
   --color-gray-300: #ddd0b4;
   --color-gray-400: #b8a283;
   --color-gray-500: #8a7458;
-  --color-gray-600: #674f3c;
-  --color-gray-700: #4f4238;
-  --color-gray-800: #3a2f28;
-  --color-gray-900: #2f2620;
-  --color-gray-950: #231d1a;
+  --color-gray-600: #46614f;
+  --color-gray-700: #33493d;
+  --color-gray-800: #25392f;
+  --color-gray-900: #1b2c25;
+  --color-gray-950: #12201b;
   --color-slate-50: var(--color-gray-50);
   --color-slate-100: var(--color-gray-100);
   --color-slate-200: var(--color-gray-200);
