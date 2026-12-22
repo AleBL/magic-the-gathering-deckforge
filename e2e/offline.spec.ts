@@ -74,8 +74,30 @@ test.describe('offline', () => {
 
     // Deliberately not `offline|No cards found`: the empty state is the failure this test
     // exists to catch, so tolerating it would make the assertion unfalsifiable.
-    await expect(appPage.getByText(/No connection\. Check your internet/)).toBeVisible({ timeout: 20_000 });
+    await expect(appPage.getByText('You are offline.')).toBeVisible({ timeout: 20_000 });
     await expect(appPage.getByText('No cards found')).toHaveCount(0);
+  });
+
+  // Scryfall pauses whoever asks too much: the search says so and shows what this device has.
+  test('a search Scryfall does not answer shows the cards of this device, and the retry brings the rest', async ({
+    appPage
+  }) => {
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'Collection' }).click();
+    await seedCollection(appPage, 12);
+    await appPage.goto('/#search');
+    await appPage.reload();
+    await appPage.route('**/api.scryfall.com/cards/search*', (route) => route.fulfill({ status: 429, body: '' }));
+
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('card 00003');
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+    await expect(appPage.getByText('Scryfall did not answer.')).toBeVisible({ timeout: 20_000 });
+    await expect(appPage.getByRole('button', { name: 'Seeded Card 00003', exact: true })).toBeVisible();
+
+    await mockScryfall(appPage);
+    await appPage.getByRole('button', { name: 'Try again' }).click();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(appPage.getByText('Scryfall did not answer.')).toBeHidden();
   });
 
   // The editions control only exists for a card in a deck being edited, so the journey has

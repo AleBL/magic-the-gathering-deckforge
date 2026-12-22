@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { LuFilter, LuSearch } from 'react-icons/lu';
 import CardGrid, { CardHoverHandler } from './CardGrid';
 import { CardHoverZoom } from './CardHoverZoom';
+import { SearchFallback } from './SearchFallback';
 import { SearchStartShelf } from './SearchStartShelf';
 import { SearchSyntaxHelp } from './SearchSyntaxHelp';
 import { useEnglishPrices } from '../../hooks/search/useEnglishPrices';
@@ -20,36 +21,12 @@ import { DeckFormat } from '../../types/Deck';
 import { SEARCH_SORT_ORDERS, SearchSortOrder, useCardSearch } from '../../hooks/useCardSearch';
 import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingAction';
 import { useCollectionOwnership, OwnershipFilter } from '../../hooks/useCollectionOwnership';
-import ErrorState from '../ui/ErrorState';
 import EmptyState from '../ui/EmptyState';
-import { APP_EVENTS, emitAppEvent, onAppEvent } from '../../constants/appEvents';
-import useOnlineStatus from '../../hooks/useOnlineStatus';
+import { APP_EVENTS, onAppEvent } from '../../constants/appEvents';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useDeckStore } from '../../store/useDeckStore';
 import { DeckFormatType } from '../../types/enums';
 import { formatLabelKey } from '../../utils/formatLabel';
-
-/**
- * A failed search. Offline, in an offline-first app, it says so and points to what works without
- * the network, the collection and the decks, instead of a bare "Error" with a retry.
- */
-function SearchErrorNote({ error, onRetry }: { error: string; onRetry: () => void }) {
-  const { t } = useTranslation();
-  const isOnline = useOnlineStatus();
-  if (isOnline) return <ErrorState title={t('common.errorTitle')} message={error} onRetry={onRetry} />;
-  return (
-    <ErrorState
-      title={t('search.offlineTitle')}
-      message={error}
-      note={t('search.offlineMessage')}
-      onRetry={onRetry}
-      actions={[
-        { label: t('search.offlineCollection'), onClick: () => emitAppEvent(APP_EVENTS.navigateTab, 'collection') },
-        { label: t('search.offlineDecks'), onClick: () => emitAppEvent(APP_EVENTS.navigateTab, 'deck') }
-      ]}
-    />
-  );
-}
 
 interface CardSearchProps {
   onAddToDeck?: (card: Card) => void;
@@ -211,6 +188,25 @@ function CardSearch({
     </div>
   );
 
+  const renderGrid = (shown: Card[]) => (
+    <CardGrid
+      cards={shown}
+      size={cardSize}
+      onAddToDeck={onAddToDeck}
+      onAddTokenToDeck={onAddTokenToDeck}
+      activeFormat={activeFormat}
+      showCollectionControls
+      collectionReadOnly
+      showAddBar={Boolean(onAddToDeck)}
+      inDeckCounts={inDeckCounts}
+      addTargetName={addTargetName}
+      isAddDraggable={enableAddDrag}
+      showPrintCaption
+      englishPrices={englishPrices}
+      onCardHover={cardSize === 'xlarge' ? undefined : handleCardHover}
+    />
+  );
+
   return (
     <div className={filtersOpen ? 'search-spread' : 'h-full'}>
       {filtersOpen ? (
@@ -315,10 +311,6 @@ function CardSearch({
               </div>
             )}
 
-            {!isLoadingInitial && error && (
-              <SearchErrorNote error={error} onRetry={() => loadFirstPage(buildQuery(searchQuery))} />
-            )}
-
             {!isLoadingInitial && !error && visibleCards.length === 0 && (
               <EmptyState
                 icon={<LuSearch />}
@@ -353,10 +345,10 @@ function CardSearch({
               />
             )}
 
-            {isBrowsing && !error ? (
+            {isBrowsing ? (
               <>
                 <SearchStartShelf onSearch={(query, order) => void runPreset(query, order)} />
-                <div className="mb-3 flex items-center gap-4">
+                <div className={`mb-3 flex items-center gap-4 ${error ? 'hidden' : ''}`}>
                   <h2 className="deck-group-heading min-w-0 flex-1">
                     <span className="section-label">
                       {browseFormat === 'commander'
@@ -372,24 +364,19 @@ function CardSearch({
               </>
             ) : null}
 
+            {!isLoadingInitial && error ? (
+              <SearchFallback
+                query={searchQuery}
+                scryfallQuery={buildQuery(searchQuery)}
+                onRetry={() => loadFirstPage(buildQuery(searchQuery))}
+              >
+                {renderGrid}
+              </SearchFallback>
+            ) : null}
+
             {!isLoadingInitial && !error && visibleCards.length > 0 && (
               <div className="animate-in fade-in duration-500">
-                <CardGrid
-                  cards={visibleCards}
-                  size={cardSize}
-                  onAddToDeck={onAddToDeck}
-                  onAddTokenToDeck={onAddTokenToDeck}
-                  activeFormat={activeFormat}
-                  showCollectionControls
-                  collectionReadOnly
-                  showAddBar={Boolean(onAddToDeck)}
-                  inDeckCounts={inDeckCounts}
-                  addTargetName={addTargetName}
-                  isAddDraggable={enableAddDrag}
-                  showPrintCaption
-                  englishPrices={englishPrices}
-                  onCardHover={cardSize === 'xlarge' ? undefined : handleCardHover}
-                />
+                {renderGrid(visibleCards)}
                 <CardHoverZoom handlerRef={hoverZoomRef} />
               </div>
             )}
