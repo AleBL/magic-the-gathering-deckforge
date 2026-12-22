@@ -8,6 +8,8 @@ import { fetchSetCards } from '../../services/setChecklist';
 
 interface CollectionChecklistViewProps {
   entries: CollectionEntry[];
+  /** The set picked in the collection's own filter. */
+  setCode: string;
   onSelectCard: (card: Card) => void;
 }
 
@@ -35,17 +37,10 @@ const printingKey = (set: string | undefined, collectorNumber: string | undefine
  * The wishlist is the bookmark at the end of the row; it used to be the first square, and read
  * as "owned".
  */
-export function CollectionChecklistView({ entries, onSelectCard }: CollectionChecklistViewProps) {
+export function CollectionChecklistView({ entries, setCode, onSelectCard }: CollectionChecklistViewProps) {
   const { t } = useTranslation();
   const [pending, setPending] = useState<string | null>(null);
-  const [setCode, setSetCode] = useState('');
   const [setCards, setSetCards] = useState<{ code: string; cards: Card[] | null } | null>(null);
-
-  const sets = useMemo(() => {
-    const names = new Map<string, string>();
-    for (const entry of entries) if (entry.set) names.set(entry.set, entry.card.set_name || entry.set.toUpperCase());
-    return [...names.entries()].map(([code, name]) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name));
-  }, [entries]);
 
   useEffect(() => {
     if (!setCode) return undefined;
@@ -93,32 +88,15 @@ export function CollectionChecklistView({ entries, onSelectCard }: CollectionChe
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <label className="flex items-center gap-2 text-sm text-fg-secondary">
-          {t('collection.checklistSet')}
-          <select
-            value={setCode}
-            onChange={(event) => setSetCode(event.target.value)}
-            className="h-9 max-w-[18rem] rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg"
-          >
-            <option value="">{t('collection.checklistAllSets')}</option>
-            {sets.map((set) => (
-              <option key={set.code} value={set.code}>
-                {set.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p className="text-xs text-fg-muted" aria-live="polite">
-          {!setCode
-            ? t('collection.checklistPickSet')
-            : isLoading
-              ? t('collection.checklistLoading')
-              : fetched
-                ? t('collection.checklistProgress', { owned: ownedInSet, total: rows.length })
-                : t('collection.checklistOffline')}
-        </p>
-      </div>
+      <p className="text-xs text-fg-muted" aria-live="polite">
+        {!setCode
+          ? t('collection.checklistPickSet')
+          : isLoading
+            ? t('collection.checklistLoading')
+            : fetched
+              ? t('collection.checklistProgress', { owned: ownedInSet, total: rows.length })
+              : t('collection.checklistOffline')}
+      </p>
 
       <ul className="rounded-xl border border-line divide-y divide-line overflow-hidden">
         {rows.map((row) => {

@@ -64,9 +64,8 @@ function CollectionManager() {
   const [viewMode, setViewMode] = useState<CollectionViewMode>('grid');
   const [binderLayout, setBinderLayout] = useState<BinderLayout>('3x3');
   /**
-   * The summary strip and the filter panel together take a good third of the height, which the
-   * binder needs back. Collapsed state is remembered: someone browsing a binder wants it that
-   * way every time, not once per visit.
+   * Below lg, whether the filters and the totals show: stacked there, they take a good third of
+   * the height. The choice is remembered, not asked for once per visit.
    */
   const [areToolsOpen, setAreToolsOpen] = useState(() => {
     try {
@@ -203,6 +202,16 @@ function CollectionManager() {
                   : `grid grid-cols-3 gap-2 w-full md:flex md:w-auto md:ml-auto md:items-center lg:ml-0 lg:pb-2 ${isLoading ? 'invisible' : ''}`
               }
             >
+              {view === 'owned' ? (
+                <button
+                  type="button"
+                  className="primary-button px-3 text-sm whitespace-nowrap max-md:order-first max-md:col-span-3"
+                  onClick={() => setIsQuickAddOpen(true)}
+                >
+                  <LuPlus aria-hidden="true" />
+                  {t('collection.addCards')}
+                </button>
+              ) : null}
               {/* Import, export and clearing share one menu: the destructive one is out of the
                   toolbar (DESIGN.md) and still asks, naming how much it deletes. */}
               <MenuButton
@@ -249,7 +258,7 @@ function CollectionManager() {
                 aria-controls="collection-tools"
                 aria-label={areToolsOpen ? t('collection.hideTools') : t('collection.showTools')}
                 title={areToolsOpen ? t('collection.hideTools') : t('collection.showTools')}
-                className="flex items-center justify-center gap-2 px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 transition-colors"
+                className="flex lg:hidden items-center justify-center gap-2 px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 transition-colors"
               >
                 <LuChevronUp
                   className={`text-xs shrink-0 transition-transform duration-200 ${areToolsOpen ? '' : 'rotate-180'}`}
@@ -326,42 +335,22 @@ function CollectionManager() {
             </div>
           )}
 
-          {/* Summary and filters collapse together: they are the "set up what I am looking at"
-              block, and the binder wants that height for pockets. */}
-          {/* While loading they only keep their place: a first visit has none of them to show. */}
+          {/* Below lg the filters and the totals fold away together, to leave the screen to the
+              cards; from lg up they are a single line and stay. While loading they only keep their
+              place: a first visit has none of them to show. */}
           <div
             id="collection-tools"
-            className={areToolsOpen && !isFirstVisit ? `flex flex-col gap-4 ${isLoading ? 'invisible' : ''}` : 'hidden'}
+            className={
+              isFirstVisit ? 'hidden' : `${areToolsOpen ? '' : 'max-lg:hidden'} ${isLoading ? 'invisible' : ''}`
+            }
           >
-            {/* The totals and "Add cards" on one line; the quick add itself opens in a sheet. */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7">
-              <div className="sm:flex-auto">
-                <CollectionSummaryBar
-                  summary={summary}
-                  currency={currency}
-                  onCurrencyChange={setCurrency}
-                  view={view}
-                />
-              </div>
-              {view === 'owned' ? (
-                <button
-                  type="button"
-                  className="primary-button min-h-11 px-4 text-sm max-sm:w-full"
-                  onClick={() => setIsQuickAddOpen(true)}
-                >
-                  <LuPlus aria-hidden="true" />
-                  {t('collection.addCards')}
-                </button>
-              ) : null}
-            </div>
-
-            {/* One row of tools: the filters, the name, the set and the card size. The colour and
-                type quick filters live in the filters panel (and in the phone's sheet), not on a
-                row of their own. The filters come first so the panel opens from the left edge.
+            {/* One row: the filters, the name, the set, the card size and the totals. The colour
+                and type quick filters live in the filters panel (and in the phone's sheet), not on
+                a row of their own. The filters come first so the panel opens from the left edge.
                 Rarity lives in the advanced panel only: a second rarity select on this row set
                 the same filter. */}
-            <div className="@container flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-3 border-t border-line-strong">
-              <label className="relative block sm:order-2 sm:flex-1 sm:min-w-[14rem]">
+            <div className="@container flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+              <label className="relative block sm:order-2 sm:flex-1 sm:min-w-[11rem] sm:max-w-[22rem]">
                 <span className="sr-only">{t('collection.searchLabel')}</span>
                 <LuSearch
                   className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted"
@@ -403,7 +392,7 @@ function CollectionManager() {
                   <select
                     value={setFilter}
                     onChange={(e) => setSetFilter(e.target.value)}
-                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-[220px] rounded-lg border border-line-strong bg-surface-1 px-2.5 py-2 text-sm font-medium text-fg"
+                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-[190px] rounded-lg border border-line-strong bg-surface-1 px-2.5 py-2 text-sm font-medium text-fg"
                   >
                     <option value="">{t('search.all')}</option>
                     {availableSets.map((set) => (
@@ -415,11 +404,18 @@ function CollectionManager() {
                 </label>
                 {/* Card size only means anything where cards are drawn at a chosen size. */}
                 {viewMode === 'grid' ? (
-                  <div className="hidden sm:order-4 sm:flex items-center gap-3">
-                    <div className="w-px h-6 bg-surface-3" aria-hidden="true"></div>
+                  <div className="hidden sm:order-4 sm:block">
                     <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
                   </div>
                 ) : null}
+                <div className="sm:order-5 sm:ml-auto">
+                  <CollectionSummaryBar
+                    summary={summary}
+                    currency={currency}
+                    onCurrencyChange={setCurrency}
+                    view={view}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -444,7 +440,7 @@ function CollectionManager() {
               ) : viewMode === 'list' ? (
                 <CollectionListView entries={displayedEntries} currency={currency} onSelectCard={setDetailCard} />
               ) : viewMode === 'checklist' ? (
-                <CollectionChecklistView entries={displayedEntries} onSelectCard={setDetailCard} />
+                <CollectionChecklistView entries={displayedEntries} setCode={setFilter} onSelectCard={setDetailCard} />
               ) : viewMode === 'bySet' ? (
                 <CollectionBySetView entries={displayedEntries} onSelectCard={setDetailCard} />
               ) : viewMode === 'binder' ? (

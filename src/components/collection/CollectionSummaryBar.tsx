@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuInfo } from 'react-icons/lu';
 import { Currency } from '../../types/Collection';
@@ -22,6 +23,7 @@ interface CollectionSummaryBarProps {
  */
 export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view }: CollectionSummaryBarProps) {
   const { t } = useTranslation();
+  const [isNoteOpen, setIsNoteOpen] = useState(false);
 
   // Owned value multiplies by copies; the wishlist counts each wanted printing once. The
   // label names which is on screen, since the two figures are easily mistaken.
@@ -32,12 +34,14 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
   const stat = (label: string, value: string) => (
     <div className="collection-stat flex items-baseline gap-1.5">
       <span className="font-decor text-[length:calc(22px*var(--text-k,1))] leading-none text-gilt">{value}</span>
-      <span className="text-[length:calc(16px*var(--text-k,1))] text-fg-secondary">{label}</span>
+      <span className={label === valueLabel ? 'sr-only' : 'text-[length:calc(16px*var(--text-k,1))] text-fg-secondary'}>
+        {label}
+      </span>
     </div>
   );
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="relative">
       {/* Wraps on a phone, where the points between the figures are dropped. */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-x-2.5">
         {isWishlist ? (
@@ -50,7 +54,20 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
             {stat(t('collection.uniquePrintings', { count: summary.uniquePrintings }), String(summary.uniquePrintings))}
           </>
         )}
-        {stat(valueLabel, formatCurrency(value, currency))}
+        <div className="flex items-center gap-1">
+          {stat(valueLabel, `${summary.fallbackPricedCount > 0 ? '~' : ''}${formatCurrency(value, currency)}`)}
+          {summary.fallbackPricedCount > 0 ? (
+            <button
+              type="button"
+              aria-expanded={isNoteOpen}
+              aria-label={t('collection.priceNoteLabel')}
+              onClick={() => setIsNoteOpen((open) => !open)}
+              className="touch-hitarea relative flex h-7 w-7 items-center justify-center rounded-full text-fg-muted hover:bg-surface-2 hover:text-fg"
+            >
+              <LuInfo aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
 
         <SegmentedControl
           ariaLabel={t('collection.currency')}
@@ -65,11 +82,9 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
         />
       </div>
 
-      {/* Scryfall has no prices for non-English printings; when we borrowed the
-          English printing's price as an estimate, say so. */}
-      {summary.fallbackPricedCount > 0 ? (
-        <p className="flex items-center gap-1.5 text-xs text-fg-muted">
-          <LuInfo className="text-accent shrink-0" />
+      {summary.fallbackPricedCount > 0 && isNoteOpen ? (
+        <p className="absolute right-0 top-full z-20 mt-2 flex w-80 max-w-[calc(100vw-2rem)] items-start gap-1.5 rounded-lg border border-line-strong bg-surface-1 p-3 text-sm text-fg-secondary shadow-lg">
+          <LuInfo className="mt-1 text-gilt shrink-0" />
           {t('collection.priceFallbackNote', { count: summary.fallbackPricedCount })}
         </p>
       ) : null}

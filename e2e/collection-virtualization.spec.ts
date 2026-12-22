@@ -454,15 +454,14 @@ test.describe('collection toolbar layout', () => {
     await expect(appPage.locator('.display-settings-dropdown')).toBeHidden();
   });
 
-  // One row of tools: the filters, the name search taking the free width, the set and the card
-  // size. On rows of their own they and the quick add filled half the window before a card.
+  // One row of tools: the filters, the name search taking the free width, the set, the card size
+  // and the totals. On rows of their own they and the quick add filled half the window before a card.
   test('the name search shares the tools row and takes its free width', async ({ appPage }) => {
     await openTab(appPage, 1440);
 
     const search = await appPage.getByPlaceholder('Card name…').boundingBox();
-    const tools = await appPage.locator('#collection-tools').boundingBox();
     const filters = await appPage.getByRole('button', { name: 'Advanced Filters' }).boundingBox();
-    expect(search!.width / tools!.width, 'the name search is squeezed').toBeGreaterThan(0.4);
+    expect(search!.width, 'the name search is squeezed').toBeGreaterThan(240);
     expect(
       Math.abs(search!.y + search!.height / 2 - (filters!.y + filters!.height / 2)),
       'the name search is not on the filters row'
@@ -529,10 +528,10 @@ test.describe('collection header layout', () => {
   });
 });
 
-/** The summary and filters collapse to give the binder its height back. */
+/** Below lg the summary and filters take several lines, and collapse to give the cards their height back. */
 test.describe('collection tools panel', () => {
   const openTab = async (page: import('@playwright/test').Page) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.setViewportSize({ width: 820, height: 1000 });
     await page.goto('/');
     await page.getByRole('button', { name: 'Collection' }).click();
     await page.waitForTimeout(400);
@@ -550,7 +549,7 @@ test.describe('collection tools panel', () => {
 
     await toggle.click();
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeHidden();
-    await expect(appPage.getByText(/Total cards/i)).toBeHidden();
+    await expect(appPage.locator('.collection-stat').first()).toBeHidden();
 
     await appPage.getByRole('button', { name: /Show summary and search/i }).click();
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeVisible();
