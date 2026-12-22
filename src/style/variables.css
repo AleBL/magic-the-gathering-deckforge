@@ -99,17 +99,6 @@
   --text-caption--line-height: 1.4;
   --text-caption--letter-spacing: 0.02em;
 
-  /* ── Glass material (overlays only) ────────────────────
-     For the command palette and menus that float over content; modals and
-     panels are solid surfaces. A translucent fill + hairline border designed to
-     sit over a backdrop-blur. Fills stay high-opacity (~0.8) so text keeps
-     AA contrast in both themes. Pair with a --shadow-* elevation. */
-  --glass-blur: 16px;
-  --glass-fill-light: rgb(255 251 242 / 0.92);
-  --glass-fill-dark: rgb(30 42 38 / 0.94);
-  --glass-border-light: rgb(39 28 21 / 0.14);
-  --glass-border-dark: rgb(246 234 210 / 0.15);
-
   /* ── Action and state colours ───────────────────────────
      Two colours, two jobs. Vermilion is the brand and the action: the primary button, adding a
      card. Sea green marks what is selected: a pressed filter, the open view, the chosen

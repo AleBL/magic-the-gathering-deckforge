@@ -1,14 +1,5 @@
 /* Reusable structural layouts and containers */
 
-/* ── Liquid-glass surface ───────────────────────────────────
-   Subtle glassmorphism material — translucent fill + hairline
-   border + backdrop blur — driven by the --glass-* / --shadow-*
-   tokens. Reused by modals, menus, and floating panels. */
-html.dark .surface-glass {
-  background-color: var(--glass-fill-dark);
-  border-color: var(--glass-border-dark);
-}
-
 /* The leather desk the book lies on. */
 .page-container {
   @apply flex flex-col bg-chrome;
@@ -361,13 +352,13 @@ html.dark .panel-header-sticky {
 .modal-container-small {
   border-radius: 1rem;
   box-shadow: 0 25px 50px -12px rgb(39 28 21 / 0.45);
-  @apply bg-surface-1/95;
+  @apply bg-surface-1;
 }
 
 .modal-container-medium {
   border-radius: 1rem;
   box-shadow: 0 25px 50px -12px rgb(39 28 21 / 0.45);
-  @apply bg-surface-1/95 w-[calc(100%-2rem)] max-w-[1000px] mx-auto;
+  @apply bg-surface-1 w-[calc(100%-2rem)] max-w-[1000px] mx-auto;
 }
 
 /* Dialog Buttons */
@@ -544,11 +535,7 @@ html.dark .panel-header-sticky {
   @apply absolute right-0 top-full mt-2 w-72 rounded-2xl overflow-x-hidden overflow-y-auto overscroll-contain border border-line z-[var(--z-modal)] origin-top-right;
   /* It hangs from the header, so what is left of the window below it is all it can take. */
   max-height: calc(100dvh - 5rem);
-  /* More opaque than the shared --glass-fill-* tokens: the dropdown sits
-     over busy card art, so a stronger fill keeps its content readable. */
-  background-color: color-mix(in srgb, var(--color-surface-1) 97%, transparent);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+  background-color: var(--color-surface-1);
   box-shadow: var(--shadow-2xl);
   /* The panel hangs from the header but is a page: give it the page's focus back. */
   --color-focus: var(--color-accent);

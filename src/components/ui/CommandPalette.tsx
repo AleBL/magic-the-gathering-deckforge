@@ -306,7 +306,7 @@ export default function CommandPalette({
         role="dialog"
         aria-modal="true"
         aria-label={t('commandPalette.title')}
-        className={`w-full max-w-lg bg-surface-1/80 backdrop-blur-xl border border-white/50 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden ${isClosing ? 'motion-dialog-closing' : 'animate-dropdownEnter'}`}
+        className={`w-full max-w-lg bg-surface-1 border border-gilt rounded-2xl shadow-2xl overflow-hidden ${isClosing ? 'motion-dialog-closing' : 'animate-dropdownEnter'}`}
         onKeyDown={handleKeyDown}
       >
         <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
