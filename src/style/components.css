@@ -1269,6 +1269,32 @@ html.dark .deck-header-cover {
   @apply border-select bg-select-soft text-fg;
 }
 
+/* A new deck's format, each with its own rule beside it. */
+.format-choice > label {
+  @apply grid cursor-pointer grid-cols-[auto_1fr] items-center gap-x-3 border-b border-line px-3 py-2.5 sm:grid-cols-[auto_11rem_1fr];
+}
+
+.format-choice > label:has(:checked) {
+  @apply rounded-md border-select bg-select-soft;
+}
+
+.format-choice > label:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.format-choice input {
+  accent-color: var(--color-select);
+}
+
+.format-choice-name {
+  @apply text-base font-semibold text-fg;
+}
+
+.format-choice-rule {
+  @apply col-start-2 text-sm text-fg-secondary sm:col-start-auto;
+}
+
 /* Legality as lines: where the card is allowed, restricted, banned, and where it is not. */
 /* The label beside its formats once the column has room; above them in a narrow one (the card
    sheet's text column at 820 clipped "Permitido" under the list). */

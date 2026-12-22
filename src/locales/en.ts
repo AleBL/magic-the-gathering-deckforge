@@ -573,8 +573,14 @@ const en = {
       backgroundCreatureCheckList: 'choose a background',
       canBeCommanderCheckList: 'can be your commander',
       commander: 'Commander',
-      deckRulesExplanation:
-        'Standard, Modern, Vintage, Pauper require min 60 cards & max 4 copies. Commander requires exactly 100 cards & max 1 copy (singletons). Pauper allows only common rarity.',
+      formatRules: {
+        freeform: 'No rules: any card, any number of copies',
+        standard: '60 cards or more, up to 4 copies, recent sets',
+        modern: '60 cards or more, up to 4 copies, from 2003 on',
+        commander: 'Exactly 100 cards, 1 copy of each, with a commander',
+        vintage: '60 cards or more, up to 4 copies, almost anything goes',
+        pauper: '60 cards or more, up to 4 copies, commons only'
+      },
       doctorCheckList: "doctor's companion",
       format: 'Format',
       freeform: 'Freeform',

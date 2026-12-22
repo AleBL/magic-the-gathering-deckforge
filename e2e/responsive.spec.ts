@@ -251,3 +251,19 @@ test.describe('an open deck on a phone', () => {
     expect(onTop, 'a deck row paints over the bar').toBe(true);
   });
 });
+
+// The formats and their rules are taller than a phone: the window ran past both ends of it.
+test('the new deck window fits a small phone, its buttons in reach', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 1280, height: 560 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await appPage.getByRole('button', { name: 'New deck' }).first().click();
+  const dialog = appPage.getByRole('dialog', { name: 'New deck' });
+  await appPage.setViewportSize({ width: 390, height: 667 });
+
+  const box = (await dialog.boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(667);
+  await expect(dialog.getByRole('button', { name: 'Create deck' })).toBeInViewport();
+  await dialog.getByRole('radio', { name: /Pauper/ }).check();
+});

@@ -575,8 +575,14 @@ const es = {
       backgroundCreatureCheckList: 'elegir un trasfondo',
       canBeCommanderCheckList: 'puede ser tu comandante',
       commander: 'Commander',
-      deckRulesExplanation:
-        'Estándar, Moderno, Vintage y Pauper requieren al menos 60 cartas y un máximo de 4 copias. Commander requiere exactamente 100 cartas y un máximo de 1 copia (singleton). Pauper permite solo cartas de rareza común.',
+      formatRules: {
+        freeform: 'Sin reglas: cualquier carta, cualquier cantidad',
+        standard: '60 cartas o más, hasta 4 copias, colecciones recientes',
+        modern: '60 cartas o más, hasta 4 copias, de 2003 en adelante',
+        commander: '100 cartas exactas, 1 copia de cada una, con comandante',
+        vintage: '60 cartas o más, hasta 4 copias, casi todo vale',
+        pauper: '60 cartas o más, hasta 4 copias, solo comunes'
+      },
       doctorCheckList: 'compañero del doctor',
       format: 'Formato',
       freeform: 'Formato libre',
