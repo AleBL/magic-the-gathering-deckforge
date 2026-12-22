@@ -4,6 +4,7 @@ import {
   Bar,
   BarChart,
   Cell,
+  LabelList,
   PolarAngleAxis,
   RadialBar,
   RadialBarChart,
@@ -23,7 +24,8 @@ import {
   CHART_SEQUENTIAL,
   CHART_STATUS,
   CHART_TEXT_MUTED,
-  CHART_TICK_STYLE
+  CHART_TICK_STYLE,
+  CHART_VALUE_STYLE
 } from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
@@ -41,6 +43,8 @@ const KEEPABLE_MIN = 2;
 const KEEPABLE_MAX = 5;
 const KEEPABLE_COLOR = CHART_SEQUENTIAL[3];
 const OTHER_COLOR = CHART_TEXT_MUTED;
+
+const percent = (value: number): string => `${Math.round(value * 100)}%`;
 
 /**
  * Opening-hand land distribution (hypergeometric), folded into the Deck Doctor
@@ -63,14 +67,8 @@ function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
       <p className="text-xs text-fg-muted mb-2">{t('stats.consistencyDesc')}</p>
       <ChartFrame height="h-40">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={distribution} margin={{ top: 8, right: 4, left: 4, bottom: 0 }} barCategoryGap="20%">
-            <XAxis
-              dataKey="lands"
-              tick={CHART_TICK_STYLE}
-              tickLine={false}
-              axisLine={false}
-              tickFormatter={(lands: number) => t('stats.nLands', { count: lands })}
-            />
+          <BarChart data={distribution} margin={{ top: 22, right: 4, left: 4, bottom: 0 }} barCategoryGap="20%">
+            <XAxis dataKey="lands" tick={CHART_TICK_STYLE} tickLine={false} axisLine={false} interval={0} />
             <YAxis hide />
             <RechartsTooltip
               cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
@@ -99,6 +97,12 @@ function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
                 const isKeepable = d.lands >= KEEPABLE_MIN && d.lands <= KEEPABLE_MAX;
                 return <Cell key={d.lands} fill={isKeepable ? KEEPABLE_COLOR : OTHER_COLOR} />;
               })}
+              <LabelList
+                dataKey="prob"
+                position="top"
+                {...CHART_VALUE_STYLE}
+                formatter={(value) => percent(Number(value))}
+              />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -107,8 +111,6 @@ function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
     </div>
   );
 }
-
-const percent = (value: number): string => `${Math.round(value * 100)}%`;
 
 /** Score band → gauge colour: success, then ink (not blue, which means mana), warning, danger. */
 function scoreColor(total: number): string {

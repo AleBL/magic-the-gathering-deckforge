@@ -5,6 +5,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip as RechartsTooltip,
   XAxis,
@@ -19,6 +20,7 @@ import {
   CHART_GRID_PROPS,
   CHART_SEQUENTIAL,
   CHART_TICK_STYLE,
+  CHART_VALUE_STYLE,
   MANA_CHART_COLOR,
   ManaColorKey
 } from './chartTheme';
@@ -38,16 +40,27 @@ interface ManaTickProps {
   x?: string | number;
   y?: string | number;
   payload?: { value: string };
+  colorLabels: Record<string, ColorLabel>;
 }
 
-function ManaSvgTick({ x = 0, y = 0, payload }: ManaTickProps) {
+function ManaSvgTick({ x = 0, y = 0, payload, colorLabels }: ManaTickProps) {
   if (!payload?.value) return null;
   const symbol = `{${payload.value}}`;
   const url = getSymbolUrl(symbol);
   const size = 20;
   const nx = Number(x);
   const ny = Number(y);
-  return <image href={url} x={nx - size} y={ny - size / 2} width={size} height={size} aria-label={symbol} />;
+  return (
+    <image
+      href={url}
+      x={nx - size}
+      y={ny - size / 2}
+      width={size}
+      height={size}
+      role="img"
+      aria-label={colorLabels[payload.value]?.name}
+    />
+  );
 }
 
 export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPanelProps) {
@@ -84,7 +97,7 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
               <BarChart
                 data={chartData}
                 layout="vertical"
-                margin={{ top: 8, right: 12, left: 4, bottom: 8 }}
+                margin={{ top: 8, right: 28, left: 4, bottom: 8 }}
                 barCategoryGap="28%"
                 barGap={2}
               >
@@ -93,7 +106,7 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
                 <YAxis
                   type="category"
                   dataKey="color"
-                  tick={(props) => <ManaSvgTick {...props} />}
+                  tick={(props) => <ManaSvgTick {...props} colorLabels={colorLabels} />}
                   tickLine={false}
                   axisLine={false}
                   width={28}
@@ -135,8 +148,11 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
                   {chartData.map((entry) => (
                     <Cell key={entry.color} fill={MANA_CHART_COLOR[entry.color]} />
                   ))}
+                  <LabelList dataKey="pips" position="right" {...CHART_VALUE_STYLE} />
                 </Bar>
-                <Bar dataKey="lands" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16} fill={LANDS_COLOR} />
+                <Bar dataKey="lands" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16} fill={LANDS_COLOR}>
+                  <LabelList dataKey="lands" position="right" {...CHART_VALUE_STYLE} />
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </ChartFrame>

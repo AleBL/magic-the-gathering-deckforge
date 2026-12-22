@@ -304,25 +304,22 @@ html.dark {
   /* MTG mana-color identity — fixed W/U/B/R/G/C mapping, always
      paired with the mana-symbol icon so identity never rests on
      hue alone (colorblind-safe by construction). */
-  --chart-mana-w: #eda100;
-  --chart-mana-u: #2a78d6;
-  --chart-mana-b: #4a3aa7;
-  --chart-mana-r: #e34948;
-  --chart-mana-g: #008300;
+  --chart-mana-w: #b67b0a;
+  --chart-mana-u: #4292f8;
+  --chart-mana-b: #7239aa;
+  --chart-mana-r: #ba1922;
+  --chart-mana-g: #3ea37c;
   --chart-mana-c: #898781;
 }
 
 html.dark {
-  /* --chart-mana-b uses #7c3aed here, not the light mode's #4a3aa7:
-     the palette's stock dark violet (#9085e9) sits at ΔE 2.5 from
-     dark blue under protanopia simulation (validate_palette.js),
-     well under the CVD floor since W/U/B/R/G are always adjacent in
-     Magic's canonical color-wheel order. #7c3aed clears ΔE 23.6. */
-  --chart-mana-w: #c98500;
-  --chart-mana-u: #3987e5;
-  --chart-mana-b: #7c3aed;
-  --chart-mana-r: #e66767;
-  --chart-mana-g: #008300;
+  /* Their own values, not the light ones dimmed: checked with validate_palette.js against this
+     surface, the closest neighbours under simulated colour blindness stay at ΔE 9.3 (8 is the floor). */
+  --chart-mana-w: #c09310;
+  --chart-mana-u: #639fe7;
+  --chart-mana-b: #8c5dfc;
+  --chart-mana-r: #e4273e;
+  --chart-mana-g: #0b8359;
   --chart-mana-c: #898781;
 }
 

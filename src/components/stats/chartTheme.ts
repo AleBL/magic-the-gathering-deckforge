@@ -45,6 +45,14 @@ export const CHART_TICK_STYLE = {
   fontWeight: 500
 } as const;
 
+/** The figure at the end of a bar: a tooltip needs a pointer, and a touch has none. */
+export const CHART_VALUE_STYLE = {
+  offset: 6,
+  fill: 'var(--color-fg)',
+  fontSize: 14,
+  fontWeight: 600
+} as const;
+
 /** Shared CartesianGrid props. */
 export const CHART_GRID_PROPS = {
   stroke: CHART_GRID,

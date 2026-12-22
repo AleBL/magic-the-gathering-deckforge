@@ -51,8 +51,8 @@ test.describe('deck analysis', () => {
 
   test('the mana symbols chart names every colour and its legend uses the colours drawn', async ({ appPage }) => {
     await openAnalysis(appPage, 'Mana base');
-    await expect(appPage.locator('svg image[aria-label="{R}"]')).toBeVisible();
-    await expect(appPage.locator('svg image[aria-label="{W}"]')).toBeVisible();
+    await expect(appPage.locator('svg image[aria-label="Red"]')).toBeVisible();
+    await expect(appPage.locator('svg image[aria-label="White"]')).toBeVisible();
 
     // The deck has no blue card, and the dot was always blue.
     const dots = appPage.getByText('Symbols', { exact: true }).locator('xpath=preceding-sibling::span');

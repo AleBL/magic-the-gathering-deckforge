@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bar, BarChart, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from 'recharts';
 import { LuStar } from 'react-icons/lu';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { DeckStatistics } from '../../utils/deckStatistics';
 import { planBudgetCuts } from '../../utils/budgetPlanner';
 import { STORAGE_KEYS } from '../../constants/storage';
-import { CHART_BAR_RADIUS_HORIZONTAL, CHART_SEQUENTIAL, CHART_TICK_STYLE } from './chartTheme';
+import { CHART_BAR_RADIUS_HORIZONTAL, CHART_SEQUENTIAL, CHART_TICK_STYLE, CHART_VALUE_STYLE } from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import { formatPrice } from '../../utils/numberFormat';
 
@@ -114,7 +114,7 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
               <BarChart
                 data={chartData}
                 layout="vertical"
-                margin={{ top: 4, right: 12, left: 4, bottom: 4 }}
+                margin={{ top: 4, right: 76, left: 4, bottom: 4 }}
                 barCategoryGap="24%"
               >
                 <XAxis type="number" hide />
@@ -149,7 +149,14 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
                     );
                   }}
                 />
-                <Bar dataKey="price" fill={BAR_COLOR} radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16} />
+                <Bar dataKey="price" fill={BAR_COLOR} radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16}>
+                  <LabelList
+                    dataKey="price"
+                    position="right"
+                    {...CHART_VALUE_STYLE}
+                    formatter={(value) => formatPrice(Number(value), 'usd')}
+                  />
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </ChartFrame>

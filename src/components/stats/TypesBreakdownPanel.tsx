@@ -5,6 +5,7 @@ import {
   BarChart,
   BarRectangleItem,
   Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip as RechartsTooltip,
   XAxis,
@@ -12,7 +13,7 @@ import {
 } from 'recharts';
 import { LuReceipt } from 'react-icons/lu';
 import { DeckStatistics, StatFilter } from '../../utils/deckStatistics';
-import { CHART_BAR_RADIUS_HORIZONTAL, CHART_SEQUENTIAL, CHART_TICK_STYLE } from './chartTheme';
+import { CHART_BAR_RADIUS_HORIZONTAL, CHART_SEQUENTIAL, CHART_TICK_STYLE, CHART_VALUE_STYLE } from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
 
@@ -59,7 +60,7 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
             <BarChart
               data={chartData}
               layout="vertical"
-              margin={{ top: 4, right: 12, left: 4, bottom: 4 }}
+              margin={{ top: 4, right: 36, left: 4, bottom: 4 }}
               barCategoryGap="24%"
             >
               <XAxis type="number" hide allowDecimals={false} />
@@ -101,6 +102,7 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
                   const isOtherSelected = activeFilter?.type === 'type' && activeFilter.value !== entry.typeKey;
                   return <Cell key={entry.typeKey} fill={entry.color} fillOpacity={isOtherSelected ? 0.35 : 1} />;
                 })}
+                <LabelList dataKey="count" position="right" {...CHART_VALUE_STYLE} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
