@@ -1,7 +1,8 @@
-import React, { createContext, useContext, ReactNode, useState } from 'react';
+import React, { createContext, useContext, ReactNode, useMemo, useState } from 'react';
 import { usePlaytestSimulator } from '../../hooks/usePlaytestSimulator';
 import { Card } from '../../types/Card';
 import { PlaytestDragZone, PlaytestMenuZone, PlaytestPileZone, ScrySurveilType } from '../../types/Playtest';
+import { travel } from '../../utils/travel';
 
 type PlaytestState = ReturnType<typeof usePlaytestSimulator>;
 
@@ -86,8 +87,22 @@ export function PlaytestProvider({ children, deckCards, deckFormat, isOpen }: Pl
     return imageUris.normal || imageUris.large || '';
   };
 
+  const { handlePlayCard, handleDrawCard, handleReturnToHand, handleSendToGraveyard, handleSendToExile } = baseState;
+  // Kept between renders: the cards on the table are memoized on these.
+  const travellingMoves = useMemo(
+    () => ({
+      handlePlayCard: travel(handlePlayCard),
+      handleDrawCard: travel(handleDrawCard),
+      handleReturnToHand: travel(handleReturnToHand),
+      handleSendToGraveyard: travel(handleSendToGraveyard),
+      handleSendToExile: travel(handleSendToExile)
+    }),
+    [handlePlayCard, handleDrawCard, handleReturnToHand, handleSendToGraveyard, handleSendToExile]
+  );
+
   const value: ExtendedPlaytestState = {
     ...baseState,
+    ...travellingMoves,
     isLogOpen,
     setIsLogOpen,
     isShortcutsOpen,

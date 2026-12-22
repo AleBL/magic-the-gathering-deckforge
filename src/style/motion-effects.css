@@ -383,3 +383,19 @@ html[data-visual-effects='off'] .deck-added-pill-slot {
 body:has(.toast-stack > *) .deck-added-pill-slot {
   bottom: 6rem;
 }
+
+/* The playtest's cards slide between the hand, the table and the piles (utils/travel.ts). The rest
+   of the page does not fade, and the table takes a click while they move. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-out);
+}

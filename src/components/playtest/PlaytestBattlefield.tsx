@@ -8,6 +8,7 @@ import { Card } from '../../types/Card';
 import { PlaytestCard, PlaytestDragData } from '../../types/Playtest';
 import { PLAYTEST_CARD_SIZE_CLASSES, PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX } from '../../constants';
 import { clampMenuYToViewport } from '../../utils/contextMenuPosition';
+import { travelName } from '../../utils/travel';
 
 const PlaytestBattlefieldCard = memo(
   ({
@@ -35,6 +36,7 @@ const PlaytestBattlefieldCard = memo(
     return (
       <div
         className="group relative transition duration-300 flex items-center justify-center"
+        style={{ viewTransitionName: travelName(playtestId) }}
         draggable
         onDragStart={(event) => {
           event.dataTransfer.setData('text/plain', JSON.stringify({ id: playtestId, source: 'battlefield' }));

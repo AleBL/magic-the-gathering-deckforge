@@ -4,6 +4,7 @@ import cardBack from '../../assets/card-back.svg';
 import { usePlaytestContext } from './PlaytestContext';
 import { PlaytestDragData } from '../../types/Playtest';
 import { PLAYTEST_PILE_SIZE_CLASSES } from '../../constants';
+import { travelName } from '../../utils/travel';
 
 export function PlaytestLibraryGraveyard() {
   const { t } = useTranslation();
@@ -75,6 +76,7 @@ export function PlaytestLibraryGraveyard() {
           <>
             <img
               src={library[0].isFaceDown !== false ? cardBack : getCardImageUrl(library[0].card)}
+              style={{ viewTransitionName: travelName(library[0].playtestId) }}
               alt={library[0].isFaceDown !== false ? 'MTG Card Back' : library[0].card.name}
               className="absolute inset-1.5 w-[calc(100%-12px)] h-[calc(100%-12px)] object-cover rounded-[10px]"
             />
@@ -133,6 +135,7 @@ export function PlaytestLibraryGraveyard() {
           <>
             <img
               src={getCardImageUrl(graveyard[0].card)}
+              style={{ viewTransitionName: travelName(graveyard[0].playtestId) }}
               alt="Graveyard Top"
               className="w-full h-full object-cover rounded-2xl opacity-40 group-hover:opacity-30 transition"
               loading="lazy"
@@ -193,6 +196,7 @@ export function PlaytestLibraryGraveyard() {
           <>
             <img
               src={getCardImageUrl(exile[0].card)}
+              style={{ viewTransitionName: travelName(exile[0].playtestId) }}
               alt="Exile Top"
               className="w-full h-full object-cover rounded-2xl opacity-40 group-hover:opacity-30 transition grayscale"
               loading="lazy"

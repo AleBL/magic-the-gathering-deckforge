@@ -69,6 +69,19 @@ describe('usePlaytestSimulator', () => {
     expect(result.current.battlefield.some((c) => c.playtestId === cardId)).toBe(true);
   });
 
+  // A move waits for its slide, so a second press can reach the handler of an older render.
+  it('plays a card once when it is pressed again before the table is redrawn', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
+    act(() => result.current.startSimulation());
+
+    const cardId = result.current.hand[0].playtestId;
+    const { handlePlayCard } = result.current;
+    act(() => handlePlayCard(cardId));
+    act(() => handlePlayCard(cardId));
+
+    expect(result.current.battlefield.filter((c) => c.playtestId === cardId)).toHaveLength(1);
+  });
+
   it('sends an instant or a sorcery to the graveyard instead of the battlefield', () => {
     const spells = Array.from({ length: 10 }, (_, i) =>
       makeCard({ id: `spell-${i}`, name: `Spell ${i}`, type_line: i % 2 ? 'Sorcery' : 'Instant' })

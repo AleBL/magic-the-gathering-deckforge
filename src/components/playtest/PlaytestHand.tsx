@@ -10,6 +10,7 @@ import { isLandCard } from '../../utils/deckStatistics';
 import { clampMenuYToViewport } from '../../utils/contextMenuPosition';
 import { CardHoverZoom } from '../card/CardHoverZoom';
 import type { CardHoverHandler } from '../card/CardGrid';
+import { travelName } from '../../utils/travel';
 
 const PlaytestHandCard = memo(
   ({
@@ -35,7 +36,7 @@ const PlaytestHandCard = memo(
     const { playtestId, card } = playtestCard;
 
     return (
-      <div className="group relative">
+      <div className="group relative" style={{ viewTransitionName: travelName(playtestId) }}>
         <div
           role="button"
           tabIndex={0}
