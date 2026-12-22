@@ -11,6 +11,8 @@ import {
   LuSquareCheck
 } from 'react-icons/lu';
 import type { BinderLayout } from './CollectionBinderView';
+import { SegmentedControl } from '../ui/SegmentedControl';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 export type CollectionViewMode = 'grid' | 'list' | 'binder' | 'checklist' | 'bySet';
@@ -21,6 +23,11 @@ export type CollectionViewMode = 'grid' | 'list' | 'binder' | 'checklist' | 'byS
  * there rather than offered and disappointing.
  */
 const BINDER_MIN_WIDTH = '(min-width: 640px)';
+
+/** From here the header has room for the five views side by side; below, they are in the menu. */
+const ALL_VIEWS_MIN_WIDTH = '(min-width: 1400px)';
+
+const BINDER_LAYOUTS: BinderLayout[] = ['3x3', '2x2'];
 
 interface CollectionViewOptionsProps {
   viewMode: CollectionViewMode;
@@ -45,6 +52,8 @@ export function CollectionViewOptions({
   const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const canUseBinder = useMediaQuery(BINDER_MIN_WIDTH);
+  const showsAllViews = useMediaQuery(ALL_VIEWS_MIN_WIDTH);
+  useEscapeKey(() => setIsOpen(false), isOpen);
 
   // Falling back rather than rendering three unreadable columns if the window shrinks.
   useLayoutEffect(() => {
@@ -78,6 +87,36 @@ export function CollectionViewOptions({
   ).filter((entry) => entry.mode !== 'binder' || canUseBinder);
 
   const activeLabel = modes.find((entry) => entry.mode === viewMode)?.label ?? t('common.viewMode');
+
+  if (showsAllViews) {
+    return (
+      <div className="flex items-center gap-2">
+        {viewMode === 'binder' ? (
+          <SegmentedControl
+            ariaLabel={t('collection.binderLayout')}
+            value={binderLayout}
+            onChange={onBinderLayoutChange}
+            options={BINDER_LAYOUTS.map((layout) => ({ value: layout, label: layout }))}
+            optionClassName="min-h-9 px-3 text-sm"
+          />
+        ) : null}
+        <SegmentedControl
+          ariaLabel={t('common.viewMode')}
+          value={viewMode}
+          onChange={setViewMode}
+          options={modes.map(({ mode, label, icon: Icon }) => ({
+            value: mode,
+            label: (
+              <>
+                <Icon aria-hidden="true" className="text-gilt max-2xl:hidden" /> {label}
+              </>
+            )
+          }))}
+          optionClassName="min-h-9 gap-1.5 px-3 text-sm"
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="relative inline-block text-left">
@@ -139,7 +178,7 @@ export function CollectionViewOptions({
                   <div className="space-y-2">
                     <span className="display-settings-section-label">{t('collection.binderLayout')}</span>
                     <div className="grid grid-cols-2 gap-1.5">
-                      {(['3x3', '2x2'] as const).map((option) => (
+                      {BINDER_LAYOUTS.map((option) => (
                         <button
                           key={option}
                           type="button"

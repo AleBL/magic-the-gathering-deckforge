@@ -247,7 +247,7 @@ function CollectionManager() {
                   className={`text-xs shrink-0 transition-transform duration-200 ${areToolsOpen ? '' : 'rotate-180'}`}
                 />
                 {/* Named at every width: a bare chevron did not say what it opened. The full
-                    "Show/Hide filters" stays the accessible name and the tooltip. */}
+                    "Show/Hide…" stays the accessible name and the tooltip. */}
                 <span className="truncate">{t('collection.toolsLabel')}</span>
               </button>
             </div>

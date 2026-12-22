@@ -6,6 +6,16 @@ const openViewMenu = async (page: import('@playwright/test').Page) => {
   await page.locator('.display-settings-btn').first().click();
 };
 
+/** From 1400px every view is in sight; below that they fold behind one button. */
+const pickView = async (page: import('@playwright/test').Page, name: string) => {
+  if (page.viewportSize()!.width >= 1400) {
+    await page.getByRole('radio', { name, exact: true }).click();
+    return;
+  }
+  await openViewMenu(page);
+  await page.getByRole('button', { name, exact: true }).click();
+};
+
 /**
  * Guards the Phase 1 fix. Before it, the collection rendered every entry: 5,000 cards
  * meant 95,000 DOM nodes, 5,000 IndexedDB reads and ~426 ms scroll frames.
@@ -225,25 +235,21 @@ test.describe('collection view modes', () => {
   test('switches between grid, list and binder', async ({ appPage }) => {
     await openCollection(appPage, 40);
 
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'List', exact: true }).click();
+    await pickView(appPage, 'List');
     await expect(appPage.getByRole('table')).toBeVisible();
     await expect(appPage.locator(CARD_SELECTOR)).toHaveCount(0);
 
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'Binder', exact: true }).click();
+    await pickView(appPage, 'Binder');
     await expect(appPage.getByRole('table')).toHaveCount(0);
     await expect(appPage.locator('[data-binder-page]').first()).toBeVisible();
 
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'Grid', exact: true }).click();
+    await pickView(appPage, 'Grid');
     await expect(appPage.locator(CARD_SELECTOR).first()).toBeVisible();
   });
 
   test('the list sorts by a column and reverses on a second click', async ({ appPage }) => {
     await openCollection(appPage, 40);
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'List', exact: true }).click();
+    await pickView(appPage, 'List');
 
     const firstCell = () => appPage.locator('tbody tr').first().locator('td').first().innerText();
     const ascending = await firstCell();
@@ -256,8 +262,7 @@ test.describe('collection view modes', () => {
 
   test('a row opens the card detail, since the list has no card to click', async ({ appPage }) => {
     await openCollection(appPage, 20);
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'List', exact: true }).click();
+    await pickView(appPage, 'List');
 
     await appPage.locator('tbody tr').first().click();
 
@@ -276,8 +281,7 @@ test.describe('collection checklist view', () => {
     await page.reload();
     await page.getByRole('button', { name: 'Collection' }).click();
     await expect(page.locator(CARD_SELECTOR).first()).toBeVisible();
-    await openViewMenu(page);
-    await page.getByRole('button', { name: 'Checklist', exact: true }).click();
+    await pickView(page, 'Checklist');
   };
 
   test('lists every card in one thin row each', async ({ appPage }) => {
@@ -327,8 +331,7 @@ test.describe('collection by-set view', () => {
     await appPage.reload();
     await appPage.getByRole('button', { name: 'Collection' }).click();
     await expect(appPage.locator(CARD_SELECTOR).first()).toBeVisible();
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'By set', exact: true }).click();
+    await pickView(appPage, 'By set');
 
     const sections = appPage.locator('section');
     await expect(sections.first()).toBeVisible();
@@ -358,8 +361,7 @@ test.describe('collection binder view', () => {
     await page.reload();
     await page.getByRole('button', { name: 'Collection' }).click();
     await expect(page.locator(CARD_SELECTOR).first()).toBeVisible();
-    await openViewMenu(page);
-    await page.getByRole('button', { name: 'Binder', exact: true }).click();
+    await pickView(page, 'Binder');
   };
 
   test('pages through the binder', async ({ appPage }) => {
@@ -408,8 +410,7 @@ test.describe('collection binder view', () => {
   test('2x2 gives four pockets a sheet', async ({ appPage }) => {
     await openBinder(appPage, 20);
 
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: '2x2', exact: true }).click();
+    await pickView(appPage, '2x2');
 
     const pockets = await appPage.evaluate(() =>
       [...document.querySelectorAll('[data-binder-page]')].map((page) => page.children.length)
@@ -435,13 +436,22 @@ test.describe('collection toolbar layout', () => {
   };
 
   test('the view dropdown stays inside the viewport', async ({ appPage }) => {
-    await openTab(appPage, 1440);
+    await openTab(appPage, 1280);
     await openViewMenu(appPage);
 
     const box = await appPage.locator('.display-settings-dropdown').boundingBox();
     expect(box, 'the dropdown did not open').not.toBeNull();
     expect(box!.x, 'the dropdown starts off the left edge').toBeGreaterThanOrEqual(0);
-    expect(box!.x + box!.width, 'the dropdown runs past the right edge').toBeLessThanOrEqual(1441);
+    expect(box!.x + box!.width, 'the dropdown runs past the right edge').toBeLessThanOrEqual(1281);
+  });
+
+  test('Escape closes the view dropdown', async ({ appPage }) => {
+    await openTab(appPage, 1280);
+    await openViewMenu(appPage);
+    await expect(appPage.locator('.display-settings-dropdown')).toBeVisible();
+
+    await appPage.keyboard.press('Escape');
+    await expect(appPage.locator('.display-settings-dropdown')).toBeHidden();
   });
 
   // One row of tools: the filters, the name search taking the free width, the set and the card
@@ -535,39 +545,37 @@ test.describe('collection tools panel', () => {
   test('hides the summary and filters, and brings them back', async ({ appPage }) => {
     await openTab(appPage);
 
-    const toggle = appPage.getByRole('button', { name: /Hide filters/i });
+    const toggle = appPage.getByRole('button', { name: /Hide summary and search/i });
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeVisible();
 
     await toggle.click();
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeHidden();
     await expect(appPage.getByText(/Total cards/i)).toBeHidden();
 
-    await appPage.getByRole('button', { name: /Show filters/i }).click();
+    await appPage.getByRole('button', { name: /Show summary and search/i }).click();
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeVisible();
   });
 
   /** Collapsing must not strand anyone inside the binder with no way back to the grid. */
   test('the view picker stays reachable while collapsed', async ({ appPage }) => {
     await openTab(appPage);
-    await appPage.getByRole('button', { name: /Hide filters/i }).click();
+    await appPage.getByRole('button', { name: /Hide summary and search/i }).click();
 
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'Binder', exact: true }).click();
+    await pickView(appPage, 'Binder');
     await expect(appPage.locator('[data-binder-page]').first()).toBeVisible();
 
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'Grid', exact: true }).click();
+    await pickView(appPage, 'Grid');
     await expect(appPage.locator(CARD_SELECTOR).first()).toBeVisible();
   });
 
   test('the choice survives a reload', async ({ appPage }) => {
     await openTab(appPage);
-    await appPage.getByRole('button', { name: /Hide filters/i }).click();
+    await appPage.getByRole('button', { name: /Hide summary and search/i }).click();
 
     await appPage.reload();
     await appPage.getByRole('button', { name: 'Collection' }).click();
 
-    await expect(appPage.getByRole('button', { name: /Show filters/i })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: /Show summary and search/i })).toBeVisible();
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeHidden();
   });
 });
