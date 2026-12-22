@@ -207,7 +207,7 @@ function CardItem({
       {isDetailOpen && (
         <CardDetailModal
           card={card}
-          imageUrl={imageUrl}
+          imageUrl={getCardItemImageUrl(card, 'medium')}
           onAddToDeck={onAddToDeck}
           onAddTokenToDeck={onAddTokenToDeck}
           onClose={() => setIsDetailOpen(false)}
