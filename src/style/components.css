@@ -1644,6 +1644,44 @@ html.dark .deck-header-cover {
   @apply block min-h-[24rem] w-full max-w-[75ch] resize-y rounded-lg border border-line-strong bg-surface-1 px-5 py-4 font-book text-[length:calc(18px*var(--text-k,1))] leading-relaxed text-fg outline-none placeholder:text-fg-muted focus-visible:ring-2 focus-visible:ring-focus;
 }
 
+/* The playtest's piles on a phone: three buttons on one line, and the table gets their height. */
+@media (max-width: 639px) {
+  .playtest-piles {
+    @apply gap-2 border-0 p-0;
+  }
+
+  .playtest-pile {
+    @apply aspect-auto h-12 w-auto min-w-0 flex-auto flex-row gap-1 rounded-lg border border-solid border-line-strong bg-surface-1 px-1.5;
+  }
+
+  .playtest-pile-card {
+    @apply static h-7 w-auto shrink-0 rounded-[3px] opacity-100;
+  }
+
+  .playtest-pile-label {
+    @apply static min-w-0 flex-row gap-1.5 bg-transparent p-0 text-sm font-medium text-fg shadow-none backdrop-blur-none;
+  }
+
+  .playtest-pile span {
+    @apply text-sm font-medium;
+  }
+
+  .playtest-pile > svg {
+    @apply mb-0;
+  }
+
+  /* The card on top already says the pile is not empty. */
+  .playtest-pile-card ~ .playtest-pile-label > svg {
+    display: none;
+  }
+
+  .playtest-pile-count {
+    @apply static h-auto w-auto border-0 bg-transparent text-base text-gilt shadow-none;
+    font-family: var(--font-display);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+}
+
 /* A playtest hand card. From lg the table fits the window, so the hand gives way to the
    battlefield on a short one: at 1024x768 fixed 136px cards left the battlefield about 90px.
    It takes 142px at 1440x900 and shrinks with the height below that. The width lives on
