@@ -43,8 +43,7 @@ test.describe('DeckPreview — working deck branch', () => {
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'My Decks' }).click();
 
-    // Only the working-deck branch has this; the saved branch always has cards.
-    await expect(appPage.getByText(/add cards|no cards/i).first()).toBeVisible();
+    await expect(appPage.getByText('Your decks live here')).toBeVisible();
   });
 });
 

@@ -96,6 +96,8 @@ function CollectionManager() {
   const [detailCard, setDetailCard] = useState<Card | null>(null);
 
   const { entries, visibleEntries, summary, isLoading } = useCollection(view, filters);
+  // Nothing owned yet: totals, filters and views of nothing only stood before the way to start.
+  const isFirstVisit = view === 'owned' && !isLoading && summary.uniquePrintings === 0;
   const currency = useCollectionSettings((state) => state.currency);
   const setCurrency = useCollectionSettings((state) => state.setCurrency);
   const { isImporting, importProgress, exportCsv, importCsv } = useCollectionImportExport(entries);
@@ -194,7 +196,13 @@ function CollectionManager() {
             {/* Below lg: three equal compact buttons filling the row. The view picker lives
                 here rather than in the filter panel, so collapsing the panel cannot strand
                 someone inside the binder with no way back to the grid. */}
-            <div className="grid grid-cols-3 gap-2 w-full md:flex md:w-auto md:ml-auto md:items-center lg:ml-0 lg:pb-2">
+            <div
+              className={
+                isFirstVisit
+                  ? 'hidden'
+                  : `grid grid-cols-3 gap-2 w-full md:flex md:w-auto md:ml-auto md:items-center lg:ml-0 lg:pb-2 ${isLoading ? 'invisible' : ''}`
+              }
+            >
               {/* Import, export and clearing share one menu: the destructive one is out of the
                   toolbar (DESIGN.md) and still asks, naming how much it deletes. */}
               <MenuButton
@@ -320,7 +328,11 @@ function CollectionManager() {
 
           {/* Summary and filters collapse together: they are the "set up what I am looking at"
               block, and the binder wants that height for pockets. */}
-          <div id="collection-tools" className={areToolsOpen ? 'flex flex-col gap-4' : 'hidden'}>
+          {/* While loading they only keep their place: a first visit has none of them to show. */}
+          <div
+            id="collection-tools"
+            className={areToolsOpen && !isFirstVisit ? `flex flex-col gap-4 ${isLoading ? 'invisible' : ''}` : 'hidden'}
+          >
             {/* The totals and "Add cards" on one line; the quick add itself opens in a sheet. */}
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7">
               <div className="sm:flex-auto">
@@ -441,6 +453,14 @@ function CollectionManager() {
                 <CollectionBinderView entries={displayedEntries} onSelectCard={setDetailCard} layout={binderLayout} />
               )}
             </>
+          ) : isFirstVisit ? (
+            <EmptyState
+              icon={<LuPackageOpen />}
+              title={t('collection.firstVisitTitle')}
+              description={t('collection.firstVisitHint')}
+              action={{ label: t('collection.addCards'), onClick: () => setIsQuickAddOpen(true) }}
+              secondaryActions={[{ label: t('collection.importCsv'), onClick: () => fileInputRef.current?.click() }]}
+            />
           ) : (
             <EmptyState
               icon={view === 'wishlist' ? <LuBookmark /> : <LuPackageOpen />}

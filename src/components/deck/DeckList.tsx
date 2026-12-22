@@ -208,7 +208,7 @@ function DeckList({
               <LuLayers className="text-xl text-accent" />
             </div>
             <p className="text-sm font-semibold text-fg mb-1">{t('deck.noSavedDecks')}</p>
-            <p className="text-xs text-fg-muted">{t('deck.addCardsMessage')}</p>
+            <p className="text-xs text-fg-muted">{t('deck.noSavedDecksHint')}</p>
           </div>
         ) : visibleDecks.length === 0 ? (
           <p className="py-6 text-center text-sm text-fg-muted">{t('deck.noDecksMatch')}</p>
