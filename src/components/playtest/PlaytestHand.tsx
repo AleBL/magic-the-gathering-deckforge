@@ -6,6 +6,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { Card } from '../../types/Card';
 import { PlaytestCard, PlaytestDragData } from '../../types/Playtest';
 import { PLAYTEST_HAND_CARD_SIZE_CLASSES, PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX } from '../../constants';
+import { isLandCard } from '../../utils/deckStatistics';
 import { clampMenuYToViewport } from '../../utils/contextMenuPosition';
 import { CardHoverZoom } from '../card/CardHoverZoom';
 import type { CardHoverHandler } from '../card/CardGrid';
@@ -146,10 +147,14 @@ export function PlaytestHand() {
     handleToggleCardSelection,
     setContextMenu,
     isMulliganPhase,
+    isHandOffered,
+    handleMulligan,
+    handleKeepHand,
     selectedToBottom,
     getCardImageUrl,
     setSelectedDetailCard
   } = usePlaytestContext();
+  const landCount = hand.filter(({ card }) => isLandCard(card)).length;
 
   // The card the mouse rests on opens large beside the pointer, as in the search: a hand
   // card's text cannot be read at its size, and reading it meant playing or opening it.
@@ -190,11 +195,28 @@ export function PlaytestHand() {
         }
       }}
     >
-      <div className="flex items-center justify-between gap-3 select-none">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 select-none">
         <span className="font-display text-[16px] tracking-[0.05em] text-accent">
           {t('playtest.hand')} ({hand.length})
         </span>
-        {!isMulliganPhase && hand.length > 0 ? (
+        {isHandOffered ? (
+          <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 text-sm text-fg-secondary">
+            <p>
+              {t('playtest.openingHand', {
+                lands: t('playtest.openingHandLands', { count: landCount }),
+                spells: t('playtest.openingHandSpells', { count: hand.length - landCount })
+              })}
+            </p>
+            <div className="flex gap-2">
+              <button type="button" className="secondary-button min-h-9 px-4 text-sm" onClick={handleMulligan}>
+                {t('playtest.mulligan')}
+              </button>
+              <button type="button" className="primary-button min-h-9 px-4 text-sm" onClick={handleKeepHand}>
+                {t('playtest.keepHand')}
+              </button>
+            </div>
+          </div>
+        ) : !isMulliganPhase && hand.length > 0 ? (
           <span className="text-xs text-fg-secondary">
             {t(isCoarse ? 'playtest.tapCardHint' : 'playtest.clickCardHint')}
           </span>

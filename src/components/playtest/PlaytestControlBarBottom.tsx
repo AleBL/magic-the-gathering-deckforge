@@ -88,6 +88,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
     handleMulligan,
     startSimulation,
     isMulliganPhase,
+    isHandOffered,
     library,
     battlefield,
     graveyard,
@@ -128,14 +129,15 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           type="button"
           onClick={() => handleNextTurn()}
           disabled={isMulliganPhase}
-          className="primary-button min-h-11 px-6 text-base gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+          // One primary at a time: while the hand's question is open, keeping it is the action.
+          className={`${isHandOffered ? 'secondary-button' : 'primary-button'} min-h-11 px-6 text-base gap-2 disabled:opacity-40 disabled:cursor-not-allowed`}
           title={`${t('playtest.nextTurn')} (T)`}
         >
           <LuArrowRight className="text-sm" />
           {t('playtest.nextTurn')}
           <kbd
             aria-hidden="true"
-            className="hidden sm:inline-flex pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-on-primary/60 text-xs font-medium leading-none text-on-primary"
+            className="hidden sm:inline-flex pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-current/60 text-xs font-medium leading-none"
           >
             T
           </kbd>

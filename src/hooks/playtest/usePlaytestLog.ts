@@ -6,8 +6,8 @@ export type LogAction = (text: string) => void;
 /** Logs a life change; `describe` writes the line for a run from `from` to `to`. */
 export type LogLife = (from: number, to: number, describe: (from: number, to: number) => string) => void;
 
-const nowLabel = (): string =>
-  new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+/** "21:27" in every language; `[]` followed the system, and wrote "09:27:57 PM" in Portuguese. */
+const nowLabel = (): string => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 export function usePlaytestLog() {
   const [gameLog, setGameLog] = useState<LogEntry[]>([]);

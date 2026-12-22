@@ -110,7 +110,7 @@ test.describe('playtest layout', () => {
 
     // There is now a game to lose, so closing asks first. The first Escape closes the log.
     await appPage.keyboard.press('Escape');
-    await expect(simulator.getByRole('button', { name: 'Clear log' })).toBeHidden();
+    await expect(simulator.getByRole('button', { name: 'Clear', exact: true })).toBeHidden();
     await appPage.keyboard.press('Escape');
     await expect(appPage.getByRole('dialog', { name: 'Close the playtest?' })).toBeVisible();
   });

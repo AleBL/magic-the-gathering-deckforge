@@ -11,11 +11,13 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
   const { hand, setHand, setLibrary, resetZones } = zones;
   const [mulligans, setMulligans] = useState(0);
   const [isMulliganPhase, setIsMulliganPhase] = useState(false);
+  const [hasKeptHand, setHasKeptHand] = useState(false);
   const [selectedToBottom, setSelectedToBottom] = useState<Set<string>>(new Set());
 
   const resetMulligan = useCallback(() => {
     setMulligans(0);
     setIsMulliganPhase(false);
+    setHasKeptHand(false);
     setSelectedToBottom(new Set());
   }, []);
 
@@ -61,6 +63,7 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
       ...cardsToBottom.map((item) => ({ ...item, isFaceDown: true }))
     ]);
     setIsMulliganPhase(false);
+    setHasKeptHand(true);
     setSelectedToBottom(new Set());
 
     logAction(t('playtest.keptHandLog', { count: OPENING_HAND_SIZE - mulligans }));
@@ -68,6 +71,7 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
 
   const handleKeepHand = () => {
     setIsMulliganPhase(false);
+    setHasKeptHand(true);
     setSelectedToBottom(new Set());
     logAction(t('playtest.keptHandLog', { count: OPENING_HAND_SIZE - mulligans }));
   };
@@ -75,6 +79,7 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
   return {
     mulligans,
     isMulliganPhase,
+    hasKeptHand,
     selectedToBottom,
     handleMulligan,
     handleToggleCardSelection,

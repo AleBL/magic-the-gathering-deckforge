@@ -393,6 +393,29 @@ describe('usePlaytestSimulator — the London mulligan', () => {
     expect(result.current.isMulliganPhase).toBe(true);
   });
 
+  it('offers the hand until it is kept, and again in a new game', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
+    act(() => result.current.startSimulation());
+    expect(result.current.isHandOffered).toBe(true);
+
+    act(() => result.current.handleKeepHand());
+    expect(result.current.isHandOffered).toBe(false);
+
+    act(() => result.current.startSimulation());
+    expect(result.current.isHandOffered).toBe(true);
+  });
+
+  it('takes a card played or drawn as the answer', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
+    act(() => result.current.startSimulation());
+    act(() => result.current.handleDrawCard());
+    expect(result.current.isHandOffered).toBe(false);
+
+    act(() => result.current.startSimulation());
+    act(() => result.current.handlePlayCard(result.current.hand[0].playtestId));
+    expect(result.current.isHandOffered).toBe(false);
+  });
+
   it('keeps the seven as dealt when the hand is kept outright', () => {
     const result = afterOneMulligan();
 
