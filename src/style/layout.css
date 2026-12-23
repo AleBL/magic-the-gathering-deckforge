@@ -270,7 +270,8 @@ html.dark .panel-header-sticky {
 }
 
 .card-detail-image {
-  @apply rounded-lg w-full max-w-[280px] md:max-w-full max-h-[40vh] md:max-h-[500px] lg:max-h-[min(600px,calc(90vh-330px))] object-contain shadow-md;
+  aspect-ratio: auto 5 / 7;
+  @apply rounded-[4.75%/3.4%] w-full max-w-[280px] md:max-w-full max-h-[40vh] md:max-h-[500px] lg:max-h-[min(600px,calc(90vh-330px))] object-contain shadow-md;
 }
 
 /* A split card turned on its side: the box takes the landscape shape and the art, laid upright in

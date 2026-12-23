@@ -1447,7 +1447,7 @@ html.dark .deck-header-cover {
 
 @container (min-width: 22rem) {
   .legality-line {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 9rem 1fr;
   }
 }
 
