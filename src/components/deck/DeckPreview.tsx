@@ -43,6 +43,8 @@ interface DeckPreviewProps {
   cardSize: CardSize;
   editingDeckId: string | null;
   editingDeckNotes?: string;
+  /** The edited deck's chosen cover, as last stored. */
+  editingCover?: Pick<Deck, 'coverCardId' | 'coverFocus'>;
   onUpdateNotes?: (notes: string) => void;
   onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
   onLoadDeckToEdit: (
@@ -114,6 +116,7 @@ function DeckPreview({
   cardSize,
   editingDeckId,
   editingDeckNotes = '',
+  editingCover,
   onUpdateNotes,
   onUpdateCardZone,
   onLoadDeckToEdit,
@@ -344,6 +347,7 @@ function DeckPreview({
             isEditing={Boolean(editingDeckId)}
             cardCount={activeCards.length}
             deckName={editingDeckName}
+            cover={{ ...editingCover, cards: activeCards }}
           />
         )
       }

@@ -11,6 +11,7 @@ import { FormatChip } from './FormatChip';
 import { coverCrop, resolveDeckCoverArt } from '../../utils/deckCover';
 import { requiredDeckSize } from '../../utils/deckValidator';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
+import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { ColorPips } from './ColorPips';
 
 /**
@@ -164,15 +165,29 @@ interface WorkingDeckHeaderProps {
   cardCount: number;
   /** The open deck's name; the header shows it instead of a bare card count. */
   deckName?: string;
+  /** What the edited deck's cover is resolved from. */
+  cover?: Pick<Deck, 'cards' | 'coverCardId' | 'coverFocus'>;
 }
 
 /** The deck being built: either editing a saved deck, or an unnamed temporary one. */
-export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDeckHeaderProps) {
+export function WorkingDeckHeader({ isEditing, cardCount, deckName, cover }: WorkingDeckHeaderProps) {
   const { t } = useTranslation();
+  const coverArt = cover && resolveDeckCoverArt(cover);
 
   if (isEditing) {
     return (
       <>
+        {coverArt ? (
+          <button
+            type="button"
+            className="deck-edit-cover"
+            onClick={() => dispatchPendingAction('cover-selected-deck')}
+            title={t('deck.setCover')}
+            aria-label={t('deck.setCover')}
+          >
+            <img src={coverArt} alt="" style={coverCrop(cover.coverFocus)} />
+          </button>
+        ) : null}
         <div className="deck-edit-name flex min-w-0 items-center justify-between gap-3">
           <EditableDeckName name={deckName || t('deck.unnamedDeck')} />
           <FinishEditingButton className="shrink-0 max-lg:hidden" />

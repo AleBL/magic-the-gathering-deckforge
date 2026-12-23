@@ -43,6 +43,17 @@ test('a cover chosen for the open deck shows in its header and in the list, and 
   await expectGoblinGuide(appPage, HEADER, ENTRY);
 });
 
+test('the cover in the editor changes the cover', async ({ appPage }) => {
+  await openBurn(appPage);
+  await appPage.getByRole('button', { name: 'Edit', exact: true }).first().click();
+  await appPage.getByRole('button', { name: 'Set cover' }).click();
+  await chooseGoblinGuide(appPage);
+  await expectGoblinGuide(appPage, '.deck-edit-cover img');
+
+  await appPage.getByRole('button', { name: 'Done' }).first().click();
+  await expectGoblinGuide(appPage, HEADER, ENTRY);
+});
+
 // The header is tall for the art, and only its last strip stays over the cards.
 for (const viewport of [
   { width: 1440, height: 900 },

@@ -112,6 +112,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
   // the toolbar's own input lives inside a dropdown that is hidden below `sm`.
   const menuImportFileInputRef = useRef<HTMLInputElement>(null);
 
+  const editedDeck = savedDecks.find((deck) => deck.id === editingDeckId);
   const forgetEditedDeck = useSelectedDeckSync({ selectedDeck, setSelectedDeck, savedDecks, editingDeckId });
 
   // Import a deck handed over from a `?deck=` share link (see App). Consume the
@@ -440,6 +441,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
     },
     'cover-selected-deck': () => {
       if (selectedDeck) setDeckForCover(selectedDeck);
+      else if (editedDeck) setDeckForCover({ ...editedDeck, cards: currentDeck });
     },
     'tag-selected-deck': () => {
       if (selectedDeck) setDeckForTags(selectedDeck);
@@ -486,6 +488,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
       cardSize={cardSize}
       editingDeckId={editingDeckId}
       editingDeckNotes={editingDeckNotes}
+      editingCover={editedDeck}
       onUpdateNotes={onUpdateNotes}
       onUpdateCardZone={onUpdateCardZone}
       onLoadDeckToEdit={handleLoadDeckToEdit}

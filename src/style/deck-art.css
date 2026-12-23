@@ -567,6 +567,30 @@
   }
 }
 
+/* ─── The editor's header: the cover beside the name, and a press on it changes it ─── */
+
+.panel-header-editing:has(.deck-edit-cover) {
+  grid-template-columns: 86px minmax(0, 1fr) auto;
+}
+
+.deck-edit-cover {
+  @apply h-16 w-[86px] cursor-pointer self-center overflow-hidden rounded outline-none focus-visible:ring-2 focus-visible:ring-focus;
+  grid-area: 1 / 1 / span 2;
+  border: 1px solid var(--color-gilt);
+}
+
+.deck-edit-cover img {
+  @apply h-full w-full object-cover;
+}
+
+.panel-header-editing .deck-edit-cover ~ .deck-edit-name {
+  grid-area: 1 / 2 / auto / -1;
+}
+
+.panel-header-editing .deck-edit-cover ~ .deck-edit-meta {
+  grid-column: 2;
+}
+
 /* ─── Choosing the cover ───────────────────────────────────────── */
 
 .modal-container.cover-chooser {

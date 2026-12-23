@@ -56,6 +56,21 @@ describe('WorkingDeckHeader', () => {
   });
 });
 
+describe('the cover in the editor', () => {
+  it('opens the cover chooser, and is not there for a deck with no art', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <WorkingDeckHeader isEditing cardCount={1} cover={{ cards: [makeCard(art('a.jpg'))] }} />
+    );
+
+    await user.click(screen.getByRole('button', { name: i18n.t('deck.setCover') }));
+    expect(useDeckStore.getState().pendingAction).toBe('cover-selected-deck');
+
+    rerender(<WorkingDeckHeader isEditing cardCount={1} cover={{ cards: [makeCard()] }} />);
+    expect(screen.queryByRole('button', { name: i18n.t('deck.setCover') })).toBeNull();
+  });
+});
+
 describe('SavedDeckHeader', () => {
   it('shows the chosen cover as it was framed, and no art over the analysis', () => {
     const deck = {
