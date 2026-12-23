@@ -257,6 +257,13 @@ const en = {
       xlarge: 'Extra large'
     },
     deck: {
+      importOpenFile: 'Open file',
+      importSample: 'Use a sample',
+      importNothingYet: 'No cards read yet',
+      importLines_other: 'lines read',
+      importLines_one: 'line read',
+      importCount_other: 'cards',
+      importCount_one: 'card',
       deleteDeckAction: 'Delete deck',
       newDeck: 'New deck',
       newDeckShort: 'New',
@@ -378,7 +385,7 @@ const en = {
       listCopied: 'Deck list copied to clipboard',
       noSavedDecks: 'Your decks live here',
       noSavedDecksHint: 'The first one shows up as soon as you create or import it, or add a card from the search.',
-      pasteTextList: 'Paste your decklist here (e.g.: 4 Lightning Bolt)',
+      pasteTextList: 'Paste a list from a site or from Arena, one card per line, or open a .dec, .txt or .json file.',
       restoreError: 'Failed to restore the deck. Please try again.',
       save: 'Save',
       saveAsNew: 'Save as new',

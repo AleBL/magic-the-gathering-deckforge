@@ -2498,6 +2498,11 @@ html[data-visual-effects='off'] .battlefield-cell {
   transition: none;
 }
 
+/* What an import window has read so far, in the book's gilt figures. */
+.import-count {
+  @apply text-base font-semibold text-gilt;
+}
+
 /* The filters' page goes on under its foot: the last lines fade into it, so a cut row reads as
    more to come and not as the end. */
 .filters-foot {
