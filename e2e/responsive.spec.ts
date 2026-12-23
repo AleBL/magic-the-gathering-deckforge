@@ -288,3 +288,14 @@ test('the new deck window fits a small phone, its buttons in reach', async ({ ap
   await expect(dialog.getByRole('button', { name: 'Create deck' })).toBeInViewport();
   await dialog.getByRole('radio', { name: /Pauper/ }).check();
 });
+
+// 720px is also what a common monitor shows at 200% zoom.
+test('the page tabs stay on one line, inside the window, at 720px', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 720, height: 450 });
+  await appPage.goto('/');
+  for (const name of ['Search cards', 'My decks', 'My collection']) {
+    const box = (await appPage.getByRole('button', { name, exact: true }).first().boundingBox())!;
+    expect(box.y, name).toBeGreaterThanOrEqual(0);
+    expect(box.height, name).toBeLessThan(56);
+  }
+});

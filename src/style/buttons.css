@@ -85,13 +85,16 @@
     /* The book's top margin and frame are 8px: the current tab reaches down through them. */
     bottom: -8px;
     left: 50%;
+    /* Its own width: from the middle it could only take half the window, and at 720 (a 1440 window
+       at 200%) the labels broke in two and ran over the top edge. */
+    width: max-content;
     transform: translateX(-50%);
     z-index: 1;
   }
 }
 
 .tab-button {
-  @apply mb-2 px-[18px] py-[9px] min-h-[44px] sm:min-h-0 rounded-t-lg border border-b-0 border-chrome-accent/35 bg-on-chrome/7 text-on-chrome-muted font-medium text-[length:calc(15px*var(--text-k,1))] transition-colors duration-150 hover:bg-on-chrome/13 hover:text-on-chrome cursor-pointer relative flex items-center justify-center gap-2 select-none;
+  @apply mb-2 px-3 md:px-[18px] whitespace-nowrap py-[9px] min-h-[44px] sm:min-h-0 rounded-t-lg border border-b-0 border-chrome-accent/35 bg-on-chrome/7 text-on-chrome-muted font-medium text-[length:calc(15px*var(--text-k,1))] transition-colors duration-150 hover:bg-on-chrome/13 hover:text-on-chrome cursor-pointer relative flex items-center justify-center gap-2 select-none;
 }
 
 .tab-button-active {
