@@ -123,6 +123,10 @@ there are more than two, with "Match system" as the first entry.
   changing the owned count from the seal on the card (10B), the analysis's chapters down the left
   (14B) and the binder at reading size with scrolling (22B). Captures and the comparison page in
   `.impeccable/review/tweaks12/`.
+- **Whole-app plan, round 18.** Built: all 27 changes and 8 effects, the binder's turning leaf (E7A)
+  over its slide (E7B). Not proposed, for later: the playtest and the search results on felt, marks
+  on the card's art, an index that stays beside the analysis. Captures and the comparison page in
+  `.impeccable/review/tweaks13/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

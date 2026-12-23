@@ -230,7 +230,13 @@ The world's components are classes in [`components.css`](../src/style/components
 | `.playtest-actions-sheet` / `.playtest-action`                             | The playtest's named tools in a sheet on a phone                                                                                                                |
 | `.playtest-count`                                                          | The phone playtest's counts in gilt                                                                                                                             |
 | `.owned-seal`                                                              | The copies owned on a phone, a small gilt-edged seal on the art                                                                                                 |
-| `.commander-row-actions`                                                   | A commander row's edit buttons, shown on hover, focus or touch                                                                                                  |
+| `.deck-row` / `.deck-row-end`                                              | `--row-paper`, the ground a row's cost and buttons stand on; the art fades into it                                                                              |
+| `.deck-zone-slot`                                                          | A deck's zones at the end of its content tabs, as quiet pills                                                                                                   |
+| `.collection-rows` / `.collection-row`                                     | The checklist and the by-set entries in columns of at least 26rem                                                                                               |
+| `.battlefield-lanes` / `-lane` / `-card`                                   | The playtest's table; `--card-w` from its height, its rows and the cards across                                                                                 |
+| `.advice-list` / `.advice-link`                                            | What to do now: advice, reason and the chapter where it is done                                                                                                 |
+| `.card-steps`                                                              | Previous and next card in a card's sheet                                                                                                                        |
+| `.modal-title`                                                             | Every window's title: Cinzel 20px, its icon in gilt                                                                                                             |
 | `.skip-link`                                                               | The first Tab stop, from the header to the page; in the search, also from the tools to the cards                                                                |
 
 ## Radius
@@ -303,8 +309,14 @@ noted, each off under `html[data-visual-effects='off']` and with reduced motion:
 | `.count-roll`                                        | A changed count rolls to its number                                      |
 | `.life-nudge-up` / `-down` / `.life-delta`           | Life nudges 3px; the run's sum shows for 1.5s                            |
 | `.segmented-mark` (`components.css`)                 | The selection slides (200ms)                                             |
+| `.deck-content-tab-mark` / `.zone-divider-mark`      | The same slide for tabs and zones (220ms, `useSlidingMark`)              |
 | `.validity-stamp`                                    | A deck turning legal: the check pressed on (380ms)                       |
-| `.binder-turn-next` / `-previous` (`components.css`) | Binder leaves come in from the side paged to (220ms)                     |
+| `leafLift` / `leafLand` (`data-travel="leaf-*"`)     | A binder leaf lifts and lands on the rings (220ms + 220ms)               |
+| `::view-transition-group(card-sheet)`                | The clicked card grows into its sheet (300ms)                            |
+| `themeCross` (`data-travel="theme"`)                 | The page crosses to the other theme (320ms)                              |
+| `dealCard`                                           | A sample hand dealt card by card (240ms, 45ms apart)                     |
+| `.flying-card` (`utils/flyToDeck.ts`)                | An added card flies to "Adding to" (380ms)                               |
+| `useChartMotion` (`chartTheme.ts`)                   | Every chart draws at once (400ms)                                        |
 | `.holo-foil`                                         | A parchment-white band of light follows the pointer on a rare's sheet    |
 | `::view-transition-group(*)` (`utils/travel.ts`)     | A playtest card slides from where it was to where it lands (260ms)       |
 
