@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import i18n from '../../plugins/i18n';
 import { Card } from '../../types/Card';
-import { TokenPreset } from '../../components/playtest/PlaytestTokenModal';
+import { TokenPreset } from '../../constants/tokenPresets';
 
 /**
  * The offline halves of the tokens tab. Both used to end the same way a legitimately empty

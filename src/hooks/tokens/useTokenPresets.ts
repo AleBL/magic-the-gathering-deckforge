@@ -1,7 +1,7 @@
 import { logger } from '../../utils/logger';
 import { pacedFetch, searchLine } from '../../services/scryfallPacing';
 import { useEffect, useState } from 'react';
-import { tokenPresets, TokenPreset } from '../../components/playtest/PlaytestTokenModal';
+import { tokenPresets, TokenPreset } from '../../constants/tokenPresets';
 import { ScryfallSearchResponse } from '../../types/Scryfall';
 import { scryfallSearchUrl } from '../../constants/urls';
 

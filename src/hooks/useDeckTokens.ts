@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Card } from '../types/Card';
 import { DeckRelatedToken } from '../types/Deck';
-import { TokenPreset } from '../components/playtest/PlaytestTokenModal';
+import { TokenPreset } from '../constants/tokenPresets';
 import { RelatedToken } from './useCardRelatedTokens';
 import { buildPresetTokenCard } from './tokens/presetTokenCard';
 import { useDeckTokenAnalysis } from './tokens/useDeckTokenAnalysis';

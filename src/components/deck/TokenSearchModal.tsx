@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuLoaderCircle, LuPalette, LuPlus, LuSearch, LuX } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { getCardImageUrl } from '../../utils/deckGrouping';
-import { TokenPreset } from '../playtest/PlaytestTokenModal';
+import { TokenPreset } from '../../constants/tokenPresets';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useSwipeToClose } from '../../hooks/useSwipeToClose';
