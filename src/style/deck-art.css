@@ -673,6 +673,44 @@
   }
 }
 
+/* ─── Opening a deck (growCover): its cover grows into the header ─── */
+
+html[data-travel='deck'] .deck-header-id {
+  view-transition-name: deck-id;
+}
+
+html[data-travel='deck'] .panel-header-controls {
+  view-transition-name: deck-controls;
+}
+
+::view-transition-group(deck-cover) {
+  animation-duration: 560ms;
+}
+
+::view-transition-image-pair(deck-cover) {
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+::view-transition-old(deck-cover),
+::view-transition-new(deck-cover) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+::view-transition-old(deck-id),
+::view-transition-old(deck-controls) {
+  animation-duration: 120ms;
+}
+
+/* The words arrive once the picture is under them. */
+::view-transition-new(deck-id),
+::view-transition-new(deck-controls) {
+  animation-duration: 240ms;
+  animation-delay: 260ms;
+}
+
 html[data-visual-effects='off'] .deck-box-art-image {
   transition: none;
 }

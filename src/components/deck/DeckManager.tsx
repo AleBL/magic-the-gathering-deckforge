@@ -6,6 +6,7 @@ import { SAMPLE_DECK_TEXT } from '../../constants/sampleDeck';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { validateDeck } from '../../utils/deckValidator';
+import { growCover } from '../../utils/travel';
 import { formatLabelKey } from '../../utils/formatLabel';
 import { Card } from '../../types/Card';
 import { Deck, DeckFormat, DeckRelatedToken } from '../../types/Deck';
@@ -348,13 +349,15 @@ function DeckManager({ showToast }: DeckManagerProps) {
   // contents, starts the new page at its top.
   const handleSelectDeck = useCallback(
     (deck: Deck | null) => {
-      setSelectedDeck(deck);
-      if (window.matchMedia('(max-width: 1023px)').matches) {
-        requestAnimationFrame(() => {
+      const show = () => {
+        setSelectedDeck(deck);
+        if (window.matchMedia('(max-width: 1023px)').matches) {
           document.querySelector('.workspace-body')?.scrollTo({ top: 0 });
           window.scrollTo({ top: 0 });
-        });
-      }
+        }
+      };
+      if (deck) growCover(deck.id, show);
+      else show();
     },
     [setSelectedDeck]
   );

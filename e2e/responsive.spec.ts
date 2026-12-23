@@ -229,6 +229,8 @@ test.describe('an open deck on a phone', () => {
     await expect(bar).toBeVisible();
     const row = appPage.locator('[data-deck-card-id="row-3"]');
     await expect(row).toBeAttached();
+    // Nothing on the page is hit while the cover grows into the header.
+    await expect(appPage.locator('html')).not.toHaveAttribute('data-travel');
 
     const onTop = await row.evaluate((el) => {
       const strip = document.querySelector('.deck-phone-actions')!;
