@@ -1693,6 +1693,35 @@ html.dark .deck-header-cover {
   @apply mt-0;
 }
 
+/* The actions keep their words, so where the line is short the name has it alone: the format chip
+   ran under the buttons on a phone and at 1024px. Both are on the cards' page, one tab away. */
+.panel-header[data-compact] .panel-header-identity {
+  flex: 1 1 0%;
+  container-type: inline-size;
+}
+
+@container (max-width: 34rem) {
+  .panel-header[data-compact] .deck-header-meta {
+    display: none;
+  }
+
+  .panel-header[data-compact] .deck-title-line {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 639px) {
+  .panel-header-sticky[data-compact] .panel-header-identity > div > .deck-header-meta,
+  .panel-header-sticky[data-compact] .panel-header-identity .deck-header-meta {
+    display: none;
+  }
+
+  /* The size the analysis uses: "08 · Boros…" now ends its name. */
+  .panel-header-sticky:not(.panel-header-editing) .deck-title-line {
+    font-size: var(--text-heading);
+  }
+}
+
 .panel-header[data-compact] ~ .deck-content-tab-bar {
   @apply mb-3;
 }
