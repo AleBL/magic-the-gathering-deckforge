@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, stubCard, test } from './fixtures';
 import { seedDecks } from './seed';
 import type { Page } from '@playwright/test';
@@ -52,6 +53,46 @@ test('the cover in the editor changes the cover', async ({ appPage }) => {
 
   await appPage.getByRole('button', { name: 'Done' }).first().click();
   await expectGoblinGuide(appPage, HEADER, ENTRY);
+});
+
+// The editor hands the export its working copy, which has no cover of its own.
+test('the image exported from the editor carries the chosen cover', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  await appPage.route('**/art_crop/*.jpg', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      headers: { 'access-control-allow-origin': '*' },
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="626" height="457"><rect width="626" height="457" fill="${
+        route.request().url() === artOf('guide') ? '#00ff00' : '#ff0000'
+      }"/></svg>`
+    })
+  );
+  await openBurn(appPage);
+  await appPage.getByRole('button', { name: 'Edit', exact: true }).first().click();
+  await appPage.getByRole('button', { name: 'Current deck' }).click();
+  await appPage.getByRole('button', { name: 'Set cover' }).click();
+  await chooseGoblinGuide(appPage);
+
+  await appPage.getByRole('button', { name: 'Page actions' }).click();
+  await appPage.getByRole('button', { name: 'Export', exact: true }).click();
+  const [download] = await Promise.all([
+    appPage.waitForEvent('download'),
+    appPage.getByRole('button', { name: /Image \(PNG\)/ }).click()
+  ]);
+
+  const png = readFileSync(await download.path()).toString('base64');
+  const artPixel = await appPage.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    return [...context.getImageData(200, 600, 1, 1).data];
+  }, png);
+  expect(artPixel).toEqual([0, 255, 0, 255]);
 });
 
 // The header is tall for the art, and only its last strip stays over the cards.

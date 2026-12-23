@@ -1,12 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import {
-  buildDecklistLines,
-  buildManaCurve,
-  buildColorCounts,
-  buildTypeCounts,
-  pickHeroCard,
-  renderDeckImage
-} from '../deckImage';
+import { buildDecklistLines, buildManaCurve, buildColorCounts, buildTypeCounts, renderDeckImage } from '../deckImage';
 import { Card } from '../../types/Card';
 
 const c = (name: string, extra: Partial<Card> = {}): Card => ({ name, ...extra }) as Card;
@@ -59,18 +52,6 @@ describe('buildTypeCounts', () => {
     ]);
     expect(counts[0]).toEqual({ key: 'Creature', count: 2 });
     expect(counts[1]).toEqual({ key: 'Instant', count: 1 });
-  });
-});
-
-describe('pickHeroCard', () => {
-  it('prefers the commander', () => {
-    const commander = c('Codie', { isCommander: true });
-    expect(pickHeroCard([c('Bolt'), commander])).toBe(commander);
-  });
-
-  it('falls back to a card with key art', () => {
-    const withArt = c('Bolt', { image_uris: { small: '', normal: '', large: '', png: '', art_crop: 'x' } });
-    expect(pickHeroCard([c('Plains'), withArt])).toBe(withArt);
   });
 });
 
@@ -138,8 +119,10 @@ describe('renderDeckImage', () => {
       onerror: (() => void) | null = null;
       crossOrigin = '';
       width = 400;
-      height = 300;
-      set src(_value: string) {
+      height = 1200;
+      url = '';
+      set src(value: string) {
+        this.url = value;
         queueMicrotask(() => (outcome === 'load' ? this.onload?.() : this.onerror?.()));
       }
     }
@@ -169,6 +152,19 @@ describe('renderDeckImage', () => {
     expect(blob.type).toBe('image/png');
     expect(calls.drawImage, 'the hero art was never drawn').toBeGreaterThan(0);
     expect(calls.text.join(' ')).toContain('My Test Deck');
+  });
+
+  it('draws the chosen cover, framed as the deck frames it', async () => {
+    const { drawImage } = stubCanvas();
+    stubImage('load');
+    const art = (id: string, extra: Partial<Card> = {}) =>
+      c(id, { id, image_uris: { small: '', normal: '', large: '', png: '', art_crop: `${id}-art` }, ...extra });
+    const cards = [art('commander', { isCommander: true }), art('chosen')];
+
+    await renderDeckImage({ ...deckOf(cards), coverCardId: 'chosen', coverFocus: 100 });
+
+    // The stand-in art is 430 by 1290 in a panel 630 tall: framed at its foot, 660 hang above.
+    expect(drawImage).toHaveBeenCalledWith(expect.objectContaining({ url: 'chosen-art' }), 0, -660, 430, 1290);
   });
 
   it('still renders when the art fails to load', async () => {

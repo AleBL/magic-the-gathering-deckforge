@@ -1,10 +1,14 @@
 import { Card } from '../types/Card';
 import { Deck } from '../types/Deck';
-import { pickHeroCard } from './deckImage';
 import { deckColorIdentity } from './deckSuggestions';
 
 export function cardArtCrop(card?: Card): string | undefined {
   return card?.image_uris?.art_crop ?? card?.card_faces?.[0]?.image_uris?.art_crop;
+}
+
+/** The deck's commander, else the card most likely to carry good key art. */
+export function pickHeroCard(cards: Card[]): Card | undefined {
+  return cards.find((card) => card.isCommander) ?? cards.find((card) => card.image_uris?.art_crop);
 }
 
 /** The chosen cover only wins while the card is still in the deck; removing it re-picks. */

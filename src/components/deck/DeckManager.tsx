@@ -409,7 +409,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
       if (selectedDeck) {
         setDeckToExport(selectedDeck);
       } else if (currentDeck.length > 0) {
-        setDeckToExport(buildEditingDeckSnapshot(activeFormat));
+        setDeckToExport({ ...editedDeck, ...buildEditingDeckSnapshot(activeFormat) });
       }
     },
     'export-all-decks': exportAllDecks,

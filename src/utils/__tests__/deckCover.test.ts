@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cardArtCrop, deckCloth, resolveDeckCoverCard, resolveDeckCoverArt } from '../deckCover';
+import { cardArtCrop, deckCloth, pickHeroCard, resolveDeckCoverCard, resolveDeckCoverArt } from '../deckCover';
 import { Card } from '../../types/Card';
 
 const c = (id: string, extra: Partial<Card> = {}): Card => ({ id, name: id, ...extra }) as Card;
@@ -18,6 +18,18 @@ describe('cardArtCrop', () => {
 
   it('returns undefined for a card with no art', () => {
     expect(cardArtCrop(c('x'))).toBeUndefined();
+  });
+});
+
+describe('pickHeroCard', () => {
+  it('prefers the commander', () => {
+    const commander = c('Codie', { isCommander: true });
+    expect(pickHeroCard([c('Bolt'), commander])).toBe(commander);
+  });
+
+  it('falls back to a card with key art', () => {
+    const bolt = withArt('Bolt', 'x');
+    expect(pickHeroCard([c('Plains'), bolt])).toBe(bolt);
   });
 });
 
