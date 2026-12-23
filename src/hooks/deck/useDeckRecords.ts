@@ -89,8 +89,8 @@ export function useDeckRecords({ onDeckDeleted }: DeckRecordsArgs) {
     );
 
   // The live query over db.decks re-renders the deck list on its own after this update.
-  const setDeckCover = (deckId: string, coverCardId: string) =>
-    write(() => db.decks.update(deckId, { coverCardId }), 'Failed to set deck cover:', 'deck.saveError');
+  const setDeckCover = (deckId: string, coverCardId: string, coverFocus: number) =>
+    write(() => db.decks.update(deckId, { coverCardId, coverFocus }), 'Failed to set deck cover:', 'deck.saveError');
 
   const setDeckTags = (deckId: string, tags: string[]) =>
     write(() => db.decks.update(deckId, { tags }), 'Failed to set deck tags:', 'deck.saveError');

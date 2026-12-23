@@ -620,9 +620,9 @@ function DeckManager({ showToast }: DeckManagerProps) {
         onAddToDeck={handleAddToDeck}
         onCloseSuggestions={() => setIsSuggestionsOpen(false)}
         deckForCover={deckForCover}
-        onSelectCover={async (cardId) => {
+        onSelectCover={async (cardId, focus) => {
           if (!deckForCover) return;
-          await setDeckCover(deckForCover.id, cardId);
+          await setDeckCover(deckForCover.id, cardId, focus);
           setDeckForCover(null);
           showToast(t('deck.coverUpdated'));
         }}

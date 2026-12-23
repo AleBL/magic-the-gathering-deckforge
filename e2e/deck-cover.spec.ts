@@ -5,6 +5,44 @@ import type { Page } from '@playwright/test';
 const artOf = (name: string) => `https://cards.scryfall.io/art_crop/${name}.jpg`;
 const card = (id: string, name: string) => ({ ...stubCard({ name }), id, image_uris: { art_crop: artOf(id) } });
 
+async function openBurn(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'My Decks' }).click();
+  await seedDecks(page, ['Burn'], [card('bolt', 'Lightning Bolt'), card('guide', 'Goblin Guide')]);
+  await page.reload();
+  await page.getByRole('button', { name: /Burn/ }).first().click();
+}
+
+async function chooseGoblinGuide(page: Page) {
+  const dialog = page.getByRole('dialog', { name: 'Set cover' });
+  await dialog.getByRole('button', { name: 'Goblin Guide' }).click();
+  await dialog.getByRole('slider', { name: 'Framing' }).fill('80');
+  await dialog.getByRole('button', { name: 'Use this cover' }).click();
+  await expect(dialog).toBeHidden();
+}
+
+const HEADER = '.deck-header-art img';
+const ENTRY = '.deck-box-entry .deck-box-art-image';
+
+async function expectGoblinGuide(page: Page, ...places: string[]) {
+  for (const place of places) {
+    await expect(page.locator(place)).toHaveAttribute('src', artOf('guide'));
+    await expect(page.locator(place)).toHaveCSS('object-position', '50% 80%');
+  }
+}
+
+// The open deck kept its old picture until it was opened again.
+test('a cover chosen for the open deck shows in its header and in the list, and stays', async ({ appPage }) => {
+  await openBurn(appPage);
+  await appPage.getByRole('button', { name: 'More actions Burn' }).click();
+  await appPage.getByRole('menuitem', { name: 'Set cover' }).click();
+  await chooseGoblinGuide(appPage);
+
+  await expectGoblinGuide(appPage, HEADER, ENTRY);
+  await appPage.reload();
+  await expectGoblinGuide(appPage, HEADER, ENTRY);
+});
+
 // The header is tall for the art, and only its last strip stays over the cards.
 for (const viewport of [
   { width: 1440, height: 900 },
