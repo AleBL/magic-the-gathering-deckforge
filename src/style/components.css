@@ -2472,6 +2472,27 @@ html[data-visual-effects='off'] .battlefield-cell {
   box-shadow: 0 -1.25rem 1rem -0.5rem var(--color-surface-0);
 }
 
+/* The keys, in columns by where they work. */
+.shortcut-groups {
+  @apply grid gap-x-10 gap-y-6 p-5 sm:grid-cols-2;
+}
+
+.shortcut-row {
+  @apply flex min-h-10 items-center justify-between gap-4 border-b border-dotted border-line-strong py-1.5 text-sm text-fg-secondary last:border-b-0;
+}
+
+.shortcut-row > dd {
+  @apply flex shrink-0 items-center gap-1;
+}
+
+.shortcut-key {
+  @apply min-w-7 rounded-md border border-line-strong bg-surface-2 px-1.5 py-0.5 text-center font-sans text-sm font-semibold text-fg;
+}
+
+.palette-group {
+  @apply px-3 pb-1 pt-3 font-display text-sm tracking-[0.05em] text-accent first:pt-1;
+}
+
 /* A card on its way to the deck (utils/flyToDeck). */
 .flying-card {
   @apply pointer-events-none fixed z-[var(--z-toast)] m-0 rounded-[4.75%/3.4%] object-cover;

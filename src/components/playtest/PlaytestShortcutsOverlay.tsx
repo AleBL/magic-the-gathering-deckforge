@@ -3,20 +3,7 @@ import { LuKeyboard, LuX } from 'react-icons/lu';
 import { usePlaytestContext } from './PlaytestContext';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
-
-interface ShortcutRow {
-  keys: string[];
-  labelKey: string;
-}
-
-const SHORTCUTS: ShortcutRow[] = [
-  { keys: ['D'], labelKey: 'playtest.drawCard' },
-  { keys: ['S'], labelKey: 'playtest.shuffle' },
-  { keys: ['T'], labelKey: 'playtest.nextTurn' },
-  { keys: ['Ctrl', 'Z'], labelKey: 'playtest.undo' },
-  { keys: ['Ctrl', 'Y'], labelKey: 'playtest.redo' },
-  { keys: ['?'], labelKey: 'playtest.shortcuts' }
-];
+import { PLAYTEST_SHORTCUTS } from '../../constants/appShortcuts';
 
 /** Modal listing the playtest keyboard shortcuts, toggled with the "?" key. */
 export function PlaytestShortcutsOverlay() {
@@ -32,7 +19,7 @@ export function PlaytestShortcutsOverlay() {
     // Backdrop click is a mouse-only convenience; Escape and the close button provide the keyboard-equivalent action.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
     <div
-      className="fixed inset-0 z-[var(--z-playtest-dialog)] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-[var(--z-playtest-dialog)] flex items-center justify-center p-4 bg-gray-950/60 animate-fadeIn"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeOverlay();
       }}
@@ -44,9 +31,9 @@ export function PlaytestShortcutsOverlay() {
         aria-labelledby="playtest-shortcuts-title"
         className="bg-surface-1 border border-line-strong rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden"
       >
-        <div className="flex items-center justify-between px-5 py-3 border-b border-line bg-slate-950/40">
-          <h3 id="playtest-shortcuts-title" className="text-sm font-semibold text-fg flex items-center gap-2">
-            <LuKeyboard className="text-accent" />
+        <div className="flex items-center justify-between px-5 py-3 border-b border-line">
+          <h3 id="playtest-shortcuts-title" className="modal-title">
+            <LuKeyboard aria-hidden="true" />
             {t('playtest.shortcutsTitle')}
           </h3>
           <button
@@ -58,26 +45,20 @@ export function PlaytestShortcutsOverlay() {
             <LuX />
           </button>
         </div>
-        <div className="p-4 space-y-1.5">
-          {SHORTCUTS.map((row) => (
-            <div
-              key={row.labelKey}
-              className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-surface-2/50"
-            >
-              <span className="text-sm text-fg-secondary">{t(row.labelKey)}</span>
-              <span className="flex items-center gap-1">
+        <dl className="px-5 py-3">
+          {[...PLAYTEST_SHORTCUTS, { keys: ['?'], labelKey: 'playtest.shortcuts' }].map((row) => (
+            <div key={row.labelKey} className="shortcut-row">
+              <dt>{t(row.labelKey)}</dt>
+              <dd>
                 {row.keys.map((key) => (
-                  <kbd
-                    key={key}
-                    className="min-w-6 text-center bg-surface-2 border border-line-strong text-fg text-xs font-mono font-semibold px-1.5 py-0.5 rounded shadow-sm"
-                  >
+                  <kbd key={key} className="shortcut-key">
                     {key}
                   </kbd>
                 ))}
-              </span>
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       </div>
     </div>
   );
