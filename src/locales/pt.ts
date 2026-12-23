@@ -1041,7 +1041,10 @@ const pt = {
       zombieToken: 'Zumbi 2/2 (Preto)'
     },
     playtest: {
-      promptAmount: 'Digite a quantidade para {{action}}:',
+      moveLater: 'Mover {{name}} para depois',
+      moveEarlier: 'Mover {{name}} para antes',
+      otherAmount: 'Outro número',
+      promptAmount: '{{action}}: quantas cartas?',
       surveilAmount: 'Vigiar {{amount}}',
       scryAmount: 'Vidência {{amount}}',
       addedCounterLog: 'Adicionou marcador a {{name}}',
@@ -1088,7 +1091,7 @@ const pt = {
       openingHandSpells_other: '{{count}} mágicas',
       keptHandLog_one: 'Manteve uma mão de {{count}} carta',
       keptHandLog_other: 'Manteve uma mão de {{count}} cartas',
-      leftIsTop: 'Esquerda é o topo',
+      leftIsTop: 'a da esquerda fica em cima',
       library: 'Grimório',
       libraryTop: 'Topo do Grimório',
       libraryBottom: 'Fundo do Grimório',

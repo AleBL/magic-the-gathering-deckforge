@@ -2472,6 +2472,14 @@ html[data-visual-effects='off'] .battlefield-cell {
   box-shadow: 0 -1.25rem 1rem -0.5rem var(--color-surface-0);
 }
 
+.scry-amount {
+  @apply size-12 rounded-lg border border-line-strong bg-surface-1 text-lg font-semibold text-gilt transition-colors hover:border-gilt hover:bg-surface-2;
+}
+
+.scry-step {
+  @apply grid size-8 max-sm:size-11 cursor-pointer place-items-center rounded-lg border border-line-strong bg-surface-1 text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-40;
+}
+
 /* The keys, in columns by where they work. */
 .shortcut-groups {
   @apply grid gap-x-10 gap-y-6 p-5 sm:grid-cols-2;

@@ -1038,7 +1038,10 @@ const en = {
       zombieToken: 'Zombie 2/2 (Black)'
     },
     playtest: {
-      promptAmount: 'Enter amount to {{action}}:',
+      moveLater: 'Move {{name}} later',
+      moveEarlier: 'Move {{name}} earlier',
+      otherAmount: 'Another number',
+      promptAmount: '{{action}}: how many cards?',
       surveilAmount: 'Surveil {{amount}}',
       scryAmount: 'Scry {{amount}}',
       addedCounterLog: 'Added counter to {{name}}',
@@ -1085,7 +1088,7 @@ const en = {
       openingHandSpells_other: '{{count}} spells',
       keptHandLog_one: 'Kept a hand of {{count}} card',
       keptHandLog_other: 'Kept a hand of {{count}} cards',
-      leftIsTop: 'Left is top',
+      leftIsTop: 'the left one is on top',
       library: 'Library',
       libraryTop: 'Top of library',
       libraryBottom: 'Bottom of library',

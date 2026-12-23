@@ -75,99 +75,104 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
         className="w-full max-w-5xl mx-4 bg-surface-1 rounded-2xl p-6 shadow-2xl border border-line flex flex-col max-h-[90vh] animate-fadeIn"
       >
         <div className="flex justify-between items-center mb-6">
-          <h2 id="scry-surveil-title" className="text-2xl font-semibold text-fg">
+          <h2 id="scry-surveil-title" className="modal-title">
             {title}
           </h2>
-          <button
-            onClick={onClose}
-            aria-label={t('common.close')}
-            className="p-2 text-fg-secondary hover:text-fg-secondary hover:bg-surface-2 rounded-lg transition-colors cursor-pointer"
-          >
+          <button onClick={onClose} aria-label={t('common.close')} className="modal-close-btn">
             <LuX className="w-5 h-5" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto space-y-8 custom-scrollbar pr-2 pb-4">
-          <div className="bg-surface-2 p-6 rounded-xl border border-line-strong">
-            <h3 className="text-xl font-semibold text-fg mb-4">
+          <div className="border-t border-gilt pt-4">
+            <h3 className="mb-3 font-display text-lg text-accent">
               {t('playtest.topOfLibrary')}{' '}
-              <span className="text-sm font-normal text-fg-muted">({t('playtest.leftIsTop')})</span>
+              <span className="text-sm font-sans font-normal tracking-normal text-fg-muted">
+                ({t('playtest.leftIsTop')})
+              </span>
             </h3>
-            <div className="flex flex-wrap gap-4 min-h-[16rem] items-center">
+            <div className="flex flex-wrap gap-4 min-h-[13rem] items-center">
               {topCards.length === 0 && <p className="text-fg-muted w-full text-center">{t('playtest.noCards')}</p>}
               {topCards.map((card, i) => (
-                <div key={card.playtestId} className="flex flex-col items-center gap-2 w-32">
+                <div key={card.playtestId} className="flex flex-col items-center gap-2 w-40">
                   <div className="flex gap-1 w-full justify-center">
                     <button
                       type="button"
                       disabled={i === 0}
                       onClick={() => moveLeft(card.playtestId, topCards, setTopCards)}
-                      className="p-1 bg-surface-3 hover:bg-surface-3 disabled:opacity-50 rounded text-fg-secondary cursor-pointer"
+                      aria-label={t('playtest.moveEarlier', { name: card.card.printed_name || card.card.name })}
+                      className="scry-step"
                     >
-                      <LuArrowLeft className="w-3 h-3" />
+                      <LuArrowLeft aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       disabled={i === topCards.length - 1}
                       onClick={() => moveRight(card.playtestId, topCards, setTopCards)}
-                      className="p-1 bg-surface-3 hover:bg-surface-3 disabled:opacity-50 rounded text-fg-secondary cursor-pointer"
+                      aria-label={t('playtest.moveLater', { name: card.card.printed_name || card.card.name })}
+                      className="scry-step"
                     >
-                      <LuArrowRight className="w-3 h-3" />
+                      <LuArrowRight aria-hidden="true" />
                     </button>
                   </div>
                   <img
                     src={card.card.image_uris?.normal || card.card.card_faces?.[0]?.image_uris?.normal || ''}
                     alt={card.card.name}
-                    className="w-full rounded-xl shadow-md"
+                    className="w-full rounded-[4.75%/3.4%] shadow-md"
                   />
                   <button
                     type="button"
                     onClick={() => moveToOther(card.playtestId)}
-                    className="mt-1 px-2 py-1 bg-surface-3 hover:bg-surface-3 text-sm text-fg rounded w-full flex justify-center items-center gap-1 cursor-pointer"
+                    className="secondary-button w-full px-2 text-sm"
                   >
-                    <LuArrowDown className="w-3 h-3" /> {otherZoneName}
+                    <LuArrowDown aria-hidden="true" /> {otherZoneName}
                   </button>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-surface-2 p-6 rounded-xl border border-line-strong">
-            <h3 className="text-xl font-semibold text-fg mb-4">
-              {otherZoneName} <span className="text-sm font-normal text-fg-muted">({t('playtest.leftIsTop')})</span>
+          <div className="border-t border-gilt pt-4">
+            <h3 className="mb-3 font-display text-lg text-accent">
+              {otherZoneName}{' '}
+              <span className="text-sm font-sans font-normal tracking-normal text-fg-muted">
+                ({t('playtest.leftIsTop')})
+              </span>
             </h3>
-            <div className="flex flex-wrap gap-4 min-h-[16rem] items-center">
+            <div className="flex flex-wrap gap-4 min-h-[13rem] items-center">
               {otherCards.length === 0 && <p className="text-fg-muted w-full text-center">{t('playtest.noCards')}</p>}
               {otherCards.map((card, i) => (
-                <div key={card.playtestId} className="flex flex-col items-center gap-2 w-32">
+                <div key={card.playtestId} className="flex flex-col items-center gap-2 w-40">
                   <button
                     type="button"
                     onClick={() => moveToTop(card.playtestId)}
-                    className="mb-1 px-2 py-1 bg-surface-3 hover:bg-surface-3 text-sm text-fg rounded w-full flex justify-center items-center gap-1 cursor-pointer"
+                    className="secondary-button w-full px-2 text-sm"
                   >
-                    <LuArrowUp className="w-3 h-3" /> {t('playtest.topOfLibrary')}
+                    <LuArrowUp aria-hidden="true" /> {t('playtest.topOfLibrary')}
                   </button>
                   <img
                     src={card.card.image_uris?.normal || card.card.card_faces?.[0]?.image_uris?.normal || ''}
                     alt={card.card.name}
-                    className="w-full rounded-xl shadow-md"
+                    className="w-full rounded-[4.75%/3.4%] shadow-md"
                   />
                   <div className="flex gap-1 w-full justify-center">
                     <button
                       type="button"
                       disabled={i === 0}
                       onClick={() => moveLeft(card.playtestId, otherCards, setOtherCards)}
-                      className="p-1 bg-surface-3 hover:bg-surface-3 disabled:opacity-50 rounded text-fg cursor-pointer"
+                      aria-label={t('playtest.moveEarlier', { name: card.card.printed_name || card.card.name })}
+                      className="scry-step"
                     >
-                      <LuArrowLeft className="w-3 h-3" />
+                      <LuArrowLeft aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       disabled={i === otherCards.length - 1}
                       onClick={() => moveRight(card.playtestId, otherCards, setOtherCards)}
-                      className="p-1 bg-surface-3 hover:bg-surface-3 disabled:opacity-50 rounded text-fg cursor-pointer"
+                      aria-label={t('playtest.moveLater', { name: card.card.printed_name || card.card.name })}
+                      className="scry-step"
                     >
-                      <LuArrowRight className="w-3 h-3" />
+                      <LuArrowRight aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -177,18 +182,10 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
         </div>
 
         <div className="mt-6 flex justify-end gap-3 pt-4 border-t border-line">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-6 py-2 text-fg-muted hover:text-fg font-medium cursor-pointer"
-          >
+          <button type="button" onClick={onClose} className="secondary-button">
             {t('common.cancel')}
           </button>
-          <button
-            type="button"
-            onClick={() => onComplete(topCards, otherCards)}
-            className="px-6 py-2 bg-surface-3 hover:bg-surface-3 text-fg font-medium rounded-lg transition-colors cursor-pointer"
-          >
+          <button type="button" onClick={() => onComplete(topCards, otherCards)} className="primary-button">
             {t('common.confirm')}
           </button>
         </div>

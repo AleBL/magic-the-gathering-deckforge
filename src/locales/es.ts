@@ -1044,7 +1044,10 @@ const es = {
       zombieToken: 'Zombi 2/2 (Negro)'
     },
     playtest: {
-      promptAmount: 'Ingrese la cantidad para {{action}}:',
+      moveLater: 'Mover {{name}} después',
+      moveEarlier: 'Mover {{name}} antes',
+      otherAmount: 'Otro número',
+      promptAmount: '{{action}}: ¿cuántas cartas?',
       surveilAmount: 'Vigilar {{amount}}',
       scryAmount: 'Adivinar {{amount}}',
       addedCounterLog: 'Añadió contador a {{name}}',
@@ -1091,7 +1094,7 @@ const es = {
       openingHandSpells_other: '{{count}} hechizos',
       keptHandLog_one: 'Mantuvo una mano de {{count}} carta',
       keptHandLog_other: 'Mantuvo una mano de {{count}} cartas',
-      leftIsTop: 'La izquierda es la cima',
+      leftIsTop: 'la de la izquierda queda arriba',
       library: 'Biblioteca',
       libraryTop: 'Cima de la Biblioteca',
       libraryBottom: 'Fondo de la Biblioteca',

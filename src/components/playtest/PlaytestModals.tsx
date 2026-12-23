@@ -14,6 +14,8 @@ import { PLAYTEST_CARD_DETAIL_Z_INDEX } from '../../constants';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
+const QUICK_AMOUNTS = [1, 2, 3, 4, 5];
+
 export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckRelatedToken[] }) {
   const { t } = useTranslation();
   const {
@@ -200,7 +202,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
 
       {/* Scry/Surveil Prompt */}
       {scrySurveilPrompt && (
-        <div className="fixed inset-0 z-[var(--z-playtest-dialog)] flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[var(--z-playtest-dialog)] flex items-center justify-center bg-gray-950/60 p-4 animate-fadeIn">
           <div
             ref={scrySurveilDialogRef}
             role="dialog"
@@ -208,9 +210,25 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
             aria-labelledby="scry-surveil-prompt-title"
             className="bg-surface-1 border border-line-strong rounded-xl shadow-2xl p-6 flex flex-col gap-4"
           >
-            <h3 id="scry-surveil-prompt-title" className="text-lg font-semibold text-fg">
+            <h3 id="scry-surveil-prompt-title" className="modal-title">
               {t('playtest.promptAmount', { action: t(`playtest.${scrySurveilPrompt.type}`) })}
             </h3>
+            {/* Nearly every scry is for one to five: one press each, the field for the rest. */}
+            <div className="flex gap-2">
+              {QUICK_AMOUNTS.map((amount) => (
+                <button
+                  key={amount}
+                  type="button"
+                  className="scry-amount"
+                  onClick={() => {
+                    setScrySurveilConfig({ type: scrySurveilPrompt.type, amount });
+                    setScrySurveilPrompt(null);
+                  }}
+                >
+                  {amount}
+                </button>
+              ))}
+            </div>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -221,27 +239,25 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
                 }
                 setScrySurveilPrompt(null);
               }}
-              className="flex flex-col gap-4"
+              className="flex flex-col gap-4 border-t border-line pt-4"
             >
+              <label htmlFor="scry-amount-field" className="-mb-2 text-sm text-fg-secondary">
+                {t('playtest.otherAmount')}
+              </label>
               <input
+                id="scry-amount-field"
                 name="amount"
                 type="number"
                 min="1"
-                defaultValue="1"
+                max={library.length}
+                defaultValue="6"
                 className="w-full bg-surface-0 border border-line-strong rounded-lg px-4 py-2 text-fg focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-focus"
               />
               <div className="flex gap-3 justify-end mt-2">
-                <button
-                  type="button"
-                  onClick={() => setScrySurveilPrompt(null)}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-fg-secondary hover:text-fg hover:bg-surface-2 transition-colors cursor-pointer"
-                >
+                <button type="button" onClick={() => setScrySurveilPrompt(null)} className="secondary-button">
                   {t('common.cancel')}
                 </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg text-sm font-medium bg-surface-3 hover:bg-surface-3 text-fg shadow-lg transition-colors cursor-pointer"
-                >
+                <button type="submit" className="primary-button">
                   {t('common.confirm')}
                 </button>
               </div>
