@@ -338,7 +338,7 @@ function DeckPreview({
       compact={isFolded}
       header={
         selectedDeck ? (
-          <SavedDeckHeader deck={selectedDeck} isValid={validation.isValid} />
+          <SavedDeckHeader deck={selectedDeck} isValid={validation.isValid} compact={isFolded} />
         ) : (
           <WorkingDeckHeader
             isEditing={Boolean(editingDeckId)}

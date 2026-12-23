@@ -8,10 +8,10 @@ import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { AutosaveIndicator } from './AutosaveIndicator';
 import { FinishEditingButton } from './FinishEditingButton';
 import { FormatChip } from './FormatChip';
-import { resolveDeckCoverArt } from '../../utils/deckCover';
-import { getCardImageUrl } from '../../utils/deckGrouping';
+import { coverCrop, resolveDeckCoverArt } from '../../utils/deckCover';
 import { requiredDeckSize } from '../../utils/deckValidator';
-import { Card } from '../../types/Card';
+import { deckColorIdentity } from '../../utils/deckSuggestions';
+import { ColorPips } from './ColorPips';
 
 /**
  * The two deck-preview headers. They stay separate on purpose: beyond sitting in the same slot
@@ -23,56 +23,41 @@ interface SavedDeckHeaderProps {
   deck: Deck;
   /** The deck's verdict for its format, shown on a chip beside the name. */
   isValid: boolean;
-}
-
-/** The card a deck is pictured by: its commander, else its first creature, else its first spell. */
-function frontispieceCard(cards: Card[]): Card | undefined {
-  return (
-    cards.find((card) => card.isCommander) ??
-    cards.find((card) => card.type_line?.includes('Creature')) ??
-    cards.find((card) => !card.type_line?.includes('Land'))
-  );
+  /** Over the analysis and the notes the identity is one line, without the art. */
+  compact?: boolean;
 }
 
 /**
- * A stored deck: its name on one line, its format and verdict on a chip and its size under it,
- * and its cover art fading in behind the header. Nothing here edits it: name, format and cards
- * all change in the editor behind the one Edit button. A pencil that opened a name/format dialog
- * sat beside that button, two ways to "edit" one deck.
+ * A stored deck: its cover art soaking into the page, and beside it (under it on a phone) its name,
+ * its colors, its format and verdict on a chip and its size. Nothing here edits it: name, format and
+ * cards all change in the editor behind the one Edit button. A pencil that opened a name/format
+ * dialog sat beside that button, two ways to "edit" one deck.
  */
-export function SavedDeckHeader({ deck, isValid }: SavedDeckHeaderProps) {
+export function SavedDeckHeader({ deck, isValid, compact = false }: SavedDeckHeaderProps) {
   const { t } = useTranslation();
-  const cover = resolveDeckCoverArt(deck);
+  const cover = compact ? undefined : resolveDeckCoverArt(deck);
   const size = requiredDeckSize(deck.format);
   const mainCount = deck.cards.filter((card) => (card.zone ?? DeckZone.MAIN) === DeckZone.MAIN).length;
-  const featured = frontispieceCard(deck.cards);
-  const featuredImage = featured ? getCardImageUrl(featured) : '';
 
   return (
     <>
       {cover ? (
-        <div
-          className="deck-header-cover art-fade-right"
-          style={{ backgroundImage: `url(${cover})` }}
-          aria-hidden="true"
-        />
+        <div className="deck-header-art" aria-hidden="true">
+          <img src={cover} alt="" style={coverCrop(deck.coverFocus)} />
+        </div>
       ) : null}
-      <div className={`flex min-w-0 items-start gap-4 ${featuredImage ? 'deck-header-plate' : ''}`}>
-        {/* The frontispiece: the commander, else the first creature, beside the title as a
-            book's plate faces its title page. From sm, and gone once the header is pinned. */}
-        {featuredImage ? <img src={featuredImage} alt="" className="deck-frontispiece" loading="lazy" /> : null}
-        <div className="min-w-0 flex-1">
-          <h3 className="deck-title deck-title-line min-w-0 break-words" title={deck.name}>
-            {deck.name}
-          </h3>
-          <div className="deck-header-meta mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={isValid} size="large" />
-            <span className="text-sm text-fg-muted">
-              {mainCount < size
-                ? t('deck.cardCountOf', { count: mainCount, size })
-                : t('deck.cardCount', { count: deck.cards.length })}
-            </span>
-          </div>
+      <div className="deck-header-id">
+        <h3 className="deck-title deck-title-line min-w-0 break-words" title={deck.name}>
+          {deck.name}
+        </h3>
+        <div className="deck-header-meta mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <ColorPips colors={deckColorIdentity(deck.cards)} />
+          <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={isValid} size="large" />
+          <span className="deck-header-count text-sm text-fg-muted">
+            {mainCount < size
+              ? t('deck.cardCountOf', { count: mainCount, size })
+              : t('deck.cardCount', { count: deck.cards.length })}
+          </span>
         </div>
       </div>
     </>

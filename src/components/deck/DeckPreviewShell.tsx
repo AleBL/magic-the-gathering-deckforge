@@ -51,7 +51,11 @@ export function DeckPreviewShell({
   // it, and a stripe down one side of a panel is decoration the design system rules out.
   return (
     <div className="deck-preview-section relative">
-      <div ref={sentinelRef} className="pointer-events-none absolute top-0 h-px w-px" aria-hidden="true" />
+      <div
+        ref={sentinelRef}
+        className="deck-header-sentinel pointer-events-none absolute top-0 h-px w-px"
+        aria-hidden="true"
+      />
       <div
         data-stuck={stuck || undefined}
         data-compact={compact || undefined}

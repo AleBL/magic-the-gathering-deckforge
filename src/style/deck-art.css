@@ -340,6 +340,164 @@
   }
 }
 
+/* ─── The open deck ────────────────────────────────────────────── */
+
+.deck-header-id {
+  @apply min-w-0;
+}
+
+.deck-header-art {
+  @apply -z-10;
+}
+
+.deck-header-art img {
+  transform: scale(1.05);
+}
+
+/* The header keeps its height as the cards scroll: only its last strip (--pin) stays, so nothing
+   jumps when it pins. The sentinel reports the pin when that strip is all that is left. */
+.deck-preview-section:has(.deck-header-art) {
+  --head-h: 252px;
+  --pin: 66px;
+
+  > .deck-header-sentinel {
+    top: calc(var(--head-h) - var(--pin));
+  }
+
+  > .panel-header-sticky {
+    @apply mb-3.5 flex-col items-start justify-between border-b-0 px-4 pt-[18px] pb-4;
+    top: calc(var(--pin) - var(--head-h));
+    height: var(--head-h);
+  }
+
+  /* The strip of paper over a pinned header (.book-spread) would only cover the art. */
+  > .panel-header-sticky::before {
+    display: none;
+  }
+
+  /* The art soaks into the page: at full strength in the corner, gone before the words. */
+  .deck-header-art {
+    inset: -16px -20px 0 auto;
+    width: min(64%, 640px);
+    --rise: linear-gradient(to top, transparent var(--rise-from, 0%), #000 var(--rise-to, 26%));
+    mask-image: var(--art-fade), var(--rise);
+    mask-composite: intersect;
+  }
+
+  .panel-header-identity {
+    width: 48%;
+  }
+
+  .deck-header-id {
+    max-width: 460px;
+  }
+
+  .deck-title-line {
+    -webkit-line-clamp: 2;
+    font-size: calc(36px * var(--text-k, 1));
+    text-shadow:
+      0 0 6px var(--color-surface-1),
+      0 0 12px var(--color-surface-1);
+  }
+
+  .deck-header-meta {
+    @apply mt-3;
+  }
+
+  .color-pips {
+    @apply gap-[5px];
+  }
+
+  .color-pips img {
+    @apply h-6 w-6;
+  }
+
+  > .panel-header-sticky[data-stuck] {
+    @apply flex-row items-center border-b border-line-strong px-4 pb-0;
+    padding-top: calc(var(--head-h) - var(--pin));
+  }
+
+  [data-stuck] .deck-header-art,
+  [data-stuck] .deck-header-meta {
+    display: none;
+  }
+
+  [data-stuck] .deck-title-line {
+    -webkit-line-clamp: 1;
+    font-size: var(--text-heading);
+  }
+
+  /* Beside the contents a narrow page has room for the name at the pinned size, and for no count. */
+  @media (min-width: 640px) and (max-width: 1180px) {
+    .deck-title-line {
+      font-size: var(--text-heading);
+      line-height: 1.2;
+    }
+
+    .deck-header-count {
+      display: none;
+    }
+  }
+
+  /* One column: the header is the top of a card, and the art ends at the card's edge. */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .deck-header-art {
+      @apply top-0 right-0 rounded-tr-xl;
+    }
+  }
+
+  /* On a phone the picture is across the top and the words are under it. */
+  @media (max-width: 639px) {
+    & {
+      --head-h: 236px;
+      --pin: 56px;
+    }
+
+    > .panel-header-sticky {
+      @apply gap-x-3 gap-y-[5px] px-4 pt-0 pb-2.5;
+      grid-template-rows: 1fr auto auto;
+    }
+
+    .deck-header-art {
+      @apply inset-0 w-auto rounded-t-[11px];
+      --rise-from: 26%;
+      --rise-to: 68%;
+      mask-image: var(--rise);
+    }
+
+    .panel-header-sticky .panel-header-controls {
+      @apply row-start-2;
+    }
+
+    .panel-header-sticky .deck-title-line {
+      @apply row-start-2;
+      -webkit-line-clamp: 1;
+      font-size: var(--text-heading);
+      line-height: 1.2;
+    }
+
+    .panel-header-sticky .deck-header-meta {
+      @apply row-start-3 flex gap-2.5;
+    }
+
+    .deck-header-count {
+      display: none;
+    }
+
+    .color-pips img {
+      @apply h-[21px] w-[21px];
+    }
+
+    > .panel-header-sticky[data-stuck] {
+      @apply content-end pb-2;
+    }
+
+    .panel-header-sticky[data-stuck] .deck-header-meta {
+      display: none;
+    }
+  }
+}
+
 html[data-visual-effects='off'] .deck-box-art-image {
   transition: none;
 }

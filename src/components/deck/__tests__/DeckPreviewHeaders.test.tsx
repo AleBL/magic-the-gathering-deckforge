@@ -4,6 +4,9 @@ import userEvent from '@testing-library/user-event';
 import i18n from '../../../plugins/i18n';
 import { SavedDeckHeader, WorkingDeckHeader } from '../DeckPreviewHeaders';
 import { useDeckStore } from '../../../store/useDeckStore';
+import { makeCard } from '../../../test/factories';
+
+const art = (art_crop: string) => ({ image_uris: { small: '', normal: '', large: '', png: '', art_crop } });
 
 describe('WorkingDeckHeader', () => {
   beforeEach(() => {
@@ -54,6 +57,25 @@ describe('WorkingDeckHeader', () => {
 });
 
 describe('SavedDeckHeader', () => {
+  it('shows the chosen cover as it was framed, and no art over the analysis', () => {
+    const deck = {
+      id: 'd1',
+      name: 'Burn',
+      format: 'modern' as const,
+      cards: [makeCard({ id: 'hero', ...art('hero.jpg') }), makeCard({ id: 'chosen', ...art('chosen.jpg') })],
+      coverCardId: 'chosen',
+      coverFocus: 70,
+      createdAt: '2026-01-01'
+    };
+    const { container, rerender } = render(<SavedDeckHeader deck={deck} isValid />);
+    const picture = container.querySelector('.deck-header-art img');
+    expect(picture).toHaveAttribute('src', 'chosen.jpg');
+    expect(picture).toHaveStyle({ objectPosition: '50% 70%' });
+
+    rerender(<SavedDeckHeader deck={deck} isValid compact />);
+    expect(container.querySelector('.deck-header-art')).toBeNull();
+  });
+
   it('offers no editing of its own, leaving that to the one Edit button', () => {
     render(
       <SavedDeckHeader

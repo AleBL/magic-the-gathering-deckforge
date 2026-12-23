@@ -539,24 +539,6 @@ body {
   }
 }
 
-/* The deck's cover art behind its pinned header, fading out toward the name. It sits under the
-   header's content inside the header's own stacking context. */
-.deck-header-cover {
-  @apply absolute inset-y-0 right-0 left-[28%] -z-10 hidden sm:block bg-cover pointer-events-none;
-  background-position: center 30%;
-  opacity: 0.32;
-}
-
-/* Card art fading in from the left: a mask, not a scrim over it, so the art stays sharp where it
-   shows. A deck's card rows and its header cover share it. */
-.art-fade-right {
-  mask-image: linear-gradient(to right, transparent, #000 55%);
-}
-
-html.dark .deck-header-cover {
-  opacity: 0.4;
-}
-
 /* A section: its name in vermilion capitals, a gilt rule running to its count. */
 .deck-group-heading {
   @apply flex items-center gap-3 py-1;
@@ -1482,8 +1464,7 @@ html.dark .deck-header-cover {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .panel-header-sticky:not(.panel-header-editing)
-    :is(.panel-header-identity, .panel-header-identity > div, .panel-header-identity > div > div) {
+  .panel-header-sticky:not(.panel-header-editing) :is(.panel-header-identity, .deck-header-id) {
     display: contents;
   }
 
@@ -1519,15 +1500,7 @@ html.dark .deck-header-cover {
   @apply mb-3 items-center pt-3 pb-2;
 }
 
-.panel-header[data-compact] :is(.deck-frontispiece, .deck-header-cover) {
-  display: none;
-}
-
-.panel-header[data-compact] .panel-header-identity > div {
-  @apply items-center;
-}
-
-.panel-header[data-compact] .panel-header-identity > div > div {
+.panel-header[data-compact] .deck-header-id {
   @apply flex flex-wrap items-center gap-x-4 gap-y-1;
 }
 
@@ -1558,7 +1531,6 @@ html.dark .deck-header-cover {
 }
 
 @media (max-width: 639px) {
-  .panel-header-sticky[data-compact] .panel-header-identity > div > .deck-header-meta,
   .panel-header-sticky[data-compact] .panel-header-identity .deck-header-meta {
     display: none;
   }
@@ -1708,46 +1680,6 @@ html.dark .deck-header-cover {
 
 html[data-visual-effects='off'] .segmented-mark {
   transition: none;
-}
-
-/* The open deck's frontispiece (SavedDeckHeader): its commander or first creature beside the
-   title, a plate facing the title page. Not on a phone, where the name needs the width, and not
-   in the pinned header, which would grow by a card's height over the list. */
-.deck-frontispiece {
-  display: none;
-}
-
-@media (min-width: 640px) {
-  .deck-frontispiece {
-    display: block;
-    width: 84px;
-    flex-shrink: 0;
-    aspect-ratio: 5 / 7;
-    border-radius: 4.5% / 3.2%;
-    object-fit: cover;
-    box-shadow: 0 6px 14px -4px rgb(39 28 21 / 0.35);
-  }
-
-  .panel-header-sticky[data-stuck] .deck-frontispiece {
-    display: none;
-  }
-
-  /* Facing the contents page below xl the deck's page is too narrow for a plate beside its name. */
-  @media (min-width: 1024px) and (max-width: 1279px) {
-    .book-spread .deck-frontispiece {
-      display: none;
-    }
-  }
-
-  /* Beside the plate the header is a card tall anyway: the name takes two lines there rather
-     than ending as "03 · Commander…", and one again once pinned. */
-  .deck-header-plate .deck-title-line {
-    -webkit-line-clamp: 2;
-  }
-
-  .panel-header-sticky[data-stuck] .deck-header-plate .deck-title-line {
-    -webkit-line-clamp: 1;
-  }
 }
 
 /* The binder (CollectionBinderView): each page a parchment leaf, its pockets ruled by the sheet's
