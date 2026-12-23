@@ -429,6 +429,7 @@ const es = {
     },
     collection: {
       addShort: 'Añadir',
+      gotIt: 'La conseguí',
       moreActions: 'Más',
       clearConfirmAction_one: 'Borrar {{count}} carta',
       clearConfirmAction_other: 'Borrar {{count}} cartas',

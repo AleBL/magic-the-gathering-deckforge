@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBookmark, LuMinus, LuPackageOpen, LuPlus } from 'react-icons/lu';
+import { LuBookmark, LuCheck, LuMinus, LuPackageOpen, LuPlus } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { useCardCollection } from '../../hooks/useCardCollection';
 
@@ -24,7 +24,7 @@ interface CardCollectionControlsProps {
 
 export function CardCollectionControls({ card, variant = 'overlay', readOnly = false }: CardCollectionControlsProps) {
   const { t } = useTranslation();
-  const { quantity, totalOwned, wishlist, increment, decrement, toggleWishlist } = useCardCollection(card);
+  const { acquire, quantity, totalOwned, wishlist, increment, decrement, toggleWishlist } = useCardCollection(card);
   const wishlistLabelId = useId();
   const wishlistStateId = useId();
 
@@ -89,6 +89,11 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
               <LuPlus className="text-xs" />
             </button>
           </div>
+        ) : wishlist ? (
+          <button type="button" onClick={acquire} className="secondary-button h-8 gap-1 px-2.5 py-0 text-sm">
+            <LuCheck className="shrink-0 text-xs" aria-hidden="true" />
+            {t('collection.gotIt')}
+          </button>
         ) : (
           <button
             type="button"

@@ -429,6 +429,7 @@ const pt = {
     },
     collection: {
       addShort: 'Adicionar',
+      gotIt: 'Consegui',
       moreActions: 'Mais',
       clearConfirmAction_one: 'Apagar {{count}} carta',
       clearConfirmAction_other: 'Apagar {{count}} cartas',

@@ -79,6 +79,12 @@ export const toggleWishlist = async (card: Card): Promise<void> => {
   void enrichPriceFallback(card.id);
 };
 
+/** A wished card arrived: one copy more, and off the wishlist. */
+export const acquireWished = async (card: Card, undo = false): Promise<void> => {
+  await (undo ? decrementOwned(card) : incrementOwned(card));
+  await toggleWishlist(card);
+};
+
 // Quantities are summed and wishlist flags OR-ed, so an import can never silently discard
 // copies the collection already had.
 export const mergeEntries = async (entries: CollectionEntry[]): Promise<void> => {

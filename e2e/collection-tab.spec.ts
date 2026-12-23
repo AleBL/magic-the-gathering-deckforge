@@ -185,3 +185,22 @@ test.describe('collection tab', () => {
     await expect(appPage.getByText('4', { exact: true })).toHaveCount(0);
   });
 });
+
+test('a wished card that arrived moves to the collection, and back with undo', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+  await appPage
+    .getByRole('button', { name: /^Wishlist/ })
+    .first()
+    .click();
+  await appPage.getByRole('button', { name: 'My Collection' }).click();
+  await appPage.getByRole('button', { name: /^Wishlist \d+$/ }).click();
+
+  const card = appPage.getByRole('button', { name: 'Lightning Bolt', exact: true });
+  await appPage.getByRole('button', { name: 'Got it' }).click();
+  await expect(card).toBeHidden();
+  await appPage.getByRole('button', { name: 'Undo' }).click();
+  await expect(card).toBeVisible();
+  await expect(appPage.getByRole('button', { name: 'Got it' })).toBeVisible();
+});

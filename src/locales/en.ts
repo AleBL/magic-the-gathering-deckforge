@@ -426,6 +426,7 @@ const en = {
     },
     collection: {
       addShort: 'Add',
+      gotIt: 'Got it',
       moreActions: 'More',
       clearConfirmAction_one: 'Delete {{count}} card',
       clearConfirmAction_other: 'Delete {{count}} cards',
