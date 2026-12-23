@@ -13,7 +13,13 @@ import {
 } from 'recharts';
 import { LuChartColumn } from 'react-icons/lu';
 import { DeckStatistics, StatFilter } from '../../utils/deckStatistics';
-import { CHART_BAR_RADIUS_VERTICAL, CHART_SEQUENTIAL, CHART_TICK_STYLE, CHART_VALUE_STYLE } from './chartTheme';
+import {
+  CHART_BAR_RADIUS_VERTICAL,
+  CHART_SEQUENTIAL,
+  CHART_TICK_STYLE,
+  CHART_VALUE_STYLE,
+  useChartMotion
+} from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
 import { formatNumber } from '../../utils/numberFormat';
@@ -29,6 +35,7 @@ const BAR_COLOR_ACTIVE = CHART_SEQUENTIAL[3];
 
 export function ManaCurvePanel({ stats, activeFilter, setActiveFilter }: ManaCurvePanelProps) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
 
   const chartData = useMemo(
     () => Object.entries(stats.convertedManaCostCounts).map(([cmc, count]) => ({ cmc, count })),
@@ -42,13 +49,13 @@ export function ManaCurvePanel({ stats, activeFilter, setActiveFilter }: ManaCur
       <h4 className="rule-heading font-display">{t('stats.manaCurve')}</h4>
 
       {!ready ? (
-        <ChartSkeleton height="h-40" />
+        <ChartSkeleton height="h-64 sm:h-72" />
       ) : totalSpells === 0 ? (
         <ChartFrame height="h-64 sm:h-72" className="flex items-center justify-center">
           <EmptyState icon={<LuChartColumn />} title={t('stats.noCurveData')} />
         </ChartFrame>
       ) : (
-        <ChartFrame height="h-40">
+        <ChartFrame height="h-64 sm:h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{ top: 24, right: 4, left: 4, bottom: 0 }} barCategoryGap="20%">
               <XAxis dataKey="cmc" tick={CHART_TICK_STYLE} tickLine={false} axisLine={false} />
@@ -68,6 +75,7 @@ export function ManaCurvePanel({ stats, activeFilter, setActiveFilter }: ManaCur
                 }}
               />
               <Bar
+                {...motion}
                 dataKey="count"
                 radius={CHART_BAR_RADIUS_VERTICAL}
                 maxBarSize={36}

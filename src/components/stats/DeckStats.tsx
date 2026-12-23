@@ -114,6 +114,7 @@ function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredC
       {chapter === 'hand' ? <SampleHandPanel currentDeck={currentDeck} /> : null}
       {chapter === 'curve' ? (
         <>
+          <p className="mb-5 text-sm text-fg-muted">{t('stats.barHint')}</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10">
             <ManaCurvePanel stats={stats} activeFilter={activeFilter} setActiveFilter={setActiveFilter} />
             <ColorDistributionPanel

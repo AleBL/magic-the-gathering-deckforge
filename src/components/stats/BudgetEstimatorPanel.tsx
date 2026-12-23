@@ -6,7 +6,13 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { DeckStatistics } from '../../utils/deckStatistics';
 import { planBudgetCuts } from '../../utils/budgetPlanner';
 import { STORAGE_KEYS } from '../../constants/storage';
-import { CHART_BAR_RADIUS_HORIZONTAL, CHART_SEQUENTIAL, CHART_TICK_STYLE, CHART_VALUE_STYLE } from './chartTheme';
+import {
+  CHART_BAR_RADIUS_HORIZONTAL,
+  CHART_SEQUENTIAL,
+  CHART_TICK_STYLE,
+  CHART_VALUE_STYLE,
+  useChartMotion
+} from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import { formatPrice } from '../../utils/numberFormat';
 
@@ -19,6 +25,7 @@ const BUDGET_TARGET_KEY = STORAGE_KEYS.budgetTarget;
 
 export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
   const isMobile = useMediaQuery('(max-width: 639px)');
 
   const chartData = useMemo(
@@ -149,7 +156,7 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
                     );
                   }}
                 />
-                <Bar dataKey="price" fill={BAR_COLOR} radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16}>
+                <Bar {...motion} dataKey="price" fill={BAR_COLOR} radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16}>
                   <LabelList
                     dataKey="price"
                     position="right"

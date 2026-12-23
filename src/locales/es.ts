@@ -721,6 +721,7 @@ const es = {
       wastes: 'Yermos'
     },
     stats: {
+      barHint: 'Haz clic en una barra o en un color para ver sus cartas.',
       chapters: 'Partes del análisis',
       chapterDoctor: 'Diagnóstico',
       chapterHand: 'Mano de prueba',

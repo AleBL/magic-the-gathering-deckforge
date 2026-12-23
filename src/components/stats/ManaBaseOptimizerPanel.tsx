@@ -1,9 +1,25 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from 'recharts';
+import {
+  Bar,
+  BarChart,
+  Cell,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip as RechartsTooltip,
+  XAxis,
+  YAxis
+} from 'recharts';
 import { LuDroplet, LuTriangleAlert } from 'react-icons/lu';
 import { DeckStatistics, MANA_COLOR_TO_BASIC_LAND } from '../../utils/deckStatistics';
-import { CHART_BAR_RADIUS_HORIZONTAL, CHART_TICK_STYLE, MANA_CHART_COLOR, ManaColorKey } from './chartTheme';
+import {
+  CHART_BAR_RADIUS_HORIZONTAL,
+  CHART_TICK_STYLE,
+  CHART_VALUE_STYLE,
+  MANA_CHART_COLOR,
+  ManaColorKey,
+  useChartMotion
+} from './chartTheme';
 import { ChartFrame, ChartTooltip } from './ChartPrimitives';
 import { formatNumber } from '../../utils/numberFormat';
 
@@ -20,6 +36,7 @@ const LAND_TO_MANA_COLOR: Record<string, ManaColorKey> = Object.fromEntries(
 
 export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBaseOptimizerPanelProps) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
 
   const chartData = useMemo(
     () =>
@@ -51,15 +68,15 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
           <div className="grid grid-cols-3 gap-3">
             <div className="stat-tile">
               <span className="stat-tile-label">{t('stats.currentLands')}</span>
-              <span className="text-base font-semibold text-fg-secondary tabular-nums">{stats.totalLands}</span>
+              <span className="stat-tile-value font-display text-gilt">{stats.totalLands}</span>
             </div>
             <div className="stat-tile">
               <span className="stat-tile-label">{t('stats.targetLands')}</span>
-              <span className="text-base font-semibold text-fg-secondary tabular-nums">{stats.targetTotalLands}</span>
+              <span className="stat-tile-value font-display text-gilt">{stats.targetTotalLands}</span>
             </div>
             <div className="stat-tile">
               <span className="stat-tile-label">{t('stats.landsToAdd')}</span>
-              <span className="text-base font-semibold text-accent tabular-nums">+{stats.neededBasicLands}</span>
+              <span className="stat-tile-value font-display text-gilt">+{stats.neededBasicLands}</span>
             </div>
           </div>
 
@@ -83,7 +100,7 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
                   <BarChart
                     data={chartData}
                     layout="vertical"
-                    margin={{ top: 4, right: 12, left: 4, bottom: 4 }}
+                    margin={{ top: 4, right: 40, left: 4, bottom: 4 }}
                     barCategoryGap="24%"
                   >
                     <XAxis type="number" hide allowDecimals={false} />
@@ -109,10 +126,16 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
                         );
                       }}
                     />
-                    <Bar dataKey="count" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={20}>
+                    <Bar {...motion} dataKey="count" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={20}>
                       {chartData.map((entry) => (
                         <Cell key={entry.landName} fill={entry.color} />
                       ))}
+                      <LabelList
+                        dataKey="count"
+                        position="right"
+                        {...CHART_VALUE_STYLE}
+                        formatter={(value) => `+${value}`}
+                      />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>

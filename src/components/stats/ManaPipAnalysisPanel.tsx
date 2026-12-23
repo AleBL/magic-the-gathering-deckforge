@@ -22,7 +22,8 @@ import {
   CHART_TICK_STYLE,
   CHART_VALUE_STYLE,
   MANA_CHART_COLOR,
-  ManaColorKey
+  ManaColorKey,
+  useChartMotion
 } from './chartTheme';
 import { ChartFrame, ChartLegend, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
@@ -65,6 +66,7 @@ function ManaSvgTick({ x = 0, y = 0, payload, colorLabels }: ManaTickProps) {
 
 export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPanelProps) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
 
   const chartData = useMemo(
     () =>
@@ -77,7 +79,7 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
   );
   const pipColors = chartData.filter((d) => d.pips > 0).map((d) => MANA_CHART_COLOR[d.color]);
   const ready = useChartReady([chartData]);
-  const rowHeight = Math.max(chartData.length, 1) * 44 + 24;
+  const rowHeight = Math.max(chartData.length, 1) * 60 + 48;
 
   return (
     <div className="space-y-4">
@@ -144,13 +146,19 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
                     );
                   }}
                 />
-                <Bar dataKey="pips" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16} isAnimationActive={false}>
+                <Bar {...motion} dataKey="pips" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16}>
                   {chartData.map((entry) => (
                     <Cell key={entry.color} fill={MANA_CHART_COLOR[entry.color]} />
                   ))}
                   <LabelList dataKey="pips" position="right" {...CHART_VALUE_STYLE} />
                 </Bar>
-                <Bar dataKey="lands" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16} fill={LANDS_COLOR}>
+                <Bar
+                  {...motion}
+                  dataKey="lands"
+                  radius={CHART_BAR_RADIUS_HORIZONTAL}
+                  maxBarSize={16}
+                  fill={LANDS_COLOR}
+                >
                   <LabelList dataKey="lands" position="right" {...CHART_VALUE_STYLE} />
                 </Bar>
               </BarChart>

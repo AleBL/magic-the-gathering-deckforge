@@ -13,7 +13,13 @@ import {
 } from 'recharts';
 import { LuReceipt } from 'react-icons/lu';
 import { DeckStatistics, StatFilter } from '../../utils/deckStatistics';
-import { CHART_BAR_RADIUS_HORIZONTAL, CHART_SEQUENTIAL, CHART_TICK_STYLE, CHART_VALUE_STYLE } from './chartTheme';
+import {
+  CHART_BAR_RADIUS_HORIZONTAL,
+  CHART_SEQUENTIAL,
+  CHART_TICK_STYLE,
+  CHART_VALUE_STYLE,
+  useChartMotion
+} from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
 
@@ -28,6 +34,7 @@ const TYPE_KEYS = ['creature', 'instant', 'sorcery', 'enchantment', 'artifact', 
 
 export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: TypesBreakdownPanelProps) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
 
   const chartData = useMemo(
     () =>
@@ -87,6 +94,7 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
                 }}
               />
               <Bar
+                {...motion}
                 dataKey="count"
                 radius={CHART_BAR_RADIUS_HORIZONTAL}
                 maxBarSize={20}

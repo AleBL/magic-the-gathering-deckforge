@@ -1,3 +1,5 @@
+import { useVisualEffects } from '../../hooks/useVisualEffects';
+
 /**
  * Shared Recharts theme for the deck-statistics panels.
  *
@@ -52,6 +54,14 @@ export const CHART_VALUE_STYLE = {
   fontSize: 14,
   fontWeight: 600
 } as const;
+
+/** Charts draw once in 400ms, like the app's other motion; recharts' own default takes 1.5s. */
+const CHART_MOTION = { animationBegin: 0, animationDuration: 400, animationEasing: 'ease-out' } as const;
+
+export function useChartMotion() {
+  const { motionEnabled } = useVisualEffects();
+  return { isAnimationActive: motionEnabled, ...CHART_MOTION };
+}
 
 /** Shared CartesianGrid props. */
 export const CHART_GRID_PROPS = {

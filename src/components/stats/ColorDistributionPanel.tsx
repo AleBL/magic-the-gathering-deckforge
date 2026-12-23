@@ -5,7 +5,7 @@ import { LuPalette } from 'react-icons/lu';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { DeckStatistics, StatFilter } from '../../utils/deckStatistics';
 import { ColorLabel } from './colorLabels';
-import { MANA_CHART_COLOR, ManaColorKey, CHART_SEGMENT_GAP } from './chartTheme';
+import { MANA_CHART_COLOR, ManaColorKey, CHART_SEGMENT_GAP, useChartMotion } from './chartTheme';
 import { ChartFrame, ChartLegend, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
 
@@ -29,6 +29,7 @@ export function ColorDistributionPanel({
   setActiveFilter
 }: ColorDistributionPanelProps) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
 
   const chartData = useMemo(() => {
     if (stats.totalColorsOccurrenceCount === 0) return [];
@@ -69,6 +70,7 @@ export function ColorDistributionPanel({
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
+                {...motion}
                 data={chartData}
                 dataKey="A"
                 nameKey="subject"

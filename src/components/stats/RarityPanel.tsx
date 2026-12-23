@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Bar, BarChart, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from 'recharts';
 import { LuGem } from 'react-icons/lu';
 import { DeckStatistics } from '../../utils/deckStatistics';
-import { CHART_SEGMENT_GAP, CHART_SEQUENTIAL } from './chartTheme';
+import { CHART_SEGMENT_GAP, CHART_SEQUENTIAL, useChartMotion } from './chartTheme';
 import { ChartFrame, ChartLegend, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
 
@@ -22,6 +22,7 @@ const RARITY_TIERS: { key: string; labelKey: string; step: number }[] = [
 /** Distribution of the deck's cards by Scryfall rarity. */
 export function RarityPanel({ stats }: RarityPanelProps) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
 
   const entries = useMemo(
     () =>
@@ -76,6 +77,7 @@ export function RarityPanel({ stats }: RarityPanelProps) {
                 const last = i === entries.length - 1;
                 return (
                   <Bar
+                    {...motion}
                     key={d.key}
                     dataKey={d.key}
                     stackId="rarity"

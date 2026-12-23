@@ -714,6 +714,7 @@ const en = {
       wastes: 'Wastes'
     },
     stats: {
+      barHint: 'Click a bar or a color to see its cards.',
       chapters: 'Parts of the analysis',
       chapterDoctor: 'Diagnosis',
       chapterHand: 'Sample hand',

@@ -718,6 +718,7 @@ const pt = {
       wastes: 'Ermo'
     },
     stats: {
+      barHint: 'Clique numa barra ou numa cor para ver as cartas dela.',
       chapters: 'Partes da análise',
       chapterDoctor: 'Diagnóstico',
       chapterHand: 'Mão de teste',
