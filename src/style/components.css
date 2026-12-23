@@ -2301,6 +2301,12 @@ html[data-travel='sheet'] .card-detail-image {
   z-index: 1;
 }
 
+/* The filters' page goes on under its foot: the last lines fade into it, so a cut row reads as
+   more to come and not as the end. */
+.filters-foot {
+  box-shadow: 0 -1.25rem 1rem -0.5rem var(--color-surface-0);
+}
+
 /* A card on its way to the deck (utils/flyToDeck). */
 .flying-card {
   @apply pointer-events-none fixed z-[var(--z-toast)] m-0 rounded-[4.75%/3.4%] object-cover;

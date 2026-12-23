@@ -298,7 +298,7 @@ function SearchFilters({
 
         <div
           className={`sticky bottom-0 z-10 flex items-center gap-2.5 pt-3 border-t border-line-strong ${
-            inline ? 'bg-surface-0 pb-3' : wide ? 'bg-surface-1 -mx-5 px-5 pb-4' : 'bg-surface-1 pb-1'
+            inline ? 'filters-foot bg-surface-0 pb-3' : wide ? 'bg-surface-1 -mx-5 px-5 pb-4' : 'bg-surface-1 pb-1'
           }`}
         >
           <button
