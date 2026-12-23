@@ -638,6 +638,10 @@ const pt = {
       vintage: 'Vintage'
     },
     cardDetails: {
+      cardOf: '{{position}} de {{total}}',
+      nextCard: 'Próxima carta',
+      previousCard: 'Carta anterior',
+      stepsLabel: 'Cartas desta lista',
       add: 'Adicionar',
       addToNamedDeck: 'Adicionar {{card}} a {{deck}}',
       addToNewDeck: 'Adicionar {{card}} a um deck novo',

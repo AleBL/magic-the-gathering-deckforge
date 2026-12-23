@@ -14,6 +14,7 @@ import { getCardFaceImages } from '../../utils/cardFaces';
 import { useVisualEffects } from '../../hooks/useVisualEffects';
 import { cardFormatStatus } from '../../utils/deckValidator';
 import { getCardItemImageUrl } from './cardItemImage';
+import { growInto } from '../../utils/travel';
 
 interface CardItemProps {
   card: Card;
@@ -39,6 +40,8 @@ interface CardItemProps {
    *  full card as JSON under a custom MIME so it never collides with the
    *  zone-move drag (which carries only the deck card id via `text/plain`). */
   isAddDraggable?: boolean;
+  /** The grid's cards in order, for the sheet's previous and next. */
+  siblings?: Card[];
 }
 
 /** Custom drag MIME for adding a searched card to the deck by drag-and-drop. */
@@ -61,11 +64,15 @@ function CardItem({
   showCollectionControls = false,
   collectionReadOnly = false,
   hideHoverAdd,
-  isAddDraggable = false
+  isAddDraggable = false,
+  siblings
 }: CardItemProps) {
   const { t } = useTranslation();
   const { motionEnabled } = useVisualEffects();
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  // The card the sheet walked to from this one; null while it shows this one.
+  const [steppedCard, setSteppedCard] = useState<Card | null>(null);
+  const shownCard = steppedCard ?? card;
   const [isFlipped, setIsFlipped] = useState(false);
   // A failed or empty image leaves a named card-shaped placeholder instead of a blank frame.
   const [imageFailed, setImageFailed] = useState(false);
@@ -139,7 +146,12 @@ function CardItem({
 
       <button
         type="button"
-        onClick={() => setIsDetailOpen(true)}
+        onClick={(event) =>
+          growInto(event.currentTarget, () => {
+            setSteppedCard(null);
+            setIsDetailOpen(true);
+          })
+        }
         className={`card-image-button animate-fadeIn relative group-hover:z-20`}
         aria-label={card.name}
       >
@@ -206,12 +218,21 @@ function CardItem({
 
       {isDetailOpen && (
         <CardDetailModal
-          card={card}
-          imageUrl={getCardItemImageUrl(card, 'medium')}
+          card={shownCard}
+          imageUrl={getCardItemImageUrl(shownCard, 'medium')}
+          siblings={siblings}
+          onStep={setSteppedCard}
           onAddToDeck={onAddToDeck}
           onAddTokenToDeck={onAddTokenToDeck}
           onClose={() => setIsDetailOpen(false)}
-          onSelectPrint={onSelectPrint}
+          onSelectPrint={
+            onSelectPrint
+              ? (updated) => {
+                  setSteppedCard((current) => current && updated);
+                  onSelectPrint(updated);
+                }
+              : undefined
+          }
           isToken={isToken}
           isDeckCard={isDeckCard}
           deckCards={deckCards}

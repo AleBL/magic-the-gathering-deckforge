@@ -85,6 +85,8 @@ function CardGrid({
     [cards, stackDuplicates]
   );
 
+  const siblings = useMemo(() => entries.map((entry) => entry.card), [entries]);
+
   const gridRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (showAddBar) keepOneTabStop(gridRef.current, document.activeElement);
@@ -150,6 +152,7 @@ function CardGrid({
               collectionReadOnly={collectionReadOnly}
               hideHoverAdd={showAddBar}
               isAddDraggable={isAddDraggable}
+              siblings={siblings}
             />
             {count > 1 ? <span className="deck-stack-count-badge">{count}x</span> : null}
           </div>

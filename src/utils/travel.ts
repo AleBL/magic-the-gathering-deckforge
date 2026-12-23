@@ -25,6 +25,16 @@ export function transitionTo(scope: string, change: () => void) {
   });
 }
 
+/** Opens a card's sheet from the card that was clicked: its picture grows into the sheet's. */
+export function growInto(source: HTMLElement, open: () => void) {
+  const picture = source.querySelector<HTMLElement>('img') ?? source;
+  picture.style.viewTransitionName = 'card-sheet';
+  transitionTo('sheet', () => {
+    picture.style.viewTransitionName = '';
+    open();
+  });
+}
+
 /** Runs a card's move so the browser slides it from where it was to where it lands. */
 export function travel<A extends unknown[]>(move: (...args: A) => void) {
   return (...args: A) => transitionTo('table', () => move(...args));

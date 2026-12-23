@@ -161,6 +161,8 @@ const DeckStackView = memo(function DeckStackView({
           onAddToDeck={isRemovable ? onAddToDeck : undefined}
           onAddTokenToDeck={onAddTokenToDeck}
           onClose={() => setSelectedModalCard(null)}
+          siblings={piles.flatMap((pile) => pile.items.map((item) => item.card))}
+          onStep={setSelectedModalCard}
           onSelectPrint={handleUpdateCard}
           isToken={isTokenZone}
           isDeckCard={true}

@@ -634,6 +634,10 @@ const en = {
       vintage: 'Vintage'
     },
     cardDetails: {
+      cardOf: '{{position}} of {{total}}',
+      nextCard: 'Next card',
+      previousCard: 'Previous card',
+      stepsLabel: 'Cards in this list',
       add: 'Add',
       addToNamedDeck: 'Add {{card}} to {{deck}}',
       addToNewDeck: 'Add {{card}} to a new deck',

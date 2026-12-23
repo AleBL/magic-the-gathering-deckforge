@@ -166,7 +166,7 @@ export default function VirtualizedCardGrid({
           >
             {cards.slice(start, start + columns).map((card, index) => (
               <div key={`${card.id}-${start + index}`} className="animate-fadeIn">
-                <CardItem card={card} size={size} showCollectionControls={showCollectionControls} />
+                <CardItem card={card} size={size} showCollectionControls={showCollectionControls} siblings={cards} />
                 {/* The card's name and printing under it, as in the search: in the small size the
                     name on the art cannot be read, and the value of a copy meant opening it. */}
                 {englishPrices ? (

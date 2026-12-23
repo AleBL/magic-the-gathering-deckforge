@@ -32,6 +32,9 @@ interface CardDetailModalProps {
   deckRelatedTokens?: DeckRelatedToken[];
   defaultShowPrints?: boolean;
   zIndex?: number;
+  /** The cards beside this one where it was opened, in order; with `onStep`, the sheet walks them. */
+  siblings?: Card[];
+  onStep?: (card: Card) => void;
   /** Shows the own/wishlist collection panel (search results & collection view). */
   showCollectionControls?: boolean;
 }
@@ -41,6 +44,7 @@ import { CardDetailData } from './CardDetailData';
 import { CardDetailEditControls } from './CardDetailEditControls';
 import { CardDetailRelatedTokens } from './CardDetailRelatedTokens';
 import { CardDetailRulings } from './CardDetailRulings';
+import { CardDetailSteps } from './CardDetailSteps';
 
 /** Scryfall layouts whose faces are printed on one physical side (never flip). */
 const SAME_SIDE_LAYOUTS = new Set(['split', 'aftermath', 'flip', 'adventure']);
@@ -62,6 +66,8 @@ function CardDetailModal({
   deckRelatedTokens = [],
   defaultShowPrints,
   zIndex = 250,
+  siblings,
+  onStep,
   showCollectionControls = false
 }: CardDetailModalProps) {
   const { t } = useTranslation();
@@ -248,6 +254,7 @@ function CardDetailModal({
   const { isClosing, requestClose } = useDismissTransition(onClose);
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
   useEscapeKey(requestClose);
+  const steps = { cardId: initialCard.id, siblings, onStep };
   const { onTouchStart, onTouchMove, onTouchEnd, panelStyle } = useSwipeToClose<HTMLDivElement>(requestClose);
 
   return createPortal(
@@ -290,7 +297,8 @@ function CardDetailModal({
           {/* One scroller on phones, two lanes from md up: reading a long rules text used to
               scroll the card art and the edition list along with it. Each side gets its own
               scroller so the image stays put while the text moves. */}
-          <div className="flex flex-col md:flex-row gap-6 flex-1 min-h-0 overflow-y-auto md:overflow-hidden custom-scrollbar pr-2 pb-2">
+          <div className="flex flex-col md:flex-row gap-6 relative flex-1 min-h-0 overflow-y-auto md:overflow-hidden custom-scrollbar pr-2 pb-2">
+            <CardDetailSteps {...steps} className="card-steps-sides" />
             <CardDetailImagePanel
               showPrintsSidebar={showPrintsSidebar}
               hidePrintsSidebar={hidePrintsSidebar}
@@ -365,6 +373,7 @@ function CardDetailModal({
             card={card}
             isDeckCard={isDeckCard}
             isToken={isToken}
+            steps={<CardDetailSteps {...steps} hasKeys className="card-steps-footer" />}
             onAddCardToDeck={
               (isToken && onAddTokenToDeck) || onAddToDeck
                 ? () => {

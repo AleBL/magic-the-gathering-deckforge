@@ -133,6 +133,11 @@ const DeckCardList = memo(function DeckCardList({
     setSelectedModalCard(card);
   }, []);
 
+  const siblings = useMemo(
+    () => groupCardsByUnique([...commanders, ...groups.flatMap((group) => group.cards)]).map(({ card }) => card),
+    [commanders, groups]
+  );
+
   const commandersHeader = (
     <DeckCommandersHeader
       commanders={commanders}
@@ -152,6 +157,29 @@ const DeckCardList = memo(function DeckCardList({
     />
   );
 
+  // Shared by the list, the grid and the commanders above either of them.
+  const sheet = selectedModalCard && (
+    <CardDetailModal
+      card={selectedModalCard}
+      imageUrl={getCardImageUrl(selectedModalCard)}
+      onAddToDeck={isRemovable ? onAddToDeck : undefined}
+      onAddTokenToDeck={onAddTokenToDeck}
+      onClose={() => setSelectedModalCard(null)}
+      siblings={siblings}
+      onStep={handleSelectCardModal}
+      onSelectPrint={handleUpdateCard}
+      isToken={isTokenZone}
+      isDeckCard={true}
+      deckCards={groups.flatMap((g) => g.cards)}
+      onRemoveFromDeck={onRemoveFromDeck}
+      isEditMode={isRemovable}
+      defaultShowPrints={showPrintsOnOpen}
+      deckRelatedTokens={
+        isTokenZone ? groups.flatMap((g) => g.cards).map((c) => ({ tokenCard: c, generatorCardName: '' })) : undefined
+      }
+    />
+  );
+
   if (viewMode === 'grid') {
     if (groups.length === 1 && groups[0].title === '') {
       return (
@@ -166,12 +194,13 @@ const DeckCardList = memo(function DeckCardList({
             showRemoveButton={isRemovable}
             isDeckCard={true}
             deckCards={groups[0].cards}
-            onSelectPrint={handleUpdateCard}
+            onSelectPrint={onUpdateCard}
             isToken={isTokenZone}
             isEditMode={isRemovable}
             onUpdateCardZone={onUpdateCardZone}
             stackDuplicates={true}
           />
+          {sheet}
         </div>
       );
     }
@@ -196,7 +225,7 @@ const DeckCardList = memo(function DeckCardList({
                   showRemoveButton={isRemovable}
                   isDeckCard={true}
                   deckCards={groups.flatMap((g) => g.cards)}
-                  onSelectPrint={handleUpdateCard}
+                  onSelectPrint={onUpdateCard}
                   isToken={isTokenZone}
                   isEditMode={isRemovable}
                   onUpdateCardZone={onUpdateCardZone}
@@ -206,6 +235,7 @@ const DeckCardList = memo(function DeckCardList({
             );
           })}
         </div>
+        {sheet}
       </div>
     );
   }
@@ -246,27 +276,7 @@ const DeckCardList = memo(function DeckCardList({
         })}
       </div>
 
-      {selectedModalCard && (
-        <CardDetailModal
-          card={selectedModalCard}
-          imageUrl={getCardImageUrl(selectedModalCard)}
-          onAddToDeck={isRemovable ? onAddToDeck : undefined}
-          onAddTokenToDeck={onAddTokenToDeck}
-          onClose={() => setSelectedModalCard(null)}
-          onSelectPrint={handleUpdateCard}
-          isToken={isTokenZone}
-          isDeckCard={true}
-          deckCards={groups.flatMap((g) => g.cards)}
-          onRemoveFromDeck={onRemoveFromDeck}
-          isEditMode={isRemovable}
-          defaultShowPrints={showPrintsOnOpen}
-          deckRelatedTokens={
-            isTokenZone
-              ? groups.flatMap((g) => g.cards).map((c) => ({ tokenCard: c, generatorCardName: '' }))
-              : undefined
-          }
-        />
-      )}
+      {sheet}
     </div>
   );
 });

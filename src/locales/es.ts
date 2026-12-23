@@ -641,6 +641,10 @@ const es = {
       vintage: 'Vintage'
     },
     cardDetails: {
+      cardOf: '{{position}} de {{total}}',
+      nextCard: 'Carta siguiente',
+      previousCard: 'Carta anterior',
+      stepsLabel: 'Cartas de esta lista',
       add: 'Añadir',
       addToNamedDeck: 'Añadir {{card}} a {{deck}}',
       addToNewDeck: 'Añadir {{card}} a un mazo nuevo',

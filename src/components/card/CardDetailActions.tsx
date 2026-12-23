@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuExternalLink } from 'react-icons/lu';
 import { Card } from '../../types/Card';
@@ -9,6 +10,8 @@ interface CardDetailActionsProps {
   isDeckCard: boolean;
   isToken: boolean;
   onAddCardToDeck?: () => void;
+  /** Previous and next card, in the footer's middle. */
+  steps?: ReactNode;
 }
 
 /**
@@ -58,7 +61,7 @@ export function CardExternalLinks({ card, className = '' }: { card: Card; classN
   );
 }
 
-export function CardDetailActions({ card, isDeckCard, isToken, onAddCardToDeck }: CardDetailActionsProps) {
+export function CardDetailActions({ card, isDeckCard, isToken, onAddCardToDeck, steps }: CardDetailActionsProps) {
   const { t } = useTranslation();
   // The button says where the card goes: "+ Deck" left it to a toast after the click.
   const targetId = useDeckStore((state) => state.editingDeck.deckId);
@@ -77,12 +80,13 @@ export function CardDetailActions({ card, isDeckCard, isToken, onAddCardToDeck }
       }`}
     >
       <CardExternalLinks card={card} className="max-sm:hidden" />
+      {steps}
 
       {canAdd && (
         <button
           type="button"
           onClick={onAddCardToDeck}
-          className="primary-button text-sm py-2 px-5 ml-auto shadow-md flex items-center justify-center gap-2 font-semibold min-w-0 max-w-[60%] max-sm:flex-1 max-sm:max-w-none max-sm:min-h-11"
+          className="primary-button text-sm py-2 px-5 shadow-md flex items-center justify-center gap-2 font-semibold min-w-0 max-w-[60%] max-sm:flex-1 max-sm:max-w-none max-sm:min-h-11"
           title={addLabel}
         >
           <span className="truncate">{addLabel}</span>

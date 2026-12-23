@@ -479,6 +479,8 @@ function CollectionManager() {
           card={detailCard}
           imageUrl={detailCard.image_uris?.normal ?? detailCard.card_faces?.[0]?.image_uris?.normal ?? ''}
           onClose={() => setDetailCard(null)}
+          siblings={cards}
+          onStep={setDetailCard}
           showCollectionControls
         />
       ) : null}

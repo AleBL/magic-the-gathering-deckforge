@@ -108,3 +108,17 @@ test.describe('keyboard access', () => {
     await expect(appPage.getByRole('dialog', { name: /Shock/ })).toBeVisible();
   });
 });
+
+test("a card's sheet walks the results it was opened from", async ({ appPage }) => {
+  await mockScryfall(appPage, [stubCard({ name: 'Lightning Bolt' }), stubCard({ name: 'Goblin Guide' })]);
+  await appPage.goto('/');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('red');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+  await appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).click();
+
+  const sheet = appPage.getByRole('dialog');
+  await expect(sheet.getByText('1 of 2').filter({ visible: true })).toBeVisible();
+  await appPage.keyboard.press('ArrowRight');
+  await expect(sheet.getByRole('heading', { name: 'Goblin Guide' }).first()).toBeVisible();
+  await expect(sheet.getByText('2 of 2').filter({ visible: true })).toBeVisible();
+});
