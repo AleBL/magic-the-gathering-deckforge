@@ -446,6 +446,11 @@
   @apply flex flex-col pt-1.5 border-t border-gilt/45;
 }
 
+.stat-tile-grid {
+  @apply grid gap-x-3 gap-y-3;
+  grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr));
+}
+
 .stat-tile-label {
   @apply text-xs text-fg-muted block font-medium;
 }
@@ -2188,6 +2193,47 @@ html[data-visual-effects='off'] .binder-turn-previous {
   .sample-hand {
     @apply grid-cols-2 gap-2.5;
   }
+}
+
+/* The analysis opens with its advice: what to do in the ink, why beside it, one gilt hairline
+   between entries, and the chapter where it is done at the end of the line. */
+.advice-list {
+  @apply mt-1;
+}
+
+.advice-list > li {
+  @apply grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-b py-2.5 text-base text-fg-secondary;
+  border-color: color-mix(in srgb, var(--color-gilt) 45%, transparent);
+}
+
+.advice-list > li > svg {
+  @apply text-lg;
+}
+
+.advice-list strong {
+  @apply font-semibold text-fg;
+}
+
+.advice-link {
+  @apply inline-flex min-h-9 items-center gap-1 whitespace-nowrap text-sm font-medium text-accent hover:underline max-sm:min-h-11;
+}
+
+@media (max-width: 639px) {
+  .advice-list > li {
+    @apply grid-cols-[auto_minmax(0,1fr)] items-start;
+  }
+
+  .advice-list > li > svg {
+    @apply mt-1;
+  }
+
+  .advice-link {
+    @apply col-start-2 justify-self-start;
+  }
+}
+
+.doctor-part {
+  @apply mb-1.5 block text-sm font-semibold text-fg-secondary;
 }
 
 /* A deck row's cost and buttons stand on the row's own paper, and the art fades into it: over the

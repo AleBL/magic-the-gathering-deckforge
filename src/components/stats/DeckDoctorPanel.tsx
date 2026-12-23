@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis
 } from 'recharts';
-import { LuCircleAlert, LuCircleCheck, LuDices, LuFish, LuInfo, LuStethoscope, LuTriangleAlert } from 'react-icons/lu';
+import { LuChevronRight, LuCircleAlert, LuCircleCheck, LuInfo, LuStethoscope, LuTriangleAlert } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { analyzeDeck, ConsistencyScore, DeckRecommendation, ScoreComponent } from '../../utils/deckDoctor';
 import { DeckStatistics, LAND_FORMULA, landDrawProbabilities } from '../../utils/deckStatistics';
@@ -25,16 +25,19 @@ import {
   CHART_STATUS,
   CHART_TEXT_MUTED,
   CHART_TICK_STYLE,
-  CHART_VALUE_STYLE
+  CHART_VALUE_STYLE,
+  useChartMotion
 } from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
+import { ANALYSIS_CHAPTER_LABEL, AnalysisChapter } from './analysisChapters';
 import { formatNumber } from '../../utils/numberFormat';
 
 interface DeckDoctorPanelProps {
   currentDeck: Card[];
   /** Precomputed deck statistics — powers the opening-hand consistency chart. */
   stats: DeckStatistics;
+  onOpenChapter: (chapter: AnalysisChapter) => void;
 }
 
 const HAND_SIZE = 7;
@@ -52,6 +55,7 @@ const percent = (value: number): string => `${Math.round(value * 100)}%`;
  */
 function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
   const deckSize = stats.totalCards;
   const landCount = stats.totalLands;
   const distribution = useMemo(() => landDrawProbabilities(deckSize, landCount, HAND_SIZE), [deckSize, landCount]);
@@ -60,10 +64,7 @@ function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
 
   return (
     <div>
-      <span className="text-xs text-fg-secondary font-semibold mb-1.5 flex items-center gap-1.5">
-        <LuDices className="text-accent" />
-        {t('stats.consistency')}
-      </span>
+      <h5 className="doctor-part">{t('stats.consistency')}</h5>
       <p className="text-xs text-fg-muted mb-2">{t('stats.consistencyDesc')}</p>
       <ChartFrame height="h-40">
         <ResponsiveContainer width="100%" height="100%">
@@ -92,7 +93,7 @@ function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
                 );
               }}
             />
-            <Bar dataKey="prob" radius={CHART_BAR_RADIUS_VERTICAL} maxBarSize={28}>
+            <Bar {...motion} dataKey="prob" radius={CHART_BAR_RADIUS_VERTICAL} maxBarSize={28}>
               {distribution.map((d) => {
                 const isKeepable = d.lands >= KEEPABLE_MIN && d.lands <= KEEPABLE_MAX;
                 return <Cell key={d.lands} fill={isKeepable ? KEEPABLE_COLOR : OTHER_COLOR} />;
@@ -120,23 +121,22 @@ function scoreColor(total: number): string {
   return CHART_STATUS.critical;
 }
 
-const SEVERITY_STYLE: Record<DeckRecommendation['severity'], { wrap: string; icon: ReactNode }> = {
-  critical: {
-    wrap: 'bg-danger-soft border-danger/40 text-danger',
-    icon: <LuCircleAlert className="text-danger shrink-0 mt-0.5" />
-  },
-  warning: {
-    wrap: 'bg-warning-soft border-warning/40 text-warning',
-    icon: <LuTriangleAlert className="text-warning shrink-0 mt-0.5" />
-  },
-  info: {
-    wrap: 'bg-accent-soft border-line-strong text-accent',
-    icon: <LuInfo className="text-accent shrink-0 mt-0.5" />
-  },
-  good: {
-    wrap: 'bg-success-soft border-success/40 text-success',
-    icon: <LuCircleCheck className="text-success shrink-0 mt-0.5" />
-  }
+const SEVERITY_ICON: Record<DeckRecommendation['severity'], ReactNode> = {
+  critical: <LuCircleAlert className="text-danger" aria-hidden="true" />,
+  warning: <LuTriangleAlert className="text-warning" aria-hidden="true" />,
+  info: <LuInfo className="text-accent" aria-hidden="true" />,
+  good: <LuCircleCheck className="text-success" aria-hidden="true" />
+};
+
+/** The chapter where each piece of advice is acted on. */
+const ADVICE_CHAPTER: Record<DeckRecommendation['kind'], AnalysisChapter | null> = {
+  'add-lands': 'mana',
+  'cut-lands': 'mana',
+  'add-source': 'mana',
+  'curve-heavy': 'curve',
+  'screw-risk': 'hand',
+  'flood-risk': 'hand',
+  balanced: null
 };
 
 function StatTile({ label, value, tone }: { label: string; value: string; tone?: string }) {
@@ -194,6 +194,7 @@ function ScoreBreakdownRow({ component, stats }: { component: ScoreComponent; st
 
 function ScoreGauge({ score }: { score: ConsistencyScore }) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
   const color = scoreColor(score.total);
   const data = [{ value: score.total, fill: color }];
 
@@ -202,7 +203,13 @@ function ScoreGauge({ score }: { score: ConsistencyScore }) {
       <ResponsiveContainer width="100%" height="100%">
         <RadialBarChart innerRadius="72%" outerRadius="100%" data={data} startAngle={90} endAngle={-270} barSize={12}>
           <PolarAngleAxis type="number" domain={[0, 100]} angleAxisId={0} tick={false} />
-          <RadialBar background={{ fill: 'var(--chart-grid)' }} dataKey="value" cornerRadius={8} angleAxisId={0} />
+          <RadialBar
+            {...motion}
+            background={{ fill: 'var(--chart-grid)' }}
+            dataKey="value"
+            cornerRadius={8}
+            angleAxisId={0}
+          />
         </RadialBarChart>
       </ResponsiveContainer>
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
@@ -215,34 +222,14 @@ function ScoreGauge({ score }: { score: ConsistencyScore }) {
   );
 }
 
-/** Composes a recommendation descriptor into a localized natural-language sentence. */
-function useRecommendationText() {
+/** The advice as an action and, for most, the reason behind it. */
+function useAdviceText() {
   const { t } = useTranslation();
   const colorLabels = useColorLabels();
 
-  return (rec: DeckRecommendation): string => {
-    switch (rec.kind) {
-      case 'add-lands':
-        return t('deckDoctor.rec.addLands', { count: rec.count });
-      case 'cut-lands':
-        return t('deckDoctor.rec.cutLands', { count: rec.count });
-      case 'add-source':
-        return t('deckDoctor.rec.addSource', {
-          low: rec.count,
-          high: rec.countHigh,
-          color: colorLabels[rec.color ?? 'C']?.name ?? ''
-        });
-      case 'curve-heavy':
-        return t('deckDoctor.rec.curveHeavy', { cmc: rec.cmc });
-      case 'screw-risk':
-        return t('deckDoctor.rec.screwRisk', { percent: rec.percent });
-      case 'flood-risk':
-        return t('deckDoctor.rec.floodRisk', { percent: rec.percent });
-      case 'balanced':
-        return t('deckDoctor.rec.balanced');
-      default:
-        return '';
-    }
+  return ({ kind, count, countHigh, color, cmc, percent: share }: DeckRecommendation) => {
+    const params = { count, low: count, high: countHigh, color: colorLabels[color ?? 'C']?.name, cmc, percent: share };
+    return { action: t(`deckDoctor.advice.${kind}.action`, params), why: t(`deckDoctor.advice.${kind}.why`, params) };
   };
 }
 
@@ -252,10 +239,10 @@ function useRecommendationText() {
  * the existing statistics panels (ConsistencyPanel, ManaBaseOptimizerPanel)
  * rather than repeating their charts.
  */
-export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
+export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDoctorPanelProps) {
   const { t } = useTranslation();
   const colorLabels = useColorLabels();
-  const recommendationText = useRecommendationText();
+  const adviceText = useAdviceText();
 
   const report = useMemo(() => analyzeDeck(currentDeck), [currentDeck]);
   const ready = useChartReady([report]);
@@ -264,126 +251,125 @@ export function DeckDoctorPanel({ currentDeck, stats }: DeckDoctorPanelProps) {
 
   return (
     <div className="md:col-span-3 space-y-4">
-      <h4 className="rule-heading font-display">{t('deckDoctor.title')}</h4>
-      <p className="text-xs text-fg-muted">{t('deckDoctor.desc')}</p>
-
       {!ready ? (
         <ChartSkeleton height="h-40" />
       ) : !hasData ? (
-        <ChartFrame height="h-32" className="flex items-center justify-center">
-          <EmptyState icon={<LuStethoscope />} title={t('deckDoctor.noData')} />
-        </ChartFrame>
+        <EmptyState icon={<LuStethoscope />} title={t('deckDoctor.noData')} />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Consistency score + explainable breakdown */}
-          <div className="space-y-3">
-            <span className="stat-tile-label">{t('deckDoctor.consistencyScore')}</span>
-            <ScoreGauge score={score} />
+        <>
+          {/* What to do comes before the numbers it is read from. */}
+          <section className="pb-4">
+            <h4 className="rule-heading font-display">{t('deckDoctor.recommendations')}</h4>
+            <ul className="advice-list">
+              {recommendations.map((rec) => {
+                const { action, why } = adviceText(rec);
+                const chapter = ADVICE_CHAPTER[rec.kind];
+                return (
+                  <li key={rec.id}>
+                    {SEVERITY_ICON[rec.severity]}
+                    <p>
+                      <strong>{action}</strong> {why}
+                    </p>
+                    {chapter ? (
+                      <button type="button" className="advice-link" onClick={() => onOpenChapter(chapter)}>
+                        {t(ANALYSIS_CHAPTER_LABEL[chapter])}
+                        <LuChevronRight aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-6">
+            {/* Consistency score + explainable breakdown */}
             <div className="space-y-3">
-              {score.components.map((component) => (
-                <ScoreBreakdownRow key={component.key} component={component} stats={stats} />
-              ))}
-            </div>
-          </div>
-
-          {/* Goldfish + land odds + color sources */}
-          <div className="space-y-4">
-            <div>
-              <span className="text-xs text-fg-secondary block font-semibold mb-1.5 flex items-center gap-1.5">
-                <LuFish className="text-accent" />
-                {t('deckDoctor.openingHands')}
-              </span>
-              {/* Exact odds, the same numbers the advice quotes: the simulated rates drifted a few
-                  points from them ("Flood 40%" beside advice saying 44%). */}
-              <p className="text-xs text-fg-muted mb-2">{t('deckDoctor.handOdds')}</p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <StatTile label={t('deckDoctor.playableHands')} value={percent(landOdds.keepableProb)} />
-                <StatTile label={t('deckDoctor.avgCurve')} value={formatNumber(openingHands.avgCurve, 1)} />
-                <StatTile
-                  label={t('deckDoctor.noLander')}
-                  value={percent(landOdds.noLandProb)}
-                  tone={landOdds.noLandProb > 0.1 ? 'text-danger' : undefined}
-                />
-                <StatTile
-                  label={t('deckDoctor.floodRisk')}
-                  value={percent(landOdds.floodProb)}
-                  tone={landOdds.floodProb > 0.15 ? 'text-warning' : undefined}
-                />
-              </div>
-            </div>
-
-            {/* Land odds by turn — hypergeometric, on the play */}
-            <div>
-              <span className="text-xs text-fg-secondary block font-semibold mb-1.5">{t('deckDoctor.landOdds')}</span>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                <StatTile
-                  label={t('stats.avgLandsInHand')}
-                  value={formatNumber((HAND_SIZE * stats.totalLands) / Math.max(1, stats.totalCards), 1)}
-                />
-                {landOdds.byTurn.map((milestone) => (
-                  <StatTile
-                    key={milestone.turn}
-                    label={t('deckDoctor.byTurnLabel', { lands: milestone.lands, turn: milestone.turn })}
-                    value={percent(milestone.prob)}
-                  />
+              <h4 className="rule-heading font-display">{t('deckDoctor.consistencyScore')}</h4>
+              <ScoreGauge score={score} />
+              <div className="space-y-3">
+                {score.components.map((component) => (
+                  <ScoreBreakdownRow key={component.key} component={component} stats={stats} />
                 ))}
               </div>
             </div>
 
-            {/* Opening-hand land distribution (formerly the Consistency panel) */}
-            <OpeningHandChart stats={stats} />
-
-            {/* Color source sufficiency */}
-            {colorSources.length > 0 ? (
+            {/* Goldfish + land odds + color sources */}
+            <div className="space-y-4">
               <div>
-                <span className="text-xs text-fg-secondary block font-semibold mb-1.5">
-                  {t('deckDoctor.colorSources')}
-                </span>
-                <div className="space-y-1.5">
-                  {colorSources.map((diag) => {
-                    const short = diag.deficit > 0;
-                    return (
-                      <div
-                        key={diag.color}
-                        className="flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-lg bg-surface-1/70 border border-line"
-                      >
-                        <span className="flex items-center gap-1.5 font-semibold text-fg-secondary">
-                          <span className="flex items-center">{parseTextWithSymbols(`{${diag.color}}`)}</span>
-                          {colorLabels[diag.color]?.name}
-                        </span>
-                        <span className="flex items-center gap-3 tabular-nums">
-                          <span className="text-fg-muted">
-                            {t('deckDoctor.sourcesOfIdeal', { sources: diag.sources, ideal: diag.idealSources })}
-                          </span>
-                          <span className={short ? 'text-warning font-semibold' : 'text-success font-semibold'}>
-                            {percent(diag.openingHandProb)}
-                          </span>
-                        </span>
-                      </div>
-                    );
-                  })}
+                <h4 className="rule-heading font-display mb-2">{t('deckDoctor.openingHands')}</h4>
+                {/* Exact odds, the same numbers the advice quotes: the simulated rates drifted a few
+                  points from them ("Flood 40%" beside advice saying 44%). */}
+                <p className="text-xs text-fg-muted mb-2">{t('deckDoctor.handOdds')}</p>
+                <div className="stat-tile-grid">
+                  <StatTile label={t('deckDoctor.playableHands')} value={percent(landOdds.keepableProb)} />
+                  <StatTile label={t('deckDoctor.avgCurve')} value={formatNumber(openingHands.avgCurve, 1)} />
+                  <StatTile
+                    label={t('deckDoctor.noLander')}
+                    value={percent(landOdds.noLandProb)}
+                    tone={landOdds.noLandProb > 0.1 ? 'text-danger' : undefined}
+                  />
+                  <StatTile
+                    label={t('deckDoctor.floodRisk')}
+                    value={percent(landOdds.floodProb)}
+                    tone={landOdds.floodProb > 0.15 ? 'text-warning' : undefined}
+                  />
                 </div>
               </div>
-            ) : null}
-          </div>
 
-          {/* Natural-language recommendations */}
-          <div className="lg:col-span-2 space-y-2">
-            <span className="stat-tile-label">{t('deckDoctor.recommendations')}</span>
-            {recommendations.map((rec) => {
-              const style = SEVERITY_STYLE[rec.severity];
-              return (
-                <div
-                  key={rec.id}
-                  className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs font-medium leading-relaxed animate-fadeIn ${style.wrap}`}
-                >
-                  {style.icon}
-                  <p>{recommendationText(rec)}</p>
+              {/* Land odds by turn — hypergeometric, on the play */}
+              <div>
+                <h5 className="doctor-part">{t('deckDoctor.landOdds')}</h5>
+                <div className="stat-tile-grid">
+                  <StatTile
+                    label={t('stats.avgLandsInHand')}
+                    value={formatNumber((HAND_SIZE * stats.totalLands) / Math.max(1, stats.totalCards), 1)}
+                  />
+                  {landOdds.byTurn.map((milestone) => (
+                    <StatTile
+                      key={milestone.turn}
+                      label={t('deckDoctor.byTurnLabel', { lands: milestone.lands, turn: milestone.turn })}
+                      value={percent(milestone.prob)}
+                    />
+                  ))}
                 </div>
-              );
-            })}
+              </div>
+
+              {/* Opening-hand land distribution (formerly the Consistency panel) */}
+              <OpeningHandChart stats={stats} />
+
+              {/* Color source sufficiency */}
+              {colorSources.length > 0 ? (
+                <div>
+                  <h5 className="doctor-part">{t('deckDoctor.colorSources')}</h5>
+                  <div>
+                    {colorSources.map((diag) => {
+                      const short = diag.deficit > 0;
+                      return (
+                        <div
+                          key={diag.color}
+                          className="flex items-center justify-between gap-2 border-t border-line py-2 text-sm"
+                        >
+                          <span className="flex items-center gap-1.5 font-semibold text-fg-secondary">
+                            <span className="flex items-center">{parseTextWithSymbols(`{${diag.color}}`)}</span>
+                            {colorLabels[diag.color]?.name}
+                          </span>
+                          <span className="flex items-center gap-3 tabular-nums">
+                            <span className="text-fg-muted">
+                              {t('deckDoctor.sourcesOfIdeal', { sources: diag.sources, ideal: diag.idealSources })}
+                            </span>
+                            <span className={short ? 'text-warning font-semibold' : 'text-success font-semibold'}>
+                              {percent(diag.openingHandProb)}
+                            </span>
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

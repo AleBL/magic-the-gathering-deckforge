@@ -16,8 +16,7 @@ import { BudgetEstimatorPanel } from '../stats/BudgetEstimatorPanel';
 import { RarityPanel } from '../stats/RarityPanel';
 import { DeckDoctorPanel } from '../stats/DeckDoctorPanel';
 import { PlayoutPanel } from '../stats/PlayoutPanel';
-
-type AnalysisChapter = 'doctor' | 'hand' | 'curve' | 'mana' | 'games' | 'cost';
+import { ANALYSIS_CHAPTER_LABEL, AnalysisChapter } from './analysisChapters';
 
 interface DeckStatsProps {
   currentDeck: Card[];
@@ -38,14 +37,10 @@ function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredC
 
   if (currentDeck.length === 0) return null;
 
-  const chapterItems: { id: AnalysisChapter; label: string }[] = [
-    { id: 'doctor', label: t('stats.chapterDoctor') },
-    { id: 'hand', label: t('stats.chapterHand') },
-    { id: 'curve', label: t('stats.chapterCurve') },
-    { id: 'mana', label: t('stats.chapterMana') },
-    { id: 'games', label: t('stats.chapterGames') },
-    { id: 'cost', label: t('stats.chapterCost') }
-  ];
+  const chapterItems = (Object.keys(ANALYSIS_CHAPTER_LABEL) as AnalysisChapter[]).map((id) => ({
+    id,
+    label: t(ANALYSIS_CHAPTER_LABEL[id])
+  }));
 
   // Cards behind a clicked bar, right under the charts that set it.
   const filteredList = activeFilter ? (
@@ -110,7 +105,9 @@ function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredC
         </select>
       </label>
 
-      {chapter === 'doctor' ? <DeckDoctorPanel currentDeck={currentDeck} stats={stats} /> : null}
+      {chapter === 'doctor' ? (
+        <DeckDoctorPanel currentDeck={currentDeck} stats={stats} onOpenChapter={setChapter} />
+      ) : null}
       {chapter === 'hand' ? <SampleHandPanel currentDeck={currentDeck} /> : null}
       {chapter === 'curve' ? (
         <>

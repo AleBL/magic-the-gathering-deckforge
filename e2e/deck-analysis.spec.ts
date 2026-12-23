@@ -31,7 +31,11 @@ async function openAnalysis(page: Page, chapter: string) {
   await page.getByRole('button', { name: 'My Decks' }).click();
   await page.locator('.deck-box').first().click();
   await page.getByRole('tab', { name: 'Analysis' }).click();
-  await page.getByRole('button', { name: chapter, exact: true }).click();
+  // The diagnosis links to the same chapters from its advice.
+  await page
+    .getByRole('navigation', { name: 'Parts of the analysis' })
+    .getByRole('button', { name: chapter, exact: true })
+    .click();
 }
 
 test.describe('deck analysis', () => {
