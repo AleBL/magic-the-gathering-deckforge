@@ -33,6 +33,13 @@ colors:
   rubric-bright: '#ff8a57'
   worn-gilt: '#8c6a3a'
   worn-gilt-dark: '#8f6b3a'
+  cloth-white: '#6d5a33'
+  cloth-blue: '#17405c'
+  cloth-black: '#2c2433'
+  cloth-red: '#6a2114'
+  cloth-green: '#1d4a2e'
+  cloth-gold: '#5a4412'
+  cloth-colorless: '#3a3e42'
   pass-green: '#2f6b1f'
   pass-green-bright: '#a6dc8f'
   fail-crimson: '#a3231b'
@@ -284,13 +291,13 @@ components:
     backgroundColor: 'transparent'
     textColor: '{colors.gall-ink}'
     typography: '{typography.book-text}'
-    padding: '10px 6px 10px 12px'
-    height: '92px'
+    padding: '8px 0 8px 10px'
+    height: '100px'
   deck-cover:
-    backgroundColor: 'transparent'
-    textColor: '{colors.gall-ink}'
-    typography: '{typography.book-text}'
-    rounded: '{rounded.lg}'
+    backgroundColor: '{colors.cloth-gold}'
+    textColor: '{colors.on-desk}'
+    rounded: '3px 8px 8px 3px'
+    padding: '18px 16px 14px 28px'
   print-caption:
     backgroundColor: 'transparent'
     textColor: '{colors.gall-ink-muted}'
@@ -374,7 +381,7 @@ catalog challengers), code-led.
   one is the page itself in the double gilt frame, running into the page. Labels in Alegreya
   Sans 15px, mixed case.
 - The deck manager has no title band (the current tab names the section). An open deck shows
-  its name on one line with its cover art fading in behind the header, and only Playtest, Edit
+  its name with its cover art soaking into the page at the right, and only Playtest, Edit
   and a More menu (view, export, version history, the contents page) beside it; with no deck
   open a slim row keeps New deck and Import/Export.
 - Tailwind's small steps are two pixels up (`text-xs` 14px, `text-sm` 16px), and 14px is the
@@ -600,9 +607,9 @@ world adds two silhouettes:
   rule by 1px. The deck's zones and the collection's owned / wishlist views both use it.
 
 The contents page drops card shapes: each deck is a ruled entry on a dotted hairline, the open
-one tinted rubric with a solid rubric underline, its cover a band across the entry's right 60%
-that fades in from under the name. The all-decks shelf drops the entry instead: the cover, 8px
-corners, is the deck. Format tags are square-cornered (4px) with a
+one tinted rubric with a solid rubric underline, its cover the entry's right 38% behind a gilt
+rule. On the all-decks shelf and the opening page the deck is a bound book (see Deck cover).
+Format tags are square-cornered (4px) with a
 gilt border, like a stamped label, not a pill.
 
 ## Components
@@ -652,15 +659,14 @@ gilt border, like a stamped label, not a pill.
 ### Book spread (signature)
 
 The deck manager from `lg`: contents on the left page (ruled entries, deck names in Alegreya,
-format tags), the open deck on the right page. Each entry is 92px: the name (16px, two lines at
-most), its colours, format tag and card count on the left 60%, and the deck's cover as a band
-behind the right 60%, framed on the art's upper part and faded in from the left with the same
-mask as the card rows' art; the more-actions button sits on it on a page-coloured ground with a
-hairline. A deck without art stays text only. The whole entry opens the deck, the cover band
-included. Below `lg` the contents and an open deck are each a page: with no deck open the
-contents are the page (text-only entries, two across from `sm`) above the ways to start one; an
-open deck takes the page with "‹ My decks" at its top. On a phone its header is two lines, the
-name (cut to one) with the menu, then the format and the size, and the zone tabs stay pinned. "View all decks" is a rubric line underlined in
+format tags), the open deck on the right page. Each entry is 100px: the name (18px, two lines at
+most), its colours, card count and format tag at the left, and the deck's cover, at full colour,
+filling the right 38% behind a 2px gilt rule. The more-actions button waits on the cover for the
+pointer or the focus, and is always there on touch, on a page-coloured ground with a hairline. A
+deck without art stays text only. The whole entry opens the deck, the cover included. Below `lg`
+the contents and an open deck are each a page: with no deck open the contents are the page (the
+same entries, two across from `sm`) above the ways to start one; an open deck takes the page with
+"‹ My decks" at its top, and the zone tabs stay pinned. "View all decks" is a rubric line underlined in
 gilt, not a boxed button. The verdict and the missing cards are page notes on one line over a
 single gilt rule: no fill, the verdict's lead in italics. Where the line is short the missing
 cards keep to their count, then the shopping list to its arrow, so the reason is read whole; an
@@ -671,8 +677,8 @@ reload returns to the same deck. **Back undoes one step**: the window or menu on
 deck, then the page before; from the editor it is Done.
 
 With no deck open the right page is the **opening page**: the title "Open a deck" ("Start a
-deck" with none yet), the three latest decks (four from 1600px) as 16:9 covers with their name
-(22px), format tag and size, across the page's whole width, then three ways to start (New deck, Import a list, a sample deck) as ruled entries with a
+deck" with none yet), the three latest decks (four from 1600px) as bound books across the page's
+whole width, then three ways to start (New deck, Import a list, a sample deck) as ruled entries with a
 line each, and the note on where the data is kept. Once enough would be lost (ten changes since the last backup, or three decks with
 none) a gilt-edged line above that note offers to save a **backup** or be reminded in 7 days; the
 settings menu always carries the last backup's date. The contents page's heading carries **New**
@@ -690,13 +696,25 @@ added that lands out of the deck page's view is pointed to by a pill at the page
 comes into view and is lit again. The add's toast names the card as the list does and offers
 Undo.
 
+### Deck cover (signature)
+
+A deck is a **bound book**, 3:4 (2:3 on a phone): boards in the cloth of its colour identity (one
+cloth a colour, gold for several, grey for none, the same in both themes), a ribbed spine, a double
+gilt frame tooled into them, and the cover art set in the board at full colour. Under the art, in
+parchment and bright gilt on the cloth, the name (Cinzel 17px), its colours, size and format tag.
+Pointed at, the art grows 6% inside its frame. With no art, or offline, the board stays plain cloth.
+
+Every cover is one card's art, cropped where the deck says. **Set cover** (the deck's menus, and the
+small cover beside the name in the editor) shows the cards' art beside a preview of the three places
+a cover appears, drawn by their own classes, with a **Framing** slider that moves the crop up or
+down. Nothing changes until "Use this cover"; then the open deck, the list and the editor follow at
+once.
+
 ### Deck shelf (all decks)
 
-"View all decks" opens a shelf of covers: four across (three from `sm`, two on a phone), each
-cover 4:3 with 8px corners, the name (Alegreya 17px) and its colours, format tag and count under
-it, the more-actions button on the cover's corner. No box or rule around an entry; the name
-turns rubric on hover, and the open deck's cover takes the sea-green edge (2px, 3px off the
-art). The search and sort stay pinned at the top of the dialog on its own page colour.
+"View all decks" opens a shelf of those books: four across (three from `sm`, two on a phone), the
+more-actions button on the art's corner, the open deck's ringed in sea green (2px, 5px off the
+board). The search and sort stay pinned at the top of the dialog on its own page colour.
 
 ### Section heading (signature)
 
@@ -706,12 +724,17 @@ Cinzel numerals and the name in Alegreya.
 
 ### Deck row
 
-One card of the list: a stepper, "− N +" in one bordered control (32px buttons), then the name,
-the art fading in over the last 30%, the cost on the row's own paper at its end (never over the
-picture, where a red symbol was lost on a red card), and a **⋯** menu with the rest (make commander,
+One card of the list, 52px: a stepper, "− N +" in one bordered control (32px buttons), then the name
+(two lines at most), the card's art at full colour over the row's right half, masked so it is gone
+before the name, and the cost on a **paper label** over it (page-coloured pill, gilt edge; a bare
+red symbol was lost on a red card). A mana symbol keeps a thin ink ring on any ground. A **⋯** menu with the rest (make commander,
 change printing, remove all copies in the danger role). The minus is the count's neighbour, never
 the bin's. On a phone the menu's actions are in the card's sheet. Token rows keep their own
-buttons. A **commander** is a row like the others, art included, with its seal.
+buttons. While editing on a phone the cost goes under the name and the art keeps to the last 38%.
+
+A stored deck's **commander** is a band, 124px between gilt rules: its art over the right 62%, the
+name (Cinzel 24px, 19px on a phone) and type at the left, the cost label at the art's corner. While
+editing it is a row like the others, with its seal.
 
 ### Zone bookmarks
 
@@ -937,19 +960,21 @@ newest first, saved with the game.
 
 ### Open deck
 
-The open deck's pinned header carries the deck's cover art behind it at 32% (40% in dark),
-masked to fade out toward the name (the same mask as the card rows' art). The name keeps to one
-line (26px from `lg`, the full name in its tooltip), with the format tag and the card count
-under it. From `sm` a **frontispiece** faces the title: the commander, else the first creature,
-84px wide with a small ink shadow; not beside the contents page below xl, and gone once the
-header is pinned. From xl the three views (**List · Piles · Grid**) are a segmented control in the
+The open deck's header is 252px tall for its **cover art**, which soaks into the page: at full
+colour in the corner, gone before the words at its left and the tabs under it. The name (36px, two
+lines at most, 20px under 1180px), then its colours, format tag and card count; the actions stand at
+its foot. On a phone (236px) the art runs across the top and the name, on one line, and the tag stand
+under it. The header keeps its height as the cards scroll and only its last strip stays pinned (66px,
+56px on a phone) with the name and the actions, so nothing jumps. Over the analysis and the notes,
+and for a deck without art, it is a plain line with no picture. From xl the three views (**List · Piles · Grid**) are a segmented control in the
 header; below, they are in More. Beside them only Playtest, Edit (the primary) and More, and Close
 as an icon. **More** is in pages, like the settings menu: View, Export ›, Print proxies, Version
 history, Life counter, Manage › (duplicate, new from it, cover, tags, compare), the contents page,
 and Delete last in the danger role; Export and Manage open their own page with a way back. The
 export labels are plain ("Download .dec file", "Copy for MTG Arena", "Copy list").
 
-While a deck is edited, its header is two lines: the name (26px from `lg`, the full name in its
+While a deck is edited, its header is two lines beside a small cover (86 × 64px, gilt edge) that
+opens Set cover when pressed: the name (26px from `lg`, the full name in its
 tooltip, the rename pencil beside it) with **Done** at its end, then the format, the size and the
 save state ("Saved") with Playtest and More, which holds the view, the export and the version
 history. The save state keeps its room while it saves, so the list never jumps. The verdict is its
@@ -1044,6 +1069,9 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
 - **Binder:** the leaf lifts off one side to the rings (220ms) and lands on the other (220ms) with the
   next page on its back; a single leaf, on a narrow page, only lifts or lands.
 - **Opening a card:** the picture clicked grows into the sheet's (300ms).
+- **Opening a deck:** the cover clicked grows into the open deck's header (560ms), then the name and
+  the actions come in over it (240ms). The page takes no press meanwhile, so a press ends it. Not from
+  the all-decks dialog, which stays open over the page.
 - **Adding from the search:** a small copy of the card flies to "Adding to" (380ms).
 - **Dealing:** a sample hand is laid down card by card (240ms each, 45ms apart).
 - **Charts:** every chart draws at once (400ms).

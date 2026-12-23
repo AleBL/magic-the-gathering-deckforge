@@ -127,6 +127,11 @@ there are more than two, with "Match system" as the first entry.
   over its slide (E7B). Not proposed, for later: the playtest and the search results on felt, marks
   on the card's art, an index that stays beside the analysis. Captures and the comparison page in
   `.impeccable/review/tweaks13/`.
+- **A deck's art, round 19.** Built: the "Illuminated page" set, one version for each of the nine
+  places a deck or its cards show art (1A 2B 3B 4C 5C 6A 7B 8B 9A). Passed over, 23 other versions:
+  among them the stained-glass header of five cards (5D), the page that turns as a deck opens (9B)
+  and "Use as cover" in the card's sheet (8C). Captures and the comparison page in
+  `.impeccable/review/tweaks14/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

@@ -64,6 +64,22 @@ phone's bottom bar, in both themes, one shade deeper in dark. `--color-chrome-ed
 | `--color-on-chrome-muted` | `text-on-chrome-muted` | `#dbc9a8` | `#dbc9a8` | Inactive book tabs and bottom tabs                                                                      |
 | `--color-chrome-accent`   | `fill-chrome-accent`   | `#f2c75c` | `#f2c75c` | Bright gilt: the brand mark's ribbon, the current bottom tab, inactive tabs' edge, a card's stepper rim |
 
+## Color — cover cloths
+
+The boards of a deck's cover, chosen by its colour identity (`deckCloth`, `data-cloth`). Like the
+desk they do not switch with `html.dark`; `--color-on-chrome` and `--color-chrome-accent` are
+printed on them. Not utilities: `deck-art.css` reads the one in use as `--cloth`.
+
+| Token               | Value     | Deck            |
+| ------------------- | --------- | --------------- |
+| `--cloth-white`     | `#6d5a33` | White           |
+| `--cloth-blue`      | `#17405c` | Blue            |
+| `--cloth-black`     | `#2c2433` | Black           |
+| `--cloth-red`       | `#6a2114` | Red             |
+| `--cloth-green`     | `#1d4a2e` | Green           |
+| `--cloth-gold`      | `#5a4412` | Several colours |
+| `--cloth-colorless` | `#3a3e42` | None            |
+
 ## Color — gilt and selection
 
 | Token                 | Utility                                     | Light            | Dark             | Usage                                                                                                                                                                                    |
@@ -313,6 +329,7 @@ noted, each off under `html[data-visual-effects='off']` and with reduced motion:
 | `.validity-stamp`                                    | A deck turning legal: the check pressed on (380ms)                       |
 | `leafLift` / `leafLand` (`data-travel="leaf-*"`)     | A binder leaf lifts and lands on the rings (220ms + 220ms)               |
 | `::view-transition-group(card-sheet)`                | The clicked card grows into its sheet (300ms)                            |
+| `::view-transition-group(deck-cover)` (`growCover`)  | The clicked cover grows into the open deck's header (560ms)              |
 | `themeCross` (`data-travel="theme"`)                 | The page crosses to the other theme (320ms)                              |
 | `dealCard`                                           | A sample hand dealt card by card (240ms, 45ms apart)                     |
 | `.flying-card` (`utils/flyToDeck.ts`)                | An added card flies to "Adding to" (380ms)                               |

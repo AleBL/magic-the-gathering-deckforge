@@ -140,7 +140,7 @@ DeckStats Component
 | PileExplorerModal | Click pile stat in DeckStats | Deep-dive card grouping by type |
 | AppShortcutsOverlay | Press Cmd+? | Display keyboard shortcuts |
 | CommandPalette | Press Cmd+K | Quick actions, open a saved deck by name, search cards for the typed text |
-| DeckCoverModal | Deck box → cover picker | Choose which card's art represents the deck |
+| DeckCoverModal | Deck menus, or the cover in the editor | Pick the card whose art is the cover and its framing, with a preview |
 | DeckVersionHistoryModal | Deck actions → history | Restore or compare past snapshots |
 | DeckSuggestionsModal | Deck actions → suggestions | Cards that fit the deck being edited |
 | DeckStatsModal | Deck actions → stats | All analysis panels in a wide modal |
