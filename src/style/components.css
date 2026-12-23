@@ -2509,6 +2509,24 @@ html[data-visual-effects='off'] .battlefield-cell {
   box-shadow: 0 -1.25rem 1rem -0.5rem var(--color-surface-0);
 }
 
+/* The theme's change is one soft crossing of the whole page, not each part on its own clock. */
+html[data-travel='theme'] *,
+html[data-travel='theme'] *::before,
+html[data-travel='theme'] *::after {
+  transition: none !important;
+}
+
+html[data-travel='theme']::view-transition-new(root) {
+  animation: themeCross 320ms var(--ease-out) both;
+  mix-blend-mode: normal;
+}
+
+@keyframes themeCross {
+  from {
+    opacity: 0;
+  }
+}
+
 .scry-amount {
   @apply size-12 rounded-lg border border-line-strong bg-surface-1 text-lg font-semibold text-gilt transition-colors hover:border-gilt hover:bg-surface-2;
 }
