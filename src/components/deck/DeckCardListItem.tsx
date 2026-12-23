@@ -1,16 +1,6 @@
 import { memo, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  LuBan,
-  LuCircleX,
-  LuCrown,
-  LuEllipsis,
-  LuMinus,
-  LuPalette,
-  LuPlus,
-  LuTrash2,
-  LuTriangleAlert
-} from 'react-icons/lu';
+import { LuCrown, LuEllipsis, LuMinus, LuPalette, LuPlus, LuTrash2 } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { DeckFormat } from '../../types/Deck';
 import { getCardArtCropUrl } from '../../utils/deckGrouping';
@@ -18,6 +8,7 @@ import { localizedCardName } from '../../utils/cardFaces';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { cardFormatStatus } from '../../utils/deckValidator';
 import { MenuButton } from '../ui/MenuButton';
+import { CardStatusChip } from './CardStatusChip';
 
 interface DeckCardListItemProps {
   card: Card;
@@ -61,7 +52,6 @@ export const DeckCardListItem = memo(function DeckCardListItem({
   const formatStatus = cardFormatStatus(card, activeFormat);
   const isBanned = formatStatus === 'banned';
   const isRestricted = formatStatus === 'restricted';
-  const isInvalid = formatStatus === 'invalid';
 
   const artCropUrl = getCardArtCropUrl(card);
   const displayName = localizedCardName(card);
@@ -93,7 +83,8 @@ export const DeckCardListItem = memo(function DeckCardListItem({
           card, which is a convenience on top of that button, not a second control. */}
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
       <div
-        className={`deck-row group relative has-[[aria-expanded=true]]:z-[25] transition duration-200 h-11 border-b border-line-strong cursor-pointer ${
+        data-editing={isRemovable || undefined}
+        className={`deck-row group relative has-[[aria-expanded=true]]:z-[25] transition duration-200 h-13 border-b border-line-strong cursor-pointer ${
           isBanned
             ? 'ring-1 ring-inset ring-danger/40 bg-danger-soft '
             : isRestricted
@@ -119,28 +110,16 @@ export const DeckCardListItem = memo(function DeckCardListItem({
         onMouseMove={onHoverMove}
         onMouseLeave={onHoverLeave}
       >
-        {/*
-          A strip of art on the trailing edge, faded out with a mask.
-
-          It used to be the full-bleed art with a 75-95% scrim laid over it, which washed the
-          whole row into a blur and made the text sit on a muddy background. Confining the art
-          to the side it can afford, and fading it with a mask instead of covering it with a
-          gradient, keeps the artwork sharp where it shows and the text on a flat surface.
-        */}
+        {/* The art over the row's right half, faded out before the name so the text keeps the paper. */}
         {artCropUrl ? (
-          <div
-            aria-hidden="true"
-            className="art-fade-right absolute inset-y-0 right-0 z-0 w-[30%] bg-no-repeat bg-cover opacity-70 group-hover:opacity-90 transition-opacity duration-200"
-            style={{
-              backgroundImage: `url(${artCropUrl})`,
-              backgroundPosition: '50% 25%'
-            }}
-          />
+          <span className="deck-row-art" aria-hidden="true">
+            <img src={artCropUrl} alt="" loading="lazy" decoding="async" draggable={false} />
+          </span>
         ) : null}
 
         {/* Content */}
         <div className="relative z-20 flex items-center justify-between h-full px-2">
-          <div className={`flex items-center min-w-0 ${card.mana_cost || isRemovable ? 'pr-2' : 'pr-[24%]'}`}>
+          <div className="deck-row-text flex min-w-0 items-center">
             {hasStepper ? (
               // A miss between the two buttons lands on the count, and must not open the card.
               // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
@@ -184,33 +163,16 @@ export const DeckCardListItem = memo(function DeckCardListItem({
               // to the row. No filter or overflow here, or it would shrink to the name's box.
               className={`flex min-w-0 text-left font-semibold text-sm hover:text-accent transition-colors focus-visible:outline-none after:pointer-events-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus ${isBanned ? 'text-danger' : 'text-fg'}`}
             >
-              <span className="deck-card-name truncate drop-shadow-sm">{displayName}</span>
+              <span className="deck-card-name">{displayName}</span>
             </button>
 
             {card.isCommander && (
-              <span className="deck-card-status-chip-commander ml-2">
+              <span className="deck-card-status-chip-commander">
                 <LuCrown className="text-warning shrink-0 text-xs" />
                 {t('cardDetails.commanderBadge')}
               </span>
             )}
-            {isBanned && (
-              <span className="deck-card-status-chip-banned ml-2">
-                <LuBan className="text-danger text-xs shrink-0" />
-                {t('cardDetails.banned')}
-              </span>
-            )}
-            {isRestricted && (
-              <span className="deck-card-status-chip-restricted ml-2">
-                <LuTriangleAlert className="text-warning text-xs shrink-0" />
-                {t('cardDetails.restricted')}
-              </span>
-            )}
-            {isInvalid && (
-              <span className="deck-card-status-chip-invalid ml-2" title={t('cardDetails.invalidInFormatHint')}>
-                <LuCircleX className="text-accent text-xs shrink-0" />
-                {t('cardDetails.invalidInFormat')}
-              </span>
-            )}
+            <CardStatusChip status={formatStatus} />
           </div>
           {/* Above the name's stretched hit area, so these stay their own targets. */}
           <div
@@ -218,9 +180,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
             onMouseEnter={onHoverLeave}
             onMouseLeave={(e) => onHoverEnter(card, e)}
           >
-            {card.mana_cost && (
-              <span className="flex items-center gap-0.5 mr-2">{parseTextWithSymbols(card.mana_cost)}</span>
-            )}
+            {card.mana_cost && <span className="deck-row-cost">{parseTextWithSymbols(card.mana_cost)}</span>}
 
             {isRemovable ? (
               // Only guards against triggering the row's onSelectCard; the buttons inside are the real interactive surface.

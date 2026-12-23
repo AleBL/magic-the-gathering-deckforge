@@ -2291,8 +2291,7 @@ html[data-visual-effects='off'] .sample-hand > li {
   @apply self-end;
 }
 
-/* A deck row's cost and buttons stand on the row's own paper, and the art fades into it: over the
-   picture, a red symbol on a red card could not be read. */
+/* The paper a deck row stands on, for what must read over its art (deck-art.css). */
 .deck-row {
   --row-paper: var(--color-surface-1);
 }
@@ -2310,8 +2309,7 @@ html[data-visual-effects='off'] .sample-hand > li {
 }
 
 .deck-row-end {
-  @apply -mr-2 h-full pr-2 pl-3 sm:pl-9;
-  background: linear-gradient(to right, transparent, var(--row-paper) min(1.75rem, 25%));
+  @apply -mr-2 h-full pr-2 pl-2;
 }
 
 /* The open tab's shape is one mark that slides from tab to tab (useSlidingMark), and the tabs

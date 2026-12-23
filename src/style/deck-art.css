@@ -1,0 +1,113 @@
+/* A deck's art, wherever a deck or its cards are shown: the card rows, the cover (a bound book on
+   the shelf and the opening page, half of an entry in the contents), the open deck's header, the
+   commander, the editor's header and the dialog that picks the cover. Loaded after
+   components.css. */
+
+/* A mana symbol keeps its disc's edge on parchment, cloth or a picture. */
+.color-pips img,
+.deck-row-cost img {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(31 22 15 / 0.62);
+}
+
+.color-pips {
+  @apply inline-flex shrink-0 items-center gap-1;
+}
+
+.color-pips img {
+  @apply h-4 w-4;
+}
+
+/* Art over the right of a row, a header or a band. A mask, not a scrim over it: the art stays at
+   full color where it shows, and it is gone before the words begin. */
+:root {
+  --art-fade: linear-gradient(to right, transparent, rgb(0 0 0 / 0.3) 20%, #000 42%);
+}
+
+.deck-row-art,
+.commander-band-art,
+.deck-header-art {
+  @apply absolute inset-y-0 right-0 overflow-hidden pointer-events-none;
+  mask-image: var(--art-fade);
+}
+
+.deck-row-art img,
+.commander-band-art img,
+.deck-header-art img {
+  @apply h-full w-full object-cover;
+}
+
+/* ─── The card's row ───────────────────────────────────────────── */
+
+.deck-row-art {
+  width: 55%;
+}
+
+/* The zoom trims the frame lines old printings leave at the art's edge. */
+.deck-row-art img {
+  object-position: 50% 26%;
+  transform: scale(1.09);
+}
+
+.deck-row:has(.deck-row-art) .deck-row-text {
+  max-width: 57%;
+}
+
+.deck-row[data-editing]:has(.deck-row-art) .deck-row-text {
+  max-width: 68%;
+}
+
+/* The end of a long name crosses the art's first, faint part: the paper stays under its letters. */
+.deck-card-name {
+  @apply line-clamp-2;
+  line-height: 1.18;
+  text-shadow:
+    0 0 3px var(--row-paper),
+    0 0 3px var(--row-paper),
+    0 0 6px var(--row-paper),
+    0 0 9px var(--row-paper);
+}
+
+/* The chip's own tint is translucent, and over the art it could not be read. */
+.deck-row-text > [class*='deck-card-status-chip'] {
+  margin-left: 8px;
+  background-color: var(--color-surface-1);
+}
+
+/* The cost on a paper label: it reads the same over any picture. */
+.deck-row-cost {
+  @apply mr-1.5 flex shrink-0 items-center gap-[3px] rounded-full border border-gilt bg-surface-1 px-[7px] py-1 text-fg;
+}
+
+.deck-row-cost img {
+  @apply h-[18px] w-[18px];
+}
+
+@media (max-width: 639px) {
+  /* The stepper pushes the name right, so the art gives way to it. */
+  .deck-row[data-editing]:has(.deck-row-art) .deck-row-text {
+    max-width: 70%;
+  }
+
+  .deck-row[data-editing] .deck-row-art {
+    width: 38%;
+  }
+
+  /* Beside the stepper a name had 60px left: the cost goes under it, on the row's own paper. */
+  .deck-row[data-editing] .deck-row-end {
+    position: static;
+  }
+
+  .deck-row[data-editing]:has(.deck-row-cost) .deck-card-name {
+    @apply block truncate;
+    padding-bottom: 19px;
+  }
+
+  .deck-row[data-editing] .deck-row-cost {
+    @apply absolute bottom-1.5 left-28 m-0 border-0 bg-transparent p-0;
+  }
+
+  .deck-row[data-editing] .deck-row-cost img {
+    @apply h-4 w-4;
+  }
+}

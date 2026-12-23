@@ -362,7 +362,7 @@ html.dark .panel-header-sticky {
 
 /* Compact Deck List View Styles */
 .deck-list-compact {
-  @apply flex flex-col gap-1.5 mt-2;
+  @apply flex flex-col mt-2;
 }
 
 .quantity-badge {
