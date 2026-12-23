@@ -343,7 +343,7 @@
 }
 
 .modal-header {
-  @apply flex items-center justify-between px-6 py-4 border-b border-line bg-surface-2;
+  @apply flex items-center justify-between gap-3 px-6 py-4 border-b border-line;
 }
 
 .modal-close-btn {
@@ -421,7 +421,9 @@
 .app-brand-title,
 .deck-title,
 .section-label,
-.section-count {
+.section-count,
+.modal-title,
+.palette-group {
   font-weight: 700;
 }
 

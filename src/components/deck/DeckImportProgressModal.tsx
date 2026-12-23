@@ -68,7 +68,7 @@ export default function DeckImportProgressModal({
           </div>
         )}
         <div className="flex justify-between items-center mb-6">
-          <h2 id="deck-import-progress-title" className="text-xl font-semibold text-fg flex items-center gap-2">
+          <h2 id="deck-import-progress-title" className="modal-title">
             {progress.isImporting ? (
               <LuLoaderCircle className="animate-spin text-accent" />
             ) : errorMsg ? (

@@ -39,7 +39,7 @@ export function PlaytestFaceChoiceModal() {
         aria-describedby="face-choice-description"
         className="w-full sm:max-w-2xl max-h-[92dvh] overflow-y-auto bg-surface-1 border border-line rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 animate-fadeIn"
       >
-        <h3 id="face-choice-title" className="text-lg font-semibold text-fg">
+        <h3 id="face-choice-title" className="modal-title">
           {t('playtest.chooseFaceTitle')}
         </h3>
         <p id="face-choice-description" className="text-sm text-fg-secondary mt-1 mb-5">

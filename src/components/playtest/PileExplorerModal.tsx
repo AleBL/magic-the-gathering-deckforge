@@ -72,7 +72,7 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
           <div className="w-10 h-1.5 rounded-full bg-surface-3" />
         </div>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
-          <h2 className="text-xl sm:text-2xl font-semibold text-fg flex items-center gap-3">
+          <h2 className="modal-title">
             {title} <span className="text-fg-secondary text-base sm:text-lg font-normal">({cards.length})</span>
           </h2>
           <div className="flex items-center gap-3 sm:gap-4">
@@ -87,8 +87,10 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
               />
             </div>
             <button
+              type="button"
               onClick={requestClose}
-              className="p-2.5 text-fg-secondary hover:text-fg hover:bg-surface-2 rounded-lg transition-colors shrink-0"
+              aria-label={t('common.close')}
+              className="modal-close-btn shrink-0"
             >
               <LuX className="w-5 h-5" />
             </button>

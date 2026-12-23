@@ -71,7 +71,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
       >
         <div className="flex items-center justify-between mb-4 shrink-0">
           <h3 id="deck-suggestions-title" className="modal-title">
-            <LuWandSparkles className="text-accent" />
+            <LuWandSparkles aria-hidden="true" />
             {t('deck.suggestionsTitle')}
           </h3>
           <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>

@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuX } from 'react-icons/lu';
 import { DeckFormat } from '../../types/Deck';
 import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -42,7 +41,7 @@ function DeckSaveDialog({
         className="modal-container modal-container-medium w-full max-h-[90dvh] flex flex-col !p-0 overflow-hidden animate-fadeIn mx-auto"
       >
         <div className="min-h-0 overflow-y-auto p-6 pb-0 md:p-8 md:pb-0">
-          <h3 id="deck-save-title" className="text-xl font-semibold text-fg mb-4">
+          <h3 id="deck-save-title" className="modal-title mb-4">
             {title ?? t('deck.saveDeck')}
           </h3>
 
@@ -80,21 +79,11 @@ function DeckSaveDialog({
           </div>
         </div>
 
-        <div className="flex gap-3 border-t border-line px-6 py-4 md:px-8">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex-1 px-4 py-2 bg-surface-3 hover:bg-surface-3 text-fg rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
-          >
-            <LuX />
+        <div className="flex justify-end gap-3 border-t border-line px-6 py-4 md:px-8">
+          <button type="button" onClick={onCancel} className="secondary-button max-sm:flex-1">
             {t('common.cancel')}
           </button>
-          <button
-            type="button"
-            onClick={onSave}
-            className="flex-1 px-4 py-2 bg-primary hover:bg-primary-hover text-on-primary rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
-          >
-            <LuCheck />
+          <button type="button" onClick={onSave} className="primary-button max-sm:flex-1">
             {confirmLabel ?? t('deck.save')}
           </button>
         </div>

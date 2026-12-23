@@ -51,7 +51,7 @@ export default function DeckCoverModal({ deck, onSelect, onClose }: DeckCoverMod
       >
         <div className="flex items-center justify-between mb-4">
           <h3 id="deck-cover-title" className="modal-title">
-            <LuImage className="text-accent" />
+            <LuImage aria-hidden="true" />
             {t('deck.setCover')}
           </h3>
           <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>

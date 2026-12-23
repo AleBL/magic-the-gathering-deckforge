@@ -252,7 +252,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
 
       {/* Position Prompt */}
       {positionPrompt && (
-        <div className="fixed inset-0 z-[var(--z-playtest-dialog)] flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[var(--z-playtest-dialog)] flex items-center justify-center bg-gray-950/60 p-4 animate-fadeIn">
           <div
             ref={positionDialogRef}
             role="dialog"
@@ -260,7 +260,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
             aria-labelledby="position-prompt-title"
             className="bg-surface-1 border border-line-strong rounded-xl shadow-2xl p-6 flex flex-col gap-4"
           >
-            <h3 id="position-prompt-title" className="text-lg font-semibold text-fg">
+            <h3 id="position-prompt-title" className="modal-title">
               {t('playtest.toLibraryPosition')}
             </h3>
             <p className="text-sm text-fg-secondary">{t('export.positionPrompt')}</p>
@@ -284,17 +284,10 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
                 className="w-full bg-surface-0 border border-line-strong rounded-lg px-4 py-2 text-fg focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-focus"
               />
               <div className="flex gap-3 justify-end mt-2">
-                <button
-                  type="button"
-                  onClick={() => setPositionPrompt(null)}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-fg-secondary hover:text-fg hover:bg-surface-2 transition-colors cursor-pointer"
-                >
+                <button type="button" onClick={() => setPositionPrompt(null)} className="secondary-button">
                   {t('common.cancel')}
                 </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg text-sm font-medium bg-surface-3 hover:bg-surface-3 text-fg shadow-lg transition-colors cursor-pointer"
-                >
+                <button type="submit" className="primary-button">
                   {t('common.confirm')}
                 </button>
               </div>

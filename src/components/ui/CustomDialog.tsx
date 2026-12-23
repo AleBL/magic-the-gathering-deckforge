@@ -75,32 +75,19 @@ function CustomDialog({
         aria-modal="true"
         aria-labelledby="dialog-title"
       >
-        {/* Top Accent Line */}
-        <div
-          className={`absolute top-0 left-0 right-0 h-1.5 ${
-            variant === AlertVariant.DANGER
-              ? 'bg-danger'
-              : variant === AlertVariant.WARNING
-                ? 'bg-warning'
-                : variant === AlertVariant.SUCCESS
-                  ? 'bg-success'
-                  : 'bg-surface-3'
-          }`}
-        />
-
         <button
           type="button"
           onClick={onCancel}
-          className="absolute top-4 right-4 text-fg-muted hover:text-fg-secondary transition-colors"
+          className="modal-close-btn absolute top-3 right-3"
           aria-label={t('common.close')}
         >
           <LuX className="text-base" />
         </button>
 
-        <div className="flex gap-4 pt-2">
+        <div className="flex gap-4 pr-6">
           {iconMap[variant]}
           <div className="flex-1 space-y-2">
-            <h3 id="dialog-title" className="text-lg font-semibold text-fg transition-colors duration-300">
+            <h3 id="dialog-title" className="modal-title">
               {title}
             </h3>
             <p className="text-sm text-fg-secondary transition-colors duration-300 whitespace-pre-line leading-relaxed">

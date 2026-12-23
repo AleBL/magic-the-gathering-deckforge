@@ -45,7 +45,7 @@ export function TokenSearchModal({
     // Backdrop click is a mouse-only convenience; Escape and the close button provide the keyboard-equivalent action.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
     <div
-      className="modal-overlay modal-overlay-sheet bg-slate-950/85 backdrop-blur-sm animate-fadeIn z-[var(--z-overlay)]"
+      className="modal-overlay modal-overlay-sheet animate-fadeIn z-[var(--z-overlay)]"
       style={{ zIndex: 'var(--z-overlay)' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -68,16 +68,12 @@ export function TokenSearchModal({
           <div className="w-10 h-1.5 rounded-full bg-surface-3" />
         </div>
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-surface-2">
-          <h3 id="token-search-modal-title" className="text-base font-semibold text-fg flex items-center gap-2">
-            <LuPalette className="text-accent" />
+        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-line">
+          <h3 id="token-search-modal-title" className="modal-title">
+            <LuPalette aria-hidden="true" />
             {t('tokens.searchTokensTitle')}
           </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-fg-muted hover:text-fg-secondary p-1.5 rounded-lg hover:bg-surface-2 transition cursor-pointer"
-          >
+          <button type="button" onClick={onClose} aria-label={t('common.close')} className="modal-close-btn">
             <LuX />
           </button>
         </div>
@@ -225,17 +221,6 @@ export function TokenSearchModal({
               </div>
             )}
           </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="px-6 py-3.5 border-t border-line bg-surface-2 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="bg-surface-3 hover:bg-surface-3 text-fg-secondary font-semibold text-xs py-2 px-4 rounded-xl transition cursor-pointer"
-          >
-            {t('common.close')}
-          </button>
         </div>
       </div>
     </div>,

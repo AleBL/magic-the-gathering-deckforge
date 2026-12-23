@@ -93,7 +93,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
       >
         <div className="flex items-center justify-between mb-1">
           <h3 id="deck-history-title" className="modal-title">
-            <LuHistory className="text-accent" />
+            <LuHistory aria-hidden="true" />
             {t('deck.versionHistory')}
           </h3>
           <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>

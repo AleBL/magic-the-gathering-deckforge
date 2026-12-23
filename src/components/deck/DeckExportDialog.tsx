@@ -100,7 +100,7 @@ export function DeckExportDialog({ deck, onExportJson, onExportDec, onCancel, sh
         <div className="sm:hidden -mt-6 -mx-6 mb-4 flex justify-center pt-2.5 pb-1" aria-hidden="true">
           <div className="w-10 h-1.5 rounded-full bg-surface-3" />
         </div>
-        <h3 id="deck-export-dialog-title" className="text-xl font-semibold text-fg mb-1">
+        <h3 id="deck-export-dialog-title" className="modal-title mb-1">
           {t('deck.export')} {deck.name}
         </h3>
         <p className="text-sm text-fg-secondary mb-4">{t('export.exportFormatPrompt')}</p>

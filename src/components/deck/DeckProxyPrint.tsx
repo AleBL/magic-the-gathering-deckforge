@@ -79,7 +79,7 @@ function DeckProxyPrint({
           className="proxy-modal-container"
         >
           <div className="modal-header-container">
-            <h3 id="proxy-print-title" className="font-display text-fg text-xl flex items-center gap-2">
+            <h3 id="proxy-print-title" className="modal-title">
               <LuPrinter className="text-gilt" />
               {t('print.printProxies')}
             </h3>
