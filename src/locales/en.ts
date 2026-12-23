@@ -839,6 +839,9 @@ const en = {
       differentCounts: 'Different counts'
     },
     lifeCounter: {
+      starterIs: '{{name}} starts',
+      starts: 'Starts',
+      drawStarter: 'Draw who starts',
       rename: 'Rename {{name}}',
       holdHint: 'Touch and hold to move five',
       history: 'History',

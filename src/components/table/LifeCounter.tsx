@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChevronRight, LuMinus, LuPencil, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
+import { LuChevronRight, LuDices, LuMinus, LuPencil, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
 import { STORAGE_KEYS } from '../../constants/storage';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { LifeFigure } from '../ui/LifeFigure';
 import { useLongPress } from '../../hooks/useLongPress';
+import { useStarterDraw } from '../../hooks/useStarterDraw';
 import {
   adjust,
   adjustCommanderDamage,
@@ -131,11 +132,16 @@ function PlayerPanel({
   player,
   game,
   flipped,
+  isLit,
+  starts,
   onChange
 }: {
   player: TablePlayer;
   game: TableGame;
   flipped: boolean;
+  /** The draw for who starts is passing over this player. */
+  isLit: boolean;
+  starts: boolean;
   onChange: (next: TableGame) => void;
 }) {
   const { t } = useTranslation();
@@ -158,10 +164,12 @@ function PlayerPanel({
     <section
       aria-label={player.name}
       data-counters={countersOpen || undefined}
+      data-lit={isLit || undefined}
       className={`life-player ${flipped ? 'max-sm:rotate-180' : ''} ${out ? 'opacity-60' : ''}`}
     >
       <div className="flex items-center justify-between gap-2 text-sm">
         <PlayerName name={player.name} onRename={(name) => onChange(renamePlayer(game, player.id, name))} />
+        {starts ? <span className="life-starts">{t('lifeCounter.starts')}</span> : null}
         {out ? <span className="text-danger">{t('lifeCounter.out')}</span> : null}
       </div>
 
@@ -303,7 +311,11 @@ function LifeCounter({ onClose }: LifeCounterProps) {
   // total, so it waits for a yes; before anything has moved it just happens.
   const [pendingRestart, setPendingRestart] = useState<{ playerCount: number; startingLife: number } | null>(null);
 
+  const draw = useStarterDraw(game.players.map(({ id }) => id));
+  const starter = game.players.find(({ id }) => id === draw.starterId);
+
   const restart = (playerCount: number, startingLife: number) => {
+    draw.clear();
     setGame(newGame(playerCount, startingLife, playerName));
     setPendingRestart(null);
   };
@@ -321,7 +333,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
       aria-labelledby="life-counter-title"
       className="life-counter fixed inset-0 z-[var(--z-modal)] flex flex-col gap-3 p-3 sm:p-4"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
           <h2 id="life-counter-title" className="font-display text-xl text-on-chrome">
             {t('lifeCounter.title')}
@@ -366,13 +378,20 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             <LuRotateCcw aria-hidden="true" />
             {t('lifeCounter.newGame')}
           </button>
+          <button type="button" className="secondary-button" onClick={draw.run} disabled={draw.isRunning}>
+            <LuDices aria-hidden="true" />
+            {t('lifeCounter.drawStarter')}
+          </button>
+          <span className="sr-only" role="status">
+            {starter ? t('lifeCounter.starterIs', { name: starter.name }) : ''}
+          </span>
           <div className="hidden sm:block">
             <button type="button" className="life-counter-close" onClick={onClose} aria-label={t('common.close')}>
               <LuX aria-hidden="true" />
             </button>
           </div>
         </div>
-      </header>
+      </div>
 
       {pendingRestart ? (
         <div
@@ -400,6 +419,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
         // The margin and padding cancel out: they keep the plaques' outline inside the scroll box.
         className="life-grid -m-1 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-1 sm:grid-cols-2"
         data-many={game.players.length > 2 || undefined}
+        data-players={game.players.length}
       >
         {game.players.map((player, index) => (
           <PlayerPanel
@@ -408,6 +428,8 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             game={game}
             // Face to face on a phone: the first player's panel reads from the other side.
             flipped={game.players.length === 2 && index === 0}
+            isLit={draw.litId === player.id}
+            starts={draw.starterId === player.id}
             onChange={(next) => setGame((previous) => withLifeHistory(previous, next))}
           />
         ))}

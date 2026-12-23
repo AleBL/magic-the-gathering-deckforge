@@ -845,6 +845,9 @@ const pt = {
       differentCounts: 'Quantidades diferentes'
     },
     lifeCounter: {
+      starterIs: '{{name}} começa',
+      starts: 'Começa',
+      drawStarter: 'Sortear quem começa',
       rename: 'Renomear {{name}}',
       holdHint: 'Toque e segure para mudar cinco',
       history: 'Histórico',

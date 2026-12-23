@@ -104,3 +104,12 @@ test.describe('life counter', () => {
     await expect(counter.getByRole('region', { name: 'Player 1' })).toContainText('39');
   });
 });
+
+test('the life counter draws who starts', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+  await appPage.getByRole('button', { name: 'Life counter' }).click();
+  const counter = appPage.getByRole('dialog', { name: 'Life counter' });
+  await counter.getByRole('button', { name: 'Draw who starts' }).click();
+  await expect(counter.getByRole('region').getByText('Starts', { exact: true })).toHaveCount(1);
+});
