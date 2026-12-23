@@ -428,6 +428,7 @@ const es = {
       draftNotSaved: 'Aún no guardado como mazo'
     },
     collection: {
+      addShort: 'Añadir',
       moreActions: 'Más',
       clearConfirmAction_one: 'Borrar {{count}} carta',
       clearConfirmAction_other: 'Borrar {{count}} cartas',
@@ -480,7 +481,7 @@ const es = {
       viewGrid: 'Cuadrícula',
       hideTools: 'Ocultar resumen y búsqueda',
       showTools: 'Mostrar resumen y búsqueda',
-      toolsLabel: 'Resumen y búsqueda',
+      toolsLabel: 'Filtros',
       firstVisitTitle: 'Registra las cartas que tienes',
       firstVisitHint:
         'La app marca lo que ya tienes en la búsqueda, dice qué le falta a cada mazo y suma el valor de tus cartas.',

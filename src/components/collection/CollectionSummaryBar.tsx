@@ -32,7 +32,7 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
   const valueLabel = isWishlist ? t('collection.wishlistValue') : t('collection.ownedValue');
 
   const stat = (label: string, value: string) => (
-    <div className="collection-stat flex items-baseline gap-1.5">
+    <div className="collection-stat flex items-baseline gap-1 lg:gap-1.5">
       <span className="font-decor text-[length:calc(22px*var(--text-k,1))] leading-none text-gilt">{value}</span>
       <span className={label === valueLabel ? 'sr-only' : 'text-[length:calc(16px*var(--text-k,1))] text-fg-secondary'}>
         {label}
@@ -43,7 +43,7 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
   return (
     <div className="relative">
       {/* Wraps on a phone, where the points between the figures are dropped. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-x-2.5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-x-1.5 lg:gap-x-2.5">
         {isWishlist ? (
           // On the wishlist a "unique printings" chip would just repeat the count: each wanted
           // card is one printing, and quantity has no meaning there.
@@ -77,7 +77,7 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
             { value: 'usd', label: 'USD' },
             { value: 'eur', label: 'EUR' }
           ]}
-          className="w-fit sm:ml-2"
+          className="w-fit lg:ml-2"
           optionClassName="px-3 font-semibold"
         />
       </div>

@@ -428,6 +428,7 @@ const pt = {
       draftNotSaved: 'Ainda não salvo como deck'
     },
     collection: {
+      addShort: 'Adicionar',
       moreActions: 'Mais',
       clearConfirmAction_one: 'Apagar {{count}} carta',
       clearConfirmAction_other: 'Apagar {{count}} cartas',
@@ -480,7 +481,7 @@ const pt = {
       viewGrid: 'Grade',
       hideTools: 'Ocultar resumo e busca',
       showTools: 'Mostrar resumo e busca',
-      toolsLabel: 'Resumo e busca',
+      toolsLabel: 'Filtros',
       firstVisitTitle: 'Registre as cartas que você tem',
       firstVisitHint:
         'O app marca o que você já tem na busca, diz o que falta para cada deck e soma o valor das cartas.',

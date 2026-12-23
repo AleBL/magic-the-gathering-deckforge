@@ -42,6 +42,7 @@ import CardSkeleton from '../card/CardSkeleton';
 import CustomDialog from '../ui/CustomDialog';
 import BottomSheet from '../ui/BottomSheet';
 import useDialog from '../../hooks/useDialog';
+import { useSlidingMark } from '../../hooks/useSlidingMark';
 import { CollectionSummaryBar } from './CollectionSummaryBar';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { usePendingAction } from '../../hooks/usePendingAction';
@@ -131,6 +132,7 @@ function CollectionManager() {
     [visibleEntries, setFilter, matchesCard]
   );
 
+  const tabs = useSlidingMark('[aria-pressed="true"]', view);
   const cards = useMemo(() => displayedEntries.map((entry) => entry.card), [displayedEntries]);
   const englishPrices = useMemo(
     () => new Map(displayedEntries.map((entry) => [entry.id, entry.fallbackPrices ?? null] as const)),
@@ -179,16 +181,28 @@ function CollectionManager() {
           {/* One row from lg. md: the title and the actions, the tabs under them across the width
               (at 820 one row ran past the edge, "Ocultar filtros" off screen). Phones: stacked. */}
           <div className="panel-header panel-header-tabs relative z-10 flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-center lg:flex-nowrap lg:items-end">
-            <h2 className="text-fg text-xl font-display flex items-center gap-2 shrink-0 lg:pb-2.5">
+            <h2 className="text-fg text-xl font-display flex items-center gap-2 shrink-0 max-md:min-h-11 lg:pb-2.5">
               <LuPackageOpen className="text-accent shrink-0" />
               {t('collection.title')}
             </h2>
+            {view === 'owned' && !isFirstVisit ? (
+              <button
+                type="button"
+                className="primary-button absolute right-0 top-0 px-3 text-sm md:hidden"
+                onClick={() => setIsQuickAddOpen(true)}
+              >
+                <LuPlus aria-hidden="true" />
+                {t('collection.addShort')}
+              </button>
+            ) : null}
 
-            {/* The tabs live in the header's middle, which was empty on wide screens while they
-                sat on a row of their own below. Centred at lg+ so they read as the header's
-                subject rather than as another toolbar; last below lg, so they still stand on
-                the rule. */}
-            <div className="order-last lg:order-none flex w-full lg:w-auto lg:flex-1 lg:justify-center items-end gap-1">
+            {/* Beside the title from lg, so a tab stays where it was clicked: centred, both moved
+                when "Add cards" left the row with the wishlist. Last below lg, on the rule. */}
+            <div
+              ref={tabs.rootRef}
+              className="sliding-tabs order-last lg:order-none flex w-full lg:w-auto lg:flex-1 lg:pl-6 items-end gap-1"
+            >
+              {tabs.mark ? <span aria-hidden="true" className="zone-divider-mark" style={tabs.mark} /> : null}
               {viewTab('owned', <LuPackageOpen className="text-xs" />, t('collection.owned'), summary.uniquePrintings)}
               {viewTab('wishlist', <LuBookmark className="text-xs" />, t('collection.wishlist'), summary.wishlistCount)}
             </div>
@@ -206,7 +220,7 @@ function CollectionManager() {
               {view === 'owned' ? (
                 <button
                   type="button"
-                  className="primary-button px-3 text-sm whitespace-nowrap max-md:order-first max-md:col-span-3"
+                  className="primary-button px-3 text-sm whitespace-nowrap max-md:hidden"
                   onClick={() => setIsQuickAddOpen(true)}
                 >
                   <LuPlus aria-hidden="true" />

@@ -425,6 +425,7 @@ const en = {
       draftNotSaved: 'Not saved as a deck yet'
     },
     collection: {
+      addShort: 'Add',
       moreActions: 'More',
       clearConfirmAction_one: 'Delete {{count}} card',
       clearConfirmAction_other: 'Delete {{count}} cards',
@@ -477,7 +478,7 @@ const en = {
       viewGrid: 'Grid',
       hideTools: 'Hide summary and search',
       showTools: 'Show summary and search',
-      toolsLabel: 'Summary and search',
+      toolsLabel: 'Filters',
       firstVisitTitle: 'Record the cards you own',
       firstVisitHint:
         'The app marks what you already own in the search, tells what each deck is missing and adds up the value of your cards.',
