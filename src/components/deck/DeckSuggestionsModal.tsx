@@ -29,12 +29,15 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
 
   const [suggestions, setSuggestions] = useState<Card[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // The deck as it was when the window opened: each add changed it, and the whole list loaded again
+  // under the pointer.
+  const [cardsAtOpen] = useState(cards);
   const [added, setAdded] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     let active = true;
     setIsLoading(true);
-    fetchDeckSuggestions(cards, format).then((result) => {
+    fetchDeckSuggestions(cardsAtOpen, format).then((result) => {
       if (active) {
         setSuggestions(result);
         setIsLoading(false);
@@ -43,7 +46,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
     return () => {
       active = false;
     };
-  }, [cards, format]);
+  }, [cardsAtOpen, format]);
 
   const handleAdd = (card: Card) => {
     onAddToDeck(card);
