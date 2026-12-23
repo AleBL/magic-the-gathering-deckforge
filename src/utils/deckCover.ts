@@ -1,6 +1,7 @@
 import { Card } from '../types/Card';
 import { Deck } from '../types/Deck';
 import { pickHeroCard } from './deckImage';
+import { deckColorIdentity } from './deckSuggestions';
 
 export function cardArtCrop(card?: Card): string | undefined {
   return card?.image_uris?.art_crop ?? card?.card_faces?.[0]?.image_uris?.art_crop;
@@ -17,4 +18,15 @@ export function resolveDeckCoverCard(deck: Pick<Deck, 'cards' | 'coverCardId'>):
 
 export function resolveDeckCoverArt(deck: Pick<Deck, 'cards' | 'coverCardId'>): string | undefined {
   return cardArtCrop(resolveDeckCoverCard(deck));
+}
+
+/** Where every cover is cropped until its deck says otherwise: high enough to keep a face. */
+export const DEFAULT_COVER_FOCUS = 26;
+
+export const coverCrop = (focus = DEFAULT_COVER_FOCUS) => ({ objectPosition: `50% ${focus}%` });
+
+/** The cloth a deck's book is bound in: its one color, M for several, C for none. */
+export function deckCloth(cards: Card[]): string {
+  const colors = deckColorIdentity(cards);
+  return colors.length > 1 ? 'M' : (colors[0] ?? 'C');
 }

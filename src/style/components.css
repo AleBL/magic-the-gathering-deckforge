@@ -228,48 +228,6 @@
   z-index: 1;
 }
 
-/* The all-decks shelf: the cover is the entry, its name and format under it, no box around
-   either. The open deck keeps the selection's sea-green edge round its cover. */
-.deck-box-cover {
-  @apply flex-col items-stretch gap-2 border-0 px-0 pt-0 pb-1;
-}
-
-.deck-box-cover,
-.deck-box-cover:hover {
-  background: transparent;
-}
-
-.deck-box-cover .deck-box-art {
-  @apply h-auto w-full aspect-[4/3] rounded-lg;
-}
-
-.deck-box-cover.deck-box-active .deck-box-art {
-  outline: 2px solid var(--color-select);
-  outline-offset: 3px;
-}
-
-.deck-box-cover .deck-box-title-compact {
-  @apply text-[length:calc(17px*var(--text-k,1))] transition-colors duration-150;
-}
-
-.deck-box-cover:hover .deck-box-title-compact {
-  color: var(--color-accent);
-}
-
-.deck-box-cover .deck-box-menu {
-  @apply absolute top-2 right-2;
-}
-
-/* Over the art, the more-actions button needs its own ground to read. */
-.deck-box-cover .deck-box-menu > button {
-  background: color-mix(in srgb, var(--color-surface-1) 88%, transparent);
-  border: 1px solid var(--color-line);
-}
-
-.deck-box-cover .deck-box-menu > button:hover {
-  background: var(--color-surface-1);
-}
-
 /* ─── Deck Edit Workspace (Arena two-pane editor) ──────────────── */
 
 .deck-edit-workspace {
@@ -831,8 +789,6 @@ html.dark .deck-header-cover {
 
   /* The contents: each deck a ruled entry, not a card; the open one tinted vermilion. */
   .book-spread .deck-box-entry {
-    min-height: 92px;
-    padding: 10px 6px 10px 12px;
     background: transparent;
     border-width: 0 0 1px;
     border-style: dotted;
@@ -849,62 +805,8 @@ html.dark .deck-header-cover {
     border-bottom: 1px solid var(--color-accent);
   }
 
-  /* The deck's cover as a band at the right of its entry, fading in (.art-fade-right), so each
-     deck reads by its art without the list growing taller. A grid column that starts where the
-     name's column ends: placed at 40% of the entry, the art ran under two-line names. */
-  .book-spread .deck-box-entry {
-    display: grid;
-    grid-template-columns: minmax(0, max-content) minmax(30%, 1fr) auto;
-    column-gap: 0;
-  }
-
-  .book-spread .deck-box-entry .deck-box-art {
-    grid-column: 2 / -1;
-    grid-row: 1;
-    align-self: stretch;
-    width: auto;
-    height: auto;
-    margin: -10px -6px -10px 0;
-    border-radius: 0;
-    background: transparent;
-  }
-
-  .book-spread .deck-box-entry .deck-box-art-image {
-    object-position: center 28%;
-  }
-
-  /* No art yet: a faded icon there read as a broken image, so the entry stays text only. */
-  .book-spread .deck-box-entry .deck-box-art-placeholder {
-    display: none;
-  }
-
-  /* Not positioned: the name's ::after (.deck-box-open) must take the whole entry as its box,
-     cover band included. Positioned, the body held it to the name's column and a press on the
-     cover, most of the entry, opened nothing. The name and the cover sit in separate columns. */
-  .book-spread .deck-box-entry .deck-box-body {
-    grid-column: 1;
-    grid-row: 1;
-    padding-right: 10px;
-  }
-
   .book-spread .deck-box-entry .deck-box-title-compact {
     font-size: 18px;
-  }
-
-  .book-spread .deck-box-entry .deck-box-menu {
-    z-index: 1;
-    grid-column: 3;
-    grid-row: 1;
-    align-self: start;
-  }
-
-  .book-spread .deck-box-entry .deck-box-menu > button {
-    background: color-mix(in srgb, var(--color-surface-1) 88%, transparent);
-    border: 1px solid var(--color-line);
-  }
-
-  .book-spread .deck-box-entry .deck-box-menu > button:hover {
-    background: var(--color-surface-1);
   }
 
   /* "View all decks" as a line on the page, not a boxed button. */
@@ -1081,30 +983,6 @@ html.dark .deck-header-cover {
   }
 }
 
-.deck-opening-deck {
-  @apply flex w-full cursor-pointer flex-col gap-1.5 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:ring-offset-surface-1;
-}
-
-/* The felt shows where a cover has no art or did not load (offline, not cached yet): a blank
-   parchment box read as a broken image. */
-.deck-opening-art {
-  @apply block aspect-[16/9] rounded-lg border border-line bg-chrome bg-cover;
-  background-position: center 25%;
-  transition:
-    transform 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out);
-}
-
-.deck-opening-deck:hover .deck-opening-art {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgb(39 28 21 / 0.2);
-}
-
-.deck-opening-name {
-  @apply text-[22px] leading-snug text-fg;
-  font-family: var(--font-book);
-}
-
 .deck-opening-starts {
   @apply mt-4 grid grid-cols-1 gap-x-4 sm:grid-cols-3;
 }
@@ -1127,12 +1005,6 @@ html.dark .deck-header-cover {
 
 .deck-opening-note {
   @apply mt-8 max-w-[75ch] text-sm text-fg-muted;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .deck-opening-art {
-    transition: none;
-  }
 }
 
 /* The spine's tab: on the gilt rule between the pages from lg, at the left edge once the

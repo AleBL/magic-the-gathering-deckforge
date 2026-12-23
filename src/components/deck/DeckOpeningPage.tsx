@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { LuFileInput, LuPlus, LuSparkles } from 'react-icons/lu';
 import { Deck } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
-import { resolveDeckCoverArt } from '../../utils/deckCover';
+import { coverCrop, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
+import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { validateDeck } from '../../utils/deckValidator';
+import { ColorPips } from './ColorPips';
 import { FormatChip } from './FormatChip';
 import { BackupReminder } from '../settings/BackupReminder';
 
@@ -71,17 +73,24 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
               const format = deck.format || DeckFormatType.FREEFORM;
               return (
                 <li key={deck.id}>
-                  <button type="button" className="deck-opening-deck" onClick={() => onSelectDeck(deck)}>
-                    <span
-                      className="deck-opening-art"
-                      style={art ? { backgroundImage: `url(${art})` } : undefined}
-                      aria-hidden="true"
-                    />
-                    <span className="deck-opening-name">{deck.name}</span>
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <FormatChip format={format} isValid={validateDeck(deck.cards, format).isValid} />
-                      <span className="text-sm text-fg-secondary">
-                        {t('deck.cardCount', { count: deck.cards.length })}
+                  <button
+                    type="button"
+                    className="deck-box deck-box-cover deck-opening-tile"
+                    data-deck={deck.id}
+                    data-cloth={deckCloth(deck.cards)}
+                    onClick={() => onSelectDeck(deck)}
+                  >
+                    <span className="deck-box-art" aria-hidden="true">
+                      {art ? (
+                        <img src={art} alt="" className="deck-box-art-image" style={coverCrop(deck.coverFocus)} />
+                      ) : null}
+                    </span>
+                    <span className="deck-box-body">
+                      <span className="deck-box-title-compact">{deck.name}</span>
+                      <span className="deck-list-item-meta">
+                        <ColorPips colors={deckColorIdentity(deck.cards)} />
+                        <span className="deck-box-count">{deck.cards.length}</span>
+                        <FormatChip format={format} isValid={validateDeck(deck.cards, format).isValid} />
                       </span>
                     </span>
                   </button>

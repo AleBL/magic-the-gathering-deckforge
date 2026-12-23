@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cardArtCrop, resolveDeckCoverCard, resolveDeckCoverArt } from '../deckCover';
+import { cardArtCrop, deckCloth, resolveDeckCoverCard, resolveDeckCoverArt } from '../deckCover';
 import { Card } from '../../types/Card';
 
 const c = (id: string, extra: Partial<Card> = {}): Card => ({ id, name: id, ...extra }) as Card;
@@ -45,5 +45,14 @@ describe('resolveDeckCoverArt', () => {
 
   it('returns undefined when nothing carries art', () => {
     expect(resolveDeckCoverArt({ cards: [c('a')] })).toBeUndefined();
+  });
+});
+
+describe('deckCloth', () => {
+  it('binds a deck in its color, in gold for several and in grey for none', () => {
+    expect(deckCloth([c('a', { color_identity: ['R'] }), c('b', { color_identity: ['R'] })])).toBe('R');
+    expect(deckCloth([c('a', { color_identity: ['R'] }), c('b', { color_identity: ['W'] })])).toBe('M');
+    expect(deckCloth([c('a', { color_identity: [] })])).toBe('C');
+    expect(deckCloth([c('a', { colors: ['G'] })])).toBe('G');
   });
 });

@@ -111,11 +111,9 @@ test('search results reflow without overflow on the narrowest phone', async ({ a
 });
 
 /**
- * Reported twice, and the answer changed. First: at an in-between width one deck cover took
- * 48-69% of the screen. Capping the cover helped, but the real fix was dropping the artwork
- * below lg entirely — there the list sits above the deck in page flow, and a picture per deck
- * turns choosing one into a long scroll. So below lg each deck is a compact row, and from lg up
- * the cover returns as the deck-box identity, bounded.
+ * At an in-between width one deck cover once took 48-69% of the screen, and below lg the artwork
+ * was dropped. It is back at every width as the right of a compact row, so the list shows each
+ * deck's art without turning into a long scroll.
  */
 test.describe('saved deck rows at in-between widths', () => {
   const WIDTHS = [650, 768, 834, 900];
@@ -133,17 +131,15 @@ test.describe('saved deck rows at in-between widths', () => {
       // Below lg the contents are the page while no deck is open: no toggle stands before them.
       await expect(appPage.getByRole('heading', { name: /Saved decks \(4\)/ })).toBeVisible();
 
-      // No artwork at this width — that is the point.
-      await expect(appPage.locator('.deck-box-art').first()).toBeHidden();
+      await expect(appPage.locator('.deck-box-art').first()).toBeVisible();
 
       const box = appPage.locator('.deck-box').first();
-      await expect(box).toBeVisible();
       const share = await box.evaluate((el) => el.getBoundingClientRect().height / window.innerHeight);
       expect(share, `a saved deck row takes ${Math.round(share * 100)}% of the viewport height`).toBeLessThan(0.25);
     });
   }
 
-  test('the cover comes back, bounded, once the list is a sidebar', async ({ appPage }) => {
+  test('the cover stays bounded once the list is a sidebar', async ({ appPage }) => {
     await appPage.setViewportSize({ width: 1440, height: 900 });
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'My Decks' }).click();

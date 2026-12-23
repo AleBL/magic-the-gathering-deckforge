@@ -55,6 +55,16 @@
   --color-on-chrome-muted: #dbc9a8;
   --color-chrome-accent: #f2c75c;
 
+  /* The cloths a deck's book is bound in, one for each color of its identity, gold for several.
+     The same in both themes, like the desk; the chrome's parchment and gilt are printed on them. */
+  --cloth-white: #6d5a33;
+  --cloth-blue: #17405c;
+  --cloth-black: #2c2433;
+  --cloth-red: #6a2114;
+  --cloth-green: #1d4a2e;
+  --cloth-gold: #5a4412;
+  --cloth-colorless: #3a3e42;
+
   /* Gilt: the book's tooling. Frames, rules, counts and the ornaments. */
   --color-gilt: #6b4c0e;
 

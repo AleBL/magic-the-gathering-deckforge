@@ -27,8 +27,9 @@ import {
 import { Deck, DeckFormat } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { validateDeck } from '../../utils/deckValidator';
-import { resolveDeckCoverArt } from '../../utils/deckCover';
-import { getSymbolUrl } from '../../utils/symbolHelper';
+import { coverCrop, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
+import { deckColorIdentity } from '../../utils/deckSuggestions';
+import { ColorPips } from './ColorPips';
 import { FormatChip } from './FormatChip';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 
@@ -41,7 +42,6 @@ function scrollParentOf(node: HTMLElement): HTMLElement | null {
   return null;
 }
 
-const COLOR_ORDER = ['W', 'U', 'B', 'R', 'G'];
 const MENU_ITEM_BASE =
   'w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left focus-visible:outline-none [&>svg]:text-base';
 const MENU_ITEM = `${MENU_ITEM_BASE} text-fg hover:bg-surface-2 focus-visible:bg-surface-2 [&>svg]:text-fg-muted`;
@@ -85,9 +85,9 @@ interface DeckListItemProps {
   onCompare?: (deck: Deck) => void;
   onEditTags?: (deck: Deck) => void;
   /**
-   * `entry` for the contents page beside the open deck: from lg up the cover fades in behind
-   * the right of the row. `cover` for the all-decks shelf: the cover is the entry, with the
-   * name and format under it, at every width.
+   * `entry` for the contents page beside the open deck: the cover takes the right of the row.
+   * `cover` for the all-decks shelf: a book bound in the deck's color, its cover art set into
+   * the board over the name and format.
    */
   variant?: 'entry' | 'cover';
 }
@@ -174,13 +174,7 @@ export const DeckListItem = memo(function DeckListItem({
   const isCover = variant === 'cover';
   const validation = validateDeck(deck.cards, deck.format || DeckFormatType.FREEFORM);
   const coverArt = resolveDeckCoverArt(deck);
-  const identity = useMemo(
-    () =>
-      COLOR_ORDER.filter((color) =>
-        deck.cards.some((card) => (card.color_identity ?? card.colors ?? []).includes(color))
-      ),
-    [deck.cards]
-  );
+  const colors = useMemo(() => deckColorIdentity(deck.cards), [deck.cards]);
 
   const runFromMenu = (action: () => void) => (event: ReactMouseEvent) => {
     event.stopPropagation();
@@ -193,19 +187,27 @@ export const DeckListItem = memo(function DeckListItem({
     // (.deck-box-open), so the more-actions button sits beside it instead of inside a button.
     <div
       ref={boxRef}
+      data-deck={deck.id}
+      data-cloth={deckCloth(deck.cards)}
       className={`deck-box ${isCover ? 'deck-box-cover' : 'deck-box-entry'} cursor-pointer ${isSelected ? 'deck-box-active' : 'deck-box-inactive'}`}
     >
-      {/* In the contents the cover is a band fading in behind the right of the row, so the
-          whole library still fits on screen; below lg the row drops it and stays text only. */}
-      <div className={isCover ? 'deck-box-art' : 'deck-box-art art-fade-right hidden lg:block'}>
-        {coverArt ? (
-          <img src={coverArt} alt="" loading="lazy" className="deck-box-art-image" />
-        ) : (
-          <div className="deck-box-art-placeholder">
-            <LuLayers />
-          </div>
-        )}
-      </div>
+      {coverArt || isCover ? (
+        <div className="deck-box-art">
+          {coverArt ? (
+            <img
+              src={coverArt}
+              alt=""
+              loading="lazy"
+              className="deck-box-art-image"
+              style={coverCrop(deck.coverFocus)}
+            />
+          ) : (
+            <div className="deck-box-art-placeholder">
+              <LuLayers />
+            </div>
+          )}
+        </div>
+      ) : null}
 
       <div className="deck-box-body min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -228,16 +230,10 @@ export const DeckListItem = memo(function DeckListItem({
           {isEditing && <span className="deck-list-item-editing-badge" title={t('deck.editingDeck')} />}
         </div>
         <div className="deck-list-item-meta pointer-events-none">
-          {identity.length > 0 && (
-            <span role="img" className="flex shrink-0 items-center gap-0.5" aria-label={identity.join('')}>
-              {identity.map((color) => (
-                <img key={color} src={getSymbolUrl(`{${color}}`)} alt="" className="w-3.5 h-3.5" />
-              ))}
-            </span>
-          )}
+          <ColorPips colors={colors} />
           {/* The count beside the colours, then the format: last, the count wrapped to a line
               of its own under a wide format tag. */}
-          <span className="shrink-0 text-xs text-fg-muted">{deck.cards.length}</span>
+          <span className="deck-box-count">{deck.cards.length}</span>
           <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={validation.isValid} />
           {deck.tags?.length ? (
             <span className="min-w-0 truncate text-xs text-fg-muted">{deck.tags.join(', ')}</span>

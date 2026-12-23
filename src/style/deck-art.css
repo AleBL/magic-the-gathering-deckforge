@@ -3,6 +3,29 @@
    commander, the editor's header and the dialog that picks the cover. Loaded after
    components.css. */
 
+/* The cloth a deck's book is bound in (deckCloth). */
+[data-cloth='W'] {
+  --cloth: var(--cloth-white);
+}
+[data-cloth='U'] {
+  --cloth: var(--cloth-blue);
+}
+[data-cloth='B'] {
+  --cloth: var(--cloth-black);
+}
+[data-cloth='R'] {
+  --cloth: var(--cloth-red);
+}
+[data-cloth='G'] {
+  --cloth: var(--cloth-green);
+}
+[data-cloth='M'] {
+  --cloth: var(--cloth-gold);
+}
+[data-cloth='C'] {
+  --cloth: var(--cloth-colorless);
+}
+
 /* A mana symbol keeps its disc's edge on parchment, cloth or a picture. */
 .color-pips img,
 .deck-row-cost img {
@@ -109,5 +132,220 @@
 
   .deck-row[data-editing] .deck-row-cost img {
     @apply h-4 w-4;
+  }
+}
+
+/* ─── The cover as a bound book: the all-decks shelf, the opening page ─── */
+
+/* The cloth shows where a cover has no art or did not load (offline, not cached yet). */
+.deck-box-art {
+  background: var(--cloth);
+}
+
+/* The hover's zoom starts from the same trim as the rows. */
+.deck-box-art-image {
+  transform: scale(1.06);
+  transition: transform 420ms var(--ease-out);
+}
+
+.deck-box-cover:hover .deck-box-art-image {
+  transform: scale(1.12);
+}
+
+.deck-box-count {
+  @apply shrink-0 text-xs text-fg-muted;
+}
+
+/* Boards in the deck's color, ribbed at the spine, the gilt frame tooled into them and the edge
+   of the pages at the right. */
+.deck-box-cover,
+.deck-box-cover:hover {
+  @apply aspect-[3/4] flex-col items-stretch gap-0 border-0;
+  padding: 18px 16px 14px 28px;
+  border-radius: 3px 8px 8px 3px;
+  background: var(--cloth);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.35),
+    inset 3px 0 rgb(0 0 0 / 0.42),
+    inset 5px 0 rgb(255 255 255 / 0.1),
+    inset 12px 0 var(--cloth),
+    inset 14px 0 rgb(0 0 0 / 0.38),
+    inset 16px 0 rgb(255 255 255 / 0.08),
+    2px 2px 0 -1px var(--color-on-chrome),
+    3px 3px 0 -1px var(--color-on-chrome-muted),
+    0 14px 22px -10px rgb(39 28 21 / 0.6);
+}
+
+.deck-box-cover::before {
+  content: '';
+  position: absolute;
+  inset: 9px 8px 9px 20px;
+  border: 1px solid var(--color-chrome-accent);
+  outline: 1px solid color-mix(in srgb, var(--color-chrome-accent) 45%, transparent);
+  outline-offset: -4px;
+  border-radius: 3px;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.deck-box-cover .deck-box-art {
+  @apply block h-auto min-h-0 w-full flex-1 rounded-[2px];
+  outline: 1px solid var(--color-chrome-accent);
+  outline-offset: 2px;
+}
+
+.deck-box-cover .deck-box-body {
+  @apply block max-w-full flex-none pt-[13px] text-center;
+}
+
+.deck-box-cover .deck-box-title-compact {
+  @apply w-full text-center text-[length:calc(17px*var(--text-k,1))] leading-[1.2];
+  color: var(--color-on-chrome);
+  font-family: var(--font-display);
+}
+
+.deck-box-cover .deck-list-item-meta {
+  @apply max-w-full justify-center gap-y-[5px];
+}
+
+.deck-box-cover .deck-box-count {
+  color: var(--color-chrome-accent);
+}
+
+.deck-box-cover .color-pips img {
+  @apply h-[19px] w-[19px];
+}
+
+.deck-box-cover .deck-box-art-placeholder {
+  color: var(--color-chrome-accent);
+}
+
+/* A format tag wider than its column ran over the next deck's: the name inside it gives way. */
+.deck-box .format-chip {
+  @apply min-w-0 max-w-full shrink;
+}
+
+.deck-box .format-chip > span {
+  @apply truncate;
+}
+
+.deck-box-cover .format-chip {
+  background: var(--color-surface-1);
+}
+
+/* Over the art, the more-actions button needs its own ground to read. */
+.deck-box-menu > button {
+  background: color-mix(in srgb, var(--color-surface-1) 90%, transparent);
+  border: 1px solid var(--color-line);
+}
+
+.deck-box-menu > button:hover {
+  background: var(--color-surface-1);
+}
+
+.deck-box-cover .deck-box-menu {
+  @apply absolute top-[22px] right-5;
+}
+
+.deck-box-cover.deck-box-active {
+  outline: 2px solid var(--color-select);
+  outline-offset: 5px;
+}
+
+.deck-opening-tile {
+  @apply w-full cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+/* ─── The cover in the contents: half the entry each, a gilt rule between them ─── */
+
+.deck-box-entry {
+  @apply grid items-center gap-0 py-2 pr-0 pl-2.5;
+  grid-template-columns: minmax(0, 1fr) 38%;
+  min-height: 100px;
+}
+
+.deck-box-entry .deck-box-art {
+  @apply -my-2 h-auto w-auto self-stretch rounded-none border-l-2 border-gilt;
+  grid-area: 1 / 2;
+}
+
+/* Not positioned: the name's ::after (.deck-box-open) takes the whole entry as its box, cover
+   included. Positioned, the body held it to its own column and a press on the cover opened
+   nothing. */
+.deck-box-entry .deck-box-body {
+  @apply pr-2.5;
+  grid-area: 1 / 1;
+}
+
+.deck-box-entry .deck-box-menu {
+  @apply absolute right-1.5 bottom-1.5;
+}
+
+@media (max-width: 1023px) {
+  .deck-box-entry .deck-box-art {
+    border-radius: 0 7px 7px 0;
+  }
+}
+
+/* The menu waits for the pointer where there is one, so it does not sit on the picture. */
+@media (hover: hover) {
+  .deck-box-entry .deck-box-menu {
+    opacity: 0;
+    transition: opacity 150ms var(--ease-out);
+  }
+
+  .deck-box-entry:is(:hover, :focus-within, :has([aria-expanded='true'])) .deck-box-menu {
+    opacity: 1;
+  }
+}
+
+/* The shelf on a phone: the list drops its inner frame, so a cover is 40px wider. */
+@media (max-width: 639px) {
+  [role='dialog']:has(.deck-box-cover) {
+    @apply p-4;
+  }
+
+  [role='dialog'] .deck-list-section {
+    @apply border-0 bg-transparent p-0 shadow-none;
+  }
+
+  .deck-box-cover,
+  .deck-box-cover:hover {
+    aspect-ratio: 2 / 3;
+    padding: 13px 11px 10px 22px;
+  }
+
+  .deck-box-cover::before {
+    inset: 6px 5px 6px 16px;
+  }
+
+  .deck-box-cover .deck-box-body {
+    @apply pt-2;
+  }
+
+  .deck-box-cover .deck-box-title-compact {
+    @apply text-[length:calc(14px*var(--text-k,1))];
+  }
+
+  .deck-box-cover .format-chip {
+    @apply px-1 text-xs;
+  }
+
+  .deck-box-cover .deck-box-menu {
+    @apply top-4 right-3.5;
+  }
+
+  .deck-box-cover .deck-box-menu > button {
+    @apply h-[30px] w-[30px];
+  }
+}
+
+html[data-visual-effects='off'] .deck-box-art-image {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-box-art-image {
+    transition: none;
   }
 }
