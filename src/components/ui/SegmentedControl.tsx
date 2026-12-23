@@ -1,4 +1,5 @@
-import { KeyboardEvent, ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { KeyboardEvent, ReactNode } from 'react';
+import { useSlidingMark } from '../../hooks/useSlidingMark';
 
 export interface SegmentedOption<T extends string> {
   readonly value: T;
@@ -33,26 +34,12 @@ export function SegmentedControl<T extends string>({
   className = '',
   optionClassName = ''
 }: SegmentedControlProps<T>) {
-  const rootRef = useRef<HTMLDivElement>(null);
   // The options are usually built inline: their values, not the array, say when to measure again.
-  const optionsKey = options.map((option) => option.value).join('|');
-  const [mark, setMark] = useState<{ x: number; width: number } | null>(null);
-
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    if (!root) return undefined;
-    const place = () => {
-      const checked = root.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]');
-      const next = checked ? { x: checked.offsetLeft, width: checked.offsetWidth } : null;
-      setMark((current) => (current && next && current.x === next.x && current.width === next.width ? current : next));
-    };
-    place();
-    // The labels' web font and a wrapping row both move the options after the first layout.
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(place);
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, [value, optionsKey]);
+  const { rootRef, mark } = useSlidingMark(
+    '[role="radio"][aria-checked="true"]',
+    value,
+    options.map((option) => option.value).join('|')
+  );
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
@@ -66,13 +53,7 @@ export function SegmentedControl<T extends string>({
 
   return (
     <div ref={rootRef} role="radiogroup" aria-label={ariaLabel} className={`segmented ${className}`}>
-      {mark ? (
-        <span
-          aria-hidden="true"
-          className="segmented-mark"
-          style={{ width: mark.width, transform: `translateX(${mark.x}px)` }}
-        />
-      ) : null}
+      {mark ? <span aria-hidden="true" className="segmented-mark" style={mark} /> : null}
       {options.map((option) => {
         const checked = option.value === value;
         return (
