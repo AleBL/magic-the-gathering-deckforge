@@ -608,7 +608,9 @@ function DeckManager({ showToast }: DeckManagerProps) {
         onRestoreVersion={async (version) => {
           // Restoring replaces the working deck, so what it held goes into the history first.
           await snapshotDeck(version.deckId);
-          handleEditDeck(version.deckId, version.name, version.format, version.cards, undefined, version.relatedTokens);
+          // A version holds no notes: the deck keeps the ones it has.
+          const notes = selectedDeck ? selectedDeck.notes : editingDeckNotes;
+          handleEditDeck(version.deckId, version.name, version.format, version.cards, notes, version.relatedTokens);
           showToast(t('deck.versionRestored'));
         }}
         onCloseHistory={() => setIsHistoryOpen(false)}
