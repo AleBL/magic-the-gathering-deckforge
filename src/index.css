@@ -62,31 +62,18 @@
     color-scheme: dark;
   }
 
-  /* Theme transitions — scoped to containers, not every DOM node */
-  body,
-  .header-container,
-  .deck-preview-section,
-  .deck-list-section,
-  .modal-container,
-  .modal-overlay,
-  .panel-header,
-  .tab-button,
-  .tab-group,
-  .editing-banner,
-  .alert-banner,
-  .profile-menu-panel,
   /* ── Global interactive cursor ── */
   button,
-  [role="button"],
+  [role='button'],
   a,
   select,
   label[for],
   summary,
-  [tabindex]:not([tabindex="-1"]),
-  input[type="checkbox"],
-  input[type="radio"],
-  input[type="range"],
-  input[type="file"] {
+  [tabindex]:not([tabindex='-1']),
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'],
+  input[type='file'] {
     cursor: pointer;
   }
 
