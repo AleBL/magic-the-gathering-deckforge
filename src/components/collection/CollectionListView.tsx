@@ -15,14 +15,16 @@ interface CollectionListViewProps {
 type SortKey = 'name' | 'set' | 'rarity' | 'quantity' | 'price';
 
 /** Rarity has a meaningful order that alphabetical sorting would scramble. */
-const RARITY_RANK: Record<string, number> = { common: 0, uncommon: 1, rare: 2, mythic: 3 };
+const RARITY_RANK: Record<string, number> = { common: 0, uncommon: 1, rare: 2, mythic: 3, special: 4, bonus: 5 };
 
 /** Rarity is stored as the Scryfall slug; the UI must not show the slug. */
 const RARITY_KEYS: Record<string, string> = {
   common: 'search.common',
   uncommon: 'search.uncommon',
   rare: 'search.rare',
-  mythic: 'search.mythic'
+  mythic: 'search.mythic',
+  special: 'search.special',
+  bonus: 'search.bonus'
 };
 
 /** A copy's price: its own, else its English printing's; 0 when neither is known. */

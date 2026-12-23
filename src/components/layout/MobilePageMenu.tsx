@@ -234,7 +234,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
 
       <BottomSheet isOpen={isOpen} onClose={() => setIsOpen(false)} labelledBy="page-menu-title">
         <h3 id="page-menu-title" className="text-xs font-semibold text-fg-muted mb-3">
-          {t('common.pageMenu')} — {t('common.decksTab')}
+          {t('common.pageMenu')}: {t('common.decksTab')}
         </h3>
         <div className="flex flex-col gap-3 pb-2">
           {GROUPS.map((group) => {

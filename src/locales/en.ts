@@ -86,6 +86,8 @@ const en = {
       continue: 'Continue'
     },
     search: {
+      bonus: 'Bonus',
+      special: 'Special',
       smallInitial: 'S',
       mediumInitial: 'M',
       largeInitial: 'L',
@@ -780,7 +782,7 @@ const en = {
       rarityUncommon: 'Uncommon',
       rarityRare: 'Rare',
       rarityMythic: 'Mythic',
-      landsAlreadySufficient: 'Land count looks good — non-basic lands already cover the target.',
+      landsAlreadySufficient: 'Land count looks good: non-basic lands already cover the target.',
       landsAvailable: 'Sources',
       manaBaseExplanation:
         'The target comes from the average cost of your spells ({{average}}): about {{target}} lands. The split by color follows the mana symbols your cards ask for.',
@@ -789,10 +791,10 @@ const en = {
       playoutExplanation:
         'Plays the deck alone {{runs}} times through turn {{turns}}, taking London mulligans and tracking which colors are in play. The Diagnosis chapter scores your opening hand; this shows what happens after you keep it.',
       playoutMulligan: 'Mulligan rate',
-      playoutMulliganHelp: 'Share of games where the opening seven was thrown back — a hand is kept with 2 to 5 lands.',
+      playoutMulliganHelp: 'Share of games where the opening seven was thrown back. A hand is kept with 2 to 5 lands.',
       playoutStalled: 'Stuck on 2 lands',
       playoutStalledHelp:
-        'Share of games still on two or fewer lands entering turn 4 — the point where a deck usually stops functioning.',
+        'Share of games still on two or fewer lands entering turn 4, the point where a deck usually stops functioning.',
       playoutOnCurve: 'Turns with a play',
       playoutOnCurveHelp:
         'Share of turns where at least one card in hand could actually be cast with the lands in play, colors included.',
@@ -887,24 +889,28 @@ const en = {
       all: 'All'
     },
     matchLog: {
+      noneYet: 'None yet',
+      opponentDeck: 'Opponent’s deck',
+      iStarted: 'Me',
+      whoStarted: 'Who started',
+      deleted: 'Game deleted',
       title: 'Match log',
       result: 'Result',
       opponent: 'Opponent',
       opponentPlaceholder: 'e.g. Azorius control',
-      onPlay: 'On the play',
       notes: 'Notes',
       logGame: 'Log game',
       empty: 'No games logged yet. Log each game to see the win rate by matchup',
       overall: 'Win rate',
-      onPlayRate: 'On the play',
-      onDrawRate: 'On the draw',
+      onPlayRate: 'When I started',
+      onDrawRate: 'When they started',
       record: '{{wins}}-{{losses}}-{{draws}}',
       byMatchup: 'By matchup',
       games: 'Games',
       winRate: 'Win rate',
       recent: 'Recent games',
-      play: 'Play',
-      draw: 'Draw',
+      play: 'Started',
+      draw: 'Went second',
       delete: 'Delete game',
       unknownOpponent: 'Unknown',
       results: {
@@ -915,8 +921,6 @@ const en = {
     },
     deckDoctor: {
       pointsOf: '{{score}} of {{max}} points',
-      title: 'Deck Doctor',
-      desc: "A full diagnosis of your deck's consistency, with actionable advice.",
       noData: 'Add more cards to run a full diagnosis',
       consistencyScore: 'Consistency score',
       rating: {
@@ -949,18 +953,39 @@ const en = {
       noLander: 'No-lander',
       floodRisk: 'Flood',
       landOdds: 'Land odds (on the play)',
-      byTurnLabel: '≥{{lands}} by T{{turn}}',
+      byTurnLabel: '{{lands}} lands by turn {{turn}}',
       colorSources: 'Color sources',
       sourcesOfIdeal: '{{sources}}/{{ideal}} sources',
-      recommendations: 'Recommendations',
-      rec: {
-        addLands: 'Add ~{{count}} more lands — your mana base is light for this curve.',
-        cutLands: "Cut ~{{count}} lands — you're running more than this curve needs.",
-        addSource: 'Add ~{{low}}–{{high}} {{color}} sources for the pips your spells demand.',
-        curveHeavy: 'Your curve is heavy at {{cmc}} — trim the top end or add cheaper plays.',
-        screwRisk: 'Mana screw risk: {{percent}}% of opening hands have fewer than 2 lands.',
-        floodRisk: 'Flood risk: {{percent}}% of opening hands have 6 or more lands.',
-        balanced: 'This deck looks well-tuned — no major mana issues found'
+      recommendations: 'What to do now',
+      advice: {
+        'add-lands': {
+          action: 'Add lands: about {{count}}.',
+          why: 'The mana base is light for this curve.'
+        },
+        'cut-lands': {
+          action: 'Cut lands: about {{count}}.',
+          why: 'The deck runs more than this curve needs.'
+        },
+        'add-source': {
+          action: 'Add {{color}} sources: {{low}} to {{high}}.',
+          why: 'That is what the mana symbols on your spells ask for.'
+        },
+        'curve-heavy': {
+          action: 'Lighten the curve at {{cmc}}.',
+          why: 'Trim the top end or add cheaper plays.'
+        },
+        'screw-risk': {
+          action: 'Watch for too few lands.',
+          why: '{{percent}}% of opening hands have fewer than 2 lands.'
+        },
+        'flood-risk': {
+          action: 'Watch for too many lands.',
+          why: '{{percent}}% of opening hands have 6 or more lands.'
+        },
+        balanced: {
+          action: 'Nothing to fix.',
+          why: 'The deck is well tuned, with no major mana problem.'
+        }
       }
     },
     print: {
@@ -1210,19 +1235,18 @@ const en = {
       exportFailed: 'Could not create the backup',
       chooseFile: 'Restore from a file',
       invalidFile: 'That is not a Deck Forge backup file',
-      fileSummary: 'Backup from {{date}} — {{decks}} decks, {{cards}} collection entries.',
+      fileSummary: 'Backup from {{date}}: {{decks}} decks, {{cards}} collection entries.',
       merge: 'Add to what I have',
       mergeHint: 'Nothing is deleted or overwritten. Copies you own are kept at the higher count.',
       replace: 'Replace everything',
       replaceHint: 'Deletes your current decks, collection and history first',
       replaceConfirm: 'Yes, delete and replace',
       restored: 'Restored {{decks}} decks and {{cards}} collection entries',
-      restoreFailed: 'Nothing was restored — your data is unchanged'
+      restoreFailed: 'Nothing was restored: your data is unchanged'
     },
     strategy: {
       aboutApp: 'About',
-      appDescription:
-        'A premium desktop app for Magic: The Gathering players. Search cards, build decks, analyze stats, and playtest simulations.',
+      appDescription: 'Search cards, build decks, analyze stats, and playtest simulations.',
       backline: 'Support zone',
       downloadDec: 'Download .dec file',
       emptyZone: 'No cards positioned in this zone',

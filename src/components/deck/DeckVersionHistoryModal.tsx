@@ -167,7 +167,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                                 <span className={`font-semibold ${CHANGE_TONE[change.type]}`}>
                                   {t(CHANGE_LABEL_KEY[change.type])}
                                 </span>
-                                <span className="text-fg-secondary"> — {change.name}</span>
+                                <span className="text-fg-secondary">: {change.name}</span>
                               </span>
                               <span className="tabular-nums text-fg-muted shrink-0">{changeDetail(change)}</span>
                             </li>
