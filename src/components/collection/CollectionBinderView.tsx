@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
+import { transitionTo } from '../../utils/travel';
 import { CollectionEntry } from '../../types/Collection';
 import { Card } from '../../types/Card';
+import { byCollectorNumber } from '../../utils/collectorNumber';
 
 interface CollectionBinderViewProps {
   entries: CollectionEntry[];
@@ -56,15 +58,12 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
   const { t, i18n } = useTranslation();
   const [page, setPage] = useState(0);
   // Which way the last turn went, so the new leaves come in from that side.
-  const [turn, setTurn] = useState<'next' | 'previous' | null>(null);
 
   const ordered = useMemo(
     () =>
       [...entries].sort(
         (a, b) =>
-          (a.set || '').localeCompare(b.set || '') ||
-          Number(a.card.collector_number ?? 0) - Number(b.card.collector_number ?? 0) ||
-          a.name.localeCompare(b.name)
+          (a.set || '').localeCompare(b.set || '') || byCollectorNumber(a.card, b.card) || a.name.localeCompare(b.name)
       ),
     [entries]
   );
@@ -113,6 +112,19 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
     });
   }, [ordered, spread, pagesPerSpread, slotsPerPage]);
 
+  // The spreads on either side, so a leaf turns with its cards already on it.
+  useEffect(() => {
+    const perSpread = pagesPerSpread * slotsPerPage;
+    const at = spread * perSpread;
+    for (const { card } of [
+      ...ordered.slice(Math.max(0, at - perSpread), at),
+      ...ordered.slice(at + perSpread, at + 2 * perSpread)
+    ]) {
+      const art = artOf(card);
+      if (art) new Image().src = art;
+    }
+  }, [ordered, spread, pagesPerSpread, slotsPerPage]);
+
   /**
    * The page numbers on screen, as a sentence: "1", "1 and 2". The counter
    * used to report spreads ("spread 2 of 5"), a unit that exists nowhere in the binder and
@@ -127,8 +139,7 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
 
   return (
     <div ref={sheetRef} className="flex flex-col gap-3">
-      {/* Keyed on the spread, so a turn mounts the new leaves and they come in from its side. */}
-      <div key={spread} className={`binder-spread flex justify-center ${turn ? `binder-turn-${turn}` : ''}`}>
+      <div key={spread} className="binder-spread flex justify-center">
         {visiblePages.map((binderPage) => (
           <div key={binderPage.number} className="binder-leaf">
             <div
@@ -143,10 +154,10 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
                     type="button"
                     onClick={() => onSelectCard(entry.card)}
                     className="binder-pocket"
-                    aria-label={`${entry.card.printed_name || entry.name} — ${entry.quantity}x`}
+                    aria-label={`${entry.card.printed_name || entry.name}, ${entry.quantity}x`}
                   >
                     {artOf(entry.card) ? (
-                      <img src={artOf(entry.card)} alt="" loading="lazy" className="binder-pocket-card" />
+                      <img src={artOf(entry.card)} alt="" decoding="sync" className="binder-pocket-card" />
                     ) : (
                       <span className="binder-pocket-card flex items-center justify-center p-2 text-xs font-semibold text-center text-fg-secondary">
                         {entry.card.printed_name || entry.name}
@@ -172,8 +183,7 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
         <button
           type="button"
           onClick={() => {
-            setTurn('previous');
-            setPage((current) => Math.max(0, current - pagesPerSpread));
+            transitionTo('leaf-previous', () => setPage((current) => Math.max(0, current - pagesPerSpread)));
           }}
           disabled={spread === 0}
           aria-label={t('collection.binderPrevious', { count: pagesPerSpread })}
@@ -191,8 +201,9 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
         <button
           type="button"
           onClick={() => {
-            setTurn('next');
-            setPage((current) => Math.min((spreadCount - 1) * pagesPerSpread, current + pagesPerSpread));
+            transitionTo('leaf-next', () =>
+              setPage((current) => Math.min((spreadCount - 1) * pagesPerSpread, current + pagesPerSpread))
+            );
           }}
           disabled={spread >= spreadCount - 1}
           aria-label={t('collection.binderNext', { count: pagesPerSpread })}

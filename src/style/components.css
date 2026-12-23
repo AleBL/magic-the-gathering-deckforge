@@ -1935,32 +1935,63 @@ html[data-visual-effects='off'] .segmented-mark {
     inset 36px 0 28px -32px rgb(39 28 21 / 0.28);
 }
 
-/* A turn: the new leaves come in from the side turned to (220ms), as a page laid over. */
-.binder-turn-next {
-  animation: binderTurnNext 220ms var(--ease-out) backwards;
+/* A turn of the binder: the leaf lifts off one side to the rings and comes down on the other with
+   the next page on its back, over the page that lay there. One leaf alone, on a phone, only lifts
+   or comes down. Without view transitions the page just changes. */
+html[data-travel^='leaf'] .binder-leaf:first-child {
+  view-transition-name: leaf-left;
 }
 
-.binder-turn-previous {
-  animation: binderTurnPrevious 220ms var(--ease-out) backwards;
+html[data-travel^='leaf'] .binder-leaf:last-child {
+  view-transition-name: leaf-right;
 }
 
-@keyframes binderTurnNext {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-}
-
-@keyframes binderTurnPrevious {
-  from {
-    opacity: 0;
-    transform: translateX(-24px);
-  }
-}
-
-html[data-visual-effects='off'] .binder-turn-next,
-html[data-visual-effects='off'] .binder-turn-previous {
+html[data-travel^='leaf']::view-transition-old(*),
+html[data-travel^='leaf']::view-transition-new(*) {
   animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-travel='leaf-next']::view-transition-old(leaf-right) {
+  z-index: 1;
+  transform-origin: left center;
+  animation: leafLift 220ms ease-in both;
+  --leaf-edge: -90deg;
+}
+
+html[data-travel='leaf-next']::view-transition-new(leaf-left) {
+  transform-origin: right center;
+  animation: leafLand 220ms 220ms var(--ease-out) both;
+  --leaf-edge: 90deg;
+}
+
+html[data-travel='leaf-previous']::view-transition-old(leaf-left) {
+  z-index: 1;
+  transform-origin: right center;
+  animation: leafLift 220ms ease-in both;
+  --leaf-edge: 90deg;
+}
+
+html[data-travel='leaf-previous']::view-transition-new(leaf-right) {
+  transform-origin: left center;
+  animation: leafLand 220ms 220ms var(--ease-out) both;
+  --leaf-edge: -90deg;
+}
+
+html[data-travel='leaf-previous']:has(.binder-leaf:only-child)::view-transition-new(leaf-right) {
+  animation-delay: 0s;
+}
+
+@keyframes leafLift {
+  to {
+    transform: perspective(1600px) rotateY(var(--leaf-edge));
+  }
+}
+
+@keyframes leafLand {
+  from {
+    transform: perspective(1600px) rotateY(var(--leaf-edge));
+  }
 }
 
 /* The life counter (LifeCounter) on the playmat: the felt, each player a parchment plaque in the
