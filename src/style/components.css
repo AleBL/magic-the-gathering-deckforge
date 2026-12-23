@@ -488,8 +488,7 @@
 
 /* The book's text: deck names in the contents and card names in the list. */
 .deck-box-title-compact,
-.deck-card-name,
-.deck-list-row {
+.deck-card-name {
   font-family: var(--font-book);
 }
 
@@ -541,8 +540,7 @@ body {
 .format-chip,
 .deck-box-title-compact,
 .deck-card-name,
-.deck-card-qty,
-.deck-list-row {
+.deck-card-qty {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -599,7 +597,6 @@ body {
 /* Card art fading in from the left: a mask, not a scrim over it, so the art stays sharp where it
    shows. A deck's card rows and its header cover share it. */
 .art-fade-right {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 55%);
   mask-image: linear-gradient(to right, transparent, #000 55%);
 }
 
@@ -1048,23 +1045,6 @@ html.dark .deck-header-cover {
 
   .deck-notices .deck-collection-summary > :first-child {
     @apply flex-nowrap;
-  }
-}
-
-/* A commander row's edit buttons take no room until the row is hovered or focused, so the name
-   keeps it; on touch, where nothing hovers, they always show. */
-.commander-row-actions {
-  display: none;
-}
-
-.group:hover .commander-row-actions,
-.group:focus-within .commander-row-actions {
-  display: flex;
-}
-
-@media (hover: none) {
-  .commander-row-actions {
-    display: flex;
   }
 }
 
@@ -2208,6 +2188,29 @@ html[data-visual-effects='off'] .binder-turn-previous {
   .sample-hand {
     @apply grid-cols-2 gap-2.5;
   }
+}
+
+/* A deck row's cost and buttons stand on the row's own paper, and the art fades into it: over the
+   picture, a red symbol on a red card could not be read. */
+.deck-row {
+  --row-paper: var(--color-surface-1);
+}
+
+.deck-row:hover {
+  --row-paper: var(--color-surface-2);
+}
+
+.deck-row.bg-danger-soft {
+  --row-paper: var(--color-danger-soft);
+}
+
+.deck-row.bg-warning-soft {
+  --row-paper: var(--color-warning-soft);
+}
+
+.deck-row-end {
+  @apply -mr-2 h-full pr-2 pl-3 sm:pl-9;
+  background: linear-gradient(to right, transparent, var(--row-paper) min(1.75rem, 25%));
 }
 
 /* The open tab's shape is one mark that slides from tab to tab (useSlidingMark), and the tabs

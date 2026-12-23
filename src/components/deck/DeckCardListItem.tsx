@@ -93,7 +93,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
           card, which is a convenience on top of that button, not a second control. */}
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
       <div
-        className={`group relative has-[[aria-expanded=true]]:z-[25] transition duration-200 h-11 border-b border-line-strong cursor-pointer ${
+        className={`deck-row group relative has-[[aria-expanded=true]]:z-[25] transition duration-200 h-11 border-b border-line-strong cursor-pointer ${
           isBanned
             ? 'ring-1 ring-inset ring-danger/40 bg-danger-soft '
             : isRestricted
@@ -140,7 +140,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
 
         {/* Content */}
         <div className="relative z-20 flex items-center justify-between h-full px-2">
-          <div className="flex items-center min-w-0 pr-2">
+          <div className={`flex items-center min-w-0 ${card.mana_cost || isRemovable ? 'pr-2' : 'pr-[24%]'}`}>
             {hasStepper ? (
               // A miss between the two buttons lands on the count, and must not open the card.
               // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
@@ -214,14 +214,12 @@ export const DeckCardListItem = memo(function DeckCardListItem({
           </div>
           {/* Above the name's stretched hit area, so these stay their own targets. */}
           <div
-            className="relative z-10 flex items-center gap-3 shrink-0 drop-shadow-md"
+            className={`relative z-10 flex items-center gap-3 shrink-0 ${card.mana_cost || isRemovable ? 'deck-row-end' : ''}`}
             onMouseEnter={onHoverLeave}
             onMouseLeave={(e) => onHoverEnter(card, e)}
           >
             {card.mana_cost && (
-              <span className="flex items-center gap-0.5 mr-2 drop-shadow-md">
-                {parseTextWithSymbols(card.mana_cost)}
-              </span>
+              <span className="flex items-center gap-0.5 mr-2">{parseTextWithSymbols(card.mana_cost)}</span>
             )}
 
             {isRemovable ? (

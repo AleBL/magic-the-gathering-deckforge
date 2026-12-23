@@ -147,6 +147,8 @@ const DeckCardList = memo(function DeckCardList({
       onRemoveFromDeck={onRemoveFromDeck}
       onCardSelect={setSelectedModalCard}
       onUpdateCard={handleUpdateCard}
+      onChangeArt={handleUpdateCardPrint}
+      activeFormat={activeFormat}
     />
   );
 
