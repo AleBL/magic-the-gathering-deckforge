@@ -1,4 +1,5 @@
 import { ReactNode, useId } from 'react';
+import { createPortal } from 'react-dom';
 import { Card } from '../../types/Card';
 import { DeckFormat, DeckRelatedToken } from '../../types/Deck';
 import { CardSize } from '../../types';
@@ -38,6 +39,8 @@ interface DeckPreviewZoneCardsProps {
   readonly notes?: { isOpen: boolean; onOpen: () => void; content: ReactNode };
   /** Shown in place of the cards while the deck has none. */
   readonly emptyState?: ReactNode;
+  /** The end of the content tabs' row, where the zones go when it is on screen. */
+  readonly zoneSlot?: HTMLElement | null;
 }
 
 /** Zone tabs plus the active zone's cards, as a stack or a list. */
@@ -66,28 +69,32 @@ export function DeckPreviewZoneCards({
   onUpdateCardTokenAware,
   onToggleCommander,
   notes,
-  emptyState
+  emptyState,
+  zoneSlot
 }: DeckPreviewZoneCardsProps) {
   const isTokenZone = activeZone === 'tokens';
   const idPrefix = useId();
   const panelId = `${idPrefix}-zone-panel`;
 
+  const zoneTabs = (
+    <DeckZoneTabs
+      mainCount={zoneCounts.main}
+      sideCount={zoneCounts.sideboard}
+      maybeCount={zoneCounts.maybeboard}
+      tokensCount={zoneCounts.tokens}
+      activeZone={activeZone}
+      onZoneChange={onZoneChange}
+      onUpdateCardZone={onUpdateCardZone}
+      notes={notes}
+      hideEmpty={!isRemovable}
+      idPrefix={idPrefix}
+      panelId={panelId}
+    />
+  );
+
   return (
     <>
-      <div className="deck-zone-row">
-        <DeckZoneTabs
-          mainCount={zoneCounts.main}
-          sideCount={zoneCounts.sideboard}
-          maybeCount={zoneCounts.maybeboard}
-          tokensCount={zoneCounts.tokens}
-          activeZone={activeZone}
-          onZoneChange={onZoneChange}
-          onUpdateCardZone={onUpdateCardZone}
-          notes={notes}
-          idPrefix={idPrefix}
-          panelId={panelId}
-        />
-      </div>
+      {zoneSlot ? createPortal(zoneTabs, zoneSlot) : <div className="deck-zone-row">{zoneTabs}</div>}
       <div
         role="tabpanel"
         id={panelId}

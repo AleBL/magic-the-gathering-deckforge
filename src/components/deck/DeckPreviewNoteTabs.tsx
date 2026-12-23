@@ -1,6 +1,8 @@
+import { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuChartColumn, LuLayers, LuPencil } from 'react-icons/lu';
 import { handleTabListKeyDown } from '../../utils/tabList';
+import { useSlidingMark } from '../../hooks/useSlidingMark';
 
 export type DeckPreviewNoteTab = 'cards' | 'stats' | 'notes';
 
@@ -13,6 +15,8 @@ interface DeckPreviewNoteTabsProps {
   readonly onSelectCardsTab: () => void;
   readonly onSelectStatsTab: () => void;
   readonly onSelectNotesTab: () => void;
+  /** Where the zones' tabs land, at the end of this row. */
+  readonly zoneSlotRef?: Ref<HTMLDivElement>;
 }
 
 export const noteTabId = (idPrefix: string, tab: DeckPreviewNoteTab) => `${idPrefix}-tab-${tab}`;
@@ -24,9 +28,11 @@ export function DeckPreviewNoteTabs({
   panelId,
   onSelectCardsTab,
   onSelectStatsTab,
-  onSelectNotesTab
+  onSelectNotesTab,
+  zoneSlotRef
 }: DeckPreviewNoteTabsProps) {
   const { t } = useTranslation();
+  const { rootRef, mark } = useSlidingMark('[aria-selected="true"]', activeNoteTab);
 
   const tabProps = (tab: DeckPreviewNoteTab, onSelect: () => void) => ({
     type: 'button' as const,
@@ -42,16 +48,25 @@ export function DeckPreviewNoteTabs({
 
   return (
     <div className="deck-content-tab-bar">
-      <div role="tablist" aria-label={t('deck.sectionsLabel')} className="flex gap-1.5">
-        <button {...tabProps('cards', onSelectCardsTab)}>
-          <LuLayers className="text-sm" aria-hidden="true" /> {t('deck.tabCards')}
-        </button>
-        <button {...tabProps('stats', onSelectStatsTab)}>
-          <LuChartColumn className="text-sm" aria-hidden="true" /> {t('deck.tabAnalysis')}
-        </button>
-        <button {...tabProps('notes', onSelectNotesTab)}>
-          <LuPencil className="text-sm" aria-hidden="true" /> {t('deck.tabNotes')}
-        </button>
+      <div className="deck-content-tab-row">
+        <div
+          ref={rootRef}
+          role="tablist"
+          aria-label={t('deck.sectionsLabel')}
+          className="deck-content-tab-list sliding-tabs"
+        >
+          {mark ? <span aria-hidden="true" className="deck-content-tab-mark" style={mark} /> : null}
+          <button {...tabProps('cards', onSelectCardsTab)}>
+            <LuLayers className="text-sm" aria-hidden="true" /> {t('deck.tabCards')}
+          </button>
+          <button {...tabProps('stats', onSelectStatsTab)}>
+            <LuChartColumn className="text-sm" aria-hidden="true" /> {t('deck.tabAnalysis')}
+          </button>
+          <button {...tabProps('notes', onSelectNotesTab)}>
+            <LuPencil className="text-sm" aria-hidden="true" /> {t('deck.tabNotes')}
+          </button>
+        </div>
+        <div ref={zoneSlotRef} className="deck-zone-slot" />
       </div>
     </div>
   );

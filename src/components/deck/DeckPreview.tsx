@@ -1,4 +1,4 @@
-import { ComponentProps, lazy, ReactNode, Suspense, useCallback, useId, useMemo, useRef } from 'react';
+import { ComponentProps, lazy, ReactNode, Suspense, useCallback, useId, useMemo, useRef, useState } from 'react';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { useTranslation } from 'react-i18next';
 import { LuChartColumn, LuLayers } from 'react-icons/lu';
@@ -8,6 +8,7 @@ import { CardSize } from '../../types';
 import { validateDeck } from '../../utils/deckValidator';
 import { useDeckPreviewState } from '../../hooks/useDeckPreviewState';
 import { DeckFormatType, DeckZone } from '../../types/enums';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useTokenHandlers } from '../../hooks/useTokenHandlers';
 import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingAction';
 import EmptyState from '../ui/EmptyState';
@@ -182,6 +183,11 @@ function DeckPreview({
     setSelectedTokenForView
   });
 
+  // From sm the zones sit at the end of the Cards / Analysis / Notes row; a phone keeps their own
+  // row, which stays pinned under the header.
+  const [zoneSlot, setZoneSlot] = useState<HTMLDivElement | null>(null);
+  const hasZoneSlot = useMediaQuery('(min-width: 640px)');
+
   const handleTokensLoaded = useCallback(
     (tokens: DeckRelatedToken[]) => {
       if (selectedDeck && onSaveTokens) {
@@ -245,6 +251,7 @@ function DeckPreview({
   ) => (
     <DeckPreviewZoneCards
       {...editor}
+      zoneSlot={hasZoneSlot ? zoneSlot : null}
       zoneCounts={zoneCounts}
       activeZone={activeZone}
       onZoneChange={(zone) => {
@@ -414,6 +421,7 @@ function DeckPreview({
             onSelectCardsTab={() => setActiveNoteTab('cards')}
             onSelectStatsTab={() => setActiveNoteTab('stats')}
             onSelectNotesTab={() => setActiveNoteTab('notes')}
+            zoneSlotRef={setZoneSlot}
           />
 
           <div role="tabpanel" id={notePanelId} aria-labelledby={noteTabId(noteTabsId, shownNoteTab)}>

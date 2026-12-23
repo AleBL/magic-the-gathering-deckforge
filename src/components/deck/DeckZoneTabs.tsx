@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuPencil } from 'react-icons/lu';
 import { DeckZone } from '../../types/enums';
 import { handleTabListKeyDown } from '../../utils/tabList';
+import { useSlidingMark } from '../../hooks/useSlidingMark';
 
 interface DeckZoneTabsProps {
   mainCount: number;
@@ -14,6 +15,8 @@ interface DeckZoneTabsProps {
   onUpdateCardZone?: (cardId: string, zone: 'main' | 'sideboard' | 'maybeboard') => void;
   /** The editor's notes, as the row's last tab; while they are open no zone is. */
   notes?: { isOpen: boolean; onOpen: () => void };
+  /** A saved deck only reads its zones, so an empty one has nothing to offer; the editor drops cards there. */
+  hideEmpty?: boolean;
   /** Prefix for the tab ids; the panel below is labelled by the selected tab. */
   idPrefix: string;
   /** Id of the panel the tabs control. */
@@ -34,12 +37,19 @@ function DeckZoneTabs({
   onZoneChange,
   onUpdateCardZone,
   notes,
+  hideEmpty = false,
   idPrefix,
   panelId
 }: DeckZoneTabsProps) {
   const { t } = useTranslation();
   const [dragOverZone, setDragOverZone] = useState<string | null>(null);
 
+  const { rootRef, mark } = useSlidingMark(
+    '[aria-selected="true"]',
+    notes?.isOpen ? 'notes' : activeZone,
+    `${mainCount}|${sideCount}|${maybeCount}|${tokensCount}`
+  );
+  const isShown = (zone: DeckZone, count: number) => !hideEmpty || count > 0 || activeZone === zone;
   const isOpen = (zone: DeckZone) => !notes?.isOpen && activeZone === zone;
 
   const tabClass = (zone: DeckZone) => {
@@ -104,25 +114,31 @@ function DeckZoneTabs({
   return (
     // One row that scrolls sideways on a phone; wrapped into two it pushed the list down.
     <div
+      ref={rootRef}
       role="tablist"
       aria-label={t('deck.zonesLabel')}
-      className="zone-tabs-scroller flex flex-nowrap items-end overflow-x-auto scrollbar-hide gap-1 select-none"
+      className="zone-tabs-scroller sliding-tabs flex flex-nowrap items-end overflow-x-auto scrollbar-hide gap-1 select-none"
     >
+      {mark ? <span aria-hidden="true" className="zone-divider-mark" style={mark} /> : null}
       <button {...tabProps('main')} {...dropProps('main')}>
         {dropOutline('main', 'border-accent/50')}
         {t('strategy.mainDeck')}
         <span className="zone-divider-count">{mainCount}</span>
       </button>
-      <button {...tabProps('sideboard')} {...dropProps('sideboard')}>
-        {dropOutline('sideboard', 'border-accent/50')}
-        {t('strategy.sideboard')}
-        <span className="zone-divider-count">{sideCount}</span>
-      </button>
-      <button {...tabProps('maybeboard')} {...dropProps('maybeboard')}>
-        {dropOutline('maybeboard', 'border-warning')}
-        {t('strategy.maybeboard')}
-        <span className="zone-divider-count">{maybeCount}</span>
-      </button>
+      {isShown('sideboard', sideCount) ? (
+        <button {...tabProps('sideboard')} {...dropProps('sideboard')}>
+          {dropOutline('sideboard', 'border-accent/50')}
+          {t('strategy.sideboard')}
+          <span className="zone-divider-count">{sideCount}</span>
+        </button>
+      ) : null}
+      {isShown('maybeboard', maybeCount) ? (
+        <button {...tabProps('maybeboard')} {...dropProps('maybeboard')}>
+          {dropOutline('maybeboard', 'border-warning')}
+          {t('strategy.maybeboard')}
+          <span className="zone-divider-count">{maybeCount}</span>
+        </button>
+      ) : null}
       <button {...tabProps('tokens')}>
         {t('tokens.tokensTab')}
         <span className="zone-divider-count">{tokensCount}</span>

@@ -50,13 +50,15 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
             t('collection.deckComplete')
           ) : (
             <>
-              <span className="max-sm:hidden">
+              <span className="deck-gap-long max-sm:hidden">
                 {t('collection.deckMissing', {
                   count: gap.missingCopies,
                   value: formatCurrency(gap.missingValue, currency)
                 })}
               </span>
-              <span className="sm:hidden">{t('collection.deckMissingShort', { count: gap.missingCopies })}</span>
+              <span className="deck-gap-short sm:hidden">
+                {t('collection.deckMissingShort', { count: gap.missingCopies })}
+              </span>
             </>
           )}
         </span>
@@ -70,9 +72,9 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            className="ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold text-warning hover:underline max-sm:min-h-11 max-sm:pl-2"
+            className="ml-auto relative touch-hitarea flex shrink-0 items-center gap-1 text-xs font-semibold text-warning hover:underline max-sm:min-h-11 max-sm:pl-2"
           >
-            <span className="max-sm:hidden">{t('collection.deckShoppingList')}</span>
+            <span className="deck-gap-list max-sm:hidden">{t('collection.deckShoppingList')}</span>
             <span className="sr-only sm:hidden">{t('collection.deckShoppingListShort')}</span>
             <LuChevronDown className={`text-xs transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </button>
@@ -83,7 +85,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
           onClick={() => setShowDeckGap(false)}
           title={t('collection.deckGapHide')}
           aria-label={t('collection.deckGapHide')}
-          className={`${complete || missingRows.length === 0 ? 'ml-auto' : 'ml-1'} max-sm:hidden flex shrink-0 items-center justify-center p-1 rounded text-fg-muted hover:text-fg-secondary hover:bg-surface-2 transition-colors`}
+          className={`${complete || missingRows.length === 0 ? 'ml-auto' : 'ml-1'} max-sm:hidden relative touch-hitarea flex shrink-0 items-center justify-center p-1 rounded text-fg-muted hover:text-fg-secondary hover:bg-surface-2 transition-colors`}
         >
           <LuX className="text-xs" />
         </button>

@@ -9,7 +9,53 @@
    ─────────────────────────────────────────────────────────── */
 
 .deck-content-tab-bar {
-  @apply flex flex-wrap border-b-2 border-gilt mb-5 select-none;
+  @apply mb-5 select-none;
+  container-type: inline-size;
+}
+
+.deck-content-tab-row {
+  @apply flex items-end justify-between gap-x-4 border-b-2 border-gilt;
+}
+
+.deck-content-tab-list {
+  @apply flex gap-1.5;
+}
+
+/* The zones at the end of the tabs' row: a second choice, so quiet pills rather than more tabs. */
+.deck-zone-slot {
+  @apply min-w-0 self-center pb-1 empty:hidden;
+}
+
+.deck-zone-slot .zone-divider {
+  @apply mb-0 min-h-9 rounded-lg border border-transparent bg-transparent px-3 py-1;
+}
+
+.deck-zone-slot .zone-divider:hover {
+  @apply bg-surface-2;
+}
+
+.deck-zone-slot .zone-divider-active,
+.deck-zone-slot .zone-divider-active:hover {
+  @apply border-select bg-select-soft;
+}
+
+.deck-zone-slot .zone-divider .zone-divider-count {
+  @apply min-w-0 bg-transparent px-0 font-semibold text-gilt;
+}
+
+/* Where both do not fit, the zones take the line under the tabs' rule. */
+@container (max-width: 43rem) {
+  .deck-content-tab-row {
+    @apply flex-wrap border-b-0;
+  }
+
+  .deck-content-tab-list {
+    @apply basis-full border-b-2 border-gilt;
+  }
+
+  .deck-zone-slot {
+    @apply mt-2.5 basis-full pb-0;
+  }
 }
 
 /* The deck's pages as folder tabs on a gilt rule: the open one is the page's own colour, edged in
@@ -886,42 +932,65 @@ html.dark .deck-header-cover {
 .deck-preview-section .alert-banner,
 .deck-preview-section .deck-collection-summary {
   background: transparent;
-  border-width: 1px 0;
-  border-color: color-mix(in srgb, var(--color-gilt) 55%, transparent);
+  border: 0;
   border-radius: 0;
   box-shadow: none;
-  padding: 6px 0;
+  padding: 0;
 }
 
 .deck-preview-section .alert-banner .font-medium {
   font-style: italic;
 }
 
-/* Both notes share a line where each keeps a readable width; an open one takes the whole line. */
+/* Both notes on one line over one gilt rule; an open one takes the whole width. */
 .deck-notices {
-  @apply mb-4 flex flex-wrap gap-x-8 gap-y-2 empty:hidden;
+  @apply mb-3 flex gap-x-8 gap-y-1 border-b pb-1.5 empty:hidden;
+  border-color: color-mix(in srgb, var(--color-gilt) 55%, transparent);
   container-type: inline-size;
 }
 
+.deck-notices:has([aria-expanded='true']) {
+  @apply flex-wrap;
+}
+
 .deck-notices > * {
-  @apply flex-[1_1_27rem] content-center;
+  @apply min-w-0 flex-[1_1_0%] content-center;
+}
+
+.deck-notices > .deck-collection-summary:not(:only-child) {
+  @apply flex-[0_1_auto];
 }
 
 .deck-notices > :has([aria-expanded='true']) {
   @apply basis-full;
 }
 
-/* Sharing the line, each keeps to its first words until there is room for the rest. */
-@container (min-width: 56rem) and (max-width: 70rem) {
-  .deck-notices > :not(:only-child, :has([aria-expanded='true'])) :is(.validation-summary, .deck-gap-owned) {
+/* Sharing a narrower line, the missing cards keep to their count. */
+@container (max-width: 62rem) {
+  .deck-notices > :not(:only-child, :has([aria-expanded='true'])) :is(.deck-gap-owned, .deck-gap-long) {
     display: none;
   }
+
+  .deck-notices > :not(:only-child, :has([aria-expanded='true'])) .deck-gap-short {
+    display: inline;
+  }
+}
+
+/* Narrower still, the arrow alone opens the shopping list and the reason keeps its words. */
+@container (max-width: 40rem) {
+  .deck-notices > :not(:only-child, :has([aria-expanded='true'])) .deck-gap-list {
+    @apply sr-only;
+  }
+}
+
+.deck-notices .validation-badge-header {
+  justify-content: flex-start;
 }
 
 /* In the editor both notes and the deck's figures keep to one line each where they fit and wrap
    where they do not (from lg to xl the page is 380px wide): the list is what the page is for. */
 .deck-edit-pane-deck .deck-notices {
-  @apply mb-2 gap-x-4 gap-y-0;
+  @apply mb-2 flex-wrap gap-x-4 gap-y-0 border-b-0 pb-0;
 }
 
 .deck-edit-pane-deck .deck-notices > :not(:has([aria-expanded='true'])) {
@@ -930,11 +999,6 @@ html.dark .deck-header-cover {
 
 .deck-edit-pane-deck .deck-notices > :last-child:not(:first-child) {
   flex-grow: 1;
-}
-
-.deck-edit-pane-deck .deck-notices :is(.alert-banner, .deck-collection-summary) {
-  border: 0;
-  padding: 0;
 }
 
 .deck-edit-pane-deck .validation-badge-header {
@@ -2115,4 +2179,43 @@ html[data-visual-effects='off'] .binder-turn-previous {
   .sample-hand {
     @apply grid-cols-2 gap-2.5;
   }
+}
+
+/* The open tab's shape is one mark that slides from tab to tab (useSlidingMark), and the tabs
+   stand on it: the deck's pages, its zones and the collection's two shelves. */
+.sliding-tabs {
+  @apply relative;
+}
+
+.deck-content-tab-mark,
+.zone-divider-mark {
+  @apply pointer-events-none absolute left-0 z-[1] border border-b-0 bg-surface-1;
+  transition:
+    transform 220ms var(--ease-out),
+    width 220ms var(--ease-out);
+}
+
+.deck-content-tab-mark {
+  @apply -bottom-0.5 top-0 rounded-t-lg border-2 border-b-0 border-gilt;
+}
+
+.zone-divider-mark {
+  @apply -bottom-px top-0 rounded-t-md border-select;
+}
+
+.sliding-tabs > .deck-content-tab-active,
+.sliding-tabs > .zone-divider-active {
+  @apply z-[2] border-transparent bg-transparent;
+}
+
+.deck-zone-slot .zone-divider-mark {
+  @apply inset-y-0 rounded-lg border bg-select-soft;
+}
+
+.deck-zone-slot .sliding-tabs > .zone-divider-active:hover {
+  @apply border-transparent bg-transparent;
+}
+
+html[data-visual-effects='off'] :is(.deck-content-tab-mark, .zone-divider-mark) {
+  transition: none;
 }
