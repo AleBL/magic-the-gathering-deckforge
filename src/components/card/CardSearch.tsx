@@ -219,7 +219,7 @@ function CardSearch({
       {filtersOpen ? (
         <aside className="search-spread-tools custom-scrollbar" aria-label={t('search.advancedFilters')}>
           <div>
-            <h3 className="rule-heading font-display mb-1">{t('search.groupColors')}</h3>
+            <h2 className="rule-heading font-display mb-1">{t('search.groupColors')}</h2>
             <CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />
           </div>
           <SearchFilters inline filters={filters} setFilters={setFilters} extraFilters={ownershipFilter} />

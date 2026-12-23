@@ -229,7 +229,7 @@ export const DeckListItem = memo(function DeckListItem({
         </div>
         <div className="deck-list-item-meta pointer-events-none">
           {identity.length > 0 && (
-            <span className="flex shrink-0 items-center gap-0.5" aria-label={identity.join('')}>
+            <span role="img" className="flex shrink-0 items-center gap-0.5" aria-label={identity.join('')}>
               {identity.map((color) => (
                 <img key={color} src={getSymbolUrl(`{${color}}`)} alt="" className="w-3.5 h-3.5" />
               ))}

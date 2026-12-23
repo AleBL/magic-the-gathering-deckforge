@@ -85,7 +85,9 @@ function SearchFilters({
   );
 
   // A group's name in the book's capitals with a gilt rule, like a section of a deck.
-  const groupTitle = (label: string) => <h3 className="rule-heading font-display mb-3">{label}</h3>;
+  // On the search page the groups come right under the page's name; in the window they have its title above.
+  const GroupHeading = inline ? 'h2' : 'h3';
+  const groupTitle = (label: string) => <GroupHeading className="rule-heading font-display mb-3">{label}</GroupHeading>;
 
   // One click instead of a select or a number field. A radiogroup: the choices exclude each
   // other, and picking the chosen one again clears it.
@@ -376,7 +378,7 @@ function SearchFilters({
               </span>
               <button
                 onClick={() => setIsExpanded(false)}
-                className="text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer"
+                className="relative touch-hitarea text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <LuX />
