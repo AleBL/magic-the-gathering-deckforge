@@ -215,7 +215,7 @@ const DeckCardList = memo(function DeckCardList({
   return (
     <div className="space-y-6 @container">
       {!isTokenZone && commandersHeader}
-      <div className="space-y-6 @4xl:space-y-0 @4xl:columns-2 @4xl:gap-x-10">
+      <div className="space-y-6 @4xl:space-y-0 @4xl:columns-2 @4xl:gap-x-10 @[84rem]:columns-3">
         {groups.map((group) => {
           const title = translateGroupTitle(group.title, t);
 
