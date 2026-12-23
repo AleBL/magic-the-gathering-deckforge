@@ -5,6 +5,7 @@ import { CardSize } from '../../types';
 import { groupCardsByUnique } from '../../utils/deckGrouping';
 import { DeckFormat } from '../../types/Deck';
 import CardGrid from '../card/CardGrid';
+import { CommanderBand } from './CommanderBand';
 import { DeckCardListItem } from './DeckCardListItem';
 
 interface DeckCommandersHeaderProps {
@@ -72,6 +73,28 @@ function DeckCommandersHeader({
           onSelectPrint={onUpdateCard}
           isEditMode={isRemovable}
         />
+      </div>
+    );
+  }
+
+  // While editing the commander is a row like the rest, with the row's buttons.
+  if (!isRemovable) {
+    return (
+      <div className="mb-6">
+        {header}
+        <div className="commander-bands">
+          {groupCardsByUnique(commanders).map(({ card }) => (
+            <CommanderBand
+              key={card.id}
+              card={card}
+              activeFormat={activeFormat}
+              onSelect={onCardSelect}
+              onHoverEnter={onHoverEnter}
+              onHoverMove={onHoverMove}
+              onHoverLeave={onHoverLeave}
+            />
+          ))}
+        </div>
       </div>
     );
   }

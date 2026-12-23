@@ -498,6 +498,75 @@
   }
 }
 
+/* ─── The commander ────────────────────────────────────────────── */
+
+.commander-bands {
+  @apply mt-2 grid gap-2.5;
+}
+
+.commander-band {
+  --row-paper: var(--color-surface-1);
+  @apply relative flex h-31 cursor-pointer items-center overflow-hidden border-y border-gilt;
+}
+
+.commander-band-art {
+  width: 62%;
+}
+
+.commander-band-art img {
+  object-position: 50% 12%;
+}
+
+.commander-band-text {
+  @apply relative flex max-w-[48%] min-w-0 flex-col items-start gap-1 pl-3;
+}
+
+.commander-band-name {
+  @apply cursor-pointer text-left text-[length:calc(24px*var(--text-k,1))] leading-[1.15] text-fg outline-none;
+}
+
+/* The button is the whole band: reaching past the text, the band clips it. */
+.commander-band-name::after {
+  content: '';
+  position: absolute;
+  inset: -100vw;
+}
+
+.commander-band:has(.commander-band-name:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.commander-band-type {
+  @apply text-[length:calc(16px*var(--text-k,1))] text-fg-secondary;
+}
+
+.commander-band-cost {
+  @apply absolute right-3.5 bottom-3 mr-0 gap-[5px] px-2 py-[5px];
+}
+
+.commander-band-cost img {
+  @apply h-[26px] w-[26px];
+}
+
+@media (max-width: 639px) {
+  .commander-band-text {
+    @apply max-w-[54%] pl-1;
+  }
+
+  .commander-band-name {
+    @apply text-[length:calc(19px*var(--text-k,1))];
+  }
+
+  .commander-band-type {
+    @apply text-[length:calc(14px*var(--text-k,1))];
+  }
+
+  .commander-band-cost img {
+    @apply h-[21px] w-[21px];
+  }
+}
+
 html[data-visual-effects='off'] .deck-box-art-image {
   transition: none;
 }
