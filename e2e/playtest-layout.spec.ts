@@ -1,4 +1,5 @@
 import { expect, mockScryfall, stubCard, test } from './fixtures';
+import { seedDecks } from './seed';
 
 /**
  * Playing a card from the hand is the main interaction of the simulator, so the hand has to
@@ -115,3 +116,57 @@ test.describe('playtest layout', () => {
     await expect(appPage.getByRole('dialog', { name: 'Close the playtest?' })).toBeVisible();
   });
 });
+
+for (const [width, height] of [
+  [1440, 900],
+  [1024, 768],
+  [390, 844]
+]) {
+  // Seven spells and no land: the case with no second lane to share the height with.
+  test(`a full playtest table shows every card whole at ${width}x${height}`, async ({ appPage }) => {
+    // Without the travelling cards: this is about where they land.
+    await appPage.emulateMedia({ reducedMotion: 'reduce' });
+    await appPage.setViewportSize({ width: 1440, height: 900 });
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'My decks' }).click();
+    const guide = stubCard({ name: 'Goblin Guide', typeLine: 'Creature — Goblin Scout' });
+    await seedDecks(appPage, ['Goblins'], Array(20).fill(guide));
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My decks' }).click();
+    await appPage.getByText('Goblins', { exact: true }).first().click();
+    await appPage
+      .getByRole('button', { name: /playtest/i })
+      .first()
+      .click();
+
+    const simulator = appPage.getByRole('dialog', { name: /playtest/i });
+    const keep = simulator.getByRole('button', { name: 'Keep hand' });
+    if (await keep.isVisible()) await keep.click();
+    const inHand = simulator.locator('.playtest-hand-card-size');
+    for (let left = 6; left >= 0; left -= 1) {
+      await inHand.first().press('Enter');
+      await expect(inHand).toHaveCount(left);
+    }
+
+    await appPage.setViewportSize({ width, height });
+    const field = simulator.locator('.battlefield-lanes');
+    await expect(field.locator('.battlefield-card')).toHaveCount(7);
+    // Whole means inside every box that clips it, and inside the window.
+    await expect
+      .poll(() =>
+        field.evaluate((lanes) => {
+          const isWhole = (card: Element) => {
+            const box = card.getBoundingClientRect();
+            for (let clip = card.parentElement; clip; clip = clip.parentElement) {
+              if (getComputedStyle(clip).overflowY === 'visible') continue;
+              const edge = clip.getBoundingClientRect();
+              if (box.top < edge.top - 1 || box.bottom > edge.bottom + 1 || box.right > edge.right + 1) return false;
+            }
+            return box.bottom <= innerHeight;
+          };
+          return [...lanes.querySelectorAll('.battlefield-card')].filter((card) => !isWhole(card)).length;
+        })
+      )
+      .toBe(0);
+  });
+}

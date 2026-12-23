@@ -58,7 +58,7 @@ export function PlaytestLog() {
             <button
               type="button"
               onClick={() => setGameLog([])}
-              className="text-xs text-fg-muted hover:text-danger transition-colors font-semibold cursor-pointer"
+              className="relative touch-hitarea text-xs text-fg-muted hover:text-danger transition-colors font-semibold cursor-pointer"
             >
               {t('playtest.clearLog')}
             </button>
@@ -66,7 +66,7 @@ export function PlaytestLog() {
               type="button"
               onClick={() => setIsLogOpen(false)}
               aria-label={t('playtest.toggleLogPanel')}
-              className="lg:hidden text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer"
+              className="relative touch-hitarea xl:hidden text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer"
             >
               <LuX className="text-xs" />
             </button>

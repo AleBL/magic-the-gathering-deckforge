@@ -2381,6 +2381,91 @@ html[data-travel='sheet'] .card-detail-image {
   z-index: 1;
 }
 
+/* The battlefield's two lanes, spells over lands (PlaytestBattlefield). From lg the cards take
+   their height from the table, so both lanes are in view with no scroll; below, they are a share
+   of its width, four lands or three spells across a phone. */
+.battlefield-lanes {
+  @apply flex w-full flex-1 flex-col justify-center gap-4;
+  container-type: inline-size;
+}
+
+.battlefield-lane {
+  @apply flex flex-wrap items-center justify-center gap-3;
+}
+
+.battlefield-card {
+  --card-h: calc(var(--card-w) * 1.4);
+  width: var(--card-w);
+  height: var(--card-h);
+}
+
+.battlefield-lane-spells {
+  --card-w: min(9rem, (100cqw - (var(--n) - 1) * 0.75rem) / var(--n));
+}
+
+.battlefield-lane-lands {
+  --card-w: min(7rem, (100cqw - 3rem) / 5);
+}
+
+/* A turned card is as wide as it was tall: its place grows with it, off its neighbours. */
+.battlefield-cell {
+  transition: margin 200ms var(--ease-out);
+}
+
+.battlefield-cell[data-tapped] {
+  margin-inline: calc((1.4 * 0.9 - 1) * var(--card-w) / 2);
+}
+
+@media (min-width: 1024px) {
+  .battlefield {
+    container: battlefield / size;
+  }
+
+  .battlefield-lanes {
+    container-type: normal;
+  }
+
+  /* The table's height shared by the rows it holds, and its width by the cards across. */
+  .battlefield-lane {
+    --row-h: calc((100cqh - 3.5rem - var(--row-gaps) * 0.75rem) / var(--rows));
+    --across-w: calc((100cqw - 2rem) / var(--across) - 0.75rem);
+  }
+
+  .battlefield-lane-spells {
+    --card-w: max(4rem, min(12rem, var(--row-h) * 0.71, var(--across-w)));
+  }
+
+  .battlefield-lane-lands {
+    --card-w: max(3.5rem, min(8rem, var(--row-h) * 0.65 * 0.71, var(--across-w)));
+  }
+
+  /* A few cards share one line, as large as it holds; a fuller table takes the two lanes. */
+  .battlefield-lanes[data-row] {
+    @apply flex-row items-center gap-x-8;
+  }
+
+  .battlefield-lanes[data-row] > .battlefield-lane {
+    --card-w: min(12rem, (100cqh - 3.5rem) * 0.68, (100cqw - 6rem) / var(--places) - 0.75rem);
+
+    @apply flex-nowrap;
+  }
+
+  /* A short window has room for one line: the lands stand beside the spells, at one size. */
+  @container battlefield (max-height: 17rem) {
+    .battlefield-lanes[data-lanes] {
+      @apply flex-row flex-wrap items-center gap-x-8;
+    }
+
+    .battlefield-lanes[data-lanes] > .battlefield-lane {
+      --card-w: max(4.5rem, min((100cqh - 3.5rem) * 0.68, (100cqw - 6rem) / var(--places) - 0.75rem));
+    }
+  }
+}
+
+html[data-visual-effects='off'] .battlefield-cell {
+  transition: none;
+}
+
 /* The filters' page goes on under its foot: the last lines fade into it, so a cut row reads as
    more to come and not as the end. */
 .filters-foot {

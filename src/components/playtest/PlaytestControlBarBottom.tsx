@@ -124,20 +124,20 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
 
   return (
     <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3.5">
+      <div className="flex flex-wrap items-center gap-2 xl:gap-3.5">
         <button
           type="button"
           onClick={() => handleNextTurn()}
           disabled={isMulliganPhase}
           // One primary at a time: while the hand's question is open, keeping it is the action.
-          className={`${isHandOffered ? 'secondary-button' : 'primary-button'} min-h-11 px-6 text-base gap-2 disabled:opacity-40 disabled:cursor-not-allowed`}
+          className={`${isHandOffered ? 'secondary-button' : 'primary-button'} min-h-11 px-4 xl:px-6 text-base gap-2 disabled:opacity-40 disabled:cursor-not-allowed`}
           title={`${t('playtest.nextTurn')} (T)`}
         >
           <LuArrowRight className="text-sm" />
           {t('playtest.nextTurn')}
           <kbd
             aria-hidden="true"
-            className="hidden sm:inline-flex pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-current/60 text-xs font-medium leading-none"
+            className="hidden sm:inline-flex sm:max-xl:hidden pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-current/60 text-xs font-medium leading-none"
           >
             T
           </kbd>
@@ -160,14 +160,14 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             type="button"
             onClick={() => handleDrawCard()}
             disabled={library.length === 0 || isMulliganPhase}
-            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 sm:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 xl:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title={`${t('playtest.drawCard')} (D)`}
           >
             <LuLayers className="text-sm text-gilt" />
             <span className="max-sm:sr-only">{t('playtest.drawCard')}</span>
             <kbd
               aria-hidden="true"
-              className="hidden sm:inline-flex pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-line-strong bg-surface-2 text-xs font-medium leading-none text-fg-muted"
+              className="hidden sm:inline-flex sm:max-xl:hidden pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-line-strong bg-surface-2 text-xs font-medium leading-none text-fg-muted"
             >
               D
             </kbd>
@@ -177,14 +177,14 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             type="button"
             onClick={() => handleShuffleLibrary()}
             disabled={library.length === 0 || isMulliganPhase}
-            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 sm:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 xl:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title={`${t('playtest.shuffle')} (S)`}
           >
             <LuDices className="text-sm text-gilt" />
             <span className="max-sm:sr-only">{t('playtest.shuffle')}</span>
             <kbd
               aria-hidden="true"
-              className="hidden sm:inline-flex pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-line-strong bg-surface-2 text-xs font-medium leading-none text-fg-muted"
+              className="hidden sm:inline-flex sm:max-xl:hidden pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-line-strong bg-surface-2 text-xs font-medium leading-none text-fg-muted"
             >
               S
             </kbd>
@@ -194,7 +194,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             type="button"
             onClick={() => handleUntapAll()}
             disabled={battlefield.length === 0 || isMulliganPhase}
-            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 sm:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 xl:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             <LuRefreshCw className="text-sm text-gilt" />
             <span className="max-sm:sr-only">{t('playtest.untapAll')}</span>
@@ -204,7 +204,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             type="button"
             onClick={() => setIsTokenModalOpen(true)}
             disabled={isMulliganPhase}
-            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 sm:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 xl:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             <LuPlus className="text-sm text-gilt" />
             <span className="max-sm:sr-only">{t('tokens.summonToken')}</span>
@@ -217,7 +217,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           type="button"
           onClick={() => requestMulligan()}
           disabled={deckCards.length === 0 || isMulliganPhase}
-          className="min-h-11 min-w-11 justify-center px-3 sm:px-4 rounded-xl text-sm font-medium text-fg-secondary hover:bg-surface-3 hover:text-fg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="min-h-11 min-w-11 justify-center px-3 xl:px-4 rounded-xl text-sm font-medium text-fg-secondary hover:bg-surface-3 hover:text-fg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <LuUndo2 className="text-sm rotate-90" />
           <span className="max-sm:sr-only">{t('playtest.mulligan')}</span>
@@ -225,7 +225,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
         <button
           type="button"
           onClick={() => requestRestart()}
-          className="min-h-11 min-w-11 justify-center px-3 sm:px-4 rounded-xl text-sm font-medium text-fg-secondary hover:bg-surface-3 hover:text-fg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="min-h-11 min-w-11 justify-center px-3 xl:px-4 rounded-xl text-sm font-medium text-fg-secondary hover:bg-surface-3 hover:text-fg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <LuUndo2 className="text-sm" />
           <span className="max-sm:sr-only">{t('playtest.resetSimulator')}</span>

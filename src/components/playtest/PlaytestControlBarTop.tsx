@@ -102,7 +102,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-4">
-          <div className="hidden lg:flex items-center gap-5 text-sm font-medium text-fg-secondary">
+          <div className="hidden xl:flex items-center gap-5 text-sm font-medium text-fg-secondary">
             <button
               type="button"
               onClick={() => setPileExplorerConfig({ title: t('playtest.library'), pile: 'library' })}
