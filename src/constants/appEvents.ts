@@ -1,5 +1,5 @@
 import { AppTab } from '../types';
-import { ToastVariant } from '../types/Toast';
+import { ToastAction, ToastVariant } from '../types/Toast';
 
 /**
  * The app's own `window` events, with the shape of each one's payload.
@@ -18,7 +18,7 @@ export const APP_EVENTS = {
 } as const;
 
 export interface AppEventDetail {
-  [APP_EVENTS.toast]: { message: string; variant: ToastVariant };
+  [APP_EVENTS.toast]: { message: string; variant: ToastVariant; action?: ToastAction };
   [APP_EVENTS.escape]: undefined;
   [APP_EVENTS.navigateTab]: AppTab;
   [APP_EVENTS.openLifeCounter]: undefined;

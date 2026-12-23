@@ -13,16 +13,25 @@ test.describe('match log', () => {
     await appPage.getByRole('button', { name: 'Games', exact: true }).click();
 
     await expect(appPage.getByText(/No games logged yet/)).toBeVisible();
-    await appPage.getByLabel('Opponent').fill('Mono-red');
+    await appPage.getByLabel('Opponent’s deck').fill('Mono-red');
     await appPage.getByRole('button', { name: 'Log game' }).click();
-    await appPage.getByRole('button', { name: 'Loss', exact: true }).click();
-    await appPage.getByLabel('Opponent').fill('mono-red');
+    await appPage.getByRole('radio', { name: 'Loss', exact: true }).click();
+    await appPage.getByLabel('Opponent’s deck').fill('mono-red');
     await appPage.getByRole('button', { name: 'Log game' }).click();
 
     const table = appPage.getByRole('table', { name: 'By matchup' });
     const row = table.locator('tbody tr').first();
     await expect(row).toContainText('Mono-red');
     await expect(row).toContainText('2');
+    await expect(row).toContainText('50%');
+
+    // Deleting is one click, so it can be taken back.
+    await appPage
+      .getByRole('button', { name: /^Delete/ })
+      .first()
+      .click();
+    await expect(row).not.toContainText('50%');
+    await appPage.getByRole('button', { name: 'Undo' }).click();
     await expect(row).toContainText('50%');
 
     // Stored with the deck: still there after a reload.

@@ -110,7 +110,7 @@ function App() {
   useEffect(() => {
     fetchSymbols();
 
-    return onAppEvent(APP_EVENTS.toast, ({ message, variant }) => showToast(message, variant));
+    return onAppEvent(APP_EVENTS.toast, ({ message, variant, action }) => showToast(message, variant, action));
   }, [showToast]);
 
   // Detached views (e.g. the collection's empty state) can request a tab

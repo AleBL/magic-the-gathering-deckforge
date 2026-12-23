@@ -17,7 +17,7 @@ function ShareBar({ share, tone = 'primary' }: { share: number; tone?: 'primary'
   return (
     <div className="h-1.5 rounded-full bg-surface-3 overflow-hidden">
       <div
-        className={`h-full rounded-full ${tone === 'warning' ? 'bg-warning' : 'bg-primary'}`}
+        className={`h-full rounded-full ${tone === 'warning' ? 'bg-warning' : 'bg-gilt'}`}
         style={{ width: `${Math.round(share * 100)}%` }}
       />
     </div>
