@@ -119,7 +119,7 @@ export default function DeckEditWorkspace({ search, deck, onDropCard, hasCards }
                     )
                   }
                 ]}
-                optionClassName="min-h-9 gap-1.5 px-3 text-sm"
+                optionClassName="min-h-9 max-sm:min-h-11 gap-1.5 px-3 text-sm whitespace-nowrap max-sm:[&_svg]:hidden"
               />
               {hasCards ? (
                 <button

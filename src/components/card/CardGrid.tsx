@@ -97,7 +97,7 @@ function CardGrid({
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       ref={gridRef}
-      className={GRID_CLASSES[size]}
+      className={`${GRID_CLASSES[size]} ${showAddBar ? 'card-grid-adds' : ''}`}
       onKeyDown={showAddBar ? handleCardGridKeys : undefined}
       onFocus={showAddBar ? (event) => keepOneTabStop(gridRef.current, event.target) : undefined}
     >

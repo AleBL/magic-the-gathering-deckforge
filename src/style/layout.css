@@ -80,6 +80,13 @@
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   }
 
+  /* A result carries its Add button or its stepper, two 44px targets and a count: three to a
+     row cut the word and ran the + out of its box. */
+  .card-grid-small.card-grid-adds {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.75rem;
+  }
+
   .card-grid-medium {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 0.75rem;
