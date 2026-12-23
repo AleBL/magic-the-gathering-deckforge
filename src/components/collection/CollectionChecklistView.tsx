@@ -7,7 +7,12 @@ import { incrementOwned, toggleWishlist } from '../../services/collectionService
 import { fetchSetCards } from '../../services/setChecklist';
 
 interface CollectionChecklistViewProps {
+  /** The rows on screen while no set is chosen. */
   entries: CollectionEntry[];
+  /** The whole collection: what is owned does not depend on the filters. */
+  allEntries: CollectionEntry[];
+  /** The collection's filters, for the chosen set's cards. */
+  matchesCard: (card: Card) => boolean;
   /** The set picked in the collection's own filter. */
   setCode: string;
   onSelectCard: (card: Card) => void;
@@ -37,7 +42,13 @@ const printingKey = (set: string | undefined, collectorNumber: string | undefine
  * The wishlist is the bookmark at the end of the row; it used to be the first square, and read
  * as "owned".
  */
-export function CollectionChecklistView({ entries, setCode, onSelectCard }: CollectionChecklistViewProps) {
+export function CollectionChecklistView({
+  entries,
+  allEntries,
+  matchesCard,
+  setCode,
+  onSelectCard
+}: CollectionChecklistViewProps) {
   const { t } = useTranslation();
   const [pending, setPending] = useState<string | null>(null);
   const [setCards, setSetCards] = useState<{ code: string; cards: Card[] | null } | null>(null);
@@ -56,14 +67,14 @@ export function CollectionChecklistView({ entries, setCode, onSelectCard }: Coll
   const isLoading = Boolean(setCode) && setCards?.code !== setCode;
   const fetched = setCode && setCards?.code === setCode ? setCards.cards : null;
 
-  const rows = useMemo<ChecklistRow[]>(() => {
+  const setRows = useMemo<ChecklistRow[]>(() => {
     if (!setCode || !fetched) {
       const shown = setCode ? entries.filter((entry) => entry.set === setCode) : entries;
       return [...shown]
         .sort((a, b) => a.name.localeCompare(b.name))
         .map((entry) => ({ key: entry.id, card: entry.card, quantity: entry.quantity, wishlist: entry.wishlist }));
     }
-    const owned = new Map(entries.map((entry) => [printingKey(entry.set, entry.card.collector_number), entry]));
+    const owned = new Map(allEntries.map((entry) => [printingKey(entry.set, entry.card.collector_number), entry]));
     return fetched.map((card) => {
       const entry = owned.get(printingKey(card.set, card.collector_number));
       return {
@@ -73,9 +84,11 @@ export function CollectionChecklistView({ entries, setCode, onSelectCard }: Coll
         wishlist: entry?.wishlist ?? false
       };
     });
-  }, [entries, setCode, fetched]);
+  }, [entries, allEntries, setCode, fetched]);
 
-  const ownedInSet = rows.filter((row) => row.quantity > 0).length;
+  // The filters narrow what is listed, never how much of the set the reader owns.
+  const rows = setCode && fetched ? setRows.filter((row) => matchesCard(row.card)) : setRows;
+  const ownedInSet = setRows.filter((row) => row.quantity > 0).length;
 
   const handleToggle = async (row: ChecklistRow) => {
     setPending(row.key);
@@ -94,7 +107,7 @@ export function CollectionChecklistView({ entries, setCode, onSelectCard }: Coll
           : isLoading
             ? t('collection.checklistLoading')
             : fetched
-              ? t('collection.checklistProgress', { owned: ownedInSet, total: rows.length })
+              ? t('collection.checklistProgress', { owned: ownedInSet, total: setRows.length })
               : t('collection.checklistOffline')}
       </p>
 

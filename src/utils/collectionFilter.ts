@@ -46,8 +46,14 @@ const textOf = (card: Card): string =>
 const typeLineOf = (card: Card): string =>
   [card.type_line, ...(card.card_faces ?? []).map((face) => face.type_line)].filter(Boolean).join(' ').toLowerCase();
 
+/** Restricted is playable, one copy a deck. */
+const PLAYABLE = new Set(['legal', 'restricted']);
+
 export function matchesFilters(card: Card, filters: SearchFilters): boolean {
   if (filters.rarity && card.rarity !== filters.rarity) return false;
+
+  if (filters.format && !PLAYABLE.has(card.legalities?.[filters.format as keyof typeof card.legalities] ?? ''))
+    return false;
 
   if (filters.colors.length > 0) {
     const cardColors = card.colors ?? card.color_identity ?? [];

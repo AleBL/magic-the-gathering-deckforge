@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, ChangeEvent } from 'react';
+import { useCallback, useMemo, useRef, useState, ChangeEvent } from 'react';
 import CollectionQuickAdd from './CollectionQuickAdd';
 import { useTranslation } from 'react-i18next';
 import {
@@ -114,21 +114,22 @@ function CollectionManager() {
     return Array.from(seen, ([code, name]) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name));
   }, [entries]);
 
-  const displayedEntries = useMemo(() => {
-    const bySet = setFilter ? visibleEntries.filter((entry) => entry.set === setFilter) : visibleEntries;
-    // The search tab turns these filters into a Scryfall query; here the cards are already in
-    // hand, so the same predicates are applied locally and the tab keeps working offline.
-    const byFilters = bySet.filter((entry) => matchesFilters(entry.card, filters));
+  const matchesCard = useCallback(
+    (card: Card) => {
+      // The search tab turns these filters into a Scryfall query; here the cards are already in
+      // hand, so the same predicates are applied locally and the tab keeps working offline.
+      if (!matchesFilters(card, filters)) return false;
+      // Printed name too, so a localised collection is searched by what is on the card.
+      const term = nameQuery.trim().toLowerCase();
+      return [card.name, card.printed_name].some((name) => name?.toLowerCase().includes(term));
+    },
+    [filters, nameQuery]
+  );
 
-    const term = nameQuery.trim().toLowerCase();
-    if (!term) return byFilters;
-
-    // Printed name too, so a localised collection is searched by what is on the card.
-    return byFilters.filter((entry) => {
-      const printed = entry.card.printed_name?.toLowerCase() ?? '';
-      return entry.name.toLowerCase().includes(term) || printed.includes(term);
-    });
-  }, [visibleEntries, setFilter, nameQuery, filters]);
+  const displayedEntries = useMemo(
+    () => visibleEntries.filter((entry) => (!setFilter || entry.set === setFilter) && matchesCard(entry.card)),
+    [visibleEntries, setFilter, matchesCard]
+  );
 
   const cards = useMemo(() => displayedEntries.map((entry) => entry.card), [displayedEntries]);
   const englishPrices = useMemo(
@@ -427,7 +428,7 @@ function CollectionManager() {
                 <CardSkeleton key={index} />
               ))}
             </div>
-          ) : cards.length > 0 ? (
+          ) : cards.length > 0 || (viewMode === 'checklist' && setFilter) ? (
             <>
               {viewMode === 'grid' ? (
                 <VirtualizedCardGrid
@@ -440,14 +441,18 @@ function CollectionManager() {
               ) : viewMode === 'list' ? (
                 <CollectionListView entries={displayedEntries} currency={currency} onSelectCard={setDetailCard} />
               ) : viewMode === 'checklist' ? (
-                <CollectionChecklistView entries={displayedEntries} setCode={setFilter} onSelectCard={setDetailCard} />
+                <CollectionChecklistView
+                  entries={displayedEntries}
+                  allEntries={entries}
+                  matchesCard={matchesCard}
+                  setCode={setFilter}
+                  onSelectCard={setDetailCard}
+                />
               ) : viewMode === 'bySet' ? (
                 <CollectionBySetView entries={displayedEntries} onSelectCard={setDetailCard} />
               ) : viewMode === 'binder' ? (
                 <CollectionBinderView entries={displayedEntries} onSelectCard={setDetailCard} layout={binderLayout} />
-              ) : (
-                <CollectionBinderView entries={displayedEntries} onSelectCard={setDetailCard} layout={binderLayout} />
-              )}
+              ) : null}
             </>
           ) : isFirstVisit ? (
             <EmptyState
