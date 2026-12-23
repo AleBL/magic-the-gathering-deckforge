@@ -2300,3 +2300,8 @@ html[data-travel='sheet'] .card-detail-image {
   animation-timing-function: var(--ease-out);
   z-index: 1;
 }
+
+/* A card on its way to the deck (utils/flyToDeck). */
+.flying-card {
+  @apply pointer-events-none fixed z-[var(--z-toast)] m-0 rounded-[4.75%/3.4%] object-cover;
+}

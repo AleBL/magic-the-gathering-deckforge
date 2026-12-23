@@ -103,6 +103,7 @@ function CardGrid({
     >
       {entries.map(({ key, count, card }) => (
         <div
+          data-card-cell
           key={key}
           className={`animate-fadeIn ${count > 1 ? 'card-grid-stack-wrapper' : ''}`}
           data-stack-depth={count > 2 ? '3' : count > 1 ? '2' : '1'}

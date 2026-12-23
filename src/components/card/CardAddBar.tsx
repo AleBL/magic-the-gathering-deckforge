@@ -4,6 +4,7 @@ import { LuMinus, LuPlus } from 'react-icons/lu';
 import { useDeckStore } from '../../store/useDeckStore';
 import { localizedCardName } from '../../utils/cardFaces';
 import { Card } from '../../types/Card';
+import { flyToDeck } from '../../utils/flyToDeck';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useLongPress } from '../../hooks/useLongPress';
 
@@ -49,6 +50,7 @@ export function CardAddBar({ card, onAdd, inDeckCount, targetName }: CardAddBarP
 
   const add = (copies: number) => {
     noteFocus();
+    if (addRef.current) flyToDeck(addRef.current);
     for (let copy = 0; copy < copies; copy += 1) onAdd(card);
   };
 
