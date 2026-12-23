@@ -2322,6 +2322,17 @@ html[data-visual-effects='off'] :is(.deck-content-tab-mark, .zone-divider-mark) 
   transition: none;
 }
 
+/* The collection's rows, as many columns as keep a name near its count: one line across a wide
+   page left half a metre between them. */
+.collection-rows {
+  @apply grid gap-x-8;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+}
+
+.collection-row {
+  @apply flex items-center gap-2 border-b border-line px-1.5 py-1.5 transition-colors hover:bg-surface-2;
+}
+
 /* Previous and next in a card's sheet: in the footer's middle, and on a phone at the two sides of
    the art, where the thumbs are. */
 .card-steps {

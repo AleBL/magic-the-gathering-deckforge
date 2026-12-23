@@ -72,7 +72,7 @@ export function CollectionListView({ entries, currency, onSelectCard }: Collecti
       <button
         type="button"
         onClick={() => toggle(key)}
-        className="inline-flex items-center gap-1.5 font-semibold text-xs text-fg-muted hover:text-accent transition-colors"
+        className="inline-flex min-h-8 items-center gap-1.5 font-semibold text-xs text-fg-muted hover:text-accent transition-colors"
       >
         {label}
         {sort.key !== key ? (
@@ -130,8 +130,10 @@ export function CollectionListView({ entries, currency, onSelectCard }: Collecti
               </td>
               {/* Set name in full where there is room; the code is the fallback and the
                   narrow-screen form, since "DOM" is recognisable but not readable. */}
-              <td className="px-3 py-2 text-fg-muted text-xs hidden sm:table-cell max-w-[180px]">
-                <span className="hidden lg:inline truncate">{entry.card.set_name || entry.set?.toUpperCase()}</span>
+              <td className="px-3 py-2 text-fg-muted text-xs hidden sm:table-cell max-w-[14rem]">
+                <span className="hidden lg:block truncate" title={entry.card.set_name}>
+                  {entry.card.set_name || entry.set?.toUpperCase()}
+                </span>
                 <span className="lg:hidden uppercase">{entry.set}</span>
               </td>
               <td className="px-3 py-2 text-fg-muted text-xs tabular-nums hidden sm:table-cell">

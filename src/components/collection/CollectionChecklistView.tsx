@@ -111,18 +111,18 @@ export function CollectionChecklistView({
               : t('collection.checklistOffline')}
       </p>
 
-      <ul className="rounded-xl border border-line divide-y divide-line overflow-hidden">
+      <ul className="collection-rows">
         {rows.map((row) => {
           const name = row.card.printed_name || row.card.name;
           return (
-            <li key={row.key} className="flex items-center gap-2 px-2 py-1.5 hover:bg-surface-2 transition-colors">
+            <li key={row.key} className="collection-row">
               <button
                 type="button"
                 onClick={() => (row.quantity > 0 ? onSelectCard(row.card) : void incrementOwned(row.card))}
                 aria-pressed={row.quantity > 0}
                 title={row.quantity > 0 ? t('collection.owned') : t('collection.markOwned')}
-                aria-label={`${t('collection.owned')} — ${name}`}
-                className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors ${
+                aria-label={`${t('collection.owned')}: ${name}`}
+                className={`shrink-0 w-8 h-8 max-sm:size-11 flex items-center justify-center rounded-lg border transition-colors ${
                   row.quantity > 0
                     ? 'bg-gilt border-gilt text-surface-1'
                     : 'bg-surface-1 border-line-strong text-transparent hover:border-gilt'
@@ -168,8 +168,8 @@ export function CollectionChecklistView({
                 disabled={pending === row.key}
                 aria-pressed={row.wishlist}
                 title={t('collection.wishlist')}
-                aria-label={`${t('collection.wishlist')} — ${name}`}
-                className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-lg border transition-colors disabled:opacity-50 ${
+                aria-label={`${t('collection.wishlist')}: ${name}`}
+                className={`shrink-0 w-8 h-8 max-sm:size-11 flex items-center justify-center rounded-lg border transition-colors disabled:opacity-50 ${
                   row.wishlist
                     ? 'bg-select-soft border-select text-select '
                     : 'bg-surface-1 border-line-strong text-gilt hover:border-select'

@@ -7,6 +7,7 @@ import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { formatNumber } from '../../utils/numberFormat';
 import { CollectionEntry } from '../../types/Collection';
 import { Card } from '../../types/Card';
+import { byCollectorNumber } from '../../utils/collectorNumber';
 
 interface CollectionBySetViewProps {
   entries: CollectionEntry[];
@@ -45,7 +46,7 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
   const groups = useMemo(() => {
     const bySet = new Map<string, { name: string; items: CollectionEntry[] }>();
     for (const entry of entries) {
-      const code = entry.set || '—';
+      const code = entry.set || '?';
       const existing = bySet.get(code);
       if (existing) existing.items.push(entry);
       else bySet.set(code, { name: entry.card.set_name || code.toUpperCase(), items: [entry] });
@@ -60,11 +61,7 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
         // Printings owned, the measure of how complete the set is.
         printings: new Set(group.items.filter((item) => item.quantity > 0).map((item) => item.card.collector_number))
           .size,
-        // Within a set, collector number is the filing order; it is a string, so compare numerically.
-        items: [...group.items].sort(
-          (a, b) =>
-            Number(a.card.collector_number ?? 0) - Number(b.card.collector_number ?? 0) || a.name.localeCompare(b.name)
-        )
+        items: [...group.items].sort((a, b) => byCollectorNumber(a.card, b.card) || a.name.localeCompare(b.name))
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [entries]);
@@ -126,13 +123,13 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
               </button>
             ) : null}
             {isOpen ? (
-              <ul className="divide-y divide-line">
+              <ul className="collection-rows">
                 {group.items.map((entry) => (
                   <li key={entry.id}>
                     <button
                       type="button"
                       onClick={() => onSelectCard(entry.card)}
-                      className="w-full flex items-center gap-2 px-3 py-1.5 text-left hover:bg-surface-2 transition-colors"
+                      className="collection-row w-full text-left"
                     >
                       <span className="w-10 shrink-0 text-xs tabular-nums text-fg-muted">
                         {entry.card.collector_number ? `#${entry.card.collector_number}` : ''}
