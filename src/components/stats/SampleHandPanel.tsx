@@ -17,6 +17,8 @@ interface SampleHandPanelProps {
 function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
   const { t } = useTranslation();
   const [hand, setHand] = useState(() => newHand(currentDeck));
+  // Counts the deals: a new one lays its cards down again.
+  const [deal, setDeal] = useState(0);
   const [handDeck, setHandDeck] = useState(currentDeck);
   const library = useMemo(() => libraryOf(currentDeck), [currentDeck]);
 
@@ -25,6 +27,11 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
     setHandDeck(currentDeck);
     setHand(newHand(currentDeck));
   }
+
+  const dealHand = (mulligans?: number) => {
+    setHand(newHand(currentDeck, mulligans));
+    setDeal((count) => count + 1);
+  };
 
   if (library.length < OPENING_HAND_SIZE) return null;
 
@@ -42,7 +49,7 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="secondary-button" onClick={() => setHand(newHand(currentDeck))}>
+          <button type="button" className="secondary-button" onClick={() => dealHand()}>
             <LuRefreshCw aria-hidden="true" />
             {t('stats.newHand')}
           </button>
@@ -50,7 +57,7 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
             type="button"
             className="secondary-button"
             disabled={handSize(hand) <= 1}
-            onClick={() => setHand(newHand(currentDeck, hand.mulligans + 1))}
+            onClick={() => dealHand(hand.mulligans + 1)}
           >
             <LuUndo2 aria-hidden="true" />
             {t('stats.mulliganTo', { count: handSize(hand) - 1 })}
@@ -68,12 +75,16 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
       </div>
 
       <ul
+        key={deal}
         className="sample-hand"
-        style={{ '--hand-n': cards.length } as React.CSSProperties}
+        style={{ '--hand-cols': Math.ceil(cards.length / 2) } as React.CSSProperties}
         aria-label={t('stats.sampleHand')}
       >
         {cards.map((card, index) => (
-          <li key={`${card.instanceId ?? card.id}-${index}`}>
+          <li
+            key={`${card.instanceId ?? card.id}-${index}`}
+            style={{ '--deal': index < handSize(hand) ? index : 0 } as React.CSSProperties}
+          >
             <img
               src={getCardItemImageUrl(card, 'large')}
               alt={card.name}

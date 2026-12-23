@@ -2,6 +2,7 @@ import { expect, test } from './fixtures';
 
 test.describe('sample hand', () => {
   test('deals seven, mulligans to six and draws the next card', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 1440, height: 900 });
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
@@ -11,13 +12,18 @@ test.describe('sample hand', () => {
     await appPage.getByRole('button', { name: 'My decks' }).click();
     // The editor's left page switches between the search and the analysis: one of two options.
     await appPage.getByRole('radio', { name: /^Analysis$/ }).click();
-    await appPage.getByRole('button', { name: 'Sample hand', exact: true }).click();
+    await appPage
+      .getByRole('navigation', { name: 'Parts of the analysis' })
+      .getByRole('button', { name: 'Sample hand', exact: true })
+      .click();
 
     const hand = appPage.getByRole('list', { name: 'Sample hand' });
     await expect(hand.getByRole('listitem')).toHaveCount(7);
-    // The hand is all this chapter shows, so its cards are large enough to read.
-    const card = (await hand.getByRole('img').first().boundingBox())!;
-    expect(card.width).toBeGreaterThan(180);
+    // A hand is judged at one look: all seven on screen, still large enough to read.
+    const first = (await hand.getByRole('img').first().boundingBox())!;
+    const last = (await hand.getByRole('img').last().boundingBox())!;
+    expect(first.width).toBeGreaterThan(160);
+    expect(last.y + last.height).toBeLessThanOrEqual(900);
 
     await appPage.getByRole('button', { name: 'Mulligan to 6' }).click();
     await expect(hand.getByRole('listitem')).toHaveCount(6);

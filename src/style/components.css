@@ -2185,13 +2185,29 @@ html[data-visual-effects='off'] .binder-turn-previous {
    phone, and no wider than a card is worth when only one or two are left. */
 .sample-hand {
   @apply grid gap-3.5;
-  max-width: calc(var(--hand-n, 7) * 18.5rem);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.75rem), 1fr));
+  /* Two rows that fit the window under the deck's header, so the hand is judged at one look. */
+  --hand-card: clamp(8.5rem, (100dvh - 25rem) * 0.35, 16rem);
+  grid-template-columns: repeat(var(--hand-cols, 4), minmax(0, var(--hand-card)));
+}
+
+.sample-hand > li {
+  animation: dealCard 240ms var(--ease-out) calc(var(--deal, 0) * 45ms) both;
+}
+
+@keyframes dealCard {
+  from {
+    opacity: 0;
+    transform: translate(-1.5rem, -0.75rem);
+  }
+}
+
+html[data-visual-effects='off'] .sample-hand > li {
+  animation: none;
 }
 
 @media (max-width: 639px) {
   .sample-hand {
-    @apply grid-cols-2 gap-2.5;
+    @apply grid-cols-3 gap-2;
   }
 }
 
