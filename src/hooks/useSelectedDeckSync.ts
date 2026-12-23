@@ -38,6 +38,17 @@ export function useSelectedDeckSync({
     setSavedDeckCount(savedDecks.length);
   }, [savedDecks.length, setSavedDeckCount]);
 
+  // The open deck is a copy: a cover chosen while it is open is written to the saved one only.
+  const saved = selectedDeck && savedDecks.find((deck) => deck.id === selectedDeck.id);
+  const isCoverStale =
+    !!saved && (saved.coverCardId !== selectedDeck.coverCardId || saved.coverFocus !== selectedDeck.coverFocus);
+  const savedCoverId = saved?.coverCardId;
+  const savedCoverFocus = saved?.coverFocus;
+  useEffect(() => {
+    if (!isCoverStale) return;
+    setSelectedDeck((shown) => shown && { ...shown, coverCardId: savedCoverId, coverFocus: savedCoverFocus });
+  }, [isCoverStale, savedCoverId, savedCoverFocus, setSelectedDeck]);
+
   // The ref is needed because `editingDeckId` is already cleared by the time editing stops.
   useEffect(() => {
     if (editingDeckId) {

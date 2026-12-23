@@ -71,6 +71,19 @@ describe('useSelectedDeckSync', () => {
     expect(setSelectedDeck).toHaveBeenCalledWith(deck);
   });
 
+  // The open deck is a copy: its header kept the old picture until the deck was opened again.
+  it('gives the open deck the cover chosen for the saved one, and nothing else', () => {
+    const open = makeDeck('a');
+    const saved = { ...open, name: 'Renamed', coverCardId: 'x', coverFocus: 70 };
+    const setSelectedDeck = vi.fn();
+    renderHook(() =>
+      useSelectedDeckSync({ selectedDeck: open, setSelectedDeck, savedDecks: [saved], editingDeckId: null })
+    );
+
+    expect(setSelectedDeck).toHaveBeenCalledTimes(1);
+    expect(setSelectedDeck.mock.calls[0][0](open)).toEqual({ ...open, coverCardId: 'x', coverFocus: 70 });
+  });
+
   it('does not re-select a deck that is already selected', () => {
     const deck = makeDeck('a');
     const setSelectedDeck = vi.fn();
