@@ -102,6 +102,9 @@ export function CardDetailPrintsSidebar({
   // Offline or from the cache the card's own language may not be among its printings.
   const language = [chosenLanguage, 'en'].find((code) => languages.includes(code)) ?? languages[0];
   const listed = groups.filter((group) => inLanguage(group, language));
+  const priceOf = (group: Card[]) =>
+    Number(inLanguage(group, 'en')?.prices?.usd ?? inLanguage(group, language)?.prices?.usd);
+  const lowest = Math.min(...listed.map(priceOf).filter((price) => price > 0));
 
   // The open printing follows the language where it exists in it.
   const changeLanguage = (code: string) => {
@@ -117,7 +120,9 @@ export function CardDetailPrintsSidebar({
   return (
     <section className="card-detail-prints select-none animate-fadeIn" aria-label={t('cardDetails.cardEditions')}>
       <p className="px-2.5 pb-1 text-xs text-fg-muted">
-        {t('cardDetails.printingsCount', { count: groups.length, languages: prints.length })}
+        {prints.length > groups.length
+          ? t('cardDetails.printingsCount', { count: groups.length, languages: prints.length })
+          : t('cardDetails.printingsOnly', { count: groups.length })}
       </p>
       {languages.length > 1 ? (
         <label className="print-language-pick">
@@ -135,8 +140,7 @@ export function CardDetailPrintsSidebar({
         {listed.map((group) => {
           const shown = inLanguage(group, language) ?? group[0];
           const isSelected = shown.id === selectedPrintId;
-          const price = inLanguage(group, 'en')?.prices?.usd ?? shown.prices?.usd;
-          const priceValue = price ? Number(price) : NaN;
+          const priceValue = priceOf(group);
           return (
             <div
               key={`${shown.set}#${shown.collector_number}`}
@@ -158,12 +162,19 @@ export function CardDetailPrintsSidebar({
                   {shown.set} #{shown.collector_number || ''}
                 </span>
                 {/* In the reader's number format, as every other price in the app. */}
-                {Number.isFinite(priceValue) ? (
+                {priceValue > 0 ? (
                   <span className="text-sm text-gilt tabular-nums">{formatPrice(priceValue, 'usd')}</span>
                 ) : (
                   <span />
                 )}
-                <span className="col-span-2 truncate text-xs text-fg-muted">{shown.set_name}</span>
+                <span
+                  className={`text-xs text-fg-muted ${priceValue === lowest && listed.length > 1 ? '' : 'col-span-2 truncate'}`}
+                >
+                  {shown.set_name}
+                </span>
+                {priceValue === lowest && listed.length > 1 ? (
+                  <span className="print-cheapest">{t('cardDetails.cheapest')}</span>
+                ) : null}
               </button>
             </div>
           );

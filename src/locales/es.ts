@@ -675,6 +675,9 @@ const es = {
       vintage: 'Vintage'
     },
     cardDetails: {
+      printingsOnly_one: '{{count}} impresión',
+      printingsOnly_other: '{{count}} impresiones',
+      cheapest: 'menor precio',
       cardOf: '{{position}} de {{total}}',
       nextCard: 'Carta siguiente',
       previousCard: 'Carta anterior',

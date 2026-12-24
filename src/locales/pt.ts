@@ -672,6 +672,9 @@ const pt = {
       vintage: 'Vintage'
     },
     cardDetails: {
+      printingsOnly_one: '{{count}} impressão',
+      printingsOnly_other: '{{count}} impressões',
+      cheapest: 'menor preço',
       cardOf: '{{position}} de {{total}}',
       nextCard: 'Próxima carta',
       previousCard: 'Carta anterior',
