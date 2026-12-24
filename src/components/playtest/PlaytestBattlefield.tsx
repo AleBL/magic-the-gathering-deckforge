@@ -210,6 +210,7 @@ export function PlaytestBattlefield() {
   const isCoarse = useMediaQuery('(pointer: coarse)');
   const {
     battlefield,
+    turn,
     dragOverZone,
     setDragOverZone,
     handlePlayCard,
@@ -249,7 +250,7 @@ export function PlaytestBattlefield() {
   return (
     <>
       <div
-        className={`battlefield flex-1 rounded-2xl p-3 sm:p-4 min-h-[200px] sm:min-h-[240px] lg:min-h-0 lg:overflow-y-auto flex flex-col transition duration-300 ${
+        className={`battlefield relative flex-1 rounded-2xl p-3 sm:p-4 min-h-[200px] sm:min-h-[240px] lg:min-h-0 lg:overflow-y-auto flex flex-col transition duration-300 ${
           dragOverZone === 'battlefield'
             ? 'border-2 border-dashed border-accent/50 bg-accent-soft shadow-lg ring-2 ring-focus'
             : 'border-[1.5px] border-dashed border-gilt/60'
@@ -272,6 +273,12 @@ export function PlaytestBattlefield() {
           }
         }}
       >
+        {/* Each new turn crosses the table on a ribbon; the bar above keeps its number. */}
+        {turn > 1 ? (
+          <div key={turn} className="turn-ribbon" aria-hidden="true">
+            <span>{t('playtest.turnLabel', { turn })}</span>
+          </div>
+        ) : null}
         <div className="font-display text-[length:calc(16px*var(--text-k,1))] tracking-[0.05em] text-accent mb-3 flex items-center justify-between select-none">
           <div>{t('playtest.battlefield')}</div>
         </div>

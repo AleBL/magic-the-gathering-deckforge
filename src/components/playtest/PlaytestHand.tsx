@@ -259,7 +259,7 @@ export function PlaytestHand() {
                 key={playtestCard.playtestId}
                 className="playtest-fan-slot"
                 data-castable={castable.has(playtestCard) || undefined}
-                style={{ '--fan-offset': index - (hand.length - 1) / 2 } as React.CSSProperties}
+                style={{ '--fan-offset': index - (hand.length - 1) / 2, '--deal': index } as React.CSSProperties}
                 onPointerEnter={zoomOn(playtestCard.card)}
                 onPointerMove={zoomOn(playtestCard.card)}
                 onPointerLeave={zoomOff}

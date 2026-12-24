@@ -399,3 +399,59 @@ body:has(.toast-stack > *) .deck-added-pill-slot {
   animation-duration: 260ms;
   animation-timing-function: var(--ease-out);
 }
+
+/* A turn begins: its name crosses the table on a ribbon. */
+.turn-ribbon {
+  @apply pointer-events-none absolute inset-x-0 top-1/2 z-20 flex justify-center border-y-4 border-double border-gilt bg-surface-1 py-2;
+  animation: turnRibbon 1300ms var(--ease-out) both;
+}
+
+.turn-ribbon span {
+  @apply text-4xl tracking-[0.05em] text-accent;
+  font-family: var(--font-display);
+}
+
+@keyframes turnRibbon {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scaleX(0.2);
+  }
+
+  22%,
+  70% {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-50%);
+    visibility: hidden;
+  }
+}
+
+/* The opening hand is dealt from the library, card by card. */
+.playtest-hand-offered .playtest-fan-slot > * {
+  animation: dealToHand 340ms var(--ease-out) calc(var(--deal, 0) * 60ms) both;
+}
+
+@keyframes dealToHand {
+  from {
+    opacity: 0;
+    transform: translate(-9rem, -7rem) rotate(-16deg);
+  }
+}
+
+html[data-visual-effects='off'] :is(.turn-ribbon, .playtest-fan-slot > *) {
+  animation: none;
+}
+
+html[data-visual-effects='off'] .turn-ribbon {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-ribbon {
+    display: none;
+  }
+}
