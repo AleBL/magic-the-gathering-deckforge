@@ -20,6 +20,8 @@ export function FormatChip({ format, isValid, size = 'small' }: FormatChipProps)
   // A deck that turns legal while shown gets its check stamped on (a deck shown legal does not).
   const [shownValid] = useState(isValid);
   const formatName = t(formatLabelKey(format));
+  // In a list the chip has a narrow column: "Moderno (Modern)" keeps to its first name there.
+  const shownName = size === 'small' ? formatName.replace(/ \(.+\)$/, '') : formatName;
   const verdict = isValid ? t('validation.valid') : t('validation.invalid');
   const Mark = isValid ? LuCheck : LuX;
 
@@ -28,7 +30,7 @@ export function FormatChip({ format, isValid, size = 'small' }: FormatChipProps)
       className={`format-chip ${isValid ? 'format-chip-pass' : 'format-chip-fail'} ${size === 'large' ? 'format-chip-large' : ''}`}
       title={`${formatName}: ${verdict}`}
     >
-      <span>{formatName}</span>
+      <span>{shownName}</span>
       <Mark
         key={String(isValid)}
         className={`shrink-0 ${isValid && !shownValid ? 'validity-stamp' : ''}`}

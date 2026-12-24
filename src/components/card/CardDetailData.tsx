@@ -82,7 +82,7 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
   // Rules-reference order: name and cost on one line, type, rules text, then the body.
   const renderFace = (source: FaceLike, isTitle: boolean, key?: string | number) => (
     <div key={key} className="space-y-2">
-      <div className="flex items-start justify-between gap-3">
+      <div className={`flex items-start justify-between gap-3 ${isTitle ? 'md:pr-8' : ''}`}>
         {isTitle ? (
           <h2 id="modal-card-title" className="font-book text-[30px] font-semibold leading-tight text-fg lining-nums">
             {source.printed_name || source.name}

@@ -214,7 +214,7 @@ function CollectionManager() {
               className={
                 isFirstVisit
                   ? 'hidden'
-                  : `grid grid-cols-3 gap-2 w-full md:flex md:w-auto md:ml-auto md:items-center lg:ml-0 lg:pb-2 ${isLoading ? 'invisible' : ''}`
+                  : `grid grid-cols-[1fr_auto_1fr] gap-2 w-full md:flex md:w-auto md:ml-auto md:items-center lg:ml-0 lg:pb-2 ${isLoading ? 'invisible' : ''}`
               }
             >
               {view === 'owned' ? (

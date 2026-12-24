@@ -1112,6 +1112,17 @@ body {
   @apply min-h-10 rounded-lg border border-transparent px-4 text-base font-medium text-fg-secondary transition-colors hover:text-fg;
 }
 
+/* The six on one line on a tablet. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .analysis-chapters {
+    @apply gap-0;
+  }
+
+  .analysis-chapter {
+    padding-inline: 11px;
+  }
+}
+
 .analysis-chapter[aria-pressed='true'] {
   @apply border-select bg-select-soft text-fg;
 }

@@ -256,6 +256,15 @@
   @apply w-full cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-focus;
 }
 
+/* In a low window the opening page's books give up height, so the backup notice under them is
+   whole: it is the one that says the decks live only in this browser. */
+@media (min-width: 1024px) and (max-height: 1000px) {
+  .deck-opening-recent .deck-opening-tile {
+    aspect-ratio: auto;
+    height: clamp(250px, 100vh - 625px, 394px);
+  }
+}
+
 /* ─── The all-decks shelf under its search ─────────────────────── */
 
 .deck-list-grid .deck-list-pinned {

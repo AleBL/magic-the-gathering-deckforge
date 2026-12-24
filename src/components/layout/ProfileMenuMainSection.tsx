@@ -163,7 +163,7 @@ export function ProfileMenuMainSection({
 
       <div className="profile-menu-row">
         <div className="flex items-center gap-2 text-fg-secondary">
-          <LuWandSparkles className="text-sm text-fg-muted" aria-hidden="true" />
+          <LuWandSparkles className="text-sm text-fg-muted shrink-0" aria-hidden="true" />
           {/* What the switch turns off, said: the name alone did not tell. */}
           <span className="flex flex-col">
             <span className="text-sm font-medium">{t('common.visualEffects')}</span>
