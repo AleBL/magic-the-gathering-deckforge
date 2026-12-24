@@ -1,5 +1,6 @@
 import { expect, mockScryfall, stubCard, test } from './fixtures';
 import { seedDecks } from './seed';
+import type { Page } from '@playwright/test';
 
 /**
  * Playing a card from the hand is the main interaction of the simulator, so the hand has to
@@ -170,3 +171,65 @@ for (const [width, height] of [
       .toBe(0);
   });
 }
+
+async function openPlaytest(page: Page, cards: object[]) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'My decks' }).click();
+  await seedDecks(page, ['Goblins'], cards);
+  await page.reload();
+  await page.getByRole('button', { name: 'My decks' }).click();
+  await page.getByText('Goblins', { exact: true }).first().click();
+  await page
+    .getByRole('button', { name: /playtest/i })
+    .first()
+    .click();
+  return page.getByRole('dialog', { name: /playtest/i });
+}
+
+const GOBLIN = stubCard({ name: 'Goblin Guide', typeLine: 'Creature — Goblin Scout' });
+
+// A card straightened as it rose, its edge slipped from under the pointer, it fell back, and so on.
+test('a card of the hand keeps still under a pointer resting on its edge', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 1440, height: 900 });
+  const simulator = await openPlaytest(appPage, Array(20).fill(GOBLIN));
+  await simulator.getByRole('button', { name: 'Keep hand' }).click();
+  const slots = simulator.locator('.playtest-fan-slot');
+  await expect(slots).toHaveCount(7);
+  await slots.first().evaluate((slot) => Promise.all(slot.getAnimations({ subtree: true }).map((a) => a.finished)));
+
+  // The lowest point of the outermost card, where a pointer coming from below meets it.
+  const edge = await slots.first().evaluate((slot) => {
+    const box = slot.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    let y = box.bottom;
+    while (!slot.contains(document.elementFromPoint(x, y))) y -= 1;
+    return { x, y };
+  });
+  await appPage.mouse.move(edge.x, edge.y + 40);
+  await appPage.mouse.move(edge.x, edge.y - 1);
+  const watched = slots.first().evaluate(
+    (slot) =>
+      new Promise<number>((resolve) => {
+        let turns = 0;
+        let last = slot.getBoundingClientRect().top;
+        let direction = 0;
+        const start = performance.now();
+        const watch = () => {
+          const top = slot.getBoundingClientRect().top;
+          const step = Math.sign(Math.round((top - last) * 10));
+          if (step && direction && step !== direction) turns += 1;
+          if (step) direction = step;
+          last = top;
+          if (performance.now() - start < 1500) requestAnimationFrame(watch);
+          else resolve(turns);
+        };
+        requestAnimationFrame(watch);
+      })
+  );
+  // A resting hand still moves a pixel, and each move asks the browser again what is under it.
+  for (let move = 0; move < 14; move += 1) {
+    await appPage.mouse.move(edge.x + (move % 2), edge.y - 1);
+    await appPage.waitForTimeout(100);
+  }
+  expect(await watched).toBeLessThanOrEqual(1);
+});
