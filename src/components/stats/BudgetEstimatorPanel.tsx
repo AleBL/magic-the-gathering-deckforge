@@ -1,32 +1,22 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from 'recharts';
 import { LuStar } from 'react-icons/lu';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { DeckStatistics } from '../../utils/deckStatistics';
 import { planBudgetCuts } from '../../utils/budgetPlanner';
 import { STORAGE_KEYS } from '../../constants/storage';
-import {
-  CHART_BAR_RADIUS_HORIZONTAL,
-  CHART_SEQUENTIAL,
-  CHART_TICK_STYLE,
-  CHART_VALUE_STYLE,
-  useChartMotion
-} from './chartTheme';
-import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
-import { formatPrice } from '../../utils/numberFormat';
+import { getCardArtCropUrl } from '../../utils/deckGrouping';
+import { artView } from '../../utils/deckCover';
+import { localizedCardName } from '../../utils/cardFaces';
+import { formatNumber, formatPrice } from '../../utils/numberFormat';
 
 interface BudgetEstimatorPanelProps {
   stats: DeckStatistics;
 }
 
-const BAR_COLOR = CHART_SEQUENTIAL[2];
 const BUDGET_TARGET_KEY = STORAGE_KEYS.budgetTarget;
 
 export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
   const { t } = useTranslation();
-  const motion = useChartMotion();
-  const isMobile = useMediaQuery('(max-width: 639px)');
 
   const chartData = useMemo(
     () =>
@@ -37,8 +27,6 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
       })),
     [stats.mostExpensiveCards]
   );
-  const ready = useChartReady([chartData]);
-  const rowHeight = Math.max(chartData.length, 1) * 32 + 16;
 
   const [budgetTarget, setBudgetTarget] = useState<string>(() => localStorage.getItem(BUDGET_TARGET_KEY) || '');
   const targetNum = parseFloat(budgetTarget) || 0;
@@ -108,65 +96,31 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
           ))}
       </div>
 
-      {!ready ? (
-        <ChartSkeleton height="h-32" />
-      ) : chartData.length > 0 ? (
+      {chartData.length > 0 ? (
         <div className="space-y-1.5">
           <span className="text-xs font-semibold text-fg-muted flex items-center gap-1">
             <LuStar className="text-warning" />
             {t('stats.topExpensiveCards')}
           </span>
-          <ChartFrame style={{ height: rowHeight }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={chartData}
-                layout="vertical"
-                margin={{ top: 4, right: 76, left: 4, bottom: 4 }}
-                barCategoryGap="24%"
-              >
-                <XAxis type="number" hide />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  tick={CHART_TICK_STYLE}
-                  tickLine={false}
-                  axisLine={false}
-                  // A name past this width wraps to a second line; it was cut at 14 letters.
-                  width={isMobile ? 130 : 190}
-                  interval={0}
-                />
-                <RechartsTooltip
-                  cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
-                  content={({ active, payload }) => {
-                    const d = payload?.[0]?.payload as { name: string; price: number } | undefined;
-                    if (!d) return null;
-                    return (
-                      <ChartTooltip
-                        active={active}
-                        title={d.name}
-                        rows={[
-                          {
-                            key: 'price',
-                            label: t('stats.prices'),
-                            value: formatPrice(d.price, 'usd'),
-                            swatch: BAR_COLOR
-                          }
-                        ]}
-                      />
-                    );
-                  }}
-                />
-                <Bar {...motion} dataKey="price" fill={BAR_COLOR} radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16}>
-                  <LabelList
-                    dataKey="price"
-                    position="right"
-                    {...CHART_VALUE_STYLE}
-                    formatter={(value) => formatPrice(Number(value), 'usd')}
-                  />
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </ChartFrame>
+          <ol className="value-rows">
+            {stats.mostExpensiveCards.map((card) => {
+              const price = parseFloat(card.prices?.usd || '0');
+              return (
+                <li key={card.id} className="deck-row">
+                  <span className="deck-row-art" aria-hidden="true">
+                    <img src={getCardArtCropUrl(card)} alt="" loading="lazy" style={artView(card)} />
+                  </span>
+                  <span className="value-row-name">{localizedCardName(card)}</span>
+                  <span className="deck-row-cost">
+                    <span className="value-row-share">
+                      {t('stats.shareOfDeck', { percent: formatNumber((price / stats.totalUsdPrice) * 100, 0) })}
+                    </span>
+                    {formatPrice(price, 'usd')}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       ) : null}
     </div>

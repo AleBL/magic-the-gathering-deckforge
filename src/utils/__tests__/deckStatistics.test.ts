@@ -298,17 +298,19 @@ describe('computeDeckStatistics — most expensive cards', () => {
 
   it('ranks by price and keeps one row per card name', () => {
     const deck = [
+      priced('Cheapest', '0.50'),
       priced('Cheap', '1.00'),
       priced('Expensive', '50.00'),
       priced('Expensive', '50.00'),
       priced('Expensive', '50.00'),
       priced('Middling', '10.00'),
-      priced('Modest', '5.00')
+      priced('Modest', '5.00'),
+      priced('Low', '2.00')
     ];
 
     const { mostExpensiveCards } = computeDeckStatistics(deck);
 
-    expect(mostExpensiveCards.map((card) => card.name)).toEqual(['Expensive', 'Middling', 'Modest']);
+    expect(mostExpensiveCards.map((card) => card.name)).toEqual(['Expensive', 'Middling', 'Modest', 'Low', 'Cheap']);
   });
 
   it('ignores cards with no USD price', () => {

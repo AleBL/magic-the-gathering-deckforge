@@ -752,6 +752,7 @@ const pt = {
       wastes: 'Ermo'
     },
     stats: {
+      shareOfDeck: '{{percent}}% do deck',
       curveOthers: 'Outras mágicas',
       curveCreatures: 'Criaturas',
       average: 'média',

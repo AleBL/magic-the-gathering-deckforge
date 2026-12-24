@@ -65,9 +65,12 @@ test.describe('deck analysis', () => {
     await expect(dots.last()).toHaveAttribute('style', /--chart-mana-r/);
   });
 
-  test('the price chart writes the names in full', async ({ appPage }) => {
+  test('the most valuable cards lead with the dearest, its name in full', async ({ appPage }) => {
     await openAnalysis(appPage, 'Price and rarity');
-    await expect(appPage.locator('svg text').filter({ hasText: 'Pilferer' })).toBeVisible();
-    await expect(appPage.locator('svg text').filter({ hasText: '…' })).toHaveCount(0);
+    const first = appPage.locator('.value-rows > li').first();
+    await expect(first).toContainText('$60.00');
+    const name = first.locator('.value-row-name');
+    await expect(name).toHaveText('Ragavan, Nimble Pilferer');
+    expect(await name.evaluate((text) => text.scrollWidth <= text.clientWidth)).toBe(true);
   });
 });

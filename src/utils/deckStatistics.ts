@@ -377,7 +377,7 @@ export function computeDeckStatistics(currentDeck: Card[]): DeckStatistics {
       seenExpensiveNames.add(card.name);
       return true;
     })
-    .slice(0, 3);
+    .slice(0, 5);
 
   return {
     averageConvertedManaCost,

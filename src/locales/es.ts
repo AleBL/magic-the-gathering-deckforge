@@ -755,6 +755,7 @@ const es = {
       wastes: 'Yermos'
     },
     stats: {
+      shareOfDeck: '{{percent}}% del mazo',
       curveOthers: 'Otros hechizos',
       curveCreatures: 'Criaturas',
       average: 'media',

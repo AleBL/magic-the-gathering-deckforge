@@ -747,6 +747,7 @@ const en = {
       wastes: 'Wastes'
     },
     stats: {
+      shareOfDeck: '{{percent}}% of the deck',
       curveOthers: 'Other spells',
       curveCreatures: 'Creatures',
       average: 'average',
