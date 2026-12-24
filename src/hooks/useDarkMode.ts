@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { SetStateAction, useCallback, useLayoutEffect, useState } from 'react';
 
+import { transitionTo } from '../utils/travel';
 import { STORAGE_KEYS, readStoredPreference } from '../constants/storage';
 
 export default function useDarkMode() {
@@ -12,7 +13,7 @@ export default function useDarkMode() {
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add('dark');
     } else {
@@ -21,5 +22,7 @@ export default function useDarkMode() {
     localStorage.setItem(STORAGE_KEYS.darkMode, isDarkMode.toString());
   }, [isDarkMode]);
 
-  return [isDarkMode, setIsDarkMode] as const;
+  const change = useCallback((next: SetStateAction<boolean>) => transitionTo('theme', () => setIsDarkMode(next)), []);
+
+  return [isDarkMode, change] as const;
 }

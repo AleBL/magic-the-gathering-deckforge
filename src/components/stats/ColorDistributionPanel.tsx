@@ -5,7 +5,7 @@ import { LuPalette } from 'react-icons/lu';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { DeckStatistics, StatFilter } from '../../utils/deckStatistics';
 import { ColorLabel } from './colorLabels';
-import { MANA_CHART_COLOR, ManaColorKey, CHART_SEGMENT_GAP } from './chartTheme';
+import { MANA_CHART_COLOR, ManaColorKey, CHART_SEGMENT_GAP, useChartMotion } from './chartTheme';
 import { ChartFrame, ChartLegend, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
 
@@ -29,6 +29,7 @@ export function ColorDistributionPanel({
   setActiveFilter
 }: ColorDistributionPanelProps) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
 
   const chartData = useMemo(() => {
     if (stats.totalColorsOccurrenceCount === 0) return [];
@@ -60,10 +61,7 @@ export function ColorDistributionPanel({
 
   return (
     <div className="space-y-4 relative z-10 min-w-0">
-      <h4 className="font-semibold text-sm text-fg-secondary flex items-center gap-2">
-        <LuPalette className="text-fg-muted" />
-        {t('stats.colorsDistribution')}
-      </h4>
+      <h4 className="rule-heading font-display">{t('stats.colorsDistribution')}</h4>
 
       {!ready ? (
         <ChartSkeleton height="h-64 sm:h-72" />
@@ -72,6 +70,7 @@ export function ColorDistributionPanel({
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
+                {...motion}
                 data={chartData}
                 dataKey="A"
                 nameKey="subject"
@@ -101,7 +100,11 @@ export function ColorDistributionPanel({
                       fillOpacity={isOtherSelected ? 0.2 : 1}
                       stroke={isSelected ? 'var(--chart-text-primary)' : CHART_SEGMENT_GAP.stroke}
                       strokeWidth={isSelected ? 3 : CHART_SEGMENT_GAP.strokeWidth}
-                      style={{ outline: 'none', cursor: 'pointer', transition: 'all 0.3s ease' }}
+                      style={{
+                        outline: 'none',
+                        cursor: 'pointer',
+                        transition: 'fill-opacity 300ms ease-out, stroke-width 300ms ease-out'
+                      }}
                     />
                   );
                 })}

@@ -69,6 +69,33 @@ describe('usePlaytestSimulator', () => {
     expect(result.current.battlefield.some((c) => c.playtestId === cardId)).toBe(true);
   });
 
+  // A move waits for its slide, so a second press can reach the handler of an older render.
+  it('plays a card once when it is pressed again before the table is redrawn', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
+    act(() => result.current.startSimulation());
+
+    const cardId = result.current.hand[0].playtestId;
+    const { handlePlayCard } = result.current;
+    act(() => handlePlayCard(cardId));
+    act(() => handlePlayCard(cardId));
+
+    expect(result.current.battlefield.filter((c) => c.playtestId === cardId)).toHaveLength(1);
+  });
+
+  it('sends an instant or a sorcery to the graveyard instead of the battlefield', () => {
+    const spells = Array.from({ length: 10 }, (_, i) =>
+      makeCard({ id: `spell-${i}`, name: `Spell ${i}`, type_line: i % 2 ? 'Sorcery' : 'Instant' })
+    );
+    const { result } = renderHook(() => usePlaytestSimulator(spells));
+    act(() => result.current.startSimulation());
+
+    const cardId = result.current.hand[0].playtestId;
+    act(() => result.current.handlePlayCard(cardId));
+
+    expect(result.current.battlefield).toHaveLength(0);
+    expect(result.current.graveyard.some((c) => c.playtestId === cardId)).toBe(true);
+  });
+
   it('advances the turn and draws for the turn', () => {
     const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
     act(() => result.current.startSimulation());
@@ -244,7 +271,23 @@ describe('usePlaytestSimulator — undo/redo', () => {
     // restore flag never reached the life effect.
     expect(result.current.gameLog.length).toBe(logAfterDamage + 1);
     // Matched on the numbers, which every locale renders the same way in this line.
-    expect(result.current.gameLog.filter((entry) => entry.text.includes('20 -> 17'))).toHaveLength(1);
+    expect(result.current.gameLog.filter((entry) => entry.text.includes('20 → 17'))).toHaveLength(1);
+  });
+
+  // A run of life changes is one line of the log, from its start to its end.
+  it('writes a run of life changes as one line, and none when it comes back to its start', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
+    act(() => result.current.startSimulation());
+    const before = result.current.gameLog.length;
+
+    act(() => result.current.setLifeTotal(19));
+    act(() => result.current.setLifeTotal(18));
+    act(() => result.current.setLifeTotal(15));
+    expect(result.current.gameLog.length).toBe(before + 1);
+    expect(result.current.gameLog.at(-1)?.text).toContain('20 → 15 (−5)');
+
+    act(() => result.current.setLifeTotal(20));
+    expect(result.current.gameLog.length).toBe(before);
   });
 
   it('drops the redone future once a new move is made after an undo', () => {
@@ -361,6 +404,29 @@ describe('usePlaytestSimulator — the London mulligan', () => {
     expect(result.current.hand).toHaveLength(7);
     expect(result.current.library).toHaveLength(3);
     expect(result.current.isMulliganPhase).toBe(true);
+  });
+
+  it('offers the hand until it is kept, and again in a new game', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
+    act(() => result.current.startSimulation());
+    expect(result.current.isHandOffered).toBe(true);
+
+    act(() => result.current.handleKeepHand());
+    expect(result.current.isHandOffered).toBe(false);
+
+    act(() => result.current.startSimulation());
+    expect(result.current.isHandOffered).toBe(true);
+  });
+
+  it('takes a card played or drawn as the answer', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
+    act(() => result.current.startSimulation());
+    act(() => result.current.handleDrawCard());
+    expect(result.current.isHandOffered).toBe(false);
+
+    act(() => result.current.startSimulation());
+    act(() => result.current.handlePlayCard(result.current.hand[0].playtestId));
+    expect(result.current.isHandOffered).toBe(false);
   });
 
   it('keeps the seven as dealt when the hand is kept outright', () => {

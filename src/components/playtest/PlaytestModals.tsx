@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuBan, LuSkull } from 'react-icons/lu';
 import { usePlaytestContext } from './PlaytestContext';
@@ -12,6 +13,8 @@ import { PlaytestZone } from '../../types/enums';
 import { PLAYTEST_CARD_DETAIL_Z_INDEX } from '../../constants';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+
+const QUICK_AMOUNTS = [1, 2, 3, 4, 5];
 
 export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckRelatedToken[] }) {
   const { t } = useTranslation();
@@ -38,6 +41,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
     handleSummonToken,
     moveCard,
     library,
+    hand,
     graveyard,
     exile,
     setLibrary,
@@ -58,22 +62,49 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
   const libraryContextMenuRef = useFocusTrap<HTMLDivElement>(!!libraryContextMenu);
   useEscapeKey(() => setLibraryContextMenu(null), !!libraryContextMenu);
 
+  // A press anywhere off an open menu closes it, as Escape does. Nothing did: "+1 counter" and
+  // the rest stayed over the table until one of them was chosen. A right-click on another card
+  // closes this menu on the press and opens that card's on the contextmenu event after it.
+  const isMenuOpen = Boolean(contextMenu || libraryContextMenu);
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (contextMenuRef.current?.contains(target) || libraryContextMenuRef.current?.contains(target)) return;
+      setContextMenu(null);
+      setLibraryContextMenu(null);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [isMenuOpen, contextMenuRef, libraryContextMenuRef, setContextMenu, setLibraryContextMenu]);
+
   return (
     <>
       {/* Context Menu Overlay */}
       {contextMenu && (
-        // Only guards against bubbling to the outer close-on-click handler; the buttons inside are the real interactive surface.
-        // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
         <div
           ref={contextMenuRef}
           className="fixed z-[var(--z-playtest-menu)] bg-surface-1 border border-line-strong shadow-2xl rounded-xl py-1 w-48 animate-fadeIn"
           style={{ top: contextMenu.y, left: contextMenu.x }}
-          onClick={(event) => event.stopPropagation()}
         >
           {contextMenu.zone === 'battlefield' && <PlaytestBattlefieldContextMenu playtestId={contextMenu.playtestId} />}
 
           {contextMenu.zone === 'hand' && (
             <>
+              {/* First, as on a touch screen this menu is the hand card's one control (its
+                  details button is mouse-only there: two per card crowded a closed fan). */}
+              <button
+                type="button"
+                className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
+                onClick={() => {
+                  const card = hand.find((entry) => entry.playtestId === contextMenu.playtestId)?.card;
+                  if (card) setSelectedDetailCard(card);
+                  setContextMenu(null);
+                }}
+              >
+                {t('cardDetails.viewCardDetails')}
+              </button>
+              <div className="h-px bg-surface-2 my-1"></div>
               <button
                 type="button"
                 className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
@@ -134,13 +165,10 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
 
       {/* Library Context Menu */}
       {libraryContextMenu && (
-        // Only guards against bubbling to the outer close-on-click handler; the buttons inside are the real interactive surface.
-        // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
         <div
           ref={libraryContextMenuRef}
           className="fixed z-[var(--z-playtest-menu)] bg-surface-2 border border-line-strong shadow-2xl rounded-xl py-1 w-48 animate-fadeIn"
           style={{ top: libraryContextMenu.y, left: libraryContextMenu.x }}
-          onClick={(e) => e.stopPropagation()}
         >
           <button
             className="w-full text-left px-4 py-2 hover:bg-surface-3 text-sm text-fg transition-colors cursor-pointer"
@@ -174,7 +202,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
 
       {/* Scry/Surveil Prompt */}
       {scrySurveilPrompt && (
-        <div className="fixed inset-0 z-[var(--z-playtest-dialog)] flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[var(--z-playtest-dialog)] flex items-center justify-center bg-gray-950/60 p-4 animate-fadeIn">
           <div
             ref={scrySurveilDialogRef}
             role="dialog"
@@ -182,9 +210,25 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
             aria-labelledby="scry-surveil-prompt-title"
             className="bg-surface-1 border border-line-strong rounded-xl shadow-2xl p-6 flex flex-col gap-4"
           >
-            <h3 id="scry-surveil-prompt-title" className="text-lg font-semibold text-fg">
+            <h3 id="scry-surveil-prompt-title" className="modal-title">
               {t('playtest.promptAmount', { action: t(`playtest.${scrySurveilPrompt.type}`) })}
             </h3>
+            {/* Nearly every scry is for one to five: one press each, the field for the rest. */}
+            <div className="flex gap-2">
+              {QUICK_AMOUNTS.map((amount) => (
+                <button
+                  key={amount}
+                  type="button"
+                  className="scry-amount"
+                  onClick={() => {
+                    setScrySurveilConfig({ type: scrySurveilPrompt.type, amount });
+                    setScrySurveilPrompt(null);
+                  }}
+                >
+                  {amount}
+                </button>
+              ))}
+            </div>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -195,27 +239,25 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
                 }
                 setScrySurveilPrompt(null);
               }}
-              className="flex flex-col gap-4"
+              className="flex flex-col gap-4 border-t border-line pt-4"
             >
+              <label htmlFor="scry-amount-field" className="-mb-2 text-sm text-fg-secondary">
+                {t('playtest.otherAmount')}
+              </label>
               <input
+                id="scry-amount-field"
                 name="amount"
                 type="number"
                 min="1"
-                defaultValue="1"
+                max={library.length}
+                defaultValue="6"
                 className="w-full bg-surface-0 border border-line-strong rounded-lg px-4 py-2 text-fg focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-focus"
               />
               <div className="flex gap-3 justify-end mt-2">
-                <button
-                  type="button"
-                  onClick={() => setScrySurveilPrompt(null)}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-fg-secondary hover:text-fg hover:bg-surface-2 transition-colors cursor-pointer"
-                >
+                <button type="button" onClick={() => setScrySurveilPrompt(null)} className="secondary-button">
                   {t('common.cancel')}
                 </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg text-sm font-medium bg-surface-3 hover:bg-surface-3 text-fg shadow-lg transition-colors cursor-pointer"
-                >
+                <button type="submit" className="primary-button">
                   {t('common.confirm')}
                 </button>
               </div>
@@ -226,7 +268,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
 
       {/* Position Prompt */}
       {positionPrompt && (
-        <div className="fixed inset-0 z-[var(--z-playtest-dialog)] flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[var(--z-playtest-dialog)] flex items-center justify-center bg-gray-950/60 p-4 animate-fadeIn">
           <div
             ref={positionDialogRef}
             role="dialog"
@@ -234,7 +276,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
             aria-labelledby="position-prompt-title"
             className="bg-surface-1 border border-line-strong rounded-xl shadow-2xl p-6 flex flex-col gap-4"
           >
-            <h3 id="position-prompt-title" className="text-lg font-semibold text-fg">
+            <h3 id="position-prompt-title" className="modal-title">
               {t('playtest.toLibraryPosition')}
             </h3>
             <p className="text-sm text-fg-secondary">{t('export.positionPrompt')}</p>
@@ -258,17 +300,10 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
                 className="w-full bg-surface-0 border border-line-strong rounded-lg px-4 py-2 text-fg focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-focus"
               />
               <div className="flex gap-3 justify-end mt-2">
-                <button
-                  type="button"
-                  onClick={() => setPositionPrompt(null)}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-fg-secondary hover:text-fg hover:bg-surface-2 transition-colors cursor-pointer"
-                >
+                <button type="button" onClick={() => setPositionPrompt(null)} className="secondary-button">
                   {t('common.cancel')}
                 </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg text-sm font-medium bg-surface-3 hover:bg-surface-3 text-fg shadow-lg transition-colors cursor-pointer"
-                >
+                <button type="submit" className="primary-button">
                   {t('common.confirm')}
                 </button>
               </div>

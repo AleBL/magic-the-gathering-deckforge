@@ -6,6 +6,7 @@ import { CardSize } from '../../types';
 import { DeckFormat } from '../../types/Deck';
 import { DeckZone } from '../../types/enums';
 import CardDetailModal from './CardDetailModal';
+import { settlingPicture } from './settlingPicture';
 import FlipCard from './FlipCard';
 import { CardCollectionControls } from './CardCollectionControls';
 import { CardItemStatusBadges } from './CardItemStatusBadges';
@@ -14,6 +15,7 @@ import { getCardFaceImages } from '../../utils/cardFaces';
 import { useVisualEffects } from '../../hooks/useVisualEffects';
 import { cardFormatStatus } from '../../utils/deckValidator';
 import { getCardItemImageUrl } from './cardItemImage';
+import { growInto } from '../../utils/travel';
 
 interface CardItemProps {
   card: Card;
@@ -35,12 +37,12 @@ interface CardItemProps {
   collectionReadOnly?: boolean;
   /** Search results with the add bar under them (CardGrid) drop the hover "+". */
   hideHoverAdd?: boolean;
-  /** Set code, plus language when not English — two printings differ only by art otherwise. */
-  showPrintingBadge?: boolean;
   /** Lets a (non-deck) search result be dragged into the deck editor. Emits the
    *  full card as JSON under a custom MIME so it never collides with the
    *  zone-move drag (which carries only the deck card id via `text/plain`). */
   isAddDraggable?: boolean;
+  /** The grid's cards in order, for the sheet's previous and next. */
+  siblings?: Card[];
 }
 
 /** Custom drag MIME for adding a searched card to the deck by drag-and-drop. */
@@ -63,42 +65,21 @@ function CardItem({
   showCollectionControls = false,
   collectionReadOnly = false,
   hideHoverAdd,
-  showPrintingBadge = false,
-  isAddDraggable = false
+  isAddDraggable = false,
+  siblings
 }: CardItemProps) {
   const { t } = useTranslation();
   const { motionEnabled } = useVisualEffects();
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  // The card the sheet walked to from this one; null while it shows this one.
+  const [steppedCard, setSteppedCard] = useState<Card | null>(null);
+  const shownCard = steppedCard ?? card;
   const [isFlipped, setIsFlipped] = useState(false);
   // A failed or empty image leaves a named card-shaped placeholder instead of a blank frame.
   const [imageFailed, setImageFailed] = useState(false);
-  const [rotate, setRotate] = useState({ x: 0, y: 0 });
-  const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 });
 
   const faceImages = useMemo(() => getCardFaceImages(card), [card]);
   const canFlip = faceImages !== null;
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    // The tilt is part of the effects package: off with the toggle or reduced motion.
-    if (!motionEnabled) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const rotateY = (x / rect.width - 0.5) * 10;
-    const rotateX = (y / rect.height - 0.5) * -10;
-
-    const glareX = (x / rect.width) * 100;
-    const glareY = (y / rect.height) * 100;
-
-    setRotate({ x: rotateX, y: rotateY });
-    setGlare({ x: glareX, y: glareY, opacity: 0.15 });
-  };
-
-  const handleMouseLeave = () => {
-    setRotate({ x: 0, y: 0 });
-    setGlare({ x: 50, y: 50, opacity: 0 });
-  };
 
   const imageUrl = useMemo(() => getCardItemImageUrl(card, size), [card, size]);
 
@@ -124,11 +105,9 @@ function CardItem({
           : 'rounded-[4.5%]'
   }`;
 
+  // The page's ink for the shadow, not black: the No Glow rule's small neutral shadows.
   const imageStyle = {
-    boxShadow:
-      glare.opacity > 0
-        ? '0 20px 25px -5px rgba(0, 0, 0, 0.4)'
-        : '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+    boxShadow: '0 4px 6px -1px rgb(39 28 21 / 0.14), 0 2px 4px -1px rgb(39 28 21 / 0.08)'
   };
 
   return (
@@ -168,15 +147,13 @@ function CardItem({
 
       <button
         type="button"
-        onClick={() => setIsDetailOpen(true)}
+        onClick={(event) =>
+          growInto(event.currentTarget, () => {
+            setSteppedCard(null);
+            setIsDetailOpen(true);
+          })
+        }
         className={`card-image-button animate-fadeIn relative group-hover:z-20`}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          transform: `perspective(800px) rotateX(${rotate.x}deg) rotateY(${rotate.y}deg)`,
-          transition: glare.opacity === 0 ? 'transform 0.4s ease-out' : 'transform 0.1s ease-out',
-          transformStyle: 'preserve-3d'
-        }}
         aria-label={card.name}
       >
         {canFlip && faceImages ? (
@@ -205,17 +182,10 @@ function CardItem({
             className={imageClassName}
             style={imageStyle}
             loading="lazy"
+            {...settlingPicture}
             onError={() => setImageFailed(true)}
           />
         )}
-        {/* 3D Glare Overlay */}
-        <div
-          className="absolute inset-0 pointer-events-none rounded-lg mix-blend-overlay transition-opacity duration-300 z-10"
-          style={{
-            opacity: glare.opacity,
-            background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 60%)`
-          }}
-        />
       </button>
 
       {/* Flip button for double-faced cards */}
@@ -226,7 +196,7 @@ function CardItem({
             e.stopPropagation();
             setIsFlipped((prev) => !prev);
           }}
-          className={`flip-toggle-btn absolute bottom-2 left-2 z-30 w-9 h-9 sm:w-7 sm:h-7 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 ${isFlipped ? 'is-flipped' : ''}`}
+          className={`flip-toggle-btn absolute bottom-2 left-2 z-30 w-9 h-9 sm:w-7 sm:h-7 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white shadow-lg flex items-center justify-center ${isFlipped ? 'is-flipped' : ''}`}
           title={t('cardDetails.flipAction')}
           aria-label={t('cardDetails.flipAction')}
           aria-pressed={isFlipped}
@@ -236,20 +206,8 @@ function CardItem({
       )}
 
       {showCollectionControls && !isToken && (
-        <CardCollectionControls
-          card={card}
-          variant="overlay"
-          revealOnHover={size === 'small' || size === 'medium'}
-          readOnly={collectionReadOnly}
-        />
+        <CardCollectionControls card={card} variant="overlay" readOnly={collectionReadOnly} />
       )}
-
-      {showPrintingBadge && card.set ? (
-        <span className="absolute bottom-2 right-2 z-30 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">
-          {card.set}
-          {card.lang && card.lang !== 'en' ? ` · ${card.lang}` : ''}
-        </span>
-      ) : null}
 
       <CardItemHoverControls
         card={card}
@@ -262,12 +220,21 @@ function CardItem({
 
       {isDetailOpen && (
         <CardDetailModal
-          card={card}
-          imageUrl={imageUrl}
+          card={shownCard}
+          imageUrl={getCardItemImageUrl(shownCard, 'medium')}
+          siblings={siblings}
+          onStep={setSteppedCard}
           onAddToDeck={onAddToDeck}
           onAddTokenToDeck={onAddTokenToDeck}
           onClose={() => setIsDetailOpen(false)}
-          onSelectPrint={onSelectPrint}
+          onSelectPrint={
+            onSelectPrint
+              ? (updated) => {
+                  setSteppedCard((current) => current && updated);
+                  onSelectPrint(updated);
+                }
+              : undefined
+          }
           isToken={isToken}
           isDeckCard={isDeckCard}
           deckCards={deckCards}

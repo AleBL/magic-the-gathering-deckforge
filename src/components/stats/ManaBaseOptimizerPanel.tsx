@@ -1,10 +1,27 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from 'recharts';
-import { LuDroplet, LuInfo, LuTriangleAlert } from 'react-icons/lu';
+import {
+  Bar,
+  BarChart,
+  Cell,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip as RechartsTooltip,
+  XAxis,
+  YAxis
+} from 'recharts';
+import { LuDroplet, LuTriangleAlert } from 'react-icons/lu';
 import { DeckStatistics, MANA_COLOR_TO_BASIC_LAND } from '../../utils/deckStatistics';
-import { CHART_BAR_RADIUS_HORIZONTAL, CHART_TICK_STYLE, MANA_CHART_COLOR, ManaColorKey } from './chartTheme';
+import {
+  CHART_BAR_RADIUS_HORIZONTAL,
+  CHART_TICK_STYLE,
+  CHART_VALUE_STYLE,
+  MANA_CHART_COLOR,
+  ManaColorKey,
+  useChartMotion
+} from './chartTheme';
 import { ChartFrame, ChartTooltip } from './ChartPrimitives';
+import { formatNumber } from '../../utils/numberFormat';
 
 interface ManaBaseOptimizerPanelProps {
   stats: DeckStatistics;
@@ -19,6 +36,7 @@ const LAND_TO_MANA_COLOR: Record<string, ManaColorKey> = Object.fromEntries(
 
 export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBaseOptimizerPanelProps) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
 
   const chartData = useMemo(
     () =>
@@ -35,13 +53,13 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
   const rowHeight = Math.max(chartData.length, 1) * 32 + 16;
 
   return (
-    <div className="space-y-4 p-4 rounded-xl border border-line bg-surface-1">
-      <h4 className="font-semibold text-sm text-accent flex items-center gap-2">
-        <LuInfo className="text-accent" />
-        {t('stats.manaBaseOptimizer')}
-      </h4>
+    <div className="space-y-4">
+      <h4 className="rule-heading font-display">{t('stats.manaBaseOptimizer')}</h4>
       <p className="text-xs text-fg-muted">
-        {t('stats.manaBaseExplanation').replace('{{target}}', String(stats.targetTotalLands))}
+        {t('stats.manaBaseExplanation', {
+          target: stats.targetTotalLands,
+          average: formatNumber(Number(stats.averageConvertedManaCost), 2)
+        })}
       </p>
       {stats.neededBasicLands > 0 ? (
         <>
@@ -50,22 +68,22 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
           <div className="grid grid-cols-3 gap-3">
             <div className="stat-tile">
               <span className="stat-tile-label">{t('stats.currentLands')}</span>
-              <span className="text-base font-semibold text-fg-secondary tabular-nums">{stats.totalLands}</span>
+              <span className="stat-tile-value font-display text-gilt">{stats.totalLands}</span>
             </div>
             <div className="stat-tile">
               <span className="stat-tile-label">{t('stats.targetLands')}</span>
-              <span className="text-base font-semibold text-fg-secondary tabular-nums">{stats.targetTotalLands}</span>
+              <span className="stat-tile-value font-display text-gilt">{stats.targetTotalLands}</span>
             </div>
             <div className="stat-tile">
               <span className="stat-tile-label">{t('stats.landsToAdd')}</span>
-              <span className="text-base font-semibold text-accent tabular-nums">+{stats.neededBasicLands}</span>
+              <span className="stat-tile-value font-display text-gilt">+{stats.neededBasicLands}</span>
             </div>
           </div>
 
           {stats.removeCount > 0 ? (
             <div className="p-3 bg-warning-soft border border-warning/40 rounded-xl flex items-start gap-2.5 mt-2 animate-fadeIn">
               <LuTriangleAlert className="text-warning shrink-0 mt-0.5" />
-              <p className="text-[11px] text-warning font-medium leading-relaxed">
+              <p className="text-xs text-warning font-medium leading-relaxed">
                 {t('stats.manaBaseWarning')
                   .replace('{{finalSize}}', String(stats.finalDeckSize))
                   .replace('{{limit}}', String(stats.targetDeckLimit))
@@ -82,7 +100,7 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
                   <BarChart
                     data={chartData}
                     layout="vertical"
-                    margin={{ top: 4, right: 12, left: 4, bottom: 4 }}
+                    margin={{ top: 4, right: 40, left: 4, bottom: 4 }}
                     barCategoryGap="24%"
                   >
                     <XAxis type="number" hide allowDecimals={false} />
@@ -92,7 +110,7 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
                       tick={CHART_TICK_STYLE}
                       tickLine={false}
                       axisLine={false}
-                      width={64}
+                      width="auto"
                     />
                     <RechartsTooltip
                       cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
@@ -108,10 +126,16 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
                         );
                       }}
                     />
-                    <Bar dataKey="count" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={20}>
+                    <Bar {...motion} dataKey="count" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={20}>
                       {chartData.map((entry) => (
                         <Cell key={entry.landName} fill={entry.color} />
                       ))}
+                      <LabelList
+                        dataKey="count"
+                        position="right"
+                        {...CHART_VALUE_STYLE}
+                        formatter={(value) => `+${value}`}
+                      />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>

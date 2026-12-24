@@ -23,13 +23,13 @@ test.describe('printings inside a deck', () => {
     await mockScryfall(appPage, PRINTINGS);
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('island');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     await expect(appPage.getByRole('button', { name: 'Island', exact: true }).first()).toBeVisible();
   });
 
   test('two copies of one printing stack, and changing one copy splits them', async ({ appPage }) => {
     // Two copies of the same printing: the first result is the Unfinity Island.
-    const addCopy = appPage.getByRole('button', { name: /^Add .+ to / }).first();
+    const addCopy = appPage.getByRole('button', { name: /^Add (a copy of|.+ to) / }).first();
     await addCopy.click();
     await addCopy.click();
 

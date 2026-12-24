@@ -1,12 +1,18 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuFileText, LuPencil, LuZap } from 'react-icons/lu';
+import { LuPencil } from 'react-icons/lu';
 import { useDeckStore } from '../../store/useDeckStore';
 import { Deck, DeckFormat } from '../../types/Deck';
-import { DeckFormatType } from '../../types/enums';
+import { DeckFormatType, DeckZone } from '../../types/enums';
 import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
-import { formatLabelKey } from '../../utils/formatLabel';
 import { AutosaveIndicator } from './AutosaveIndicator';
+import { FinishEditingButton } from './FinishEditingButton';
+import { FormatChip } from './FormatChip';
+import { coverStyle, resolveDeckCoverArt } from '../../utils/deckCover';
+import { requiredDeckSize } from '../../utils/deckValidator';
+import { deckColorIdentity } from '../../utils/deckSuggestions';
+import { dispatchPendingAction } from '../../hooks/usePendingAction';
+import { ColorPips } from './ColorPips';
 
 /**
  * The two deck-preview headers. They stay separate on purpose: beyond sitting in the same slot
@@ -16,30 +22,47 @@ import { AutosaveIndicator } from './AutosaveIndicator';
 
 interface SavedDeckHeaderProps {
   deck: Deck;
+  /** The deck's verdict for its format, shown on a chip beside the name. */
+  isValid: boolean;
+  /** Over the analysis and the notes the identity is one line, without the art. */
+  compact?: boolean;
+  /** What is wrong with the deck and what is missing from the collection, beside the art. */
+  notices?: ReactNode;
 }
 
 /**
- * A stored deck: its name and the format/size it was saved with. Nothing here edits it: name,
- * format and cards all change in the editor behind the one Edit button. A pencil that opened
- * a name/format dialog sat beside that button, two ways to "edit" one deck.
+ * A stored deck: its cover art soaking into the page, and beside it (under it on a phone) its name,
+ * its colors, its format and verdict on a chip and its size. Nothing here edits it: name, format and
+ * cards all change in the editor behind the one Edit button. A pencil that opened a name/format
+ * dialog sat beside that button, two ways to "edit" one deck.
  */
-export function SavedDeckHeader({ deck }: SavedDeckHeaderProps) {
+export function SavedDeckHeader({ deck, isValid, compact = false, notices }: SavedDeckHeaderProps) {
   const { t } = useTranslation();
+  const cover = compact ? undefined : resolveDeckCoverArt(deck);
+  const size = requiredDeckSize(deck.format);
+  const mainCount = deck.cards.filter((card) => (card.zone ?? DeckZone.MAIN) === DeckZone.MAIN).length;
 
   return (
     <>
-      <div className="flex items-center gap-2 min-w-0">
-        <h3 className="text-fg text-xl font-semibold transition-colors duration-300 flex items-center gap-2 min-w-0">
-          <LuFileText className="text-accent shrink-0" />
-          <span className="truncate">{deck.name}</span>
+      {cover ? (
+        <div className="deck-header-art" aria-hidden="true">
+          <img src={cover} alt="" style={coverStyle(deck)} />
+        </div>
+      ) : null}
+      <div className="deck-header-id">
+        <h3 className="deck-title deck-title-line min-w-0 break-words" title={deck.name}>
+          {deck.name}
         </h3>
-      </div>
-      <div className="flex items-center gap-2 mt-1">
-        <span className="text-muted">
-          {t('validation.format')}: <span className="font-semibold text-fg">{t(formatLabelKey(deck.format))}</span>
-        </span>
-        <span className="text-muted">•</span>
-        <span className="text-muted">{t('deck.cardCount', { count: deck.cards.length })}</span>
+        <div className="deck-header-meta mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <ColorPips colors={deckColorIdentity(deck.cards)} />
+          <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={isValid} size="large" />
+          <span className="deck-header-count text-sm text-fg-muted">
+            {mainCount < size
+              ? t('deck.cardCountOf', { count: mainCount, size })
+              : t('deck.cardCount', { count: deck.cards.length })}
+          </span>
+        </div>
+        {notices}
       </div>
     </>
   );
@@ -86,14 +109,16 @@ function EditableDeckName({ name }: { name: string }) {
         }}
         aria-label={t('deck.deckNamePlaceholder')}
         maxLength={80}
-        className="w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-xl font-serif font-semibold text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
+        className="w-full min-w-0 rounded-md border border-line-strong bg-surface-1 px-2 py-0.5 text-deck-name font-display text-fg focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/40"
       />
     );
   }
 
+  // One line, as the saved deck's name: the header gives it the pane's whole width, so only a
+  // name longer than the pane ends in "…", and the full name is on hover.
   return (
     <div className="flex items-center gap-1 min-w-0">
-      <h3 className="text-fg text-xl font-serif font-semibold transition-colors duration-300 text-left truncate">
+      <h3 className="deck-title deck-title-line min-w-0 break-words" title={name}>
         {name}
       </h3>
       <button
@@ -118,7 +143,9 @@ function DeckFormatPicker() {
 
   return (
     <span className="flex items-center gap-1.5">
-      <label htmlFor={id}>{t('validation.format')}:</label>
+      <label htmlFor={id} className="sr-only">
+        {t('validation.format')}
+      </label>
       <select
         id={id}
         value={format || DeckFormatType.FREEFORM}
@@ -141,30 +168,43 @@ interface WorkingDeckHeaderProps {
   cardCount: number;
   /** The open deck's name; the header shows it instead of a bare card count. */
   deckName?: string;
+  /** What the edited deck's cover is resolved from. */
+  cover?: Pick<Deck, 'cards' | 'coverCardId' | 'coverFocus'>;
 }
 
 /** The deck being built: either editing a saved deck, or an unnamed temporary one. */
-export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDeckHeaderProps) {
+export function WorkingDeckHeader({ isEditing, cardCount, deckName, cover }: WorkingDeckHeaderProps) {
   const { t } = useTranslation();
+  const coverArt = cover && resolveDeckCoverArt(cover);
 
   if (isEditing) {
     return (
       <>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-0.5">
-          <span className="editing-mode-badge">
-            <LuZap className="text-[11px] shrink-0" />
-            {t('deck.activeEditingMode')}
-          </span>
-          {/* The toolbar that says "saved" on wider screens is hidden on phones. */}
-          <span className="sm:hidden">
+        {coverArt ? (
+          <button
+            type="button"
+            className="deck-edit-cover"
+            onClick={() => dispatchPendingAction('cover-selected-deck')}
+            title={t('deck.setCover')}
+            aria-label={t('deck.setCover')}
+          >
+            <img src={coverArt} alt="" style={coverStyle(cover)} />
+          </button>
+        ) : null}
+        <div className="deck-edit-name flex min-w-0 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <EditableDeckName name={deckName || t('deck.unnamedDeck')} />
             <AutosaveIndicator />
-          </span>
+          </div>
+          <FinishEditingButton className="shrink-0 max-lg:hidden" />
         </div>
-        <EditableDeckName name={deckName || t('deck.unnamedDeck')} />
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted leading-snug">
+        <div className="deck-edit-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted leading-snug">
           <DeckFormatPicker />
-          <span aria-hidden="true">•</span>
-          <span>{cardCount > 0 ? t('deck.cardCount', { count: cardCount }) : t('deck.addCardsMessage')}</span>
+          {/* The point travels with its text, so a wrapped line never ends on a lone "•". */}
+          <span>
+            <span aria-hidden="true">• </span>
+            {cardCount > 0 ? t('deck.cardCount', { count: cardCount }) : t('deck.emptyEditingHint')}
+          </span>
         </div>
       </>
     );
@@ -173,9 +213,7 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName }: WorkingDec
   return (
     <>
       {/* Autosave: a workspace with cards is always a deck, so this is only the empty state. */}
-      <h3 className="text-fg text-xl font-serif font-semibold transition-colors duration-300 text-left">
-        {t('deck.noDeckOpen')}
-      </h3>
+      <h3 className="deck-title">{t('deck.noDeckOpen')}</h3>
     </>
   );
 }

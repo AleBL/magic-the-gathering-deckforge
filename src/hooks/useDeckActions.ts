@@ -8,6 +8,9 @@ import { ShowToastFn } from '../types/Toast';
 import { useDeckStore } from '../store/useDeckStore';
 import { translateCards } from '../utils/translationHelper';
 import { isTokenPart, mentionsTokenCreation, uniqueTokenId, withoutKnownTokens } from '../utils/tokenCards';
+import { localizedCardName } from '../utils/cardFaces';
+import { APP_EVENTS, emitAppEvent } from '../constants/appEvents';
+import { searchLine, takeTurn } from '../services/scryfallPacing';
 
 /**
  * The tokens a card makes, translated. Cards added from a search carry no `all_parts`, so the
@@ -17,6 +20,7 @@ async function fetchRelatedTokens(card: Card, language: string): Promise<DeckRel
   let allParts = card.all_parts;
   if (!allParts) {
     if (!mentionsTokenCreation(card)) return [];
+    await takeTurn(searchLine);
     const fullCard = (await Scry.Cards.byName(card.name)) as Card;
     allParts = fullCard.all_parts || [];
   }
@@ -71,17 +75,27 @@ export function useDeckActions(showToast: ShowToastFn) {
   const handleAddToDeck = useCallback(
     async (card: Card) => {
       addCard(card);
+      // The name the deck list shows ("Contramágica"), not Scryfall's English one: the toast
+      // said "Counterspell" over a list that never did.
+      const name = localizedCardName(card);
+      emitAppEvent(APP_EVENTS.cardAdded, { id: card.id, name });
       // Name the deck and its new size: with autosave the first add starts a deck, and the
-      // toast is the only place that says which one the card went into.
+      // toast is the only place that says which one the card went into. Undo takes back the
+      // copy it names.
       const { editingDeck, currentDeck } = useDeckStore.getState();
       showToast(
         t('cardDetails.addedToDeck', {
-          card: card.name,
+          card: name,
           deck: editingDeck.deckName || t('deck.unnamedDeck'),
           count: currentDeck.length
         }),
         'success',
-        undefined,
+        {
+          label: t('common.undo'),
+          onClick: () => {
+            if (removeCard(card.id)) showToast(`${name}: ${t('cardDetails.cardRemoved')}`, 'info');
+          }
+        },
         // Adds update one toast ("…(37)", "…(38)") rather than stacking a copy per click.
         { key: 'deck-add' }
       );
@@ -89,9 +103,9 @@ export function useDeckActions(showToast: ShowToastFn) {
       // The card is in the deck either way. An error toast here used to replace the
       // confirmation, which read as a failed add.
       const tokensLoaded = await loadRelatedTokens(card);
-      if (!tokensLoaded) showToast(`${card.name}: ${t('cardDetails.cardAddedTokensLater')}`, 'info');
+      if (!tokensLoaded) showToast(`${name}: ${t('cardDetails.cardAddedTokensLater')}`, 'info');
     },
-    [addCard, loadRelatedTokens, showToast, t]
+    [addCard, removeCard, loadRelatedTokens, showToast, t]
   );
 
   const handleAddTokenToDeck = useCallback(
@@ -128,14 +142,15 @@ export function useDeckActions(showToast: ShowToastFn) {
 
       const count = batch.cards.length;
       const message = count > 1 ? t('cardDetails.copiesRemoved', { count }) : t('cardDetails.cardRemoved');
+      const name = localizedCardName(cardToRemove);
       showToast(
-        `${cardToRemove.name}: ${message}`,
+        `${name}: ${message}`,
         'info',
         {
           label: t('common.undo'),
           onClick: () => {
             batch.cards.forEach((card) => addCard(card));
-            showToast(`${cardToRemove.name}: ${t('cardDetails.cardAdded')}`);
+            showToast(`${name}: ${t('cardDetails.cardAdded')}`);
             // Removing the last copy drops the card's tokens; putting it back brings them back.
             void loadRelatedTokens(cardToRemove);
           }

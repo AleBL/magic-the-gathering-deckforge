@@ -1,5 +1,5 @@
 import { Card } from '../../types/Card';
-import { TokenPreset } from '../../components/playtest/PlaytestTokenModal';
+import { TokenPreset } from '../../constants/tokenPresets';
 import { uniqueTokenId } from '../../utils/tokenCards';
 
 /** Turns a built-in preset into a card the rest of the app can treat as any other token. */

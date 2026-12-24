@@ -117,6 +117,15 @@ describe('matchesFilters', () => {
     expect(matchesFilters(spikey, EMPTY_SEARCH_FILTERS)).toBe(true);
   });
 
+  it('keeps the cards playable in a format, restricted ones included', () => {
+    const pauper = withFilters({ format: 'pauper' });
+    const legality = (pauper: string) => ({ legalities: { pauper } as Card['legalities'] });
+    expect(matchesFilters(bolt(legality('legal')), pauper)).toBe(true);
+    expect(matchesFilters(bolt(legality('restricted')), pauper)).toBe(true);
+    expect(matchesFilters(bolt(legality('banned')), pauper)).toBe(false);
+    expect(matchesFilters(bolt({ legalities: undefined }), pauper)).toBe(false);
+  });
+
   it('requires every active filter to pass, not just one', () => {
     const filters = withFilters({ colors: ['R'], types: ['Instant'], cmc: '1' });
     expect(matchesFilters(bolt(), filters)).toBe(true);

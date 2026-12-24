@@ -235,9 +235,9 @@ describe('request pacing', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   // `setTimeout(n)` is allowed to fire a tick early, and Date.now() only has millisecond
-  // resolution, so a 40 ms gap is routinely measured as 39. The assertion is that the
+  // resolution, so a 40 ms gap is routinely measured as 37 to 39. The assertion is that the
   // loop waits, not that the platform's timer is exact.
-  const TIMER_SLACK_MS = 2;
+  const TIMER_SLACK_MS = 5;
 
   /** Answers a collection POST with one card per identifier, so nothing falls through. */
   const resolveEverything = (timestamps: number[]) =>

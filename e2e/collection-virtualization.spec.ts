@@ -6,6 +6,16 @@ const openViewMenu = async (page: import('@playwright/test').Page) => {
   await page.locator('.display-settings-btn').first().click();
 };
 
+/** From 1400px every view is in sight; below that they fold behind one button. */
+const pickView = async (page: import('@playwright/test').Page, name: string) => {
+  if (page.viewportSize()!.width >= 1400) {
+    await page.getByRole('radio', { name, exact: true }).click();
+    return;
+  }
+  await openViewMenu(page);
+  await page.getByRole('button', { name, exact: true }).click();
+};
+
 /**
  * Guards the Phase 1 fix. Before it, the collection rendered every entry: 5,000 cards
  * meant 95,000 DOM nodes, 5,000 IndexedDB reads and ~426 ms scroll frames.
@@ -80,9 +90,10 @@ test.describe('ownership on a phone', () => {
 
     const firstCard = appPage.locator(CARD_SELECTOR).first();
     await expect(firstCard).toBeVisible();
-    // Visibility, not text: the badge is in the DOM either way, and `toContainText` matches
-    // a `display: none` element — which is exactly the bug being guarded against.
-    await expect(firstCard.getByText('1x', { exact: true })).toBeVisible();
+    // Visibility, not text: the seal is in the DOM either way, and `toContainText` matches
+    // a `display: none` element — which is exactly the bug being guarded against. The seal shows
+    // the count with the collection's icon; its accessible name says what the count is.
+    await expect(firstCard.getByRole('img', { name: '1 owned' })).toBeVisible();
 
     // The editing controls stay out of the way at this width.
     await expect(appPage.getByRole('button', { name: 'Add one copy' })).toHaveCount(0);
@@ -127,10 +138,9 @@ test.describe('collection row heights', () => {
     expect(initial, `rows overlap by ${Math.abs(initial)}px on load`).toBeGreaterThanOrEqual(-1);
 
     // And again after a card-size change, which resizes every row underneath the cached value.
-    for (const label of ['XL', 'S', 'L', 'M']) {
-      const button = appPage.getByRole('button', { name: label, exact: true }).first();
-      if (!(await button.isVisible().catch(() => false))) continue;
-      await button.click();
+    const sizes = appPage.getByRole('radiogroup', { name: 'Card size' }).first();
+    for (const label of ['Extra large', 'Small', 'Large', 'Medium']) {
+      await sizes.getByRole('radio', { name: label, exact: true }).click();
       await appPage.waitForTimeout(500);
       const gap = await worstGap(appPage);
       expect(gap, `rows overlap by ${Math.abs(gap)}px after switching to ${label}`).toBeGreaterThanOrEqual(-1);
@@ -180,9 +190,10 @@ test.describe('collection filters', () => {
     expect(before).toBeGreaterThan(0);
 
     await appPage.getByRole('button', { name: 'Advanced Filters' }).click();
-    const cmc = appPage.getByLabel(/^Mana value/i);
+    // The mana value is a row of one-click choices, not a number field.
+    const cmc = appPage.getByRole('radiogroup', { name: /^Mana value/i });
     await expect(cmc).toBeVisible();
-    await cmc.fill('3');
+    await cmc.getByRole('radio', { name: '3', exact: true }).click();
     await appPage.keyboard.press('Escape');
     await appPage.waitForTimeout(500);
 
@@ -204,7 +215,7 @@ test.describe('collection filters', () => {
     await appPage.getByRole('button', { name: 'Advanced Filters' }).click();
     await expect(appPage.getByLabel('Function', { exact: true })).toBeHidden();
     // The rest of the panel is there, so this is an omission and not a missing panel.
-    await expect(appPage.getByLabel(/^Mana value/i)).toBeVisible();
+    await expect(appPage.getByRole('radiogroup', { name: /^Mana value/i })).toBeVisible();
   });
 });
 
@@ -224,25 +235,21 @@ test.describe('collection view modes', () => {
   test('switches between grid, list and binder', async ({ appPage }) => {
     await openCollection(appPage, 40);
 
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'List', exact: true }).click();
+    await pickView(appPage, 'List');
     await expect(appPage.getByRole('table')).toBeVisible();
     await expect(appPage.locator(CARD_SELECTOR)).toHaveCount(0);
 
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'Binder', exact: true }).click();
+    await pickView(appPage, 'Binder');
     await expect(appPage.getByRole('table')).toHaveCount(0);
     await expect(appPage.locator('[data-binder-page]').first()).toBeVisible();
 
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'Grid', exact: true }).click();
+    await pickView(appPage, 'Grid');
     await expect(appPage.locator(CARD_SELECTOR).first()).toBeVisible();
   });
 
   test('the list sorts by a column and reverses on a second click', async ({ appPage }) => {
     await openCollection(appPage, 40);
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'List', exact: true }).click();
+    await pickView(appPage, 'List');
 
     const firstCell = () => appPage.locator('tbody tr').first().locator('td').first().innerText();
     const ascending = await firstCell();
@@ -255,8 +262,7 @@ test.describe('collection view modes', () => {
 
   test('a row opens the card detail, since the list has no card to click', async ({ appPage }) => {
     await openCollection(appPage, 20);
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'List', exact: true }).click();
+    await pickView(appPage, 'List');
 
     await appPage.locator('tbody tr').first().click();
 
@@ -275,8 +281,7 @@ test.describe('collection checklist view', () => {
     await page.reload();
     await page.getByRole('button', { name: 'Collection' }).click();
     await expect(page.locator(CARD_SELECTOR).first()).toBeVisible();
-    await openViewMenu(page);
-    await page.getByRole('button', { name: 'Checklist', exact: true }).click();
+    await pickView(page, 'Checklist');
   };
 
   test('lists every card in one thin row each', async ({ appPage }) => {
@@ -317,7 +322,7 @@ test.describe('collection checklist view', () => {
 
 /** 6b — collapsible sections per edition, counts without a denominator. */
 test.describe('collection by-set view', () => {
-  test('groups into editions and collapses a section', async ({ appPage }) => {
+  test('a shelf of editions opens one over the whole row and closes it', async ({ appPage }) => {
     await appPage.setViewportSize({ width: 1440, height: 900 });
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'Collection' }).click();
@@ -326,8 +331,7 @@ test.describe('collection by-set view', () => {
     await appPage.reload();
     await appPage.getByRole('button', { name: 'Collection' }).click();
     await expect(appPage.locator(CARD_SELECTOR).first()).toBeVisible();
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'By set', exact: true }).click();
+    await pickView(appPage, 'By set');
 
     const sections = appPage.locator('section');
     await expect(sections.first()).toBeVisible();
@@ -337,12 +341,17 @@ test.describe('collection by-set view', () => {
     await expect(appPage.getByText(/\d+ \/ \d+/)).toHaveCount(0);
 
     const header = sections.first().getByRole('button').first();
-    const rowsBefore = await sections.first().locator('li').count();
-    expect(rowsBefore).toBeGreaterThan(0);
+    await expect(header).toHaveAttribute('aria-expanded', 'false');
+    await expect(sections.locator('li')).toHaveCount(0);
+    const tile = (await sections.first().boundingBox())!;
 
     await header.click();
-    await expect(header).toHaveAttribute('aria-expanded', 'false');
-    expect(await sections.first().locator('li').count()).toBe(0);
+    await expect(header).toHaveAttribute('aria-expanded', 'true');
+    await expect(sections.first().locator('li').first()).toBeVisible();
+    expect((await sections.first().boundingBox())!.width).toBeGreaterThan(tile.width);
+
+    await header.click();
+    await expect(sections.locator('li')).toHaveCount(0);
   });
 });
 
@@ -357,8 +366,7 @@ test.describe('collection binder view', () => {
     await page.reload();
     await page.getByRole('button', { name: 'Collection' }).click();
     await expect(page.locator(CARD_SELECTOR).first()).toBeVisible();
-    await openViewMenu(page);
-    await page.getByRole('button', { name: 'Binder', exact: true }).click();
+    await pickView(page, 'Binder');
   };
 
   test('pages through the binder', async ({ appPage }) => {
@@ -387,28 +395,30 @@ test.describe('collection binder view', () => {
     ).toBe(true);
   });
 
-  /** Cards are drawn at a fixed size, so spare width shows more sheets rather than bigger cards. */
-  test('a wide screen shows more sheets instead of stretching the cards', async ({ appPage }) => {
+  /** An open binder is two whole leaves: the pockets shrink to the window, down to a readable card. */
+  test('a wide screen shows two leaves whole in the window', async ({ appPage }) => {
     await openBinder(appPage, 40, 1680);
 
-    const sheets = await appPage.locator('[data-binder-page]').count();
-    expect(sheets, 'a wide viewport should fit more than one sheet').toBeGreaterThan(1);
+    const leaves = appPage.locator('.binder-leaf');
+    await expect(leaves).toHaveCount(2);
+    for (const leaf of await leaves.all()) {
+      const box = await leaf.boundingBox();
+      expect(box!.y + box!.height, 'the leaf runs past the window').toBeLessThanOrEqual(900);
+    }
 
-    // A card is 63mm wide, which is 238px at the CSS reference 96dpi. The pocket must be that
-    // size whatever the screen — this is the whole claim the binder makes.
+    // Never past its real size either: 63mm, 238px at the CSS reference 96dpi.
     const width = await appPage.evaluate(() => {
-      const pocket = document.querySelector('[data-binder-page] > *');
-      return pocket ? Math.round(pocket.getBoundingClientRect().width) : -1;
+      const card = document.querySelector('[data-binder-page] .binder-pocket-card');
+      return card ? Math.round(card.getBoundingClientRect().width) : -1;
     });
-    expect(width, `pocket width ${width}px, expected ~238`).toBeGreaterThan(230);
-    expect(width, `pocket width ${width}px, expected ~238`).toBeLessThan(246);
+    expect(width, `card width ${width}px`).toBeGreaterThanOrEqual(86);
+    expect(width, `card width ${width}px`).toBeLessThan(246);
   });
 
   test('2x2 gives four pockets a sheet', async ({ appPage }) => {
     await openBinder(appPage, 20);
 
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: '2x2', exact: true }).click();
+    await pickView(appPage, '2x2');
 
     const pockets = await appPage.evaluate(() =>
       [...document.querySelectorAll('[data-binder-page]')].map((page) => page.children.length)
@@ -434,34 +444,63 @@ test.describe('collection toolbar layout', () => {
   };
 
   test('the view dropdown stays inside the viewport', async ({ appPage }) => {
-    await openTab(appPage, 1440);
+    await openTab(appPage, 1280);
     await openViewMenu(appPage);
 
     const box = await appPage.locator('.display-settings-dropdown').boundingBox();
     expect(box, 'the dropdown did not open').not.toBeNull();
     expect(box!.x, 'the dropdown starts off the left edge').toBeGreaterThanOrEqual(0);
-    expect(box!.x + box!.width, 'the dropdown runs past the right edge').toBeLessThanOrEqual(1441);
+    expect(box!.x + box!.width, 'the dropdown runs past the right edge').toBeLessThanOrEqual(1281);
   });
 
-  test('the advanced filters button shares the row instead of dropping below it', async ({ appPage }) => {
+  test('Escape closes the view dropdown', async ({ appPage }) => {
+    await openTab(appPage, 1280);
+    await openViewMenu(appPage);
+    await expect(appPage.locator('.display-settings-dropdown')).toBeVisible();
+
+    await appPage.keyboard.press('Escape');
+    await expect(appPage.locator('.display-settings-dropdown')).toBeHidden();
+  });
+
+  // One row of tools: the filters, the name search taking the free width, the set, the card size
+  // and the totals. On rows of their own they and the quick add filled half the window before a card.
+  test('the name search shares the tools row and takes its free width', async ({ appPage }) => {
     await openTab(appPage, 1440);
 
-    const filters = appPage.getByRole('button', { name: 'Advanced Filters' });
-    const search = appPage.getByPlaceholder('Card name…');
-    const filtersBox = await filters.boundingBox();
-    const searchBox = await search.boundingBox();
-
-    // Same row: their vertical centres line up.
-    const filtersMid = filtersBox!.y + filtersBox!.height / 2;
-    const searchMid = searchBox!.y + searchBox!.height / 2;
-    expect(Math.abs(filtersMid - searchMid), 'the filters button wrapped onto its own line').toBeLessThan(30);
+    const search = await appPage.getByPlaceholder('Card name…').boundingBox();
+    const filters = await appPage.getByRole('button', { name: 'Advanced Filters' }).boundingBox();
+    expect(search!.width, 'the name search is squeezed').toBeGreaterThan(240);
+    expect(
+      Math.abs(search!.y + search!.height / 2 - (filters!.y + filters!.height / 2)),
+      'the name search is not on the filters row'
+    ).toBeLessThan(30);
   });
 
-  test('the name field does not stretch across a wide screen', async ({ appPage }) => {
-    await openTab(appPage, 1680);
+  test('the advanced filters, the set and the card size share one row', async ({ appPage }) => {
+    await openTab(appPage, 1440);
 
-    const box = await appPage.getByPlaceholder('Card name…').boundingBox();
-    expect(box!.width, `the name field is ${Math.round(box!.width)}px wide`).toBeLessThan(400);
+    const middle = async (locator: import('@playwright/test').Locator) => {
+      const box = await locator.boundingBox();
+      return box!.y + box!.height / 2;
+    };
+    const filters = await middle(appPage.getByRole('button', { name: 'Advanced Filters' }));
+    // The set is the tools' only select: rarity moved into the advanced panel.
+    const set = await middle(appPage.locator('#collection-tools select'));
+    const sizes = await middle(appPage.getByRole('radiogroup', { name: 'Card size' }).first());
+    expect(Math.abs(filters - set), 'the set dropped below the filters button').toBeLessThan(30);
+    expect(Math.abs(filters - sizes), 'the card size dropped below the filters button').toBeLessThan(30);
+  });
+
+  // "Add cards" beside the totals opens the quick add in a sheet, its label and examples in
+  // view: once its label was for screen readers only and its syntax in a tooltip.
+  test('Add cards opens the quick add with its label and examples in view', async ({ appPage }) => {
+    await openTab(appPage, 1440);
+
+    await appPage.getByRole('button', { name: 'Add cards' }).click();
+    const sheet = appPage.getByRole('dialog', { name: 'Add cards' });
+    await expect(sheet.getByLabel('Add by set and number')).toBeVisible();
+    await expect(sheet.locator('label[for="collection-quick-add"]')).toBeVisible();
+    await expect(sheet.getByRole('button', { name: '4 mh3 123' })).toBeVisible();
   });
 });
 
@@ -497,10 +536,10 @@ test.describe('collection header layout', () => {
   });
 });
 
-/** The summary and filters collapse to give the binder its height back. */
+/** Below lg the summary and filters take several lines, and collapse to give the cards their height back. */
 test.describe('collection tools panel', () => {
   const openTab = async (page: import('@playwright/test').Page) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.setViewportSize({ width: 820, height: 1000 });
     await page.goto('/');
     await page.getByRole('button', { name: 'Collection' }).click();
     await page.waitForTimeout(400);
@@ -513,39 +552,37 @@ test.describe('collection tools panel', () => {
   test('hides the summary and filters, and brings them back', async ({ appPage }) => {
     await openTab(appPage);
 
-    const toggle = appPage.getByRole('button', { name: /Hide filters/i });
+    const toggle = appPage.getByRole('button', { name: /Hide summary and search/i });
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeVisible();
 
     await toggle.click();
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeHidden();
-    await expect(appPage.getByText(/Total cards/i)).toBeHidden();
+    await expect(appPage.locator('.collection-stat').first()).toBeHidden();
 
-    await appPage.getByRole('button', { name: /Show filters/i }).click();
+    await appPage.getByRole('button', { name: /Show summary and search/i }).click();
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeVisible();
   });
 
   /** Collapsing must not strand anyone inside the binder with no way back to the grid. */
   test('the view picker stays reachable while collapsed', async ({ appPage }) => {
     await openTab(appPage);
-    await appPage.getByRole('button', { name: /Hide filters/i }).click();
+    await appPage.getByRole('button', { name: /Hide summary and search/i }).click();
 
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'Binder', exact: true }).click();
+    await pickView(appPage, 'Binder');
     await expect(appPage.locator('[data-binder-page]').first()).toBeVisible();
 
-    await openViewMenu(appPage);
-    await appPage.getByRole('button', { name: 'Grid', exact: true }).click();
+    await pickView(appPage, 'Grid');
     await expect(appPage.locator(CARD_SELECTOR).first()).toBeVisible();
   });
 
   test('the choice survives a reload', async ({ appPage }) => {
     await openTab(appPage);
-    await appPage.getByRole('button', { name: /Hide filters/i }).click();
+    await appPage.getByRole('button', { name: /Hide summary and search/i }).click();
 
     await appPage.reload();
     await appPage.getByRole('button', { name: 'Collection' }).click();
 
-    await expect(appPage.getByRole('button', { name: /Show filters/i })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: /Show summary and search/i })).toBeVisible();
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeHidden();
   });
 });

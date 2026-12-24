@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuDatabase, LuDownload, LuLock, LuTriangleAlert, LuUpload } from 'react-icons/lu';
 import { useProfileBackup } from '../../hooks/useProfileBackup';
 import { ProfileBackup } from '../../services/profileBackup';
+import { formatDay, formatNumber } from '../../utils/numberFormat';
 
 const formatBytes = (bytes: number): string => {
   if (bytes < 1024) return `${bytes} B`;
@@ -13,7 +14,7 @@ const formatBytes = (bytes: number): string => {
     value /= 1024;
     unit += 1;
   }
-  return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`;
+  return `${value < 10 ? formatNumber(value, 1) : Math.round(value)} ${units[unit]}`;
 };
 
 export default function BackupPanel() {
@@ -73,7 +74,7 @@ export default function BackupPanel() {
             <button
               type="button"
               onClick={enablePersistence}
-              className="self-start px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-on-primary hover:opacity-90 transition-opacity"
+              className="self-start px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-1 text-fg border border-line-strong hover:bg-surface-2 transition-colors"
             >
               {t('backup.enablePersistence')}
             </button>
@@ -114,7 +115,7 @@ export default function BackupPanel() {
         <div className="rounded-xl border border-line p-3 flex flex-col gap-3">
           <p className="text-xs text-fg-secondary">
             {t('backup.fileSummary', {
-              date: new Date(pending.exportedAt).toLocaleDateString(),
+              date: formatDay(pending.exportedAt),
               decks: pending.decks.length,
               cards: pending.collection.length
             })}

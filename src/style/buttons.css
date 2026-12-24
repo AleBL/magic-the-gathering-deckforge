@@ -1,7 +1,7 @@
 /* Standard and reusable button classes */
 
 /* ── One button system ──────────────────────────────────
-   Primary (ink), secondary (surface + hairline), ghost (text only) and
+   Primary (vermilion), secondary (surface + hairline), ghost (text only) and
    danger. Colour never encodes which action a button runs; position and
    label do. Hover is a colour step, press a small scale; no lift, glow or
    coloured shadow. The app-wide focus ring in index.css covers focus. */
@@ -13,15 +13,15 @@
   .ghost-button,
   .danger-button,
   .success-button {
-    /* position+overflow let the app-wide ripple (useGlobalRipple) clip its
-       circle to the button's rounded corners, same as .ripple-container. */
+    /* Positioned for a count or badge on a corner; content clipped to the rounded corners. */
     position: relative;
     overflow: hidden;
     @apply px-4 py-2 min-h-[44px] sm:min-h-0 rounded-lg font-medium flex items-center justify-center gap-2 text-sm cursor-pointer transition-[background-color,border-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100;
   }
 
   .primary-button {
-    @apply bg-primary text-on-primary hover:bg-primary-hover disabled:bg-surface-3 disabled:text-fg-muted;
+    /* A primary waiting for input stays vermilion, only paler, so it still reads as the action. */
+    @apply bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-55;
   }
 
   .secondary-button {
@@ -41,24 +41,68 @@
     @apply bg-success text-on-success hover:bg-success-hover disabled:bg-surface-3 disabled:text-fg-muted;
   }
 
+  /* Add, under a search result: a screen holds a dozen, so at rest it is a quiet page button with
+     a vermilion plus, and the action's colour fills it only under the pointer. */
+  .card-add-button {
+    @apply hover:border-primary hover:bg-primary hover:text-on-primary;
+  }
+
+  .card-add-plus {
+    @apply text-primary;
+  }
+
+  .card-add-button:hover .card-add-plus {
+    @apply text-on-primary;
+  }
+
+  /* The editor's Done: leaving is not the screen's action (the search's Search is), so it is a
+     page button edged in gilt, like a ribbon marking the page. */
+  .finish-editing-button {
+    @apply border-[1.5px] border-gilt;
+  }
+
   /* Modifiers using class composition */
   .button-small {
     @apply px-2 py-1 text-xs rounded;
   }
 }
 
-/* Navigation Tabs */
+/* Navigation as the book's tabs: they rise from the desk to the book's top edge, and the
+   current one is cut from the page itself, framed in the same double gilt rule and running into
+   the page under it. */
 .tab-group {
   /* hidden below sm: this rule loads after layout.css's .tab-group (hidden
      sm:flex), so restating `flex` here would resurrect the header pills on
      mobile and duplicate the bottom tab bar. Keep both display values in sync. */
-  @apply hidden sm:flex gap-1 p-1 bg-surface-2 rounded-xl border border-line justify-center w-full sm:w-auto;
+  @apply hidden sm:flex items-end gap-1.5 justify-center w-full sm:w-auto;
+  /* layout.css gives the group overflow-x:auto, which would clip the current tab's overlap. */
+  overflow: visible;
+}
+
+@media (min-width: 640px) {
+  .tab-group {
+    position: absolute;
+    /* The book's top margin and frame are 8px: the current tab reaches down through them. */
+    bottom: -8px;
+    left: 50%;
+    /* Its own width: from the middle it could only take half the window, and at 720 (a 1440 window
+       at 200%) the labels broke in two and ran over the top edge. */
+    width: max-content;
+    transform: translateX(-50%);
+    z-index: 1;
+  }
 }
 
 .tab-button {
-  @apply px-3 sm:px-4 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg font-medium text-xs sm:text-sm transition-colors duration-150 bg-transparent text-fg-secondary hover:text-fg border border-transparent cursor-pointer relative flex items-center justify-center gap-2 select-none;
+  @apply mb-2 px-3 md:px-[18px] whitespace-nowrap py-[9px] min-h-[44px] sm:min-h-0 rounded-t-lg border border-b-0 border-chrome-accent/35 bg-on-chrome/7 text-on-chrome-muted font-medium text-[length:calc(15px*var(--text-k,1))] transition-colors duration-150 hover:bg-on-chrome/13 hover:text-on-chrome cursor-pointer relative flex items-center justify-center gap-2 select-none;
 }
 
 .tab-button-active {
-  @apply bg-surface-1 text-fg shadow-xs border-line;
+  @apply mb-0 pt-2 pb-3.5 px-5 bg-surface-0 text-fg font-semibold hover:bg-surface-0 hover:text-fg;
+  border: 4px double var(--color-gilt);
+  border-bottom: 0;
+}
+
+.tab-button-active .tab-button-icon {
+  @apply text-accent;
 }

@@ -12,7 +12,11 @@ export const STORAGE_KEYS = {
   /** The deck being built before it is saved. See src/store/draftStorage.ts. */
   draftDeck: 'deckforge_draft_deck',
   recentSearches: 'deckforge_recent_searches',
-  tableGame: 'deckforge_table_game'
+  tableGame: 'deckforge_table_game',
+  textSize: 'deckforge_text_size',
+  /** About this device, so a backup file never carries these two. */
+  lastBackup: 'deckforge_last_backup',
+  backupSnooze: 'deckforge_backup_snooze'
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

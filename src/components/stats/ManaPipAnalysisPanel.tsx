@@ -5,6 +5,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip as RechartsTooltip,
   XAxis,
@@ -17,10 +18,12 @@ import { ColorLabel } from './colorLabels';
 import {
   CHART_BAR_RADIUS_HORIZONTAL,
   CHART_GRID_PROPS,
-  CHART_STATUS,
+  CHART_SEQUENTIAL,
   CHART_TICK_STYLE,
+  CHART_VALUE_STYLE,
   MANA_CHART_COLOR,
-  ManaColorKey
+  ManaColorKey,
+  useChartMotion
 } from './chartTheme';
 import { ChartFrame, ChartLegend, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
@@ -32,26 +35,38 @@ interface ManaPipAnalysisPanelProps {
 
 // WUBRG plus true colorless ({C}) — rows only render for colors present in the deck.
 const MANA_COLOR_ORDER = MANA_COLORS;
-const LANDS_COLOR = CHART_STATUS.good;
+const LANDS_COLOR = CHART_SEQUENTIAL[3];
 
 interface ManaTickProps {
   x?: string | number;
   y?: string | number;
   payload?: { value: string };
+  colorLabels: Record<string, ColorLabel>;
 }
 
-function ManaSvgTick({ x = 0, y = 0, payload }: ManaTickProps) {
+function ManaSvgTick({ x = 0, y = 0, payload, colorLabels }: ManaTickProps) {
   if (!payload?.value) return null;
   const symbol = `{${payload.value}}`;
   const url = getSymbolUrl(symbol);
   const size = 20;
   const nx = Number(x);
   const ny = Number(y);
-  return <image href={url} x={nx - size} y={ny - size / 2} width={size} height={size} aria-label={symbol} />;
+  return (
+    <image
+      href={url}
+      x={nx - size}
+      y={ny - size / 2}
+      width={size}
+      height={size}
+      role="img"
+      aria-label={colorLabels[payload.value]?.name}
+    />
+  );
 }
 
 export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPanelProps) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
 
   const chartData = useMemo(
     () =>
@@ -62,15 +77,13 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
       })).filter((d) => d.pips > 0 || d.lands > 0),
     [stats.manaColorSymbolCounts, stats.landColorCounts]
   );
+  const pipColors = chartData.filter((d) => d.pips > 0).map((d) => MANA_CHART_COLOR[d.color]);
   const ready = useChartReady([chartData]);
-  const rowHeight = Math.max(chartData.length, 1) * 44 + 24;
+  const rowHeight = Math.max(chartData.length, 1) * 60 + 48;
 
   return (
-    <div className="space-y-4 p-4 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-500/5 dark:bg-amber-950/10 transition-colors duration-300">
-      <h4 className="font-semibold text-sm text-amber-700 dark:text-amber-400 flex items-center gap-2">
-        <LuDroplet className="text-fg-muted" />
-        {t('stats.manaPipAnalysis')}
-      </h4>
+    <div className="space-y-4">
+      <h4 className="rule-heading font-display">{t('stats.manaPipAnalysis')}</h4>
       <p className="text-xs text-fg-muted">{t('stats.manaPipAnalysisDesc')}</p>
 
       {!ready ? (
@@ -86,7 +99,7 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
               <BarChart
                 data={chartData}
                 layout="vertical"
-                margin={{ top: 8, right: 12, left: 4, bottom: 8 }}
+                margin={{ top: 8, right: 28, left: 4, bottom: 8 }}
                 barCategoryGap="28%"
                 barGap={2}
               >
@@ -95,10 +108,12 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
                 <YAxis
                   type="category"
                   dataKey="color"
-                  tick={(props) => <ManaSvgTick {...props} />}
+                  tick={(props) => <ManaSvgTick {...props} colorLabels={colorLabels} />}
                   tickLine={false}
                   axisLine={false}
                   width={28}
+                  // Every row keeps its symbol; recharts' default interval left the shorter rows without one.
+                  interval={0}
                 />
                 <RechartsTooltip
                   cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
@@ -131,18 +146,31 @@ export function ManaPipAnalysisPanel({ stats, colorLabels }: ManaPipAnalysisPane
                     );
                   }}
                 />
-                <Bar dataKey="pips" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16} isAnimationActive={false}>
+                <Bar {...motion} dataKey="pips" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16}>
                   {chartData.map((entry) => (
                     <Cell key={entry.color} fill={MANA_CHART_COLOR[entry.color]} />
                   ))}
+                  <LabelList dataKey="pips" position="right" {...CHART_VALUE_STYLE} />
                 </Bar>
-                <Bar dataKey="lands" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16} fill={LANDS_COLOR} />
+                <Bar
+                  {...motion}
+                  dataKey="lands"
+                  radius={CHART_BAR_RADIUS_HORIZONTAL}
+                  maxBarSize={16}
+                  fill={LANDS_COLOR}
+                >
+                  <LabelList dataKey="lands" position="right" {...CHART_VALUE_STYLE} />
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </ChartFrame>
           <ChartLegend
             items={[
-              { key: 'pips', label: t('stats.pipsNeeded'), swatch: 'var(--chart-mana-u)' },
+              {
+                key: 'pips',
+                label: t('stats.pipsNeeded'),
+                swatch: pipColors.length > 0 ? pipColors : MANA_CHART_COLOR.C
+              },
               { key: 'lands', label: t('stats.landsAvailable'), swatch: LANDS_COLOR }
             ]}
           />

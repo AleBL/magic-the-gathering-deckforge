@@ -18,74 +18,63 @@ interface EmptyStateProps {
   }[];
 }
 
+/**
+ * An empty page in the book's own hand: the title in Cinzel, a short gilt rule, one line, one
+ * action. It used to be an icon in a grey circle over a sans title, the SaaS empty state the rest
+ * of the book had left. `compact` is the note inside a small panel: icon and line, no title.
+ */
 function EmptyState({ icon, title, compact, description, action, secondaryActions, suggestions }: EmptyStateProps) {
   const { t } = useTranslation();
 
-  return (
-    <div
-      className={`flex flex-col items-center justify-center text-center animate-fadeIn ${
-        compact ? 'py-2 px-3' : 'py-24 px-4'
-      }`}
-    >
-      {icon && (
-        <div
-          className={`bg-surface-2 rounded-full flex items-center justify-center border border-line ${
-            compact ? 'w-9 h-9 mb-2' : 'w-16 h-16 mb-5'
-          }`}
-        >
-          <div className={`text-fg-muted ${compact ? 'text-base' : 'text-2xl'}`}>{icon}</div>
-        </div>
-      )}
-      <h2
-        className={
-          compact
-            ? 'text-xs font-semibold text-fg-secondary text-balance'
-            : 'text-2xl font-semibold text-fg mb-3 tracking-tight text-balance'
-        }
-      >
-        {title}
-      </h2>
-      {description && (
-        <p
-          className={
-            compact ? 'text-[11px] text-fg-muted mt-1 text-pretty' : 'text-base text-fg-muted mb-8 text-pretty'
-          }
-        >
-          {description}
-        </p>
-      )}
+  if (compact) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-1 px-3 py-2 text-center animate-fadeIn">
+        {icon ? <span className="text-base text-gilt">{icon}</span> : null}
+        <p className="text-xs font-semibold text-fg-secondary text-balance">{title}</p>
+        {description ? <p className="text-xs text-fg-muted text-pretty">{description}</p> : null}
+      </div>
+    );
+  }
 
-      {(action || secondaryActions?.length) && (
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
-          {action && (
+  return (
+    <div className="state-note animate-fadeIn">
+      {icon ? <span className="state-note-icon">{icon}</span> : null}
+      <h2 className="state-note-title">{title}</h2>
+      <span className="state-note-rule" aria-hidden="true" />
+      {description ? <p className="state-note-line">{description}</p> : null}
+
+      {action || secondaryActions?.length ? (
+        <div className="state-note-actions">
+          {action ? (
             <button type="button" onClick={action.onClick} className="primary-button">
               {action.label}
             </button>
-          )}
+          ) : null}
           {secondaryActions?.map((secondary) => (
             <button key={secondary.label} type="button" onClick={secondary.onClick} className="secondary-button">
               {secondary.label}
             </button>
           ))}
         </div>
-      )}
+      ) : null}
 
-      {suggestions && suggestions.length > 0 && (
-        <div className="flex flex-col items-center gap-3 w-full mt-4">
-          <span className="text-[11px] text-fg-muted font-semibold">{t('common.suggestions')}</span>
-          <div className="flex flex-wrap justify-center gap-2.5">
-            {suggestions.map((suggestion, idx) => (
+      {suggestions && suggestions.length > 0 ? (
+        <div className="mt-2 flex w-full flex-col items-center gap-2.5">
+          <span className="text-xs font-semibold text-fg-muted">{t('common.suggestions')}</span>
+          <div className="flex flex-wrap justify-center gap-2">
+            {suggestions.map((suggestion) => (
               <button
-                key={idx}
+                key={suggestion.label}
+                type="button"
                 onClick={suggestion.onClick}
-                className="px-4 py-2 bg-surface-1 border border-line rounded-xl text-sm font-mono font-semibold text-fg-secondary hover:border-accent/50 hover:text-accent hover:shadow-md transition active:scale-95"
+                className="min-h-9 rounded-full border border-line-strong bg-surface-1 px-3.5 font-book text-[length:calc(16px*var(--text-k,1))] text-fg-secondary transition-colors hover:border-accent hover:text-accent"
               >
                 {suggestion.label}
               </button>
             ))}
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

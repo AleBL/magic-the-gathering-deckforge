@@ -1,6 +1,7 @@
 import { Card } from '../types/Card';
 import { buildSuggestionQuery } from '../utils/deckSuggestions';
 import { logger } from '../utils/logger';
+import { pacedFetch, searchLine } from './scryfallPacing';
 import { scryfallSearchUrl } from '../constants/urls';
 
 interface ScryfallCardJson {
@@ -51,7 +52,7 @@ export async function fetchDeckSuggestions(cards: Card[], format?: string, limit
   const url = scryfallSearchUrl(query, { order: 'edhrec', unique: 'cards' });
 
   try {
-    const res = await fetch(url);
+    const res = await pacedFetch(searchLine, url);
     if (!res.ok) return [];
     const data = (await res.json()) as { data?: ScryfallCardJson[] };
     const existing = new Set(cards.map((c) => c.name));

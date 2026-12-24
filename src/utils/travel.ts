@@ -1,0 +1,96 @@
+import { flushSync } from 'react-dom';
+
+/** The name that ties a playtest card to itself in two areas of the table. */
+export const travelName = (playtestId: string) => `pt-${playtestId.replace(/[^\w-]/g, '_')}`;
+
+/** The app's effects are off, or the system asks for less motion. */
+export const isStill = () =>
+  document.documentElement.dataset.visualEffects === 'off' ||
+  Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+/**
+ * Changes the page through a view transition. `scope` stays on <html> while it runs, so the
+ * stylesheet names the parts that move for this one only. `settle` holds the new page's picture
+ * until what it shows is ready.
+ */
+export function transitionTo(scope: string, change: () => void, settle?: () => Promise<unknown>) {
+  if (isStill() || !document.startViewTransition) {
+    change();
+    return undefined;
+  }
+  const root = document.documentElement;
+  root.dataset.travel = scope;
+  const transition = document.startViewTransition(async () => {
+    flushSync(change);
+    await settle?.();
+  });
+  // Skipped, by another one or by a press, it rejects: the change itself is already made.
+  transition.ready.catch(() => undefined);
+  void transition.finished.finally(() => {
+    if (root.dataset.travel === scope) delete root.dataset.travel;
+  });
+  return transition;
+}
+
+/** Opens a card's sheet from the card that was clicked: its picture grows into the sheet's. */
+export function growInto(source: HTMLElement, open: () => void) {
+  const picture = source.querySelector<HTMLElement>('img') ?? source;
+  picture.style.viewTransitionName = 'card-sheet';
+  transitionTo('sheet', () => {
+    picture.style.viewTransitionName = '';
+    open();
+  });
+}
+
+const COVER_NAME = 'deck-cover';
+const SETTLE_LIMIT_MS = 350;
+
+/** Opens a deck from its place in a list: its cover grows into the open deck's header. */
+export function growCover(deckId: string, open: () => void) {
+  // The all-decks dialog stays open over the page: a cover would fly under it.
+  if (isStill() || document.querySelector('[aria-modal="true"]')) return open();
+  const headerArt = () => document.querySelector<HTMLElement>('.deck-header-art');
+  const place = (box?: Element | null) => box?.querySelector<HTMLElement>('.deck-box-art');
+  const clicked = document.activeElement?.closest<HTMLElement>('[data-deck]');
+  const listed = [...document.querySelectorAll<HTMLElement>('[data-deck]')].filter(
+    (box) => box.dataset.deck === deckId && box.getClientRects().length > 0
+  );
+  const cover = place(clicked && listed.includes(clicked) ? clicked : listed[0]);
+
+  // One element a name: the deck open until now may still carry it.
+  headerArt()?.style.removeProperty('view-transition-name');
+  if (cover) cover.style.viewTransitionName = COVER_NAME;
+  const transition = transitionTo(
+    'deck',
+    () => {
+      if (cover) cover.style.viewTransitionName = '';
+      open();
+    },
+    () => {
+      headerArt()?.style.setProperty('view-transition-name', COVER_NAME);
+      // The new page is photographed once: without its pictures the cover would grow into a blank.
+      const pictures = [
+        ...document.querySelectorAll<HTMLImageElement>('.deck-header-art img, .deck-row-art img')
+      ].slice(0, 12);
+      return Promise.race([
+        Promise.allSettled(
+          pictures.map((picture) => {
+            picture.loading = 'eager';
+            return picture.decode();
+          })
+        ),
+        new Promise((resolve) => setTimeout(resolve, SETTLE_LIMIT_MS))
+      ]);
+    }
+  );
+  // The page takes no press while the cover grows: one ends the effect, so the next lands.
+  if (!transition) return;
+  const skip = () => transition.skipTransition();
+  window.addEventListener('pointerdown', skip, { once: true });
+  void transition.finished.finally(() => window.removeEventListener('pointerdown', skip));
+}
+
+/** Runs a card's move so the browser slides it from where it was to where it lands. */
+export function travel<A extends unknown[]>(move: (...args: A) => void) {
+  return (...args: A) => transitionTo('table', () => move(...args));
+}

@@ -82,16 +82,17 @@ test.describe('Deck Doctor', () => {
     ];
     await openDoctorFor(appPage, 'Doctor Full', cards);
 
-    // By role, not by text: the Playout panel names the Deck Doctor in its own description,
-    // so a text query matches two nodes and the heading is the one that identifies the panel.
-    await expect(appPage.getByRole('heading', { name: 'Deck Doctor' })).toBeVisible();
+    // What to do is read before the numbers it comes from.
+    const advice = appPage.getByRole('heading', { name: 'What to do now' });
+    const score = appPage.getByText('Consistency score');
+    await expect(advice).toBeVisible();
+    await expect(score).toBeVisible();
+    expect((await advice.boundingBox())!.y).toBeLessThan((await score.boundingBox())!.y);
 
-    // The four sections a diagnosis is made of. Their absence is how a broken report hides:
+    // The other sections a diagnosis is made of. Their absence is how a broken report hides:
     // the panel still renders its heading while the body silently collapses.
-    await expect(appPage.getByText('Consistency score')).toBeVisible();
     await expect(appPage.getByText('Opening-hand simulation')).toBeVisible();
     await expect(appPage.getByText(/Land odds/i)).toBeVisible();
-    await expect(appPage.getByText('Recommendations')).toBeVisible();
 
     // A score is a percentage, not a blank frame.
     await expect(appPage.getByText(/\d+%/).first()).toBeVisible();
@@ -101,11 +102,14 @@ test.describe('Deck Doctor', () => {
     const cards = Array.from({ length: OPENING_HAND - 1 }, (_, index) => spell(index));
     await openDoctorFor(appPage, 'Doctor Thin', cards);
 
-    await expect(appPage.getByRole('heading', { name: 'Deck Doctor' })).toBeVisible();
     await expect(appPage.getByText(/Add more cards to run a full diagnosis/i)).toBeVisible();
 
     // The diagnosis must not be half-rendered next to the empty state.
     await expect(appPage.getByText('Opening-hand simulation')).toBeHidden();
+
+    // The note was taller than its frame and covered the row of chapters above it.
+    await appPage.getByRole('button', { name: 'Games', exact: true }).click();
+    await expect(appPage.getByText(/No games logged yet/)).toBeVisible();
   });
 
   test('recommends adding lands to a deck that has none', async ({ appPage }) => {
@@ -114,6 +118,16 @@ test.describe('Deck Doctor', () => {
 
     // The point of the panel: the advice reacts to this deck. A landless deck that gets
     // "balanced" back is the failure this test exists to catch, and it is invisible without it.
-    await expect(appPage.getByText(/more lands/i)).toBeVisible();
+    await expect(appPage.getByText(/^Add lands: about \d+\./)).toBeVisible();
+
+    // Each piece of advice opens the chapter it is about.
+    await appPage
+      .getByRole('listitem')
+      .filter({ hasText: 'Add lands' })
+      .getByRole('button', { name: 'Mana base' })
+      .click();
+    await expect(
+      appPage.getByRole('navigation', { name: 'Parts of the analysis' }).getByRole('button', { name: 'Mana base' })
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 });

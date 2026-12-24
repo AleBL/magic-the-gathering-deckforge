@@ -1,7 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuInfo, LuX } from 'react-icons/lu';
 import { DeckFormat } from '../../types/Deck';
-import { DeckFormatType } from '../../types/enums';
 import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -40,10 +38,10 @@ function DeckSaveDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="deck-save-title"
-        className="modal-container modal-container-medium w-full flex flex-col !p-0 overflow-hidden animate-fadeIn mx-auto"
+        className="modal-container modal-container-medium w-full max-h-[90dvh] flex flex-col !p-0 overflow-hidden animate-fadeIn mx-auto"
       >
-        <div className="p-6 md:p-8 flex-1 overflow-y-auto flex flex-col">
-          <h3 id="deck-save-title" className="text-xl font-semibold text-fg mb-4">
+        <div className="min-h-0 overflow-y-auto p-6 pb-0 md:p-8 md:pb-0">
+          <h3 id="deck-save-title" className="modal-title mb-4">
             {title ?? t('deck.saveDeck')}
           </h3>
 
@@ -62,45 +60,32 @@ function DeckSaveDialog({
               />
             </div>
 
-            <div>
-              <span className="form-label block mb-1 font-semibold text-fg-secondary">{t('validation.format')}</span>
-              <select
-                value={deckFormat}
-                onChange={(e) => onDeckFormatChange((e.target.value as DeckFormat) || DeckFormatType.FREEFORM)}
-                className="w-full px-4 py-2 border border-line-strong rounded-lg bg-surface-1 text-fg focus:ring-2 focus:ring-focus"
-              >
-                {DECK_FORMAT_OPTIONS.map((fmt) => (
-                  <option key={fmt.value} value={fmt.value}>
-                    {t(fmt.labelKey)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex gap-2 p-3 bg-accent-soft text-accent rounded-lg text-sm">
-              <LuInfo className="shrink-0 mt-0.5" />
-              <span>{t('validation.deckRulesExplanation')}</span>
-            </div>
+            <fieldset className="format-choice">
+              <legend className="form-label mb-1 font-semibold text-fg-secondary">{t('validation.format')}</legend>
+              {DECK_FORMAT_OPTIONS.map((format) => (
+                <label key={format.value}>
+                  <input
+                    type="radio"
+                    name="deck-format"
+                    value={format.value}
+                    checked={deckFormat === format.value}
+                    onChange={() => onDeckFormatChange(format.value)}
+                  />
+                  <span className="format-choice-name">{t(format.labelKey)}</span>
+                  <span className="format-choice-rule">{t(`validation.formatRules.${format.value}`)}</span>
+                </label>
+              ))}
+            </fieldset>
           </div>
+        </div>
 
-          <div className="flex gap-3 pt-4 mt-auto border-t border-line">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="flex-1 px-4 py-2 bg-surface-3 hover:bg-surface-3 text-fg rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
-            >
-              <LuX />
-              {t('common.cancel')}
-            </button>
-            <button
-              type="button"
-              onClick={onSave}
-              className="flex-1 px-4 py-2 bg-primary hover:bg-primary-hover text-on-primary rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
-            >
-              <LuCheck />
-              {confirmLabel ?? t('deck.save')}
-            </button>
-          </div>
+        <div className="flex justify-end gap-3 border-t border-line px-6 py-4 md:px-8">
+          <button type="button" onClick={onCancel} className="secondary-button max-sm:flex-1">
+            {t('common.cancel')}
+          </button>
+          <button type="button" onClick={onSave} className="primary-button max-sm:flex-1">
+            {confirmLabel ?? t('deck.save')}
+          </button>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { Card } from '../types/Card';
 import { readRequestError } from './typeGuards';
 import { scryfallSearchUrl } from '../constants/urls';
+import { searchLine, takeTurn } from '../services/scryfallPacing';
 
 /**
  * One entry per card, preferring the printing in the reader's language. A printing with no
@@ -78,6 +79,7 @@ const EXPLAIN_TIMEOUT_MS = 6000;
  */
 export async function explainEmptySearch(query: string, page: number): Promise<ScryfallSearchErrorKey | null> {
   try {
+    await takeTurn(searchLine);
     const response = await fetch(scryfallSearchUrl(query, { page: String(page) }), {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(EXPLAIN_TIMEOUT_MS)

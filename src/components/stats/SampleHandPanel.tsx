@@ -1,10 +1,18 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuHand, LuPlus, LuRefreshCw, LuUndo2 } from 'react-icons/lu';
+import { LuCircleCheck, LuPlus, LuRefreshCw, LuTriangleAlert, LuUndo2 } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { isLandCard } from '../../utils/cardTypePredicates';
 import { getCardItemImageUrl } from '../card/cardItemImage';
-import { canDraw, handSize, libraryOf, newHand, OPENING_HAND_SIZE, visibleCards } from '../../utils/sampleHand';
+import {
+  canDraw,
+  handSize,
+  judgeHand,
+  libraryOf,
+  newHand,
+  OPENING_HAND_SIZE,
+  visibleCards
+} from '../../utils/sampleHand';
 
 interface SampleHandPanelProps {
   currentDeck: Card[];
@@ -17,6 +25,8 @@ interface SampleHandPanelProps {
 function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
   const { t } = useTranslation();
   const [hand, setHand] = useState(() => newHand(currentDeck));
+  // Counts the deals: a new one lays its cards down again.
+  const [deal, setDeal] = useState(0);
   const [handDeck, setHandDeck] = useState(currentDeck);
   const library = useMemo(() => libraryOf(currentDeck), [currentDeck]);
 
@@ -26,26 +36,38 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
     setHand(newHand(currentDeck));
   }
 
+  const dealHand = (mulligans?: number) => {
+    setHand(newHand(currentDeck, mulligans));
+    setDeal((count) => count + 1);
+  };
+
   if (library.length < OPENING_HAND_SIZE) return null;
 
   const cards = visibleCards(hand);
   const lands = cards.slice(0, handSize(hand)).filter((card) => isLandCard(card)).length;
 
+  const verdict = judgeHand(lands, handSize(hand));
+
   return (
-    <section className="md:col-span-3 space-y-3 p-4 rounded-xl border border-line bg-surface-1">
+    <section className="md:col-span-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="flex items-center gap-2 text-sm font-medium text-fg">
-            <LuHand className="text-fg-muted" aria-hidden="true" />
-            {t('stats.sampleHand')}
-          </h3>
-          <p className="text-xs text-fg-muted" aria-live="polite">
-            {t('stats.sampleHandSummary', { cards: handSize(hand), lands })}
-            {hand.drawn > 0 ? ` ${t('stats.sampleHandDrawn', { count: hand.drawn })}` : ''}
+          <h3 className="rule-heading font-display">{t('stats.sampleHand')}</h3>
+          <p className="hand-verdict" aria-live="polite">
+            {verdict === 'keep' ? (
+              <LuCircleCheck className="text-success" aria-hidden="true" />
+            ) : (
+              <LuTriangleAlert className="text-warning" aria-hidden="true" />
+            )}
+            <strong>{t(`stats.handVerdict.${verdict}`)}</strong>
+            <span>
+              {t('playtest.openingHandLands', { count: lands })} {t('stats.handOf', { count: handSize(hand) })}
+              {hand.drawn > 0 ? ` ${t('stats.sampleHandDrawn', { count: hand.drawn })}` : ''}
+            </span>
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="secondary-button" onClick={() => setHand(newHand(currentDeck))}>
+          <button type="button" className="secondary-button" onClick={() => dealHand()}>
             <LuRefreshCw aria-hidden="true" />
             {t('stats.newHand')}
           </button>
@@ -53,7 +75,7 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
             type="button"
             className="secondary-button"
             disabled={handSize(hand) <= 1}
-            onClick={() => setHand(newHand(currentDeck, hand.mulligans + 1))}
+            onClick={() => dealHand(hand.mulligans + 1)}
           >
             <LuUndo2 aria-hidden="true" />
             {t('stats.mulliganTo', { count: handSize(hand) - 1 })}
@@ -70,14 +92,22 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
         </div>
       </div>
 
-      <ul className="flex gap-2 overflow-x-auto pb-1" aria-label={t('stats.sampleHand')}>
+      <ul
+        key={deal}
+        className="sample-hand"
+        style={{ '--hand-cols': Math.ceil(cards.length / 2) } as React.CSSProperties}
+        aria-label={t('stats.sampleHand')}
+      >
         {cards.map((card, index) => (
-          <li key={`${card.instanceId ?? card.id}-${index}`} className="shrink-0">
+          <li
+            key={`${card.instanceId ?? card.id}-${index}`}
+            style={{ '--deal': index < handSize(hand) ? index : 0 } as React.CSSProperties}
+          >
             <img
-              src={getCardItemImageUrl(card, 'small')}
+              src={getCardItemImageUrl(card, 'large')}
               alt={card.name}
               loading="lazy"
-              className={`w-24 aspect-[5/7] rounded-md border object-cover ${
+              className={`aspect-[5/7] w-full rounded-[4.5%/3.2%] border object-cover ${
                 index >= handSize(hand) ? 'border-accent' : 'border-line'
               }`}
             />

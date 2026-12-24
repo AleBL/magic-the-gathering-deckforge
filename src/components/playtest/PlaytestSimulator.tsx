@@ -14,11 +14,10 @@ import { PlaytestLog } from '../playtest/PlaytestLog';
 import { PlaytestModals } from '../playtest/PlaytestModals';
 import { PlaytestFaceChoiceModal } from '../playtest/PlaytestFaceChoiceModal';
 import { PlaytestShortcutsOverlay } from '../playtest/PlaytestShortcutsOverlay';
-import { PlaytestParticles } from './PlaytestParticles';
-import LowLifeWash from '../ui/LowLifeWash';
-import { useRipple } from '../../hooks/useRipple';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useShortcutHandler } from '../../hooks/useShortcutHandler';
+import useDialog from '../../hooks/useDialog';
+import CustomDialog from '../ui/CustomDialog';
 
 interface PlaytestSimulatorProps {
   isOpen: boolean;
@@ -38,7 +37,6 @@ function PlaytestSimulatorContent({
   deckRelatedTokens: DeckRelatedToken[];
 }) {
   const { t } = useTranslation();
-  const createRipple = useRipple();
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
   const {
     isMulliganPhase,
@@ -52,8 +50,28 @@ function PlaytestSimulatorContent({
     handleUndo,
     handleRedo,
     setIsShortcutsOpen,
-    lifeTotal
+    turn,
+    battlefield,
+    graveyard,
+    exile
   } = usePlaytestContext();
+  const { dialogState, showConfirm, closeDialog } = useDialog();
+
+  // Closing discards the game; once there is something to lose, ask first.
+  const hasProgress = turn > 1 || battlefield.length > 0 || graveyard.length > 0 || exile.length > 0;
+  const requestClose = () => {
+    if (!hasProgress) {
+      onClose();
+      return;
+    }
+    showConfirm(
+      t('playtest.discardGameTitle'),
+      t('playtest.discardGameMessage'),
+      onClose,
+      'warning',
+      t('playtest.discardGameAction')
+    );
+  };
 
   const remainingToSelect = mulligans - selectedToBottom.size;
 
@@ -72,7 +90,7 @@ function PlaytestSimulatorContent({
       // the layer above, so only a bare board closes, the same as the close button.
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        requestClose();
         return true;
       }
 
@@ -130,7 +148,7 @@ function PlaytestSimulatorContent({
         aria-label={t('playtest.playtestSimulator')}
         className="bg-surface-2 sm:border border-line text-fg sm:rounded-2xl w-full h-full max-w-none shadow-2xl flex flex-col overflow-hidden transition duration-300"
       >
-        <PlaytestControlBarTop onClose={onClose} />
+        <PlaytestControlBarTop onClose={requestClose} />
 
         {isMulliganPhase ? (
           <div className="bg-warning-soft border-b border-warning/40 px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
@@ -147,11 +165,8 @@ function PlaytestSimulatorContent({
               {mulligans > 0 && remainingToSelect === 0 ? (
                 <button
                   type="button"
-                  onClick={(event) => {
-                    createRipple(event);
-                    handleConfirmMulligan();
-                  }}
-                  className="ripple-container bg-warning hover:bg-warning-hover text-on-warning text-xs font-medium px-4 py-1.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                  onClick={() => handleConfirmMulligan()}
+                  className="bg-warning hover:bg-warning-hover text-on-warning text-xs font-medium px-4 py-1.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   <LuCheck />
                   {t('playtest.confirmMulligan')}
@@ -159,11 +174,8 @@ function PlaytestSimulatorContent({
               ) : null}
               <button
                 type="button"
-                onClick={(event) => {
-                  createRipple(event);
-                  handleKeepHand();
-                }}
-                className="ripple-container bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                onClick={() => handleKeepHand()}
+                className="bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
               >
                 {t('playtest.keepHand')}
               </button>
@@ -175,11 +187,9 @@ function PlaytestSimulatorContent({
           {/* From lg up the table fits the window: the hand and the bottom bar keep their
               height at the bottom and the battlefield takes what is left, scrolling inside
               itself. Below lg the column scrolls as a whole. */}
-          <div className="flex-1 min-h-0 p-3 sm:p-4 overflow-y-auto lg:overflow-hidden flex flex-col gap-3 sm:gap-4 relative bg-surface-2">
-            <LowLifeWash active={lifeTotal <= 5} />
-            <PlaytestParticles />
-
-            <div className="relative flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch z-10 lg:flex-1 lg:min-h-0">
+          <div className="flex-1 min-h-0 p-3 sm:p-4 max-sm:overflow-hidden overflow-y-auto lg:overflow-hidden flex flex-col gap-3 sm:gap-4 relative bg-surface-0">
+            {/* On a phone the board scrolls in the space above the hand, which stays in reach. */}
+            <div className="relative flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch z-10 lg:flex-1 lg:min-h-0 max-sm:flex-1 max-sm:min-h-0 max-sm:overflow-y-auto">
               <PlaytestLibraryGraveyard />
               <PlaytestBattlefield />
             </div>
@@ -188,7 +198,7 @@ function PlaytestSimulatorContent({
 
             {/* Phones: the turn controls stay at the thumb while the board scrolls above them;
                 they used to fall below the fold under the hand. */}
-            <div className="max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:-mx-3 max-sm:-mb-3 max-sm:px-3 max-sm:py-2 max-sm:bg-surface-2 max-sm:border-t max-sm:border-line">
+            <div className="max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:-mx-3 max-sm:-mb-3 max-sm:px-3 max-sm:py-2 max-sm:bg-surface-0 max-sm:border-t max-sm:border-line">
               <PlaytestControlBarBottom deckCards={deckCards} />
             </div>
           </div>
@@ -198,6 +208,19 @@ function PlaytestSimulatorContent({
       </div>
 
       <PlaytestModals deckRelatedTokens={deckRelatedTokens} />
+      {dialogState.isOpen ? (
+        <CustomDialog
+          isOpen={dialogState.isOpen}
+          type={dialogState.type}
+          title={dialogState.title}
+          message={dialogState.message}
+          onConfirm={dialogState.onConfirm}
+          onCancel={closeDialog}
+          variant={dialogState.variant}
+          confirmLabel={dialogState.confirmLabel}
+          overPlaytest
+        />
+      ) : null}
       <PlaytestFaceChoiceModal />
       <PlaytestShortcutsOverlay />
     </div>

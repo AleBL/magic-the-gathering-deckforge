@@ -1,5 +1,5 @@
 import { APP_EVENTS, emitAppEvent } from '../constants/appEvents';
-import { ToastVariant } from '../types/Toast';
+import { ToastAction, ToastVariant } from '../types/Toast';
 
 /**
  * Fires a toast from outside the React tree (services, utils, non-component helpers).
@@ -9,6 +9,6 @@ import { ToastVariant } from '../types/Toast';
  * with no icon and no red border, because the untyped `CustomEvent.detail` let the
  * mismatch through silently.
  */
-export function dispatchToast(message: string, variant: ToastVariant = 'success') {
-  emitAppEvent(APP_EVENTS.toast, { message, variant });
+export function dispatchToast(message: string, variant: ToastVariant = 'success', action?: ToastAction) {
+  emitAppEvent(APP_EVENTS.toast, { message, variant, action });
 }

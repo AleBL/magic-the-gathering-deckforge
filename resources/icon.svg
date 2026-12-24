@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- App icon source: the BrandMark (src/components/layout/BrandMark.tsx) in paper and brass on
-       graphite. Rasterised to resources/icon.png and the PWA icons with ImageMagick:
-       magick -background none resources/icon.svg -resize 1024x1024 resources/icon.png -->
-  <rect width="1024" height="1024" rx="224" fill="#1c1a18"/>
-  <g transform="translate(192 192) scale(10)"><rect x="16" y="4" width="32" height="42" rx="5" fill="none" stroke="#efe9de" stroke-width="4"/><path d="M6 48H58V53H46L42 57V60H22V57L18 53H6Z" fill="#efe9de"/><path d="M32 14L37.5 25L32 36L26.5 25Z" fill="#d6ae62"/></g>
+  <!-- App icon source: the BrandMark (src/components/layout/BrandMark.tsx), an open grimoire in
+       parchment with a gilt ribbon, on the desk's green felt. Rasterised to resources/icon.png
+       (1024) and src/assets/icons/pwa-192.png / pwa-512.png in a headless Chrome screenshot with a
+       transparent background: ImageMagick's own SVG renderer drops the page curves. -->
+  <rect width="1024" height="1024" rx="224" fill="#1e3a2f"/>
+  <g transform="translate(192 192) scale(10)"><path d="M30.5 14.5C24.5 10.5 15.5 9.5 6.5 11.5V50.5C15.5 48.5 24.5 49.5 30.5 53.5Z" fill="none" stroke="#f6ead2" stroke-width="3.5" stroke-linejoin="round"/><path d="M33.5 14.5C39.5 10.5 48.5 9.5 57.5 11.5V50.5C48.5 48.5 39.5 49.5 33.5 53.5Z" fill="none" stroke="#f6ead2" stroke-width="3.5" stroke-linejoin="round"/><path d="M41 11H47V61L44 57.5L41 61Z" fill="#f2c75c"/></g>
 </svg>

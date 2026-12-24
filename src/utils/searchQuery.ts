@@ -49,12 +49,15 @@ export function buildFilterTerms(filters: SearchFilters): string[] {
   }
   if (filters.types.length > 0) terms.push(`t:${filters.types.join(' ')}`);
   if (filters.rarity) terms.push(`r:${filters.rarity}`);
-  if (filters.cmc.trim()) terms.push(`cmc=${filters.cmc.trim()}`);
+  // "7+" is the panel's last mana value: that much or more.
+  const cmc = filters.cmc.trim();
+  if (cmc) terms.push(cmc.endsWith('+') ? `cmc>=${cmc.slice(0, -1)}` : `cmc=${cmc}`);
 
   if (filters.text.trim()) terms.push(oracleMatch(filters.text));
   if (filters.excludeText.trim()) terms.push(`-${oracleMatch(filters.excludeText)}`);
   if (filters.keyword) terms.push(`kw:${quotePhrase(filters.keyword)}`);
   if (filters.oracleTag) terms.push(`otag:${filters.oracleTag}`);
+  if (filters.format) terms.push(`f:${filters.format}`);
 
   const power = buildComparison('pow', filters.power);
   if (power) terms.push(power);
@@ -65,3 +68,11 @@ export function buildFilterTerms(filters: SearchFilters): string[] {
 }
 
 export const hasActiveFilters = (filters: SearchFilters): boolean => buildFilterTerms(filters).length > 0;
+
+/**
+ * How many of the panel's own filters are set, one per field: the count on the advanced filters
+ * button. Colours and types are the quick chips beside it, which show their own state; counting
+ * them lit the button as "2" with nothing chosen inside the panel.
+ */
+export const countActiveFilters = (filters: SearchFilters): number =>
+  buildFilterTerms({ ...filters, colors: [], types: [] }).length;

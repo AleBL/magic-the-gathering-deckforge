@@ -1,18 +1,18 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bar, BarChart, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from 'recharts';
-import { LuCoins, LuStar } from 'react-icons/lu';
+import { LuStar } from 'react-icons/lu';
 import { DeckStatistics } from '../../utils/deckStatistics';
 import { planBudgetCuts } from '../../utils/budgetPlanner';
 import { STORAGE_KEYS } from '../../constants/storage';
-import { CHART_BAR_RADIUS_HORIZONTAL, CHART_SEQUENTIAL, CHART_TICK_STYLE } from './chartTheme';
-import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
+import { getCardArtCropUrl } from '../../utils/deckGrouping';
+import { artView } from '../../utils/deckCover';
+import { localizedCardName } from '../../utils/cardFaces';
+import { formatNumber, formatPrice } from '../../utils/numberFormat';
 
 interface BudgetEstimatorPanelProps {
   stats: DeckStatistics;
 }
 
-const BAR_COLOR = CHART_SEQUENTIAL[2];
 const BUDGET_TARGET_KEY = STORAGE_KEYS.budgetTarget;
 
 export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
@@ -27,8 +27,6 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
       })),
     [stats.mostExpensiveCards]
   );
-  const ready = useChartReady([chartData]);
-  const rowHeight = Math.max(chartData.length, 1) * 32 + 16;
 
   const [budgetTarget, setBudgetTarget] = useState<string>(() => localStorage.getItem(BUDGET_TARGET_KEY) || '');
   const targetNum = parseFloat(budgetTarget) || 0;
@@ -44,25 +42,22 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
   };
 
   return (
-    <div className="space-y-4 p-4 rounded-xl border border-line bg-surface-1">
-      <h4 className="font-semibold text-sm text-accent flex items-center gap-2">
-        <LuCoins className="text-accent" />
-        {t('stats.budgetEstimator')}
-      </h4>
+    <div className="space-y-4">
+      <h4 className="rule-heading font-display">{t('stats.budgetEstimator')}</h4>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="stat-tile">
           <span className="stat-tile-label">{t('stats.totalUsd')}</span>
-          <span className="text-base font-semibold text-accent tabular-nums">${stats.totalUsdPrice.toFixed(2)}</span>
+          <span className="stat-tile-value font-display text-gilt">{formatPrice(stats.totalUsdPrice, 'usd')}</span>
         </div>
         <div className="stat-tile">
           <span className="stat-tile-label">{t('stats.totalEur')}</span>
-          <span className="text-base font-semibold text-accent tabular-nums">€{stats.totalEurPrice.toFixed(2)}</span>
+          <span className="stat-tile-value font-display text-gilt">{formatPrice(stats.totalEurPrice, 'eur')}</span>
         </div>
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="budget-target" className="text-[11px] font-semibold text-fg-muted block">
+        <label htmlFor="budget-target" className="text-xs font-semibold text-fg-muted block">
           {t('stats.budgetTarget')}
         </label>
         <div className="flex items-center gap-1.5">
@@ -82,14 +77,16 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
           (plan.overBy > 0 ? (
             <div className="space-y-1.5 p-2.5 rounded-lg bg-danger-soft border border-danger/40">
               <span className="text-xs font-semibold text-danger block">
-                {t('stats.overBudgetBy', { amount: plan.overBy.toFixed(2) })}
+                {t('stats.overBudgetBy', { amount: formatPrice(plan.overBy, 'usd') })}
               </span>
-              <span className="text-[11px] font-semibold text-fg-muted block">{t('stats.cutSuggestions')}</span>
+              <span className="text-xs font-semibold text-fg-muted block">{t('stats.cutSuggestions')}</span>
               <ul className="space-y-1">
                 {plan.cuts.map((card) => (
                   <li key={card.id} className="flex items-center justify-between gap-2 text-xs">
                     <span className="truncate text-fg-secondary">{card.name}</span>
-                    <span className="tabular-nums font-semibold text-danger shrink-0">−${card.price.toFixed(2)}</span>
+                    <span className="tabular-nums font-semibold text-danger shrink-0">
+                      −{formatPrice(card.price, 'usd')}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -99,52 +96,31 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
           ))}
       </div>
 
-      {!ready ? (
-        <ChartSkeleton height="h-32" />
-      ) : chartData.length > 0 ? (
+      {chartData.length > 0 ? (
         <div className="space-y-1.5">
-          <span className="text-[11px] font-semibold text-fg-muted flex items-center gap-1">
+          <span className="text-xs font-semibold text-fg-muted flex items-center gap-1">
             <LuStar className="text-warning" />
             {t('stats.topExpensiveCards')}
           </span>
-          <ChartFrame style={{ height: rowHeight }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={chartData}
-                layout="vertical"
-                margin={{ top: 4, right: 12, left: 4, bottom: 4 }}
-                barCategoryGap="24%"
-              >
-                <XAxis type="number" hide />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  tick={CHART_TICK_STYLE}
-                  tickLine={false}
-                  axisLine={false}
-                  width={100}
-                  tickFormatter={(name: string) => (name.length > 14 ? `${name.slice(0, 13)}…` : name)}
-                />
-                <RechartsTooltip
-                  cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
-                  content={({ active, payload }) => {
-                    const d = payload?.[0]?.payload as { name: string; price: number } | undefined;
-                    if (!d) return null;
-                    return (
-                      <ChartTooltip
-                        active={active}
-                        title={d.name}
-                        rows={[
-                          { key: 'price', label: t('stats.prices'), value: `$${d.price.toFixed(2)}`, swatch: BAR_COLOR }
-                        ]}
-                      />
-                    );
-                  }}
-                />
-                <Bar dataKey="price" fill={BAR_COLOR} radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={16} />
-              </BarChart>
-            </ResponsiveContainer>
-          </ChartFrame>
+          <ol className="value-rows">
+            {stats.mostExpensiveCards.map((card) => {
+              const price = parseFloat(card.prices?.usd || '0');
+              return (
+                <li key={card.id} className="deck-row">
+                  <span className="deck-row-art" aria-hidden="true">
+                    <img src={getCardArtCropUrl(card)} alt="" loading="lazy" style={artView(card)} />
+                  </span>
+                  <span className="value-row-name">{localizedCardName(card)}</span>
+                  <span className="deck-row-cost">
+                    <span className="value-row-share">
+                      {t('stats.shareOfDeck', { percent: formatNumber((price / stats.totalUsdPrice) * 100, 0) })}
+                    </span>
+                    {formatPrice(price, 'usd')}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       ) : null}
     </div>

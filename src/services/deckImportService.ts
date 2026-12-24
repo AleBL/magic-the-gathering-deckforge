@@ -8,6 +8,7 @@ import { newDeckEntryId } from '../utils/deckEntry';
 import { readField, toCardList, toImportedDeck, toNotFoundIdentifiers } from '../utils/typeGuards';
 import { PacingOptions, RequestPacer, createPacer, fetchWithRateLimitRetry, pacedFetch } from './scryfallPacing';
 import { SCRYFALL_API, scryfallSearchUrl } from '../constants/urls';
+import { plainText } from '../utils/plainText';
 
 // Re-exported so the pacing primitives have one home while callers keep importing the
 // import service they already talk to.
@@ -89,13 +90,7 @@ const SECTION_HEADERS = new Set([
   'about'
 ]);
 
-const normalizeHeader = (value: string): string =>
-  value
-    .replace(/:$/, '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase();
+const normalizeHeader = (value: string): string => plainText(value.replace(/:$/, ''));
 
 export const parseDeckText = (text: string): ParseResult[] => {
   const lines = text.split('\n');

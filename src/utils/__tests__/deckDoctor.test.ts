@@ -31,8 +31,8 @@ const basicLand = (name: string, n = 1): Card[] =>
     })
   );
 
-/** A tuned mono-red 60: 36 one-drops + 24 Mountains. */
-const monoRed60 = (): Card[] => [...spells(36, '{R}'), ...basicLand('Mountain', 24)];
+/** A tuned mono-red 60: 38 one-drops + 22 Mountains. */
+const monoRed60 = (): Card[] => [...spells(38, '{R}'), ...basicLand('Mountain', 22)];
 
 describe('simulateOpeningHands', () => {
   it('is deterministic for a fixed seed', () => {
@@ -44,7 +44,8 @@ describe('simulateOpeningHands', () => {
 
   it('converges to the hypergeometric expected land count', () => {
     // 60-card / 24-land deck ⇒ expected lands in opener = 7 * 24 / 60 = 2.8.
-    const result = simulateOpeningHands(monoRed60(), { iterations: 20000, rng: mulberry32(7) });
+    const deck = [...spells(36, '{R}'), ...basicLand('Mountain', 24)];
+    const result = simulateOpeningHands(deck, { iterations: 20000, rng: mulberry32(7) });
     expect(result.avgLandsInHand).toBeGreaterThan(2.65);
     expect(result.avgLandsInHand).toBeLessThan(2.95);
   });
@@ -97,7 +98,7 @@ describe('diagnoseColorSources', () => {
   });
 
   it('shows no deficit when sources comfortably cover the pips', () => {
-    const stats = computeDeckStatistics([...spells(12, '{R}'), ...basicLand('Mountain', 20)]);
+    const stats = computeDeckStatistics([...spells(12, '{R}'), ...basicLand('Mountain', 22)]);
     const red = diagnoseColorSources(stats).find((d) => d.color === 'R');
     expect(red?.deficit).toBe(0);
     expect(red?.openingHandProb).toBeGreaterThan(0.9);

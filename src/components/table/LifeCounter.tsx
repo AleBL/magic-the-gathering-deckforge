@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuMinus, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { LuChevronRight, LuDices, LuMinus, LuPencil, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
+import { db } from '../../db/database';
+import { Deck } from '../../types/Deck';
+import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
 import { STORAGE_KEYS } from '../../constants/storage';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useWakeLock } from '../../hooks/useWakeLock';
+import { LifeFigure } from '../ui/LifeFigure';
+import { useLongPress } from '../../hooks/useLongPress';
+import { useStarterDraw } from '../../hooks/useStarterDraw';
 import {
   adjust,
   adjustCommanderDamage,
@@ -13,9 +20,11 @@ import {
   isTableGame,
   newGame,
   PLAYER_COUNT_OPTIONS,
+  renamePlayer,
   STARTING_LIFE_OPTIONS,
   TableGame,
-  TablePlayer
+  TablePlayer,
+  withLifeHistory
 } from '../../utils/lifeCounter';
 
 interface LifeCounterProps {
@@ -44,61 +53,187 @@ function StepButton({ label, onClick, children }: { label: string; onClick: () =
   );
 }
 
+/** How far a held half moves life: a quick five for a creature's hit or a burn spell. */
+const HELD_STEP = 5;
+
+/**
+ * One half of a player's total: a tap moves life by one, a press held half a second by five. The
+ * round sign is what shows; the whole half takes the tap.
+ */
+function LifeHalf({ sign, label, onStep }: { sign: 1 | -1; label: string; onStep: (delta: number) => void }) {
+  const { t } = useTranslation();
+  const longPress = useLongPress(() => onStep(sign * HELD_STEP));
+  const Icon = sign < 0 ? LuMinus : LuPlus;
+  return (
+    <button
+      type="button"
+      {...longPress.handlers}
+      onClick={() => {
+        if (longPress.consumeLongPress()) return;
+        onStep(sign);
+      }}
+      aria-label={label}
+      title={t('lifeCounter.holdHint')}
+      className={`life-half group/half absolute inset-y-0 flex w-1/2 items-center justify-center ${
+        sign < 0 ? 'left-0 pr-[18%]' : 'right-0 pl-[18%]'
+      }`}
+    >
+      <span className="life-sign group-hover/half:bg-surface-2">
+        <Icon aria-hidden="true" />
+      </span>
+    </button>
+  );
+}
+
+/** A player's name, renamed in place: "Player 1" means nothing at a table of four. */
+function PlayerName({ name, onRename }: { name: string; onRename: (name: string) => void }) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState<string | null>(null);
+
+  if (draft !== null) {
+    const commit = () => {
+      onRename(draft);
+      setDraft(null);
+    };
+    return (
+      <input
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- opened by the user's own click on the name
+        autoFocus
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') commit();
+          if (event.key === 'Escape') {
+            event.stopPropagation();
+            setDraft(null);
+          }
+        }}
+        aria-label={t('lifeCounter.rename', { name })}
+        maxLength={24}
+        className="life-player-name-input"
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setDraft(name)}
+      aria-label={t('lifeCounter.rename', { name })}
+      className="life-player-name group/name inline-flex items-center gap-1.5"
+    >
+      {name}
+      <LuPencil
+        className="text-xs text-fg-muted opacity-0 group-hover/name:opacity-100 group-focus-visible/name:opacity-100"
+        aria-hidden="true"
+      />
+    </button>
+  );
+}
+
 function PlayerPanel({
   player,
   game,
+  decks,
   flipped,
+  isLit,
+  starts,
   onChange
 }: {
   player: TablePlayer;
   game: TableGame;
+  decks: Deck[];
   flipped: boolean;
+  /** The draw for who starts is passing over this player. */
+  isLit: boolean;
+  starts: boolean;
   onChange: (next: TableGame) => void;
 }) {
   const { t } = useTranslation();
   const out = isOut(player);
+  const deck = decks.find(({ id }) => id === player.deckId);
+  const art = deck && resolveDeckCoverArt(deck);
+  const chooseDeck = (deckId: string) =>
+    onChange({
+      ...game,
+      players: game.players.map((other) => (other.id === player.id ? { ...other, deckId: deckId || undefined } : other))
+    });
   const opponents = game.players.filter((other) => other.id !== player.id);
   const showCommander = game.startingLife >= 40;
+  const [countersOpen, setCountersOpen] = useState(false);
+  const commanderTotal = Object.values(player.commanderDamage).reduce((sum, damage) => sum + damage, 0);
+  // With three or four players a phone shows only the totals, and this line names what is not zero.
+  const summary = [
+    { label: t('lifeCounter.poison'), value: player.poison },
+    { label: t('lifeCounter.energy'), value: player.energy },
+    { label: t('lifeCounter.commander'), value: commanderTotal }
+  ]
+    .filter(({ value }) => value > 0)
+    .map(({ label, value }) => `${label} ${value}`)
+    .join(', ');
 
   return (
     <section
       aria-label={player.name}
-      className={`relative flex min-h-0 flex-col rounded-xl border border-line bg-surface-1 p-3 ${flipped ? 'max-sm:rotate-180' : ''} ${out ? 'opacity-60' : ''}`}
+      data-counters={countersOpen || undefined}
+      data-lit={isLit || undefined}
+      data-cloth={deck ? deckCloth(deck.cards) : undefined}
+      className={`life-player ${flipped ? 'max-sm:rotate-180' : ''} ${out ? 'opacity-60' : ''}`}
     >
-      <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="font-medium text-fg">{player.name}</span>
+      {deck && art ? (
+        <div className="life-art" aria-hidden="true">
+          <img src={art} alt="" style={coverStyle(deck)} />
+        </div>
+      ) : null}
+      <div className="life-head">
+        <PlayerName name={player.name} onRename={(name) => onChange(renamePlayer(game, player.id, name))} />
+        {decks.length > 0 ? (
+          <select
+            className="life-deck"
+            value={deck?.id ?? ''}
+            onChange={(event) => chooseDeck(event.target.value)}
+            aria-label={t('lifeCounter.deckOf', { name: player.name })}
+          >
+            <option value="">{t('lifeCounter.chooseDeck')}</option>
+            {decks.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        ) : null}
+        {starts ? <span className="life-starts">{t('lifeCounter.starts')}</span> : null}
         {out ? <span className="text-danger">{t('lifeCounter.out')}</span> : null}
       </div>
 
       {/* The life total fills the panel; each half is a big tap target for -1 / +1. */}
-      <div className="relative flex flex-1 items-center justify-center py-2">
-        <button
-          type="button"
-          onClick={() => onChange(adjust(game, player.id, 'life', -1))}
-          aria-label={t('lifeCounter.loseLife', { name: player.name })}
-          className="absolute inset-y-0 left-0 w-1/2 rounded-l-lg hover:bg-surface-2 transition-colors"
-        >
-          <LuMinus className="ml-4 text-2xl text-fg-muted" aria-hidden="true" />
-        </button>
-        {/* Above the two halves: their hover fill (sticky after a tap on touch screens) painted
-            over the number. */}
-        <span
-          className="pointer-events-none relative z-10 select-none font-serif text-7xl font-semibold text-fg"
-          aria-live="polite"
-        >
-          {player.life}
-        </span>
-        <button
-          type="button"
-          onClick={() => onChange(adjust(game, player.id, 'life', 1))}
-          aria-label={t('lifeCounter.gainLife', { name: player.name })}
-          className="absolute inset-y-0 right-0 flex w-1/2 items-center justify-end rounded-r-lg hover:bg-surface-2 transition-colors"
-        >
-          <LuPlus className="mr-4 text-2xl text-fg-muted" aria-hidden="true" />
-        </button>
+      <div className="life-score relative flex flex-1 items-center justify-center py-2">
+        {/* No fill on the halves: one painted under half the number split it in two (and
+            stuck after a tap on touch screens). The sign fills instead. */}
+        <LifeHalf
+          sign={-1}
+          label={t('lifeCounter.loseLife', { name: player.name })}
+          onStep={(delta) => onChange(adjust(game, player.id, 'life', delta))}
+        />
+        <LifeFigure life={player.life} className="life-total pointer-events-none relative z-10 select-none" />
+        <LifeHalf
+          sign={1}
+          label={t('lifeCounter.gainLife', { name: player.name })}
+          onStep={(delta) => onChange(adjust(game, player.id, 'life', delta))}
+        />
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+      <button
+        type="button"
+        className="life-counters-toggle"
+        aria-expanded={countersOpen}
+        onClick={() => setCountersOpen((open) => !open)}
+      >
+        {summary || t('lifeCounter.counters')}
+        <LuChevronRight aria-hidden="true" className={countersOpen ? '-rotate-90' : 'rotate-90'} />
+      </button>
+      <div className="life-counters flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         {(['poison', 'energy'] as const).map((counter) => (
           <div key={counter} className="flex items-center gap-1.5">
             <StepButton
@@ -121,15 +256,15 @@ function PlayerPanel({
       </div>
 
       {showCommander ? (
-        <div className="mt-2 flex flex-wrap gap-2 text-xs">
+        <div className="life-counters mt-2 flex flex-wrap gap-2 text-xs">
           {opponents.map((opponent) => (
-            <div key={opponent.id} className="flex items-center gap-1 rounded-md border border-line px-1.5 py-1">
+            <div key={opponent.id} className="flex items-center rounded-md border border-line pl-2">
               <span className="text-fg-muted">{t('lifeCounter.commanderFrom', { name: opponent.name })}</span>
               <button
                 type="button"
                 onClick={() => onChange(adjustCommanderDamage(game, player.id, opponent.id, -1))}
                 aria-label={t('lifeCounter.removeCommanderDamage', { name: player.name, source: opponent.name })}
-                className="px-1 text-fg-secondary hover:text-fg"
+                className="commander-step"
               >
                 <LuMinus aria-hidden="true" />
               </button>
@@ -138,7 +273,7 @@ function PlayerPanel({
                 type="button"
                 onClick={() => onChange(adjustCommanderDamage(game, player.id, opponent.id, 1))}
                 aria-label={t('lifeCounter.addCommanderDamage', { name: player.name, source: opponent.name })}
-                className="px-1 text-fg-secondary hover:text-fg"
+                className="commander-step"
               >
                 <LuPlus aria-hidden="true" />
               </button>
@@ -150,8 +285,43 @@ function PlayerPanel({
   );
 }
 
+/** The latest runs of life changes, newest first, folded under the plaques. */
+function LifeHistory({ game }: { game: TableGame }) {
+  const { t } = useTranslation();
+  const entries = [...(game.history ?? [])].reverse();
+  const nameOf = (id: number) => game.players.find((player) => player.id === id)?.name ?? '';
+  return (
+    <details className="life-history">
+      <summary>
+        <LuChevronRight aria-hidden="true" className="life-history-mark" />
+        {t('lifeCounter.history')}
+      </summary>
+      {entries.length === 0 ? (
+        <p className="life-history-empty">{t('lifeCounter.historyEmpty')}</p>
+      ) : (
+        <ol>
+          {entries.map((entry, index) => {
+            const delta = entry.to - entry.from;
+            return (
+              <li key={`${entry.playerId}-${index}`}>
+                {t('lifeCounter.historyEntry', {
+                  name: nameOf(entry.playerId),
+                  from: entry.from,
+                  to: entry.to,
+                  delta: delta < 0 ? `−${Math.abs(delta)}` : `+${delta}`
+                })}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </details>
+  );
+}
+
 /**
- * Table mode: a life counter for 2 to 4 players, with poison, energy and commander damage,
+ * Table mode, on the playmat: the felt, each player a parchment plaque in the book's double gilt
+ * rule, the totals in gilt. A life counter for 2 to 4 players, with poison, energy and commander damage,
  * that keeps the screen awake while open. The game is kept locally, so closing the counter by
  * accident does not lose it.
  */
@@ -175,8 +345,21 @@ function LifeCounter({ onClose }: LifeCounterProps) {
   // total, so it waits for a yes; before anything has moved it just happens.
   const [pendingRestart, setPendingRestart] = useState<{ playerCount: number; startingLife: number } | null>(null);
 
+  const draw = useStarterDraw(game.players.map(({ id }) => id));
+  const starter = game.players.find(({ id }) => id === draw.starterId);
+
+  const decks = useLiveQuery(() => db.decks.orderBy('createdAt').reverse().toArray(), []) ?? [];
+
   const restart = (playerCount: number, startingLife: number) => {
-    setGame(newGame(playerCount, startingLife, playerName));
+    draw.clear();
+    // The next game is played with the same decks.
+    setGame((previous) => {
+      const next = newGame(playerCount, startingLife, playerName);
+      return {
+        ...next,
+        players: next.players.map((player, index) => ({ ...player, deckId: previous.players[index]?.deckId }))
+      };
+    });
     setPendingRestart(null);
   };
 
@@ -191,16 +374,16 @@ function LifeCounter({ onClose }: LifeCounterProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="life-counter-title"
-      className="fixed inset-0 z-[var(--z-modal)] flex flex-col gap-3 bg-surface-0 p-3 sm:p-4"
+      className="life-counter fixed inset-0 z-[var(--z-modal)] flex flex-col gap-3 p-3 sm:p-4"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
-          <h2 id="life-counter-title" className="font-serif text-xl font-semibold text-fg">
+          <h2 id="life-counter-title" className="font-display text-xl text-on-chrome">
             {t('lifeCounter.title')}
           </h2>
           {/* On a phone the close sits beside the title; from sm up it ends the controls row. */}
           <div className="sm:hidden">
-            <button type="button" className="ghost-button px-2" onClick={onClose} aria-label={t('common.close')}>
+            <button type="button" className="life-counter-close" onClick={onClose} aria-label={t('common.close')}>
               <LuX aria-hidden="true" />
             </button>
           </div>
@@ -238,13 +421,20 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             <LuRotateCcw aria-hidden="true" />
             {t('lifeCounter.newGame')}
           </button>
+          <button type="button" className="secondary-button" onClick={draw.run} disabled={draw.isRunning}>
+            <LuDices aria-hidden="true" />
+            {t('lifeCounter.drawStarter')}
+          </button>
+          <span className="sr-only" role="status">
+            {starter ? t('lifeCounter.starterIs', { name: starter.name }) : ''}
+          </span>
           <div className="hidden sm:block">
-            <button type="button" className="ghost-button px-2" onClick={onClose} aria-label={t('common.close')}>
+            <button type="button" className="life-counter-close" onClick={onClose} aria-label={t('common.close')}>
               <LuX aria-hidden="true" />
             </button>
           </div>
         </div>
-      </header>
+      </div>
 
       {pendingRestart ? (
         <div
@@ -269,21 +459,29 @@ function LifeCounter({ onClose }: LifeCounterProps) {
       ) : null}
 
       <div
-        className={`grid min-h-0 flex-1 gap-3 ${game.players.length === 2 ? 'grid-rows-2 sm:grid-rows-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}
+        // The margin and padding cancel out: they keep the plaques' outline inside the scroll box.
+        className="life-grid -m-1 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-1 sm:grid-cols-2"
+        data-many={game.players.length > 2 || undefined}
+        data-players={game.players.length}
       >
         {game.players.map((player, index) => (
           <PlayerPanel
             key={player.id}
             player={player}
             game={game}
+            decks={decks}
             // Face to face on a phone: the first player's panel reads from the other side.
             flipped={game.players.length === 2 && index === 0}
-            onChange={setGame}
+            isLit={draw.litId === player.id}
+            starts={draw.starterId === player.id}
+            onChange={(next) => setGame((previous) => withLifeHistory(previous, next))}
           />
         ))}
       </div>
 
-      {!keepsScreenOn ? <p className="text-xs text-fg-muted">{t('lifeCounter.noWakeLock')}</p> : null}
+      <LifeHistory game={game} />
+
+      {!keepsScreenOn ? <p className="text-xs text-on-chrome-muted">{t('lifeCounter.noWakeLock')}</p> : null}
     </div>
   );
 }

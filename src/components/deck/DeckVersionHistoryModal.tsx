@@ -6,6 +6,7 @@ import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { listDeckVersions, deleteDeckVersion } from '../../services/deckVersionService';
 import { diffDeckVersions, DeckVersionChange, DeckVersionChangeType } from '../../utils/deckVersionDiff';
+import { formatMoment } from '../../utils/numberFormat';
 
 interface DeckVersionHistoryModalProps {
   deck: Deck;
@@ -92,7 +93,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
       >
         <div className="flex items-center justify-between mb-1">
           <h3 id="deck-history-title" className="modal-title">
-            <LuHistory className="text-accent" />
+            <LuHistory aria-hidden="true" />
             {t('deck.versionHistory')}
           </h3>
           <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>
@@ -114,9 +115,9 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                   <div className="flex items-center justify-between gap-2 p-2.5">
                     <div className="min-w-0">
                       <span className="block text-xs font-semibold text-fg truncate">
-                        {new Date(version.createdAt).toLocaleString()}
+                        {formatMoment(version.createdAt)}
                       </span>
-                      <span className="block text-[11px] text-fg-muted">
+                      <span className="block text-xs text-fg-muted">
                         {t('deck.versionCards', { n: version.cards.length })}
                       </span>
                     </div>
@@ -128,7 +129,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                         className="min-h-11 sm:min-h-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-fg-secondary hover:bg-surface-2 text-xs font-semibold transition cursor-pointer"
                       >
                         {t('deck.versionChanges')}
-                        <LuChevronDown className={`text-[11px] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                        <LuChevronDown className={`text-xs transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                       </button>
                       <button
                         type="button"
@@ -152,21 +153,21 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                   {isOpen && (
                     <div className="border-t border-line p-2.5">
                       {changes === null ? (
-                        <p className="text-[11px] text-fg-muted">{t('deck.versionFirst')}</p>
+                        <p className="text-xs text-fg-muted">{t('deck.versionFirst')}</p>
                       ) : changes.length === 0 ? (
-                        <p className="text-[11px] text-fg-muted">{t('deck.versionNoChanges')}</p>
+                        <p className="text-xs text-fg-muted">{t('deck.versionNoChanges')}</p>
                       ) : (
                         <ul className="space-y-1 max-h-56 overflow-y-auto pr-1">
                           {changes.map((change, index) => (
                             <li
                               key={`${change.type}-${change.name}-${index}`}
-                              className="flex items-center justify-between gap-2 text-[11px]"
+                              className="flex items-center justify-between gap-2 text-xs"
                             >
                               <span className="truncate">
                                 <span className={`font-semibold ${CHANGE_TONE[change.type]}`}>
                                   {t(CHANGE_LABEL_KEY[change.type])}
                                 </span>
-                                <span className="text-fg-secondary"> — {change.name}</span>
+                                <span className="text-fg-secondary">: {change.name}</span>
                               </span>
                               <span className="tabular-nums text-fg-muted shrink-0">{changeDetail(change)}</span>
                             </li>

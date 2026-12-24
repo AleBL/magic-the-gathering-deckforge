@@ -5,13 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { LuLayers, LuPackageOpen, LuSearch } from 'react-icons/lu';
 import { AppTab } from '../../types';
 import Header from './Header';
-import OfflineIndicator from '../ui/OfflineIndicator';
 import ToastStack from '../ui/Toast';
 import CustomDialog from '../ui/CustomDialog';
 import CommandPalette from '../ui/CommandPalette';
 import AppShortcutsOverlay from '../ui/AppShortcutsOverlay';
 import useDarkMode from '../../hooks/useDarkMode';
-import { useDeckStore } from '../../store/useDeckStore';
 import useDialog from '../../hooks/useDialog';
 import { useShortcutHandler } from '../../hooks/useShortcutHandler';
 import { ToastItem } from '../../types/Toast';
@@ -61,26 +59,28 @@ export default function RootLayout({
     { layer: 'app' }
   );
 
-  const editingDeck = useDeckStore((state) => state.editingDeck);
-  const cancelEdit = useDeckStore((state) => state.cancelEdit);
   const [isLifeCounterOpen, setIsLifeCounterOpen] = useState(false);
 
   useEffect(() => onAppEvent(APP_EVENTS.openLifeCounter, () => setIsLifeCounterOpen(true)), []);
 
   return (
     <div className="page-container">
+      {/* The first stop for Tab: past the header's tabs and menu to the page itself. */}
+      <a href="#main-content" className="skip-link">
+        {t('common.skipToContent')}
+      </a>
       {isLifeCounterOpen ? <LifeCounter onClose={() => setIsLifeCounterOpen(false)} /> : null}
-      {!isOnline && <OfflineIndicator />}
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        editingDeck={editingDeck}
-        onCancelEdit={cancelEdit}
+        isOnline={isOnline}
         isDarkMode={isDarkMode}
         setIsDarkMode={setIsDarkMode}
       />
 
-      <main className="main-content">{children}</main>
+      <main id="main-content" tabIndex={-1} className="main-content">
+        {children}
+      </main>
 
       <nav className="bottom-tab-bar" aria-label={t('common.mainNavigation')}>
         <button

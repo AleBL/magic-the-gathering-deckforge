@@ -9,17 +9,67 @@
    ─────────────────────────────────────────────────────────── */
 
 .deck-content-tab-bar {
-  @apply flex flex-wrap border-b border-line mb-4 text-sm gap-4 select-none;
+  @apply mb-5 select-none;
+  container-type: inline-size;
 }
 
-/* A text tab on a hairline: the active one takes the ink colour and a 2px rule
-   in the brass accent, the rest stay secondary. */
+.deck-content-tab-row {
+  @apply flex items-end justify-between gap-x-4 border-b-2 border-gilt;
+}
+
+.deck-content-tab-list {
+  @apply flex gap-1.5;
+}
+
+/* The zones at the end of the tabs' row: a second choice, so quiet pills rather than more tabs. */
+.deck-zone-slot {
+  @apply min-w-0 self-center pb-1 empty:hidden;
+}
+
+.deck-zone-slot .zone-divider {
+  @apply mb-0 min-h-9 rounded-lg border border-transparent bg-transparent px-3 py-1;
+}
+
+.deck-zone-slot .zone-divider:hover {
+  @apply bg-surface-2;
+}
+
+.deck-zone-slot .zone-divider-active,
+.deck-zone-slot .zone-divider-active:hover {
+  @apply border-select bg-select-soft;
+}
+
+.deck-zone-slot .zone-divider .zone-divider-count {
+  @apply min-w-0 bg-transparent px-0 font-semibold text-gilt;
+}
+
+/* Where both do not fit, the zones take the line under the tabs' rule. */
+@container (max-width: 43rem) {
+  .deck-content-tab-row {
+    @apply flex-wrap border-b-0;
+  }
+
+  .deck-content-tab-list {
+    @apply basis-full border-b-2 border-gilt;
+  }
+
+  .deck-zone-slot {
+    @apply mt-2.5 basis-full pb-0;
+  }
+}
+
+/* The deck's pages as folder tabs on a gilt rule: the open one is the page's own colour, edged in
+   gilt, and covers the rule under it. As text over a hairline they did not read as tabs. */
 .deck-content-tab {
-  @apply relative -mb-px py-2 min-h-11 sm:min-h-0 whitespace-nowrap border-b-2 border-transparent flex items-center gap-1.5 cursor-pointer text-fg-secondary hover:text-fg transition-colors duration-150;
+  @apply relative min-h-11 px-3.5 sm:px-5.5 py-2 whitespace-nowrap rounded-t-lg border-2 border-b-0 border-transparent bg-surface-2 flex items-center gap-2 cursor-pointer text-[length:calc(17px*var(--text-k,1))] font-medium text-fg-secondary hover:text-fg transition-colors duration-150;
 }
 
 .deck-content-tab-active {
-  @apply border-accent text-fg font-medium;
+  @apply -mb-0.5 border-gilt bg-surface-1 text-fg font-semibold;
+}
+
+.deck-content-tab-active svg {
+  @apply text-accent;
 }
 
 /* ── Option Toggle Button (View Mode / Group By / Sort By) ──
@@ -30,17 +80,18 @@
   @apply flex flex-col items-center justify-center py-2.5 rounded-xl border transition cursor-pointer gap-1.5 bg-surface-1 border-line text-fg-secondary hover:text-fg hover:bg-surface-2 hover:border-line-strong font-semibold shadow-sm;
 }
 
+/* Selected, in the book's one selection look: the sea-green tint and edge. */
 .option-toggle-btn-active {
-  @apply bg-surface-3 border-accent text-fg shadow-md font-semibold scale-[1.02];
+  @apply bg-select-soft border-select text-fg font-semibold;
 }
 
 /* Compact variant for Group By and Sort By (smaller padding) */
 .option-toggle-btn-compact {
-  @apply py-2 px-1 text-[11px] truncate font-semibold rounded-xl border transition cursor-pointer text-center bg-surface-1 border-line text-fg-secondary hover:text-fg hover:bg-surface-2 hover:border-line-strong shadow-sm;
+  @apply py-2 px-1 text-xs truncate font-semibold rounded-xl border transition cursor-pointer text-center bg-surface-1 border-line text-fg-secondary hover:text-fg hover:bg-surface-2 hover:border-line-strong shadow-sm;
 }
 
 .option-toggle-btn-compact-active {
-  @apply bg-surface-3 border-accent text-fg shadow-md scale-[1.02];
+  @apply bg-select-soft border-select text-fg;
 }
 
 /* ── Display Settings Trigger Button ────────────────────────
@@ -67,82 +118,26 @@
 
 .display-settings-dropdown {
   /* w-80: at w-72 the three sort options were 80px each and "Valor de mana" lost its end. */
-  @apply absolute right-0 mt-2 w-80 rounded-2xl border border-line p-4 space-y-4;
-  background-color: var(--glass-fill-light);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+  @apply absolute right-0 mt-2 w-80 rounded-2xl border border-line p-4 space-y-4 bg-surface-1;
   box-shadow: var(--shadow-2xl);
   z-index: var(--z-dropdown);
   animation: dropdownEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-html.dark .display-settings-dropdown {
-  background-color: var(--glass-fill-dark);
-}
-
 .display-settings-section-label {
-  @apply text-[11px] font-semibold text-fg-muted block;
+  @apply text-xs font-semibold text-fg-muted block;
 }
 
 /* ── Empty Deck State ───────────────────────────────────────
    Shown in DeckPreview when currentDeck is empty
    ─────────────────────────────────────────────────────────── */
 
-/* ── Deck Manager: Info Tooltip ─────────────────────────────
-   The lightbulb tooltip next to the "Deck Manager" title
-   ─────────────────────────────────────────────────────────── */
-
-.manager-info-tooltip-trigger {
-  @apply relative inline-flex items-center ml-1;
-}
-
-.manager-info-tooltip-btn {
-  /* relative + .touch-hitarea (utilities.css) widen the tap box to 44px on
-     touch layouts without growing the small inline glyph */
-  @apply relative touch-hitarea text-gray-400 hover:text-warning transition-colors p-1 cursor-pointer;
-}
-
-.manager-info-tooltip-panel {
-  @apply absolute left-1/2 md:left-0 top-full mt-2 w-72 p-3 bg-slate-900 dark:bg-slate-950 text-white text-xs rounded-lg shadow-xl border border-slate-700 dark:border-slate-800 opacity-0 pointer-events-none group-hover/tooltip:opacity-100 transition duration-300 transform translate-y-1 group-hover/tooltip:translate-y-0 -translate-x-1/2 md:translate-x-0;
-  z-index: var(--z-dropdown);
-}
-
-/* ── Deck Manager: Import/Export Dropdown ───────────────────
-   The floating menu for import/export actions
-   ─────────────────────────────────────────────────────────── */
-
-.import-export-dropdown {
-  @apply absolute right-0 mt-1 w-60 rounded-xl py-1.5 border border-line;
-  background-color: var(--glass-fill-light);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  box-shadow: var(--shadow-lg);
-  z-index: var(--z-dropdown);
-  animation: dropdownEnter 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-html.dark .import-export-dropdown {
-  background-color: var(--glass-fill-dark);
-}
-
-.import-export-dropdown-section {
-  @apply px-3 pt-2 pb-1 text-[11px] font-semibold text-fg-muted;
-}
-
-.import-export-dropdown-divider {
-  @apply h-px bg-surface-2 my-1;
-}
-
-.import-export-dropdown-item {
-  @apply w-full text-left px-4 py-2 text-xs font-semibold text-fg-secondary hover:bg-surface-2 transition-colors flex items-center gap-2 cursor-pointer;
-}
-
 /* ── Deck Preview: Zone tabs row ────────────────────────────
-   The row containing DeckZoneTabs + display settings
+   The rule the zone dividers stand on (DeckZoneTabs)
    ─────────────────────────────────────────────────────────── */
 
 .deck-zone-row {
-  @apply flex flex-wrap items-center justify-between mb-4 pb-2 border-b border-line gap-2;
+  @apply flex flex-wrap items-end justify-between mb-4 border-b border-line-strong gap-2;
 }
 
 /* ── Unsaved Deck Warning Chip ──────────────────────────────
@@ -151,14 +146,6 @@ html.dark .import-export-dropdown {
 
 .unsaved-deck-chip {
   @apply bg-surface-2 text-fg-secondary border border-line px-2.5 py-0.5 rounded-full text-xs mt-1.5 inline-flex items-center gap-1;
-}
-
-/* ── Active Editing Mode Badge ──────────────────────────────
-   The pulsing "Active Editing Mode" indicator
-   ─────────────────────────────────────────────────────────── */
-
-.editing-mode-badge {
-  @apply inline-flex items-center gap-1.5 bg-warning-soft border border-warning/40 text-warning px-2 py-0.5 rounded-full text-[11px] font-semibold;
 }
 
 /* ─── Deck List Item ─────────────────────────────────────── */
@@ -172,14 +159,15 @@ html.dark .import-export-dropdown {
   @apply shrink-0 inline-block w-2 h-2 bg-warning rounded-full;
 }
 
+/* Wraps rather than clipping: the format stamp is the row's verdict and always reads whole. */
 .deck-list-item-meta {
-  @apply flex flex-nowrap items-center gap-x-2 mt-0.5 overflow-hidden whitespace-nowrap;
+  @apply flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1 whitespace-nowrap;
 }
 
 /* ─── Export dialog option rows ────────────────────────────────── */
 
 .export-option {
-  @apply flex w-full items-center gap-3 rounded-xl border border-line bg-surface-1 p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent-soft active:scale-[0.99] dark:hover:bg-slate-700;
+  @apply flex w-full items-center gap-3 rounded-xl border border-line bg-surface-1 p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent-soft active:scale-[0.99];
 }
 
 .export-option-icon {
@@ -213,8 +201,31 @@ html.dark .import-export-dropdown {
   @apply flex h-full w-full items-center justify-center text-base text-fg-muted;
 }
 
+/* Two lines, not one: a single line cut a deck's name before the part that tells
+   it apart from its neighbours. */
 .deck-box-title-compact {
-  @apply truncate text-sm font-medium text-fg;
+  @apply line-clamp-2 break-words text-[length:calc(16px*var(--text-k,1))] font-medium leading-snug text-fg;
+}
+
+/* The deck's name is the entry's button; its hit area covers the whole entry, and the entry
+   shows its focus ring. The more-actions button stays above it. */
+.deck-box-open {
+  @apply cursor-pointer outline-none;
+}
+
+.deck-box-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.deck-box:has(.deck-box-open:focus-visible) {
+  @apply ring-2 ring-focus;
+}
+
+.deck-box-menu {
+  z-index: 1;
 }
 
 /* ─── Deck Edit Workspace (Arena two-pane editor) ──────────────── */
@@ -224,23 +235,31 @@ html.dark .import-export-dropdown {
 }
 
 .deck-edit-mobile-tabs {
-  /* md:hidden lives inside the rule (not just on the JSX) so its media block
-     wins over this class's own `display:grid` at >=md regardless of CSS order. */
-  @apply grid grid-cols-2 gap-2 md:hidden;
+  /* lg:hidden lives inside the rule (not just on the JSX) so its media block
+     wins over this class's own `display:grid` at >=lg regardless of CSS order.
+     Two panes start at lg: at 820 they left the search field its icon alone and the
+     commander row "Atraxa, Prae…", so a tablet gets the phone's switch, full width. */
+  @apply flex gap-2 lg:hidden;
+}
+
+.deck-edit-mobile-tabs > [aria-pressed] {
+  @apply min-w-0 flex-1;
 }
 
 .deck-edit-mobile-tab {
   @apply flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface-1 text-sm font-semibold text-fg-secondary transition;
 }
 
+/* The open pane is a selection, not an action: sea green, so the vermilion Search button
+   under it stays the one action on the screen. */
 .deck-edit-mobile-tab-active {
-  @apply border-accent/50 bg-primary text-on-primary shadow-sm;
+  @apply border-select bg-select-soft text-fg;
 }
 
 .deck-edit-panes {
   /* Right (deck) column grows on larger screens so the current deck is easier
      to read, while search keeps the flexible remainder. */
-  @apply grid min-h-0 flex-1 grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(340px,440px)] lg:grid-cols-[minmax(0,1fr)_minmax(400px,520px)] xl:grid-cols-[minmax(0,1fr)_minmax(440px,600px)];
+  @apply grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] xl:grid-cols-[minmax(0,1fr)_minmax(440px,600px)];
 }
 
 /* Holds the (h-full) card search: clip its sticky header to the rounded pane. */
@@ -251,6 +270,54 @@ html.dark .import-export-dropdown {
 /* Holds the deck preview/editor; scrolls independently of the search results. */
 .deck-edit-pane-deck {
   @apply min-h-0 min-w-0 overflow-auto rounded-xl transition duration-200;
+}
+
+/* From lg the editor is the book's spread, as the deck manager is: the search on the darker left
+   page, the deck on the right, the gilt spine between them, and no framed panels inside. It
+   used to fall back to rounded cards on the page, the one place the work happens. */
+@media (min-width: 1024px) {
+  .deck-edit-workspace {
+    gap: 0;
+    padding: 0;
+  }
+
+  .deck-edit-panes {
+    gap: 0;
+  }
+
+  .deck-edit-pane-search {
+    border: 0;
+    border-right: 2px solid var(--color-gilt);
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--color-surface-0);
+    padding: 0.5rem 1rem 0;
+  }
+
+  .deck-edit-pane-deck {
+    border-radius: 0;
+    background: var(--color-surface-1);
+    padding: 0.75rem 1.25rem 0;
+  }
+
+  .deck-edit-pane-deck .deck-preview-section {
+    background: transparent;
+    border-color: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  /* The pane scrolls inside its padding: the pinned header paints the band above itself, as the
+     spread's right page does, or the list shows through it. */
+  .deck-edit-pane-deck .panel-header-sticky::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 0.75rem;
+    background: var(--color-surface-1);
+  }
 }
 
 /* Highlight while a searched card is being dragged over the deck side. */
@@ -284,7 +351,7 @@ html.dark .import-export-dropdown {
 }
 
 .modal-header {
-  @apply flex items-center justify-between px-6 py-4 border-b border-line bg-surface-2;
+  @apply flex items-center justify-between gap-3 px-6 py-4 border-b border-line;
 }
 
 .modal-close-btn {
@@ -322,22 +389,2289 @@ html.dark .import-export-dropdown {
   max-height: 97dvh;
 }
 
-/* ── Token Modal Specific ─────────────────────────────────────── */
-
-.token-card-wrapper {
-  @apply border rounded-xl p-3 flex flex-col justify-between items-center text-center cursor-pointer transition duration-300 hover:shadow-lg;
-}
-
-.token-card-add-btn {
-  @apply mt-3 w-full justify-center bg-accent-soft text-accent border border-line-strong hover:bg-surface-3 hover:text-fg rounded-lg py-1 text-[11px] font-semibold transition flex items-center gap-1 shadow-sm;
-}
-
 /* Stat panels (budget / deck doctor / mana base) share one tile + label treatment.
    Repeated verbatim across all three before this. */
+/* A figure under a gilt hairline: its label, then the value in Cinzel numerals (the markup adds
+   `font-display` and the colour, gilt unless the value is a warning). */
+/* The value sits at the foot, so a label on two lines leaves the row's numbers level. */
 .stat-tile {
-  @apply bg-surface-2 p-2.5 rounded-lg;
+  @apply flex flex-col pt-1.5 border-t border-gilt/45;
+}
+
+.stat-tile-grid {
+  @apply grid gap-x-3 gap-y-3;
+  grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr));
 }
 
 .stat-tile-label {
-  @apply text-[11px] text-fg-muted block font-semibold;
+  @apply text-xs text-fg-muted block font-medium;
+}
+
+.stat-tile-value {
+  @apply block mt-auto pt-0.5 text-2xl leading-tight;
+}
+
+/* ─── Grimório: the book, its titles, rules and bookmarks ───────
+   The world on a working screen: the open deck as the right-hand page of a book whose
+   contents are on the left, Cinzel capitals for titles and section names, gilt rules and
+   counts, the wordmark and the deck's title in Cinzel Decorative, and the book's own serif for
+   the names in its lists. */
+
+/* Titles and counts take their faces at 700. This is the one rule in the app that sets a
+   weight above 600. */
+.font-display,
+.font-decor,
+.app-brand-title,
+.deck-title,
+.section-label,
+.section-count,
+.modal-title,
+.palette-group {
+  font-weight: 700;
+}
+
+.font-display,
+.section-label,
+.section-count,
+.format-chip {
+  font-family: var(--font-display);
+}
+
+.font-decor,
+.app-brand-title,
+.deck-title {
+  font-family: var(--font-decor);
+}
+
+/* The book's text: deck names in the contents and card names in the list. */
+.deck-box-title-compact,
+.deck-card-name {
+  font-family: var(--font-book);
+}
+
+/* A card's quantity, in the gilt numerals of the section counts. A banned card keeps its
+   danger colour: only the ordinary quantity (text-fg-secondary) turns gilt. */
+.deck-card-qty {
+  font-family: var(--font-display);
+}
+
+.deck-card-qty.text-fg-secondary {
+  color: var(--color-gilt);
+}
+
+/* Card names read at body size in the book's face. */
+.deck-card-name {
+  font-size: 1rem;
+}
+
+/* Alegreya and Alegreya Sans have short lowercase letters: at the same px they read about a
+   tenth smaller than the faces before them, and the small labels were hard to read. Their
+   x-height is set to half the font size; Cinzel's capitals, which have no lowercase to
+   measure, keep their own size. */
+body {
+  font-size-adjust: 0.5;
+  /* Alegreya Sans draws old-style figures, where a 0 reads as an o and counts sink below the
+     line. A feature setting rather than font-variant-numeric, so tabular-nums still adds on. */
+  font-feature-settings: 'lnum' 1;
+}
+
+.font-display,
+.font-decor,
+.app-brand-title,
+.deck-title,
+.section-label,
+.section-count,
+.format-chip,
+.deck-card-qty {
+  font-size-adjust: none;
+}
+
+/* Cinzel and Alegreya draw old-style figures by default, where "01" reads as "OI": numbers in
+   the book's faces stand on the line, and line up. */
+.font-display,
+.font-decor,
+.app-brand-title,
+.deck-title,
+.section-label,
+.section-count,
+.format-chip,
+.deck-box-title-compact,
+.deck-card-name,
+.deck-card-qty {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* The rail's name, search and tag filter, pinned from lg up while the decks scroll under them;
+   on the book's left page they take that page's colour. */
+.deck-list-pinned {
+  @apply lg:sticky lg:top-0 lg:z-[var(--z-raised)] lg:bg-surface-1;
+}
+
+@media (min-width: 1024px) {
+  /* A gilt rule under the pinned row: an entry scrolling beneath it meets the edge of the
+     page's heading, not a cut through its text. Only on the contents page: the all-decks
+     dialog opens from inside the spread and keeps its own surface. */
+  .book-spread .deck-list-column .deck-list-pinned {
+    background: var(--color-surface-0);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-gilt) 55%, transparent);
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+  }
+
+  /* Scrolling an entry into view leaves it below the pinned row, never under it. */
+  .book-spread .deck-box {
+    scroll-margin-top: 7.5rem;
+  }
+}
+
+/* The open deck outranks the page title above it. */
+.deck-title {
+  @apply text-[24px] lg:text-[32px] leading-[1.15] text-fg;
+}
+
+/* A saved deck's name keeps to one line beside its actions; its format and size sit under it. */
+.deck-title-line {
+  @apply line-clamp-2 xl:line-clamp-1 xl:text-deck-name;
+}
+
+/* Below xl the actions leave the name less room: it takes two lines at a smaller size rather
+   than ending as "03 · …". */
+@media (max-width: 1279px) {
+  .deck-title-line {
+    font-size: var(--text-deck-name-narrow);
+    line-height: 1.2;
+  }
+}
+
+/* A section: its name in vermilion capitals, a gilt rule running to its count. */
+.deck-group-heading {
+  @apply flex items-center gap-3 py-1;
+}
+
+.deck-group-heading::after {
+  content: '';
+  order: 1;
+  flex: 1;
+  height: 1px;
+  background: var(--color-gilt);
+  opacity: 0.55;
+}
+
+.section-label {
+  @apply text-lg leading-snug tracking-[0.04em] text-accent;
+}
+
+.section-count {
+  @apply order-2 text-xl leading-none text-gilt;
+}
+
+/* A smaller section heading for the card sheet, the filters' groups and the game log: the name
+   in vermilion capitals and a gilt rule running out to the right. */
+.rule-heading {
+  @apply flex items-center gap-2.5 text-[length:calc(16px*var(--text-k,1))] leading-tight tracking-[0.05em] text-accent;
+}
+
+.rule-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-gilt);
+  opacity: 0.55;
+}
+
+/* A card's facts as ruled entries on dotted lines, like the book's contents. */
+.card-facts > dt,
+.card-facts > dd {
+  @apply py-1.5 border-b border-dotted border-line-strong;
+}
+
+/* The playtest hand held as a fan: each card turns a little and drops with its distance from
+   the middle (--fan-offset, set per card). The one under the pointer or focus rises along its own
+   tilt and keeps the ground it left (::before): straightened, its edge slipped from under the
+   pointer and the card trembled. The turn and the drop stop growing past the fourth card out. */
+.playtest-fan-slot {
+  --fan-turn: clamp(-12deg, calc(var(--fan-offset, 0) * 3.5deg), 12deg);
+  --fan-drop: calc(min(var(--fan-offset, 0) * var(--fan-offset, 0), 9) * 2.5px);
+  position: relative;
+  margin-inline: -10px;
+  transform: translateY(calc(var(--fan-drop) + var(--fan-rise, 0px))) rotate(var(--fan-turn))
+    translateY(var(--fan-lift, 0px));
+  transform-origin: 50% 130%;
+  transition: transform 220ms var(--ease-out);
+}
+
+.playtest-fan-slot:hover,
+.playtest-fan-slot:focus-within {
+  --fan-lift: -16px;
+  z-index: 5;
+}
+
+.playtest-fan-slot:hover::before {
+  content: '';
+  position: absolute;
+  inset: 0 -5px -22px;
+}
+
+/* A card the mana on the table pays for stands out of the fan, edged in gilt. */
+.playtest-fan-slot[data-castable] {
+  --fan-rise: -12px;
+}
+
+.playtest-fan-slot[data-castable] [role='button'] {
+  @apply border-gilt;
+  outline: 2px solid var(--color-gilt);
+  outline-offset: 1px;
+}
+
+.playtest-mana {
+  @apply flex items-center gap-1.5 text-sm text-fg-secondary;
+}
+
+.playtest-mana .playtest-count {
+  @apply text-xl leading-none;
+}
+
+.playtest-mana img {
+  @apply h-5 w-5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playtest-fan-slot {
+    transition: none;
+  }
+}
+
+/* The format verdict as a gilt-ruled tag in small capitals. */
+.format-chip {
+  @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border border-gilt/50 px-1.5 text-[length:calc(14px*var(--text-k,1))] font-semibold leading-5 tracking-[0.03em] text-fg;
+}
+
+.format-chip svg {
+  stroke-width: 3;
+}
+
+.format-chip-pass svg {
+  @apply text-success;
+}
+
+.format-chip-fail svg {
+  @apply text-danger;
+}
+
+.format-chip-large {
+  @apply gap-1.5 px-2.5 py-0.5 text-sm;
+}
+
+.format-chip-large.format-chip-pass {
+  @apply border-success/60 bg-success-soft;
+}
+
+.format-chip-large.format-chip-fail {
+  @apply border-danger/60 bg-danger-soft;
+}
+
+/* Deck zones as bookmarks on the page: the open one takes the page's colour, a rubric edge on
+   its top and sides, and covers the rule below. */
+.zone-divider {
+  @apply relative -mb-px inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-md border border-b-0 border-transparent bg-surface-2 px-3.5 py-2 text-xs font-semibold text-fg-secondary transition-colors duration-150 hover:text-fg sm:min-h-0;
+}
+
+.zone-divider-active {
+  @apply border-select bg-surface-1 text-fg;
+}
+
+/* The collection's owned / wishlist tabs: the same dividers, a size up. */
+.zone-divider.collection-view-tab {
+  @apply px-4 py-2.5 text-sm;
+}
+
+/* The collection's totals read as one line of text, the figures in gilt, a gilt point between. */
+@media (min-width: 640px) {
+  .collection-stat + .collection-stat::before {
+    content: '·' / '';
+    margin-inline: 0.1rem 0.55rem;
+    font-size: 1.375rem;
+    line-height: 1;
+    color: var(--color-gilt);
+  }
+}
+
+.zone-divider-count {
+  @apply inline-grid min-w-6 place-items-center rounded-sm bg-surface-3 px-1.5 text-xs leading-5 text-fg-secondary;
+}
+
+.zone-divider-active .zone-divider-count {
+  @apply bg-gilt text-surface-1;
+}
+
+/* How many filters are set, on the advanced filters button: a count, so in gilt. */
+.filter-count {
+  @apply inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-gilt px-1.5 text-[length:calc(14px*var(--text-k,1))] font-semibold leading-none text-surface-1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* A search result's printing and price, between the card and its Add: set and rarity muted on
+   the left, the price in gilt on the right. */
+.card-print-caption {
+  @apply mt-1.5 flex items-baseline justify-between gap-2 px-0.5 text-[length:calc(14px*var(--text-k,1))] leading-tight;
+}
+
+.card-print-caption-set {
+  @apply min-w-0 truncate text-fg-muted;
+}
+
+.card-print-caption-price {
+  @apply shrink-0 text-sm font-semibold text-gilt;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Where an empty search starts: a titled row of gilt-edged chips, then the browse list under a
+   heading ruled like the deck's groups. */
+.search-start {
+  @apply mb-6 flex flex-col gap-2.5;
+}
+
+/* On a phone the chips run in one row that scrolls sideways, edge to edge, rather than
+   stacking three rows above the results. */
+.search-start-row {
+  @apply flex flex-wrap gap-2.5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:-mx-4 max-sm:px-4 max-sm:pb-1;
+  scrollbar-width: none;
+}
+
+.search-start-chip {
+  @apply inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-gilt/70 bg-surface-1 px-4 text-base font-medium text-fg transition-colors cursor-pointer hover:border-gilt hover:bg-surface-2;
+  font-family: var(--font-book);
+}
+
+.search-start-chip svg {
+  @apply text-gilt shrink-0;
+}
+
+.search-start-chip[aria-busy='true'] {
+  @apply cursor-progress opacity-70;
+}
+
+/* The deck manager's two panes as facing pages from lg up: the contents on the left page, the
+   open deck on the right, a gilt rule for the spine. Below lg they stack as before. */
+@media (min-width: 1024px) {
+  .book-spread {
+    --contents-page: 360px;
+    gap: 0;
+    padding: 0;
+  }
+
+  @media (min-width: 1280px) {
+    .book-spread {
+      --contents-page: 400px;
+    }
+  }
+
+  @media (min-width: 1600px) {
+    .book-spread {
+      --contents-page: 440px;
+    }
+  }
+
+  .book-spread > :first-child {
+    background: var(--color-surface-0);
+    border-right: 2px solid var(--color-gilt);
+    padding: 1rem;
+  }
+
+  .book-spread > :last-child {
+    background: var(--color-surface-1);
+    padding: 1rem 1.25rem;
+  }
+
+  /* The page scrolls inside its own padding, and a sticky header stops at the padding's edge:
+     the list showed through a 16px band above it. The header paints that band itself, so it
+     stays where it is (moving it up would jolt it on the first scroll). */
+  .book-spread > :last-child .panel-header-sticky::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 1rem;
+    background: var(--color-surface-1);
+  }
+
+  .book-spread .deck-list-section,
+  .book-spread .deck-preview-section {
+    background: transparent;
+    border-color: transparent;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* The contents: each deck a ruled entry, not a card; the open one tinted vermilion. */
+  .book-spread .deck-box-entry {
+    background: transparent;
+    border-width: 0 0 1px;
+    border-style: dotted;
+    border-color: var(--color-line-strong);
+    border-radius: 0;
+  }
+
+  .book-spread .deck-box-entry.deck-box-inactive:hover {
+    background: var(--color-accent-soft);
+  }
+
+  .book-spread .deck-box-entry.deck-box-active {
+    background: var(--color-accent-soft);
+    border-bottom: 1px solid var(--color-accent);
+  }
+
+  .book-spread .deck-box-entry .deck-box-title-compact {
+    font-size: 18px;
+  }
+
+  /* "View all decks" as a line on the page, not a boxed button. */
+  .book-spread .view-all-decks {
+    background: transparent;
+    border-color: transparent;
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--color-gilt);
+    text-underline-offset: 4px;
+  }
+}
+
+/* The verdict and the missing-cards note as notes on the deck's page between gilt rules, at
+   every width and in the editor too: as boxes they were cards inside the deck's card, and on a
+   phone or in the editor's narrow pane they pushed the first card off the screen. */
+.deck-preview-section .alert-banner,
+.deck-preview-section .deck-collection-summary {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.deck-preview-section .alert-banner .font-medium {
+  font-style: italic;
+}
+
+/* Both notes on one line over one gilt rule; an open one takes the whole width. */
+.deck-notices {
+  @apply mb-3 flex gap-x-8 gap-y-1 border-b pb-1.5 empty:hidden;
+  border-color: color-mix(in srgb, var(--color-gilt) 55%, transparent);
+  container-type: inline-size;
+}
+
+.deck-notices:has([aria-expanded='true']) {
+  @apply flex-wrap;
+}
+
+.deck-notices > * {
+  @apply min-w-0 flex-[1_1_0%] content-center;
+}
+
+.deck-notices > .deck-collection-summary:not(:only-child) {
+  @apply flex-[0_1_auto];
+}
+
+.deck-notices > :has([aria-expanded='true']) {
+  @apply basis-full;
+}
+
+/* Sharing a narrower line, the missing cards keep to their count. */
+@container (max-width: 62rem) {
+  .deck-notices > :not(:only-child, :has([aria-expanded='true'])) :is(.deck-gap-owned, .deck-gap-long) {
+    display: none;
+  }
+
+  .deck-notices > :not(:only-child, :has([aria-expanded='true'])) .deck-gap-short {
+    display: inline;
+  }
+}
+
+/* Narrower still, the arrow alone opens the shopping list and the reason keeps its words. */
+@container (max-width: 40rem) {
+  .deck-notices > :not(:only-child, :has([aria-expanded='true'])) .deck-gap-list {
+    @apply sr-only;
+  }
+}
+
+.deck-notices .validation-badge-header {
+  justify-content: flex-start;
+}
+
+/* In the editor both notes and the deck's figures keep to one line each where they fit and wrap
+   where they do not (from lg to xl the page is 380px wide): the list is what the page is for. */
+.deck-edit-pane-deck .deck-notices {
+  @apply mb-2 flex-wrap gap-x-4 gap-y-0 border-b-0 pb-0;
+}
+
+.deck-edit-pane-deck .deck-notices > :not(:has([aria-expanded='true'])) {
+  flex: 0 1 auto;
+}
+
+.deck-edit-pane-deck .deck-notices > :last-child:not(:first-child) {
+  flex-grow: 1;
+}
+
+.deck-edit-pane-deck .validation-badge-header {
+  margin: 0;
+}
+
+.deck-edit-pane-deck .deck-gap-owned {
+  display: none;
+}
+
+/* Five tabs in the editor's row, Notes the last: narrower from sm, and on two rows from lg to xl,
+   where a mouse has no way to scroll the row sideways. */
+@media (min-width: 640px) {
+  .deck-edit-pane-deck .zone-divider {
+    padding-inline: 0.625rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .deck-edit-pane-deck .zone-tabs-scroller {
+    flex-wrap: wrap;
+  }
+}
+
+/* A phone keeps both notes on one line, in few words, and an open one takes the whole width. */
+@media (max-width: 639px) {
+  .deck-notices {
+    @apply mb-1 flex-nowrap justify-between gap-x-3 gap-y-0 border-b border-line;
+  }
+
+  .deck-notices:has([aria-expanded='true']) {
+    @apply flex-wrap;
+  }
+
+  .deck-notices > :not(:has([aria-expanded='true'])) {
+    flex: 0 1 auto;
+  }
+
+  .deck-preview-section .deck-notices :is(.alert-banner, .deck-collection-summary) {
+    padding-block: 0;
+    border: 0;
+  }
+
+  .deck-notices .validation-badge-header {
+    @apply mb-0 min-h-11;
+  }
+
+  .deck-notices .deck-collection-summary > :first-child {
+    @apply flex-nowrap;
+  }
+}
+
+/* The contents page's heading: its name, then the ways to add a deck. */
+.deck-list-heading {
+  @apply mb-3 items-center gap-2;
+}
+
+/* The opening page: with no deck open, the right page lists the latest decks by their covers
+   and the three ways to start one, across the page's whole width. */
+.deck-opening {
+  @apply px-2 pt-4 pb-8 sm:px-4;
+}
+
+.deck-opening-title {
+  @apply text-display;
+}
+
+/* Three across from sm, four from 1600px. On a phone a shelf that scrolls sideways, each cover most of the width:
+   stacked full width, the three covers pushed "Start a deck" three screens down. */
+.deck-opening-recent {
+  @apply mt-4 -mx-2 flex snap-x snap-mandatory gap-4 overflow-x-auto px-2 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0;
+  scrollbar-width: none;
+}
+
+.deck-opening-recent > li {
+  @apply w-[62%] shrink-0 snap-start sm:w-auto;
+}
+
+@media (min-width: 640px) and (max-width: 1599px) {
+  .deck-opening-recent > li:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (min-width: 1600px) {
+  .deck-opening-recent {
+    @apply grid-cols-4;
+  }
+}
+
+.deck-opening-starts {
+  @apply mt-4 grid grid-cols-1 gap-x-4 sm:grid-cols-3;
+}
+
+.deck-opening-start {
+  @apply flex h-full w-full cursor-pointer items-start gap-3 border-t border-line-strong px-1 py-3.5 text-left transition-colors outline-none hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+.deck-opening-start-icon {
+  @apply mt-0.5 shrink-0 text-xl text-gilt;
+}
+
+.deck-opening-start-title {
+  @apply block text-lg font-medium text-fg;
+}
+
+.deck-opening-start-note {
+  @apply mt-0.5 block text-sm text-fg-secondary;
+}
+
+.deck-opening-note {
+  @apply mt-8 max-w-[75ch] text-sm text-fg-muted;
+}
+
+/* The spine's tab: on the gilt rule between the pages from lg, at the left edge once the
+   contents are folded away. */
+.deck-spine-tab {
+  @apply absolute top-1/2 z-[var(--z-raised)] hidden h-13 w-7 -translate-y-1/2 items-center justify-center rounded-lg border-[1.5px] border-gilt bg-surface-1 text-gilt shadow-sm transition-colors hover:bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-focus lg:flex;
+  left: calc(var(--contents-page, 360px) - 0.875rem);
+}
+
+.deck-spine-tab.deck-spine-tab-folded {
+  left: 0.375rem;
+}
+
+/* The editor's curve strip: a small mana curve in gilt beside the counts that matter while
+   building, ruled off from the list below. */
+.deck-curve-strip {
+  @apply mb-2.5 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-2;
+}
+
+.deck-curve-strip-curve {
+  @apply m-0 grid h-[3.75rem] w-48 shrink-0 grid-cols-8 items-end gap-1;
+}
+
+.deck-curve-strip-step {
+  @apply flex h-full flex-col items-center justify-end;
+}
+
+.deck-curve-strip-bar {
+  @apply block w-full min-h-[2px] max-h-[1.75rem] rounded-t-sm bg-gilt;
+  /* A card added grows its bar of the curve rather than redrawing it. */
+  transition: height 240ms var(--ease-out);
+}
+
+.deck-curve-strip-count,
+.deck-curve-strip-value {
+  @apply text-xs leading-tight;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.deck-curve-strip-count {
+  @apply mb-0.5 text-fg-secondary;
+}
+
+.deck-curve-strip-value {
+  @apply mt-0.5 text-fg-muted;
+}
+
+.deck-curve-strip-facts {
+  @apply grid grid-cols-[auto_auto] gap-x-5 gap-y-1;
+}
+
+.deck-curve-strip-facts > div {
+  @apply flex items-baseline justify-between gap-2 whitespace-nowrap;
+}
+
+.deck-curve-strip-facts dt {
+  @apply text-xs text-fg-muted;
+}
+
+.deck-curve-strip-facts dd {
+  @apply text-base leading-tight text-gilt;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.deck-curve-strip-of {
+  @apply ml-1 text-sm text-fg-muted;
+  font-family: var(--font-sans);
+}
+
+/* The editor's left page: the search or the deck's analysis (a SegmentedControl), beside the deck
+   it describes, and the suggestions at the end of the row. Below lg they are tabs of their own. */
+.deck-edit-left-row {
+  @apply mx-4 mt-3 mb-1 flex items-center justify-between gap-3 max-lg:hidden sm:mx-6;
+}
+
+.deck-edit-analysis {
+  @apply block p-4 sm:p-6;
+}
+
+/* The analysis's chapters, one level under the deck's pages: the app's segmented look, the open
+   one on the selection's sea green. */
+.analysis-chapters {
+  @apply mb-6 inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-line bg-surface-2 p-1;
+}
+
+.analysis-chapter {
+  @apply min-h-10 rounded-lg border border-transparent px-4 text-base font-medium text-fg-secondary transition-colors hover:text-fg;
+}
+
+/* The six on one line on a tablet. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .analysis-chapters {
+    @apply gap-0;
+  }
+
+  .analysis-chapter {
+    padding-inline: 11px;
+  }
+}
+
+.analysis-chapter[aria-pressed='true'] {
+  @apply border-select bg-select-soft text-fg;
+}
+
+/* In the components layer: its `flex` must yield to the `sm:hidden` on the element. */
+@layer components {
+  .analysis-chapter-select {
+    @apply mb-6 flex items-center gap-3;
+  }
+}
+
+/* Where "Add" puts a card, under the search tools: the deck's name on a sea-green chip that
+   opens the recent decks to switch to. */
+.search-add-target {
+  @apply flex min-w-0 items-center gap-2 text-sm;
+}
+
+.search-add-target-deck {
+  @apply inline-flex min-w-0 max-w-[22rem] items-center gap-1.5 rounded-full border border-select bg-select-soft px-2.5 py-0.5 text-[length:calc(16px*var(--text-k,1))] text-fg;
+  font-family: var(--font-book);
+}
+
+.search-add-target-deck svg {
+  @apply shrink-0 text-gilt;
+}
+
+/* The search on a wide window: the filters open on the left page, the results on the right. */
+.search-spread {
+  @apply grid h-full;
+  grid-template: minmax(0, 1fr) / 340px minmax(0, 1fr);
+}
+
+.search-spread-tools {
+  @apply flex flex-col gap-5 overflow-y-auto border-r-2 border-gilt bg-surface-0 px-5 pt-4;
+}
+
+/* The six colors on one line: the symbol alone, its name on hover and to a screen reader. */
+.search-spread-tools .filter-colors {
+  @apply grid-cols-6;
+}
+
+.search-spread-tools .filter-colors > button {
+  @apply justify-center px-0;
+}
+
+.search-spread-tools .filter-colors > button > span {
+  @apply sr-only;
+}
+
+.search-spread-tools .filter-colors > button > img {
+  @apply h-6 w-6;
+}
+
+.search-spread-tools .filter-cmc {
+  @apply grid grid-cols-8;
+}
+
+.search-spread-tools .filter-cmc > button {
+  @apply min-w-0 px-0;
+}
+
+/* What the results are and how they show: the count, the order, the card size. */
+.search-result-line {
+  @apply flex min-w-0 grow flex-wrap items-center gap-x-4 gap-y-2 max-sm:hidden;
+}
+
+/* How to search: a help mark beside the field, opening the common Scryfall terms. The examples
+   are search syntax, so they keep the monospace of code. */
+.search-syntax {
+  @apply relative hidden shrink-0 sm:flex;
+}
+
+.search-syntax-button {
+  @apply flex w-11 items-center justify-center rounded-xl border border-line-strong text-lg text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg;
+}
+
+.search-syntax-button[aria-expanded='true'] {
+  @apply border-select bg-select-soft text-fg;
+}
+
+.search-syntax-panel {
+  @apply absolute right-0 top-[calc(100%+0.5rem)] z-[var(--z-dropdown)] w-[min(26rem,calc(100vw-2rem))] rounded-xl border border-line-strong bg-surface-1 p-4 shadow-lg;
+}
+
+.search-syntax-title {
+  @apply mb-2 text-base text-accent;
+  font-family: var(--font-display);
+}
+
+.search-syntax-row {
+  @apply grid grid-cols-[10.5rem_1fr] gap-3 border-b border-dotted border-line-strong py-1.5 text-sm;
+}
+
+.search-syntax-row button {
+  @apply cursor-pointer text-left font-mono text-xs text-fg underline decoration-gilt underline-offset-[3px];
+}
+
+.search-syntax-row dd {
+  @apply text-fg-secondary;
+}
+
+.search-syntax-note {
+  @apply mt-2.5 text-xs text-fg-muted;
+}
+
+/* Under a search result: its copies in the open deck take the row, the wishlist's bookmark beside
+   them. A finger gets 44px. */
+.card-actions-row {
+  @apply mt-1.5 flex min-w-0 items-center gap-1.5;
+}
+
+.card-actions-row > :first-child {
+  @apply mt-0 min-w-0 flex-1;
+}
+
+.card-add-stepper {
+  @apply flex h-9 items-center justify-between rounded-lg border border-select bg-select-soft text-sm text-fg;
+}
+
+.card-add-stepper > button {
+  @apply flex h-full w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors outline-none hover:bg-surface-1 focus-visible:ring-2 focus-visible:ring-focus max-sm:w-11;
+}
+
+.card-add-stepper b {
+  @apply inline-block font-semibold tabular-nums;
+}
+
+/* Its own container: on a small card the number stays and "in deck" is only read aloud. */
+.in-deck-count {
+  @apply min-w-0 flex-1 truncate text-center;
+  container-type: inline-size;
+}
+
+@container (max-width: 70px) {
+  .in-deck-word {
+    @apply sr-only;
+  }
+}
+
+.card-wish {
+  @apply flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors outline-none hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+@media (max-width: 639px) {
+  .card-add-stepper,
+  .card-wish,
+  .card-actions-row .card-add-button {
+    @apply h-11;
+  }
+}
+
+/* Scryfall did not answer (SearchFallback): one line over the cards this device has. */
+.search-fallback {
+  @apply mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-line-strong bg-surface-1 px-4 py-2.5 text-sm text-fg-secondary;
+}
+
+.search-fallback > p {
+  @apply min-w-0 flex-1 basis-64;
+}
+
+/* Time for a backup (BackupReminder): the same line, edged in gilt, on the decks' opening page. */
+.backup-reminder {
+  @apply mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-gilt bg-surface-2 px-4 py-3 text-sm text-fg-secondary;
+}
+
+.backup-reminder > p {
+  @apply min-w-0 flex-1 basis-72;
+}
+
+.search-fallback > svg,
+.backup-reminder > svg {
+  @apply shrink-0 text-xl text-gilt;
+}
+
+.search-fallback strong,
+.backup-reminder strong {
+  @apply font-semibold text-fg;
+}
+
+.backup-later {
+  @apply min-h-9 cursor-pointer rounded-lg px-2 text-sm font-medium text-fg-secondary underline underline-offset-4 outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+/* The one language the list of a card's printings is in. */
+.print-language-pick {
+  @apply mb-2 flex items-center gap-2 px-2.5 text-sm text-fg-secondary;
+}
+
+.print-language-pick select {
+  @apply min-h-9 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm font-semibold text-fg;
+}
+
+/* A new deck's format, each with its own rule beside it. */
+.format-choice > label {
+  @apply grid cursor-pointer grid-cols-[auto_1fr] items-center gap-x-3 border-b border-line px-3 py-2.5 sm:grid-cols-[auto_11rem_1fr];
+}
+
+.format-choice > label:has(:checked) {
+  @apply rounded-md border-select bg-select-soft;
+}
+
+.format-choice > label:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.format-choice input {
+  accent-color: var(--color-select);
+}
+
+.format-choice-name {
+  @apply text-base font-semibold text-fg;
+}
+
+.format-choice-rule {
+  @apply col-start-2 text-sm text-fg-secondary sm:col-start-auto;
+}
+
+/* Legality as lines: where the card is allowed, restricted, banned, and where it is not. */
+/* The label beside its formats once the column has room; above them in a narrow one (the card
+   sheet's text column at 820 clipped "Permitido" under the list). */
+.legality-lines {
+  @apply grid gap-2;
+  container-type: inline-size;
+}
+
+.legality-line {
+  @apply grid grid-cols-1 gap-x-3 text-sm leading-relaxed;
+}
+
+@container (min-width: 22rem) {
+  .legality-line {
+    grid-template-columns: 9rem 1fr;
+  }
+}
+
+.legality-line-label {
+  @apply inline-flex items-center gap-1.5 whitespace-nowrap text-fg-secondary;
+}
+
+.legality-line-formats {
+  @apply text-fg;
+}
+
+.legality-line-not-legal .legality-line-formats {
+  @apply text-fg-muted;
+}
+
+.legality-line-banned .legality-line-formats,
+.legality-line-restricted .legality-line-formats {
+  @apply font-medium;
+}
+
+/* The quick add's examples, a click from the field, and the list of what this session added. */
+.quick-add-examples {
+  @apply flex flex-wrap items-center gap-1.5;
+}
+
+.quick-add-example {
+  @apply rounded-md border border-line px-2 py-0.5 font-mono text-xs text-fg-secondary transition-colors hover:border-line-strong hover:text-fg;
+}
+
+.quick-add-log {
+  @apply mt-1 flex flex-col divide-y divide-dotted divide-line-strong border-y border-line text-sm text-fg-secondary;
+}
+
+.quick-add-log li {
+  @apply flex items-center justify-between gap-3 py-1.5;
+}
+
+.quick-add-undo {
+  @apply inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg;
+}
+
+/* A collection card's printed name and its printing under it, as in the search. */
+.collection-card-caption {
+  @apply mt-1.5 min-w-0;
+}
+
+.collection-card-name {
+  @apply truncate text-[length:calc(16px*var(--text-k,1))] leading-tight text-fg;
+  font-family: var(--font-book);
+}
+
+/* The collection by edition (CollectionBySetView): a shelf of tiles, each with the art of its
+   dearest card here. The open one takes the whole row and lists its cards, and the tiles after it
+   fill the row it left. */
+.set-shelf {
+  @apply grid gap-3;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  grid-auto-flow: dense;
+}
+
+.set-entry {
+  @apply overflow-hidden rounded-lg border border-line-strong bg-surface-1;
+}
+
+.set-entry[data-open] {
+  @apply col-span-full border-gilt pb-2;
+}
+
+.set-entry[data-open] .collection-rows {
+  @apply px-3;
+}
+
+.set-entry-head {
+  @apply flex w-full items-center gap-3 pr-3 text-left transition-colors hover:bg-accent-soft;
+}
+
+.set-entry:not([data-open]) .set-entry-head {
+  @apply h-full;
+}
+
+.set-entry-art {
+  @apply block min-h-[78px] w-[104px] shrink-0 self-stretch overflow-hidden border-r-2 border-gilt bg-surface-2;
+}
+
+/* Past the card's frame, whose edge shows at the border of some old crops. */
+.set-entry-art img,
+.collection-thumb img {
+  @apply h-full w-full object-cover;
+  object-position: 50% 26%;
+  transform: scale(1.09);
+}
+
+.set-entry-text {
+  @apply flex min-w-0 flex-1 flex-col gap-0.5 py-2;
+}
+
+.set-entry-name {
+  @apply line-clamp-2 text-[length:calc(17px*var(--text-k,1))] leading-tight text-fg;
+  font-family: var(--font-book);
+}
+
+.set-entry-count {
+  @apply flex items-baseline gap-2 text-sm text-fg-secondary tabular-nums;
+}
+
+.set-entry-code {
+  @apply text-xs text-fg-muted;
+  font-family: var(--font-display);
+}
+
+/* How much of the set is here: a gilt rule under its count, on a faint one for the rest. */
+.set-completion {
+  @apply mt-1 block h-[3px] rounded-full bg-line;
+}
+
+.set-completion > span {
+  @apply block h-full rounded-full bg-gilt;
+}
+
+/* The picture before a card's name in the collection's list. */
+.collection-thumb {
+  @apply block h-9 w-[52px] shrink-0 overflow-hidden rounded-[3px] border border-line-strong bg-surface-2;
+}
+
+.set-missing-link {
+  @apply flex items-center gap-1.5 px-3 pt-2 pb-1 text-xs font-medium text-accent hover:underline;
+}
+
+/* A list row's copies, changed in place. */
+.collection-list-stepper {
+  @apply inline-flex items-center gap-0.5 rounded-lg border border-line-strong bg-surface-1 p-0.5;
+}
+
+.collection-list-stepper button {
+  @apply flex h-7 w-7 items-center justify-center rounded-md text-xs text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg;
+}
+
+/* The playtest on a phone: counts in gilt in one line, and the tools in a named sheet over the
+   bottom of the table (inside the playtest, which sits above every other layer). */
+.playtest-count {
+  @apply font-semibold text-gilt;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.playtest-actions-backdrop {
+  @apply absolute inset-0 z-[var(--z-playtest-dialog)] flex items-end bg-black/50;
+}
+
+.playtest-actions-sheet {
+  @apply w-full rounded-t-2xl border-t-2 border-gilt bg-surface-1 p-4 pb-[max(1rem,env(safe-area-inset-bottom))];
+}
+
+.playtest-actions-close {
+  @apply flex h-11 w-11 items-center justify-center rounded-lg text-fg-secondary hover:bg-surface-2;
+}
+
+.playtest-action {
+  @apply flex min-h-12 w-full items-center gap-2 rounded-xl border border-line-strong bg-surface-1 px-3 text-left text-sm font-medium text-fg transition-colors hover:bg-surface-2 disabled:opacity-40;
+}
+
+/* On a phone, the copies owned: a small seal in the art's corner, gilt-edged on the dark. */
+/* In the components layer so `sm:hidden` on the element wins: unlayered, its `inline-flex` kept
+   the seal over the art on desktop too, where the bar under the card already says the count. */
+@layer components {
+  .owned-seal {
+    @apply pointer-events-none absolute bottom-2 left-2 z-30 inline-flex items-center gap-1 rounded-full border border-chrome-accent bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white shadow-md;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* A two-sided card keeps its flip button in that corner; the seal stands to its right. */
+  .flip-toggle-btn ~ .owned-seal {
+    @apply bottom-3.5 left-13 sm:bottom-2.5 sm:left-11;
+  }
+}
+
+/* The zone tabs scroll sideways on a phone, where four of them do not fit, and nothing said so:
+   "Fichas" sat past the edge. The row fades out at the right, and ends with room so the last
+   tab scrolls clear of the fade. */
+@media (max-width: 639px) {
+  .zone-tabs-scroller {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    padding-right: 2.5rem;
+  }
+}
+
+/* A phone's pinned deck header (DeckPreviewShell sets data-stuck once the list scrolls under it):
+   the name on one line at heading size and no format line, so the list keeps the screen. */
+@media (max-width: 639px) {
+  .panel-header-sticky[data-stuck] {
+    @apply pt-3 pb-2;
+  }
+
+  .panel-header-sticky[data-stuck] .deck-title-line {
+    -webkit-line-clamp: 1;
+    font-size: var(--text-heading);
+  }
+
+  .panel-header-sticky[data-stuck] .deck-header-meta,
+  .panel-header-sticky[data-stuck] .deck-edit-meta {
+    display: none;
+  }
+}
+
+/* A phone's open deck: the name and the menu on one line, the format and the size on the next, and
+   the zone tabs pinned under them. The identity's wrappers step aside (`contents`), so its parts
+   sit in the header's grid. */
+@media (max-width: 639px) {
+  .deck-back-link {
+    @apply mb-2 min-h-10;
+  }
+
+  .panel-header-sticky {
+    @apply mb-0;
+  }
+
+  .panel-header-sticky:not(.panel-header-editing) {
+    @apply grid items-center gap-x-3 gap-y-1.5 pb-2;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .panel-header-sticky:not(.panel-header-editing) :is(.panel-header-identity, .deck-header-id) {
+    display: contents;
+  }
+
+  .panel-header-sticky:not(.panel-header-editing) .deck-title-line {
+    -webkit-line-clamp: 1;
+  }
+
+  .panel-header-sticky:not(.panel-header-editing) .deck-header-meta {
+    @apply col-span-full mt-0 flex-nowrap whitespace-nowrap;
+  }
+
+  .panel-header-sticky:not(.panel-header-editing) .panel-header-controls {
+    @apply col-start-2 row-start-1;
+  }
+
+  .deck-content-tab-bar {
+    @apply mb-2.5;
+  }
+
+  .deck-preview-section .deck-zone-row {
+    @apply sticky isolate z-30 bg-surface-1 pt-1;
+    top: 3.5rem;
+  }
+
+  .deck-preview-section .zone-divider {
+    @apply px-2.5;
+  }
+}
+
+/* Over its analysis and its notes the deck's identity is one line (DeckPreviewShell sets
+   data-compact): the name, the format and the size, with the art left to the cards' page. */
+.panel-header[data-compact] {
+  @apply mb-3 items-center pt-3 pb-2;
+}
+
+.panel-header[data-compact] .deck-header-id {
+  @apply flex flex-wrap items-center gap-x-4 gap-y-1;
+}
+
+.panel-header[data-compact] .deck-title-line {
+  -webkit-line-clamp: 1;
+  font-size: var(--text-heading);
+}
+
+.panel-header[data-compact] .deck-header-meta {
+  @apply mt-0;
+}
+
+/* The actions keep their words, so where the line is short the name has it alone: the format chip
+   ran under the buttons on a phone and at 1024px. Both are on the cards' page, one tab away. */
+.panel-header[data-compact] .panel-header-identity {
+  flex: 1 1 0%;
+  container-type: inline-size;
+}
+
+@container (max-width: 34rem) {
+  .panel-header[data-compact] .deck-header-meta {
+    display: none;
+  }
+
+  .panel-header[data-compact] .deck-title-line {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 639px) {
+  .panel-header-sticky[data-compact] .panel-header-identity .deck-header-meta {
+    display: none;
+  }
+
+  /* The size the analysis uses: "08 · Boros…" now ends its name. */
+  .panel-header-sticky:not(.panel-header-editing) .deck-title-line {
+    font-size: var(--text-heading);
+  }
+}
+
+.panel-header[data-compact] ~ .deck-content-tab-bar {
+  @apply mb-3;
+}
+
+/* A deck's notes (DeckNotesEditor): a page to write on, in the book's own face. */
+.deck-notes {
+  @apply flex flex-col gap-2;
+}
+
+.deck-notes-bar {
+  @apply flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-fg-muted;
+}
+
+.deck-notes-page {
+  @apply block min-h-[24rem] w-full max-w-[75ch] resize-y rounded-lg border border-line-strong bg-surface-1 px-5 py-4 font-book text-[length:calc(18px*var(--text-k,1))] leading-relaxed text-fg outline-none placeholder:text-fg-muted focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+/* The playtest's piles on a phone: three buttons on one line, and the table gets their height. */
+@media (max-width: 639px) {
+  .playtest-piles {
+    @apply gap-2 border-0 p-0;
+  }
+
+  .playtest-pile {
+    @apply aspect-auto h-12 w-auto min-w-0 flex-auto flex-row gap-1 rounded-lg border border-solid border-line-strong bg-surface-1 px-1.5;
+  }
+
+  .playtest-pile-card {
+    @apply static h-7 w-auto shrink-0 rounded-[3px] opacity-100;
+  }
+
+  .playtest-pile-label {
+    @apply static min-w-0 flex-row gap-1.5 bg-transparent p-0 text-sm font-medium text-fg shadow-none backdrop-blur-none;
+  }
+
+  .playtest-pile span {
+    @apply text-sm font-medium;
+  }
+
+  .playtest-pile > svg {
+    @apply mb-0;
+  }
+
+  /* The card on top already says the pile is not empty. */
+  .playtest-pile-card ~ .playtest-pile-label > svg {
+    display: none;
+  }
+
+  .playtest-pile-count {
+    @apply static h-auto w-auto border-0 bg-transparent text-base text-gilt shadow-none;
+    font-family: var(--font-display);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+}
+
+/* A playtest hand card. From lg the table fits the window, so the hand gives way to the
+   battlefield on a short one: at 1024x768 fixed 136px cards left the battlefield about 90px.
+   It takes 142px at 1440x900 and shrinks with the height below that. The width lives on
+   the hand's scroller (--hand-card-w) so the fan can reckon its overlap from it. */
+.playtest-hand-fan {
+  container-type: inline-size;
+  --hand-card-w: 6rem;
+  /* The outermost cards drop 22.5px, and their turn lowers a corner by about 11% of the width. */
+  padding-bottom: calc(1.5rem + var(--hand-card-w) * 0.12);
+}
+
+@media (min-width: 640px) {
+  .playtest-hand-fan {
+    --hand-card-w: 7rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .playtest-hand-fan {
+    --hand-card-w: clamp(6rem, calc((100dvh - 600px) * 5 / 7), 8.5rem);
+  }
+}
+
+@media (min-width: 1280px) {
+  .playtest-hand-fan {
+    --hand-card-w: clamp(6rem, calc((100dvh - 600px) * 5 / 7), 9.5rem);
+  }
+}
+
+/* Room for the three piles above the hand at 1440x900. */
+@media (min-width: 1280px) and (max-height: 940px) {
+  .playtest-hand-fan {
+    --hand-card-w: clamp(6rem, calc((100dvh - 600px) * 5 / 7), 8.875rem);
+  }
+}
+
+.playtest-hand-card-size {
+  width: var(--hand-card-w, 6rem);
+  aspect-ratio: 5 / 7;
+}
+
+/* The fan closes up to fit the hand in the width (--hand-n cards), down to cards overlapping by
+   about 70%; past that it scrolls. On a phone seven cards ran off both edges. */
+.playtest-hand-fan .playtest-fan-slot {
+  margin-inline: clamp(
+    calc(var(--hand-card-w) * -0.36),
+    calc((100cqi - 1.25rem - var(--hand-n, 1) * var(--hand-card-w)) / (2 * max(var(--hand-n, 1) - 1, 1))),
+    -10px
+  );
+}
+
+/* On a phone the opening hand is offered whole, on smaller cards: the board above it is empty. */
+@media (max-width: 639px) {
+  .playtest-hand-offered .playtest-hand-fan {
+    --hand-card-w: 5.25rem;
+  }
+
+  .playtest-hand-fan .playtest-fan-slot {
+    margin-inline: clamp(
+      calc(var(--hand-card-w) * -0.36),
+      calc((100cqi - 3.75rem - var(--hand-n, 1) * var(--hand-card-w)) / (2 * max(var(--hand-n, 1) - 1, 1))),
+      -10px
+    );
+  }
+}
+
+/* On a phone with a deck open its Playtest / Edit bar sits above the bottom navigation; a toast
+   at the usual height covered both buttons ("Conexão restabelecida" over them). */
+@media (max-width: 639px) {
+  body:has(.deck-phone-actions) .toast-stack {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 4.5rem + 4rem);
+  }
+}
+
+/* One choice out of a few (SegmentedControl): the card size, the open deck's view. The chosen
+   option takes the selection's sea-green tint and edge, one mark that slides between options. */
+@layer components {
+  .segmented {
+    @apply relative flex items-stretch rounded-xl border border-line bg-surface-2 p-1;
+  }
+
+  .segmented-mark {
+    @apply pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg border border-select bg-select-soft;
+    transition:
+      transform 200ms var(--ease-out),
+      width 200ms var(--ease-out);
+  }
+
+  .segmented-option {
+    @apply relative flex items-center justify-center rounded-lg px-3 py-1.5 text-xs font-medium text-fg-muted transition-colors duration-150 hover:text-fg;
+  }
+
+  .segmented-option[aria-checked='true'] {
+    @apply text-fg;
+  }
+}
+
+html[data-visual-effects='off'] .segmented-mark {
+  transition: none;
+}
+
+/* The binder (CollectionBinderView): each page a parchment leaf, its pockets ruled by the sheet's
+   seams, the card sleeved inside, the count in gilt like every count in the book. Open, two leaves
+   meet at the rings, each darker toward the fold and with the wider margin there. */
+@layer components {
+  .binder-leaf {
+    @apply flex flex-col gap-2 rounded-md border border-line-strong bg-surface-1 p-4;
+    box-shadow: 0 10px 24px -12px rgb(39 28 21 / 0.4);
+  }
+
+  .binder-pockets {
+    @apply grid border border-line-strong;
+  }
+
+  .binder-pocket {
+    @apply relative block aspect-[5/7] bg-surface-2 p-[5px] transition-colors duration-150;
+    outline: 1px solid var(--color-line-strong);
+    outline-offset: -0.5px;
+  }
+
+  .binder-pocket:not(.binder-pocket-empty):hover {
+    @apply bg-select-soft;
+  }
+
+  .binder-pocket-empty {
+    @apply bg-surface-2/60;
+  }
+
+  .binder-pocket-card {
+    @apply block h-full w-full select-none object-cover;
+    border-radius: 4.5% / 3.2%;
+    pointer-events: none;
+  }
+
+  .binder-pocket-count {
+    @apply absolute bottom-2 right-2 rounded-full bg-gilt px-1.5 py-0.5 text-xs font-semibold leading-none text-surface-1 tabular-nums;
+    box-shadow: 0 2px 4px rgb(39 28 21 / 0.3);
+  }
+
+  .binder-leaf-number {
+    @apply text-center font-display text-sm text-fg-muted tabular-nums;
+  }
+}
+
+.binder-spread > .binder-leaf:first-child:not(:only-child) {
+  @apply rounded-r-none border-r-0 pr-7;
+  box-shadow:
+    0 10px 24px -12px rgb(39 28 21 / 0.4),
+    inset -36px 0 28px -32px rgb(39 28 21 / 0.28);
+}
+
+.binder-spread > .binder-leaf:last-child:not(:only-child) {
+  @apply rounded-l-none pl-7;
+  box-shadow:
+    0 10px 24px -12px rgb(39 28 21 / 0.4),
+    inset 36px 0 28px -32px rgb(39 28 21 / 0.28);
+}
+
+/* A turn of the binder: the leaf lifts off one side to the rings and comes down on the other with
+   the next page on its back, over the page that lay there. One leaf alone, on a phone, only lifts
+   or comes down. Without view transitions the page just changes. */
+html[data-travel^='leaf'] .binder-leaf:first-child {
+  view-transition-name: leaf-left;
+}
+
+html[data-travel^='leaf'] .binder-leaf:last-child {
+  view-transition-name: leaf-right;
+}
+
+html[data-travel^='leaf']::view-transition-old(*),
+html[data-travel^='leaf']::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-travel='leaf-next']::view-transition-old(leaf-right) {
+  z-index: 1;
+  transform-origin: left center;
+  animation: leafLift 220ms ease-in both;
+  --leaf-edge: -90deg;
+}
+
+html[data-travel='leaf-next']::view-transition-new(leaf-left) {
+  transform-origin: right center;
+  animation: leafLand 220ms 220ms var(--ease-out) both;
+  --leaf-edge: 90deg;
+}
+
+html[data-travel='leaf-previous']::view-transition-old(leaf-left) {
+  z-index: 1;
+  transform-origin: right center;
+  animation: leafLift 220ms ease-in both;
+  --leaf-edge: 90deg;
+}
+
+html[data-travel='leaf-previous']::view-transition-new(leaf-right) {
+  transform-origin: left center;
+  animation: leafLand 220ms 220ms var(--ease-out) both;
+  --leaf-edge: -90deg;
+}
+
+html[data-travel='leaf-previous']:has(.binder-leaf:only-child)::view-transition-new(leaf-right) {
+  animation-delay: 0s;
+}
+
+@keyframes leafLift {
+  to {
+    transform: perspective(1600px) rotateY(var(--leaf-edge));
+  }
+}
+
+@keyframes leafLand {
+  from {
+    transform: perspective(1600px) rotateY(var(--leaf-edge));
+  }
+}
+
+/* The life counter (LifeCounter) on the playmat: the felt, each player a parchment plaque in the
+   book's double gilt rule, the name in rubric capitals and the total in gilt. */
+@layer components {
+  .life-counter {
+    background: var(--color-chrome);
+  }
+
+  .life-player {
+    @apply relative flex flex-col bg-surface-1 p-3;
+    border: 1px solid var(--color-gilt);
+    border-radius: 6px;
+    outline: 1px solid color-mix(in srgb, var(--color-gilt) 55%, transparent);
+    outline-offset: 3px;
+  }
+
+  .life-player-name {
+    @apply min-h-6 font-display text-[length:calc(17px*var(--text-k,1))] leading-tight text-accent;
+  }
+
+  /* As large as the plaque allows: four players on a phone share the height. */
+  .life-total {
+    font-size: clamp(3.5rem, min(26vh, 15vw), 14rem);
+  }
+
+  .life-sign {
+    @apply flex items-center justify-center rounded-full border border-line-strong bg-surface-0 text-2xl text-fg;
+    width: clamp(3.25rem, 9vh, 5rem);
+    height: clamp(3.25rem, 9vh, 5rem);
+  }
+
+  .commander-step {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-md text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg;
+  }
+
+  .life-counter-close {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-on-chrome transition-colors hover:bg-on-chrome/10;
+  }
+}
+
+/* A player's deck (chosen on the plaque) dresses it: the cover's art darkened under a light figure,
+   and the deck's dark cloth under that, so the figure still reads if the art does not load. */
+.life-player {
+  isolation: isolate;
+}
+
+.life-head {
+  @apply flex flex-wrap items-center gap-x-3 gap-y-1 text-sm;
+}
+
+.life-head > :is(.life-starts, .text-danger) {
+  @apply order-2;
+}
+
+.life-deck {
+  @apply order-3 ml-auto min-h-9 max-w-[55%] cursor-pointer truncate rounded-md border border-line-strong bg-surface-1 px-2 text-sm text-fg;
+}
+
+/* The figures' height is trimmed to the figures, so they stand level with the signs. */
+.life-total {
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+.life-art {
+  @apply absolute inset-0 -z-10 overflow-hidden rounded-[5px];
+}
+
+.life-art::after {
+  content: '';
+  @apply absolute inset-0;
+  background: rgb(20 14 9 / 0.58);
+}
+
+.life-art img {
+  @apply h-full w-full object-cover;
+  transform: scale(1.05);
+}
+
+.life-player[data-cloth] {
+  background: var(--cloth);
+}
+
+.life-player[data-cloth] .life-total {
+  text-shadow: 0 3px 10px rgb(0 0 0 / 0.55);
+}
+
+.life-player[data-cloth] .life-total .text-gilt {
+  color: var(--color-on-chrome);
+}
+
+.life-player[data-cloth] .life-total .text-danger {
+  color: color-mix(in srgb, var(--color-danger) 45%, white);
+}
+
+.life-player[data-cloth] .life-player-name {
+  @apply rounded-md bg-surface-1 px-2 py-0.5;
+}
+
+.life-player[data-cloth] .life-counters {
+  @apply self-start rounded-md bg-surface-1 px-2 py-1.5;
+}
+
+.life-player[data-cloth] .life-counters-toggle {
+  @apply rounded-md bg-surface-1;
+}
+
+/* Three or four players on a phone: every total at once, two by two, the counters behind one
+   button that names those that are not zero. */
+.life-counters-toggle {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .life-grid[data-many] {
+    @apply grid-cols-2;
+  }
+
+  /* The first of three takes the first row. */
+  .life-grid[data-many] > :first-child:nth-last-child(3) {
+    @apply col-span-full;
+  }
+
+  .life-grid[data-many] .life-player {
+    @apply min-h-0 p-2;
+  }
+
+  .life-grid[data-many] .life-sign {
+    @apply h-10 w-10;
+  }
+
+  .life-grid[data-many] .life-total {
+    font-size: clamp(2.75rem, 7.5vh, 4rem);
+  }
+
+  /* The signs stand under the total, which has half the width to itself. */
+  .life-grid[data-many] .life-half {
+    @apply items-end px-0 pb-2;
+  }
+
+  .life-grid[data-many] .life-player:not([data-counters]) .life-score {
+    @apply pb-13;
+  }
+
+  .life-grid[data-many] .life-counters-toggle {
+    @apply flex min-h-11 items-center justify-center gap-1.5 border-t border-line text-sm text-fg-secondary;
+  }
+
+  .life-grid[data-many] .life-player:not([data-counters]) .life-counters {
+    display: none;
+  }
+
+  .life-grid[data-many] .life-counters {
+    @apply gap-1;
+  }
+
+  .life-grid[data-many] .life-counters > div {
+    @apply w-full justify-between whitespace-nowrap;
+  }
+
+  .life-grid[data-many] .commander-step {
+    @apply w-7;
+  }
+
+  /* Open, the counters take the height: a smaller total with a sign on each side. */
+  .life-grid[data-many] .life-player[data-counters] .life-total {
+    font-size: 2.25rem;
+  }
+
+  .life-grid[data-many] .life-player[data-counters] .life-half {
+    @apply items-center pb-0;
+  }
+}
+
+/* A page still loading (PageSkeleton): its title and ruled lines on the parchment, shown only
+   after 200ms so a quick load draws nothing. */
+.page-skeleton {
+  @apply flex flex-col gap-4 p-6 sm:p-8;
+  animation: fadeIn 300ms var(--ease-out) 200ms backwards;
+}
+
+.page-skeleton-title {
+  @apply mb-2 block h-8 w-2/5 rounded-md bg-surface-2;
+}
+
+.page-skeleton-line {
+  @apply block h-3.5 rounded-sm bg-surface-2;
+  box-shadow: 0 10px 0 -9px color-mix(in srgb, var(--color-gilt) 45%, transparent);
+}
+
+/* The Deck Doctor's "Why?" under each score: one sentence, opened on demand. */
+.doctor-why {
+  @apply mt-0.5 text-xs;
+}
+
+.doctor-why > summary {
+  @apply inline-flex min-h-8 cursor-pointer items-center font-medium text-accent hover:underline;
+}
+
+.doctor-why > p {
+  @apply max-w-prose text-fg-secondary;
+}
+
+/* An empty or failed page (EmptyState, ErrorState): a note in the book's hand, centred, the
+   title in Cinzel rubric over a short gilt rule, one line, then the ways on. */
+@layer components {
+  .state-note {
+    @apply mx-auto flex max-w-xl flex-col items-center gap-3 px-4 py-16 text-center sm:py-20;
+  }
+
+  .state-note-icon {
+    @apply text-2xl text-gilt;
+  }
+
+  .state-note-title {
+    @apply font-display text-xl leading-tight text-accent text-balance;
+  }
+
+  .state-note-rule {
+    @apply block h-px w-16 bg-gilt;
+  }
+
+  .state-note-line {
+    @apply max-w-prose text-base text-fg-secondary text-pretty;
+  }
+
+  .state-note-actions {
+    @apply mt-2 flex flex-wrap items-center justify-center gap-2;
+  }
+}
+
+/* Offline (OfflineIndicator): a small seal on the felt beside the settings, not a band. */
+.offline-seal {
+  @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-chrome-accent/40 px-2.5 text-xs font-medium text-on-chrome;
+}
+
+/* The command palette's keyboard cursor: a slip of parchment raised on a gilt thread. It is a
+   cursor, not a selection, so neither the sea green nor the rubric. */
+.palette-cursor {
+  background: var(--color-surface-0);
+  box-shadow:
+    0 1px 3px rgb(39 28 21 / 0.16),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-gilt) 55%, transparent);
+}
+
+/* The life counter's player name, renamed in place, and the short history under the plaques. */
+@layer components {
+  .life-player-name-input {
+    @apply w-full max-w-[14rem] rounded-md border border-gilt bg-surface-0 px-2 py-0.5 font-display text-[length:calc(17px*var(--text-k,1))] text-accent;
+  }
+
+  .life-history {
+    @apply text-sm text-on-chrome;
+  }
+
+  .life-history > summary {
+    @apply inline-flex min-h-9 cursor-pointer items-center gap-1.5 font-display text-on-chrome-muted hover:text-on-chrome;
+  }
+
+  .life-history-mark {
+    @apply transition-transform duration-150;
+  }
+
+  .life-history[open] .life-history-mark {
+    @apply rotate-90;
+  }
+
+  .life-history ol {
+    @apply mt-1 flex flex-col gap-0.5 tabular-nums;
+  }
+
+  .life-history-empty {
+    @apply text-on-chrome-muted;
+  }
+}
+
+/* The sample hand's cards, as large as the page lets them be: at least 188px, two abreast on a
+   phone, and no wider than a card is worth when only one or two are left. */
+.sample-hand {
+  @apply grid gap-3.5;
+  /* Two rows that fit the window under the deck's header, so the hand is judged at one look. */
+  --hand-card: clamp(8.5rem, (100dvh - 25rem) * 0.35, 16rem);
+  grid-template-columns: repeat(var(--hand-cols, 4), minmax(0, var(--hand-card)));
+}
+
+.sample-hand > li {
+  animation: dealCard 240ms var(--ease-out) calc(var(--deal, 0) * 45ms) both;
+}
+
+@keyframes dealCard {
+  from {
+    opacity: 0;
+    transform: translate(-1.5rem, -0.75rem);
+  }
+}
+
+html[data-visual-effects='off'] .sample-hand > li {
+  animation: none;
+}
+
+@media (max-width: 639px) {
+  .sample-hand {
+    @apply grid-cols-3 gap-2;
+  }
+}
+
+/* The analysis opens with its advice: what to do in the ink, why beside it, one gilt hairline
+   between entries, and the chapter where it is done at the end of the line. */
+.advice-list {
+  @apply mt-1;
+}
+
+.advice-list > li {
+  @apply grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-b py-2.5 text-base text-fg-secondary;
+  border-color: color-mix(in srgb, var(--color-gilt) 45%, transparent);
+}
+
+.advice-list > li > svg {
+  @apply text-lg;
+}
+
+.advice-list strong {
+  @apply font-semibold text-fg;
+}
+
+.advice-link {
+  @apply inline-flex min-h-9 items-center gap-1 whitespace-nowrap text-sm font-medium text-accent hover:underline max-sm:min-h-11;
+}
+
+@media (max-width: 639px) {
+  .advice-list > li {
+    @apply grid-cols-[auto_minmax(0,1fr)] items-start;
+  }
+
+  .advice-list > li > svg {
+    @apply mt-1;
+  }
+
+  .advice-link {
+    @apply col-start-2 justify-self-start;
+  }
+}
+
+.doctor-part {
+  @apply mb-1.5 block text-sm font-semibold text-fg-secondary;
+}
+
+/* Logging a game: two choices, two fields, one action, in two columns where the page has room. */
+.match-form {
+  @apply grid gap-x-4 gap-y-3;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.match-field {
+  @apply flex min-w-0 flex-col gap-1 text-sm text-fg-secondary;
+}
+
+.match-field input {
+  @apply h-10 rounded-lg border border-line-strong bg-surface-1 px-2.5 text-base text-fg placeholder:text-fg-muted max-sm:h-11;
+}
+
+.match-form > button {
+  @apply self-end;
+}
+
+/* The paper a deck row stands on, for what must read over its art (deck-art.css). */
+.deck-row {
+  --row-paper: var(--color-surface-1);
+}
+
+.deck-row:hover {
+  --row-paper: var(--color-surface-2);
+}
+
+.deck-row.bg-danger-soft {
+  --row-paper: var(--color-danger-soft);
+}
+
+.deck-row.bg-warning-soft {
+  --row-paper: var(--color-warning-soft);
+}
+
+.deck-row-end {
+  @apply -mr-2 h-full pr-2 pl-2;
+}
+
+/* The open tab's shape is one mark that slides from tab to tab (useSlidingMark), and the tabs
+   stand on it: the deck's pages, its zones and the collection's two shelves. */
+.sliding-tabs {
+  @apply relative;
+}
+
+.deck-content-tab-mark,
+.zone-divider-mark {
+  @apply pointer-events-none absolute left-0 z-[1] border border-b-0 bg-surface-1;
+  transition:
+    transform 220ms var(--ease-out),
+    width 220ms var(--ease-out);
+}
+
+.deck-content-tab-mark {
+  @apply -bottom-0.5 top-0 rounded-t-lg border-2 border-b-0 border-gilt;
+}
+
+.zone-divider-mark {
+  @apply -bottom-px top-0 rounded-t-md border-select;
+}
+
+.sliding-tabs > .deck-content-tab-active,
+.sliding-tabs > .zone-divider-active {
+  @apply z-[2] border-transparent bg-transparent;
+}
+
+.deck-zone-slot .zone-divider-mark {
+  @apply inset-y-0 rounded-lg border bg-select-soft;
+}
+
+.deck-zone-slot .sliding-tabs > .zone-divider-active:hover {
+  @apply border-transparent bg-transparent;
+}
+
+html[data-visual-effects='off'] :is(.deck-content-tab-mark, .zone-divider-mark) {
+  transition: none;
+}
+
+/* The collection's rows, as many columns as keep a name near its count: one line across a wide
+   page left half a metre between them. */
+.collection-rows {
+  @apply grid gap-x-8;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+}
+
+.collection-row {
+  @apply flex items-center gap-2 border-b border-line px-1.5 py-1.5 transition-colors hover:bg-surface-2;
+}
+
+/* Previous and next in a card's sheet: in the footer's middle, and on a phone at the two sides of
+   the art, where the thumbs are. */
+.card-steps {
+  @apply flex items-center gap-1 text-sm text-fg-muted tabular-nums;
+}
+
+.card-steps > button {
+  @apply grid size-9 place-items-center rounded-lg border border-line-strong bg-surface-1 text-base text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg disabled:cursor-default disabled:opacity-35;
+}
+
+.card-steps > span {
+  @apply min-w-[7ch] text-center;
+}
+
+.card-steps-sides {
+  @apply absolute inset-x-0 z-10 justify-between;
+  top: calc(20vh - 1.375rem);
+}
+
+@media (min-width: 640px) {
+  .card-steps-sides {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .card-steps-footer {
+    display: none;
+  }
+}
+
+.card-steps-sides > button {
+  @apply size-11 rounded-full;
+}
+
+.card-steps-sides > span {
+  @apply sr-only;
+}
+
+html[data-travel='sheet'] .card-detail-image {
+  view-transition-name: card-sheet;
+}
+
+::view-transition-group(card-sheet) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-out);
+  z-index: 1;
+}
+
+/* The battlefield's two lanes, spells over lands (PlaytestBattlefield). From lg the cards take
+   their height from the table, so both lanes are in view with no scroll; below, they are a share
+   of its width, four lands or three spells across a phone. */
+.battlefield-lanes {
+  @apply flex w-full flex-1 flex-col justify-center gap-4;
+  container-type: inline-size;
+}
+
+.battlefield-lane {
+  @apply flex flex-wrap items-center justify-center gap-3;
+}
+
+.battlefield-card {
+  --card-h: calc(var(--card-w) * 1.4);
+  width: var(--card-w);
+  height: var(--card-h);
+}
+
+.battlefield-lane-spells {
+  --card-w: min(9rem, (100cqw - (var(--n) - 1) * 0.75rem) / var(--n));
+}
+
+.battlefield-lane-lands {
+  --card-w: min(7rem, (100cqw - 3rem) / 5);
+}
+
+/* A turned card is as wide as it was tall: its place grows with it, off its neighbours. */
+.battlefield-cell {
+  transition: margin 200ms var(--ease-out);
+}
+
+.battlefield-cell[data-tapped] {
+  margin-inline: calc((1.4 * 0.9 - 1) * var(--card-w) / 2);
+}
+
+@media (min-width: 1024px) {
+  .battlefield {
+    container: battlefield / size;
+  }
+
+  .battlefield-lanes {
+    container-type: normal;
+  }
+
+  /* The table's height shared by the rows it holds, and its width by the cards across. */
+  .battlefield-lane {
+    --row-h: calc((100cqh - 3.5rem - var(--row-gaps) * 0.75rem) / var(--rows));
+    --across-w: calc((100cqw - 2rem) / var(--across) - 0.75rem);
+  }
+
+  .battlefield-lane-spells {
+    --card-w: max(4rem, min(12rem, var(--row-h) * 0.71, var(--across-w)));
+  }
+
+  .battlefield-lane-lands {
+    --card-w: max(3.5rem, min(8rem, var(--row-h) * 0.65 * 0.71, var(--across-w)));
+  }
+
+  /* A few cards share one line, as large as it holds; a fuller table takes the two lanes. */
+  .battlefield-lanes[data-row] {
+    @apply flex-row items-center gap-x-8;
+  }
+
+  .battlefield-lanes[data-row] > .battlefield-lane {
+    --card-w: min(12rem, (100cqh - 3.5rem) * 0.68, (100cqw - 6rem) / var(--places) - 0.75rem);
+
+    @apply flex-nowrap;
+  }
+
+  /* A short window has room for one line: the lands stand beside the spells, at one size. */
+  @container battlefield (max-height: 17rem) {
+    .battlefield-lanes[data-lanes] {
+      @apply flex-row flex-wrap items-center gap-x-8;
+    }
+
+    .battlefield-lanes[data-lanes] > .battlefield-lane {
+      --card-w: max(4.5rem, min((100cqh - 3.5rem) * 0.68, (100cqw - 6rem) / var(--places) - 0.75rem));
+    }
+  }
+}
+
+html[data-visual-effects='off'] .battlefield-cell {
+  transition: none;
+}
+
+/* What an import window has read so far, in the book's gilt figures. */
+.import-count {
+  @apply text-base font-semibold text-gilt;
+}
+
+/* The filters' page goes on under its foot: the last lines fade into it, so a cut row reads as
+   more to come and not as the end. */
+.filters-foot {
+  box-shadow: 0 -1.25rem 1rem -0.5rem var(--color-surface-0);
+}
+
+/* The theme's change is one soft crossing of the whole page, not each part on its own clock. */
+html[data-travel='theme'] *,
+html[data-travel='theme'] *::before,
+html[data-travel='theme'] *::after {
+  transition: none !important;
+}
+
+html[data-travel='theme']::view-transition-new(root) {
+  animation: themeCross 320ms var(--ease-out) both;
+  mix-blend-mode: normal;
+}
+
+@keyframes themeCross {
+  from {
+    opacity: 0;
+  }
+}
+
+.scry-amount {
+  @apply size-12 rounded-lg border border-line-strong bg-surface-1 text-lg font-semibold text-gilt transition-colors hover:border-gilt hover:bg-surface-2;
+}
+
+.scry-step {
+  @apply grid size-8 max-sm:size-11 cursor-pointer place-items-center rounded-lg border border-line-strong bg-surface-1 text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-40;
+}
+
+/* The draw for who starts: the light on one plaque at a time, and the word on the one it stops at. */
+.life-player[data-lit] {
+  background: color-mix(in srgb, var(--color-select) 18%, var(--color-surface-1));
+  outline: 3px solid var(--color-gilt);
+}
+
+.life-starts {
+  @apply rounded-md bg-select-soft px-2 py-0.5 font-semibold text-fg;
+  animation: countLand 260ms var(--ease-out) backwards;
+}
+
+html[data-visual-effects='off'] .life-starts {
+  animation: none;
+}
+
+@media (max-width: 639px) {
+  .life-grid:not([data-many]) .life-total {
+    font-size: clamp(3.5rem, min(17vh, 26vw), 9rem);
+  }
+}
+
+/* The playtest's tokens: each one a button, its picture over its name. */
+.token-tiles {
+  @apply grid gap-x-3 gap-y-4;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+}
+
+.token-tile {
+  @apply flex flex-col items-center gap-1 rounded-lg p-1.5 text-center transition-colors hover:bg-surface-2;
+}
+
+.token-tile > img,
+.token-tile-blank {
+  @apply mb-1 aspect-[5/7] w-full rounded-[4.75%/3.4%] bg-surface-2 object-cover;
+}
+
+.token-tile-blank {
+  @apply flex items-center justify-center border border-line text-2xl text-gilt;
+}
+
+.token-tile-name {
+  @apply text-sm font-semibold leading-snug text-fg;
+}
+
+.token-tile-note {
+  @apply text-sm leading-snug text-fg-muted;
+}
+
+/* The keys, in columns by where they work. */
+.shortcut-groups {
+  @apply grid gap-x-10 gap-y-6 p-5 sm:grid-cols-2;
+}
+
+.shortcut-row {
+  @apply flex min-h-10 items-center justify-between gap-4 border-b border-dotted border-line-strong py-1.5 text-sm text-fg-secondary last:border-b-0;
+}
+
+.shortcut-row > dd {
+  @apply flex shrink-0 items-center gap-1;
+}
+
+.shortcut-key {
+  @apply min-w-7 rounded-md border border-line-strong bg-surface-2 px-1.5 py-0.5 text-center font-sans text-sm font-semibold text-fg;
+}
+
+.palette-group {
+  @apply px-3 pb-1 pt-3 font-display text-sm tracking-[0.05em] text-accent first:pt-1;
+}
+
+/* A card on its way to the deck (utils/flyToDeck). */
+.flying-card {
+  @apply pointer-events-none fixed z-[var(--z-toast)] m-0 rounded-[4.75%/3.4%] object-cover;
+}
+
+/* The cheapest of a card's printings, in its sheet. */
+.print-cheapest {
+  @apply text-right text-xs font-semibold text-success;
+}
+
+/* Whether the sample hand is one to keep, judged by its lands. */
+.hand-verdict {
+  @apply mt-1 flex flex-wrap items-center gap-x-2 text-sm text-fg-secondary;
+}
+
+.hand-verdict strong {
+  @apply font-semibold text-fg;
+}
+
+/* The mana curve: its average marked under the axis (--at, in columns), and the key to its two
+   kinds of spell. */
+.curve-average {
+  @apply pointer-events-none absolute text-xs whitespace-nowrap text-gilt;
+  bottom: 6px;
+  left: calc(4px + (100% - 8px) * (var(--at) + 0.5) / 8);
+  transform: translateX(-50%);
+}
+
+.curve-average::before {
+  content: '';
+  @apply absolute -top-1.5 left-1/2 h-0 w-0 -translate-x-1/2;
+  border-inline: 5px solid transparent;
+  border-bottom: 6px solid var(--color-gilt);
+}
+
+.curve-key {
+  @apply flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-fg-secondary;
+}
+
+.curve-key > span {
+  @apply inline-flex items-center gap-1.5;
+}
+
+.curve-key strong {
+  @apply font-semibold text-fg tabular-nums;
+}
+
+.curve-swatch {
+  @apply inline-block h-3 w-3 rounded-[2px];
+}
+
+/* Fingers get 44px on a tablet, where the wide layout's smaller buttons are used by touch. */
+@media (pointer: coarse) {
+  .deck-toolbar-btn,
+  .secondary-button,
+  .primary-button,
+  .ghost-button,
+  .modal-close-btn,
+  .profile-toggle,
+  .deck-list-pinned :is(input, select, button),
+  .collection-list-stepper button,
+  .search-add-target-deck,
+  .analysis-chapter,
+  .panel-header-controls button,
+  .zone-divider,
+  .advice-link {
+    min-height: 44px;
+  }
+
+  .modal-close-btn,
+  .collection-list-stepper button {
+    min-width: 40px;
+  }
 }

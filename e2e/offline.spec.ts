@@ -38,13 +38,13 @@ async function goOffline(page: Page) {
  */
 async function openTokensTab(page: Page, cardName: string) {
   await page.getByRole('combobox', { name: 'Search cards...' }).fill(cardName);
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
   await page
     .getByRole('button', { name: /^Add .+ to / })
     .first()
     .click();
   await page.getByRole('button', { name: 'My Decks' }).click();
-  await page.getByRole('tab', { name: /^Tokens \(/ }).click();
+  await page.getByRole('tab', { name: /^Tokens \d/ }).click();
 }
 
 /** A card whose text names a token, which is what deck analysis looks for. */
@@ -70,12 +70,34 @@ test.describe('offline', () => {
     await goOffline(appPage);
 
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
 
     // Deliberately not `offline|No cards found`: the empty state is the failure this test
     // exists to catch, so tolerating it would make the assertion unfalsifiable.
-    await expect(appPage.getByText(/No connection\. Check your internet/)).toBeVisible({ timeout: 20_000 });
+    await expect(appPage.getByText('You are offline.')).toBeVisible({ timeout: 20_000 });
     await expect(appPage.getByText('No cards found')).toHaveCount(0);
+  });
+
+  // Scryfall pauses whoever asks too much: the search says so and shows what this device has.
+  test('a search Scryfall does not answer shows the cards of this device, and the retry brings the rest', async ({
+    appPage
+  }) => {
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'Collection' }).click();
+    await seedCollection(appPage, 12);
+    await appPage.goto('/#search');
+    await appPage.reload();
+    await appPage.route('**/api.scryfall.com/cards/search*', (route) => route.fulfill({ status: 429, body: '' }));
+
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('card 00003');
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+    await expect(appPage.getByText('Scryfall did not answer.')).toBeVisible({ timeout: 20_000 });
+    await expect(appPage.getByRole('button', { name: 'Seeded Card 00003', exact: true })).toBeVisible();
+
+    await mockScryfall(appPage);
+    await appPage.getByRole('button', { name: 'Try again' }).click();
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(appPage.getByText('Scryfall did not answer.')).toBeHidden();
   });
 
   // The editions control only exists for a card in a deck being edited, so the journey has
@@ -83,7 +105,7 @@ test.describe('offline', () => {
   test('the editions control reports a failed lookup rather than showing none', async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     await appPage
       .getByRole('button', { name: /^Add .+ to / })
       .first()
@@ -127,7 +149,7 @@ test.describe('offline', () => {
 
     await goOffline(appPage);
     await importExport.click();
-    await appPage.getByRole('button', { name: /text/i }).first().click();
+    await appPage.getByRole('menuitem', { name: /text/i }).first().click();
 
     const dialog = appPage.getByRole('dialog');
     await dialog.getByRole('textbox').first().fill('4 Lightning Bolt');

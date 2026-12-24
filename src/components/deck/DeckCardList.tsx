@@ -4,7 +4,13 @@ import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
 import { DeckFormat } from '../../types/Deck';
 import { DeckZone } from '../../types/enums';
-import { GroupedCards, DeckCardGrouped, groupCardsByUnique, getCardImageUrl } from '../../utils/deckGrouping';
+import {
+  GroupedCards,
+  DeckCardGrouped,
+  groupCardsByUnique,
+  getCardImageUrl,
+  translateGroupTitle
+} from '../../utils/deckGrouping';
 import { deckEntryId } from '../../utils/deckEntry';
 import CardGrid from '../card/CardGrid';
 import CardDetailModal from '../card/CardDetailModal';
@@ -41,8 +47,15 @@ function AnimatedDeckCardGroup({ cards, ...itemProps }: AnimatedDeckCardGroupPro
 
   return (
     <div className="deck-list-compact">
-      {animatedCards.map(({ key, item: { count, card }, isLeaving }) => (
-        <DeckCardListItem key={key} card={card} count={count} isLeaving={isLeaving} {...itemProps} />
+      {animatedCards.map(({ key, item: { count, card }, isLeaving, isEntering }) => (
+        <DeckCardListItem
+          key={key}
+          card={card}
+          count={count}
+          isLeaving={isLeaving}
+          isEntering={isEntering}
+          {...itemProps}
+        />
       ))}
     </div>
   );
@@ -66,24 +79,6 @@ interface DeckCardListProps {
   onUpdateCard?: (updatedCard: Card) => void;
   isTokenZone?: boolean;
 }
-
-const TRANSLATABLE_TITLES = [
-  'creature',
-  'planeswalker',
-  'instant',
-  'sorcery',
-  'enchantment',
-  'artifact',
-  'land',
-  'other',
-  'white',
-  'blue',
-  'black',
-  'red',
-  'green',
-  'colorless',
-  'multicolored'
-];
 
 const DeckCardList = memo(function DeckCardList({
   groups,
@@ -138,6 +133,11 @@ const DeckCardList = memo(function DeckCardList({
     setSelectedModalCard(card);
   }, []);
 
+  const siblings = useMemo(
+    () => groupCardsByUnique([...commanders, ...groups.flatMap((group) => group.cards)]).map(({ card }) => card),
+    [commanders, groups]
+  );
+
   const commandersHeader = (
     <DeckCommandersHeader
       commanders={commanders}
@@ -152,6 +152,31 @@ const DeckCardList = memo(function DeckCardList({
       onRemoveFromDeck={onRemoveFromDeck}
       onCardSelect={setSelectedModalCard}
       onUpdateCard={handleUpdateCard}
+      onChangeArt={handleUpdateCardPrint}
+      activeFormat={activeFormat}
+    />
+  );
+
+  // Shared by the list, the grid and the commanders above either of them.
+  const sheet = selectedModalCard && (
+    <CardDetailModal
+      card={selectedModalCard}
+      imageUrl={getCardImageUrl(selectedModalCard)}
+      onAddToDeck={isRemovable ? onAddToDeck : undefined}
+      onAddTokenToDeck={onAddTokenToDeck}
+      onClose={() => setSelectedModalCard(null)}
+      siblings={siblings}
+      onStep={handleSelectCardModal}
+      onSelectPrint={handleUpdateCard}
+      isToken={isTokenZone}
+      isDeckCard={true}
+      deckCards={groups.flatMap((g) => g.cards)}
+      onRemoveFromDeck={onRemoveFromDeck}
+      isEditMode={isRemovable}
+      defaultShowPrints={showPrintsOnOpen}
+      deckRelatedTokens={
+        isTokenZone ? groups.flatMap((g) => g.cards).map((c) => ({ tokenCard: c, generatorCardName: '' })) : undefined
+      }
     />
   );
 
@@ -169,12 +194,13 @@ const DeckCardList = memo(function DeckCardList({
             showRemoveButton={isRemovable}
             isDeckCard={true}
             deckCards={groups[0].cards}
-            onSelectPrint={handleUpdateCard}
+            onSelectPrint={onUpdateCard}
             isToken={isTokenZone}
             isEditMode={isRemovable}
             onUpdateCardZone={onUpdateCardZone}
             stackDuplicates={true}
           />
+          {sheet}
         </div>
       );
     }
@@ -183,14 +209,12 @@ const DeckCardList = memo(function DeckCardList({
         {!isTokenZone && commandersHeader}
         <div className="space-y-6">
           {groups.map((group) => {
-            const title = TRANSLATABLE_TITLES.includes(group.title) ? t(`search.${group.title}`) : group.title;
+            const title = translateGroupTitle(group.title, t);
             return (
               <div key={group.title} className="space-y-2">
-                <h4 className="text-sm font-semibold text-fg-muted border-b border-line pb-1 flex justify-between items-center">
-                  <span>{title}</span>
-                  <span className="text-xs bg-surface-3 px-2 py-0.5 rounded-full text-fg-secondary">
-                    {group.cards.length}
-                  </span>
+                <h4 className="deck-group-heading">
+                  <span className="section-label">{title}</span>
+                  <span className="section-count">{group.cards.length}</span>
                 </h4>
                 <CardGrid
                   cards={group.cards}
@@ -201,7 +225,7 @@ const DeckCardList = memo(function DeckCardList({
                   showRemoveButton={isRemovable}
                   isDeckCard={true}
                   deckCards={groups.flatMap((g) => g.cards)}
-                  onSelectPrint={handleUpdateCard}
+                  onSelectPrint={onUpdateCard}
                   isToken={isTokenZone}
                   isEditMode={isRemovable}
                   onUpdateCardZone={onUpdateCardZone}
@@ -211,26 +235,26 @@ const DeckCardList = memo(function DeckCardList({
             );
           })}
         </div>
+        {sheet}
       </div>
     );
   }
 
-  // List view
+  // List view. Two columns, like a printed decklist, once the pane is 56rem wide: a container
+  // query, so the narrow editor pane keeps one column at any window size.
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 @container">
       {!isTokenZone && commandersHeader}
-      <div className="space-y-6">
+      <div className="space-y-6 @4xl:space-y-0 @4xl:columns-2 @4xl:gap-x-10 @[84rem]:columns-3">
         {groups.map((group) => {
-          const title = TRANSLATABLE_TITLES.includes(group.title) ? t(`search.${group.title}`) : group.title;
+          const title = translateGroupTitle(group.title, t);
 
           return (
-            <div key={group.title} className="space-y-2">
+            <div key={group.title} className="space-y-2 @4xl:break-inside-avoid @4xl:mb-6">
               {title && (
-                <h4 className="text-sm font-semibold text-fg-muted border-b border-line pb-1 flex justify-between items-center select-none">
-                  <span>{title}</span>
-                  <span className="text-xs bg-surface-3 px-2 py-0.5 rounded-full text-fg-secondary">
-                    {group.cards.length}
-                  </span>
+                <h4 className="deck-group-heading select-none">
+                  <span className="section-label">{title}</span>
+                  <span className="section-count">{group.cards.length}</span>
                 </h4>
               )}
               <AnimatedDeckCardGroup
@@ -252,27 +276,7 @@ const DeckCardList = memo(function DeckCardList({
         })}
       </div>
 
-      {selectedModalCard && (
-        <CardDetailModal
-          card={selectedModalCard}
-          imageUrl={getCardImageUrl(selectedModalCard)}
-          onAddToDeck={isRemovable ? onAddToDeck : undefined}
-          onAddTokenToDeck={onAddTokenToDeck}
-          onClose={() => setSelectedModalCard(null)}
-          onSelectPrint={handleUpdateCard}
-          isToken={isTokenZone}
-          isDeckCard={true}
-          deckCards={groups.flatMap((g) => g.cards)}
-          onRemoveFromDeck={onRemoveFromDeck}
-          isEditMode={isRemovable}
-          defaultShowPrints={showPrintsOnOpen}
-          deckRelatedTokens={
-            isTokenZone
-              ? groups.flatMap((g) => g.cards).map((c) => ({ tokenCard: c, generatorCardName: '' }))
-              : undefined
-          }
-        />
-      )}
+      {sheet}
     </div>
   );
 });

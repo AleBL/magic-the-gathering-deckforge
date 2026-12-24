@@ -1,4 +1,5 @@
 import { expect, test, stubCard, mockScryfall } from './fixtures';
+import { ownFromSheet } from './seed';
 
 /** The totals strip used to print the owned value on both tabs; these pin the two apart. */
 test.describe('collection tab', () => {
@@ -9,16 +10,13 @@ test.describe('collection tab', () => {
     ]);
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('a');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
-    // Search only overlays the collection controls at the larger card sizes — at S/M
-    // they would swallow a card that is already hard to read.
-    await appPage.getByRole('radio', { name: 'Large', exact: true }).click();
   });
 
   test('reports owned value and wishlist value as different figures', async ({ appPage }) => {
     // One card owned, a different one wanted, so the two totals cannot coincide.
-    await appPage.getByRole('button', { name: 'Mark as owned' }).first().click();
+    await ownFromSheet(appPage, 'Lightning Bolt');
     await appPage.getByRole('button', { name: 'Wishlist' }).last().click();
 
     await appPage.getByRole('button', { name: 'My Collection' }).click();
@@ -32,8 +30,8 @@ test.describe('collection tab', () => {
   });
 
   test('narrows the collection by card name', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Mark as owned' }).first().click();
-    await appPage.getByRole('button', { name: 'Mark as owned' }).last().click();
+    await ownFromSheet(appPage, 'Lightning Bolt');
+    await ownFromSheet(appPage, 'Counterspell');
 
     await appPage.getByRole('button', { name: 'My Collection' }).click();
     await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
@@ -46,7 +44,7 @@ test.describe('collection tab', () => {
   });
 
   test('says nothing matched when the name filter excludes everything', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Mark as owned' }).first().click();
+    await ownFromSheet(appPage, 'Lightning Bolt');
     await appPage.getByRole('button', { name: 'My Collection' }).click();
 
     await appPage.getByPlaceholder(/card name/i).fill('zzzzz');
@@ -103,8 +101,8 @@ test.describe('collection tab', () => {
     await appPage.getByRole('button', { name: 'My Collection' }).click();
 
     // One row per printing, each labelled — and the language only when it is not English.
-    await expect(appPage.getByText('m10', { exact: true })).toBeVisible();
-    await expect(appPage.getByText('lea · pt', { exact: true })).toBeVisible();
+    await expect(appPage.getByText(/^M10 · Common$/)).toBeVisible();
+    await expect(appPage.getByText(/^LEA PT · Common$/)).toBeVisible();
 
     // 15 copies across 2 printings, valued independently: 10 × $2 + 5 × $9.
     await expect(appPage.getByText('15')).toBeVisible();
@@ -186,4 +184,23 @@ test.describe('collection tab', () => {
     expect(requests).toBe(1);
     await expect(appPage.getByText('4', { exact: true })).toHaveCount(0);
   });
+});
+
+test('a wished card that arrived moves to the collection, and back with undo', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+  await appPage
+    .getByRole('button', { name: /^Wishlist/ })
+    .first()
+    .click();
+  await appPage.getByRole('button', { name: 'My Collection' }).click();
+  await appPage.getByRole('button', { name: /^Wishlist \d+$/ }).click();
+
+  const card = appPage.getByRole('button', { name: 'Lightning Bolt', exact: true });
+  await appPage.getByRole('button', { name: 'Got it' }).click();
+  await expect(card).toBeHidden();
+  await appPage.getByRole('button', { name: 'Undo' }).click();
+  await expect(card).toBeVisible();
+  await expect(appPage.getByRole('button', { name: 'Got it' })).toBeVisible();
 });

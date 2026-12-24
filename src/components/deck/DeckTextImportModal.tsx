@@ -1,6 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuFileInput, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { LuFileInput, LuFolderOpen, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { SAMPLE_DECK_TEXT } from '../../constants/sampleDeck';
+import { dispatchPendingAction } from '../../hooks/usePendingAction';
+import { parseDeckText } from '../../services/deckImportService';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
@@ -32,6 +35,9 @@ function DeckTextImportModal({
     setTextDeckList(isOpen ? initialText : '');
   }, [isOpen, initialText]);
 
+  const parsed = useMemo(() => (isOpen ? parseDeckText(textDeckList) : []), [isOpen, textDeckList]);
+  const copies = parsed.reduce((sum, { quantity }) => sum + quantity, 0);
+
   if (!isOpen) return null;
 
   return (
@@ -45,23 +51,20 @@ function DeckTextImportModal({
       >
         {/* Modal Header */}
         <div className="modal-header-container">
-          <h3 id="deck-text-import-title" className="text-fg text-lg font-semibold flex items-center gap-2">
-            <LuFileInput className="text-accent" />
+          <h3 id="deck-text-import-title" className="modal-title">
+            <LuFileInput aria-hidden="true" />
             {t('deck.importTextListTitle')}
           </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('common.close')}
-            className="text-fg-muted hover:text-fg-secondary p-1 rounded-lg hover:bg-surface-2 transition"
-          >
+          <button type="button" onClick={onClose} aria-label={t('common.close')} className="modal-close-btn">
             <LuX />
           </button>
         </div>
 
         {/* Modal Body */}
         <div className="p-6 flex flex-col gap-4 overflow-y-auto">
-          <p className="text-xs text-fg-muted">{t('deck.pasteTextList')}</p>
+          <p id="deck-text-import-help" className="text-sm text-fg-secondary">
+            {t('deck.pasteTextList')}
+          </p>
 
           <textarea
             rows={10}
@@ -69,8 +72,44 @@ function DeckTextImportModal({
             onChange={(e) => setTextDeckList(e.target.value)}
             disabled={isImporting}
             placeholder="4 Lightning Bolt&#10;2 Llanowar Elves&#10;1 Black Lotus"
+            aria-labelledby="deck-text-import-title"
+            aria-describedby="deck-text-import-help deck-text-import-count"
             className="w-full text-sm font-mono p-3 bg-surface-2 text-fg border border-line-strong rounded-lg focus:ring-2 focus:ring-focus focus:border-transparent outline-none transition resize-none disabled:opacity-60"
           />
+
+          {/* What the list gives before it is sent: a line that is not a card was only found out
+              after the whole lookup. */}
+          <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p id="deck-text-import-count" className="text-sm text-fg-secondary" aria-live="polite">
+              {parsed.length > 0 ? (
+                <>
+                  <b className="import-count">{copies}</b> {t('deck.importCount', { count: copies })} ·{' '}
+                  <b className="import-count">{parsed.length}</b> {t('deck.importLines', { count: parsed.length })}
+                </>
+              ) : (
+                t('deck.importNothingYet')
+              )}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {textDeckList.trim() ? null : (
+                <button type="button" className="ghost-button" onClick={() => setTextDeckList(SAMPLE_DECK_TEXT)}>
+                  {t('deck.importSample')}
+                </button>
+              )}
+              <button
+                type="button"
+                className="secondary-button"
+                disabled={isImporting}
+                onClick={() => {
+                  onClose();
+                  dispatchPendingAction('import-deck-file');
+                }}
+              >
+                <LuFolderOpen aria-hidden="true" />
+                {t('deck.importOpenFile')}
+              </button>
+            </div>
+          </div>
 
           {errorMsg && (
             <div className="text-xs text-danger bg-danger-soft dark:text-danger p-3 rounded-lg border border-danger/40 flex items-center gap-1.5">
@@ -82,14 +121,14 @@ function DeckTextImportModal({
 
         {/* Modal Footer */}
         <div className="modal-footer-container">
-          <button type="button" onClick={onClose} disabled={isImporting} className="secondary-button text-xs py-2 px-4">
+          <button type="button" onClick={onClose} disabled={isImporting} className="secondary-button">
             {t('common.cancel')}
           </button>
           <button
             type="button"
             onClick={() => onImport(textDeckList)}
-            disabled={isImporting || !textDeckList.trim()}
-            className="primary-button text-xs py-2 px-4 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={isImporting || parsed.length === 0}
+            className="primary-button disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isImporting ? (
               <>

@@ -11,11 +11,13 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
   const { hand, setHand, setLibrary, resetZones } = zones;
   const [mulligans, setMulligans] = useState(0);
   const [isMulliganPhase, setIsMulliganPhase] = useState(false);
+  const [hasKeptHand, setHasKeptHand] = useState(false);
   const [selectedToBottom, setSelectedToBottom] = useState<Set<string>>(new Set());
 
   const resetMulligan = useCallback(() => {
     setMulligans(0);
     setIsMulliganPhase(false);
+    setHasKeptHand(false);
     setSelectedToBottom(new Set());
   }, []);
 
@@ -24,7 +26,8 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
     setMulligans(mulligans + 1);
     setIsMulliganPhase(true);
     setSelectedToBottom(new Set());
-    logAction(t('playtest.mulliganLog', { cards: OPENING_HAND_SIZE }));
+    // The new hand is seven cards, but this mulligan keeps one fewer than the last.
+    logAction(t('playtest.mulliganLog', { cards: OPENING_HAND_SIZE - (mulligans + 1) }));
   };
 
   const handleToggleCardSelection = (playtestId: string) => {
@@ -60,20 +63,23 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
       ...cardsToBottom.map((item) => ({ ...item, isFaceDown: true }))
     ]);
     setIsMulliganPhase(false);
+    setHasKeptHand(true);
     setSelectedToBottom(new Set());
 
-    logAction(t('playtest.keptHandLog') + ` (London Mulligan para ${OPENING_HAND_SIZE - mulligans} cartas)`);
+    logAction(t('playtest.keptHandLog', { count: OPENING_HAND_SIZE - mulligans }));
   };
 
   const handleKeepHand = () => {
     setIsMulliganPhase(false);
+    setHasKeptHand(true);
     setSelectedToBottom(new Set());
-    logAction(t('playtest.keptHandLog') + ` (${OPENING_HAND_SIZE - mulligans} cartas)`);
+    logAction(t('playtest.keptHandLog', { count: OPENING_HAND_SIZE - mulligans }));
   };
 
   return {
     mulligans,
     isMulliganPhase,
+    hasKeptHand,
     selectedToBottom,
     handleMulligan,
     handleToggleCardSelection,

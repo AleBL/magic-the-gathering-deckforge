@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuChevronUp, LuScale } from 'react-icons/lu';
+import { LuChevronDown, LuChevronUp } from 'react-icons/lu';
 import { useCardRulings } from '../../hooks/useCardRulings';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 
@@ -29,18 +29,17 @@ export function CardDetailRulings({ cardId, oracleId }: CardDetailRulingsProps) 
   };
 
   return (
-    <section className="border-t border-line pt-3 mt-3">
+    <section className="pt-2.5 mt-1">
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-controls="card-rulings"
-        className="flex w-full items-center justify-between gap-2 rounded-md py-1 text-sm font-medium text-fg-secondary hover:text-fg transition-colors"
+        className="flex w-full items-center gap-3 rounded-md py-1 text-fg-secondary hover:text-fg transition-colors"
       >
-        <span className="flex items-center gap-2">
-          <LuScale className="text-fg-muted" aria-hidden="true" />
+        <span className="rule-heading font-display flex-1">
           {t('cardDetails.rulings')}
-          {rulings ? <span className="text-fg-muted">({rulings.length})</span> : null}
+          {rulings ? <span className="text-gilt">{rulings.length}</span> : null}
         </span>
         {isOpen ? <LuChevronUp aria-hidden="true" /> : <LuChevronDown aria-hidden="true" />}
       </button>

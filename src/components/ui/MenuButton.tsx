@@ -20,6 +20,8 @@ interface MenuButtonProps {
   buttonClassName: string;
   /** Hide the text label below a breakpoint; the button keeps it as its accessible name. */
   labelClassName?: string;
+  /** Off for a row's ⋯ button, which says it opens a menu without the arrow. */
+  chevron?: boolean;
 }
 
 /**
@@ -29,7 +31,14 @@ interface MenuButtonProps {
  * Keyboard: Enter or Space opens and focuses the first item, the arrow keys move, Escape closes
  * and returns focus to the button. A pointer press outside closes it too.
  */
-export function MenuButton({ label, icon, items, buttonClassName, labelClassName = '' }: MenuButtonProps) {
+export function MenuButton({
+  label,
+  icon,
+  items,
+  buttonClassName,
+  labelClassName = '',
+  chevron = true
+}: MenuButtonProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -75,7 +84,7 @@ export function MenuButton({ label, icon, items, buttonClassName, labelClassName
       >
         {icon}
         <span className={labelClassName}>{label}</span>
-        <LuChevronDown className="text-xs shrink-0" aria-hidden="true" />
+        {chevron ? <LuChevronDown className="text-xs shrink-0" aria-hidden="true" /> : null}
       </button>
       {open ? (
         <div

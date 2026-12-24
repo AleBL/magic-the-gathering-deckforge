@@ -10,6 +10,7 @@ import {
   serializeProfileBackup
 } from '../services/profileBackup';
 import { StorageStatus, readStorageStatus, requestPersistence } from '../services/storagePersistence';
+import { useBackupRecord } from '../store/useBackupRecord';
 import { dispatchToast } from '../utils/toastHelper';
 import { logger } from '../utils/logger';
 
@@ -34,6 +35,7 @@ export function useProfileBackup() {
       const backup = await createProfileBackup();
       const stamp = new Date().toISOString().slice(0, 10);
       downloadAsText(serializeProfileBackup(backup), `deckforge-backup-${stamp}.json`, 'application/json');
+      useBackupRecord.getState().recordBackup(backup.exportedAt);
       dispatchToast(t('backup.exported'));
     } catch (error) {
       logger.error('Failed to create backup:', error);
@@ -64,6 +66,8 @@ export function useProfileBackup() {
       setIsWorking(true);
       try {
         const summary = await restoreProfileBackup(backup, mode);
+        // Everything here is now what the file holds; after a merge that is not so.
+        if (mode === 'replace') useBackupRecord.getState().recordBackup(backup.exportedAt);
         dispatchToast(t('backup.restored', { decks: summary.decks, cards: summary.collection }));
         await refreshStatus();
         return true;

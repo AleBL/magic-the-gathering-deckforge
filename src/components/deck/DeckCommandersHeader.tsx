@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { LuCrown, LuMinus, LuPlus, LuTrash2 } from 'react-icons/lu';
+import { LuCrown } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
 import { groupCardsByUnique } from '../../utils/deckGrouping';
-import { parseTextWithSymbols } from '../../utils/symbolHelper';
+import { DeckFormat } from '../../types/Deck';
 import CardGrid from '../card/CardGrid';
+import { CommanderBand } from './CommanderBand';
+import { DeckCardListItem } from './DeckCardListItem';
 
 interface DeckCommandersHeaderProps {
   commanders: Card[];
@@ -19,6 +21,9 @@ interface DeckCommandersHeaderProps {
   onRemoveFromDeck: (card: Card) => void;
   onCardSelect: (card: Card) => void;
   onUpdateCard?: (updatedCard: Card) => void;
+  /** Opens the card's printings, from the row's menu. */
+  onChangeArt: (card: Card) => void;
+  activeFormat?: DeckFormat;
 }
 
 function DeckCommandersHeader({
@@ -33,27 +38,29 @@ function DeckCommandersHeader({
   onAddToDeck,
   onRemoveFromDeck,
   onCardSelect,
-  onUpdateCard
+  onUpdateCard,
+  onChangeArt,
+  activeFormat
 }: DeckCommandersHeaderProps) {
   const { t } = useTranslation();
 
   if (commanders.length === 0) return null;
 
-  const countBadge = (
-    <span className="text-xs bg-warning-soft px-2 py-0.5 rounded-full text-warning">{commanders.length}</span>
-  );
-
+  // A section of the deck like the others: its name in the rubric, a gilt rule and the count.
+  // It used to be an amber box with a stripe down its rows, a card inside the deck's card.
   const header = (
-    <h4 className="text-sm font-semibold text-warning flex items-center gap-1.5 border-b border-warning/40 pb-1.5 select-none">
-      <LuCrown className="text-warning shrink-0 text-sm" />
-      <span>{t('cardDetails.commanders')}</span>
-      {countBadge}
+    <h4 className="deck-group-heading">
+      <span className="section-label flex items-center gap-1.5">
+        <LuCrown className="text-gilt shrink-0 text-base" aria-hidden="true" />
+        {t('cardDetails.commanders')}
+      </span>
+      <span className="section-count">{commanders.length}</span>
     </h4>
   );
 
   if (viewMode === 'grid') {
     return (
-      <div className="space-y-3 mb-6 bg-warning-soft p-4 rounded-xl border border-warning/40 shadow-sm">
+      <div className="space-y-3 mb-6">
         {header}
         <CardGrid
           cards={commanders}
@@ -70,101 +77,50 @@ function DeckCommandersHeader({
     );
   }
 
-  const uniqueCommanders = groupCardsByUnique(commanders);
+  // While editing the commander is a row like the rest, with the row's buttons.
+  if (!isRemovable) {
+    return (
+      <div className="mb-6">
+        {header}
+        <div className="commander-bands">
+          {groupCardsByUnique(commanders).map(({ card }) => (
+            <CommanderBand
+              key={card.id}
+              card={card}
+              activeFormat={activeFormat}
+              onSelect={onCardSelect}
+              onHoverEnter={onHoverEnter}
+              onHoverMove={onHoverMove}
+              onHoverLeave={onHoverLeave}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-2 mb-6 bg-warning-soft p-4 rounded-xl border border-warning/40 shadow-sm text-left">
+    <div className="mb-6">
       {header}
       <div className="deck-list-compact">
-        {uniqueCommanders.map(({ count, card }) => {
-          return (
-            <div key={card.id} className="animate-fadeIn">
-              <div
-                role="button"
-                tabIndex={0}
-                aria-label={card.printed_name || card.name}
-                className="deck-list-row border-l-2 border-warning group bg-warning-soft hover:bg-warning-soft"
-                onClick={() => onCardSelect(card)}
-                onKeyDown={(e) => {
-                  if (e.target !== e.currentTarget) return;
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onCardSelect(card);
-                  }
-                }}
-                onMouseEnter={(e) => onHoverEnter(card, e)}
-                onMouseMove={onHoverMove}
-                onMouseLeave={onHoverLeave}
-              >
-                <div className="flex items-center min-w-0 pr-2">
-                  <span className="quantity-badge bg-warning-soft text-warning border-warning/40">{count}x</span>
-                  <span className="font-semibold truncate text-sm text-fg hover:text-accent transition-colors">
-                    {card.printed_name || card.name}
-                  </span>
-                  <span className="ml-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold bg-warning-soft text-warning border border-warning/40 shrink-0 shadow-sm">
-                    <LuCrown className="text-warning shrink-0 text-[11px]" />
-                    {t('cardDetails.commanderBadge')}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  {card.mana_cost && (
-                    <span className="flex items-center gap-0.5 mr-2">{parseTextWithSymbols(card.mana_cost)}</span>
-                  )}
-
-                  {/* Quick Edit Buttons on Hover */}
-                  {isRemovable && (
-                    // Only guards against triggering the row's onCardSelect; the buttons inside are the real interactive surface.
-                    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-                    <div
-                      className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => onToggleCommander(card)}
-                        className="w-6 h-6 rounded-full flex items-center justify-center bg-warning-soft border border-warning text-warning hover:bg-warning hover:text-on-warning transition shadow-sm"
-                        title={t('cardDetails.removeAsCommander')}
-                      >
-                        <LuCrown className="text-[11px]" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => onAddToDeck(card)}
-                        className="w-6 h-6 rounded-full flex items-center justify-center bg-success-soft border border-success/40 text-success dark:text-success hover:bg-success hover:text-on-success transition font-semibold shadow-sm"
-                        title={t('cardDetails.addCopy')}
-                      >
-                        <LuPlus className="text-[11px]" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => onRemoveFromDeck(card)}
-                        className="w-6 h-6 rounded-full flex items-center justify-center bg-warning-soft border border-warning/40 text-warning dark:text-warning hover:bg-warning hover:text-on-warning transition font-semibold shadow-sm"
-                        title={t('cardDetails.removeCopy')}
-                      >
-                        <LuMinus className="text-[11px]" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          for (let copyIndex = 0; copyIndex < count; copyIndex++) {
-                            onRemoveFromDeck(card);
-                          }
-                        }}
-                        className="w-6 h-6 rounded-full flex items-center justify-center bg-danger-soft border border-danger/40 text-danger dark:text-danger hover:bg-danger hover:text-on-danger transition font-semibold shadow-sm"
-                        title={t('cardDetails.deleteCard')}
-                      >
-                        <LuTrash2 className="text-[11px]" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+        {groupCardsByUnique(commanders).map(({ count, card }) => (
+          <DeckCardListItem
+            key={card.id}
+            card={card}
+            count={count}
+            activeFormat={activeFormat}
+            isRemovable={isRemovable}
+            isTokenZone={false}
+            onToggleCommander={onToggleCommander}
+            onUpdateCard={onChangeArt}
+            onAddToDeck={onAddToDeck}
+            onRemoveFromDeck={onRemoveFromDeck}
+            onSelectCard={onCardSelect}
+            onHoverEnter={onHoverEnter}
+            onHoverMove={onHoverMove}
+            onHoverLeave={onHoverLeave}
+          />
+        ))}
       </div>
     </div>
   );

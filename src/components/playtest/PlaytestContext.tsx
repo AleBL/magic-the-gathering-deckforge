@@ -1,7 +1,8 @@
-import React, { createContext, useContext, ReactNode, useState } from 'react';
+import React, { createContext, useContext, ReactNode, useMemo, useState } from 'react';
 import { usePlaytestSimulator } from '../../hooks/usePlaytestSimulator';
 import { Card } from '../../types/Card';
 import { PlaytestDragZone, PlaytestMenuZone, PlaytestPileZone, ScrySurveilType } from '../../types/Playtest';
+import { travel } from '../../utils/travel';
 
 type PlaytestState = ReturnType<typeof usePlaytestSimulator>;
 
@@ -56,7 +57,9 @@ export function PlaytestProvider({ children, deckCards, deckFormat, isOpen }: Pl
   const baseState = usePlaytestSimulator(deckCards, deckFormat, isOpen);
 
   // Start open on desktop, collapsed on small screens where it would overlay the board.
-  const [isLogOpen, setIsLogOpen] = useState(() => window.innerWidth >= 1024);
+  // Docked open from xl only: at 1024 its column left the battlefield about 90px tall and the
+  // bottom bar in three rows. Below xl it is a drawer over the board, opened from the top bar.
+  const [isLogOpen, setIsLogOpen] = useState(() => window.innerWidth >= 1280);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [dragOverZone, setDragOverZone] = useState<PlaytestDragZone | null>(null);
   const [contextMenu, setContextMenu] = useState<{
@@ -84,8 +87,22 @@ export function PlaytestProvider({ children, deckCards, deckFormat, isOpen }: Pl
     return imageUris.normal || imageUris.large || '';
   };
 
+  const { handlePlayCard, handleDrawCard, handleReturnToHand, handleSendToGraveyard, handleSendToExile } = baseState;
+  // Kept between renders: the cards on the table are memoized on these.
+  const travellingMoves = useMemo(
+    () => ({
+      handlePlayCard: travel(handlePlayCard),
+      handleDrawCard: travel(handleDrawCard),
+      handleReturnToHand: travel(handleReturnToHand),
+      handleSendToGraveyard: travel(handleSendToGraveyard),
+      handleSendToExile: travel(handleSendToExile)
+    }),
+    [handlePlayCard, handleDrawCard, handleReturnToHand, handleSendToGraveyard, handleSendToExile]
+  );
+
   const value: ExtendedPlaytestState = {
     ...baseState,
+    ...travellingMoves,
     isLogOpen,
     setIsLogOpen,
     isShortcutsOpen,

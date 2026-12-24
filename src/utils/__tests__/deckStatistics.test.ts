@@ -84,10 +84,9 @@ describe('computeDeckStatistics — colorless ({C}) and Wastes support', () => {
   });
 
   it('treats Wastes as a basic land when counting the existing mana base', () => {
-    // 6 spells → target lands = floor(6 * 2/3) = 4; 4 Wastes already fully cover it.
     const deck = [
-      ...spells(6, '{2}{C}'),
-      ...Array.from({ length: 4 }, (_, i) => basicLand('Wastes', { id: `wastes-${i}` }))
+      ...spells(6, '{2}{C}', { cmc: 3 }),
+      ...Array.from({ length: 25 }, (_, i) => basicLand('Wastes', { id: `wastes-${i}` }))
     ];
     const stats = computeDeckStatistics(deck);
     expect(stats.neededBasicLands).toBe(0);
@@ -200,8 +199,8 @@ describe('computeDeckStatistics — mana base optimizer floors and rounding', ()
 
   it('suggests nothing when the existing mana base already meets the target', () => {
     const deck = [
-      ...spells(6, '{R}'),
-      ...Array.from({ length: 10 }, (_, i) => basicLand('Mountain', { id: `mtn-${i}` }))
+      ...spells(6, '{R}', { cmc: 1 }),
+      ...Array.from({ length: 21 }, (_, i) => basicLand('Mountain', { id: `mtn-${i}` }))
     ];
     const stats = computeDeckStatistics(deck);
     expect(stats.neededBasicLands).toBe(0);
@@ -213,7 +212,25 @@ describe('computeDeckStatistics — mana base optimizer floors and rounding', ()
     const deck = spells(30, '{R}{R}');
     const stats = computeDeckStatistics(deck);
     expect(stats.suggestedBasicLandCounts.Mountain).toBe(stats.neededBasicLands);
-    expect(stats.neededBasicLands).toBe(20);
+    expect(stats.neededBasicLands).toBe(stats.targetTotalLands);
+  });
+});
+
+describe('computeDeckStatistics: how many lands the deck wants', () => {
+  /** `count` spells that average `average` mana. */
+  const averaging = (count: number, average: number, overrides: Partial<Card> = {}) =>
+    spells(count, '{R}', { cmc: average, ...overrides });
+
+  it('follows the average cost, not the number of spells', () => {
+    expect(computeDeckStatistics(averaging(42, 1.76)).targetTotalLands).toBe(23);
+    expect(computeDeckStatistics(averaging(12, 1.76)).targetTotalLands).toBe(23);
+    expect(computeDeckStatistics(averaging(36, 3.5)).targetTotalLands).toBe(26);
+  });
+
+  it('uses the 100-card fit for Commander, even while the deck is short', () => {
+    const commander = spell('{2}{R}', { cmc: 3, isCommander: true });
+    expect(computeDeckStatistics([...averaging(99, 3)]).targetTotalLands).toBe(41);
+    expect(computeDeckStatistics([commander, ...averaging(20, 3)]).targetTotalLands).toBe(41);
   });
 });
 
@@ -281,22 +298,38 @@ describe('computeDeckStatistics — most expensive cards', () => {
 
   it('ranks by price and keeps one row per card name', () => {
     const deck = [
+      priced('Cheapest', '0.50'),
       priced('Cheap', '1.00'),
       priced('Expensive', '50.00'),
       priced('Expensive', '50.00'),
       priced('Expensive', '50.00'),
       priced('Middling', '10.00'),
-      priced('Modest', '5.00')
+      priced('Modest', '5.00'),
+      priced('Low', '2.00')
     ];
 
     const { mostExpensiveCards } = computeDeckStatistics(deck);
 
-    expect(mostExpensiveCards.map((card) => card.name)).toEqual(['Expensive', 'Middling', 'Modest']);
+    expect(mostExpensiveCards.map((card) => card.name)).toEqual(['Expensive', 'Middling', 'Modest', 'Low', 'Cheap']);
   });
 
   it('ignores cards with no USD price', () => {
     const deck = [priced('Priced', '3.00'), spell('{1}{R}', { name: 'Unpriced', prices: undefined })];
 
     expect(computeDeckStatistics(deck).mostExpensiveCards.map((card) => card.name)).toEqual(['Priced']);
+  });
+});
+
+describe('creatureManaCostCounts', () => {
+  it('counts the creatures of each cost, by the front face, with seven and more together', () => {
+    const { convertedManaCostCounts, creatureManaCostCounts } = computeDeckStatistics([
+      spell('{1}{G}', { cmc: 2 }),
+      spell('{1}{R}', { cmc: 2, type_line: 'Instant' }),
+      spell('{1}{B}', { cmc: 2, type_line: 'Instant // Creature — Test' }),
+      spell('{8}', { cmc: 8 })
+    ]);
+    expect(convertedManaCostCounts[2]).toBe(3);
+    expect(creatureManaCostCounts[2]).toBe(1);
+    expect(creatureManaCostCounts['7+']).toBe(1);
   });
 });

@@ -2,6 +2,7 @@ import { Card } from '../types/Card';
 import { CollectionEntry } from '../types/Collection';
 import { ScryfallCollectionResponse } from '../types/Scryfall';
 import { SCRYFALL_API } from '../constants/urls';
+import { pacedFetch, searchLine, sleep } from './scryfallPacing';
 
 export interface CollectionCsvRow {
   name: string;
@@ -138,15 +139,8 @@ export function parseCollectionCsv(text: string): CollectionCsvRow[] {
 }
 
 const CHUNK_SIZE = 75;
-
-// Scryfall asks for 50 to 100 ms between requests. Unpaced, this loop measured ~107 requests
-// per second (134 chunks in 1,25 s for a 10k-row file): not a borderline case of their rate
-// limit, a collision. 150 ms leaves room for a slow hop and still imports 10k rows in ~20 s.
-const CHUNK_DELAY_MS = 150;
 const RETRY_BASE_MS = 1000;
 const MAX_ATTEMPTS = 3;
-
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Carries Scryfall's own `Retry-After` when it sends one, so the backoff obeys the server. */
 interface ChunkError extends Error {
@@ -154,7 +148,7 @@ interface ChunkError extends Error {
 }
 
 const fetchChunk = async (identifiers: Array<Record<string, string>>): Promise<ScryfallCollectionResponse> => {
-  const response = await fetch(SCRYFALL_API.cardsCollection, {
+  const response = await pacedFetch(searchLine, SCRYFALL_API.cardsCollection, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ identifiers })
@@ -183,7 +177,6 @@ export interface ResolveCollectionCsvOptions {
   known?: KnownPrintings;
   onProgress?: (progress: { done: number; total: number }) => void;
   /** Pacing knobs. Tests set them to zero; nothing in the app overrides them. */
-  chunkDelayMs?: number;
   retryBaseMs?: number;
   maxAttempts?: number;
 }
@@ -261,13 +254,7 @@ export async function resolveCollectionCsvRows(
   rows: CollectionCsvRow[],
   options: ResolveCollectionCsvOptions = {}
 ): Promise<ResolvedCollectionCsv> {
-  const {
-    known,
-    onProgress,
-    chunkDelayMs = CHUNK_DELAY_MS,
-    retryBaseMs = RETRY_BASE_MS,
-    maxAttempts = MAX_ATTEMPTS
-  } = options;
+  const { known, onProgress, retryBaseMs = RETRY_BASE_MS, maxAttempts = MAX_ATTEMPTS } = options;
 
   const pending = known ? rows.filter((row) => !isAlreadyOwned(row, known)) : rows;
   const skipped = rows.length - pending.length;
@@ -279,10 +266,6 @@ export async function resolveCollectionCsvRows(
   onProgress?.({ done, total: rows.length });
 
   for (let start = 0; start < pending.length; start += CHUNK_SIZE) {
-    // Between chunks, never before the first: the pause is there to space requests out, and
-    // one request needs no spacing.
-    if (start > 0 && chunkDelayMs > 0) await sleep(chunkDelayMs);
-
     const chunk = pending.slice(start, start + CHUNK_SIZE);
     try {
       const json = await fetchChunkWithRetry(chunk.map(buildIdentifier), maxAttempts, retryBaseMs);

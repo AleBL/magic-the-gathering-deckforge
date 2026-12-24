@@ -34,11 +34,31 @@ describe('CommandPalette', () => {
     const setActiveTab = renderPalette();
 
     await user.type(screen.getByRole('textbox'), 'bur');
-    await user.click(screen.getByRole('button', { name: i18n.t('commandPalette.openDeck', { name: 'Burn' }) }));
+    await user.click(screen.getByRole('button', { name: 'Burn' }));
 
     expect(setActiveTab).toHaveBeenCalledWith('deck');
     expect(useDeckStore.getState().pendingOpenDeckId).toBe('d1');
-    expect(screen.queryByText(i18n.t('commandPalette.openDeck', { name: 'Elves' }))).toBeNull();
+    expect(screen.queryByText('Elves')).toBeNull();
+  });
+
+  // With nothing typed: the open deck's own actions first, then the latest decks to reopen, and
+  // languages offered as a change, never the one in use.
+  it('leads with the open deck, then the latest decks, and offers only other languages', () => {
+    useDeckStore.setState({ selectedDeckSummary: { id: 'd1', name: 'Burn', cardCount: 60 } });
+    try {
+      renderPalette();
+      const labels = screen.getAllByRole('button').map((button) => button.textContent);
+
+      expect(labels[0]).toBe(i18n.t('commandPalette.editDeck', { name: 'Burn' }));
+      expect(labels).toContain('Elves');
+      // The open deck is not offered again as a deck to open.
+      expect(labels).not.toContain('Burn');
+      const current = i18n.language.slice(0, 2);
+      const currentName = { en: 'English', es: 'Español', pt: 'Português' }[current] ?? current;
+      expect(labels).not.toContain(i18n.t('commandPalette.switchLanguage', { language: currentName }));
+    } finally {
+      useDeckStore.setState({ selectedDeckSummary: null });
+    }
   });
 
   it('hands whatever was typed to card search', async () => {

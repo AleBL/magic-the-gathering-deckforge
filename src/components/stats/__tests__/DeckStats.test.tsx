@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import DeckStats from '../DeckStats';
 import { makeCard } from '../../../test/factories';
 import { Card } from '../../../types/Card';
@@ -34,7 +34,9 @@ describe('DeckStats', () => {
       )
     ];
 
-    const { getByText, queryByText, getAllByText } = render(<DeckStats currentDeck={deck} />);
+    const { getByText, queryByText, getAllByText, getByRole } = render(<DeckStats currentDeck={deck} />);
+    // The simulation is in the analysis's "Games" chapter.
+    fireEvent.click(getByRole('button', { name: 'Games' }));
 
     // Tests run in jsdom's en-US, which the app now follows on a first visit.
     expect(getByText('Turn-by-turn simulation')).toBeTruthy();

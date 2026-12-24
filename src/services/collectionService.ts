@@ -3,6 +3,7 @@ import { db } from '../db/database';
 import { Card } from '../types/Card';
 import { CollectionEntry } from '../types/Collection';
 import { scryfallPrintingUrl } from '../constants/urls';
+import { needsEnglishPrice } from './printingPrices';
 
 const buildEntry = (card: Card, overrides: Partial<CollectionEntry> = {}): CollectionEntry => ({
   id: card.id,
@@ -26,16 +27,13 @@ const persist = async (entry: CollectionEntry): Promise<void> => {
   await db.collection.put({ ...entry, updatedAt: new Date().toISOString() });
 };
 
-const needsPriceFallback = (card: Card): boolean =>
-  !card.prices?.usd && !card.prices?.eur && !!card.set && !!card.collector_number && (card.lang ?? 'en') !== 'en';
-
 // Non-English printings usually carry no Scryfall price, so the English printing of the same
 // set and collector number is fetched once as an estimate. Fire-and-forget on purpose: a
 // failure leaves `fallbackPrices` undefined, which is what allows a later retry.
 const enrichPriceFallback = async (cardId: string): Promise<void> => {
   try {
     const entry = await db.collection.get(cardId);
-    if (!entry || entry.fallbackPrices !== undefined || !needsPriceFallback(entry.card)) return;
+    if (!entry || entry.fallbackPrices !== undefined || !needsEnglishPrice(entry.card)) return;
 
     // Both parts address the printing, so without either one there is nothing to ask for:
     // the URL would carry the literal string "undefined" and come back 404.
@@ -79,6 +77,12 @@ export const toggleWishlist = async (card: Card): Promise<void> => {
   const base = existing ?? buildEntry(card);
   await persist({ ...base, card, name: card.name, wishlist: !base.wishlist });
   void enrichPriceFallback(card.id);
+};
+
+/** A wished card arrived: one copy more, and off the wishlist. */
+export const acquireWished = async (card: Card, undo = false): Promise<void> => {
+  await (undo ? decrementOwned(card) : incrementOwned(card));
+  await toggleWishlist(card);
 };
 
 // Quantities are summed and wishlist flags OR-ed, so an import can never silently discard

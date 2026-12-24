@@ -32,9 +32,7 @@ function CollectionFilterSelector({ value, onChange }: CollectionFilterSelectorP
             aria-checked={isActive}
             onClick={() => onChange(option.value)}
             className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold transition ${
-              isActive
-                ? 'bg-white dark:bg-slate-600 text-accent shadow-sm ring-1 ring-line '
-                : 'text-fg-secondary hover:text-fg '
+              isActive ? 'bg-select-soft text-fg shadow-sm ring-1 ring-select ' : 'text-fg-secondary hover:text-fg '
             }`}
           >
             {t(option.labelKey)}

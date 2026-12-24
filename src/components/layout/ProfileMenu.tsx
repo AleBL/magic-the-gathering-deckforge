@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuUser } from 'react-icons/lu';
+import { LuChevronDown, LuSettings } from 'react-icons/lu';
 import { useVisualEffects } from '../../hooks/useVisualEffects';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import useInstallPrompt from '../../hooks/useInstallPrompt';
 import { PROFILE_MENU_LANGUAGES } from './profileMenuLanguages';
 import { ProfileMenuMainSection } from './ProfileMenuMainSection';
@@ -24,6 +25,7 @@ function ProfileMenu({ isDarkMode, setIsDarkMode }: ProfileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<'main' | 'about' | 'help' | 'language' | 'backup'>('main');
   const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -56,29 +58,40 @@ function ProfileMenu({ isDarkMode, setIsDarkMode }: ProfileMenuProps) {
     setActiveSection('main');
   };
 
+  useEscapeKey(() => {
+    closeMenu();
+    triggerRef.current?.focus();
+  }, isOpen);
+
   const backToMain = () => setActiveSection('main');
 
   return (
     <div className="profile-menu-wrapper" ref={menuRef}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={handleToggle}
         className="profile-menu-trigger"
         aria-label={t('strategy.profileMenu')}
-        aria-haspopup="menu"
+        aria-haspopup="dialog"
         aria-expanded={isOpen}
         title={t('strategy.profileMenu')}
       >
+        {/* A gear, not a person: the app has no account, and the menu holds its settings. */}
         <div className="profile-avatar">
-          <LuUser className="text-xs" />
+          <LuSettings className="text-sm" />
         </div>
         <LuChevronDown
-          className={`text-fg-muted text-xs transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          className={`text-on-chrome-muted text-xs transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
       {isOpen ? (
-        <div className="profile-menu-panel animate-dropdownEnter origin-top-right z-[var(--z-modal)]" role="menu">
+        <div
+          className="profile-menu-panel custom-scrollbar animate-dropdownEnter origin-top-right z-[var(--z-modal)]"
+          role="dialog"
+          aria-label={t('common.settings')}
+        >
           {activeSection === 'main' ? (
             <ProfileMenuMainSection
               isDarkMode={isDarkMode}

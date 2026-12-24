@@ -2,6 +2,8 @@ import { logger } from '../../utils/logger';
 import { Component, ErrorInfo, Fragment, ReactNode } from 'react';
 import i18n from '../../plugins/i18n';
 import ErrorState from '../ui/ErrorState';
+import { createProfileBackup, serializeProfileBackup } from '../../services/profileBackup';
+import { downloadAsText } from '../../services/fileDownload';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -17,6 +19,8 @@ interface ErrorBoundaryProps {
 
 interface ErrorBoundaryState {
   hasError: boolean;
+  /** Kept for "Copy details": what a bug report needs. */
+  error?: Error;
   /** Bumped on retry so the children remount instead of re-rendering in a failed state. */
   resetKey: number;
 }
@@ -24,8 +28,8 @@ interface ErrorBoundaryState {
 class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { hasError: false, resetKey: 0 };
 
-  static getDerivedStateFromError(): Partial<ErrorBoundaryState> {
-    return { hasError: true };
+  static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
+    return { hasError: true, error };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
@@ -37,7 +41,25 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   };
 
   handleRetry = () => {
-    this.setState((previous) => ({ hasError: false, resetKey: previous.resetKey + 1 }));
+    this.setState((previous) => ({ hasError: false, error: undefined, resetKey: previous.resetKey + 1 }));
+  };
+
+  // The error says nothing about the data, and that is the first worry: decks and the collection
+  // live in this browser's storage, untouched by a render error. A backup is one click away.
+  handleExportBackup = async () => {
+    try {
+      const backup = await createProfileBackup();
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadAsText(serializeProfileBackup(backup), `deckforge-backup-${stamp}.json`, 'application/json');
+    } catch (error) {
+      logger.error('Failed to create a backup from the error screen:', error);
+    }
+  };
+
+  handleCopyDetails = () => {
+    const { error } = this.state;
+    const details = [error?.message ?? 'Unknown error', error?.stack ?? '', navigator.userAgent].join('\n\n');
+    void navigator.clipboard?.writeText(details).catch(() => undefined);
   };
 
   render() {
@@ -55,6 +77,11 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             message={i18n.t(isSection ? 'common.sectionErrorMessage' : 'common.errorBoundaryMessage') as string}
             onRetry={isSection ? this.handleRetry : this.handleReload}
             retryLabel={i18n.t(isSection ? 'common.tryAgain' : 'common.reload') as string}
+            note={i18n.t('common.dataSafeNote') as string}
+            actions={[
+              { label: i18n.t('backup.export') as string, onClick: () => void this.handleExportBackup() },
+              { label: i18n.t('common.copyErrorDetails') as string, onClick: this.handleCopyDetails }
+            ]}
           />
         </div>
       );

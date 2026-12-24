@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  LuColumns2,
   LuDices,
   LuFileInput,
   LuFileOutput,
@@ -14,12 +13,14 @@ import {
   LuPrinter,
   LuSave,
   LuSquarePen,
+  LuSwords,
   LuWandSparkles
 } from 'react-icons/lu';
 import { PendingAction, useDeckStore } from '../../store/useDeckStore';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import BottomSheet from '../ui/BottomSheet';
 import { AppTab } from '../../types';
+import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 
 interface MobilePageMenuProps {
   activeTab: AppTab;
@@ -31,7 +32,9 @@ interface PageMenuItem {
   key: string;
   label: string;
   icon: React.ReactNode;
-  action: PendingAction;
+  /** A page action, run by the screen that owns it; or `run` for one that is not the page's. */
+  action?: PendingAction;
+  run?: () => void;
   group: PageMenuGroup;
   disabled?: boolean;
 }
@@ -47,7 +50,7 @@ const GROUPS: ReadonlyArray<{ id: PageMenuGroup; labelKey: string }> = [
 /**
  * Mobile-only (< sm) page-actions menu in the navbar. Opens a bottom sheet with
  * the current page's actions. Below `sm` this menu REPLACES the on-screen
- * toolbars (search filter row, DeckManagerToolbar, DeckActionBar) — they are
+ * toolbars (search filter row, DeckActionBar) — they are
  * hidden at the same breakpoint that shows this button, so every action they
  * offer must exist here. Actions are dispatched through the store's
  * pendingAction channel — the same mechanism keyboard shortcuts use — so the
@@ -64,8 +67,8 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
   const hasDeckCards = currentDeckLength > 0;
   const isEditing = editingDeck.deckId !== null;
 
-  // The on-screen toolbars (DeckManagerToolbar, DeckActionBar) are hidden
-  // below `sm`, so every action they offer must be reachable from here. Items
+  // The on-screen toolbar (DeckActionBar) is hidden
+  // below `sm`, so every action it offers must be reachable from here. Items
   // mirror the deck screen's three states: viewing a saved deck, editing a
   // deck, or building the temporary deck. The search tab has no item list of
   // its own — see handleButtonClick below.
@@ -98,13 +101,6 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
         action: 'export-deck',
         group: 'use',
         disabled: !hasSelectedCards
-      },
-      {
-        key: 'toggle-list',
-        label: t('deck.hideDeckList'),
-        icon: <LuColumns2 />,
-        action: 'toggle-deck-list',
-        group: 'library'
       },
       { key: 'saved', label: t('deck.savedDecks'), icon: <LuLayers />, action: 'show-saved-decks', group: 'library' }
     ];
@@ -199,9 +195,23 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
     ];
   }
 
-  const handleItemClick = (action: PendingAction) => {
+  // The life counter, the one tool for the table, a tap from the deck on a phone: it used to be
+  // three taps away inside the settings.
+  items = [
+    ...items,
+    {
+      key: 'life-counter',
+      label: t('lifeCounter.title'),
+      icon: <LuSwords />,
+      run: () => emitAppEvent(APP_EVENTS.openLifeCounter),
+      group: 'use'
+    }
+  ];
+
+  const handleItemClick = (item: PageMenuItem) => {
     setIsOpen(false);
-    dispatchPendingAction(action);
+    if (item.run) item.run();
+    else if (item.action) dispatchPendingAction(item.action);
   };
 
   // Only the deck tab has page actions. Search already shows its filters button next to
@@ -214,7 +224,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="sm:hidden flex items-center justify-center w-11 h-11 rounded-xl text-fg-secondary hover:bg-surface-2 active:scale-[0.98] transition-colors duration-150 cursor-pointer"
+        className="sm:hidden flex items-center justify-center w-11 h-11 rounded-lg text-on-chrome hover:bg-on-chrome/10 active:scale-[0.98] transition-colors duration-150 cursor-pointer"
         aria-label={t('common.pageMenu')}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -224,7 +234,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
 
       <BottomSheet isOpen={isOpen} onClose={() => setIsOpen(false)} labelledBy="page-menu-title">
         <h3 id="page-menu-title" className="text-xs font-semibold text-fg-muted mb-3">
-          {t('common.pageMenu')} — {t('common.decksTab')}
+          {t('common.pageMenu')}: {t('common.decksTab')}
         </h3>
         <div className="flex flex-col gap-3 pb-2">
           {GROUPS.map((group) => {
@@ -241,7 +251,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
                     key={item.key}
                     type="button"
                     disabled={item.disabled}
-                    onClick={() => handleItemClick(item.action)}
+                    onClick={() => handleItemClick(item)}
                     className="flex items-center gap-3 w-full min-h-11 px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-fg hover:bg-surface-2 active:scale-[0.99] transition duration-150 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <span className="text-fg-muted shrink-0 w-5 flex justify-center" aria-hidden="true">

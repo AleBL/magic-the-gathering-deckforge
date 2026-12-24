@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuKeyboard, LuX } from 'react-icons/lu';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
-import { APP_SHORTCUTS } from '../../constants/appShortcuts';
+import { SHORTCUT_GROUPS } from '../../constants/appShortcuts';
 
 interface AppShortcutsOverlayProps {
   isOpen: boolean;
@@ -22,7 +22,7 @@ export default function AppShortcutsOverlay({ isOpen, onClose }: AppShortcutsOve
     // Backdrop click is a mouse-only convenience; Escape and the close button provide the keyboard-equivalent action.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
     <div
-      className="fixed inset-0 z-[var(--z-toast)] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-[var(--z-toast)] flex items-center justify-center p-4 bg-gray-950/60 animate-fadeIn"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -32,11 +32,11 @@ export default function AppShortcutsOverlay({ isOpen, onClose }: AppShortcutsOve
         role="dialog"
         aria-modal="true"
         aria-labelledby="app-shortcuts-title"
-        className="bg-surface-1 border border-line rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden animate-dropdownEnter"
+        className="bg-surface-1 border border-line rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto animate-dropdownEnter"
       >
         <div className="flex items-center justify-between px-5 py-3 border-b border-line">
-          <h3 id="app-shortcuts-title" className="text-sm font-semibold text-fg flex items-center gap-2">
-            <LuKeyboard className="text-accent" />
+          <h3 id="app-shortcuts-title" className="modal-title">
+            <LuKeyboard aria-hidden="true" />
             {t('commandPalette.shortcutsTitle')}
           </h3>
           <button
@@ -48,24 +48,25 @@ export default function AppShortcutsOverlay({ isOpen, onClose }: AppShortcutsOve
             <LuX />
           </button>
         </div>
-        <div className="p-4 space-y-1.5">
-          {APP_SHORTCUTS.map((row) => (
-            <div
-              key={row.labelKey}
-              className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-surface-2"
-            >
-              <span className="text-sm text-fg-secondary">{t(row.labelKey)}</span>
-              <span className="flex items-center gap-1">
-                {row.keys.map((key) => (
-                  <kbd
-                    key={key}
-                    className="min-w-6 text-center bg-surface-2 border border-line text-fg-secondary text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded shadow-sm"
-                  >
-                    {key}
-                  </kbd>
+        <div className="shortcut-groups">
+          {SHORTCUT_GROUPS.map((group) => (
+            <section key={group.titleKey}>
+              <h4 className="rule-heading mb-1 font-display">{t(group.titleKey)}</h4>
+              <dl>
+                {group.shortcuts.map((row) => (
+                  <div key={row.labelKey} className="shortcut-row">
+                    <dt>{t(row.labelKey)}</dt>
+                    <dd>
+                      {row.keys.map((key) => (
+                        <kbd key={key} className="shortcut-key">
+                          {key.includes('.') ? t(key) : key}
+                        </kbd>
+                      ))}
+                    </dd>
+                  </div>
                 ))}
-              </span>
-            </div>
+              </dl>
+            </section>
           ))}
         </div>
       </div>

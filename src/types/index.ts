@@ -17,5 +17,7 @@ export interface SearchFilters {
   /** Accepts a leading comparator: `4`, `>=4`, `<2`. */
   power: string;
   toughness: string;
+  /** A format the card must be legal in, e.g. `modern`. */
+  format: string;
 }
 export * from './enums';

@@ -24,7 +24,7 @@ function ToastStack({ toasts, onDismiss }: ToastStackProps) {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] sm:bottom-5 right-5 left-5 md:left-auto md:w-full md:max-w-sm z-[var(--z-toast)] flex flex-col gap-2 pointer-events-none">
+    <div className="toast-stack fixed bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] sm:bottom-5 right-5 left-5 md:left-auto md:w-full md:max-w-sm z-[var(--z-toast)] flex flex-col gap-2 pointer-events-none">
       {toasts.map((toast) => {
         // Only errors and warnings interrupt a screen reader. Every add to a deck confirms with a
         // toast, and an assertive one cut off whatever was being read each time.

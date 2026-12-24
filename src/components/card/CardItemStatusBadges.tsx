@@ -32,14 +32,14 @@ export function CardItemStatusBadges({
       )}
 
       {isBanned && (
-        <div className="absolute top-[12%] right-2 z-10 bg-danger text-on-danger px-2 py-0.5 rounded-full text-[11px] font-semibold shadow-md border border-danger flex items-center gap-1 select-none">
+        <div className="absolute top-[12%] right-2 z-10 bg-danger text-on-danger px-2 py-0.5 rounded-full text-xs font-semibold shadow-md border border-danger flex items-center gap-1 select-none">
           <LuBan className="shrink-0" aria-hidden="true" />
           {t('cardDetails.banned')}
         </div>
       )}
 
       {isRestricted && (
-        <div className="absolute top-[12%] right-2 z-10 bg-warning text-on-warning px-2 py-0.5 rounded-full text-[11px] font-semibold shadow-md border border-warning flex items-center gap-1 select-none">
+        <div className="absolute top-[12%] right-2 z-10 bg-warning text-on-warning px-2 py-0.5 rounded-full text-xs font-semibold shadow-md border border-warning flex items-center gap-1 select-none">
           <LuTriangleAlert className="shrink-0" aria-hidden="true" />
           {t('cardDetails.restricted')}
         </div>
@@ -48,7 +48,7 @@ export function CardItemStatusBadges({
       {isInvalid && (
         <div
           title={t('cardDetails.invalidInFormatHint')}
-          className="absolute top-[12%] right-2 z-10 bg-surface-3 text-fg px-2 py-0.5 rounded-full text-[11px] font-semibold shadow-md border border-accent/50 flex items-center gap-1 select-none"
+          className="absolute top-[12%] right-2 z-10 bg-surface-3 text-fg px-2 py-0.5 rounded-full text-xs font-semibold shadow-md border border-accent/50 flex items-center gap-1 select-none"
         >
           <LuCircleX className="shrink-0" aria-hidden="true" />
           {t('cardDetails.invalidInFormat')}
@@ -56,7 +56,7 @@ export function CardItemStatusBadges({
       )}
 
       {isInactiveToken && (
-        <div className="absolute top-[12%] left-2 z-10 bg-slate-800/95 dark:bg-slate-900/95 text-slate-350 dark:text-slate-400 px-2 py-0.5 rounded-md text-[11px] font-semibold shadow-md border border-slate-700/60 flex items-center gap-1 select-none">
+        <div className="absolute top-[12%] left-2 z-10 bg-slate-800/95 dark:bg-slate-900/95 text-slate-350 dark:text-slate-400 px-2 py-0.5 rounded-md text-xs font-semibold shadow-md border border-slate-700/60 flex items-center gap-1 select-none">
           <span className="w-1 h-1 rounded-full bg-slate-400" />
           {t('common.inactive')}
         </div>

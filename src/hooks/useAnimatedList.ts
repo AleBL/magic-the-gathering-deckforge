@@ -5,6 +5,8 @@ export interface AnimatedEntry<T> {
   key: string;
   item: T;
   isLeaving: boolean;
+  /** Arrived after the list first rendered: a card just added, not one the deck opened with. */
+  isEntering: boolean;
 }
 
 /**
@@ -14,7 +16,7 @@ export interface AnimatedEntry<T> {
  */
 export function useAnimatedList<T>(items: T[], getKey: (item: T) => string, exitMs = 200): AnimatedEntry<T>[] {
   const [entries, setEntries] = useState<AnimatedEntry<T>[]>(() =>
-    items.map((item) => ({ key: getKey(item), item, isLeaving: false }))
+    items.map((item) => ({ key: getKey(item), item, isLeaving: false, isEntering: false }))
   );
   const prefersReducedMotion = usePrefersReducedMotion();
   const timeoutsRef = useRef<Map<string, number>>(new Map());
@@ -42,7 +44,9 @@ export function useAnimatedList<T>(items: T[], getKey: (item: T) => string, exit
           window.clearTimeout(timeouts.get(key));
           timeouts.delete(key);
         }
-        return entry && entry.item === item && !entry.isLeaving ? entry : { key, item, isLeaving: false };
+        if (entry && entry.item === item && !entry.isLeaving) return entry;
+        // A key seen before keeps its "entering" mark only while it is the same arrival.
+        return { key, item, isLeaving: false, isEntering: entry ? entry.isEntering && !entry.isLeaving : true };
       });
       const present = new Set(next.map((entry) => entry.key));
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../types/Card';
-import { dealOpeningHand, startingLifeTotal } from '../utils/playtestBoard';
+import { dealOpeningHand, OPENING_HAND_SIZE, startingLifeTotal } from '../utils/playtestBoard';
 import { usePlaytestBattlefield } from './playtest/usePlaytestBattlefield';
 import { usePlaytestCardMoves } from './playtest/usePlaytestCardMoves';
 import { usePlaytestFaceChoice } from './playtest/usePlaytestFaceChoice';
@@ -18,7 +18,7 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
   const log = usePlaytestLog();
   const { logAction } = log;
   const zones = usePlaytestZones();
-  const life = usePlaytestLife(logAction);
+  const life = usePlaytestLife(log.logLife);
   const turnState = usePlaytestTurn(zones, logAction);
   const history = usePlaytestHistory({
     zones,
@@ -81,6 +81,17 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
     captureSnapshot();
   }, [captureSnapshot]);
 
+  // Untouched since the deal: the table asks whether the player keeps the hand. A card played or
+  // drawn answers it.
+  const isHandOffered =
+    !mulligan.hasKeptHand &&
+    !mulligan.isMulliganPhase &&
+    turnState.turn === 1 &&
+    zones.battlefield.length === 0 &&
+    zones.graveyard.length === 0 &&
+    zones.hand.length > 0 &&
+    zones.hand.length <= OPENING_HAND_SIZE;
+
   return {
     library: zones.library,
     hand: zones.hand,
@@ -91,6 +102,7 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
     setLifeTotal: life.setLifeTotal,
     mulligans: mulligan.mulligans,
     isMulliganPhase: mulligan.isMulliganPhase,
+    isHandOffered,
     selectedToBottom: mulligan.selectedToBottom,
     turn: turnState.turn,
     gameLog: log.gameLog,

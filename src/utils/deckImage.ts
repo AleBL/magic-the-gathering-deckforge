@@ -1,6 +1,7 @@
 import { Card } from '../types/Card';
 import { Deck } from '../types/Deck';
 import i18n from '../plugins/i18n';
+import { DEFAULT_COVER_FOCUS, resolveDeckCoverArt } from './deckCover';
 
 export interface DecklistLine {
   count: number;
@@ -63,11 +64,6 @@ export function buildTypeCounts(cards: Card[]): { key: string; count: number }[]
   return Array.from(counts, ([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count);
 }
 
-/** The deck's commander, else the card most likely to carry good key art. */
-export function pickHeroCard(cards: Card[]): Card | undefined {
-  return cards.find((card) => card.isCommander) ?? cards.find((card) => card.image_uris?.art_crop);
-}
-
 const COLOR_HEX: Record<DeckColor, string> = {
   W: '#f8f3d8',
   U: '#3b82f6',
@@ -97,7 +93,7 @@ function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: num
 }
 
 /**
- * Renders a shareable 1200x630 deck card: commander art on the left, deck
+ * Renders a shareable 1200x630 deck card: cover art on the left, deck
  * identity plus mana curve, colours and type breakdown on the right. Uses the
  * Canvas API only — no rendering dependency.
  */
@@ -122,22 +118,23 @@ export async function renderDeckImage(deck: Deck): Promise<Blob> {
 
   // Hero art panel (left third), faded into the backdrop.
   const artW = 430;
-  const hero = pickHeroCard(deck.cards);
-  const artUrl = hero?.image_uris?.art_crop || hero?.card_faces?.[0]?.image_uris?.art_crop;
+  const artUrl = resolveDeckCoverArt(deck);
   if (artUrl) {
     const img = await loadImage(artUrl);
     if (img) {
       const ratio = Math.max(artW / img.width, H / img.height);
       const dw = img.width * ratio;
       const dh = img.height * ratio;
+      const focus = (deck.coverFocus ?? DEFAULT_COVER_FOCUS) / 100;
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, 0, artW, H);
       ctx.clip();
-      ctx.drawImage(img, (artW - dw) / 2, (H - dh) / 2, dw, dh);
+      ctx.drawImage(img, (artW - dw) / 2, (H - dh) * focus, dw, dh);
       const fade = ctx.createLinearGradient(artW - 160, 0, artW, 0);
-      fade.addColorStop(0, 'rgba(11,18,32,0)');
-      fade.addColorStop(1, 'rgba(11,18,32,1)');
+      // The backdrop's own color where the art ends.
+      fade.addColorStop(0, 'rgba(23,21,20,0)');
+      fade.addColorStop(1, 'rgba(23,21,20,1)');
       ctx.fillStyle = fade;
       ctx.fillRect(artW - 160, 0, 160, H);
       ctx.restore();
@@ -211,7 +208,7 @@ export async function renderDeckImage(deck: Deck): Promise<Blob> {
     const label = `${entry.count} ${entry.key}`;
     ctx.font = 'bold 15px sans-serif';
     const boxW = ctx.measureText(label).width + 26;
-    ctx.fillStyle = 'rgba(148,163,184,0.14)';
+    ctx.fillStyle = 'rgba(239,233,222,0.12)';
     roundedRect(ctx, typeX, 470, boxW, 34, 17);
     ctx.fill();
     ctx.fillStyle = '#cfc7b9';

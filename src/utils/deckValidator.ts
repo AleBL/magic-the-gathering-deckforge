@@ -76,6 +76,12 @@ export function cardFormatStatus(card: Card, format?: DeckFormat): CardFormatSta
   return 'legal';
 }
 
+/** The main deck a format asks for: exactly in Commander, at least elsewhere, 0 where any size goes. */
+export function requiredDeckSize(format?: DeckFormat): number {
+  if (!format || format === DeckFormatType.FREEFORM) return 0;
+  return format === DeckFormatType.COMMANDER ? COMMANDER_DECK_SIZE : MIN_DECK_SIZE;
+}
+
 export function validateDeck(cards: Card[], format: DeckFormat): ValidationResult {
   const errors: ValidationError[] = [];
 
@@ -124,7 +130,7 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
     if (mainDeck.length < MIN_DECK_SIZE) {
       errors.push({
         key: 'validationMinCards',
-        params: { count: mainDeck.length }
+        params: { count: mainDeck.length, size: MIN_DECK_SIZE }
       });
     }
 
@@ -142,7 +148,7 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
     if (mainDeck.length !== COMMANDER_DECK_SIZE) {
       errors.push({
         key: 'validationCommanderExactCards',
-        params: { count: mainDeck.length }
+        params: { count: mainDeck.length, size: COMMANDER_DECK_SIZE }
       });
     }
 
@@ -264,7 +270,10 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
   }
 
   // Ban and restriction status comes from Scryfall's `legalities`, never from a list kept here.
+  // "not_legal" is a card the format never allowed (Sulfuric Vortex in Modern): it fails the deck
+  // as surely as a ban, and the card's own row already said "Invalid" while the deck read valid.
   const bannedMatches: string[] = [];
+  const notLegalMatches: string[] = [];
   const restrictedMatches: string[] = [];
 
   playableCards.forEach((card) => {
@@ -274,6 +283,8 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
       const status = card.legalities[format as keyof typeof card.legalities];
       if (status === 'banned') {
         bannedMatches.push(cardName);
+      } else if (status === 'not_legal') {
+        notLegalMatches.push(cardName);
       }
     }
 
@@ -291,6 +302,15 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
     const list = uniqueBanned.slice(0, 5).join(', ') + (uniqueBanned.length > 5 ? '...' : '');
     errors.push({
       key: 'validationBanlist',
+      params: { format, list }
+    });
+  }
+
+  if (notLegalMatches.length > 0) {
+    const uniqueNotLegal = Array.from(new Set(notLegalMatches));
+    const list = uniqueNotLegal.slice(0, 5).join(', ') + (uniqueNotLegal.length > 5 ? '...' : '');
+    errors.push({
+      key: 'validationNotLegal',
       params: { format, list }
     });
   }

@@ -1,4 +1,5 @@
 import { logger } from './logger';
+import { pacedFetch, searchLine } from '../services/scryfallPacing';
 import { Card } from '../types/Card';
 import i18n from '../plugins/i18n';
 import { dispatchToast } from './toastHelper';
@@ -38,7 +39,7 @@ export async function translateCards(cards: Card[], targetLang: string): Promise
     const url = scryfallSearchUrl(query);
 
     try {
-      const response = await fetch(url);
+      const response = await pacedFetch(searchLine, url);
       if (response.ok) {
         const json = await response.json();
         if (json.data && Array.isArray(json.data)) {

@@ -71,6 +71,7 @@ vi.mock('scryfall-sdk', () => {
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
 
 const { useCardSearch } = await import('../useCardSearch');
+const { clearRememberedPages } = await import('../search/useScryfallEmitters');
 
 /** A script the test settles by hand, so it decides which search answers first. */
 const deferScript = () => {
@@ -105,6 +106,7 @@ const withResults = async (payload: unknown[]) => {
 const resetSearchStub = () => {
   emitted.length = 0;
   script.respond = null;
+  clearRememberedPages();
   vi.clearAllMocks();
   // An empty result is explained with one direct request to Scryfall. By default it answers
   // 404, "nothing matches", which is what the empty-result tests mean.
@@ -438,6 +440,20 @@ describe('useCardSearch network endings', () => {
     expect(result.current.cards.map((card) => card.name)).toEqual(['First Page', 'Page 2', 'Page 3']);
   });
 
+  it('answers a search already made without asking Scryfall again', async () => {
+    const result = await withResults([]);
+    const asked: string[] = [];
+    script.respond = (query) => {
+      asked.push(query);
+      return { ending: 'done', cards: [{ id: query, name: query, oracle_id: query }] };
+    };
+
+    for (const query of ['bolt', 'shock', 'bolt']) await act(() => result.current.loadFirstPage(query));
+
+    expect(asked).toEqual(['bolt lang:en', 'shock lang:en']);
+    expect(result.current.cards.map((card) => card.name)).toEqual(['bolt lang:en']);
+  });
+
   // A failed page 2 has to close paging as well as report: leaving `hasMore` true asks the
   // infinite scroll to keep retrying a request that just failed.
   it('stops paging and says why when the next page fails', async () => {
@@ -457,9 +473,11 @@ describe('useCardSearch network endings', () => {
 describe('useCardSearch.buildQuery', () => {
   beforeEach(resetSearchStub);
 
-  it('falls back to the default query when there is no text and no filter', async () => {
+  // An empty search browses what Commander plays most, not every coloured card from A to Z.
+  it('browses the most played Commander cards when there is no text and no filter', async () => {
     const result = await withFilters({});
-    expect(result.current.buildQuery('')).toBe('c>=1');
+    expect(result.current.buildQuery('')).toBe('f:commander order:edhrec');
+    expect(result.current.isBrowsing).toBe(true);
   });
 
   it('uses the typed text as-is, trimmed', async () => {
@@ -472,6 +490,7 @@ describe('useCardSearch.buildQuery', () => {
   it('drops the default query once a filter is active', async () => {
     const result = await withFilters({ rarity: 'rare' });
     expect(result.current.buildQuery('')).toBe('r:rare');
+    expect(result.current.isBrowsing).toBe(false);
   });
 
   it('joins colours into a single Scryfall colour term', async () => {
@@ -505,13 +524,18 @@ describe('useCardSearch.buildQuery', () => {
     expect(result.current.buildQuery('bolt')).toBe('bolt r:rare order:cmc');
   });
 
-  it('adds no term for the default name order, and keeps the default query alone', async () => {
+  it('adds no term for the default name order', async () => {
     const result = await withFilters({});
-    expect(result.current.buildQuery('')).toBe('c>=1');
+    expect(result.current.buildQuery('bolt')).toBe('bolt');
+  });
+
+  // The browse list has its own order and its own heading; the sort applies to searches.
+  it('keeps the browse list in its own order whatever the sort', async () => {
+    const result = await withFilters({});
     await act(async () => {
       result.current.setSortOrder('usd');
     });
-    expect(result.current.buildQuery('')).toBe('c>=1 order:usd');
+    expect(result.current.buildQuery('')).toBe('f:commander order:edhrec');
   });
 
   it('combines typed text with every filter, single-spaced', async () => {
@@ -525,5 +549,34 @@ describe('useCardSearch.buildQuery', () => {
   it('does not leave a leading space when only filters are set', async () => {
     const result = await withFilters({ colors: ['G'] });
     expect(result.current.buildQuery('')).toBe('c:G');
+  });
+});
+
+describe('useCardSearch.runPreset', () => {
+  beforeEach(resetSearchStub);
+
+  // A starting point is a click, not typing: it searches at once with its own order, fills the
+  // box with the query so it can be refined, and is not searched a second time by the debounce.
+  it('fills the box and the order and searches once, at once', async () => {
+    const asked: string[] = [];
+    script.respond = (query) => {
+      asked.push(query);
+      return { ending: 'done', cards: [] };
+    };
+    const { result } = renderHook(() => useCardSearch('en'));
+    await waitFor(() => expect(result.current.isLoadingInitial).toBe(false));
+    asked.length = 0;
+
+    await act(async () => {
+      await result.current.runPreset('usd<=1', 'edhrec');
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    });
+
+    expect(asked).toEqual(['usd<=1 order:edhrec lang:en']);
+    expect(result.current.searchQuery).toBe('usd<=1');
+    expect(result.current.sortOrder).toBe('edhrec');
+    expect(result.current.isBrowsing).toBe(false);
   });
 });

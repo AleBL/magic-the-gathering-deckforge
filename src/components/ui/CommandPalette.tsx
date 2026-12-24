@@ -1,18 +1,22 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { Fragment, useState, useMemo, useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
   LuBook,
+  LuCopyPlus,
   LuFlaskConical,
+  LuGitCompareArrows,
   LuGlobe,
+  LuHistory,
   LuKeyboard,
   LuMoon,
   LuPackageOpen,
   LuPlus,
   LuSave,
   LuSearch,
+  LuSquarePen,
   LuSun,
   LuSwords
 } from 'react-icons/lu';
@@ -27,6 +31,8 @@ import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 interface Command {
   id: string;
+  /** The heading it is listed under. */
+  group: string;
   label: string;
   hint?: string;
   icon: React.ReactNode;
@@ -61,9 +67,10 @@ export default function CommandPalette({
   const setPendingSearchQuery = useDeckStore((state) => state.setPendingSearchQuery);
   // Names only, read while the palette is open: decks are found by name, never by their cards.
   const deckNames = useLiveQuery(
-    async () => (isOpen ? (await db.decks.toArray()).map(({ id, name }) => ({ id, name })) : []),
+    async () => (isOpen ? (await db.decks.toArray()).map(({ id, name, createdAt }) => ({ id, name, createdAt })) : []),
     [isOpen]
   );
+  const openDeck = useDeckStore((state) => state.selectedDeckSummary);
 
   const run = (action: () => void) => {
     action();
@@ -74,6 +81,7 @@ export default function CommandPalette({
     const base: Command[] = [
       {
         id: 'search',
+        group: t('commandPalette.groupGo'),
         label: t('commandPalette.goToSearch'),
         icon: <LuSearch />,
         keywords: 'search buscar cards cartas find',
@@ -84,6 +92,7 @@ export default function CommandPalette({
       },
       {
         id: 'decks',
+        group: t('commandPalette.groupGo'),
         label: t('commandPalette.goToDecks'),
         icon: <LuBook />,
         keywords: 'deck decks mazo manager',
@@ -91,6 +100,7 @@ export default function CommandPalette({
       },
       {
         id: 'collection',
+        group: t('commandPalette.groupGo'),
         label: t('commandPalette.goToCollection'),
         icon: <LuPackageOpen />,
         keywords: 'collection coleccion coleção owned wishlist have',
@@ -98,6 +108,7 @@ export default function CommandPalette({
       },
       {
         id: 'save',
+        group: t('commandPalette.groupMake'),
         label: t('commandPalette.saveDeck'),
         hint: 'Ctrl+S',
         icon: <LuSave />,
@@ -109,6 +120,7 @@ export default function CommandPalette({
       },
       {
         id: 'new-deck',
+        group: t('commandPalette.groupMake'),
         label: t('deck.newDeck'),
         icon: <LuPlus />,
         keywords: 'new novo nuevo deck mazo create criar crear',
@@ -119,8 +131,8 @@ export default function CommandPalette({
       },
       {
         id: 'playtest',
+        group: t('commandPalette.groupMake'),
         label: t('commandPalette.playtest'),
-        hint: 'Ctrl+P',
         icon: <LuFlaskConical />,
         keywords: 'playtest simular test jugar jogar',
         run: () => {
@@ -130,6 +142,7 @@ export default function CommandPalette({
       },
       {
         id: 'theme',
+        group: t('commandPalette.groupSettings'),
         label: isDarkMode ? t('commandPalette.lightMode') : t('commandPalette.darkMode'),
         icon: isDarkMode ? <LuSun /> : <LuMoon />,
         keywords: 'theme tema dark light claro escuro modo',
@@ -137,6 +150,7 @@ export default function CommandPalette({
       },
       {
         id: 'life-counter',
+        group: t('commandPalette.groupGo'),
         label: t('lifeCounter.title'),
         icon: <LuSwords />,
         keywords: 'life counter vida contador table mesa poison veneno commander',
@@ -144,6 +158,7 @@ export default function CommandPalette({
       },
       {
         id: 'shortcuts',
+        group: t('commandPalette.groupSettings'),
         label: t('commandPalette.shortcuts'),
         hint: '?',
         icon: <LuKeyboard />,
@@ -152,30 +167,85 @@ export default function CommandPalette({
       }
     ];
 
-    const languageCommands: Command[] = SUPPORTED_LANGUAGES.map((lng) => ({
-      id: `lang-${lng}`,
-      label: `${t('commandPalette.language')}: ${LANGUAGE_LABELS[lng] ?? lng}`,
-      icon: <LuGlobe />,
-      keywords: `language idioma ${lng} ${LANGUAGE_LABELS[lng] ?? ''}`,
-      run: () => i18n.changeLanguage(lng)
-    }));
+    // An action, not a state: "Idioma: English" read as the language in use. The one in use is
+    // left out.
+    const languageCommands: Command[] = SUPPORTED_LANGUAGES.filter((lng) => !i18n.language?.startsWith(lng)).map(
+      (lng) => ({
+        id: `lang-${lng}`,
+        group: t('commandPalette.groupSettings'),
+        label: t('commandPalette.switchLanguage', { language: LANGUAGE_LABELS[lng] ?? lng }),
+        icon: <LuGlobe />,
+        keywords: `language idioma ${lng} ${LANGUAGE_LABELS[lng] ?? ''}`,
+        run: () => i18n.changeLanguage(lng)
+      })
+    );
 
-    return [...base, ...languageCommands];
+    // In the order of their headings: go, do, settings.
+    const order = [t('commandPalette.groupGo'), t('commandPalette.groupMake'), t('commandPalette.groupSettings')];
+    return [...base, ...languageCommands].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
   }, [t, i18n, isDarkMode, setActiveTab, setIsDarkMode, onShowShortcuts]);
+
+  const deckCommands = useMemo<Command[]>(() => {
+    // The open deck's own actions, first: they are what Ctrl+K is opened for while it is on screen.
+    return openDeck
+      ? (
+          [
+            ['edit-selected-deck', t('commandPalette.editDeck', { name: openDeck.name }), <LuSquarePen key="i" />],
+            ['duplicate-selected-deck', t('deck.duplicateDeck'), <LuCopyPlus key="i" />],
+            ['compare-selected-deck', t('deckCompare.compareWith'), <LuGitCompareArrows key="i" />],
+            ['open-history', t('deck.versionHistory'), <LuHistory key="i" />]
+          ] as const
+        ).map(([action, label, icon]) => ({
+          id: `deck-action-${action}`,
+          group: t('commandPalette.groupOpenDeck'),
+          label,
+          icon,
+          keywords: `${openDeck.name} ${action.replace(/-/g, ' ')}`,
+          run: () => {
+            setActiveTab('deck');
+            dispatchPendingAction(action);
+          }
+        }))
+      : [];
+  }, [openDeck, setActiveTab, t]);
+
+  // With nothing typed, the latest decks lead: reopening one is the commonest reason to come here.
+  const recentDecks = useMemo<Command[]>(
+    () =>
+      [...(deckNames ?? [])]
+        .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
+        .filter((deck) => deck.id !== openDeck?.id)
+        .slice(0, 3)
+        .map((deck) => ({
+          id: `recent-${deck.id}`,
+          group: t('commandPalette.groupRecent'),
+          label: deck.name,
+          icon: <LuBook />,
+          keywords: deck.name,
+          run: () => {
+            setActiveTab('deck');
+            setPendingOpenDeckId(deck.id);
+          }
+        })),
+    [deckNames, openDeck, setActiveTab, setPendingOpenDeckId, t]
+  );
 
   // Beyond its commands the palette finds a saved deck by name and hands anything typed to card
   // search, so it is one place to go for all three instead of only for commands.
   const filtered = useMemo(() => {
     const raw = query.trim();
     const q = raw.toLowerCase();
-    if (!q) return commands;
-    const matchingCommands = commands.filter((c) => `${c.label} ${c.keywords}`.toLowerCase().includes(q));
+    if (!q) return [...deckCommands, ...recentDecks, ...commands];
+    const matchingCommands = [...deckCommands, ...commands].filter((c) =>
+      `${c.label} ${c.keywords}`.toLowerCase().includes(q)
+    );
     const matchingDecks: Command[] = (deckNames ?? [])
       .filter((deck) => deck.name.toLowerCase().includes(q))
       .slice(0, 6)
       .map((deck) => ({
         id: `deck-${deck.id}`,
-        label: t('commandPalette.openDeck', { name: deck.name }),
+        group: t('commandPalette.groupDecks'),
+        label: deck.name,
         icon: <LuBook />,
         keywords: deck.name,
         run: () => {
@@ -185,6 +255,7 @@ export default function CommandPalette({
       }));
     const searchCards: Command = {
       id: 'search-cards-for',
+      group: t('commandPalette.groupSearch'),
       label: t('commandPalette.searchCardsFor', { query: raw }),
       icon: <LuSearch />,
       keywords: raw,
@@ -194,7 +265,17 @@ export default function CommandPalette({
       }
     };
     return [...matchingCommands, ...matchingDecks, searchCards];
-  }, [commands, deckNames, query, setActiveTab, setPendingOpenDeckId, setPendingSearchQuery, t]);
+  }, [
+    commands,
+    deckCommands,
+    recentDecks,
+    deckNames,
+    query,
+    setActiveTab,
+    setPendingOpenDeckId,
+    setPendingSearchQuery,
+    t
+  ]);
 
   useEffect(() => {
     if (isOpen) {
@@ -231,7 +312,7 @@ export default function CommandPalette({
     // Backdrop click is a mouse-only convenience; Escape provides the keyboard-equivalent action.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
     <div
-      className={`fixed inset-0 z-[var(--z-toast)] flex items-start justify-center pt-[15vh] px-4 bg-slate-950/60 backdrop-blur-sm ${isClosing ? 'motion-overlay-closing' : 'animate-fadeIn'}`}
+      className={`fixed inset-0 z-[var(--z-toast)] flex items-start justify-center pt-[15vh] px-4 bg-gray-950/60 ${isClosing ? 'motion-overlay-closing' : 'animate-fadeIn'}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -243,7 +324,7 @@ export default function CommandPalette({
         role="dialog"
         aria-modal="true"
         aria-label={t('commandPalette.title')}
-        className={`w-full max-w-lg bg-surface-1/80 backdrop-blur-xl border border-white/50 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden ${isClosing ? 'motion-dialog-closing' : 'animate-dropdownEnter'}`}
+        className={`w-full max-w-lg bg-surface-1 border border-gilt rounded-2xl shadow-2xl overflow-hidden ${isClosing ? 'motion-dialog-closing' : 'animate-dropdownEnter'}`}
         onKeyDown={handleKeyDown}
       >
         <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
@@ -255,7 +336,7 @@ export default function CommandPalette({
             placeholder={t('commandPalette.placeholder')}
             className="flex-1 bg-transparent text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
           />
-          <kbd className="text-[11px] font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
+          <kbd className="text-xs font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
             ESC
           </kbd>
         </div>
@@ -265,23 +346,26 @@ export default function CommandPalette({
             <p className="text-sm text-fg-muted text-center py-8">{t('commandPalette.noResults')}</p>
           ) : (
             filtered.map((command, index) => (
-              <button
-                key={command.id}
-                type="button"
-                onMouseEnter={() => setSelectedIndex(index)}
-                onClick={() => run(command.run)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
-                  index === selectedIndex ? 'bg-accent-soft text-accent ' : 'text-fg-secondary hover:bg-surface-2 '
-                }`}
-              >
-                <span className="text-sm shrink-0 opacity-80">{command.icon}</span>
-                <span className="flex-1 text-sm font-medium">{command.label}</span>
-                {command.hint && (
-                  <kbd className="text-[11px] font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
-                    {command.hint}
-                  </kbd>
-                )}
-              </button>
+              <Fragment key={command.id}>
+                {command.group !== filtered[index - 1]?.group ? <p className="palette-group">{command.group}</p> : null}
+                <button
+                  type="button"
+                  onMouseEnter={() => setSelectedIndex(index)}
+                  onClick={() => run(command.run)}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
+                    // The keyboard's cursor: a slip of parchment raised on a gilt thread.
+                    index === selectedIndex ? 'palette-cursor text-fg' : 'text-fg-secondary hover:bg-surface-2 '
+                  }`}
+                >
+                  <span className="text-sm shrink-0 opacity-80">{command.icon}</span>
+                  <span className="flex-1 text-sm font-medium">{command.label}</span>
+                  {command.hint && (
+                    <kbd className="text-xs font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
+                      {command.hint}
+                    </kbd>
+                  )}
+                </button>
+              </Fragment>
             ))
           )}
         </div>

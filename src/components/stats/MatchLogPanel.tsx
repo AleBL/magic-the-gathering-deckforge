@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { LuNotebookPen, LuTrash2 } from 'react-icons/lu';
+import { LuTrash2 } from 'react-icons/lu';
 import { db } from '../../db/database';
 import { MatchRecord, MatchResult } from '../../types/Deck';
 import { newId } from '../../utils/id';
 import { matchSummary, matchupTable } from '../../utils/matchStats';
 import { logger } from '../../utils/logger';
+import { dispatchToast } from '../../utils/toastHelper';
+import { SegmentedControl } from '../ui/SegmentedControl';
 
 interface MatchLogPanelProps {
   deckId: string;
@@ -14,7 +16,7 @@ interface MatchLogPanelProps {
 
 const RESULTS: MatchResult[] = ['win', 'loss', 'draw'];
 
-const percent = (rate: number | null) => (rate === null ? '—' : `${Math.round(rate * 100)}%`);
+const percent = (rate: number | null) => (rate === null ? '' : `${Math.round(rate * 100)}%`);
 
 /**
  * A diary of games played with a saved deck: result, opponent, play or draw. It turns into a
@@ -54,45 +56,53 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
     }
   };
 
+  const deleteGame = async (match: MatchRecord) => {
+    await db.matches.delete(match.id);
+    dispatchToast(t('matchLog.deleted'), 'success', {
+      label: t('common.undo'),
+      onClick: () => void db.matches.put(match)
+    });
+  };
+
   return (
-    <section className="md:col-span-3 space-y-4 p-4 rounded-xl border border-line bg-surface-1">
-      <h3 className="flex items-center gap-2 text-sm font-medium text-fg">
-        <LuNotebookPen className="text-fg-muted" aria-hidden="true" />
-        {t('matchLog.title')}
-      </h3>
+    <section className="min-w-0 space-y-4">
+      <h3 className="rule-heading font-display">{t('matchLog.title')}</h3>
 
       <form
-        className="flex flex-wrap items-end gap-3"
+        className="match-form"
         onSubmit={(event) => {
           event.preventDefault();
           void logGame();
         }}
       >
-        <fieldset className="flex gap-1" aria-label={t('matchLog.result')}>
-          {RESULTS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={result === option}
-              onClick={() => setResult(option)}
-              className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
-                result === option
-                  ? 'border-fg bg-primary text-on-primary'
-                  : 'border-line-strong text-fg-secondary hover:bg-surface-2'
-              }`}
-            >
-              {t(`matchLog.results.${option}`)}
-            </button>
-          ))}
-        </fieldset>
-        <label className="flex min-w-40 flex-1 flex-col gap-1 text-xs text-fg-muted">
-          {t('matchLog.opponent')}
+        <div className="match-field">
+          <span>{t('matchLog.result')}</span>
+          <SegmentedControl
+            ariaLabel={t('matchLog.result')}
+            value={result}
+            onChange={setResult}
+            options={RESULTS.map((value) => ({ value, label: t(`matchLog.results.${value}`) }))}
+          />
+        </div>
+        <div className="match-field">
+          <span>{t('matchLog.whoStarted')}</span>
+          <SegmentedControl
+            ariaLabel={t('matchLog.whoStarted')}
+            value={onPlay ? 'me' : 'them'}
+            onChange={(value) => setOnPlay(value === 'me')}
+            options={[
+              { value: 'me', label: t('matchLog.iStarted') },
+              { value: 'them', label: t('matchLog.opponent') }
+            ]}
+          />
+        </div>
+        <label className="match-field">
+          <span>{t('matchLog.opponentDeck')}</span>
           <input
             value={opponent}
             onChange={(event) => setOpponent(event.target.value)}
             list={`opponents-${deckId}`}
             placeholder={t('matchLog.opponentPlaceholder')}
-            className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg placeholder:text-fg-muted"
           />
           <datalist id={`opponents-${deckId}`}>
             {knownOpponents.map((name) => (
@@ -100,19 +110,11 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
             ))}
           </datalist>
         </label>
-        <label className="flex items-center gap-2 text-sm text-fg-secondary">
-          <input type="checkbox" checked={onPlay} onChange={(event) => setOnPlay(event.target.checked)} />
-          {t('matchLog.onPlay')}
+        <label className="match-field">
+          <span>{t('matchLog.notes')}</span>
+          <input value={notes} onChange={(event) => setNotes(event.target.value)} />
         </label>
-        <label className="flex min-w-40 flex-1 flex-col gap-1 text-xs text-fg-muted">
-          {t('matchLog.notes')}
-          <input
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg"
-          />
-        </label>
-        <button type="submit" className="primary-button">
+        <button type="submit" className="primary-button justify-self-start">
           {t('matchLog.logGame')}
         </button>
       </form>
@@ -129,12 +131,18 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
                 ['onDrawRate', summary.onDraw]
               ] as const
             ).map(([key, record]) => (
-              <div key={key} className="rounded-lg border border-line p-3">
-                <dt className="text-xs text-fg-muted">{t(`matchLog.${key}`)}</dt>
-                <dd className="text-xl font-semibold text-fg">{percent(record.winRate)}</dd>
-                <dd className="text-xs text-fg-muted">
-                  {t('matchLog.record', { wins: record.wins, losses: record.losses, draws: record.draws })}
-                </dd>
+              <div key={key} className="stat-tile">
+                <dt className="stat-tile-label">{t(`matchLog.${key}`)}</dt>
+                {record.winRate === null ? (
+                  <dd className="text-sm text-fg-muted">{t('matchLog.noneYet')}</dd>
+                ) : (
+                  <>
+                    <dd className="stat-tile-value font-display text-gilt">{percent(record.winRate)}</dd>
+                    <dd className="text-xs text-fg-muted">
+                      {t('matchLog.record', { wins: record.wins, losses: record.losses, draws: record.draws })}
+                    </dd>
+                  </>
+                )}
               </div>
             ))}
           </dl>
@@ -161,7 +169,7 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
 
           <ol className="space-y-1 text-sm" aria-label={t('matchLog.recent')}>
             {matches.slice(0, 10).map((match) => (
-              <li key={match.id} className="flex items-center gap-3 border-t border-line pt-1.5">
+              <li key={match.id} className="flex items-center gap-3 border-t border-line pt-1">
                 <span className="w-16 shrink-0 text-fg">{t(`matchLog.results.${match.result}`)}</span>
                 <span className="min-w-0 flex-1 truncate text-fg-secondary">
                   {match.opponent || t('matchLog.unknownOpponent')}
@@ -175,9 +183,9 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
                 </time>
                 <button
                   type="button"
-                  onClick={() => void db.matches.delete(match.id)}
+                  onClick={() => void deleteGame(match)}
                   aria-label={t('matchLog.delete')}
-                  className="shrink-0 rounded p-1 text-fg-muted hover:text-danger"
+                  className="grid size-9 shrink-0 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-danger max-sm:size-11"
                 >
                   <LuTrash2 aria-hidden="true" />
                 </button>

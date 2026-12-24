@@ -29,12 +29,15 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
 
   const [suggestions, setSuggestions] = useState<Card[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // The deck as it was when the window opened: each add changed it, and the whole list loaded again
+  // under the pointer.
+  const [cardsAtOpen] = useState(cards);
   const [added, setAdded] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     let active = true;
     setIsLoading(true);
-    fetchDeckSuggestions(cards, format).then((result) => {
+    fetchDeckSuggestions(cardsAtOpen, format).then((result) => {
       if (active) {
         setSuggestions(result);
         setIsLoading(false);
@@ -43,7 +46,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
     return () => {
       active = false;
     };
-  }, [cards, format]);
+  }, [cardsAtOpen, format]);
 
   const handleAdd = (card: Card) => {
     onAddToDeck(card);
@@ -71,7 +74,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
       >
         <div className="flex items-center justify-between mb-4 shrink-0">
           <h3 id="deck-suggestions-title" className="modal-title">
-            <LuWandSparkles className="text-accent" />
+            <LuWandSparkles aria-hidden="true" />
             {t('deck.suggestionsTitle')}
           </h3>
           <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>
@@ -118,7 +121,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
                     disabled={added.has(card.id)}
                     className="w-full min-h-11 flex items-center justify-center gap-1.5 px-2 py-2 text-xs font-semibold text-accent hover:bg-accent-soft disabled:opacity-50 disabled:cursor-default transition cursor-pointer"
                   >
-                    <LuPlus className="text-[11px] shrink-0" />
+                    <LuPlus className="text-xs shrink-0" />
                     {added.has(card.id) ? t('deck.suggestionAdded') : t('deck.addSuggestion')}
                   </button>
                 </li>

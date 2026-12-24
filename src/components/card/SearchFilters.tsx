@@ -1,14 +1,17 @@
 import { useState, Dispatch, SetStateAction, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuFilter, LuUndo2, LuX } from 'react-icons/lu';
+import { LuFilter, LuUndo2, LuX } from 'react-icons/lu';
 import { SearchFilters as SearchFiltersType } from '../../types';
 import { KEYWORD_OPTIONS, ORACLE_TAG_OPTIONS, toLabelKey } from '../../constants/searchOptions';
-import { hasActiveFilters as hasAnyFilter } from '../../utils/searchQuery';
+import { countActiveFilters } from '../../utils/searchQuery';
 import { useSearchFilters } from '../../hooks/useSearchFilters';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { usePendingAction } from '../../hooks/usePendingAction';
 import BottomSheet from '../ui/BottomSheet';
+import { useDeckStore } from '../../store/useDeckStore';
+import { DECK_FORMATS, DeckFormatType } from '../../types/enums';
+import { formatLabelKey } from '../../utils/formatLabel';
 
 interface SearchFiltersProps {
   filters: SearchFiltersType;
@@ -20,6 +23,8 @@ interface SearchFiltersProps {
    * quick filters, card size — are re-homed here to stay reachable.
    */
   mobileExtras?: ReactNode;
+  /** The fields laid out in place, always open: no button, no panel to close. */
+  inline?: boolean;
   /** Extra controls for the advanced panel, shared by the desktop dropdown and the sheet. */
   extraFilters?: ReactNode;
   /**
@@ -36,10 +41,19 @@ const MOBILE_QUERY = '(max-width: 639px)';
 const FIELD_CLASS =
   'w-full px-3 py-2.5 bg-surface-2 border border-line rounded-xl text-sm font-semibold text-fg-secondary focus:ring-2 focus:ring-focus focus:border-accent/50 transition placeholder:font-normal placeholder:text-fg-muted shadow-inner dark:shadow-none hover:bg-surface-2';
 
-function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOracleTag }: SearchFiltersProps) {
+/** Mana values offered as one-click choices; the last one means "this much or more". */
+const CMC_CHOICES = ['0', '1', '2', '3', '4', '5', '6', '7+'];
+
+function SearchFilters({
+  filters,
+  setFilters,
+  mobileExtras,
+  inline = false,
+  extraFilters,
+  hideOracleTag
+}: SearchFiltersProps) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
-  const [showTextFields, setShowTextFields] = useState(true);
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const { rarities, clearFilters, setRarity, setCmc, setField } = useSearchFilters(filters, setFilters);
   useEscapeKey(() => setIsExpanded(false), isExpanded && !isMobile);
@@ -50,14 +64,41 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
     'open-search-filters': () => setIsExpanded(true)
   });
 
+  // The formats the app validates, the deck being edited first so its cards are one click away.
+  const deckFormat = useDeckStore((state) =>
+    state.editingDeck.deckId && state.editingDeck.deckFormat !== DeckFormatType.FREEFORM
+      ? state.editingDeck.deckFormat
+      : null
+  );
+  const formatChoices: string[] = deckFormat
+    ? [deckFormat, ...DECK_FORMATS.filter((format) => format !== deckFormat)]
+    : [...DECK_FORMATS];
+
   // Derived from the query builder, so a field added there cannot be forgotten here.
-  const hasActiveFilters = hasAnyFilter(filters);
+  const activeFilterCount = countActiveFilters(filters);
+  const hasActiveFilters = activeFilterCount > 0;
 
   const fieldLabel = (htmlFor: string, label: string) => (
-    <label htmlFor={htmlFor} className="block text-[11px] font-semibold text-fg-muted mb-1.5">
+    <label htmlFor={htmlFor} className="form-label">
       {label}
     </label>
   );
+
+  // A group's name in the book's capitals with a gilt rule, like a section of a deck.
+  // On the search page the groups come right under the page's name; in the window they have its title above.
+  const GroupHeading = inline ? 'h2' : 'h3';
+  const groupTitle = (label: string) => <GroupHeading className="rule-heading font-display mb-3">{label}</GroupHeading>;
+
+  // One click instead of a select or a number field. A radiogroup: the choices exclude each
+  // other, and picking the chosen one again clears it.
+  const choiceClass = (selected: boolean, numeral = false) =>
+    `min-h-11 sm:min-h-9 rounded-lg border text-sm transition-colors cursor-pointer ${
+      numeral ? 'min-w-11 sm:min-w-9 px-2 font-display' : 'px-3 font-medium'
+    } ${
+      selected
+        ? 'bg-select-soft border-select text-fg'
+        : 'bg-surface-1 border-line-strong text-fg-secondary hover:bg-surface-2 hover:text-fg'
+    }`;
 
   // Two columns only in the desktop dropdown, which is wide enough for them; the mobile
   // sheet stays a single column.
@@ -73,7 +114,7 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
           placeholder={t('search.containsTextPlaceholder')}
           className={FIELD_CLASS}
         />
-        <p className="mt-1 text-[11px] leading-snug text-fg-muted">{t('search.textLanguageHint')}</p>
+        <p className="mt-1 text-xs leading-snug text-fg-muted">{t('search.textLanguageHint')}</p>
       </div>
 
       <div>
@@ -120,125 +161,204 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
             </option>
           ))}
         </select>
-        <p className="mt-1 text-[11px] leading-snug text-fg-muted">{t('search.oracleTagHint')}</p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          {fieldLabel('filter-power', t('search.power'))}
-          <input
-            id="filter-power"
-            type="text"
-            inputMode="text"
-            value={filters.power}
-            onChange={(e) => setField('power', e.target.value)}
-            placeholder={t('search.statPlaceholder')}
-            className={FIELD_CLASS}
-          />
-        </div>
-        <div>
-          {fieldLabel('filter-toughness', t('search.toughness'))}
-          <input
-            id="filter-toughness"
-            type="text"
-            inputMode="text"
-            value={filters.toughness}
-            onChange={(e) => setField('toughness', e.target.value)}
-            placeholder={t('search.statPlaceholder')}
-            className={FIELD_CLASS}
-          />
-        </div>
+        <p className="mt-1 text-xs leading-snug text-fg-muted">{t('search.oracleTagHint')}</p>
       </div>
     </div>
   );
 
-  const renderFilterFields = (wide: boolean) => (
-    <>
-      {extraFilters ? <div className="pb-4 border-b border-line">{extraFilters}</div> : null}
-      <div className={wide ? 'grid grid-cols-2 gap-x-5 gap-y-4 items-start' : 'space-y-4'}>
+  // Named groups instead of one long form with a fold: what the collection holds, the card's
+  // rarity and cost, its text, its stats. The footer stays at the bottom of the panel while the
+  // groups scroll, so clearing and closing never need a scroll down.
+  //
+  // In the dropdown, a container wide enough (@4xl, the search and collection tabs; not the
+  // editor's search pane) lays the groups out as two columns: the collection and what the card
+  // is on the left, its text and its stats on the right. With the stats under the left column it
+  // was the tallest by far and "Atributos" fell below the panel's fold.
+  const renderFilterFields = (wide: boolean) => {
+    const leftGroups = (
+      <>
+        {extraFilters ? <div>{extraFilters}</div> : null}
+
         <div>
-          <label htmlFor="filter-rarity" className="block text-[11px] font-semibold text-fg-muted mb-1.5">
-            {t('search.rarity')}
-          </label>
-          <select
-            id="filter-rarity"
-            value={filters.rarity}
-            onChange={(e) => setRarity(e.target.value)}
-            className="w-full px-3 py-2.5 bg-surface-2 border border-line rounded-xl text-sm font-semibold text-fg-secondary focus:ring-2 focus:ring-focus focus:border-accent/50 transition cursor-pointer shadow-inner dark:shadow-none hover:bg-surface-2"
+          {groupTitle(t('search.groupCard'))}
+          <div className="space-y-4">
+            <div>
+              <span id="filter-rarity-label" className="form-label">
+                {t('search.rarity')}
+              </span>
+              <div role="radiogroup" aria-labelledby="filter-rarity-label" className="flex flex-wrap gap-1.5">
+                {rarities.map((rarity) => (
+                  <button
+                    key={rarity.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={filters.rarity === rarity.value}
+                    onClick={() => setRarity(rarity.value)}
+                    className={choiceClass(filters.rarity === rarity.value)}
+                  >
+                    {rarity.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span id="filter-format-label" className="form-label">
+                {t('search.formatFilter')}
+              </span>
+              <div role="radiogroup" aria-labelledby="filter-format-label" className="flex flex-wrap gap-1.5">
+                {formatChoices.map((format) => (
+                  <button
+                    key={format}
+                    type="button"
+                    role="radio"
+                    aria-checked={filters.format === format}
+                    onClick={() => setField('format', filters.format === format ? '' : format)}
+                    className={choiceClass(filters.format === format)}
+                  >
+                    {format === deckFormat
+                      ? t('search.formatOfDeck', { format: t(formatLabelKey(format)) })
+                      : t(formatLabelKey(format))}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span id="filter-cmc-label" className="form-label">
+                {t('search.cmc')}
+              </span>
+              <div role="radiogroup" aria-labelledby="filter-cmc-label" className="filter-cmc flex flex-wrap gap-1.5">
+                {CMC_CHOICES.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={filters.cmc === value}
+                    onClick={() => setCmc(filters.cmc === value ? '' : value)}
+                    className={choiceClass(filters.cmc === value, true)}
+                  >
+                    {value}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+    const rightGroups = (
+      <>
+        <div>
+          {groupTitle(t('search.groupText'))}
+          {renderTextFields(wide)}
+        </div>
+
+        <div>
+          {groupTitle(t('search.groupStats'))}
+          <div className={wide ? 'grid grid-cols-4 gap-3' : 'grid grid-cols-2 gap-3'}>
+            <div>
+              {fieldLabel('filter-power', t('search.power'))}
+              <input
+                id="filter-power"
+                type="text"
+                inputMode="text"
+                value={filters.power}
+                onChange={(e) => setField('power', e.target.value)}
+                placeholder={t('search.statPlaceholder')}
+                className={FIELD_CLASS}
+              />
+            </div>
+            <div>
+              {fieldLabel('filter-toughness', t('search.toughness'))}
+              <input
+                id="filter-toughness"
+                type="text"
+                inputMode="text"
+                value={filters.toughness}
+                onChange={(e) => setField('toughness', e.target.value)}
+                placeholder={t('search.statPlaceholder')}
+                className={FIELD_CLASS}
+              />
+            </div>
+          </div>
+        </div>
+      </>
+    );
+
+    return (
+      <>
+        {wide ? (
+          <div className="grid gap-5 @4xl:grid-cols-2 @4xl:gap-x-8 @4xl:items-start">
+            <div className="grid gap-5">{leftGroups}</div>
+            <div className="grid gap-5">{rightGroups}</div>
+          </div>
+        ) : (
+          <>
+            {leftGroups}
+            {rightGroups}
+          </>
+        )}
+
+        <div
+          className={`sticky bottom-0 z-10 flex items-center gap-2.5 pt-3 border-t border-line-strong ${
+            inline ? 'filters-foot bg-surface-0 pb-3' : wide ? 'bg-surface-1 -mx-5 px-5 pb-4' : 'bg-surface-1 pb-1'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              clearFilters();
+              setIsExpanded(false);
+            }}
+            disabled={!hasActiveFilters}
+            // With nothing to clear it is quiet text, not a grey slab beside "Show cards".
+            className="flex-1 min-h-11 flex items-center justify-center gap-2 px-4 bg-surface-2 hover:bg-danger-soft text-fg-secondary hover:text-danger border border-transparent hover:border-danger/40 text-sm font-semibold rounded-xl transition-colors duration-300 disabled:bg-transparent disabled:text-fg-muted disabled:hover:border-transparent disabled:cursor-not-allowed"
           >
-            {rarities.map((rarity) => (
-              <option key={rarity.value} value={rarity.value}>
-                {rarity.label}
-              </option>
-            ))}
-          </select>
+            <LuUndo2 className={hasActiveFilters ? 'animate-spin-slow once' : ''} />
+            {t('search.clearFilters')}
+          </button>
+          {inline ? null : (
+            <button
+              type="button"
+              onClick={() => setIsExpanded(false)}
+              className="primary-button flex-1 min-h-11 text-sm"
+            >
+              {t('search.showCards')}
+            </button>
+          )}
         </div>
+      </>
+    );
+  };
 
-        <div>
-          <label htmlFor="filter-cmc" className="block text-[11px] font-semibold text-fg-muted mb-1.5">
-            {t('search.cmc')}
-          </label>
-          <input
-            id="filter-cmc"
-            type="number"
-            min="0"
-            value={filters.cmc}
-            onChange={(e) => setCmc(e.target.value)}
-            placeholder={t('search.cmcPlaceholder')}
-            className="w-full px-3 py-2.5 bg-surface-2 border border-line rounded-xl text-sm font-semibold text-fg-secondary focus:ring-2 focus:ring-focus focus:border-accent/50 transition placeholder:font-normal placeholder:text-fg-muted shadow-inner dark:shadow-none hover:bg-surface-2"
-          />
-        </div>
-      </div>
-
-      {/* Behind a disclosure: seven more controls open in a sheet that is already dense on
-          a phone, and most searches never need them. */}
-      <div className="pt-2 border-t border-line">
-        <button
-          type="button"
-          onClick={() => setShowTextFields((prev) => !prev)}
-          aria-expanded={showTextFields}
-          className="w-full flex items-center justify-between gap-2 text-[11px] font-semibold text-fg-muted py-1 cursor-pointer hover:text-fg-secondary transition-colors"
-        >
-          <span>{t('search.textAndStats')}</span>
-          <LuChevronDown className={`text-[11px] transition-transform ${showTextFields ? 'rotate-180' : ''}`} />
-        </button>
-        {showTextFields ? <div className="pt-3">{renderTextFields(wide)}</div> : null}
-      </div>
-
-      <div className="pt-2 border-t border-line">
-        <button
-          onClick={() => {
-            clearFilters();
-            setIsExpanded(false);
-          }}
-          disabled={!hasActiveFilters}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-surface-2 hover:bg-danger-soft text-fg-secondary hover:text-danger dark:hover:text-danger border border-transparent hover:border-danger/40 text-xs font-semibold rounded-xl transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <LuUndo2 className={hasActiveFilters ? 'animate-spin-slow once' : ''} />
-          {t('search.clearFilters')}
-        </button>
-      </div>
-    </>
-  );
+  if (inline) return renderFilterFields(false);
 
   return (
     <div className="relative inline-block text-left z-20">
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition duration-300 font-semibold text-xs cursor-pointer border shadow-sm active:scale-95 ${
+        aria-expanded={isExpanded}
+        // A tool, not a tag: gilt outline and icon at rest, the selection's sea green while open
+        // or while any filter is set.
+        className={`flex items-center gap-2 px-4 py-2 rounded-xl transition duration-300 font-semibold text-sm cursor-pointer border-[1.5px] shadow-sm active:scale-95 ${
           isExpanded || hasActiveFilters
-            ? 'bg-accent-soft text-accent border-line-strong ring-2 ring-focus '
-            : 'bg-surface-1 text-fg-secondary border-line hover:bg-surface-2 hover:border-line-strong backdrop-blur-sm'
+            ? 'bg-select-soft text-fg border-select '
+            : 'bg-surface-1 text-fg border-gilt hover:bg-surface-2'
         }`}
         title={t('search.advancedFilters')}
       >
         <LuFilter
-          className={`text-xs shrink-0 transition-colors duration-300 ${hasActiveFilters ? 'text-accent' : 'text-fg-muted '}`}
+          className={`text-sm shrink-0 transition-colors duration-300 ${hasActiveFilters ? 'text-select' : 'text-gilt'}`}
         />
         <span>{t('search.advancedFilters')}</span>
+        {/* How many are set, not just that some are: the panel hides most of them. */}
         {hasActiveFilters ? (
-          <span className="w-2 h-2 rounded-full bg-accent absolute top-0 right-0 -mt-0.5 -mr-0.5"></span>
+          <>
+            <span className="filter-count" aria-hidden="true">
+              {activeFilterCount}
+            </span>
+            <span className="sr-only">{t('search.activeFilterCount', { count: activeFilterCount })}</span>
+          </>
         ) : null}
       </button>
 
@@ -248,13 +368,17 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
           <div className="fixed inset-0 z-30" onClick={() => setIsExpanded(false)} aria-hidden="true" />
           {/* Bounded by the space left below the trigger, not by a fixed height: a flat cap
               made tall screens scroll for no reason, and `100dvh` alone ignored that the
-              panel starts ~20rem down the page and would run off the bottom. */}
-          <div className="absolute left-0 mt-2 w-[34rem] max-h-[max(18rem,calc(100dvh-20rem))] overflow-y-auto overscroll-contain rounded-2xl shadow-2xl bg-surface-1/98 backdrop-blur-xl border border-line p-5 z-40 space-y-5 animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-200">
+              panel starts ~20rem down the page and would run off the bottom. Never wider than
+              the row it opens from (100cqw): in the editor's narrow search pane, which clips,
+              a fixed 34rem ran past the pane's edge. */}
+          <div className="absolute left-0 mt-2 w-[34rem] @4xl:w-[54rem] max-w-[100cqw] max-h-[max(18rem,calc(100dvh-20rem))] overflow-y-auto overscroll-contain rounded-2xl shadow-2xl bg-surface-1/98 backdrop-blur-xl border border-line px-5 pt-5 z-40 space-y-5 animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-200">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-fg block">{t('search.advancedFilters')}</span>
+              <span className="font-display text-[length:calc(17px*var(--text-k,1))] font-semibold text-fg block">
+                {t('search.advancedFilters')}
+              </span>
               <button
                 onClick={() => setIsExpanded(false)}
-                className="text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer"
+                className="relative touch-hitarea text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <LuX />
@@ -274,7 +398,10 @@ function SearchFilters({ filters, setFilters, mobileExtras, extraFilters, hideOr
         className="search-filters-sheet space-y-5"
       >
         <div className="flex items-center justify-between">
-          <span id="search-filters-sheet-title" className="text-[11px] font-semibold text-fg block">
+          <span
+            id="search-filters-sheet-title"
+            className="font-display text-[length:calc(17px*var(--text-k,1))] font-semibold text-fg block"
+          >
             {t('search.advancedFilters')}
           </span>
           <button

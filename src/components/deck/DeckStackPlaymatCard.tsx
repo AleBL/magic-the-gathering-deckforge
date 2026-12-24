@@ -21,7 +21,11 @@ interface DeckStackPlaymatCardProps {
   readonly onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
 }
 
-/** One card tile in the playmat stack: art, count badge, legality badge, and hover-only zone controls. */
+/**
+ * One card in a pile of the table view: it overlaps the card above it so only its name strip
+ * shows, with the copies in a gilt pill on that strip; pointing at it (or tabbing into it)
+ * lifts the whole card, with its legality badge and the hover-only copy and zone controls.
+ */
 export function DeckStackPlaymatCard({
   item,
   cardDimensions,
@@ -48,44 +52,20 @@ export function DeckStackPlaymatCard({
   } as CSSProperties;
 
   return (
-    <div
-      key={card.id}
-      className="deck-stack-card-wrapper group"
-      data-stack-depth={count > 2 ? '3' : count > 1 ? '2' : '1'}
-      style={dynamicCardStyle}
-    >
+    <div className="deck-pile-card group" style={dynamicCardStyle}>
       {count > 1 ? (
-        <div
-          className={`deck-stack-shadow deck-stack-shadow-level-one ${
-            isBanned
-              ? 'bg-danger border border-danger'
-              : isRestricted
-                ? 'bg-warning-soft border border-warning/40 '
-                : 'bg-surface-3 border border-gray-400/80 dark:border-slate-800/80'
-          }`}
-        />
-      ) : null}
-
-      {count > 2 ? (
-        <div
-          className={`deck-stack-shadow deck-stack-shadow-level-two ${
-            isBanned
-              ? 'bg-danger-soft border border-danger/40'
-              : isRestricted
-                ? 'bg-warning-soft border border-warning/40 '
-                : 'bg-surface-3 border border-line-strong '
-          }`}
-        />
+        <span className="deck-pile-count" aria-hidden="true">
+          {count}
+        </span>
       ) : null}
 
       <div
         role="button"
         tabIndex={0}
-        aria-label={card.printed_name || card.name}
+        aria-label={count > 1 ? `${count} × ${card.printed_name || card.name}` : card.printed_name || card.name}
         className={`deck-stack-main-card ${
           isBanned ? 'border-danger' : isRestricted ? 'border-warning' : 'border-line-strong hover:border-accent/50'
         }`}
-        data-has-stack={count > 1 ? 'true' : 'false'}
         onClick={() => onSelectCard(card)}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return;
@@ -113,26 +93,24 @@ export function DeckStackPlaymatCard({
             className={`p-2.5 text-left h-full flex flex-col justify-between ${isBanned ? 'bg-danger-soft ' : 'bg-surface-2 '}`}
           >
             <span
-              className={`text-[11px] font-semibold block leading-tight truncate-2-lines ${isBanned ? 'text-danger ' : 'text-fg '}`}
+              className={`text-xs font-semibold block leading-tight truncate-2-lines ${isBanned ? 'text-danger ' : 'text-fg '}`}
             >
               {card.printed_name || card.name}
             </span>
-            <span className="text-[11px] text-warning font-mono font-semibold">{card.mana_cost}</span>
+            <span className="text-xs text-warning font-mono font-semibold">{card.mana_cost}</span>
           </div>
         )}
 
-        {count > 1 ? <span className="deck-stack-count-badge">{count}x</span> : null}
-
         {isBanned ? (
           <div className="deck-stack-status-badge deck-stack-status-badge-banned">
-            <LuBan className="text-[11px] shrink-0" />
+            <LuBan className="text-xs shrink-0" />
             <span>{t('cardDetails.banned')}</span>
           </div>
         ) : null}
 
         {isRestricted ? (
           <div className="deck-stack-status-badge deck-stack-status-badge-restricted">
-            <LuTriangleAlert className="text-[11px] shrink-0" />
+            <LuTriangleAlert className="text-xs shrink-0" />
             <span>{t('cardDetails.restricted')}</span>
           </div>
         ) : null}
@@ -142,13 +120,13 @@ export function DeckStackPlaymatCard({
             className="deck-stack-status-badge bg-surface-3 text-fg border border-accent/50"
             title={t('cardDetails.invalidInFormatHint')}
           >
-            <LuCircleX className="text-[11px] shrink-0" />
+            <LuCircleX className="text-xs shrink-0" />
             <span>{t('cardDetails.invalidInFormat')}</span>
           </div>
         ) : null}
 
         {isRemovable ? (
-          <div className="absolute top-1.5 right-1.5 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity z-20 items-end">
+          <div className="absolute top-1.5 right-1.5 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity z-20 items-end">
             <div className="flex gap-1.5 bg-black/65 p-1 rounded-full border border-white/10 shadow-lg">
               <button
                 type="button"
@@ -159,7 +137,7 @@ export function DeckStackPlaymatCard({
                 className="w-6 h-6 rounded-full bg-success/90 text-on-success flex items-center justify-center text-xs font-semibold hover:bg-success transition pointer-events-auto"
                 title={t('cardDetails.addCopy')}
               >
-                <LuPlus className="text-[11px]" />
+                <LuPlus className="text-xs" />
               </button>
               <button
                 type="button"
@@ -170,7 +148,7 @@ export function DeckStackPlaymatCard({
                 className="w-6 h-6 rounded-full bg-danger/90 text-on-danger flex items-center justify-center text-xs font-semibold hover:bg-danger transition pointer-events-auto"
                 title={t('cardDetails.removeCopy')}
               >
-                <LuMinus className="text-[11px]" />
+                <LuMinus className="text-xs" />
               </button>
             </div>
 
@@ -182,7 +160,7 @@ export function DeckStackPlaymatCard({
                     e.stopPropagation();
                     onUpdateCardZone(card.id, DeckZone.MAIN);
                   }}
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-semibold transition ${
+                  className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-semibold transition ${
                     card.zone === DeckZone.MAIN
                       ? 'bg-primary text-on-primary ring-1 ring-white/50'
                       : 'bg-slate-700/80 text-gray-300 hover:bg-surface-3 hover:text-white'
@@ -197,7 +175,7 @@ export function DeckStackPlaymatCard({
                     e.stopPropagation();
                     onUpdateCardZone(card.id, DeckZone.SIDEBOARD);
                   }}
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-semibold transition ${
+                  className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-semibold transition ${
                     card.zone === DeckZone.SIDEBOARD
                       ? 'bg-surface-3 text-fg ring-1 ring-white/50'
                       : 'bg-slate-700/80 text-gray-300 hover:bg-surface-3 hover:text-white'
@@ -212,7 +190,7 @@ export function DeckStackPlaymatCard({
                     e.stopPropagation();
                     onUpdateCardZone(card.id, DeckZone.MAYBEBOARD);
                   }}
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-semibold transition ${
+                  className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-semibold transition ${
                     card.zone === DeckZone.MAYBEBOARD
                       ? 'bg-warning text-on-warning ring-1 ring-white/50'
                       : 'bg-slate-700/80 text-gray-300 hover:bg-warning hover:text-on-warning'

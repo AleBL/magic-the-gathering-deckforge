@@ -51,7 +51,7 @@ test('an open modal does not overflow the narrowest phone', async ({ appPage }) 
   await appPage.setViewportSize({ width: 320, height: 640 });
   await appPage.goto('/');
   await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-  await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
   await appPage.getByRole('button', { name: /^Add .+ to / }).click();
 
   await appPage.getByRole('button', { name: 'My Decks' }).click();
@@ -103,7 +103,7 @@ test('search results reflow without overflow on the narrowest phone', async ({ a
   await appPage.setViewportSize({ width: 320, height: 640 });
   await appPage.goto('/');
   await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-  await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
   await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
 
   const overflow = await horizontalOverflow(appPage);
@@ -111,11 +111,9 @@ test('search results reflow without overflow on the narrowest phone', async ({ a
 });
 
 /**
- * Reported twice, and the answer changed. First: at an in-between width one deck cover took
- * 48-69% of the screen. Capping the cover helped, but the real fix was dropping the artwork
- * below lg entirely — there the list sits above the deck in page flow, and a picture per deck
- * turns choosing one into a long scroll. So below lg each deck is a compact row, and from lg up
- * the cover returns as the deck-box identity, bounded.
+ * At an in-between width one deck cover once took 48-69% of the screen, and below lg the artwork
+ * was dropped. It is back at every width as the right of a compact row, so the list shows each
+ * deck's art without turning into a long scroll.
  */
 test.describe('saved deck rows at in-between widths', () => {
   const WIDTHS = [650, 768, 834, 900];
@@ -130,22 +128,18 @@ test.describe('saved deck rows at in-between widths', () => {
       await appPage.reload();
       await appPage.getByRole('button', { name: 'My Decks' }).click();
 
-      // Below lg the list sits behind this toggle, which is where the report came from.
-      const toggle = appPage.getByRole('button', { name: /Saved decks/i }).first();
-      await expect(toggle).toBeVisible();
-      if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+      // Below lg the contents are the page while no deck is open: no toggle stands before them.
+      await expect(appPage.getByRole('heading', { name: /Saved decks \(4\)/ })).toBeVisible();
 
-      // No artwork at this width — that is the point.
-      await expect(appPage.locator('.deck-box-art').first()).toBeHidden();
+      await expect(appPage.locator('.deck-box-art').first()).toBeVisible();
 
       const box = appPage.locator('.deck-box').first();
-      await expect(box).toBeVisible();
       const share = await box.evaluate((el) => el.getBoundingClientRect().height / window.innerHeight);
       expect(share, `a saved deck row takes ${Math.round(share * 100)}% of the viewport height`).toBeLessThan(0.25);
     });
   }
 
-  test('the cover comes back, bounded, once the list is a sidebar', async ({ appPage }) => {
+  test('the cover stays bounded once the list is a sidebar', async ({ appPage }) => {
     await appPage.setViewportSize({ width: 1440, height: 900 });
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'My Decks' }).click();
@@ -158,4 +152,171 @@ test.describe('saved deck rows at in-between widths', () => {
     const share = await cover.evaluate((el) => el.getBoundingClientRect().height / window.innerHeight);
     expect(share, `the deck cover takes ${Math.round(share * 100)}% of the viewport height`).toBeLessThan(0.35);
   });
+});
+
+test.describe('decks on a phone', () => {
+  // Below lg the contents and an open deck are each a page: the deck replaces the list, and
+  // "‹ My Decks" at its top brings the list back.
+  test('an open deck replaces the contents and its back link returns to them', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 390, height: 844 });
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await seedDecks(appPage, ['Aggro', 'Control']);
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+
+    const contents = appPage.getByRole('heading', { name: /Saved decks \(2\)/ });
+    await expect(contents).toBeVisible();
+
+    await appPage.locator('.deck-box').filter({ hasText: 'Control' }).first().click();
+    await expect(contents).toBeHidden();
+    const back = appPage.locator('.deck-back-link');
+    await expect(back).toBeVisible();
+
+    await back.click();
+    await expect(contents).toBeVisible();
+    await expect(back).toBeHidden();
+  });
+});
+
+test.describe('the settings menu on a short window', () => {
+  // It hung past the bottom edge with no way to scroll to its last entries.
+  test('scrolls to its last entry and closes with Escape', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 1280, height: 560 });
+    await appPage.goto('/');
+    const trigger = appPage.locator('.profile-menu-trigger');
+    await trigger.click();
+
+    const menu = appPage.locator('.profile-menu-panel');
+    await expect(menu).toBeVisible();
+    await expect
+      .poll(async () => {
+        const box = (await menu.boundingBox())!;
+        return box.y + box.height;
+      })
+      .toBeLessThanOrEqual(560);
+
+    const last = menu.getByRole('link').or(menu.getByRole('button')).or(menu.getByRole('menuitem')).last();
+    await last.scrollIntoViewIfNeeded();
+    const box = (await last.boundingBox())!;
+    expect(box.y + box.height, 'the last entry is out of reach').toBeLessThanOrEqual(560);
+
+    await appPage.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+});
+
+test.describe('an open deck on a phone', () => {
+  // The rows' text carried its own z-index out of the row and painted over the pinned buttons.
+  test('its rows pass under the Playtest and Edit bar', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 390, height: 844 });
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    const cards = Array.from({ length: 24 }, (_, index) => ({
+      id: `row-${index}`,
+      name: `Row Card ${index}`,
+      type_line: 'Instant',
+      cmc: 1,
+      rarity: 'common'
+    }));
+    await seedDecks(appPage, ['Long Deck'], cards);
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await appPage.locator('.deck-box').first().click();
+
+    const bar = appPage.locator('.deck-phone-actions');
+    await expect(bar).toBeVisible();
+    const row = appPage.locator('[data-deck-card-id="row-3"]');
+    await expect(row).toBeAttached();
+    // Nothing on the page is hit while the cover grows into the header.
+    await expect(appPage.locator('html')).not.toHaveAttribute('data-travel');
+
+    const onTop = await row.evaluate((el) => {
+      const strip = document.querySelector('.deck-phone-actions')!;
+      const middle = (box: DOMRect) => box.top + box.height / 2;
+      let scroller = el.parentElement!;
+      while (scroller.scrollHeight <= scroller.clientHeight || getComputedStyle(scroller).overflowY === 'visible')
+        scroller = scroller.parentElement!;
+      scroller.scrollTop += middle(el.getBoundingClientRect()) - middle(strip.getBoundingClientRect());
+      const box = strip.getBoundingClientRect();
+      const under = el.getBoundingClientRect();
+      if (Math.abs(middle(box) - middle(under)) > 4) return 'the row never reached the bar';
+      return [0.1, 0.3, 0.5, 0.7, 0.9]
+        .map((x) => document.elementFromPoint(box.left + box.width * x, middle(box)))
+        .every((hit) => strip.contains(hit));
+    });
+    expect(onTop, 'a deck row paints over the bar').toBe(true);
+  });
+});
+
+// The view button covered the end of the saved note in the editor's header.
+test('the saved note is not covered in the phone editor', async ({ appPage }) => {
+  await appPage.addInitScript(() => window.localStorage.setItem('deckforge_language', 'pt'));
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  await appPage.goto('/');
+  await appPage
+    .getByRole('button', { name: /^Adicionar .+ a/ })
+    .first()
+    .click();
+  await appPage.getByRole('button', { name: 'Meus Decks' }).click();
+  await appPage.getByRole('button', { name: 'Deck', exact: true }).click();
+
+  const header = appPage.locator('.panel-header-editing');
+  const note = header.getByRole('status').filter({ hasText: 'Salvo' });
+  await expect(note).toBeVisible();
+  const covered = await note.evaluate((mark) => {
+    const box = mark.getBoundingClientRect();
+    return !mark.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  });
+  expect(covered).toBe(false);
+});
+
+// The formats and their rules are taller than a phone: the window ran past both ends of it.
+test('the new deck window fits a small phone, its buttons in reach', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 1280, height: 560 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await appPage.getByRole('button', { name: 'New deck' }).first().click();
+  const dialog = appPage.getByRole('dialog', { name: 'New deck' });
+  await appPage.setViewportSize({ width: 390, height: 667 });
+
+  const box = (await dialog.boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(667);
+  await expect(dialog.getByRole('button', { name: 'Create deck' })).toBeInViewport();
+  await dialog.getByRole('radio', { name: /Pauper/ }).check();
+});
+
+// 720px is also what a common monitor shows at 200% zoom.
+test('the page tabs stay on one line, inside the window, at 720px', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 720, height: 450 });
+  await appPage.goto('/');
+  for (const name of ['Search cards', 'My decks', 'My collection']) {
+    const box = (await appPage.getByRole('button', { name, exact: true }).first().boundingBox())!;
+    expect(box.y, name).toBeGreaterThanOrEqual(0);
+    expect(box.height, name).toBeLessThan(56);
+  }
+});
+
+// The search and the analysis had a row of their own under the pages' row.
+test('the phone editor has its three pages on one row', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  await appPage.goto('/');
+  await appPage
+    .getByRole('button', { name: /^Add .+ to / })
+    .first()
+    .click();
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+
+  const pages = appPage.locator('.deck-edit-mobile-tabs [aria-pressed]');
+  await expect(pages).toHaveCount(3);
+  const tops = await pages.evaluateAll((all) => all.map((page) => Math.round(page.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+
+  await pages.nth(2).click();
+  await expect(pages.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await expect(appPage.getByRole('combobox', { name: 'Parts of the analysis' })).toBeVisible();
+  await pages.nth(0).click();
+  await expect(appPage.getByRole('combobox', { name: 'Search cards...' })).toBeVisible();
 });

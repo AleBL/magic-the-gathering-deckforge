@@ -1,15 +1,18 @@
-import { useMemo, useRef, useState, ChangeEvent } from 'react';
+import { useCallback, useMemo, useRef, useState, ChangeEvent } from 'react';
 import CollectionQuickAdd from './CollectionQuickAdd';
 import { useTranslation } from 'react-i18next';
 import {
   LuChevronUp,
   LuFileInput,
   LuFileOutput,
-  LuHeart,
+  LuBookmark,
   LuLoaderCircle,
   LuPackageOpen,
   LuTrash2,
-  LuEllipsis
+  LuEllipsis,
+  LuPlus,
+  LuSearch,
+  LuX
 } from 'react-icons/lu';
 import { SearchFilters } from '../../types';
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
@@ -21,6 +24,7 @@ import { matchesFilters } from '../../utils/collectionFilter';
 import { clearCollection } from '../../services/collectionService';
 import { MenuButton } from '../ui/MenuButton';
 import CardFilterBar from '../card/CardFilterBar';
+import CardSizeSelector from '../card/CardSizeSelector';
 import SearchFiltersPanel from '../card/SearchFilters';
 import CardDetailModal from '../card/CardDetailModal';
 import { CollectionListView } from './CollectionListView';
@@ -32,28 +36,37 @@ import type { BinderLayout } from './CollectionBinderView';
 import { STORAGE_KEYS } from '../../constants/storage';
 /** The collection has one mode the deck tab does not: a tick-list for stocktaking. */
 import type { Card } from '../../types/Card';
-import { useSearchFilters } from '../../hooks/useSearchFilters';
 import VirtualizedCardGrid from '../card/VirtualizedCardGrid';
 import EmptyState from '../ui/EmptyState';
 import CardSkeleton from '../card/CardSkeleton';
 import CustomDialog from '../ui/CustomDialog';
+import BottomSheet from '../ui/BottomSheet';
 import useDialog from '../../hooks/useDialog';
+import { useSlidingMark } from '../../hooks/useSlidingMark';
 import { CollectionSummaryBar } from './CollectionSummaryBar';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
+import { usePendingAction } from '../../hooks/usePendingAction';
 
 function CollectionManager() {
   const { t } = useTranslation();
   const [view, setView] = useState<CollectionView>('owned');
+  // The search's starting points open the collection on the owned cards or on the wishlist.
+  usePendingAction({
+    'show-collection-owned': () => setView('owned'),
+    'show-collection-wishlist': () => setView('wishlist')
+  });
   const [filters, setFilters] = useState<SearchFilters>(EMPTY_SEARCH_FILTERS);
   const [setFilter, setSetFilter] = useState('');
   const [nameQuery, setNameQuery] = useState('');
+  // The quick add opens in a sheet: inline, with its hint and examples, it and the totals took
+  // about half of a 900px window before the first card.
+  const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [cardSize, setCardSize] = useCardSizePreference();
   const [viewMode, setViewMode] = useState<CollectionViewMode>('grid');
   const [binderLayout, setBinderLayout] = useState<BinderLayout>('3x3');
   /**
-   * The summary strip and the filter panel together take a good third of the height, which the
-   * binder needs back. Collapsed state is remembered: someone browsing a binder wants it that
-   * way every time, not once per visit.
+   * Below lg, whether the filters and the totals show: stacked there, they take a good third of
+   * the height. The choice is remembered, not asked for once per visit.
    */
   const [areToolsOpen, setAreToolsOpen] = useState(() => {
     try {
@@ -83,9 +96,10 @@ function CollectionManager() {
   const [detailCard, setDetailCard] = useState<Card | null>(null);
 
   const { entries, visibleEntries, summary, isLoading } = useCollection(view, filters);
+  // Nothing owned yet: totals, filters and views of nothing only stood before the way to start.
+  const isFirstVisit = view === 'owned' && !isLoading && summary.uniquePrintings === 0;
   const currency = useCollectionSettings((state) => state.currency);
   const setCurrency = useCollectionSettings((state) => state.setCurrency);
-  const { rarities } = useSearchFilters(filters, setFilters);
   const { isImporting, importProgress, exportCsv, importCsv } = useCollectionImportExport(entries);
   const { dialogState, showConfirm, closeDialog } = useDialog();
 
@@ -101,23 +115,29 @@ function CollectionManager() {
     return Array.from(seen, ([code, name]) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name));
   }, [entries]);
 
-  const displayedEntries = useMemo(() => {
-    const bySet = setFilter ? visibleEntries.filter((entry) => entry.set === setFilter) : visibleEntries;
-    // The search tab turns these filters into a Scryfall query; here the cards are already in
-    // hand, so the same predicates are applied locally and the tab keeps working offline.
-    const byFilters = bySet.filter((entry) => matchesFilters(entry.card, filters));
+  const matchesCard = useCallback(
+    (card: Card) => {
+      // The search tab turns these filters into a Scryfall query; here the cards are already in
+      // hand, so the same predicates are applied locally and the tab keeps working offline.
+      if (!matchesFilters(card, filters)) return false;
+      // Printed name too, so a localised collection is searched by what is on the card.
+      const term = nameQuery.trim().toLowerCase();
+      return [card.name, card.printed_name].some((name) => name?.toLowerCase().includes(term));
+    },
+    [filters, nameQuery]
+  );
 
-    const term = nameQuery.trim().toLowerCase();
-    if (!term) return byFilters;
+  const displayedEntries = useMemo(
+    () => visibleEntries.filter((entry) => (!setFilter || entry.set === setFilter) && matchesCard(entry.card)),
+    [visibleEntries, setFilter, matchesCard]
+  );
 
-    // Printed name too, so a localised collection is searched by what is on the card.
-    return byFilters.filter((entry) => {
-      const printed = entry.card.printed_name?.toLowerCase() ?? '';
-      return entry.name.toLowerCase().includes(term) || printed.includes(term);
-    });
-  }, [visibleEntries, setFilter, nameQuery, filters]);
-
+  const tabs = useSlidingMark('[aria-pressed="true"]', view);
   const cards = useMemo(() => displayedEntries.map((entry) => entry.card), [displayedEntries]);
+  const englishPrices = useMemo(
+    () => new Map(displayedEntries.map((entry) => [entry.id, entry.fallbackPrices ?? null] as const)),
+    [displayedEntries]
+  );
 
   const handleImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -139,21 +159,18 @@ function CollectionManager() {
     );
   };
 
+  // The two views are dividers standing on the header's rule, like the deck's zones, the count
+  // in gilt on the open one.
   const viewTab = (value: CollectionView, icon: React.ReactNode, label: string, count: number) => (
     <button
       type="button"
       onClick={() => setView(value)}
       aria-pressed={view === value}
-      // `relative` is load-bearing: .count-badge is absolute and would escape to the page edge.
-      className={`relative flex items-center gap-2 px-4 py-2 pr-5 rounded-xl text-sm font-semibold transition ${
-        view === value
-          ? 'bg-primary text-on-primary shadow-md '
-          : 'bg-surface-1 text-fg-muted dark:text-fg-muted border border-line hover:bg-surface-2 '
-      }`}
+      className={`zone-divider collection-view-tab ${view === value ? 'zone-divider-active' : ''}`}
     >
       {icon}
       {label}
-      <span className={`count-badge ${view === value ? 'bg-white/25' : ''}`}>{count}</span>
+      <span className="zone-divider-count">{count}</span>
     </button>
   );
 
@@ -161,29 +178,55 @@ function CollectionManager() {
     <div className="workspace-container">
       <div ref={scrollRef} className="workspace-body">
         <div className="flex flex-col gap-4 p-4">
-          <div className="panel-header relative z-10 flex-col items-start gap-3 md:flex-row md:items-center">
-            <h2 className="text-fg text-xl font-serif font-semibold flex items-center gap-2 shrink-0">
+          {/* One row from lg. md: the title and the actions, the tabs under them across the width
+              (at 820 one row ran past the edge, "Ocultar filtros" off screen). Phones: stacked. */}
+          <div className="panel-header panel-header-tabs relative z-10 flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-center lg:flex-nowrap lg:items-end">
+            <h2 className="text-fg text-xl font-display flex items-center gap-2 shrink-0 max-md:min-h-11 lg:pb-2.5">
               <LuPackageOpen className="text-accent shrink-0" />
               {t('collection.title')}
             </h2>
+            {view === 'owned' && !isFirstVisit ? (
+              <button
+                type="button"
+                className="primary-button absolute right-0 top-0 px-3 text-sm md:hidden"
+                onClick={() => setIsQuickAddOpen(true)}
+              >
+                <LuPlus aria-hidden="true" />
+                {t('collection.addShort')}
+              </button>
+            ) : null}
 
-            {/* The tabs live in the header's middle, which was empty on wide screens while they
-                sat on a row of their own below. Centred at md+ so they read as the header's
-                subject rather than as another toolbar; full width below, where they stack. */}
-            <div className="flex w-full md:w-auto md:flex-1 md:justify-center items-center gap-2">
+            {/* Beside the title from lg, so a tab stays where it was clicked: centred, both moved
+                when "Add cards" left the row with the wishlist. Last below lg, on the rule. */}
+            <div
+              ref={tabs.rootRef}
+              className="sliding-tabs order-last lg:order-none flex w-full lg:w-auto lg:flex-1 lg:pl-6 items-end gap-1"
+            >
+              {tabs.mark ? <span aria-hidden="true" className="zone-divider-mark" style={tabs.mark} /> : null}
               {viewTab('owned', <LuPackageOpen className="text-xs" />, t('collection.owned'), summary.uniquePrintings)}
-              {viewTab(
-                'wishlist',
-                <LuHeart fill="currentColor" className="text-xs" />,
-                t('collection.wishlist'),
-                summary.wishlistCount
-              )}
+              {viewTab('wishlist', <LuBookmark className="text-xs" />, t('collection.wishlist'), summary.wishlistCount)}
             </div>
 
-            {/* Below md: three equal compact buttons filling the row. The view picker lives
+            {/* Below lg: three equal compact buttons filling the row. The view picker lives
                 here rather than in the filter panel, so collapsing the panel cannot strand
                 someone inside the binder with no way back to the grid. */}
-            <div className="grid grid-cols-3 gap-2 w-full md:w-auto md:flex md:items-center">
+            <div
+              className={
+                isFirstVisit
+                  ? 'hidden'
+                  : `grid grid-cols-[1fr_auto_1fr] gap-2 w-full md:flex md:w-auto md:ml-auto md:items-center lg:ml-0 lg:pb-2 ${isLoading ? 'invisible' : ''}`
+              }
+            >
+              {view === 'owned' ? (
+                <button
+                  type="button"
+                  className="primary-button px-3 text-sm whitespace-nowrap max-md:hidden"
+                  onClick={() => setIsQuickAddOpen(true)}
+                >
+                  <LuPlus aria-hidden="true" />
+                  {t('collection.addCards')}
+                </button>
+              ) : null}
               {/* Import, export and clearing share one menu: the destructive one is out of the
                   toolbar (DESIGN.md) and still asks, naming how much it deletes. */}
               <MenuButton
@@ -219,8 +262,6 @@ function CollectionManager() {
               <CollectionViewOptions
                 viewMode={viewMode}
                 setViewMode={setViewMode}
-                cardSize={cardSize}
-                onCardSizeChange={setCardSize}
                 binderLayout={binderLayout}
                 onBinderLayoutChange={setBinderLayout}
               />
@@ -230,18 +271,41 @@ function CollectionManager() {
                 onClick={toggleTools}
                 aria-expanded={areToolsOpen}
                 aria-controls="collection-tools"
+                aria-label={areToolsOpen ? t('collection.hideTools') : t('collection.showTools')}
                 title={areToolsOpen ? t('collection.hideTools') : t('collection.showTools')}
-                className="flex items-center justify-center gap-2 px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 transition-colors"
+                className="flex lg:hidden items-center justify-center gap-2 px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 transition-colors"
               >
                 <LuChevronUp
                   className={`text-xs shrink-0 transition-transform duration-200 ${areToolsOpen ? '' : 'rotate-180'}`}
                 />
-                <span className="truncate hidden lg:inline">
-                  {areToolsOpen ? t('collection.hideTools') : t('collection.showTools')}
-                </span>
+                {/* Named at every width: a bare chevron did not say what it opened. The full
+                    "Show/Hide…" stays the accessible name and the tooltip. */}
+                <span className="truncate">{t('collection.toolsLabel')}</span>
               </button>
             </div>
           </div>
+
+          <BottomSheet
+            isOpen={isQuickAddOpen}
+            onClose={() => setIsQuickAddOpen(false)}
+            labelledBy="collection-quick-add-title"
+            className="space-y-4 sm:max-w-2xl!"
+          >
+            <div className="flex items-center justify-between">
+              <h2 id="collection-quick-add-title" className="rule-heading font-display flex-1">
+                {t('collection.addCards')}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsQuickAddOpen(false)}
+                className="text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer p-2 -my-2"
+                aria-label={t('common.close')}
+              >
+                <LuX />
+              </button>
+            </div>
+            <CollectionQuickAdd />
+          </BottomSheet>
 
           <input
             ref={fileInputRef}
@@ -281,67 +345,69 @@ function CollectionManager() {
                 ) : (
                   <p className="text-xs font-semibold text-fg-secondary">{t('collection.importing')}</p>
                 )}
-                <p className="text-[11px] text-fg-muted leading-snug">{t('collection.importingHint')}</p>
+                <p className="text-xs text-fg-muted leading-snug">{t('collection.importingHint')}</p>
               </div>
             </div>
           )}
 
-          {/* Summary and filters collapse together: they are the "set up what I am looking at"
-              block, and the binder wants that height for pockets. */}
-          <div id="collection-tools" className={areToolsOpen ? 'flex flex-col gap-4' : 'hidden'}>
-            <CollectionSummaryBar summary={summary} currency={currency} onCurrencyChange={setCurrency} view={view} />
-
-            {view === 'owned' ? <CollectionQuickAdd /> : null}
-
-            <div className="flex flex-col gap-3 p-3 rounded-2xl bg-surface-1/60 border border-line">
-              {/* Mirrors the search tab exactly: the colour/type quick filters on their own row
-                above, the advanced panel behind its button below. Below `sm` the quick filters
-                move into the sheet, which is why they are hidden rather than duplicated. */}
-              <div className="hidden sm:block">
-                <CardFilterBar filters={filters} setFilters={setFilters} />
-              </div>
-              {/* Below sm the selects stack full-width for comfortable tapping. The advanced
-                filters button joins this row rather than sitting on its own line: on a wide
-                screen it was dropping below a row that had space to spare. */}
-              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+          {/* Below lg the filters and the totals fold away together, to leave the screen to the
+              cards; from lg up they are a single line and stay. While loading they only keep their
+              place: a first visit has none of them to show. */}
+          <div
+            id="collection-tools"
+            className={
+              isFirstVisit ? 'hidden' : `${areToolsOpen ? '' : 'max-lg:hidden'} ${isLoading ? 'invisible' : ''}`
+            }
+          >
+            {/* One row: the filters, the name, the set, the card size and the totals. The colour
+                and type quick filters live in the filters panel (and in the phone's sheet), not on
+                a row of their own. The filters come first so the panel opens from the left edge.
+                Rarity lives in the advanced panel only: a second rarity select on this row set
+                the same filter. */}
+            <div className="@container flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+              <label className="relative block sm:order-2 sm:flex-1 sm:min-w-[11rem] sm:max-w-[22rem]">
+                <span className="sr-only">{t('collection.searchLabel')}</span>
+                <LuSearch
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={nameQuery}
+                  onChange={(event) => setNameQuery(event.target.value)}
+                  placeholder={t('collection.searchPlaceholder')}
+                  className="w-full pl-11 pr-4 py-2.5 bg-surface-1 border border-line-strong rounded-xl text-base text-fg placeholder:text-fg-muted focus:outline-none focus:border-fg-muted focus-visible:outline-2 focus-visible:outline-focus transition-colors duration-150"
+                />
+              </label>
+              <div className="contents">
                 <SearchFiltersPanel
                   filters={filters}
                   setFilters={setFilters}
                   hideOracleTag
-                  mobileExtras={<CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />}
+                  extraFilters={
+                    <div className="max-sm:hidden">
+                      <h3 className="rule-heading font-display mb-3">{t('collection.colorsTypes')}</h3>
+                      <CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />
+                    </div>
+                  }
+                  mobileExtras={
+                    <div className="space-y-3">
+                      <CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />
+                      {viewMode === 'grid' ? (
+                        <div className="pt-2 border-t border-line">
+                          <span className="form-label">{t('search.cardSize')}</span>
+                          <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
+                        </div>
+                      ) : null}
+                    </div>
+                  }
                 />
-                {/* Capped: as a `flex-1` it grew to fill the row on wide screens, which made a
-                  short card name look like a form field for an essay. */}
-                <label className="flex items-center justify-between sm:justify-start gap-2 text-xs font-semibold text-fg-secondary sm:flex-1 sm:min-w-[200px] sm:max-w-[320px]">
-                  <span className="sr-only sm:not-sr-only">{t('collection.searchLabel')}</span>
-                  <input
-                    type="search"
-                    value={nameQuery}
-                    onChange={(event) => setNameQuery(event.target.value)}
-                    placeholder={t('collection.searchPlaceholder')}
-                    className="flex-1 min-w-0 rounded-lg border border-line-strong bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-fg placeholder:font-normal placeholder:text-fg-muted"
-                  />
-                </label>
-                <label className="flex items-center justify-between sm:justify-start gap-2 text-xs font-semibold text-fg-secondary">
-                  {t('search.rarity')}
-                  <select
-                    value={filters.rarity}
-                    onChange={(e) => setFilters((prev) => ({ ...prev, rarity: e.target.value }))}
-                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-none rounded-lg border border-line-strong bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-fg"
-                  >
-                    {rarities.map((rarity) => (
-                      <option key={rarity.value} value={rarity.value}>
-                        {rarity.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="flex items-center justify-between sm:justify-start gap-2 text-xs font-semibold text-fg-secondary">
+                <label className="sm:order-3 flex items-center justify-between sm:justify-start gap-2 text-sm font-medium text-fg-secondary">
                   {t('collection.set')}
                   <select
                     value={setFilter}
                     onChange={(e) => setSetFilter(e.target.value)}
-                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-[220px] rounded-lg border border-line-strong bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-fg"
+                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-[190px] rounded-lg border border-line-strong bg-surface-1 px-2.5 py-2 text-sm font-medium text-fg"
                   >
                     <option value="">{t('search.all')}</option>
                     {availableSets.map((set) => (
@@ -351,6 +417,20 @@ function CollectionManager() {
                     ))}
                   </select>
                 </label>
+                {/* Card size only means anything where cards are drawn at a chosen size. */}
+                {viewMode === 'grid' ? (
+                  <div className="hidden sm:order-4 sm:block">
+                    <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
+                  </div>
+                ) : null}
+                <div className="sm:order-5 sm:ml-auto">
+                  <CollectionSummaryBar
+                    summary={summary}
+                    currency={currency}
+                    onCurrencyChange={setCurrency}
+                    view={view}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -362,7 +442,7 @@ function CollectionManager() {
                 <CardSkeleton key={index} />
               ))}
             </div>
-          ) : cards.length > 0 ? (
+          ) : cards.length > 0 || (viewMode === 'checklist' && setFilter) ? (
             <>
               {viewMode === 'grid' ? (
                 <VirtualizedCardGrid
@@ -370,23 +450,35 @@ function CollectionManager() {
                   size={cardSize}
                   scrollRef={scrollRef}
                   showCollectionControls
-                  showPrintingBadge
+                  englishPrices={englishPrices}
                 />
               ) : viewMode === 'list' ? (
                 <CollectionListView entries={displayedEntries} currency={currency} onSelectCard={setDetailCard} />
               ) : viewMode === 'checklist' ? (
-                <CollectionChecklistView entries={displayedEntries} onSelectCard={setDetailCard} />
+                <CollectionChecklistView
+                  entries={displayedEntries}
+                  allEntries={entries}
+                  matchesCard={matchesCard}
+                  setCode={setFilter}
+                  onSelectCard={setDetailCard}
+                />
               ) : viewMode === 'bySet' ? (
                 <CollectionBySetView entries={displayedEntries} onSelectCard={setDetailCard} />
               ) : viewMode === 'binder' ? (
                 <CollectionBinderView entries={displayedEntries} onSelectCard={setDetailCard} layout={binderLayout} />
-              ) : (
-                <CollectionBinderView entries={displayedEntries} onSelectCard={setDetailCard} layout={binderLayout} />
-              )}
+              ) : null}
             </>
+          ) : isFirstVisit ? (
+            <EmptyState
+              icon={<LuPackageOpen />}
+              title={t('collection.firstVisitTitle')}
+              description={t('collection.firstVisitHint')}
+              action={{ label: t('collection.addCards'), onClick: () => setIsQuickAddOpen(true) }}
+              secondaryActions={[{ label: t('collection.importCsv'), onClick: () => fileInputRef.current?.click() }]}
+            />
           ) : (
             <EmptyState
-              icon={view === 'wishlist' ? <LuHeart fill="currentColor" /> : <LuPackageOpen />}
+              icon={view === 'wishlist' ? <LuBookmark /> : <LuPackageOpen />}
               title={view === 'wishlist' ? t('collection.emptyWishlist') : t('collection.empty')}
               description={t('collection.emptyHint')}
               action={{
@@ -406,6 +498,8 @@ function CollectionManager() {
           card={detailCard}
           imageUrl={detailCard.image_uris?.normal ?? detailCard.card_faces?.[0]?.image_uris?.normal ?? ''}
           onClose={() => setDetailCard(null)}
+          siblings={cards}
+          onStep={setDetailCard}
           showCollectionControls
         />
       ) : null}

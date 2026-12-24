@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupCards, groupCardsByUnique, sortCards, getCardImageUrl } from '../deckGrouping';
+import { groupCards, groupCardsByUnique, translateGroupTitle, sortCards, getCardImageUrl } from '../deckGrouping';
 import { GroupCriteria, SortCriteria } from '../../types/enums';
 import { makeCard } from '../../test/factories';
 import { Card } from '../../types/Card';
@@ -95,6 +95,40 @@ describe('groupCards', () => {
     expect(groups.map((g) => g.title)).toEqual(['CMC 0', 'CMC 3', 'CMC 7+']);
   });
 
+  // A land costs nothing but is not a zero-drop: by mana value the lands are their own group,
+  // last, as a curve is laid out, instead of sharing "CMC 0" with a Walking Ballista.
+  it('gives lands their own group, last, by mana value', () => {
+    const cards = [
+      makeCard({ name: 'Mountain', cmc: 0, type_line: 'Basic Land — Mountain' }),
+      makeCard({ name: 'Ballista', cmc: 0, type_line: 'Artifact Creature — Construct' }),
+      makeCard({ name: 'Bolt', cmc: 1, type_line: 'Instant' }),
+      makeCard({ name: 'Emeria Call', cmc: 7, type_line: 'Sorcery // Land' })
+    ];
+    const groups = groupCards(cards, GroupCriteria.CMC, SortCriteria.NAME);
+    expect(groups.map((g) => [g.title, g.cards.map((card) => card.name)])).toEqual([
+      ['CMC 0', ['Ballista']],
+      ['CMC 1', ['Bolt']],
+      ['CMC 7+', ['Emeria Call']],
+      ['land', ['Mountain']]
+    ]);
+  });
+
+  // The face a card is cast as decides: a battle that transforms into a creature is a battle,
+  // an adventurer is a creature, a spell with a land on its back is a spell.
+  it('sorts by the front face and gives battles a group of their own', () => {
+    const cards = [
+      makeCard({ name: 'Invasion', type_line: 'Battle — Siege // Creature — Dragon' }),
+      makeCard({ name: 'Giant', type_line: 'Creature — Giant // Instant — Adventure' }),
+      makeCard({ name: 'Call', type_line: 'Sorcery // Land' })
+    ];
+    const groups = groupCards(cards, GroupCriteria.TYPE, SortCriteria.NAME);
+    expect(groups.map((g) => [g.title, g.cards.map((card) => card.name)])).toEqual([
+      ['creature', ['Giant']],
+      ['sorcery', ['Call']],
+      ['battle', ['Invasion']]
+    ]);
+  });
+
   it('groups by color into mono, multicolor, and colorless buckets', () => {
     const cards = [
       makeCard({ name: 'Whitey', colors: ['W'] }),
@@ -168,6 +202,28 @@ describe('getCardImageUrl', () => {
     expect(getCardImageUrl(card)).toBe('https://example.test/normal.png');
   });
 
+  it("uses the English scan when a localized printing only has Scryfall's stand-in image", () => {
+    const card = makeCard({
+      lang: 'pt',
+      set: 'm10',
+      collector_number: '125',
+      image_status: 'placeholder',
+      image_uris: { small: '', normal: 'https://example.test/stand-in.png', large: '', png: '' }
+    });
+    expect(getCardImageUrl(card)).toBe('https://api.scryfall.com/cards/m10/125/en?format=image&version=normal');
+  });
+
+  it('keeps a localized scan Scryfall does have', () => {
+    const card = makeCard({
+      lang: 'pt',
+      set: 'm10',
+      collector_number: '125',
+      image_status: 'highres_scan',
+      image_uris: { small: '', normal: 'https://example.test/pt.png', large: '', png: '' }
+    });
+    expect(getCardImageUrl(card)).toBe('https://example.test/pt.png');
+  });
+
   it('builds a Scryfall named endpoint for basic lands with no image', () => {
     const card = makeCard({ name: 'Forest', image_uris: undefined, card_faces: undefined });
     expect(getCardImageUrl(card)).toBe('https://api.scryfall.com/cards/named?exact=forest&format=image');
@@ -176,5 +232,20 @@ describe('getCardImageUrl', () => {
   it('returns an empty string when no image and not a basic land', () => {
     const card = makeCard({ name: 'Nonbasic Thing', image_uris: undefined, card_faces: undefined });
     expect(getCardImageUrl(card)).toBe('');
+  });
+});
+
+describe('translateGroupTitle', () => {
+  const t = (key: string, options?: Record<string, unknown>) => (options ? `${key}(${JSON.stringify(options)})` : key);
+
+  it('names type and colour groups through the search labels', () => {
+    expect(translateGroupTitle('battle', t)).toBe('search.battle');
+    expect(translateGroupTitle('land', t)).toBe('search.land');
+    expect(translateGroupTitle('multicolored', t)).toBe('search.multicolored');
+  });
+
+  it('names a mana value group in words instead of "CMC"', () => {
+    expect(translateGroupTitle('CMC 3', t)).toBe('search.manaValueGroup({"value":"3"})');
+    expect(translateGroupTitle('CMC 7+', t)).toBe('search.manaValueGroup({"value":"7+"})');
   });
 });

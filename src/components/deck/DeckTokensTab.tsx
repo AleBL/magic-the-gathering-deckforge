@@ -8,6 +8,7 @@ import { getCardImageUrl } from '../../utils/deckGrouping';
 import CardDetailModal from '../card/CardDetailModal';
 import { TokenSearchModal } from './TokenSearchModal';
 import EmptyState from '../ui/EmptyState';
+import ErrorState from '../ui/ErrorState';
 
 interface DeckTokensTabProps {
   cards: Card[];
@@ -42,6 +43,8 @@ function DeckTokensTab({
     tokenDetailImageUrl,
     handleViewTokenDetail,
     isLoading,
+    lookupFailure,
+    hasLookedUp,
     localTokens,
     handleDeleteToken,
     handlePresetClick,
@@ -49,6 +52,11 @@ function DeckTokensTab({
     handleConfirmAddToken,
     handleAnalyzeDeck
   } = useDeckTokens({ cards, cachedTokens, onTokensLoaded });
+
+  // A deck in the editor always carries a token list, so an empty one there does not say whether
+  // anyone ever looked.
+  const emptyText =
+    hasLookedUp || (cachedTokens && !isEditMode) ? 'noTokensFound' : isEditMode ? 'noTokensYet' : 'notLookedUp';
 
   if (isLoading) {
     return (
@@ -72,7 +80,7 @@ function DeckTokensTab({
               className="flex items-center gap-1.5 bg-surface-2 hover:bg-surface-3 text-fg border border-line-strong font-semibold text-xs py-1.5 px-3 rounded-lg transition cursor-pointer"
               title={t('deck.analyzeDeck')}
             >
-              <LuRefreshCw className="text-[11px]" />
+              <LuRefreshCw className="text-xs" />
               {t('deck.analyzeDeck')}
             </button>
 
@@ -82,19 +90,29 @@ function DeckTokensTab({
               onClick={openSearchModal}
               className="flex items-center gap-1.5 bg-surface-3 hover:bg-surface-3 text-fg font-semibold text-xs py-1.5 px-3 rounded-lg shadow-sm transition cursor-pointer"
             >
-              <LuPlus className="text-[11px]" />
+              <LuPlus className="text-xs" />
               {t('tokens.addToken')}
             </button>
           </div>
         </div>
       )}
 
-      {localTokens.length === 0 ? (
+      {localTokens.length === 0 && lookupFailure ? (
+        <ErrorState
+          title={t('tokens.lookupFailed')}
+          message={lookupFailure === 'offline' ? t('search.noConnection') : t('tokens.lookupFailedNote')}
+          onRetry={handleAnalyzeDeck}
+        />
+      ) : localTokens.length === 0 ? (
         <EmptyState
           icon={<LuInfo />}
-          title={t('tokens.noTokensFound')}
-          description={t('tokens.noTokensExplanation')}
-          action={isEditMode ? { label: t('deck.analyzeDeck'), onClick: handleAnalyzeDeck } : undefined}
+          title={t(`tokens.${emptyText}`)}
+          description={t(`tokens.${emptyText}Note`)}
+          action={
+            isEditMode || emptyText !== 'noTokensFound'
+              ? { label: t('tokens.lookUp'), onClick: handleAnalyzeDeck }
+              : undefined
+          }
         />
       ) : (
         !onlyHeader && (
@@ -113,9 +131,9 @@ function DeckTokensTab({
                       type="button"
                       onClick={() => handleDeleteToken(tokenCard.id)}
                       title={t('tokens.deleteToken')}
-                      className="absolute top-1.5 right-1.5 z-20 w-6 h-6 rounded-full bg-danger-soft text-danger hover:bg-danger hover:text-on-danger border border-danger/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer shadow-sm"
+                      className="absolute top-1.5 right-1.5 z-20 w-6 h-6 rounded-full bg-danger-soft text-danger hover:bg-danger hover:text-on-danger border border-danger/40 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 cursor-pointer shadow-sm"
                     >
-                      <LuTrash2 className="text-[11px]" />
+                      <LuTrash2 className="text-xs" />
                     </button>
                   )}
 
@@ -143,14 +161,14 @@ function DeckTokensTab({
                     ) : (
                       <div className="flex flex-col items-center justify-center gap-1.5 p-1 text-center w-full h-full bg-surface-1 border border-line rounded-lg">
                         <LuPalette className="text-accent text-xs shrink-0" />
-                        <span className="text-[11px] text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
+                        <span className="text-xs text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
                           {tokenCard.name}
                         </span>
                       </div>
                     )}
                     {/* Click hint overlay */}
                     <div className="absolute inset-0 bg-accent-soft group-hover/img:bg-indigo-900/25 transition-colors duration-300 flex items-center justify-center">
-                      <span className="text-[11px] text-white font-semibold opacity-0 group-hover/img:opacity-100 transition-opacity drop-shadow">
+                      <span className="text-xs text-white font-semibold opacity-0 group-hover/img:opacity-100 transition-opacity drop-shadow">
                         {t('tokens.viewLabel')}
                       </span>
                     </div>
@@ -158,10 +176,10 @@ function DeckTokensTab({
 
                   {/* Text metadata */}
                   <div className="w-full text-center space-y-0.5 min-w-0">
-                    <h5 className="text-[11px] font-semibold text-fg truncate leading-tight">
+                    <h5 className="text-xs font-semibold text-fg truncate leading-tight">
                       {tokenCard.printed_name || tokenCard.name}
                     </h5>
-                    <p className="text-[11px] text-fg-muted truncate font-semibold">
+                    <p className="text-xs text-fg-muted truncate font-semibold">
                       {t('common.generatedBy')}: <span className="font-semibold text-accent">{generatorCardName}</span>
                     </p>
                   </div>

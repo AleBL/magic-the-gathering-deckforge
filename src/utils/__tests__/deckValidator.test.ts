@@ -111,6 +111,29 @@ describe('validateDeck', () => {
     const banlist = validateDeck(deck, DeckFormatType.STANDARD).errors.find((e) => e.key === 'validationBanlist');
     expect(banlist?.params).toMatchObject({ format: 'standard', list: 'Banned Card' });
   });
+
+  it('fails a deck holding a card its format never allowed, not only a banned one', () => {
+    const vortex = makeCard({
+      name: 'Sulfuric Vortex',
+      rarity: 'rare',
+      legalities: {
+        standard: 'not_legal',
+        modern: 'not_legal',
+        legacy: 'legal',
+        commander: 'legal',
+        pauper: 'not_legal',
+        vintage: 'legal',
+        pioneer: 'not_legal'
+      }
+    });
+    const deck = [vortex, ...copies(59, { name: 'Filler', rarity: 'common' })];
+    const result = validateDeck(deck, DeckFormatType.MODERN);
+    expect(result.isValid).toBe(false);
+    expect(result.errors.find((e) => e.key === 'validationNotLegal')?.params).toMatchObject({
+      format: 'modern',
+      list: 'Sulfuric Vortex'
+    });
+  });
 });
 
 // The partnership and colour-identity rules read their trigger phrases out of the

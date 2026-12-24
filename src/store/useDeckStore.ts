@@ -70,6 +70,9 @@ interface DeckStoreState {
    * the tab consumes it once mounted, the same hand-off as `pendingSharedDeck`.
    */
   pendingOpenDeckId: string | null;
+  /** A search another tab asked for (a set's missing cards), run when the search tab opens. */
+  pendingSearch: { query: string; missingOnly: boolean } | null;
+  setPendingSearch: (search: { query: string; missingOnly: boolean } | null) => void;
   setPendingOpenDeckId: (deckId: string | null) => void;
   pendingSearchQuery: string | null;
   setPendingSearchQuery: (query: string | null) => void;
@@ -104,7 +107,15 @@ export type PendingAction =
   | 'show-saved-decks'
   | 'open-history'
   | 'open-suggestions'
-  | 'toggle-deck-list';
+  | 'toggle-deck-list'
+  | 'show-collection-owned'
+  | 'show-collection-wishlist'
+  | 'duplicate-selected-deck'
+  | 'new-from-selected-deck'
+  | 'cover-selected-deck'
+  | 'tag-selected-deck'
+  | 'compare-selected-deck'
+  | 'delete-selected-deck';
 
 const INITIAL_EDITING_STATE: EditingDeckState = {
   deckId: null,
@@ -142,6 +153,8 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
   setPendingSharedDeck: (encoded) => set({ pendingSharedDeck: encoded }),
 
   pendingOpenDeckId: null,
+  pendingSearch: null,
+  setPendingSearch: (search) => set({ pendingSearch: search }),
   setPendingOpenDeckId: (deckId) => set({ pendingOpenDeckId: deckId }),
   pendingSearchQuery: null,
   setPendingSearchQuery: (query) => set({ pendingSearchQuery: query }),

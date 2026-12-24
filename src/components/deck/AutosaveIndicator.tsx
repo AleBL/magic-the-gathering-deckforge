@@ -19,21 +19,19 @@ export function AutosaveIndicator() {
     ) : (
       <LuCheck aria-hidden="true" />
     );
-  const label =
-    status === 'error'
-      ? t('deck.autosaveError')
-      : status === 'saving'
-        ? t('deck.autosaveSaving')
-        : t('deck.autosaveSaved');
 
   return (
     <span
       role="status"
+      title={status === 'saved' ? t('deck.autosaveSaved') : undefined}
       aria-live="polite"
-      className={`inline-flex items-center gap-1.5 text-xs ${status === 'error' ? 'text-danger' : 'text-fg-muted'}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap ${status === 'error' ? 'text-danger' : 'text-fg-muted'}`}
     >
       {icon}
-      {label}
+      {/* A mark beside the name says it is stored; only a failure needs words. */}
+      <span className={status === 'error' ? undefined : 'sr-only'}>
+        {status === 'error' ? t('deck.autosaveError') : status === 'saving' ? '' : t('deck.autosaveSaved')}
+      </span>
     </span>
   );
 }

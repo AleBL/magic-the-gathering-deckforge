@@ -1,16 +1,24 @@
-import React, { memo } from 'react';
+import React, { memo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuEllipsis, LuInfo } from 'react-icons/lu';
 import { usePlaytestContext } from './PlaytestContext';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { Card } from '../../types/Card';
 import { PlaytestCard, PlaytestDragData } from '../../types/Playtest';
 import { PLAYTEST_HAND_CARD_SIZE_CLASSES, PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX } from '../../constants';
+import { isLandCard } from '../../utils/deckStatistics';
 import { clampMenuYToViewport } from '../../utils/contextMenuPosition';
+import { CardHoverZoom } from '../card/CardHoverZoom';
+import type { CardHoverHandler } from '../card/CardGrid';
+import { travelName } from '../../utils/travel';
+import { availableMana, canCast } from '../../utils/availableMana';
+import { getSymbolUrl } from '../../utils/symbolHelper';
 
 const PlaytestHandCard = memo(
   ({
     playtestCard,
     imageUrl,
+    isCastable,
     isSelected,
     isMulliganPhase,
     onPlayCard,
@@ -20,6 +28,7 @@ const PlaytestHandCard = memo(
   }: {
     playtestCard: PlaytestCard;
     imageUrl: string;
+    isCastable: boolean;
     isSelected: boolean;
     isMulliganPhase: boolean;
     onPlayCard: (id: string) => void;
@@ -31,11 +40,11 @@ const PlaytestHandCard = memo(
     const { playtestId, card } = playtestCard;
 
     return (
-      <div className="group relative">
+      <div className="group relative" style={{ viewTransitionName: travelName(playtestId) }}>
         <div
           role="button"
           tabIndex={0}
-          aria-label={card.printed_name || card.name}
+          aria-label={`${card.printed_name || card.name}${isCastable ? `, ${t('playtest.castable')}` : ''}`}
           onClick={() => {
             if (isMulliganPhase) {
               onToggleSelection(playtestId);
@@ -62,7 +71,7 @@ const PlaytestHandCard = memo(
             (event.currentTarget as HTMLElement).style.opacity = '1';
           }}
           onContextMenu={(event) => onContextMenu(event, playtestId)}
-          className={`relative ${PLAYTEST_HAND_CARD_SIZE_CLASSES} rounded-xl overflow-hidden shadow-lg border bg-slate-900 transition-[transform,border-color] duration-150 select-none cursor-pointer ${isMulliganPhase ? 'hover:border-warning' : 'hover:-translate-y-0.5 hover:border-accent'} ${isSelected ? 'border-warning ring-2 ring-warning/40 scale-95 opacity-80' : 'border-line-strong '}`}
+          className={`relative ${PLAYTEST_HAND_CARD_SIZE_CLASSES} rounded-xl overflow-hidden shadow-lg border bg-slate-900 transition-[transform,border-color] duration-150 select-none cursor-pointer ${isMulliganPhase ? 'hover:border-select' : 'hover:-translate-y-0.5 hover:border-accent'} ${isSelected ? 'border-select ring-2 ring-select/50 scale-95 opacity-80' : 'border-line-strong '}`}
         >
           {imageUrl ? (
             <img
@@ -73,10 +82,10 @@ const PlaytestHandCard = memo(
             />
           ) : (
             <div className="w-full h-full p-2 flex flex-col justify-between text-left bg-surface-2">
-              <span className="text-[11px] font-semibold text-white bg-black/50 p-1 rounded leading-tight line-clamp-3 shadow-md">
+              <span className="text-xs font-semibold text-white bg-black/50 p-1 rounded leading-tight line-clamp-3 shadow-md">
                 {card.printed_name || card.name}
               </span>
-              <span className="text-[11px] font-semibold text-fg-secondary capitalize">
+              <span className="text-xs font-semibold text-fg-secondary capitalize">
                 {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
               </span>
             </div>
@@ -104,7 +113,9 @@ const PlaytestHandCard = memo(
                 onShowDetails(card);
               }}
               title={t('cardDetails.viewCardDetails')}
-              className="touch-hitarea absolute -top-3 -left-2.5 sm:-top-2.5 sm:-left-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-accent hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-20 text-[11px] cursor-pointer"
+              // Seven hands of "View details" and "More actions" told a screen reader nothing.
+              aria-label={`${t('cardDetails.viewCardDetails')}: ${card.printed_name || card.name}`}
+              className="touch-hitarea absolute -top-3 -left-2.5 sm:-top-2.5 sm:-left-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex pointer-coarse:hidden items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-accent hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity z-20 text-xs cursor-pointer"
             >
               <LuInfo />
             </button>
@@ -115,7 +126,8 @@ const PlaytestHandCard = memo(
                 onContextMenu(event, playtestId);
               }}
               title={t('common.moreActions')}
-              className="touch-hitarea absolute -top-3 -right-2.5 sm:-top-2.5 sm:-right-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-fg hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-20 text-[11px] cursor-pointer"
+              aria-label={`${t('common.moreActions')}: ${card.printed_name || card.name}`}
+              className="touch-hitarea absolute -top-3 -right-2.5 sm:-top-2.5 sm:-right-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-fg hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity z-20 text-xs cursor-pointer"
             >
               <LuEllipsis />
             </button>
@@ -130,8 +142,10 @@ PlaytestHandCard.displayName = 'PlaytestHandCard';
 
 export function PlaytestHand() {
   const { t } = useTranslation();
+  const isCoarse = useMediaQuery('(pointer: coarse)');
   const {
     hand,
+    battlefield,
     dragOverZone,
     setDragOverZone,
     handleReturnToHand,
@@ -139,10 +153,26 @@ export function PlaytestHand() {
     handleToggleCardSelection,
     setContextMenu,
     isMulliganPhase,
+    isHandOffered,
+    handleMulligan,
+    handleKeepHand,
     selectedToBottom,
     getCardImageUrl,
     setSelectedDetailCard
   } = usePlaytestContext();
+  const mana = availableMana(battlefield);
+  const manaColors = ['W', 'U', 'B', 'R', 'G', 'C'].filter((color) => mana.some((colors) => colors.includes(color)));
+  const isPlaying = !isMulliganPhase && !isHandOffered;
+  const castable = new Set(isPlaying ? hand.filter(({ card }) => canCast(card, mana)) : []);
+  const landCount = hand.filter(({ card }) => isLandCard(card)).length;
+
+  // The card the mouse rests on opens large beside the pointer, as in the search: a hand
+  // card's text cannot be read at its size, and reading it meant playing or opening it.
+  const hoverZoomRef = useRef<CardHoverHandler | null>(null);
+  const zoomOn = (card: Card) => (event: React.PointerEvent) => {
+    if (event.pointerType === 'mouse') hoverZoomRef.current?.({ card, x: event.clientX, y: event.clientY });
+  };
+  const zoomOff = () => hoverZoomRef.current?.(null);
 
   const handleContextMenu = (e: React.MouseEvent, playtestId: string) => {
     e.preventDefault();
@@ -153,10 +183,13 @@ export function PlaytestHand() {
 
   return (
     <div
-      className={`shrink-0 border rounded-2xl p-3 transition-colors duration-150 ${
+      className={`shrink-0 rounded-2xl p-3 max-sm:overflow-y-auto transition-colors duration-150 ${
+        // The question comes with the whole hand in view: the board above is still empty.
+        isHandOffered ? 'playtest-hand-offered' : 'max-sm:max-h-[42%]'
+      } ${
         dragOverZone === 'hand'
           ? 'border-2 border-dashed border-success bg-success-soft shadow-lg ring-2 ring-success/40'
-          : 'border-line bg-surface-1 '
+          : 'border-[1.5px] border-dashed border-gilt/60'
       }`}
       onDragOver={(event) => {
         event.preventDefault();
@@ -175,38 +208,80 @@ export function PlaytestHand() {
         }
       }}
     >
-      <div className="flex items-center justify-between mb-2 sm:mb-3 text-[11px] sm:text-xs font-semibold text-fg-muted select-none">
-        <span>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 select-none">
+        <span className="font-display text-[length:calc(16px*var(--text-k,1))] tracking-[0.05em] text-accent">
           {t('playtest.hand')} ({hand.length})
         </span>
-        {!isMulliganPhase && hand.length > 0 ? (
-          <span className="text-[11px] sm:text-xs text-fg-muted normal-case font-normal">
-            {t('playtest.clickCardHint')}
+        {isHandOffered ? (
+          <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 text-sm text-fg-secondary">
+            <p>
+              {t('playtest.openingHand', {
+                lands: t('playtest.openingHandLands', { count: landCount }),
+                spells: t('playtest.openingHandSpells', { count: hand.length - landCount })
+              })}
+            </p>
+            <div className="flex gap-2">
+              <button type="button" className="secondary-button min-h-9 px-4 text-sm" onClick={handleMulligan}>
+                {t('playtest.mulligan')}
+              </button>
+              <button type="button" className="primary-button min-h-9 px-4 text-sm" onClick={handleKeepHand}>
+                {t('playtest.keepHand')}
+              </button>
+            </div>
+          </div>
+        ) : isPlaying && mana.length > 0 ? (
+          <p className="playtest-mana">
+            {t('playtest.availableMana')} <strong className="playtest-count">{mana.length}</strong>
+            {manaColors.map((color) => (
+              <img key={color} src={getSymbolUrl(`{${color}}`)} alt={color} />
+            ))}
+          </p>
+        ) : isPlaying && hand.length > 0 ? (
+          <span className="text-xs text-fg-secondary">
+            {t(isCoarse ? 'playtest.tapCardHint' : 'playtest.clickCardHint')}
           </span>
         ) : null}
       </div>
 
-      <div className="flex items-start justify-start min-h-[140px] p-2 pt-3 bg-surface-2 rounded-xl border border-line overflow-x-auto">
+      {/* Room above for the card that rises; the room below is the fan's own (components.css). */}
+      <div className="playtest-hand-fan flex items-start justify-start min-h-[140px] px-4 pt-5 overflow-x-auto">
         {hand.length === 0 ? (
           <p className="text-sm text-fg-muted py-4">{t('playtest.handEmpty')}</p>
         ) : (
-          <div className="flex flex-nowrap gap-3 items-start justify-start">
-            {hand.map((playtestCard) => (
-              <PlaytestHandCard
+          // Auto margins centre the fan while it fits and leave it scrollable from its first card
+          // once it does not.
+          <div
+            className="flex flex-nowrap items-start mx-auto px-2.5"
+            style={{ '--hand-n': hand.length } as React.CSSProperties}
+          >
+            {hand.map((playtestCard, index) => (
+              <div
                 key={playtestCard.playtestId}
-                playtestCard={playtestCard}
-                imageUrl={getCardImageUrl(playtestCard.card)}
-                isSelected={selectedToBottom.has(playtestCard.playtestId)}
-                isMulliganPhase={isMulliganPhase}
-                onPlayCard={handlePlayCard}
-                onToggleSelection={handleToggleCardSelection}
-                onContextMenu={handleContextMenu}
-                onShowDetails={setSelectedDetailCard}
-              />
+                className="playtest-fan-slot"
+                data-castable={castable.has(playtestCard) || undefined}
+                style={{ '--fan-offset': index - (hand.length - 1) / 2, '--deal': index } as React.CSSProperties}
+                onPointerEnter={zoomOn(playtestCard.card)}
+                onPointerMove={zoomOn(playtestCard.card)}
+                onPointerLeave={zoomOff}
+                onPointerDown={zoomOff}
+              >
+                <PlaytestHandCard
+                  playtestCard={playtestCard}
+                  imageUrl={getCardImageUrl(playtestCard.card)}
+                  isCastable={castable.has(playtestCard)}
+                  isSelected={selectedToBottom.has(playtestCard.playtestId)}
+                  isMulliganPhase={isMulliganPhase}
+                  onPlayCard={handlePlayCard}
+                  onToggleSelection={handleToggleCardSelection}
+                  onContextMenu={handleContextMenu}
+                  onShowDetails={setSelectedDetailCard}
+                />
+              </div>
             ))}
           </div>
         )}
       </div>
+      <CardHoverZoom handlerRef={hoverZoomRef} />
     </div>
   );
 }

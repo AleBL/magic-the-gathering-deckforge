@@ -1,37 +1,43 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck, LuImage, LuX } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
-import { cardArtCrop, resolveDeckCoverCard } from '../../utils/deckCover';
+import { cardArtCrop, coverCrop, deckCloth, DEFAULT_COVER_FOCUS, resolveDeckCoverCard } from '../../utils/deckCover';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 interface DeckCoverModalProps {
   deck: Deck;
-  onSelect: (cardId: string) => void;
+  onSelect: (cardId: string, focus: number) => void;
   onClose: () => void;
 }
 
-/** Picks which card's art represents a deck on its deck box (the cover). */
+/** Picks which card's art is a deck's cover and how it is cropped, shown in the places it appears. */
 export default function DeckCoverModal({ deck, onSelect, onClose }: DeckCoverModalProps) {
   const { t } = useTranslation();
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
   useEscapeKey(onClose);
 
-  // One art option per distinct card name that actually carries artwork.
+  const current = resolveDeckCoverCard(deck);
+  // One art option per distinct card name that actually carries artwork, the cover's own first.
   const options = useMemo(() => {
     const seen = new Set<string>();
     const list: Card[] = [];
-    for (const card of deck.cards) {
+    for (const card of current ? [current, ...deck.cards] : deck.cards) {
       if (seen.has(card.name) || !cardArtCrop(card)) continue;
       seen.add(card.name);
       list.push(card);
     }
     return list;
-  }, [deck.cards]);
+  }, [current, deck.cards]);
 
-  const activeCoverId = deck.coverCardId ?? resolveDeckCoverCard(deck)?.id;
+  const [tryingId, setTryingId] = useState(current?.id);
+  const [focus, setFocus] = useState(deck.coverFocus ?? DEFAULT_COVER_FOCUS);
+  const trying = options.find((card) => card.id === tryingId) ?? options[0];
+  const art = trying && (
+    <img src={cardArtCrop(trying)} alt="" className="deck-box-art-image" style={coverCrop(focus)} />
+  );
 
   return (
     // Backdrop click is a mouse-only convenience; Escape and the close button cover keyboard users.
@@ -47,11 +53,11 @@ export default function DeckCoverModal({ deck, onSelect, onClose }: DeckCoverMod
         role="dialog"
         aria-modal="true"
         aria-labelledby="deck-cover-title"
-        className="modal-container sm:max-w-2xl w-full max-h-[85vh] overflow-y-auto animate-fadeIn"
+        className="modal-container cover-chooser w-full animate-fadeIn"
       >
         <div className="flex items-center justify-between mb-4">
           <h3 id="deck-cover-title" className="modal-title">
-            <LuImage className="text-accent" />
+            <LuImage aria-hidden="true" />
             {t('deck.setCover')}
           </h3>
           <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>
@@ -59,40 +65,68 @@ export default function DeckCoverModal({ deck, onSelect, onClose }: DeckCoverMod
           </button>
         </div>
 
-        {options.length === 0 ? (
-          <p className="text-sm text-fg-muted text-center py-6">{t('deck.addCardsMessage')}</p>
-        ) : (
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
-            {options.map((card) => {
-              const isActive = card.id === activeCoverId;
-              return (
+        {trying ? (
+          <div className="cover-chooser-body">
+            <div className="cover-chooser-options">
+              {options.map((card) => (
                 <button
                   key={card.id}
                   type="button"
-                  onClick={() => onSelect(card.id)}
-                  title={card.printed_name || card.name}
-                  className={`group relative overflow-hidden rounded-lg border-2 transition ${
-                    isActive ? 'border-accent/50 ring-2 ring-focus' : 'border-transparent hover:border-accent/50'
-                  }`}
+                  aria-pressed={card.id === trying.id}
+                  className="cover-chooser-option"
+                  onClick={() => setTryingId(card.id)}
                 >
-                  <img
-                    src={cardArtCrop(card)}
-                    alt={card.printed_name || card.name}
-                    loading="lazy"
-                    className="aspect-[4/3] w-full object-cover transition-transform duration-300"
-                  />
-                  {isActive && (
-                    <span className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-surface-3 text-fg shadow">
-                      <LuCheck className="text-[11px]" />
-                    </span>
-                  )}
-                  <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-1.5 py-1 text-[11px] font-semibold text-white">
-                    {card.printed_name || card.name}
-                  </span>
+                  <img src={cardArtCrop(card)} alt="" loading="lazy" />
+                  <span>{card.printed_name || card.name}</span>
                 </button>
-              );
-            })}
+              ))}
+            </div>
+
+            <div className="cover-chooser-side">
+              {/* The places the cover appears, drawn by their own classes. */}
+              <div className="cover-chooser-preview" data-cloth={deckCloth(deck.cards)} aria-hidden="true">
+                <p className="section-label">{t('deck.coverPreview')}</p>
+                <div className="cover-chooser-header">
+                  <div className="deck-header-art">{art}</div>
+                  <span className="deck-title">{deck.name}</span>
+                </div>
+                <div className="cover-chooser-pair">
+                  <div className="deck-box deck-box-cover">
+                    <div className="deck-box-art">{art}</div>
+                    <div className="deck-box-body">
+                      <span className="deck-box-title-compact">{deck.name}</span>
+                    </div>
+                  </div>
+                  <div className="deck-box deck-box-entry">
+                    <div className="deck-box-art">{art}</div>
+                    <div className="deck-box-body">
+                      <span className="deck-box-title-compact">{deck.name}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <label className="cover-chooser-framing">
+                {t('deck.coverFraming')}
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={focus}
+                  onChange={(e) => setFocus(Number(e.target.value))}
+                />
+              </label>
+              <button
+                type="button"
+                className="primary-button w-full justify-center"
+                onClick={() => onSelect(trying.id, focus)}
+              >
+                <LuCheck aria-hidden="true" />
+                {t('deck.useCover')}
+              </button>
+            </div>
           </div>
+        ) : (
+          <p className="text-sm text-fg-muted text-center py-6">{t('deck.addCardsMessage')}</p>
         )}
       </div>
     </div>

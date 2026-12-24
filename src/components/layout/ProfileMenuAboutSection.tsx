@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { LuGithub, LuUser } from 'react-icons/lu';
+import { LuGithub } from 'react-icons/lu';
 import { APP_VERSION, AUTHOR_NAME, GITHUB_REPO_URL, APP_NAME } from '../../constants';
 import { ProfileMenuBackHeader } from './ProfileMenuBackHeader';
+import { BrandMark } from './BrandMark';
 
 interface ProfileMenuAboutSectionProps {
   readonly onBack: () => void;
@@ -17,8 +18,8 @@ export function ProfileMenuAboutSection({ onBack, onClose }: ProfileMenuAboutSec
       <div className="profile-menu-divider" />
       <div className="p-4 space-y-3">
         <div className="flex items-center gap-3">
-          <div className="profile-avatar-lg">
-            <LuUser className="text-sm" />
+          <div className="profile-menu-brand" aria-hidden="true">
+            <BrandMark className="w-7 h-7" />
           </div>
           <div>
             <p className="font-semibold text-fg text-sm">{APP_NAME}</p>

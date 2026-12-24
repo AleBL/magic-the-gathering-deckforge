@@ -13,10 +13,8 @@ export function CardDetailRelatedTokens({ relatedTokens, onCardClick }: CardDeta
   if (relatedTokens.length === 0) return null;
 
   return (
-    <div className="border-t border-line pt-4 mt-3">
-      <h3 className="font-semibold text-xs text-fg-muted flex items-center gap-1.5 mb-3 select-none">
-        <span>{t('tokens.relatedTokens')}</span>
-      </h3>
+    <div className="pt-2.5 mt-1">
+      <h3 className="rule-heading font-display mb-3 select-none">{t('tokens.relatedTokens')}</h3>
       <div className="flex flex-wrap gap-2">
         {relatedTokens.map((token) => (
           <button

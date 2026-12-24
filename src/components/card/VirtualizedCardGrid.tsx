@@ -1,8 +1,11 @@
 import { RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import CardItem from './CardItem';
+import { CardCollectionControls } from './CardCollectionControls';
 import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
+import { CardPrintCaption } from './CardPrintCaption';
+import { EnglishPrices } from '../../services/printingPrices';
 
 /**
  * Windowed version of {@link CardGrid} for the collection, which is the only surface that
@@ -17,7 +20,8 @@ interface VirtualizedCardGridProps {
   /** The scrolling ancestor — `.workspace-body`, not the window. */
   scrollRef: RefObject<HTMLElement | null>;
   showCollectionControls?: boolean;
-  showPrintingBadge?: boolean;
+  /** The collection's stored English prices, by card id: shown under a card with no price of its own. */
+  englishPrices?: ReadonlyMap<string, EnglishPrices | null>;
 }
 
 const GRID_CLASSES: Record<CardSize, string> = {
@@ -41,7 +45,7 @@ export default function VirtualizedCardGrid({
   size,
   scrollRef,
   showCollectionControls = false,
-  showPrintingBadge = false
+  englishPrices
 }: VirtualizedCardGridProps) {
   const gridRef = useRef<HTMLDivElement>(null);
   const [metrics, setMetrics] = useState<GridMetrics>({ columns: 1, rowGap: 16, trackWidth: 180 });
@@ -162,12 +166,18 @@ export default function VirtualizedCardGrid({
           >
             {cards.slice(start, start + columns).map((card, index) => (
               <div key={`${card.id}-${start + index}`} className="animate-fadeIn">
-                <CardItem
-                  card={card}
-                  size={size}
-                  showCollectionControls={showCollectionControls}
-                  showPrintingBadge={showPrintingBadge}
-                />
+                <CardItem card={card} size={size} showCollectionControls={showCollectionControls} siblings={cards} />
+                {/* The card's name and printing under it, as in the search: in the small size the
+                    name on the art cannot be read, and the value of a copy meant opening it. */}
+                {englishPrices ? (
+                  <div className="collection-card-caption">
+                    <p className="collection-card-name" title={card.printed_name || card.name}>
+                      {card.printed_name || card.name}
+                    </p>
+                    <CardPrintCaption card={card} englishPrices={englishPrices.get(card.id) ?? null} showLanguage />
+                  </div>
+                ) : null}
+                {showCollectionControls ? <CardCollectionControls card={card} variant="bar" /> : null}
               </div>
             ))}
           </div>

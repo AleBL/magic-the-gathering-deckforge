@@ -66,6 +66,8 @@ function combinedNonLandManaCost(card: Card): string {
 export interface DeckStatistics {
   averageConvertedManaCost: string;
   convertedManaCostCounts: Record<number | string, number>;
+  /** The creatures among them, for the curve's two parts. */
+  creatureManaCostCounts: Record<number | string, number>;
   maximumConvertedManaCostCount: number;
   colorDistributionCounts: Record<string, number>;
   totalColorsOccurrenceCount: number;
@@ -82,7 +84,7 @@ export interface DeckStatistics {
   totalLands: number;
   totalNonBasicCards: number;
   finalDeckSize: number;
-  targetDeckLimit: number;
+  targetDeckLimit: keyof typeof LAND_FORMULA;
   removeCount: number;
   totalUsdPrice: number;
   totalEurPrice: number;
@@ -177,8 +179,22 @@ function isBasicLandCard(card: Card): boolean {
   return typeLine.includes('basic land') || BASIC_LAND_NAMES.includes(card.name);
 }
 
+/**
+ * Frank Karsten's fit over tournament decks: how many lands a deck of this size wants, by the
+ * average mana value of its nonland cards. Cheap card draw and mana also lower it (0.28 each);
+ * the app does not count those, and the panel says so.
+ */
+export const LAND_FORMULA = {
+  [MIN_DECK_SIZE]: { base: 19.59, perMana: 1.9 },
+  [COMMANDER_DECK_SIZE]: { base: 31.42, perMana: 3.13 }
+} as const;
+
 export function computeDeckStatistics(currentDeck: Card[]): DeckStatistics {
   const nonLandCards = currentDeck.filter((card) => !isLandCard(card) && !card.isCommander);
+  // A Commander deck still being built is measured against its 100 cards, not the ones it has.
+  const targetDeckLimit =
+    currentDeck.length >= 80 || currentDeck.some((card) => card.isCommander) ? COMMANDER_DECK_SIZE : MIN_DECK_SIZE;
+  const landFormula = LAND_FORMULA[targetDeckLimit];
 
   const totalConvertedManaCost = nonLandCards.reduce((sum, card) => sum + (card.cmc || 0), 0);
   const averageConvertedManaCost =
@@ -204,6 +220,13 @@ export function computeDeckStatistics(currentDeck: Card[]): DeckStatistics {
     } else {
       convertedManaCostCounts[0] += 1;
     }
+  });
+
+  const creatureManaCostCounts = Object.fromEntries(Object.keys(convertedManaCostCounts).map((cost) => [cost, 0]));
+  nonLandCards.forEach((card) => {
+    if (!/\bCreature\b/.test((card.type_line ?? '').split('//')[0])) return;
+    const cost = Math.floor(card.cmc || 0);
+    creatureManaCostCounts[cost >= 7 ? '7+' : cost] += 1;
   });
 
   const maximumConvertedManaCostCount = Math.max(...Object.values(convertedManaCostCounts), 1);
@@ -292,10 +315,10 @@ export function computeDeckStatistics(currentDeck: Card[]): DeckStatistics {
   const totalManaColorSymbols = Object.values(manaColorSymbolCounts).reduce((a, b) => a + b, 0);
   const activeManaColors = MANA_COLORS.filter((color) => manaColorSymbolCounts[color] > 0);
 
-  // ~2/3 land ratio, but never below one source per mana kind actually used:
-  // even a one-spell deck needs at least one land that can cast that spell.
   const targetTotalLands =
-    nonLandCards.length === 0 ? 0 : Math.max(Math.floor(nonLandCards.length * (2 / 3)), activeManaColors.length, 1);
+    nonLandCards.length === 0
+      ? 0
+      : Math.round(landFormula.base + (landFormula.perMana * totalConvertedManaCost) / nonLandCards.length);
 
   const existingNonBasicLandCount = currentDeck.filter((card) => isLandCard(card) && !isBasicLandCard(card)).length;
   const existingBasicLandCount = currentDeck.filter(isBasicLandCard).length;
@@ -307,7 +330,6 @@ export function computeDeckStatistics(currentDeck: Card[]): DeckStatistics {
 
   const totalNonBasicCards = currentDeck.filter((card) => !isBasicLandCard(card)).length;
   const finalDeckSize = currentDeck.length + neededBasicLands;
-  const targetDeckLimit = currentDeck.length >= 80 ? COMMANDER_DECK_SIZE : MIN_DECK_SIZE;
   const removeCount = Math.max(0, finalDeckSize - targetDeckLimit);
 
   const suggestedBasicLandCounts: Record<string, number> = {
@@ -355,11 +377,12 @@ export function computeDeckStatistics(currentDeck: Card[]): DeckStatistics {
       seenExpensiveNames.add(card.name);
       return true;
     })
-    .slice(0, 3);
+    .slice(0, 5);
 
   return {
     averageConvertedManaCost,
     convertedManaCostCounts,
+    creatureManaCostCounts,
     maximumConvertedManaCostCount,
     colorDistributionCounts,
     totalColorsOccurrenceCount,

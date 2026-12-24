@@ -3,7 +3,13 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { db } from '../db/database';
 import { Card } from '../types/Card';
-import { decrementOwned, incrementOwned, setOwnedQuantity, toggleWishlist } from '../services/collectionService';
+import {
+  acquireWished,
+  decrementOwned,
+  incrementOwned,
+  setOwnedQuantity,
+  toggleWishlist
+} from '../services/collectionService';
 import { dispatchToast } from '../utils/toastHelper';
 
 /**
@@ -64,5 +70,13 @@ export function useCardCollection(card: Card) {
     );
   }, [card, wishlist, displayName, t]);
 
-  return { quantity, totalOwned, wishlist, increment, decrement, setQuantity, toggleWishlist: toggleWish };
+  const acquire = useCallback(async () => {
+    await acquireWished(card);
+    dispatchToast(t('collection.addedToCollection', { name: displayName }), 'success', {
+      label: t('common.undo'),
+      onClick: () => void acquireWished(card, true)
+    });
+  }, [card, displayName, t]);
+
+  return { acquire, quantity, totalOwned, wishlist, increment, decrement, setQuantity, toggleWishlist: toggleWish };
 }

@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuSettings } from 'react-icons/lu';
+import { SegmentedControl, SegmentedOption } from '../ui/SegmentedControl';
 import { PrintZoneFilter } from '../../types/enums';
 import {
   SpacingOption,
@@ -31,6 +31,22 @@ interface ProxyPrintSettingsBarProps {
   tokenCount: number;
 }
 
+interface ChoiceProps<T extends string> {
+  label: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: readonly SegmentedOption<T>[];
+}
+
+function Choice<T extends string>({ label, ...control }: ChoiceProps<T>) {
+  return (
+    <div className="proxy-setting-group">
+      <span className="proxy-setting-label">{label}</span>
+      <SegmentedControl ariaLabel={label} {...control} />
+    </div>
+  );
+}
+
 /** The settings toolbar for the proxy-print modal (zone, paper, orientation, layout, guides). */
 export function ProxyPrintSettingsBar({
   useRealSize,
@@ -55,23 +71,13 @@ export function ProxyPrintSettingsBar({
   const { t } = useTranslation();
 
   return (
-    <div className="proxy-settings-bar flex-wrap">
-      <div className="flex items-center gap-2 pr-2 border-r border-line mr-2">
-        <LuSettings className="text-fg-muted text-sm shrink-0" />
-        <label className="flex items-center gap-1.5 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={useRealSize}
-            onChange={(e) => setUseRealSize(e.target.checked)}
-            className="rounded border-line-strong text-accent focus:ring-focus w-3.5 h-3.5 cursor-pointer bg-surface-1"
-          />
-          <span className="text-[11px] font-semibold text-accent">{t('print.printRealSize')}</span>
-        </label>
-      </div>
-
+    <div className="proxy-settings-bar">
       <div className="proxy-setting-group">
-        <label className="proxy-setting-label">{t('print.selectZoneToPrint')}</label>
+        <label htmlFor="proxy-zone" className="proxy-setting-label">
+          {t('print.cards')}
+        </label>
         <select
+          id="proxy-zone"
           value={zoneFilter}
           onChange={(e) => setZoneFilter(e.target.value as PrintZoneFilter)}
           className="proxy-select"
@@ -135,10 +141,12 @@ export function ProxyPrintSettingsBar({
           </optgroup>
         </select>
       </div>
-
       <div className="proxy-setting-group">
-        <label className="proxy-setting-label">{t('print.paperSize')}</label>
+        <label htmlFor="proxy-paper" className="proxy-setting-label">
+          {t('print.paperSize')}
+        </label>
         <select
+          id="proxy-paper"
           value={pageSize}
           onChange={(e) => setPageSize(e.target.value as PageSizeOption)}
           className="proxy-select"
@@ -149,78 +157,52 @@ export function ProxyPrintSettingsBar({
           <option value="legal">{t('print.paperSizeLegal')}</option>
         </select>
       </div>
-
-      <div className="proxy-setting-group">
-        <label className="proxy-setting-label">{t('print.orientation')}</label>
-        <select
-          value={orientation}
-          onChange={(e) => setOrientation(e.target.value as OrientationOption)}
-          className="proxy-select"
-        >
-          <option value="portrait">{t('print.portrait')}</option>
-          <option value="landscape">{t('print.landscape')}</option>
-        </select>
-      </div>
-
-      <div
-        className={`proxy-setting-group transition duration-200 ${useRealSize ? 'opacity-40 pointer-events-none' : ''}`}
-      >
-        <label className="proxy-setting-label">{t('print.cardsPerRow')}</label>
-        <div className="flex gap-1">
-          {CARDS_PER_ROW_OPTIONS.map((cardsPerRowOption) => (
-            <button
-              key={cardsPerRowOption}
-              type="button"
-              disabled={useRealSize}
-              onClick={() => setCardsPerRow(cardsPerRowOption)}
-              className={`proxy-option-btn ${cardsPerRow === cardsPerRowOption ? 'proxy-option-btn-active' : ''}`}
-            >
-              {cardsPerRowOption}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="proxy-setting-group">
-        <label className="proxy-setting-label">{t('print.printSpacing')}</label>
-        <div className="flex gap-1">
-          {(['none', 'small', 'large'] as SpacingOption[]).map((spacingOptionValue) => (
-            <button
-              key={spacingOptionValue}
-              type="button"
-              onClick={() => setSpacing(spacingOptionValue)}
-              className={`proxy-option-btn ${spacing === spacingOptionValue ? 'proxy-option-btn-active' : ''}`}
-            >
-              {t(
-                `print.spacing${spacingOptionValue.charAt(0).toUpperCase() + spacingOptionValue.slice(1)}` as
-                  'print.spacingNone' | 'print.spacingSmall' | 'print.spacingLarge'
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="proxy-setting-group">
-        <label className="proxy-setting-label">{t('print.cuttingGuide')}</label>
-        <div className="flex gap-1">
-          {(['none', 'solid', 'dotted'] as CuttingGuide[]).map((guideOption) => (
-            <button
-              key={guideOption}
-              type="button"
-              onClick={() => setCuttingGuide(guideOption)}
-              className={`proxy-option-btn ${cuttingGuide === guideOption ? 'proxy-option-btn-active' : ''}`}
-            >
-              {t(
-                guideOption === 'none'
-                  ? 'print.cuttingGuideNone'
-                  : guideOption === 'solid'
-                    ? 'print.cuttingGuideLine'
-                    : 'print.cuttingGuideDotted'
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
+      <Choice
+        label={t('print.orientation')}
+        value={orientation}
+        onChange={setOrientation}
+        options={[
+          { value: 'portrait', label: t('print.portrait') },
+          { value: 'landscape', label: t('print.landscape') }
+        ]}
+      />
+      <Choice
+        label={t('print.size')}
+        value={useRealSize ? 'real' : 'fit'}
+        onChange={(size) => setUseRealSize(size === 'real')}
+        options={[
+          { value: 'real', label: t('print.sizeReal') },
+          { value: 'fit', label: t('print.sizeFit') }
+        ]}
+      />
+      {useRealSize ? null : (
+        <Choice
+          label={t('print.cardsPerRow')}
+          value={String(cardsPerRow)}
+          onChange={(count) => setCardsPerRow(Number(count))}
+          options={CARDS_PER_ROW_OPTIONS.map((count) => ({ value: String(count), label: String(count) }))}
+        />
+      )}
+      <Choice
+        label={t('print.printSpacing')}
+        value={spacing}
+        onChange={setSpacing}
+        options={[
+          { value: 'none', label: t('print.spacingNone') },
+          { value: 'small', label: t('print.spacingSmall') },
+          { value: 'large', label: t('print.spacingLarge') }
+        ]}
+      />
+      <Choice
+        label={t('print.cuttingGuide')}
+        value={cuttingGuide}
+        onChange={setCuttingGuide}
+        options={[
+          { value: 'none', label: t('print.cuttingGuideNone') },
+          { value: 'solid', label: t('print.cuttingGuideLine') },
+          { value: 'dotted', label: t('print.cuttingGuideDotted') }
+        ]}
+      />
     </div>
   );
 }

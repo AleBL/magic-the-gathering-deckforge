@@ -1,10 +1,11 @@
 import { expect, test } from './fixtures';
+import { seedDecks } from './seed';
 
 test.describe('life counter', () => {
   test('tracks life and commander damage and keeps the game after closing', async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'Profile & settings' }).click();
-    await appPage.getByRole('menuitem', { name: 'Life counter' }).click();
+    await appPage.getByRole('button', { name: 'Life counter' }).click();
 
     const counter = appPage.getByRole('dialog', { name: 'Life counter' });
     await expect(counter).toBeVisible();
@@ -32,7 +33,115 @@ test.describe('life counter', () => {
     await expect(counter).toBeHidden();
 
     await appPage.getByRole('button', { name: 'Profile & settings' }).click();
-    await appPage.getByRole('menuitem', { name: 'Life counter' }).click();
+    await appPage.getByRole('button', { name: 'Life counter' }).click();
     await expect(appPage.getByRole('dialog', { name: 'Life counter' }).getByRole('region')).toHaveCount(4);
   });
+
+  // A table of named players, a quick five on a held press, and the changes kept as runs.
+  test('renames a player, moves five on a held press and keeps the run in the history', async ({ appPage }) => {
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+    await appPage.getByRole('button', { name: 'Life counter' }).click();
+    const counter = appPage.getByRole('dialog', { name: 'Life counter' });
+
+    await counter.getByRole('button', { name: 'Rename Player 2' }).click();
+    await appPage.keyboard.press('ControlOrMeta+a');
+    await appPage.keyboard.type('Ana');
+    await appPage.keyboard.press('Enter');
+    const ana = counter.getByRole('region', { name: 'Ana' });
+    await expect(ana).toBeVisible();
+
+    const lose = counter.getByRole('button', { name: 'Ana loses 1 life' });
+    const box = (await lose.boundingBox())!;
+    await appPage.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await appPage.mouse.down();
+    await appPage.waitForTimeout(700);
+    await appPage.mouse.up();
+    await expect(ana.getByText('15', { exact: true })).toBeVisible();
+
+    await lose.click();
+    await counter.getByText('History', { exact: true }).click();
+    await expect(counter.getByText('Ana: 20 → 14 (−6)')).toBeVisible();
+  });
+
+  // WCAG 2.2 AA asks for 24px targets; the commander damage steppers were 22 by 14.
+  test('every button is a target a thumb can hit', async ({ appPage }) => {
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+    await appPage.getByRole('button', { name: 'Life counter' }).click();
+    const counter = appPage.getByRole('dialog', { name: 'Life counter' });
+    await counter.getByRole('combobox').first().selectOption('4');
+    await counter.getByRole('combobox').nth(1).selectOption('40');
+    await expect(counter.getByRole('region')).toHaveCount(4);
+
+    const small = await counter
+      .getByRole('region')
+      .first()
+      .getByRole('button')
+      .evaluateAll((buttons) =>
+        buttons
+          .map((button) => ({ name: button.getAttribute('aria-label'), box: button.getBoundingClientRect() }))
+          .filter(({ box }) => box.width < 24 || box.height < 24)
+          .map(({ name }) => name)
+      );
+    expect(small).toEqual([]);
+  });
+
+  // Four plaques shared the phone's height and each covered the end of the one above.
+  test('a phone table of four reaches every counter', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 390, height: 844 });
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+    await appPage.getByRole('button', { name: 'Life counter' }).click();
+    const counter = appPage.getByRole('dialog', { name: 'Life counter' });
+    await counter.getByRole('combobox').first().selectOption('4');
+    await counter.getByRole('combobox').nth(1).selectOption('40');
+
+    const first = counter.getByRole('region', { name: 'Player 1' });
+    await first.getByRole('button', { name: 'Counters' }).click();
+    await first
+      .getByRole('button', { name: 'Player 1 takes 1 commander damage from Player 4' })
+      .click({ timeout: 5000 });
+    await expect(counter.getByRole('region', { name: 'Player 1' })).toContainText('39');
+  });
+});
+
+test('the life counter draws who starts', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+  await appPage.getByRole('button', { name: 'Life counter' }).click();
+  const counter = appPage.getByRole('dialog', { name: 'Life counter' });
+  await counter.getByRole('button', { name: 'Draw who starts' }).click();
+  await expect(counter.getByRole('region').getByText('Starts', { exact: true })).toHaveCount(1);
+});
+
+// The plaque in a deck's cover, chosen once: a new game and a new visit keep it.
+test('a player’s deck dresses the plaque and stays for the next game', async ({ appPage }) => {
+  const openCounter = async () => {
+    await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+    await appPage.getByRole('button', { name: 'Life counter' }).click();
+    return appPage.getByRole('dialog', { name: 'Life counter' });
+  };
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My decks' }).click();
+  await seedDecks(appPage, ['Burn', 'Elves']);
+  await appPage.reload();
+
+  const counter = await openCounter();
+  const player = counter.getByRole('region', { name: 'Player 1' });
+  await expect(player.locator('.life-art')).toHaveCount(0);
+  await player.getByRole('combobox', { name: 'Player 1’s deck' }).selectOption('Burn');
+  await expect(player.locator('.life-art img')).toHaveAttribute('src', /art_crop/);
+
+  await counter.getByRole('button', { name: 'Player 1 loses 1 life' }).click();
+  await counter.getByRole('button', { name: 'New game' }).click();
+  await counter.getByRole('group', { name: 'New game' }).getByRole('button', { name: 'New game' }).click();
+  await expect(player.getByText('20', { exact: true })).toBeVisible();
+  await expect(player.locator('.life-art img')).toBeVisible();
+
+  await appPage.reload();
+  const again = (await openCounter()).getByRole('region', { name: 'Player 1' });
+  await expect(again.locator('.life-art img')).toBeVisible();
+  await again.getByRole('combobox', { name: 'Player 1’s deck' }).selectOption({ index: 0 });
+  await expect(again.locator('.life-art')).toHaveCount(0);
 });

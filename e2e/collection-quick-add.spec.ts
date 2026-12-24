@@ -17,6 +17,8 @@ test.describe('collection quick add', () => {
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'My collection' }).click();
 
+    // The quick add opens in a sheet from "Add cards" beside the totals.
+    await appPage.getByRole('button', { name: 'Add cards' }).click();
     const field = appPage.getByLabel('Add by set and number');
     await field.fill('4 mh3 123');
     await field.press('Shift+Enter');

@@ -1,11 +1,14 @@
-import { useMemo } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPalette, LuPlus, LuX } from 'react-icons/lu';
+import { LuLoaderCircle, LuPalette, LuPlus, LuSearch, LuX } from 'react-icons/lu';
 import { getCardImageUrl } from '../../utils/deckGrouping';
 import { Card } from '../../types/Card';
 import { RelatedToken } from '../../hooks/useCardRelatedTokens';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { buildPresetTokenCard } from '../../hooks/tokens/presetTokenCard';
+import { useTokenPresets } from '../../hooks/tokens/useTokenPresets';
+import { useTokenSearch } from '../../hooks/tokens/useTokenSearch';
 
 interface PlaytestTokenModalProps {
   isOpen: boolean;
@@ -14,135 +17,86 @@ interface PlaytestTokenModalProps {
   deckRelatedTokens?: RelatedToken[];
 }
 
-export interface TokenPreset {
-  id: string;
-  name: string;
-  type_line: string;
-  colors: string[];
-  power?: string;
-  toughness?: string;
-  oracle_text: string;
-  rarity: string;
-  set_name: string;
-  localeKey: string;
-  imageUrl?: string;
+function TokenSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h4 className="rule-heading mb-3 font-display">{title}</h4>
+      <div className="token-tiles">{children}</div>
+    </section>
+  );
 }
 
-export const tokenPresets: TokenPreset[] = [
-  {
-    id: 'token-soldier',
-    name: 'Soldier',
-    type_line: 'Token Creature — Soldier',
-    colors: ['W'],
-    power: '1',
-    toughness: '1',
-    oracle_text: '',
-    rarity: 'common',
-    set_name: 'Tokens',
-    localeKey: 'soldierToken',
-    imageUrl: 'https://cards.scryfall.io/normal/front/d/e/dede70d6-ff7d-4171-bc01-f2f2cf53c5f4.jpg' // High-quality Soldier token
-  },
-  {
-    id: 'token-zombie',
-    name: 'Zombie',
-    type_line: 'Token Creature — Zombie',
-    colors: ['B'],
-    power: '2',
-    toughness: '2',
-    oracle_text: '',
-    rarity: 'common',
-    set_name: 'Tokens',
-    localeKey: 'zombieToken',
-    imageUrl: 'https://cards.scryfall.io/normal/front/a/1/a1cd54b2-4d57-41ab-851c-6d9b936d5ad0.jpg' // Zombie token
-  },
-  {
-    id: 'token-goblin',
-    name: 'Goblin',
-    type_line: 'Token Creature — Goblin',
-    colors: ['R'],
-    power: '1',
-    toughness: '1',
-    oracle_text: 'Haste',
-    rarity: 'common',
-    set_name: 'Tokens',
-    localeKey: 'goblinToken',
-    imageUrl: 'https://cards.scryfall.io/normal/front/1/7/17b2b73b-b27b-4bb8-86d1-d227c244bebf.jpg' // Goblin token
-  },
-  {
-    id: 'token-thopter',
-    name: 'Thopter',
-    type_line: 'Token Artifact Creature — Thopter',
-    colors: [],
-    power: '1',
-    toughness: '1',
-    oracle_text: 'Flying',
-    rarity: 'common',
-    set_name: 'Tokens',
-    localeKey: 'thopterToken',
-    imageUrl: 'https://cards.scryfall.io/normal/front/7/8/7864f164-9b68-4b6c-918e-4a6c6e6e6e6e.jpg' // Thopter token
-  },
-  {
-    id: 'token-saproling',
-    name: 'Saproling',
-    type_line: 'Token Creature — Saproling',
-    colors: ['G'],
-    power: '1',
-    toughness: '1',
-    oracle_text: '',
-    rarity: 'common',
-    set_name: 'Tokens',
-    localeKey: 'saprolingToken',
-    imageUrl: 'https://cards.scryfall.io/normal/front/d/a/da908b98-ea24-4f3b-ba2c-ed4a0e980ea2.jpg' // Saproling token
-  },
-  {
-    id: 'token-bird',
-    name: 'Bird',
-    type_line: 'Token Creature — Bird',
-    colors: ['U'],
-    power: '1',
-    toughness: '1',
-    oracle_text: 'Flying',
-    rarity: 'common',
-    set_name: 'Tokens',
-    localeKey: 'birdToken',
-    imageUrl: 'https://cards.scryfall.io/normal/front/b/d/bd42c4db-9cb8-4f81-a9c4-dc1e35f8d386.jpg' // Bird token
-  },
-  {
-    id: 'token-beast',
-    name: 'Beast',
-    type_line: 'Token Creature — Beast',
-    colors: ['G'],
-    power: '3',
-    toughness: '3',
-    oracle_text: '',
-    rarity: 'common',
-    set_name: 'Tokens',
-    localeKey: 'beastToken',
-    imageUrl: 'https://cards.scryfall.io/normal/front/b/d/bdc35353-8b77-4b7b-89da-0b89da1be79b.jpg' // Beast token
-  },
-  {
-    id: 'token-treasure',
-    name: 'Treasure',
-    type_line: 'Token Artifact — Treasure',
-    colors: [],
-    oracle_text: '{T}, Sacrifice: Add one mana of any color.',
-    rarity: 'common',
-    set_name: 'Tokens',
-    localeKey: 'treasureToken',
-    imageUrl: 'https://cards.scryfall.io/normal/front/c/c/ccb10a30-e380-482d-88b9-ebcba6e8a7ea.jpg' // Treasure token
-  },
-  {
-    id: 'token-food',
-    name: 'Food',
-    type_line: 'Token Artifact — Food',
-    colors: [],
-    oracle_text: '{2}, {T}, Sacrifice: You gain 3 life.',
-    rarity: 'common',
-    set_name: 'Tokens',
-    localeKey: 'foodToken',
-    imageUrl: 'https://cards.scryfall.io/normal/front/b/6/b66e0766-3d23-455b-80a5-fdb242fbcfb8.jpg' // Food token
-  }
-];
+/** One token as one button: a press puts it on the table. */
+function TokenTile({ token, note, onSelect }: { token: Card; note?: string; onSelect: (token: Card) => void }) {
+  const imageUrl = getCardImageUrl(token);
+  const [isMissing, setIsMissing] = useState(false);
+  const name = token.printed_name || token.name;
+  return (
+    <button type="button" className="token-tile" onClick={() => onSelect(token)}>
+      {imageUrl && !isMissing ? (
+        <img src={imageUrl} alt="" loading="lazy" onError={() => setIsMissing(true)} />
+      ) : (
+        <span className="token-tile-blank">
+          <LuPalette aria-hidden="true" />
+        </span>
+      )}
+      <span className="token-tile-name">{name}</span>
+      {note ? <span className="token-tile-note">{note}</span> : null}
+    </button>
+  );
+}
+
+/** Tokens the deck does not make by itself: the common ones, and any other by name. */
+function CommonTokens({ onSelectToken }: { onSelectToken: (token: Card) => void }) {
+  const { t } = useTranslation();
+  const presets = useTokenPresets();
+  const search = useTokenSearch(([added]) => onSelectToken(added.tokenCard));
+
+  return (
+    <>
+      <form onSubmit={search.handleSearchTokens} className="flex gap-2">
+        <input
+          type="search"
+          value={search.searchTerm}
+          onChange={(event) => search.setSearchTerm(event.target.value)}
+          placeholder={t('tokens.searchTokenPlaceholder')}
+          aria-label={t('tokens.searchTokensTitle')}
+          className="h-11 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface-0 px-3 text-base text-fg"
+        />
+        <button type="submit" className="secondary-button" disabled={search.isSearching || !search.searchTerm.trim()}>
+          {search.isSearching ? (
+            <LuLoaderCircle className="animate-spin" aria-hidden="true" />
+          ) : (
+            <LuSearch aria-hidden="true" />
+          )}
+          {t('search.searchButton')}
+        </button>
+      </form>
+      {search.searchError ? (
+        <p className="text-sm text-danger" role="alert">
+          {search.searchError}
+        </p>
+      ) : null}
+      {search.searchResults.length > 0 ? (
+        <TokenSection title={t('tokens.searchResults')}>
+          {search.searchResults.map((token) => (
+            <TokenTile key={token.id} token={token} onSelect={(chosen) => void search.handleConfirmAddToken(chosen)} />
+          ))}
+        </TokenSection>
+      ) : (
+        <TokenSection title={t('tokens.quickPresets')}>
+          {presets.map((preset) => (
+            <TokenTile
+              key={preset.id}
+              token={buildPresetTokenCard(preset, t(`tokens.${preset.localeKey}`))}
+              onSelect={onSelectToken}
+            />
+          ))}
+        </TokenSection>
+      )}
+    </>
+  );
+}
 
 export function PlaytestTokenModal({
   isOpen,
@@ -174,16 +128,6 @@ export function PlaytestTokenModal({
 
   if (!isOpen) return null;
 
-  const getColorClass = (colors: string[]) => {
-    if (colors.length === 0) return 'border-line-strong bg-surface-2 text-fg-secondary';
-    if (colors.includes('W')) return 'border-warning bg-warning-soft text-warning';
-    if (colors.includes('U')) return 'border-accent/50 bg-accent-soft text-accent';
-    if (colors.includes('B')) return 'border-accent/50 bg-accent-soft text-accent';
-    if (colors.includes('R')) return 'border-danger bg-danger-soft text-danger';
-    if (colors.includes('G')) return 'border-success bg-success-soft text-success';
-    return 'border-line-strong bg-surface-2 text-fg-secondary';
-  };
-
   return (
     // Backdrop click is a mouse-only convenience; Escape and the close button provide the keyboard-equivalent action.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
@@ -202,8 +146,8 @@ export function PlaytestTokenModal({
       >
         {/* Header */}
         <div className="modal-header">
-          <h3 id="playtest-token-modal-title" className="text-base font-semibold text-fg flex items-center gap-2">
-            <LuPlus className="text-accent" />
+          <h3 id="playtest-token-modal-title" className="modal-title">
+            <LuPlus aria-hidden="true" />
             {t('tokens.tokenPool')}
           </h3>
           <button onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>
@@ -213,89 +157,19 @@ export function PlaytestTokenModal({
 
         {/* Body */}
         <div className="modal-body">
-          {/* Deck Specific Tokens */}
           {uniqueDeckTokens.length > 0 ? (
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold text-accent flex items-center gap-1.5 border-b border-line pb-1.5 select-none">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-                <span>{t('tokens.deckRelatedTokens')}</span>
-              </h4>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {uniqueDeckTokens.map(({ tokenCard, generatorCardName }) => {
-                  const imgUrl = getCardImageUrl(tokenCard);
-                  const colorClass = getColorClass(tokenCard.colors || []);
-
-                  return (
-                    <div
-                      key={tokenCard.id}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={tokenCard.printed_name || tokenCard.name}
-                      className={`token-card-wrapper group ${colorClass}`}
-                      onClick={() => onSelectToken(tokenCard)}
-                      onKeyDown={(e) => {
-                        if (e.target !== e.currentTarget) return;
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          onSelectToken(tokenCard);
-                        }
-                      }}
-                    >
-                      <div className="w-20 h-28 rounded-lg overflow-hidden border border-line-strong bg-surface-0 mb-3 shadow-md flex items-center justify-center relative shrink-0">
-                        {imgUrl ? (
-                          <img
-                            src={imgUrl}
-                            alt={tokenCard.name}
-                            className="w-full h-full object-cover transition-transform duration-300"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="flex flex-col items-center justify-center gap-1.5 p-1 text-center w-full h-full bg-surface-1 border border-line rounded-lg">
-                            <LuPalette className="text-accent text-xs shrink-0" />
-                            <span className="text-[11px] text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
-                              {tokenCard.name}
-                            </span>
-                          </div>
-                        )}
-                        {tokenCard.power && tokenCard.toughness && (
-                          <div className="absolute bottom-1 right-1 bg-surface-1 border border-line-strong rounded px-1 text-[11px] font-semibold text-fg-secondary shadow">
-                            {tokenCard.power}/{tokenCard.toughness}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="w-full min-w-0">
-                        <h4 className="text-xs font-semibold text-fg truncate leading-tight group-hover:text-accent transition-colors">
-                          {tokenCard.printed_name || tokenCard.name}
-                        </h4>
-                        <p className="text-[11px] text-fg-muted truncate mt-1">
-                          {t('common.generatedBy')}:{' '}
-                          <span className="font-semibold text-accent">{generatorCardName}</span>
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSelectToken(tokenCard);
-                        }}
-                        className="token-card-add-btn"
-                      >
-                        <LuPlus className="text-[11px]" />
-                        {t('tokens.create')}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ) : (
-            <div className="h-64 flex flex-col items-center justify-center text-fg-muted gap-2 text-center py-6">
-              <span className="text-sm font-semibold">{t('tokens.noTokensFound')}</span>
-              <span className="text-xs text-fg-muted">{t('playtest.playtestNoTokensTip')}</span>
-            </div>
-          )}
+            <TokenSection title={t('tokens.deckRelatedTokens')}>
+              {uniqueDeckTokens.map(({ tokenCard, generatorCardName }) => (
+                <TokenTile
+                  key={tokenCard.id}
+                  token={tokenCard}
+                  note={`${t('common.generatedBy')}: ${generatorCardName}`}
+                  onSelect={onSelectToken}
+                />
+              ))}
+            </TokenSection>
+          ) : null}
+          <CommonTokens onSelectToken={onSelectToken} />
         </div>
       </div>
     </div>

@@ -6,8 +6,24 @@
 @import './style/forms.css';
 @import './style/utilities.css';
 @import './style/components.css';
+@import './style/deck-art.css';
 @import './style/deck-stack-view.css';
 @import './style/motion-effects.css';
+
+/* The digits for the Cinzel faces. Cinzel Decorative draws old-style figures, where "01" reads
+   as "OI", and Cinzel's own 1 has no flag, so "Turn 1" and a count of 1 read as a capital I.
+   This face lends them Alegreya's lining digits only (unicode-range), scaled to Cinzel's
+   capitals, so titles, counts and figures keep their letters and read their numbers. Listed
+   first in --font-display and --font-decor. */
+@font-face {
+  font-family: 'Grimoire Figures';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../node_modules/@fontsource-variable/alegreya/files/alegreya-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0030-0039;
+  size-adjust: 112%;
+}
 
 /* Dark mode via class strategy */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -47,31 +63,18 @@
     color-scheme: dark;
   }
 
-  /* Theme transitions — scoped to containers, not every DOM node */
-  body,
-  .header-container,
-  .deck-preview-section,
-  .deck-list-section,
-  .modal-container,
-  .modal-overlay,
-  .panel-header,
-  .tab-button,
-  .tab-group,
-  .editing-banner,
-  .alert-banner,
-  .profile-menu-panel,
   /* ── Global interactive cursor ── */
   button,
-  [role="button"],
+  [role='button'],
   a,
   select,
   label[for],
   summary,
-  [tabindex]:not([tabindex="-1"]),
-  input[type="checkbox"],
-  input[type="radio"],
-  input[type="range"],
-  input[type="file"] {
+  [tabindex]:not([tabindex='-1']),
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'],
+  input[type='file'] {
     cursor: pointer;
   }
 
@@ -84,24 +87,24 @@
   }
 
   /* ── Focus ring for keyboard navigation ── */
-  /* Brass --color-focus: 3.6:1 on paper, 8:1 on graphite, both above WCAG 2.2
-     SC 1.4.11's 3:1 for focus indicators. Appears instantly. */
+  /* Teal --color-focus: 5.9:1 on the light ground, 7.2:1 on the dark one, and white (7.8:1
+     or more) on the header band, all above WCAG 2.2 SC 1.4.11's 3:1 for focus indicators.
+     Appears instantly. */
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
     border-radius: 4px;
   }
 
-  /* ── Subtle active press feedback ── */
-  button:not(:disabled):active,
+  /* ── Press feedback: the button system's 0.98 (DESIGN.md), for every button ──
+     Not on a button stretched over its row with ::after (.deck-box-open): a transform makes
+     the button the containing block of its ::after, so the press shrank the target to the
+     name and the release landed on the row, and a tap on the row's free space opened nothing.
+     Not on a card's image either: it was a 3D tilt, outside the book. */
+  button:not(:disabled):not(.deck-box-open):not(.card-image-button):active,
   [role='button']:not([aria-disabled='true']):not(.modal-overlay):not(.no-active-scale):active {
-    transform: scale(0.96);
+    transform: scale(0.98);
     transition: transform 100ms var(--ease-out);
-  }
-
-  /* Exclude card image buttons from the above (they have their own 3D hover) */
-  .card-image-button:active {
-    transform: translateY(-4px) rotateX(2deg) rotateY(-2deg);
   }
 
   /* ── Text selection highlight ── */
@@ -225,30 +228,20 @@
   border-radius: 999px;
 }
 
+/* The thumb is the muted text role at partial strength, so it stays in the steel ramp in
+   both themes instead of Tailwind's blue-grey. */
 ::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgba(156, 163, 175, 0.5);
-  /* gray-400/50 */
+  background: color-mix(in srgb, var(--color-fg-muted) 45%, transparent);
   transition: background 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(107, 114, 128, 0.8);
-  /* gray-500/80 */
+  background: color-mix(in srgb, var(--color-fg-muted) 75%, transparent);
 }
 
 ::-webkit-scrollbar-corner {
   background: transparent;
-}
-
-html.dark ::-webkit-scrollbar-thumb {
-  background: rgba(75, 85, 99, 0.6);
-  /* gray-600/60 */
-}
-
-html.dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(107, 114, 128, 0.9);
-  /* gray-500/90 */
 }
 
 @keyframes fadeIn {
@@ -352,60 +345,3 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 }
 
 /* Ripple effect for buttons */
-@keyframes ripple-expand {
-  0% {
-    transform: scale(0);
-    opacity: 0.4;
-  }
-  100% {
-    transform: scale(4);
-    opacity: 0;
-  }
-}
-
-.ripple-container {
-  position: relative;
-  overflow: hidden;
-}
-
-/* NOT scoped under .ripple-container: useGlobalRipple spawns this span into
-   any .primary-button (which provides its own relative/overflow clip). If the
-   selector doesn't match, the span stays a static ~200px block that inflates
-   the button and never fires animationend, so it is never cleaned up. */
-.ripple-effect {
-  position: absolute;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.35);
-  pointer-events: none;
-  animation: ripple-expand 0.6s ease-out forwards;
-}
-
-/* Drop zone glow pulse */
-@keyframes drop-zone-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.2);
-  }
-  50% {
-    box-shadow: 0 0 15px 5px rgba(99, 102, 241, 0.15);
-  }
-}
-
-/* Floating particles */
-@keyframes float-particle {
-  0% {
-    transform: translateY(0) translateX(0) scale(0);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.6;
-    transform: translateY(-10vh) translateX(5px) scale(1);
-  }
-  90% {
-    opacity: 0.3;
-  }
-  100% {
-    transform: translateY(-80vh) translateX(-10px) scale(0.3);
-    opacity: 0;
-  }
-}

@@ -1,11 +1,11 @@
-import { expect, test } from './fixtures';
+import { expect, mockScryfall, stubCard, test } from './fixtures';
 import type { Page } from '@playwright/test';
 
 /** Puts one card in the deck and opens the deck tab. */
 async function withOneCardDeck(page: Page) {
   await page.goto('/');
   await page.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
   await page.getByRole('button', { name: /^Add .+ to / }).click();
   await page.getByRole('button', { name: 'My Decks' }).click();
 }
@@ -77,4 +77,48 @@ test.describe('keyboard access', () => {
       await expect(simulator).toBeHidden({ timeout: 1000 });
     }).toPass({ timeout: 10_000 });
   });
+
+  // Skip link, arrows, Enter, + and −: a search and its deck without a mouse.
+  test('the search results are walked with the arrows and add to the deck with + and −', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 1440, height: 900 });
+    await mockScryfall(appPage, [stubCard(), stubCard({ name: 'Shock' }), stubCard({ name: 'Fireblast' })]);
+    await appPage.goto('/');
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('r');
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+    const shock = appPage.getByRole('button', { name: 'Shock', exact: true });
+    await expect(shock).toBeVisible();
+
+    const skip = appPage.getByRole('button', { name: /^Skip to the cards/ });
+    await skip.focus();
+    await expect(skip).toBeVisible();
+    await appPage.keyboard.press('Enter');
+    await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeFocused();
+
+    await appPage.keyboard.press('ArrowRight');
+    await expect(shock).toBeFocused();
+    await appPage.keyboard.press('+');
+    await appPage.keyboard.press('+');
+    const inDeck = appPage.locator('.card-add-stepper');
+    await expect(inDeck).toContainText('2');
+    await appPage.keyboard.press('-');
+    await expect(inDeck).toContainText('1');
+    await expect(shock).toBeFocused();
+
+    await appPage.keyboard.press('Enter');
+    await expect(appPage.getByRole('dialog', { name: /Shock/ })).toBeVisible();
+  });
+});
+
+test("a card's sheet walks the results it was opened from", async ({ appPage }) => {
+  await mockScryfall(appPage, [stubCard({ name: 'Lightning Bolt' }), stubCard({ name: 'Goblin Guide' })]);
+  await appPage.goto('/');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('red');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+  await appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).click();
+
+  const sheet = appPage.getByRole('dialog');
+  await expect(sheet.getByText('1 of 2').filter({ visible: true })).toBeVisible();
+  await appPage.keyboard.press('ArrowRight');
+  await expect(sheet.getByRole('heading', { name: 'Goblin Guide' }).first()).toBeVisible();
+  await expect(sheet.getByText('2 of 2').filter({ visible: true })).toBeVisible();
 });
