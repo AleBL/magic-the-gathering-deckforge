@@ -213,25 +213,35 @@ function DeckList({
         ) : visibleDecks.length === 0 ? (
           <p className="py-6 text-center text-sm text-fg-muted">{t('deck.noDecksMatch')}</p>
         ) : (
-          visibleDecks.map((deck) => (
-            <DeckListItem
-              key={deck.id}
-              deck={deck}
-              isSelected={selectedDeckId === deck.id}
-              isEditing={editingDeckId === deck.id}
-              onSelect={onSelectDeck}
-              onActivate={onActivateDeck}
-              onEdit={onEditDeck}
-              onExport={onExportDeck}
-              onDuplicate={onDuplicateDeck}
-              onNewFrom={onNewFromDeck}
-              onDelete={onDeleteDeck}
-              onChangeCover={onChangeCover}
-              onCompare={decks.length > 1 ? onCompareDeck : undefined}
-              onEditTags={onEditDeckTags}
-              variant={layout === 'grid' ? 'cover' : 'entry'}
-            />
-          ))
+          visibleDecks.map((deck) => {
+            const item = (
+              <DeckListItem
+                key={deck.id}
+                deck={deck}
+                isSelected={selectedDeckId === deck.id}
+                isEditing={editingDeckId === deck.id}
+                onSelect={onSelectDeck}
+                onActivate={onActivateDeck}
+                onEdit={onEditDeck}
+                onExport={onExportDeck}
+                onDuplicate={onDuplicateDeck}
+                onNewFrom={onNewFromDeck}
+                onDelete={onDeleteDeck}
+                onChangeCover={onChangeCover}
+                onCompare={decks.length > 1 ? onCompareDeck : undefined}
+                onEditTags={onEditDeckTags}
+                variant={layout === 'grid' ? 'cover' : 'entry'}
+              />
+            );
+            // The pages under a book's cover, seen as it opens (.deck-book).
+            return layout === 'grid' ? (
+              <div key={deck.id} className="deck-book">
+                {item}
+              </div>
+            ) : (
+              item
+            );
+          })
         )}
       </div>
     </div>

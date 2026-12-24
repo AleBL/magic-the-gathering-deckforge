@@ -461,6 +461,48 @@ html:not([data-visual-effects='off']) .card-arrives img[data-settles][data-loade
   }
 }
 
+/* A book opens a little under the pointer: the board turns on its spine over the pages. The hover
+   is the book's place on the shelf, which does not move. */
+.deck-book {
+  @apply relative;
+  perspective: 2200px;
+}
+
+.deck-book::before {
+  content: '';
+  position: absolute;
+  inset: 5px 4px 5px 8px;
+  border-radius: 2px 5px 5px 2px;
+  border: 1px solid var(--color-gilt);
+  background: var(--color-surface-1);
+}
+
+.deck-book > .deck-box-cover {
+  transform-origin: left center;
+  transition: transform 380ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .deck-book:is(:hover, :focus-within) > .deck-box-cover {
+    transform: rotateY(-26deg);
+  }
+}
+
+/* The cover's art drifts behind the page as it scrolls. */
+@supports (animation-timeline: scroll()) {
+  .deck-header-art img {
+    animation: artDrift linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 220px;
+  }
+}
+
+@keyframes artDrift {
+  to {
+    transform: scale(1.05) translateY(44px);
+  }
+}
+
 /* How much of a set is here, drawn as the page opens. */
 .set-entry-text .set-completion > span {
   transform-origin: left;
@@ -473,7 +515,8 @@ html:not([data-visual-effects='off']) .card-arrives img[data-settles][data-loade
   }
 }
 
-html[data-visual-effects='off'] :is(.turn-ribbon, .playtest-fan-slot > *, .set-completion > span) {
+html[data-visual-effects='off']
+  :is(.turn-ribbon, .playtest-fan-slot > *, .deck-header-art img, .set-completion > span) {
   animation: none;
 }
 
@@ -481,8 +524,20 @@ html[data-visual-effects='off'] .turn-ribbon {
   display: none;
 }
 
+html[data-visual-effects='off'] .deck-book > .deck-box-cover {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .turn-ribbon {
     display: none;
+  }
+
+  .deck-header-art img {
+    animation: none;
+  }
+
+  .deck-book:is(:hover, :focus-within) > .deck-box-cover {
+    transform: none;
   }
 }

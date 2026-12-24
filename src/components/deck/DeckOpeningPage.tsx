@@ -73,7 +73,7 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
               const art = resolveDeckCoverArt(deck);
               const format = deck.format || DeckFormatType.FREEFORM;
               return (
-                <li key={deck.id}>
+                <li key={deck.id} className="deck-book">
                   <button
                     type="button"
                     className="deck-box deck-box-cover deck-opening-tile"
