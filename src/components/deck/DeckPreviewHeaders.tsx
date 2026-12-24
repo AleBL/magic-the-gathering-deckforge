@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuPencil } from 'react-icons/lu';
 import { useDeckStore } from '../../store/useDeckStore';
@@ -26,6 +26,8 @@ interface SavedDeckHeaderProps {
   isValid: boolean;
   /** Over the analysis and the notes the identity is one line, without the art. */
   compact?: boolean;
+  /** What is wrong with the deck and what is missing from the collection, beside the art. */
+  notices?: ReactNode;
 }
 
 /**
@@ -34,7 +36,7 @@ interface SavedDeckHeaderProps {
  * cards all change in the editor behind the one Edit button. A pencil that opened a name/format
  * dialog sat beside that button, two ways to "edit" one deck.
  */
-export function SavedDeckHeader({ deck, isValid, compact = false }: SavedDeckHeaderProps) {
+export function SavedDeckHeader({ deck, isValid, compact = false, notices }: SavedDeckHeaderProps) {
   const { t } = useTranslation();
   const cover = compact ? undefined : resolveDeckCoverArt(deck);
   const size = requiredDeckSize(deck.format);
@@ -60,6 +62,7 @@ export function SavedDeckHeader({ deck, isValid, compact = false }: SavedDeckHea
               : t('deck.cardCount', { count: deck.cards.length })}
           </span>
         </div>
+        {notices}
       </div>
     </>
   );

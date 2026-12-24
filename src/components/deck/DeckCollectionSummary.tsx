@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { LuChevronDown, LuCircleCheck, LuPackageOpen, LuX } from 'react-icons/lu';
@@ -6,6 +6,7 @@ import { db } from '../../db/database';
 import { Card } from '../../types/Card';
 import { CollectionEntry } from '../../types/Collection';
 import { computeDeckCollectionGap, formatCurrency } from '../../utils/collectionMath';
+import { useNoteList } from '../../hooks/useNoteList';
 import { useCollectionSettings } from '../../store/useCollectionSettings';
 
 interface DeckCollectionSummaryProps {
@@ -25,7 +26,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
   const showDeckGap = useCollectionSettings((state) => state.showDeckGap);
   const setShowDeckGap = useCollectionSettings((state) => state.setShowDeckGap);
   const entries = useLiveQuery(() => db.collection.toArray(), []) ?? NO_ENTRIES;
-  const [expanded, setExpanded] = useState(false);
+  const { noteRef, isOpen: expanded, toggle, listTabIndex } = useNoteList<HTMLDivElement>();
 
   const gap = useMemo(() => computeDeckCollectionGap(cards, entries, currency), [cards, entries, currency]);
 
@@ -38,7 +39,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
   const missingRows = gap.rows.filter((row) => row.missing > 0);
 
   return (
-    <div className="deck-collection-summary">
+    <div ref={noteRef} className="deck-collection-summary">
       <div className="flex items-center gap-2 max-sm:flex-wrap">
         {complete ? (
           <LuCircleCheck className="text-success shrink-0" />
@@ -59,6 +60,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
               <span className="deck-gap-short sm:hidden">
                 {t('collection.deckMissingShort', { count: gap.missingCopies })}
               </span>
+              <span className="deck-gap-value">~{formatCurrency(gap.missingValue, currency)}</span>
             </>
           )}
         </span>
@@ -70,7 +72,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
         {!complete && missingRows.length > 0 ? (
           <button
             type="button"
-            onClick={() => setExpanded((prev) => !prev)}
+            onClick={toggle}
             aria-expanded={expanded}
             className="ml-auto relative touch-hitarea flex shrink-0 items-center gap-1 text-xs font-semibold text-warning hover:underline max-sm:min-h-11 max-sm:pl-2"
           >
@@ -92,7 +94,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
       </div>
 
       {expanded && !complete ? (
-        <ul className="mt-2 pt-2 border-t border-line flex flex-col gap-1">
+        <ul tabIndex={listTabIndex} className="mt-2 pt-2 border-t border-line flex flex-col gap-1">
           {missingRows.map((row) => (
             <li key={row.name} className="flex items-center justify-between text-xs text-fg-secondary">
               <span className="truncate">

@@ -12,7 +12,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useTokenHandlers } from '../../hooks/useTokenHandlers';
 import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingAction';
 import EmptyState from '../ui/EmptyState';
-import DeckValidationBadge from './DeckValidationBadge';
+import { DeckNotices } from './DeckNotices';
 import DeckFloatingPreview from '../deck/DeckFloatingPreview';
 import DeckActionBar from '../deck/DeckActionBar';
 import DeckNotesEditor from '../deck/DeckNotesEditor';
@@ -21,7 +21,6 @@ import { SavedDeckHeader, WorkingDeckHeader } from '../deck/DeckPreviewHeaders';
 import { DeckDisplayOptions } from '../deck/DeckDisplayOptions';
 import { DeckViewSwitch } from '../deck/DeckViewSwitch';
 import { DeckStatsFilteredCards } from '../deck/DeckStatsFilteredCards';
-import { DeckCollectionSummary } from '../deck/DeckCollectionSummary';
 import CardDetailModal from '../card/CardDetailModal';
 import DeckPreviewOverlays from './DeckPreviewOverlays';
 import { createPortal } from 'react-dom';
@@ -335,13 +334,26 @@ function DeckPreview({
     />
   );
 
+  const notices = {
+    isShown: showSummary && !isFolded,
+    deck: selectedDeck,
+    cards: deckCards,
+    validation,
+    formatKey: deckFormat
+  };
+
   return (
     <DeckPreviewShell
       layout={isEditing ? 'editing' : 'inline'}
       compact={isFolded}
       header={
         selectedDeck ? (
-          <SavedDeckHeader deck={selectedDeck} isValid={validation.isValid} compact={isFolded} />
+          <SavedDeckHeader
+            deck={selectedDeck}
+            isValid={validation.isValid}
+            compact={isFolded}
+            notices={<DeckNotices slot="header" {...notices} />}
+          />
         ) : (
           <WorkingDeckHeader
             isEditing={Boolean(editingDeckId)}
@@ -396,12 +408,7 @@ function DeckPreview({
         ) : null
       }
     >
-      {showSummary && !isFolded ? (
-        <div className="deck-notices">
-          <DeckValidationBadge validation={validation} formatKey={deckFormat} hideWhenValid={Boolean(selectedDeck)} />
-          <DeckCollectionSummary cards={deckCards} />
-        </div>
-      ) : null}
+      <DeckNotices slot="page" {...notices} />
 
       {/* While building, the curve and the counts stay above the list. */}
       {analysisInPane && activeCards.length > 0 ? <DeckCurveStrip cards={activeCards} /> : null}

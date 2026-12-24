@@ -135,3 +135,49 @@ for (const viewport of [
     expect(strip).toBeLessThan(140);
   });
 }
+
+// The notes stand in the cover's header; opened, a list drops over the page and closes as a menu does.
+test('the notes in the cover open one list at a time, closed by Escape or a press outside', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await seedDecks(appPage, ['Burn', 'Elves'], [card('bolt', 'Lightning Bolt'), card('guide', 'Goblin Guide')]);
+  await appPage.evaluate(async () => {
+    const request = indexedDB.open('MagicDecksDB');
+    const database: IDBDatabase = await new Promise((resolve) => (request.onsuccess = () => resolve(request.result)));
+    const store = database.transaction('decks', 'readwrite').objectStore('decks');
+    const all: IDBRequest<{ format: string }[]> = store.getAll();
+    await new Promise((resolve) => (all.onsuccess = resolve));
+    await Promise.all(
+      all.result.map((deck) => new Promise((resolve) => (store.put({ ...deck, format: 'modern' }).onsuccess = resolve)))
+    );
+  });
+  await appPage.reload();
+  await appPage.getByRole('button', { name: /Burn/ }).first().click();
+
+  const notes = appPage.locator('.deck-header-id .deck-notices');
+  const headerHeight = () =>
+    appPage
+      .locator('.panel-header-sticky')
+      .first()
+      .evaluate((header) => header.clientHeight);
+  const lists = notes.locator('ul');
+  const closedHeight = await headerHeight();
+  const triggers = notes.getByRole('button', { expanded: false });
+  await triggers.last().click();
+  await expect(lists).toHaveCount(1);
+  expect(await headerHeight()).toBe(closedHeight);
+  await triggers.first().click();
+  await expect(lists).toHaveCount(1);
+
+  await appPage.keyboard.press('Escape');
+  await expect(lists).toHaveCount(0);
+  await expect(appPage.locator(HEADER)).toBeVisible();
+
+  await triggers.first().click();
+  await appPage.mouse.click(1000, 700);
+  await expect(lists).toHaveCount(0);
+
+  await triggers.first().click();
+  await appPage.getByRole('button', { name: /Elves/ }).first().click();
+  await expect(lists).toHaveCount(0);
+});

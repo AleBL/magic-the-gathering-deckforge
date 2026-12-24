@@ -567,6 +567,69 @@
   }
 }
 
+/* ─── The deck's notes in the cover's header, under the name ─── */
+
+/* The cost to complete the deck, only where the note stands in a wide header. */
+.deck-gap-value {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .deck-preview-section:has(.deck-header-art) {
+    --head-h: 262px;
+
+    .deck-header-id .deck-notices {
+      @apply mt-2 mb-0 flex-col gap-0 border-b-0 pb-0;
+      container-type: normal;
+    }
+
+    .deck-notices > *,
+    .deck-notices > .deck-collection-summary:not(:only-child) {
+      @apply relative flex-none self-start border-0 p-0;
+    }
+
+    .deck-notices .validation-badge-header,
+    .deck-notices .deck-collection-summary > :first-child {
+      @apply mb-0 min-h-7 gap-1.5 px-0 py-0;
+    }
+
+    .deck-notices :is(.deck-gap-long, .deck-gap-owned) {
+      display: none;
+    }
+
+    .deck-notices .deck-gap-short {
+      display: inline;
+    }
+
+    .deck-notices .deck-collection-summary {
+      @apply whitespace-nowrap;
+    }
+
+    @media (min-width: 1400px) {
+      .deck-notices .deck-gap-value {
+        @apply ml-1.5 inline font-normal text-gilt tabular-nums;
+      }
+    }
+
+    .deck-notices button[aria-expanded] {
+      @apply ml-1;
+    }
+
+    /* Opened, a note's list drops over the page: the header keeps its height. */
+    .deck-notices ul {
+      @apply absolute top-full left-0 z-30 mt-1 max-h-[min(50vh,22rem)] w-[26rem] max-w-[80vw] overflow-y-auto rounded-lg border border-line-strong bg-surface-1 p-3 shadow-lg;
+    }
+
+    .deck-notices > .alert-banner ul {
+      @apply pl-8;
+    }
+
+    [data-stuck] .deck-notices {
+      display: none;
+    }
+  }
+}
+
 /* ─── The editor's header: the cover beside the name, and a press on it changes it ─── */
 
 .panel-header-editing:has(.deck-edit-cover) {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { LuChevronDown, LuChevronUp, LuCircleCheck, LuTriangleAlert } from 'react-icons/lu';
+import { useNoteList } from '../../hooks/useNoteList';
 import { ValidationResult, ValidationError } from '../../utils/deckValidator';
 import { formatLabelKey } from '../../utils/formatLabel';
 
@@ -28,7 +29,7 @@ function shortReason({ key, params }: ValidationError, t: TFunction): string {
 /** The open deck's verdict and its problems. A library row shows the same verdict as a FormatChip. */
 function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: DeckValidationBadgeProps) {
   const { t } = useTranslation();
-  const [isExpanded, setIsExpanded] = useState(false);
+  const { noteRef, isOpen: isExpanded, toggle, listTabIndex } = useNoteList<HTMLDivElement>();
 
   const hasErrors = validation.errors.length > 0;
   const format = t(formatLabelKey(formatKey));
@@ -52,10 +53,13 @@ function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: D
   }
 
   return (
-    <div className={`alert-banner ${validation.isValid ? 'alert-banner-success' : 'alert-banner-danger'}`}>
+    <div
+      ref={noteRef}
+      className={`alert-banner ${validation.isValid ? 'alert-banner-success' : 'alert-banner-danger'}`}
+    >
       <button
         type="button"
-        onClick={() => hasErrors && setIsExpanded(!isExpanded)}
+        onClick={() => hasErrors && toggle()}
         className={`validation-badge-header select-none flex justify-between items-center gap-3 w-full text-left p-1 rounded ${hasErrors ? 'cursor-pointer hover:bg-surface-2 transition-colors duration-150' : ''}`}
         aria-expanded={hasErrors ? isExpanded : undefined}
         disabled={!hasErrors}
@@ -90,7 +94,7 @@ function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: D
       </button>
 
       {hasErrors && isExpanded ? (
-        <ul className="mt-2 space-y-1 text-sm border-t border-line pt-2 list-disc pl-5">
+        <ul tabIndex={listTabIndex} className="mt-2 space-y-1 text-sm border-t border-line pt-2 list-disc pl-5">
           {validation.errors.map((err: ValidationError, i: number) => (
             <li key={i} className="text-fg-secondary">
               {t(`validation.${err.key}`, err.params) as string}
