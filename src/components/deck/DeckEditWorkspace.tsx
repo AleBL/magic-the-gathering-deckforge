@@ -71,11 +71,14 @@ export default function DeckEditWorkspace({ search, deck, onDropCard, hasCards }
         <div className="deck-edit-mobile-tabs">
           <button
             type="button"
-            onClick={() => setMobileView('search')}
-            aria-pressed={mobileView === 'search'}
-            className={`deck-edit-mobile-tab ${mobileView === 'search' ? 'deck-edit-mobile-tab-active' : ''}`}
+            onClick={() => {
+              setMobileView('search');
+              setLeftView('search');
+            }}
+            aria-pressed={mobileView === 'search' && leftView === 'search'}
+            className={`deck-edit-mobile-tab ${mobileView === 'search' && leftView === 'search' ? 'deck-edit-mobile-tab-active' : ''}`}
           >
-            <LuSearch className="text-xs" /> {t('search.searchButton')}
+            <LuSearch className="text-xs" aria-hidden="true" /> {t('search.searchButton')}
           </button>
           <button
             type="button"
@@ -83,8 +86,30 @@ export default function DeckEditWorkspace({ search, deck, onDropCard, hasCards }
             aria-pressed={mobileView === 'deck'}
             className={`deck-edit-mobile-tab ${mobileView === 'deck' ? 'deck-edit-mobile-tab-active' : ''}`}
           >
-            <LuLayers className="text-xs" /> {t('deck.currentDeck')}
+            <LuLayers className="text-xs" aria-hidden="true" /> {t('deck.editorDeckTab')}
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileView('search');
+              setLeftView('analysis');
+            }}
+            aria-pressed={mobileView === 'search' && leftView === 'analysis'}
+            className={`deck-edit-mobile-tab ${mobileView === 'search' && leftView === 'analysis' ? 'deck-edit-mobile-tab-active' : ''}`}
+          >
+            <LuChartColumn className="text-xs" aria-hidden="true" /> {t('deck.tabAnalysis')}
+          </button>
+          {hasCards ? (
+            <button
+              type="button"
+              onClick={() => dispatchPendingAction('open-suggestions')}
+              className="deck-edit-mobile-tab px-3.5"
+              title={t('deck.suggestionsTitle')}
+              aria-label={t('common.suggestions')}
+            >
+              <LuWandSparkles aria-hidden="true" />
+            </button>
+          ) : null}
           {/* In reach from both pages; a phone has it in the page menu. */}
           <FinishEditingButton className="max-sm:hidden" />
         </div>

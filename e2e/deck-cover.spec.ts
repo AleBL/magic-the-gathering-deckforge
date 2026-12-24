@@ -69,7 +69,7 @@ test('the image exported from the editor carries the chosen cover', async ({ app
   );
   await openBurn(appPage);
   await appPage.getByRole('button', { name: 'Edit', exact: true }).first().click();
-  await appPage.getByRole('button', { name: 'Current deck' }).click();
+  await appPage.getByRole('button', { name: 'Deck', exact: true }).click();
   await appPage.getByRole('button', { name: 'Set cover' }).click();
   await chooseGoblinGuide(appPage);
 

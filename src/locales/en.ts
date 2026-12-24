@@ -259,6 +259,7 @@ const en = {
       xlarge: 'Extra large'
     },
     deck: {
+      editorDeckTab: 'Deck',
       countOf: '{{count}} of {{size}}',
       importOpenFile: 'Open file',
       importSample: 'Use a sample',

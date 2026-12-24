@@ -262,6 +262,7 @@ const es = {
       xlarge: 'Extra grande'
     },
     deck: {
+      editorDeckTab: 'Mazo',
       countOf: '{{count}} de {{size}}',
       importOpenFile: 'Abrir archivo',
       importSample: 'Usar un ejemplo',

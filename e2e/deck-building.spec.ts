@@ -131,7 +131,7 @@ test('an empty deck on a phone leads back to the search', async ({ appPage }) =>
   await appPage.getByRole('button', { name: 'My Decks' }).click();
   await appPage.getByRole('button', { name: 'New deck' }).first().click();
   await appPage.getByRole('dialog', { name: 'New deck' }).getByRole('button', { name: 'Create deck' }).click();
-  await appPage.getByRole('button', { name: 'Current deck' }).click();
+  await appPage.getByRole('button', { name: 'Deck', exact: true }).click();
 
   const deckPane = appPage.getByRole('region', { name: 'Current deck' });
   await deckPane.getByRole('button', { name: 'Search cards' }).click();

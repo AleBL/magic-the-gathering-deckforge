@@ -260,7 +260,7 @@ test('the saved note is not covered in the phone editor', async ({ appPage }) =>
     .first()
     .click();
   await appPage.getByRole('button', { name: 'Meus Decks' }).click();
-  await appPage.getByRole('button', { name: 'Deck atual' }).click();
+  await appPage.getByRole('button', { name: 'Deck', exact: true }).click();
 
   const header = appPage.locator('.panel-header-editing');
   await expect(header.getByText('Salvo', { exact: true })).toBeVisible();
@@ -296,4 +296,26 @@ test('the page tabs stay on one line, inside the window, at 720px', async ({ app
     expect(box.y, name).toBeGreaterThanOrEqual(0);
     expect(box.height, name).toBeLessThan(56);
   }
+});
+
+// The search and the analysis had a row of their own under the pages' row.
+test('the phone editor has its three pages on one row', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  await appPage.goto('/');
+  await appPage
+    .getByRole('button', { name: /^Add .+ to / })
+    .first()
+    .click();
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+
+  const pages = appPage.locator('.deck-edit-mobile-tabs [aria-pressed]');
+  await expect(pages).toHaveCount(3);
+  const tops = await pages.evaluateAll((all) => all.map((page) => Math.round(page.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+
+  await pages.nth(2).click();
+  await expect(pages.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await expect(appPage.getByRole('combobox', { name: 'Parts of the analysis' })).toBeVisible();
+  await pages.nth(0).click();
+  await expect(appPage.getByRole('combobox', { name: 'Search cards...' })).toBeVisible();
 });

@@ -239,7 +239,11 @@
      wins over this class's own `display:grid` at >=lg regardless of CSS order.
      Two panes start at lg: at 820 they left the search field its icon alone and the
      commander row "Atraxa, Prae…", so a tablet gets the phone's switch, full width. */
-  @apply grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto] lg:hidden;
+  @apply flex gap-2 lg:hidden;
+}
+
+.deck-edit-mobile-tabs > [aria-pressed] {
+  @apply min-w-0 flex-1;
 }
 
 .deck-edit-mobile-tab {
@@ -1058,9 +1062,9 @@ body {
 }
 
 /* The editor's left page: the search or the deck's analysis (a SegmentedControl), beside the deck
-   it describes, and the suggestions at the end of the row. */
+   it describes, and the suggestions at the end of the row. Below lg they are tabs of their own. */
 .deck-edit-left-row {
-  @apply mx-4 mt-3 mb-1 flex items-center justify-between gap-3 sm:mx-6;
+  @apply mx-4 mt-3 mb-1 flex items-center justify-between gap-3 max-lg:hidden sm:mx-6;
 }
 
 .deck-edit-analysis {
