@@ -2460,3 +2460,12 @@ html[data-visual-effects='off'] .life-starts {
 .flying-card {
   @apply pointer-events-none fixed z-[var(--z-toast)] m-0 rounded-[4.75%/3.4%] object-cover;
 }
+
+/* Whether the sample hand is one to keep, judged by its lands. */
+.hand-verdict {
+  @apply mt-1 flex flex-wrap items-center gap-x-2 text-sm text-fg-secondary;
+}
+
+.hand-verdict strong {
+  @apply font-semibold text-fg;
+}

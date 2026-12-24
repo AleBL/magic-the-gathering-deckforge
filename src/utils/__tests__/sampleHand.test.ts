@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canDraw, handSize, libraryOf, newHand, shuffled, visibleCards } from '../sampleHand';
+import { canDraw, handSize, judgeHand, libraryOf, newHand, shuffled, visibleCards } from '../sampleHand';
 import type { Card } from '../../types/Card';
 
 const card = (name: string, extra: Partial<Card> = {}) => ({ id: name, name, ...extra }) as Card;
@@ -33,5 +33,23 @@ describe('sampleHand', () => {
     const hand = { ...newHand(deck(8)), drawn: 1 };
     expect(visibleCards(hand)).toHaveLength(8);
     expect(canDraw(hand)).toBe(false);
+  });
+});
+
+describe('judgeHand', () => {
+  it('keeps two to five lands of seven, and names what is wrong otherwise', () => {
+    expect([0, 1, 2, 5, 6, 7].map((lands) => judgeHand(lands, 7))).toEqual([
+      'few',
+      'few',
+      'keep',
+      'keep',
+      'many',
+      'many'
+    ]);
+  });
+
+  it('asks for two spells in a smaller hand', () => {
+    expect(judgeHand(3, 5)).toBe('keep');
+    expect(judgeHand(4, 5)).toBe('many');
   });
 });

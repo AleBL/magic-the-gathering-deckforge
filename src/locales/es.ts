@@ -755,6 +755,12 @@ const es = {
       wastes: 'Yermos'
     },
     stats: {
+      handVerdict: {
+        keep: 'Se puede conservar',
+        few: 'Pocas tierras: piensa en el mulligan',
+        many: 'Demasiadas tierras: piensa en el mulligan'
+      },
+      handOf: 'en {{count}} cartas',
       barHint: 'Haz clic en una barra o en un color para ver sus cartas.',
       chapters: 'Partes del análisis',
       chapterDoctor: 'Diagnóstico',
@@ -764,7 +770,6 @@ const es = {
       chapterGames: 'Partidas',
       chapterCost: 'Precio y rareza',
       sampleHand: 'Mano de prueba',
-      sampleHandSummary: '{{cards}} cartas, {{lands}} tierras',
       sampleHandDrawn_one: '+{{count}} robada',
       sampleHandDrawn_other: '+{{count}} robadas',
       newHand: 'Nueva mano',

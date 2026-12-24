@@ -30,6 +30,7 @@ test.describe('sample hand', () => {
 
     await appPage.getByRole('button', { name: 'Draw a card' }).click();
     await expect(hand.getByRole('listitem')).toHaveCount(7);
-    await expect(appPage.getByText(/6 cards, 0 lands \+1 drawn/)).toBeVisible();
+    await expect(appPage.getByText('Too few lands: consider a mulligan')).toBeVisible();
+    await expect(appPage.getByText('0 lands in 6 cards +1 drawn')).toBeVisible();
   });
 });

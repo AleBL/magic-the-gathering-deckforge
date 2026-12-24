@@ -1,10 +1,18 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPlus, LuRefreshCw, LuUndo2 } from 'react-icons/lu';
+import { LuCircleCheck, LuPlus, LuRefreshCw, LuTriangleAlert, LuUndo2 } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { isLandCard } from '../../utils/cardTypePredicates';
 import { getCardItemImageUrl } from '../card/cardItemImage';
-import { canDraw, handSize, libraryOf, newHand, OPENING_HAND_SIZE, visibleCards } from '../../utils/sampleHand';
+import {
+  canDraw,
+  handSize,
+  judgeHand,
+  libraryOf,
+  newHand,
+  OPENING_HAND_SIZE,
+  visibleCards
+} from '../../utils/sampleHand';
 
 interface SampleHandPanelProps {
   currentDeck: Card[];
@@ -38,14 +46,24 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
   const cards = visibleCards(hand);
   const lands = cards.slice(0, handSize(hand)).filter((card) => isLandCard(card)).length;
 
+  const verdict = judgeHand(lands, handSize(hand));
+
   return (
     <section className="md:col-span-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="rule-heading font-display">{t('stats.sampleHand')}</h3>
-          <p className="text-xs text-fg-muted" aria-live="polite">
-            {t('stats.sampleHandSummary', { cards: handSize(hand), lands })}
-            {hand.drawn > 0 ? ` ${t('stats.sampleHandDrawn', { count: hand.drawn })}` : ''}
+          <p className="hand-verdict" aria-live="polite">
+            {verdict === 'keep' ? (
+              <LuCircleCheck className="text-success" aria-hidden="true" />
+            ) : (
+              <LuTriangleAlert className="text-warning" aria-hidden="true" />
+            )}
+            <strong>{t(`stats.handVerdict.${verdict}`)}</strong>
+            <span>
+              {t('playtest.openingHandLands', { count: lands })} {t('stats.handOf', { count: handSize(hand) })}
+              {hand.drawn > 0 ? ` ${t('stats.sampleHandDrawn', { count: hand.drawn })}` : ''}
+            </span>
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -747,6 +747,12 @@ const en = {
       wastes: 'Wastes'
     },
     stats: {
+      handVerdict: {
+        keep: 'Worth keeping',
+        few: 'Too few lands: consider a mulligan',
+        many: 'Too many lands: consider a mulligan'
+      },
+      handOf: 'in {{count}} cards',
       barHint: 'Click a bar or a color to see its cards.',
       chapters: 'Parts of the analysis',
       chapterDoctor: 'Diagnosis',
@@ -756,7 +762,6 @@ const en = {
       chapterGames: 'Games',
       chapterCost: 'Price and rarity',
       sampleHand: 'Sample hand',
-      sampleHandSummary: '{{cards}} cards, {{lands}} lands',
       sampleHandDrawn_one: '+{{count}} drawn',
       sampleHandDrawn_other: '+{{count}} drawn',
       newHand: 'New hand',

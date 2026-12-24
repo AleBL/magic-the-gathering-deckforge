@@ -752,6 +752,12 @@ const pt = {
       wastes: 'Ermo'
     },
     stats: {
+      handVerdict: {
+        keep: 'Dá para ficar',
+        few: 'Poucos terrenos: pense no mulligan',
+        many: 'Terrenos demais: pense no mulligan'
+      },
+      handOf: 'em {{count}} cartas',
       barHint: 'Clique numa barra ou numa cor para ver as cartas dela.',
       chapters: 'Partes da análise',
       chapterDoctor: 'Diagnóstico',
@@ -761,7 +767,6 @@ const pt = {
       chapterGames: 'Partidas',
       chapterCost: 'Preço e raridade',
       sampleHand: 'Mão de teste',
-      sampleHandSummary: '{{cards}} cartas, {{lands}} terrenos',
       sampleHandDrawn_one: '+{{count}} comprada',
       sampleHandDrawn_other: '+{{count}} compradas',
       newHand: 'Nova mão',
