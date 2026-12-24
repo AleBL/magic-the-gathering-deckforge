@@ -333,6 +333,12 @@ noted, each off under `html[data-visual-effects='off']` and with reduced motion:
 | `themeCross` (`data-travel="theme"`)                 | The page crosses to the other theme (320ms)                              |
 | `dealCard`                                           | A sample hand dealt card by card (240ms, 45ms apart)                     |
 | `.flying-card` (`utils/flyToDeck.ts`)                | An added card flies to "Adding to" (380ms)                               |
+| `.turn-ribbon`                                       | A new turn's name crosses the playtest on a ribbon (1.3s)                |
+| `.playtest-hand-offered` (`dealToHand`)              | The playtest's opening hand is dealt (340ms each)                        |
+| `.card-arrives` (`settlingPicture.ts`)               | A result settles as its picture arrives (320ms)                          |
+| `.deck-book`                                         | A deck's board turns 26° on its spine under the pointer                  |
+| `.deck-header-art img` (`artDrift`)                  | The open deck's art drifts as the page scrolls                           |
+| `.set-entry-text .set-completion` (`setFill`)        | An edition's rule draws to its share (620ms)                             |
 | `useChartMotion` (`chartTheme.ts`)                   | Every chart draws at once (400ms)                                        |
 | `.holo-foil`                                         | A parchment-white band of light follows the pointer on a rare's sheet    |
 | `::view-transition-group(*)` (`utils/travel.ts`)     | A playtest card slides from where it was to where it lands (260ms)       |

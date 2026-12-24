@@ -132,6 +132,11 @@ there are more than two, with "Match system" as the first entry.
   among them the stained-glass header of five cards (5D), the page that turns as a deck opens (9B)
   and "Use as cover" in the card's sheet (8C). Captures and the comparison page in
   `.impeccable/review/tweaks14/`.
+- **Readability and effects, round 20.** Built: 19 changes and 6 effects across the app, with 13A
+  (the cards the mana pays for edged in gilt), 17A (the collection's editions as a shelf of tiles)
+  and 18A (a deck's cover filling a player's plaque). Passed over: dimming the cards the mana does
+  not pay for (13B), an index in columns with every edition open (17B) and the cover as a plate set
+  in the plaque (18B). Captures and the comparison page in `.impeccable/review/tweaks15/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

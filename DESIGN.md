@@ -578,7 +578,8 @@ the size picker (in the filter sheet below `sm`; no longer in the View menu). Ra
 the advanced panel only. From `lg` the name search and those tools are one line. Then the cards. From 1400px the five views are a segmented control in the
 header, with the binder's pockets per page beside it; below, one button opens them.
 
-Spacing runs on an 8px base (`spacing` tokens). Touch targets are at least 44px below `sm`.
+Spacing runs on an 8px base (`spacing` tokens). Touch targets are at least 44px below `sm`, and the
+toolbars' buttons on any touch screen.
 
 ## Elevation & Depth
 
@@ -689,7 +690,7 @@ no toolbar runs above the spread. A **tab on the spine** (gilt-edged, 28 ×
 The **editor** is the same spread from `lg`: the search (or the deck's analysis, by a two-option
 switch, with "Suggestions" at the end of its row) on the darker left page, the deck being edited
 on the right, a 2px gilt spine between them, no framed panels inside. With an empty deck the
-analysis says what it is waiting for and leads back to the search. Below `lg` a "Search | Current deck" switch shows one at a time.
+analysis says what it is waiting for and leads back to the search. Below `lg` one row of tabs, Search, Deck and Analysis, shows one at a time.
 While a deck is edited, the search page opens on a dotted-ruled line naming it, with Done. A card
 added that lands out of the deck page's view is pointed to by a pill at the page's foot
 ("↓ Counterspell", in the list's language, sea-green edge), above any toast; pressed, its row
@@ -702,7 +703,8 @@ A deck is a **bound book**, 3:4 (2:3 on a phone): boards in the cloth of its col
 cloth a colour, gold for several, grey for none, the same in both themes), a ribbed spine, a double
 gilt frame tooled into them, and the cover art set in the board at full colour. Under the art, in
 parchment and bright gilt on the cloth, the name (Cinzel 17px), its colours, size and format tag.
-Pointed at, the art grows 6% inside its frame. With no art, or offline, the board stays plain cloth.
+Pointed at, the art grows 6% inside its frame and the board opens a little (see Motion). A split
+card's two halves share one picture, so a cover or a row shows the first. With no art, or offline, the board stays plain cloth.
 
 Every cover is one card's art, cropped where the deck says. **Set cover** (the deck's menus, and the
 small cover beside the name in the editor) shows the cards' art beside a preview of the three places
@@ -714,7 +716,9 @@ once.
 
 "View all decks" opens a shelf of those books: four across (three from `sm`, two on a phone), the
 more-actions button on the art's corner, the open deck's ringed in sea green (2px, 5px off the
-board). The search and sort stay pinned at the top of the dialog on its own page colour.
+board). The search and sort stay pinned on one row at the top of the dialog, on its own page colour
+over a gilt rule. A deck short of its format's size says how short ("36 of 60") here and in the
+contents.
 
 ### Section heading (signature)
 
@@ -841,14 +845,18 @@ round 44px button at each side of the art.
 The simulator as a printed playmat on the page: the table is the ground parchment, and the
 piles, the battlefield and the hand are zones drawn in a 1.5px dashed gilt line (60%), named in
 rubric Cinzel 16px, with no fill. The hand is held as a fan: each card turns 3.5° and drops a
-little more per step from the middle (both stop growing past the fourth card), the one under
-the pointer or focus rises 18px and straightens; no transition with reduced motion. The top bar
+little more per step from the middle (both stop growing past the fourth card). The one under
+the pointer or focus rises 16px **along its own tilt** and keeps the ground it left: straightened, its
+edge slipped from under the pointer and the card trembled. No transition with reduced motion. The top bar
 sits on a 4px double gilt rule: life in gilt Cinzel Decorative between round − and + buttons,
 the turn in rubric Cinzel, the pile counts in gilt Cinzel; the tools (Log, Shortcuts,
 Scry, Surveil) are labelled 36px parchment buttons with gilt icons, the open log in sea green.
 Over the opening hand the table asks whether to keep it, counting its lands and spells, with
 Mulligan and **Keep hand** (the primary, Next turn stepping down to secondary meanwhile); a card
-played or drawn answers it too. The bottom bar: Next turn as a 44px primary; Draw, Shuffle, Untap all and Summon token joined
+played or drawn answers it too. Once the game runs, the hand's line counts the **mana available**
+(untapped lands and mana artifacts, with the colours they make), and the cards it pays for stand
+12px out of the fan, edged in gilt, and say so to a screen reader. The table does not tap lands by
+itself, so the count follows the reader's own tapping. The bottom bar: Next turn as a 44px primary; Draw, Shuffle, Untap all and Summon token joined
 into one group from `sm` (separate buttons on a phone); Mulligan and Restart quiet on the right.
 Draw, Shuffle and Next turn show their keys (D, S, T) as small keycaps from `sm`, never on touch.
 The game log is a page: a minor heading, each entry in Alegreya 16px on a dotted rule, its time
@@ -859,7 +867,8 @@ the cards chosen in a mulligan take the sea-green edge, not an alert ring. No co
 floating particles, no wash over the table.
 
 The hand's card size follows the window's height from lg (up to 136px wide, 152px at xl), and
-the fan closes up to fit the hand in the width before it scrolls; below xl the log is a drawer.
+the fan closes up to fit the hand in the width before it scrolls; on a phone the opening hand is whole, on
+84px cards. Below xl the log is a drawer.
 The card the mouse rests on opens large beside the pointer. **Every permanent is in sight**: up to
 six share one row as large as the table holds (192px wide at most); a fuller table lays spells over
 lands, a lane taking another row every eight places (a tapped card counts one and a half), and the
@@ -899,11 +908,13 @@ The totals share their line with **+ Add cards** (the primary), which opens the 
 sheet: its label over the field ("e.g. mh3 123"), the hint, example chips that fill the field,
 and a list of this session's adds, each with Undo. On a phone Add stands
 beside the page's name. The tools (filters, name search, set, size) are one row, so the first cards sit about 300px down. The grid names each card and its printing
-with the price under it. The **by-set** view is ruled entries, one per edition (the name in
-Alegreya, the code in Cinzel, no box), each with a gilt rule filled to how much of the set is
-owned ("12 of 280 · 4%", by printing) and a link that searches the missing cards; the most
-complete sets come first once the sizes are known, by name before and offline. The list has the
-collector number and the language, a stepper for the copies and "—" for no price. The
+with the price under it. The **by-set** view is a shelf of tiles, one per edition: the art of its
+dearest card here behind a gilt spine, the name in Alegreya, the code in Cinzel, and a gilt rule
+filled to how much of the set is owned ("12 of 280 · 4%", by printing). A tile opens over the whole
+row with its cards and a link that searches the missing ones, and the tiles after it fill the row it
+left; the most complete sets come first once the sizes are known, by name before and offline. The
+list shows each card's art (52 × 36px), the collector number and the language, a stepper for the
+copies and "—" for no price. The
 **checklist** asks for a set: with one chosen it lists the whole set from Scryfall in collector
 order, the cards still missing unticked ("1 of 384 cards of the set"); with every set it lists the
 collection. The filters choose what is listed, never what counts as owned. Both views run in as
@@ -952,7 +963,10 @@ it. The halves that add and take life have no fill: one painted under half the n
 Their signs are round 52-80px buttons, the commander damage steps 32px. **Draw who starts** passes a
 light over the plaques and leaves "Starts" on one. On a phone three or four
 plaques stand two by two, every total in sight; the poison and commander counters are behind a
-**Counters** button, which names those that are not zero.
+**Counters** button, which names those that are not zero. A player can choose one of the saved
+**decks**: its cover fills the plaque, darkened, under a parchment figure, on the deck's cloth where the
+art does not load; the name, the counters and the choice stand on parchment. The deck stays for the
+next game.
 A tap moves life by one, a press held half a second by five (a `useLongPress`, the same as the
 search's Add). A player's name is a button that renames in place (24 characters at most). Under
 the plaques, on the felt, a folded **History** keeps the latest eight runs ("Ana: 20 → 14 (−6)"),
@@ -960,13 +974,16 @@ newest first, saved with the game.
 
 ### Open deck
 
-The open deck's header is 252px tall for its **cover art**, which soaks into the page: at full
+The open deck's header is 262px tall for its **cover art**, which soaks into the page: at full
 colour in the corner, gone before the words at its left and the tabs under it. The name (36px, two
 lines at most, 20px under 1180px), then its colours, format tag and card count; the actions stand at
 its foot. On a phone (236px) the art runs across the top and the name, on one line, and the tag stand
 under it. The header keeps its height as the cards scroll and only its last strip stays pinned (66px,
 56px on a phone) with the name and the actions, so nothing jumps. Over the analysis and the notes,
-and for a deck without art, it is a plain line with no picture. From xl the three views (**List · Piles · Grid**) are a segmented control in the
+and for a deck without art, it is a plain line with no picture. From `sm` the deck's **notes** (its
+verdict, the missing cards and, from 1400px, what they cost) stand in the header under the name, so
+the cards begin higher; an opened note drops its list over the page, one at a time, closed by Escape
+or a press outside. From xl the three views (**List · Piles · Grid**) are a segmented control in the
 header; below, they are in More. Beside them only Playtest, Edit (the primary) and More, and Close
 as an icon. **More** is in pages, like the settings menu: View, Export ›, Print proxies, Version
 history, Life counter, Manage › (duplicate, new from it, cover, tags, compare), the contents page,
@@ -980,7 +997,7 @@ save state ("Saved") with Playtest and More, which holds the view, the export an
 history. The save state keeps its room while it saves, so the list never jumps. The verdict is its
 first reason ("62 cards short of 100", "Banned: …", the rest behind its arrow); it and the missing cards share the
 next line, the curve and its figures the one after, so the list starts about 410px down at
-1440 × 900. From `sm` to `lg` Done is in the Search / Current deck row, and on a phone in the page
+1440 × 900. From `sm` to `lg` Done is at the end of the row of tabs, and on a phone in the page
 menu, where each note is one line of its own. The list's sections run in two columns once the pane is 56rem wide (a container
 query, so the editor's narrow pane keeps one) and in three from 84rem.
 
@@ -1004,7 +1021,10 @@ bars in full gilt), in plain hairline frames, with axis labels at 14px.
 
 The analysis is in **chapters**: Diagnosis, Sample hand, Curve and colours, Mana base, Games,
 Price and rarity, one at a time under a segmented row of their names, the open one in the
-sea-green tint; on a phone, a chooser. The sample hand is seen whole: two rows that fit the window's height (three across on a phone).
+sea-green tint; on a phone, a chooser. The sample hand is seen whole: two rows that fit the window's height (three across on a phone),
+with a **verdict**: a hand to keep has two to five lands and at least two spells. The **curve** stacks
+creatures under the other spells and marks the average under its axis. The price chapter lists the
+five dearest cards with their art and their share of the deck's price.
 **Games** are logged in a two-column form beside the playout, and a deleted one can be undone. The Deck Doctor
 sets each part of its score against its ideal ("20 lands · ideal about 15 for 36 cards"), with a
 one-line **Why?** under it. In the
@@ -1080,6 +1100,16 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
   meanwhile.
 - **Playtest cards:** a card slides from where it was to where it lands (260ms, a view transition),
   between the hand, the table and the piles; without browser support it is simply there.
+- **Turn:** a new turn's name crosses the table on a parchment ribbon between gilt rules (1.3s). It
+  takes no press.
+- **Opening hand:** the playtest's hand comes from the library card by card (340ms each, 60ms apart).
+- **Search pictures:** a result settles 14px into its place as its picture arrives (320ms); one that
+  fails shows its name at once.
+- **Opening a book:** under the pointer a deck's board turns 26° on its spine over the page's edge
+  (380ms); on a screen with hover only.
+- **Cover drift:** the open deck's art falls behind the page as the cards scroll (44px over the first
+  220px, a scroll timeline; without browser support it stays still).
+- **Edition's rule:** how much of a set is owned draws from the left (620ms).
 - **Foil:** on a rare or mythic card's sheet, a band of parchment-white light (no colour) follows
   the pointer across the card.
 
