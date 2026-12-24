@@ -142,7 +142,7 @@ function DeckList({
           // On the contents page (lg+) the search takes its own line and the sort and the import
           // share the next: beside them it was cut to "Buscar de". Elsewhere they wrap as needed.
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <label className="relative min-w-[10rem] flex-1 lg:basis-full">
+            <label className={`relative min-w-[10rem] flex-1 ${layout === 'column' ? 'lg:basis-full' : ''}`}>
               <span className="sr-only">{t('deck.searchDecks')}</span>
               <LuSearch className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-muted" />
               <input
@@ -153,7 +153,7 @@ function DeckList({
                 className="h-9 w-full rounded-lg border border-line-strong bg-surface-1 pl-8 pr-2 text-sm text-fg placeholder:text-fg-muted"
               />
             </label>
-            <label className="shrink-0 lg:flex-1">
+            <label className={`shrink-0 ${layout === 'column' ? 'lg:flex-1' : ''}`}>
               <span className="sr-only">{t('deck.sortDecks')}</span>
               <select
                 value={sort}

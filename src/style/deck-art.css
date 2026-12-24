@@ -256,6 +256,18 @@
   @apply w-full cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-focus;
 }
 
+/* ─── The all-decks shelf under its search ─────────────────────── */
+
+.deck-list-grid .deck-list-pinned {
+  @apply lg:-mx-4 lg:px-4;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-gilt) 55%, transparent);
+  margin-bottom: 18px;
+}
+
+.deck-list-grid .deck-box {
+  scroll-margin-top: 80px;
+}
+
 /* ─── The cover in the contents: half the entry each, a gilt rule between them ─── */
 
 .deck-box-entry {
