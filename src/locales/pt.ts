@@ -1014,6 +1014,7 @@ const pt = {
       }
     },
     print: {
+      preview: 'Prévia das folhas',
       cards: 'Cartas',
       paperSize: 'Papel',
       orientation: 'Orientação',

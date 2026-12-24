@@ -119,7 +119,9 @@ function DeckProxyPrint({
             {useRealSize ? t('print.sizeRealNote') : t('print.sizeFitNote')}
           </p>
 
-          <div className="proxy-preview-scroll">
+          {/* Focusable, so the keyboard can scroll the sheets. */}
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+          <div className="proxy-preview-scroll" role="region" tabIndex={0} aria-label={t('print.preview')}>
             <div className="flex flex-col items-center gap-12 bg-surface-2 rounded-xl px-4 pt-11 pb-6">
               {chunkedCards.length === 0 ? (
                 <div className="text-fg-muted py-12">{t('search.noResults')}</div>

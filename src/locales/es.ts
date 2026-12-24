@@ -1017,6 +1017,7 @@ const es = {
       }
     },
     print: {
+      preview: 'Vista previa de las hojas',
       cards: 'Cartas',
       paperSize: 'Papel',
       orientation: 'Orientación',

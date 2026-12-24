@@ -1008,6 +1008,7 @@ const en = {
       }
     },
     print: {
+      preview: 'Sheet preview',
       cards: 'Cards',
       paperSize: 'Paper',
       orientation: 'Orientation',
