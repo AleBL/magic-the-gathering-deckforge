@@ -81,6 +81,8 @@ test.describe('cards with two faces', () => {
       }).toPass();
 
       const art = dialog.getByRole('img', { name: 'Expansion // Explosion' });
+      // Measured while the dialog still grew, the upright card came out up to 14px narrower.
+      await dialog.evaluate(() => Promise.allSettled(document.getAnimations().map((animation) => animation.finished)));
       const upright = (await art.boundingBox())!;
       const turn = dialog.getByRole('button', { name: 'Rotate card' });
       await turn.click();
@@ -107,7 +109,6 @@ test.describe('cards with two faces', () => {
       expect(width, 'a turned card should not be narrower than it was upright').toBeGreaterThan(upright.width);
 
       await turn.click();
-      // Within a pixel or two: the first measure may catch the dialog still opening.
       await expect.poll(async () => Math.abs((await art.boundingBox())!.width - upright.width)).toBeLessThan(3);
     });
   }
