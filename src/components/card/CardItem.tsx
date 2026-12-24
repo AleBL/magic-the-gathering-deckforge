@@ -6,6 +6,7 @@ import { CardSize } from '../../types';
 import { DeckFormat } from '../../types/Deck';
 import { DeckZone } from '../../types/enums';
 import CardDetailModal from './CardDetailModal';
+import { settlingPicture } from './settlingPicture';
 import FlipCard from './FlipCard';
 import { CardCollectionControls } from './CardCollectionControls';
 import { CardItemStatusBadges } from './CardItemStatusBadges';
@@ -181,6 +182,7 @@ function CardItem({
             className={imageClassName}
             style={imageStyle}
             loading="lazy"
+            {...settlingPicture}
             onError={() => setImageFailed(true)}
           />
         )}

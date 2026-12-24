@@ -1,4 +1,5 @@
 import { CSSProperties } from 'react';
+import { settlingPicture } from './settlingPicture';
 
 interface FlipCardProps {
   frontSrc: string;
@@ -34,7 +35,14 @@ function FlipCard({
     <div className={`flip-card ${animated ? '' : 'flip-card-static'} ${className}`}>
       <div className={`flip-card-inner ${isFlipped ? 'is-flipped' : ''}`}>
         <div className="flip-card-face flip-card-face--front">
-          <img src={frontSrc} alt={alt} className={imgClassName} style={imgStyle} loading={loading} />
+          <img
+            {...settlingPicture}
+            src={frontSrc}
+            alt={alt}
+            className={imgClassName}
+            style={imgStyle}
+            loading={loading}
+          />
         </div>
         <div className="flip-card-face flip-card-face--back" aria-hidden={!isFlipped}>
           <img src={backSrc} alt={`${alt} — back`} className={imgClassName} style={imgStyle} loading={loading} />

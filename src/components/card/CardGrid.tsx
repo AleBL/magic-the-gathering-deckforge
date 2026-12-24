@@ -105,7 +105,7 @@ function CardGrid({
         <div
           data-card-cell
           key={key}
-          className={`animate-fadeIn ${count > 1 ? 'card-grid-stack-wrapper' : ''}`}
+          className={`animate-fadeIn ${showAddBar ? 'card-arrives' : ''} ${count > 1 ? 'card-grid-stack-wrapper' : ''}`}
           data-stack-depth={count > 2 ? '3' : count > 1 ? '2' : '1'}
         >
           {count > 2 ? <div className="card-grid-stack-shadow card-grid-stack-shadow-two" /> : null}

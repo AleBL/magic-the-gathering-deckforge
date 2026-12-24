@@ -442,6 +442,25 @@ body:has(.toast-stack > *) .deck-added-pill-slot {
   }
 }
 
+/* A result settles on its place as its picture arrives, instead of popping in. */
+html:not([data-visual-effects='off']) .card-arrives img[data-settles][data-loaded] {
+  animation: cardArrives 320ms var(--ease-out) backwards;
+}
+
+/* Unseen until then, so it never shows for a frame before it settles. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-visual-effects='off']) .card-arrives img[data-settles]:not([data-loaded]) {
+    opacity: 0;
+  }
+}
+
+@keyframes cardArrives {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
 /* How much of a set is here, drawn as the page opens. */
 .set-entry-text .set-completion > span {
   transform-origin: left;

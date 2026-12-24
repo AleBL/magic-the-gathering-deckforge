@@ -113,3 +113,37 @@ test.describe('cards with two faces', () => {
     });
   }
 });
+
+// A result waits unseen for its picture; one that arrives, or fails, must not leave the card blank.
+test('every result is seen in the end, turned cards and failed pictures too', async ({ appPage }) => {
+  await mockScryfall(appPage, [
+    stubCard(),
+    TWO_SIDED,
+    { ...stubCard({ name: 'Lost Art' }), image_uris: images('lost') }
+  ]);
+  await appPage.route('**/cards.scryfall.io/**', (route) =>
+    route.request().url().includes('/lost.')
+      ? route.abort()
+      : route.fulfill({ status: 200, contentType: 'image/svg+xml', body: CARD_IMAGE })
+  );
+  await appPage.goto('/');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('god');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+  const pictures = appPage.locator('img[data-settles]');
+  await expect(pictures.nth(2)).toBeAttached();
+  await expect
+    .poll(() =>
+      pictures.evaluateAll((all) => all.filter((picture) => getComputedStyle(picture).opacity !== '1').length)
+    )
+    .toBe(0);
+});
+
+// The switch lost to the arrival's own rule, so a result still slid in with the effects off.
+test('results do not move in with the visual effects off', async ({ appPage }) => {
+  await appPage.addInitScript(() => window.localStorage.setItem('deckforge_visual_effects', 'false'));
+  await searchFor(appPage, stubCard(), 'bolt');
+  const picture = appPage.locator('.card-arrives img[data-settles][data-loaded]').first();
+  await expect(picture).toBeVisible();
+  await expect(picture).toHaveCSS('animation-name', 'none');
+  await expect(picture).toHaveCSS('opacity', '1');
+});
