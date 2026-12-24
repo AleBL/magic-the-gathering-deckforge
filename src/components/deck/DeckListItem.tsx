@@ -27,7 +27,7 @@ import {
 import { Deck, DeckFormat } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { validateDeck } from '../../utils/deckValidator';
-import { coverCrop, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
+import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { ColorPips } from './ColorPips';
 import { FormatChip } from './FormatChip';
@@ -194,13 +194,7 @@ export const DeckListItem = memo(function DeckListItem({
       {coverArt || isCover ? (
         <div className="deck-box-art">
           {coverArt ? (
-            <img
-              src={coverArt}
-              alt=""
-              loading="lazy"
-              className="deck-box-art-image"
-              style={coverCrop(deck.coverFocus)}
-            />
+            <img src={coverArt} alt="" loading="lazy" className="deck-box-art-image" style={coverStyle(deck)} />
           ) : (
             <div className="deck-box-art-placeholder">
               <LuLayers />

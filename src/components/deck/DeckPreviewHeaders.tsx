@@ -8,7 +8,7 @@ import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { AutosaveIndicator } from './AutosaveIndicator';
 import { FinishEditingButton } from './FinishEditingButton';
 import { FormatChip } from './FormatChip';
-import { coverCrop, resolveDeckCoverArt } from '../../utils/deckCover';
+import { coverStyle, resolveDeckCoverArt } from '../../utils/deckCover';
 import { requiredDeckSize } from '../../utils/deckValidator';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
@@ -44,7 +44,7 @@ export function SavedDeckHeader({ deck, isValid, compact = false }: SavedDeckHea
     <>
       {cover ? (
         <div className="deck-header-art" aria-hidden="true">
-          <img src={cover} alt="" style={coverCrop(deck.coverFocus)} />
+          <img src={cover} alt="" style={coverStyle(deck)} />
         </div>
       ) : null}
       <div className="deck-header-id">
@@ -185,7 +185,7 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName, cover }: Wor
             title={t('deck.setCover')}
             aria-label={t('deck.setCover')}
           >
-            <img src={coverArt} alt="" style={coverCrop(cover.coverFocus)} />
+            <img src={coverArt} alt="" style={coverStyle(cover)} />
           </button>
         ) : null}
         <div className="deck-edit-name flex min-w-0 items-center justify-between gap-3">

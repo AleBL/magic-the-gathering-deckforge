@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Card } from '../types/Card';
 import { Deck } from '../types/Deck';
 import { deckColorIdentity } from './deckSuggestions';
@@ -28,6 +29,16 @@ export function resolveDeckCoverArt(deck: Pick<Deck, 'cards' | 'coverCardId'>): 
 export const DEFAULT_COVER_FOCUS = 26;
 
 export const coverCrop = (focus = DEFAULT_COVER_FOCUS) => ({ objectPosition: `50% ${focus}%` });
+
+/** Scryfall draws both halves of a split card in one picture: a cover or a row shows the first. */
+export const artView = (card?: Card): CSSProperties =>
+  card?.layout === 'split' ? ({ objectViewBox: 'inset(0 51% 0 0)' } as CSSProperties) : {};
+
+/** How a deck's cover is framed: its chosen height and, for a split card, one half. */
+export const coverStyle = (deck: Pick<Deck, 'cards' | 'coverCardId' | 'coverFocus'>): CSSProperties => ({
+  ...coverCrop(deck.coverFocus),
+  ...artView(resolveDeckCoverCard(deck))
+});
 
 /** The cloth a deck's book is bound in: its one color, M for several, C for none. */
 export function deckCloth(cards: Card[]): string {

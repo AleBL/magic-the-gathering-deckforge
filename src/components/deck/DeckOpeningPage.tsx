@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuFileInput, LuPlus, LuSparkles } from 'react-icons/lu';
 import { Deck } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
-import { coverCrop, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
+import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { validateDeck } from '../../utils/deckValidator';
 import { ColorPips } from './ColorPips';
@@ -81,9 +81,7 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
                     onClick={() => onSelectDeck(deck)}
                   >
                     <span className="deck-box-art" aria-hidden="true">
-                      {art ? (
-                        <img src={art} alt="" className="deck-box-art-image" style={coverCrop(deck.coverFocus)} />
-                      ) : null}
+                      {art ? <img src={art} alt="" className="deck-box-art-image" style={coverStyle(deck)} /> : null}
                     </span>
                     <span className="deck-box-body">
                       <span className="deck-box-title-compact">{deck.name}</span>

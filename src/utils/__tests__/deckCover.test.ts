@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { cardArtCrop, deckCloth, pickHeroCard, resolveDeckCoverCard, resolveDeckCoverArt } from '../deckCover';
+import {
+  artView,
+  cardArtCrop,
+  coverStyle,
+  deckCloth,
+  pickHeroCard,
+  resolveDeckCoverCard,
+  resolveDeckCoverArt
+} from '../deckCover';
 import { Card } from '../../types/Card';
 
 const c = (id: string, extra: Partial<Card> = {}): Card => ({ id, name: id, ...extra }) as Card;
@@ -66,5 +74,16 @@ describe('deckCloth', () => {
     expect(deckCloth([c('a', { color_identity: ['R'] }), c('b', { color_identity: ['W'] })])).toBe('M');
     expect(deckCloth([c('a', { color_identity: [] })])).toBe('C');
     expect(deckCloth([c('a', { colors: ['G'] })])).toBe('G');
+  });
+});
+
+describe('coverStyle', () => {
+  it('shows one half of a split card and keeps the chosen height', () => {
+    const split = withArt('fire', 'fire.jpg', { layout: 'split' });
+    expect(artView(split)).toHaveProperty('objectViewBox');
+    expect(artView(withArt('bear', 'bear.jpg'))).toEqual({});
+    const framed = coverStyle({ cards: [split], coverCardId: 'fire', coverFocus: 80 });
+    expect(framed).toHaveProperty('objectViewBox');
+    expect(framed.objectPosition).toContain('80%');
   });
 });

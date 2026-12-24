@@ -4,6 +4,7 @@ import { LuCrown, LuEllipsis, LuMinus, LuPalette, LuPlus, LuTrash2 } from 'react
 import { Card } from '../../types/Card';
 import { DeckFormat } from '../../types/Deck';
 import { getCardArtCropUrl } from '../../utils/deckGrouping';
+import { artView } from '../../utils/deckCover';
 import { localizedCardName } from '../../utils/cardFaces';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { cardFormatStatus } from '../../utils/deckValidator';
@@ -113,7 +114,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
         {/* The art over the row's right half, faded out before the name so the text keeps the paper. */}
         {artCropUrl ? (
           <span className="deck-row-art" aria-hidden="true">
-            <img src={artCropUrl} alt="" loading="lazy" decoding="async" draggable={false} />
+            <img src={artCropUrl} alt="" loading="lazy" decoding="async" draggable={false} style={artView(card)} />
           </span>
         ) : null}
 
