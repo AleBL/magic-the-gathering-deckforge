@@ -1941,6 +1941,73 @@ html[data-travel='leaf-previous']:has(.binder-leaf:only-child)::view-transition-
   }
 }
 
+/* A player's deck (chosen on the plaque) dresses it: the cover's art darkened under a light figure,
+   and the deck's dark cloth under that, so the figure still reads if the art does not load. */
+.life-player {
+  isolation: isolate;
+}
+
+.life-head {
+  @apply flex flex-wrap items-center gap-x-3 gap-y-1 text-sm;
+}
+
+.life-head > :is(.life-starts, .text-danger) {
+  @apply order-2;
+}
+
+.life-deck {
+  @apply order-3 ml-auto min-h-9 max-w-[55%] cursor-pointer truncate rounded-md border border-line-strong bg-surface-1 px-2 text-sm text-fg;
+}
+
+/* The figures' height is trimmed to the figures, so they stand level with the signs. */
+.life-total {
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+.life-art {
+  @apply absolute inset-0 -z-10 overflow-hidden rounded-[5px];
+}
+
+.life-art::after {
+  content: '';
+  @apply absolute inset-0;
+  background: rgb(20 14 9 / 0.58);
+}
+
+.life-art img {
+  @apply h-full w-full object-cover;
+  transform: scale(1.05);
+}
+
+.life-player[data-cloth] {
+  background: var(--cloth);
+}
+
+.life-player[data-cloth] .life-total {
+  text-shadow: 0 3px 10px rgb(0 0 0 / 0.55);
+}
+
+.life-player[data-cloth] .life-total .text-gilt {
+  color: var(--color-on-chrome);
+}
+
+.life-player[data-cloth] .life-total .text-danger {
+  color: color-mix(in srgb, var(--color-danger) 45%, white);
+}
+
+.life-player[data-cloth] .life-player-name {
+  @apply rounded-md bg-surface-1 px-2 py-0.5;
+}
+
+.life-player[data-cloth] .life-counters {
+  @apply self-start rounded-md bg-surface-1 px-2 py-1.5;
+}
+
+.life-player[data-cloth] .life-counters-toggle {
+  @apply rounded-md bg-surface-1;
+}
+
 /* Three or four players on a phone: every total at once, two by two, the counters behind one
    button that names those that are not zero. */
 .life-counters-toggle {

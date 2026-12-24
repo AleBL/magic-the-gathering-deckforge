@@ -864,6 +864,8 @@ const es = {
       differentCounts: 'Cantidades distintas'
     },
     lifeCounter: {
+      deckOf: 'Mazo de {{name}}',
+      chooseDeck: 'Elegir mazo',
       starterIs: '{{name}} empieza',
       starts: 'Empieza',
       drawStarter: 'Sortear quién empieza',

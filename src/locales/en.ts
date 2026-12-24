@@ -855,6 +855,8 @@ const en = {
       differentCounts: 'Different counts'
     },
     lifeCounter: {
+      deckOf: '{{name}}’s deck',
+      chooseDeck: 'Choose a deck',
       starterIs: '{{name}} starts',
       starts: 'Starts',
       drawStarter: 'Draw who starts',

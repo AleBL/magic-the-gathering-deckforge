@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { LuChevronRight, LuDices, LuMinus, LuPencil, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
+import { db } from '../../db/database';
+import { Deck } from '../../types/Deck';
+import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
 import { STORAGE_KEYS } from '../../constants/storage';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -131,6 +135,7 @@ function PlayerName({ name, onRename }: { name: string; onRename: (name: string)
 function PlayerPanel({
   player,
   game,
+  decks,
   flipped,
   isLit,
   starts,
@@ -138,6 +143,7 @@ function PlayerPanel({
 }: {
   player: TablePlayer;
   game: TableGame;
+  decks: Deck[];
   flipped: boolean;
   /** The draw for who starts is passing over this player. */
   isLit: boolean;
@@ -146,6 +152,13 @@ function PlayerPanel({
 }) {
   const { t } = useTranslation();
   const out = isOut(player);
+  const deck = decks.find(({ id }) => id === player.deckId);
+  const art = deck && resolveDeckCoverArt(deck);
+  const chooseDeck = (deckId: string) =>
+    onChange({
+      ...game,
+      players: game.players.map((other) => (other.id === player.id ? { ...other, deckId: deckId || undefined } : other))
+    });
   const opponents = game.players.filter((other) => other.id !== player.id);
   const showCommander = game.startingLife >= 40;
   const [countersOpen, setCountersOpen] = useState(false);
@@ -165,10 +178,31 @@ function PlayerPanel({
       aria-label={player.name}
       data-counters={countersOpen || undefined}
       data-lit={isLit || undefined}
+      data-cloth={deck ? deckCloth(deck.cards) : undefined}
       className={`life-player ${flipped ? 'max-sm:rotate-180' : ''} ${out ? 'opacity-60' : ''}`}
     >
-      <div className="flex items-center justify-between gap-2 text-sm">
+      {deck && art ? (
+        <div className="life-art" aria-hidden="true">
+          <img src={art} alt="" style={coverStyle(deck)} />
+        </div>
+      ) : null}
+      <div className="life-head">
         <PlayerName name={player.name} onRename={(name) => onChange(renamePlayer(game, player.id, name))} />
+        {decks.length > 0 ? (
+          <select
+            className="life-deck"
+            value={deck?.id ?? ''}
+            onChange={(event) => chooseDeck(event.target.value)}
+            aria-label={t('lifeCounter.deckOf', { name: player.name })}
+          >
+            <option value="">{t('lifeCounter.chooseDeck')}</option>
+            {decks.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        ) : null}
         {starts ? <span className="life-starts">{t('lifeCounter.starts')}</span> : null}
         {out ? <span className="text-danger">{t('lifeCounter.out')}</span> : null}
       </div>
@@ -314,9 +348,18 @@ function LifeCounter({ onClose }: LifeCounterProps) {
   const draw = useStarterDraw(game.players.map(({ id }) => id));
   const starter = game.players.find(({ id }) => id === draw.starterId);
 
+  const decks = useLiveQuery(() => db.decks.orderBy('createdAt').reverse().toArray(), []) ?? [];
+
   const restart = (playerCount: number, startingLife: number) => {
     draw.clear();
-    setGame(newGame(playerCount, startingLife, playerName));
+    // The next game is played with the same decks.
+    setGame((previous) => {
+      const next = newGame(playerCount, startingLife, playerName);
+      return {
+        ...next,
+        players: next.players.map((player, index) => ({ ...player, deckId: previous.players[index]?.deckId }))
+      };
+    });
     setPendingRestart(null);
   };
 
@@ -426,6 +469,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             key={player.id}
             player={player}
             game={game}
+            decks={decks}
             // Face to face on a phone: the first player's panel reads from the other side.
             flipped={game.players.length === 2 && index === 0}
             isLit={draw.litId === player.id}

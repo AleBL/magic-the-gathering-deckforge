@@ -7,6 +7,8 @@ export interface TablePlayer {
   energy: number;
   /** Commander damage taken, keyed by the id of the player whose commander dealt it. */
   commanderDamage: Record<number, number>;
+  /** The saved deck the player brought: its cover dresses the panel. */
+  deckId?: string;
 }
 
 /** One run of a player's life changes: from where it began to where it ended. */

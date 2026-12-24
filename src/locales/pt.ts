@@ -861,6 +861,8 @@ const pt = {
       differentCounts: 'Quantidades diferentes'
     },
     lifeCounter: {
+      deckOf: 'Deck de {{name}}',
+      chooseDeck: 'Escolher deck',
       starterIs: '{{name}} começa',
       starts: 'Começa',
       drawStarter: 'Sortear quem começa',
