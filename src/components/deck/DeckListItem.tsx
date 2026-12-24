@@ -30,6 +30,7 @@ import { validateDeck } from '../../utils/deckValidator';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { ColorPips } from './ColorPips';
+import { deckCount } from './deckCount';
 import { FormatChip } from './FormatChip';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 
@@ -227,7 +228,7 @@ export const DeckListItem = memo(function DeckListItem({
           <ColorPips colors={colors} />
           {/* The count beside the colours, then the format: last, the count wrapped to a line
               of its own under a wide format tag. */}
-          <span className="deck-box-count">{deck.cards.length}</span>
+          <span className="deck-box-count">{deckCount(deck, t)}</span>
           <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={validation.isValid} />
           {deck.tags?.length ? (
             <span className="min-w-0 truncate text-xs text-fg-muted">{deck.tags.join(', ')}</span>

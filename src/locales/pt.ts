@@ -262,6 +262,7 @@ const pt = {
       xlarge: 'Extra grande'
     },
     deck: {
+      countOf: '{{count}} de {{size}}',
       importOpenFile: 'Abrir arquivo',
       importSample: 'Usar um exemplo',
       importNothingYet: 'Nenhuma carta lida ainda',

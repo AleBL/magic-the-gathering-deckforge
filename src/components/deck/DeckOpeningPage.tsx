@@ -7,6 +7,7 @@ import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCove
 import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { validateDeck } from '../../utils/deckValidator';
 import { ColorPips } from './ColorPips';
+import { deckCount } from './deckCount';
 import { FormatChip } from './FormatChip';
 import { BackupReminder } from '../settings/BackupReminder';
 
@@ -87,7 +88,7 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
                       <span className="deck-box-title-compact">{deck.name}</span>
                       <span className="deck-list-item-meta">
                         <ColorPips colors={deckColorIdentity(deck.cards)} />
-                        <span className="deck-box-count">{deck.cards.length}</span>
+                        <span className="deck-box-count">{deckCount(deck, t)}</span>
                         <FormatChip format={format} isValid={validateDeck(deck.cards, format).isValid} />
                       </span>
                     </span>

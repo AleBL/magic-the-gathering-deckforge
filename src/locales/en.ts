@@ -259,6 +259,7 @@ const en = {
       xlarge: 'Extra large'
     },
     deck: {
+      countOf: '{{count}} of {{size}}',
       importOpenFile: 'Open file',
       importSample: 'Use a sample',
       importNothingYet: 'No cards read yet',
