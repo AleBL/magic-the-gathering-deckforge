@@ -149,6 +149,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
                 type="button"
                 onClick={() => toggleColor(color.code)}
                 aria-pressed={isActive}
+                title={color.name}
                 className={`flex items-center gap-1.5 w-full min-w-0 min-h-11 px-2 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer border ${
                   isActive
                     ? 'bg-select-soft text-fg border-select'

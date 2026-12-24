@@ -1148,8 +1148,21 @@ body {
   @apply flex flex-col gap-5 overflow-y-auto border-r-2 border-gilt bg-surface-0 px-5 pt-4;
 }
 
+/* The six colors on one line: the symbol alone, its name on hover and to a screen reader. */
 .search-spread-tools .filter-colors {
-  @apply grid-cols-2;
+  @apply grid-cols-6;
+}
+
+.search-spread-tools .filter-colors > button {
+  @apply justify-center px-0;
+}
+
+.search-spread-tools .filter-colors > button > span {
+  @apply sr-only;
+}
+
+.search-spread-tools .filter-colors > button > img {
+  @apply h-6 w-6;
 }
 
 .search-spread-tools .filter-cmc {
