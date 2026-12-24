@@ -183,7 +183,10 @@ export function PlaytestHand() {
 
   return (
     <div
-      className={`shrink-0 rounded-2xl p-3 max-sm:max-h-[42%] max-sm:overflow-y-auto transition-colors duration-150 ${
+      className={`shrink-0 rounded-2xl p-3 max-sm:overflow-y-auto transition-colors duration-150 ${
+        // The question comes with the whole hand in view: the board above is still empty.
+        isHandOffered ? 'playtest-hand-offered' : 'max-sm:max-h-[42%]'
+      } ${
         dragOverZone === 'hand'
           ? 'border-2 border-dashed border-success bg-success-soft shadow-lg ring-2 ring-success/40'
           : 'border-[1.5px] border-dashed border-gilt/60'

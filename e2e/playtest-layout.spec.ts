@@ -261,3 +261,29 @@ test('a card of the hand keeps still under a pointer resting on its edge', async
   }
   expect(await watched).toBeLessThanOrEqual(1);
 });
+
+test('the opening hand is whole on a phone while it asks whether to keep it', async ({ appPage }) => {
+  await appPage.emulateMedia({ reducedMotion: 'reduce' });
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  const simulator = await openPlaytest(appPage, Array(20).fill(GOBLIN));
+  await expect(simulator.getByRole('button', { name: 'Keep hand' })).toBeVisible();
+  const cards = simulator.locator('.playtest-hand-card-size');
+  await expect(cards).toHaveCount(7);
+  // Whole means inside every box that clips it: the hand's drawer used to cut their lower part.
+  await expect
+    .poll(() =>
+      cards.evaluateAll(
+        (all) =>
+          all.filter((card) => {
+            const box = card.getBoundingClientRect();
+            for (let clip = card.parentElement; clip; clip = clip.parentElement) {
+              if (getComputedStyle(clip).overflowY === 'visible') continue;
+              const edge = clip.getBoundingClientRect();
+              if (box.left < edge.left - 1 || box.right > edge.right + 1 || box.bottom > edge.bottom + 1) return true;
+            }
+            return box.bottom > innerHeight;
+          }).length
+      )
+    )
+    .toBe(0);
+});

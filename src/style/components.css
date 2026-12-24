@@ -1682,6 +1682,21 @@ body {
   );
 }
 
+/* On a phone the opening hand is offered whole, on smaller cards: the board above it is empty. */
+@media (max-width: 639px) {
+  .playtest-hand-offered .playtest-hand-fan {
+    --hand-card-w: 5.25rem;
+  }
+
+  .playtest-hand-fan .playtest-fan-slot {
+    margin-inline: clamp(
+      calc(var(--hand-card-w) * -0.36),
+      calc((100cqi - 3.75rem - var(--hand-n, 1) * var(--hand-card-w)) / (2 * max(var(--hand-n, 1) - 1, 1))),
+      -10px
+    );
+  }
+}
+
 /* On a phone with a deck open its Playtest / Edit bar sits above the bottom navigation; a toast
    at the usual height covered both buttons ("Conexão restabelecida" over them). */
 @media (max-width: 639px) {
