@@ -81,6 +81,8 @@ export interface Card {
   /** Scryfall frame layout. Separates same-side multi-face cards (`split`, `aftermath`, read
    *  sideways) from genuine double-faced ones (`transform`, `modal_dfc`). */
   layout?: string;
+  /** The colors a permanent can tap for. */
+  produced_mana?: string[];
   colors?: string[];
   color_identity?: string[];
   isCommander?: boolean;

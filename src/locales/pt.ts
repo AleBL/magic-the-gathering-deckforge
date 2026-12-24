@@ -1083,6 +1083,8 @@ const pt = {
       zombieToken: 'Zumbi 2/2 (Preto)'
     },
     playtest: {
+      castable: 'dá para conjurar',
+      availableMana: 'Mana disponível',
       moveLater: 'Mover {{name}} para depois',
       moveEarlier: 'Mover {{name}} para antes',
       otherAmount: 'Outro número',

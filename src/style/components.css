@@ -594,7 +594,8 @@ body {
   --fan-drop: calc(min(var(--fan-offset, 0) * var(--fan-offset, 0), 9) * 2.5px);
   position: relative;
   margin-inline: -10px;
-  transform: translateY(var(--fan-drop)) rotate(var(--fan-turn)) translateY(var(--fan-lift, 0px));
+  transform: translateY(calc(var(--fan-drop) + var(--fan-rise, 0px))) rotate(var(--fan-turn))
+    translateY(var(--fan-lift, 0px));
   transform-origin: 50% 130%;
   transition: transform 220ms var(--ease-out);
 }
@@ -609,6 +610,29 @@ body {
   content: '';
   position: absolute;
   inset: 0 -5px -22px;
+}
+
+/* A card the mana on the table pays for stands out of the fan, edged in gilt. */
+.playtest-fan-slot[data-castable] {
+  --fan-rise: -12px;
+}
+
+.playtest-fan-slot[data-castable] [role='button'] {
+  @apply border-gilt;
+  outline: 2px solid var(--color-gilt);
+  outline-offset: 1px;
+}
+
+.playtest-mana {
+  @apply flex items-center gap-1.5 text-sm text-fg-secondary;
+}
+
+.playtest-mana .playtest-count {
+  @apply text-xl leading-none;
+}
+
+.playtest-mana img {
+  @apply h-5 w-5;
 }
 
 @media (prefers-reduced-motion: reduce) {

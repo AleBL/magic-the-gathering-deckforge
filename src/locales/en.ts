@@ -1079,6 +1079,8 @@ const en = {
       zombieToken: 'Zombie 2/2 (Black)'
     },
     playtest: {
+      castable: 'can be cast',
+      availableMana: 'Mana available',
       moveLater: 'Move {{name}} later',
       moveEarlier: 'Move {{name}} earlier',
       otherAmount: 'Another number',

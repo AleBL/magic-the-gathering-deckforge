@@ -11,11 +11,14 @@ import { clampMenuYToViewport } from '../../utils/contextMenuPosition';
 import { CardHoverZoom } from '../card/CardHoverZoom';
 import type { CardHoverHandler } from '../card/CardGrid';
 import { travelName } from '../../utils/travel';
+import { availableMana, canCast } from '../../utils/availableMana';
+import { getSymbolUrl } from '../../utils/symbolHelper';
 
 const PlaytestHandCard = memo(
   ({
     playtestCard,
     imageUrl,
+    isCastable,
     isSelected,
     isMulliganPhase,
     onPlayCard,
@@ -25,6 +28,7 @@ const PlaytestHandCard = memo(
   }: {
     playtestCard: PlaytestCard;
     imageUrl: string;
+    isCastable: boolean;
     isSelected: boolean;
     isMulliganPhase: boolean;
     onPlayCard: (id: string) => void;
@@ -40,7 +44,7 @@ const PlaytestHandCard = memo(
         <div
           role="button"
           tabIndex={0}
-          aria-label={card.printed_name || card.name}
+          aria-label={`${card.printed_name || card.name}${isCastable ? `, ${t('playtest.castable')}` : ''}`}
           onClick={() => {
             if (isMulliganPhase) {
               onToggleSelection(playtestId);
@@ -141,6 +145,7 @@ export function PlaytestHand() {
   const isCoarse = useMediaQuery('(pointer: coarse)');
   const {
     hand,
+    battlefield,
     dragOverZone,
     setDragOverZone,
     handleReturnToHand,
@@ -155,6 +160,10 @@ export function PlaytestHand() {
     getCardImageUrl,
     setSelectedDetailCard
   } = usePlaytestContext();
+  const mana = availableMana(battlefield);
+  const manaColors = ['W', 'U', 'B', 'R', 'G', 'C'].filter((color) => mana.some((colors) => colors.includes(color)));
+  const isPlaying = !isMulliganPhase && !isHandOffered;
+  const castable = new Set(isPlaying ? hand.filter(({ card }) => canCast(card, mana)) : []);
   const landCount = hand.filter(({ card }) => isLandCard(card)).length;
 
   // The card the mouse rests on opens large beside the pointer, as in the search: a hand
@@ -217,7 +226,14 @@ export function PlaytestHand() {
               </button>
             </div>
           </div>
-        ) : !isMulliganPhase && hand.length > 0 ? (
+        ) : isPlaying && mana.length > 0 ? (
+          <p className="playtest-mana">
+            {t('playtest.availableMana')} <strong className="playtest-count">{mana.length}</strong>
+            {manaColors.map((color) => (
+              <img key={color} src={getSymbolUrl(`{${color}}`)} alt={color} />
+            ))}
+          </p>
+        ) : isPlaying && hand.length > 0 ? (
           <span className="text-xs text-fg-secondary">
             {t(isCoarse ? 'playtest.tapCardHint' : 'playtest.clickCardHint')}
           </span>
@@ -239,6 +255,7 @@ export function PlaytestHand() {
               <div
                 key={playtestCard.playtestId}
                 className="playtest-fan-slot"
+                data-castable={castable.has(playtestCard) || undefined}
                 style={{ '--fan-offset': index - (hand.length - 1) / 2 } as React.CSSProperties}
                 onPointerEnter={zoomOn(playtestCard.card)}
                 onPointerMove={zoomOn(playtestCard.card)}
@@ -248,6 +265,7 @@ export function PlaytestHand() {
                 <PlaytestHandCard
                   playtestCard={playtestCard}
                   imageUrl={getCardImageUrl(playtestCard.card)}
+                  isCastable={castable.has(playtestCard)}
                   isSelected={selectedToBottom.has(playtestCard.playtestId)}
                   isMulliganPhase={isMulliganPhase}
                   onPlayCard={handlePlayCard}

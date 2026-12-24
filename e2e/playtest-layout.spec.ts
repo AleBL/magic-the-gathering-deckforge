@@ -187,6 +187,34 @@ async function openPlaytest(page: Page, cards: object[]) {
 }
 
 const GOBLIN = stubCard({ name: 'Goblin Guide', typeLine: 'Creature — Goblin Scout' });
+const MOUNTAIN = { ...stubCard({ name: 'Mountain', typeLine: 'Basic Land — Mountain', colors: [] }), mana_cost: '' };
+
+test('a land on the table marks the cards its mana pays for, until it is tapped', async ({ appPage }) => {
+  await appPage.emulateMedia({ reducedMotion: 'reduce' });
+  await appPage.setViewportSize({ width: 1440, height: 900 });
+  const deck = Array.from({ length: 40 }, (_, index) => (index % 2 ? GOBLIN : MOUNTAIN));
+  const simulator = await openPlaytest(appPage, deck);
+
+  // Both kinds in hand, whatever the shuffle dealt.
+  const inHand = simulator.locator('.playtest-hand-card-size');
+  const lands = inHand.and(simulator.getByRole('button', { name: 'Mountain' }));
+  await expect(async () => {
+    if ((await lands.count()) > 0 && (await lands.count()) < 7) return;
+    await simulator.getByRole('button', { name: /mulligan/i }).click();
+    throw new Error('dealt again');
+  }).toPass();
+  await simulator.getByRole('button', { name: 'Keep hand' }).click();
+
+  const castable = simulator.getByRole('button', { name: 'Goblin Guide, can be cast' });
+  await expect(castable).toHaveCount(0);
+  const spells = (await inHand.count()) - (await lands.count());
+  await lands.first().press('Enter');
+  await expect(castable).toHaveCount(spells);
+  await expect(simulator.getByText(/^Mana available 1$/)).toBeVisible();
+
+  await simulator.locator('.battlefield-card').first().click();
+  await expect(castable).toHaveCount(0);
+});
 
 // A card straightened as it rose, its edge slipped from under the pointer, it fell back, and so on.
 test('a card of the hand keeps still under a pointer resting on its edge', async ({ appPage }) => {
