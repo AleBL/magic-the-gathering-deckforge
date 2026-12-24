@@ -747,6 +747,9 @@ const en = {
       wastes: 'Wastes'
     },
     stats: {
+      curveOthers: 'Other spells',
+      curveCreatures: 'Creatures',
+      average: 'average',
       handVerdict: {
         keep: 'Worth keeping',
         few: 'Too few lands: consider a mulligan',

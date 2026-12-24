@@ -317,3 +317,17 @@ describe('computeDeckStatistics — most expensive cards', () => {
     expect(computeDeckStatistics(deck).mostExpensiveCards.map((card) => card.name)).toEqual(['Priced']);
   });
 });
+
+describe('creatureManaCostCounts', () => {
+  it('counts the creatures of each cost, by the front face, with seven and more together', () => {
+    const { convertedManaCostCounts, creatureManaCostCounts } = computeDeckStatistics([
+      spell('{1}{G}', { cmc: 2 }),
+      spell('{1}{R}', { cmc: 2, type_line: 'Instant' }),
+      spell('{1}{B}', { cmc: 2, type_line: 'Instant // Creature — Test' }),
+      spell('{8}', { cmc: 8 })
+    ]);
+    expect(convertedManaCostCounts[2]).toBe(3);
+    expect(creatureManaCostCounts[2]).toBe(1);
+    expect(creatureManaCostCounts['7+']).toBe(1);
+  });
+});

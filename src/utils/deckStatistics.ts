@@ -66,6 +66,8 @@ function combinedNonLandManaCost(card: Card): string {
 export interface DeckStatistics {
   averageConvertedManaCost: string;
   convertedManaCostCounts: Record<number | string, number>;
+  /** The creatures among them, for the curve's two parts. */
+  creatureManaCostCounts: Record<number | string, number>;
   maximumConvertedManaCostCount: number;
   colorDistributionCounts: Record<string, number>;
   totalColorsOccurrenceCount: number;
@@ -218,6 +220,13 @@ export function computeDeckStatistics(currentDeck: Card[]): DeckStatistics {
     } else {
       convertedManaCostCounts[0] += 1;
     }
+  });
+
+  const creatureManaCostCounts = Object.fromEntries(Object.keys(convertedManaCostCounts).map((cost) => [cost, 0]));
+  nonLandCards.forEach((card) => {
+    if (!/\bCreature\b/.test((card.type_line ?? '').split('//')[0])) return;
+    const cost = Math.floor(card.cmc || 0);
+    creatureManaCostCounts[cost >= 7 ? '7+' : cost] += 1;
   });
 
   const maximumConvertedManaCostCount = Math.max(...Object.values(convertedManaCostCounts), 1);
@@ -373,6 +382,7 @@ export function computeDeckStatistics(currentDeck: Card[]): DeckStatistics {
   return {
     averageConvertedManaCost,
     convertedManaCostCounts,
+    creatureManaCostCounts,
     maximumConvertedManaCostCount,
     colorDistributionCounts,
     totalColorsOccurrenceCount,

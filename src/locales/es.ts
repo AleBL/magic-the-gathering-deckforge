@@ -755,6 +755,9 @@ const es = {
       wastes: 'Yermos'
     },
     stats: {
+      curveOthers: 'Otros hechizos',
+      curveCreatures: 'Criaturas',
+      average: 'media',
       handVerdict: {
         keep: 'Se puede conservar',
         few: 'Pocas tierras: piensa en el mulligan',

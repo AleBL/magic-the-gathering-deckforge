@@ -752,6 +752,9 @@ const pt = {
       wastes: 'Ermo'
     },
     stats: {
+      curveOthers: 'Outras mágicas',
+      curveCreatures: 'Criaturas',
+      average: 'média',
       handVerdict: {
         keep: 'Dá para ficar',
         few: 'Poucos terrenos: pense no mulligan',

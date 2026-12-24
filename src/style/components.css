@@ -2469,3 +2469,35 @@ html[data-visual-effects='off'] .life-starts {
 .hand-verdict strong {
   @apply font-semibold text-fg;
 }
+
+/* The mana curve: its average marked under the axis (--at, in columns), and the key to its two
+   kinds of spell. */
+.curve-average {
+  @apply pointer-events-none absolute text-xs whitespace-nowrap text-gilt;
+  bottom: 6px;
+  left: calc(4px + (100% - 8px) * (var(--at) + 0.5) / 8);
+  transform: translateX(-50%);
+}
+
+.curve-average::before {
+  content: '';
+  @apply absolute -top-1.5 left-1/2 h-0 w-0 -translate-x-1/2;
+  border-inline: 5px solid transparent;
+  border-bottom: 6px solid var(--color-gilt);
+}
+
+.curve-key {
+  @apply flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-fg-secondary;
+}
+
+.curve-key > span {
+  @apply inline-flex items-center gap-1.5;
+}
+
+.curve-key strong {
+  @apply font-semibold text-fg tabular-nums;
+}
+
+.curve-swatch {
+  @apply inline-block h-3 w-3 rounded-[2px];
+}
