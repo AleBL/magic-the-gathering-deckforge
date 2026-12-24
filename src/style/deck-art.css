@@ -666,6 +666,18 @@
   grid-column: 2;
 }
 
+.deck-edit-name {
+  @apply gap-2;
+}
+
+.deck-edit-name > div {
+  @apply gap-0.5;
+}
+
+.deck-edit-name [role='status'] {
+  @apply shrink-0 text-sm;
+}
+
 /* ─── Choosing the cover ───────────────────────────────────────── */
 
 .modal-container.cover-chooser {

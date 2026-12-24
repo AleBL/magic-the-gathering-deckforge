@@ -23,13 +23,14 @@ export function AutosaveIndicator() {
   return (
     <span
       role="status"
+      title={status === 'saved' ? t('deck.autosaveSaved') : undefined}
       aria-live="polite"
       className={`inline-flex items-center gap-1.5 whitespace-nowrap ${status === 'error' ? 'text-danger' : 'text-fg-muted'}`}
     >
       {icon}
-      {/* No word for the half second a save takes: "Saving…" wrapped the line and moved the list. */}
-      <span className={status === 'saving' ? 'invisible' : undefined}>
-        {status === 'error' ? t('deck.autosaveError') : t('deck.autosaveSaved')}
+      {/* A mark beside the name says it is stored; only a failure needs words. */}
+      <span className={status === 'error' ? undefined : 'sr-only'}>
+        {status === 'error' ? t('deck.autosaveError') : status === 'saving' ? '' : t('deck.autosaveSaved')}
       </span>
     </span>
   );

@@ -192,7 +192,10 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName, cover }: Wor
           </button>
         ) : null}
         <div className="deck-edit-name flex min-w-0 items-center justify-between gap-3">
-          <EditableDeckName name={deckName || t('deck.unnamedDeck')} />
+          <div className="flex min-w-0 items-center gap-1.5">
+            <EditableDeckName name={deckName || t('deck.unnamedDeck')} />
+            <AutosaveIndicator />
+          </div>
           <FinishEditingButton className="shrink-0 max-lg:hidden" />
         </div>
         <div className="deck-edit-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted leading-snug">
@@ -201,10 +204,6 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName, cover }: Wor
           <span>
             <span aria-hidden="true">• </span>
             {cardCount > 0 ? t('deck.cardCount', { count: cardCount }) : t('deck.emptyEditingHint')}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span aria-hidden="true">•</span>
-            <AutosaveIndicator />
           </span>
         </div>
       </>

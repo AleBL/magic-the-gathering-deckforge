@@ -263,12 +263,13 @@ test('the saved note is not covered in the phone editor', async ({ appPage }) =>
   await appPage.getByRole('button', { name: 'Deck', exact: true }).click();
 
   const header = appPage.locator('.panel-header-editing');
-  await expect(header.getByText('Salvo', { exact: true })).toBeVisible();
-  const note = (await header.getByText('Salvo', { exact: true }).boundingBox())!;
-  const viewButton = (await header.locator('.display-settings-btn').boundingBox())!;
-  const beside = note.x + note.width <= viewButton.x;
-  const below = note.y >= viewButton.y + viewButton.height;
-  expect(beside || below).toBe(true);
+  const note = header.getByRole('status').filter({ hasText: 'Salvo' });
+  await expect(note).toBeVisible();
+  const covered = await note.evaluate((mark) => {
+    const box = mark.getBoundingClientRect();
+    return !mark.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  });
+  expect(covered).toBe(false);
 });
 
 // The formats and their rules are taller than a phone: the window ran past both ends of it.
