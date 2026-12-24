@@ -5,6 +5,7 @@ import { decrementOwned, incrementOwned } from '../../services/collectionService
 import { CollectionEntry, Currency } from '../../types/Collection';
 import { Card } from '../../types/Card';
 import { formatCurrency } from '../../utils/collectionMath';
+import { artView, cardArtCrop } from '../../utils/deckCover';
 
 interface CollectionListViewProps {
   entries: CollectionEntry[];
@@ -125,10 +126,17 @@ export function CollectionListView({ entries, currency, onSelectCard }: Collecti
               onClick={() => onSelectCard(entry.card)}
               className="border-b border-line last:border-0 hover:bg-surface-2 cursor-pointer transition-colors"
             >
-              <td className="px-3 py-2">
-                <button type="button" className="text-left font-semibold text-fg hover:text-accent">
-                  {entry.card.printed_name || entry.name}
-                </button>
+              <td className="px-3 py-1.5">
+                <span className="flex items-center gap-3">
+                  <span className="collection-thumb" aria-hidden="true">
+                    {cardArtCrop(entry.card) ? (
+                      <img src={cardArtCrop(entry.card)} alt="" loading="lazy" style={artView(entry.card)} />
+                    ) : null}
+                  </span>
+                  <button type="button" className="text-left font-semibold text-fg hover:text-accent">
+                    {entry.card.printed_name || entry.name}
+                  </button>
+                </span>
               </td>
               {/* Set name in full where there is room; the code is the fallback and the
                   narrow-screen form, since "DOM" is recognisable but not readable. */}

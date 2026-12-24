@@ -442,7 +442,19 @@ body:has(.toast-stack > *) .deck-added-pill-slot {
   }
 }
 
-html[data-visual-effects='off'] :is(.turn-ribbon, .playtest-fan-slot > *) {
+/* How much of a set is here, drawn as the page opens. */
+.set-entry-text .set-completion > span {
+  transform-origin: left;
+  animation: setFill 620ms var(--ease-out) backwards;
+}
+
+@keyframes setFill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+html[data-visual-effects='off'] :is(.turn-ribbon, .playtest-fan-slot > *, .set-completion > span) {
   animation: none;
 }
 

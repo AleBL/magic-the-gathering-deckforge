@@ -1383,23 +1383,77 @@ body {
   font-family: var(--font-book);
 }
 
-/* How complete a set is: a gilt rule under its heading, filled to the share owned. */
-/* An edition in the collection (CollectionBySetView): a ruled entry, not a box. */
+/* The collection by edition (CollectionBySetView): a shelf of tiles, each with the art of its
+   dearest card here. The open one takes the whole row and lists its cards, and the tiles after it
+   fill the row it left. */
+.set-shelf {
+  @apply grid gap-3;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  grid-auto-flow: dense;
+}
+
 .set-entry {
-  @apply border-b border-dotted border-line-strong;
+  @apply overflow-hidden rounded-lg border border-line-strong bg-surface-1;
+}
+
+.set-entry[data-open] {
+  @apply col-span-full border-gilt pb-2;
+}
+
+.set-entry[data-open] .collection-rows {
+  @apply px-3;
 }
 
 .set-entry-head {
-  @apply flex w-full items-center gap-2 px-1 py-2.5 text-left transition-colors hover:bg-accent-soft;
+  @apply flex w-full items-center gap-3 pr-3 text-left transition-colors hover:bg-accent-soft;
 }
 
-/* How much of the set is here: a gilt rule along the entry, on a faint one for the rest. */
+.set-entry:not([data-open]) .set-entry-head {
+  @apply h-full;
+}
+
+.set-entry-art {
+  @apply block min-h-[78px] w-[104px] shrink-0 self-stretch overflow-hidden border-r-2 border-gilt bg-surface-2;
+}
+
+/* Past the card's frame, whose edge shows at the border of some old crops. */
+.set-entry-art img,
+.collection-thumb img {
+  @apply h-full w-full object-cover;
+  object-position: 50% 26%;
+  transform: scale(1.09);
+}
+
+.set-entry-text {
+  @apply flex min-w-0 flex-1 flex-col gap-0.5 py-2;
+}
+
+.set-entry-name {
+  @apply line-clamp-2 text-[length:calc(17px*var(--text-k,1))] leading-tight text-fg;
+  font-family: var(--font-book);
+}
+
+.set-entry-count {
+  @apply flex items-baseline gap-2 text-sm text-fg-secondary tabular-nums;
+}
+
+.set-entry-code {
+  @apply text-xs text-fg-muted;
+  font-family: var(--font-display);
+}
+
+/* How much of the set is here: a gilt rule under its count, on a faint one for the rest. */
 .set-completion {
-  @apply mx-1 mb-1.5 h-[3px] rounded-full bg-line;
+  @apply mt-1 block h-[3px] rounded-full bg-line;
 }
 
 .set-completion > span {
   @apply block h-full rounded-full bg-gilt;
+}
+
+/* The picture before a card's name in the collection's list. */
+.collection-thumb {
+  @apply block h-9 w-[52px] shrink-0 overflow-hidden rounded-[3px] border border-line-strong bg-surface-2;
 }
 
 .set-missing-link {

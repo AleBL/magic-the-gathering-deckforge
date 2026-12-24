@@ -322,7 +322,7 @@ test.describe('collection checklist view', () => {
 
 /** 6b — collapsible sections per edition, counts without a denominator. */
 test.describe('collection by-set view', () => {
-  test('groups into editions and collapses a section', async ({ appPage }) => {
+  test('a shelf of editions opens one over the whole row and closes it', async ({ appPage }) => {
     await appPage.setViewportSize({ width: 1440, height: 900 });
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'Collection' }).click();
@@ -341,12 +341,17 @@ test.describe('collection by-set view', () => {
     await expect(appPage.getByText(/\d+ \/ \d+/)).toHaveCount(0);
 
     const header = sections.first().getByRole('button').first();
-    const rowsBefore = await sections.first().locator('li').count();
-    expect(rowsBefore).toBeGreaterThan(0);
+    await expect(header).toHaveAttribute('aria-expanded', 'false');
+    await expect(sections.locator('li')).toHaveCount(0);
+    const tile = (await sections.first().boundingBox())!;
 
     await header.click();
-    await expect(header).toHaveAttribute('aria-expanded', 'false');
-    expect(await sections.first().locator('li').count()).toBe(0);
+    await expect(header).toHaveAttribute('aria-expanded', 'true');
+    await expect(sections.first().locator('li').first()).toBeVisible();
+    expect((await sections.first().boundingBox())!.width).toBeGreaterThan(tile.width);
+
+    await header.click();
+    await expect(sections.locator('li')).toHaveCount(0);
   });
 });
 

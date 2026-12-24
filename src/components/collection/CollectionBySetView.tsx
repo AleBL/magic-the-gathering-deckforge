@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuLayers, LuSearch } from 'react-icons/lu';
+import { LuChevronDown, LuSearch } from 'react-icons/lu';
 import { fetchSetSizes } from '../../services/latestSet';
 import { useDeckStore } from '../../store/useDeckStore';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
@@ -8,11 +8,14 @@ import { formatNumber } from '../../utils/numberFormat';
 import { CollectionEntry } from '../../types/Collection';
 import { Card } from '../../types/Card';
 import { byCollectorNumber } from '../../utils/collectorNumber';
+import { artView, cardArtCrop } from '../../utils/deckCover';
 
 interface CollectionBySetViewProps {
   entries: CollectionEntry[];
   onSelectCard: (card: Card) => void;
 }
+
+const priceOf = (entry: CollectionEntry) => Number(entry.card.prices?.usd ?? entry.fallbackPrices?.usd ?? 0);
 
 /**
  * One ruled entry per edition, the way a physical collection is filed, with a gilt rule for how
@@ -24,7 +27,7 @@ interface CollectionBySetViewProps {
  */
 export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetViewProps) {
   const { t } = useTranslation();
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [openSets, setOpenSets] = useState<Set<string>>(new Set());
   const [setSizes, setSetSizes] = useState<ReadonlyMap<string, number> | null>(null);
   const setPendingSearch = useDeckStore((state) => state.setPendingSearch);
 
@@ -61,6 +64,8 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
         // Printings owned, the measure of how complete the set is.
         printings: new Set(group.items.filter((item) => item.quantity > 0).map((item) => item.card.collector_number))
           .size,
+        // The edition's picture: its dearest card here.
+        face: group.items.reduce((best, item) => (priceOf(item) > priceOf(best) ? item : best)).card,
         items: [...group.items].sort((a, b) => byCollectorNumber(a.card, b.card) || a.name.localeCompare(b.name))
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -78,7 +83,7 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
   }, [groups, setSizes]);
 
   const toggle = (code: string) =>
-    setCollapsed((current) => {
+    setOpenSets((current) => {
       const next = new Set(current);
       if (next.has(code)) next.delete(code);
       else next.add(code);
@@ -86,36 +91,42 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
     });
 
   return (
-    <div className="flex flex-col">
+    <div className="set-shelf">
       {ordered.map((group) => {
-        const isOpen = !collapsed.has(group.code);
+        const isOpen = openSets.has(group.code);
         const size = setSizes?.get(group.code);
         const share = size ? Math.min(1, group.printings / size) : null;
         return (
-          <section key={group.code} className="set-entry">
+          <section key={group.code} className="set-entry" data-open={isOpen || undefined}>
             <button type="button" onClick={() => toggle(group.code)} aria-expanded={isOpen} className="set-entry-head">
-              <LuLayers className="text-accent text-xs shrink-0" />
-              <span className="font-book text-[length:calc(16px*var(--text-k,1))] text-fg truncate">{group.name}</span>
-              <span className="font-display text-xs text-fg-muted shrink-0">{group.code}</span>
-              <span className="ml-auto text-xs font-semibold text-fg-muted tabular-nums shrink-0">
-                {size && share !== null
-                  ? t('collection.setCompletion', {
-                      owned: group.printings,
-                      total: size,
-                      percent: formatNumber(share * 100)
-                    })
-                  : t('collection.ownedCount', { count: group.owned })}
+              <span className="set-entry-art" aria-hidden="true">
+                {cardArtCrop(group.face) ? (
+                  <img src={cardArtCrop(group.face)} alt="" loading="lazy" style={artView(group.face)} />
+                ) : null}
+              </span>
+              <span className="set-entry-text">
+                <span className="set-entry-name">{group.name}</span>
+                <span className="set-entry-count">
+                  <span className="set-entry-code">{group.code}</span>
+                  {size && share !== null
+                    ? t('collection.setCompletion', {
+                        owned: group.printings,
+                        total: size,
+                        percent: formatNumber(share * 100)
+                      })
+                    : t('collection.ownedCount', { count: group.owned })}
+                </span>
+                {share !== null ? (
+                  <span className="set-completion" aria-hidden="true">
+                    <span style={{ width: `${share * 100}%` }} />
+                  </span>
+                ) : null}
               </span>
               <LuChevronDown
-                className={`text-xs text-fg-muted transition-transform shrink-0 ${isOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+                className={`text-sm text-fg-muted transition-transform shrink-0 ${isOpen ? 'rotate-180' : ''}`}
               />
             </button>
-
-            {share !== null ? (
-              <div className="set-completion" aria-hidden="true">
-                <span style={{ width: `${share * 100}%` }} />
-              </div>
-            ) : null}
             {isOpen && size && group.printings < size ? (
               <button type="button" className="set-missing-link" onClick={() => showMissing(group.code)}>
                 <LuSearch aria-hidden="true" />
