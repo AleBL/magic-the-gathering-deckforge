@@ -2640,3 +2640,27 @@ html[data-visual-effects='off'] .life-starts {
 .curve-swatch {
   @apply inline-block h-3 w-3 rounded-[2px];
 }
+
+/* Fingers get 44px on a tablet, where the wide layout's smaller buttons are used by touch. */
+@media (pointer: coarse) {
+  .deck-toolbar-btn,
+  .secondary-button,
+  .primary-button,
+  .ghost-button,
+  .modal-close-btn,
+  .profile-toggle,
+  .deck-list-pinned :is(input, select, button),
+  .collection-list-stepper button,
+  .search-add-target-deck,
+  .analysis-chapter,
+  .panel-header-controls button,
+  .zone-divider,
+  .advice-link {
+    min-height: 44px;
+  }
+
+  .modal-close-btn,
+  .collection-list-stepper button {
+    min-width: 40px;
+  }
+}

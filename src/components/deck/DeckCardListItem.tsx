@@ -162,7 +162,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
               aria-describedby={countId}
               // The ::after only draws the focus ring round the whole row; clicks pass through it
               // to the row. No filter or overflow here, or it would shrink to the name's box.
-              className={`flex min-w-0 text-left font-semibold text-sm hover:text-accent transition-colors focus-visible:outline-none after:pointer-events-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus ${isBanned ? 'text-danger' : 'text-fg'}`}
+              className={`flex min-h-6 min-w-0 items-center text-left font-semibold text-sm hover:text-accent transition-colors focus-visible:outline-none after:pointer-events-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus ${isBanned ? 'text-danger' : 'text-fg'}`}
             >
               <span className="deck-card-name">{displayName}</span>
             </button>
