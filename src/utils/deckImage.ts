@@ -132,8 +132,9 @@ export async function renderDeckImage(deck: Deck): Promise<Blob> {
       ctx.clip();
       ctx.drawImage(img, (artW - dw) / 2, (H - dh) * focus, dw, dh);
       const fade = ctx.createLinearGradient(artW - 160, 0, artW, 0);
-      fade.addColorStop(0, 'rgba(11,18,32,0)');
-      fade.addColorStop(1, 'rgba(11,18,32,1)');
+      // The backdrop's own color where the art ends.
+      fade.addColorStop(0, 'rgba(23,21,20,0)');
+      fade.addColorStop(1, 'rgba(23,21,20,1)');
       ctx.fillStyle = fade;
       ctx.fillRect(artW - 160, 0, 160, H);
       ctx.restore();
@@ -207,7 +208,7 @@ export async function renderDeckImage(deck: Deck): Promise<Blob> {
     const label = `${entry.count} ${entry.key}`;
     ctx.font = 'bold 15px sans-serif';
     const boxW = ctx.measureText(label).width + 26;
-    ctx.fillStyle = 'rgba(148,163,184,0.14)';
+    ctx.fillStyle = 'rgba(239,233,222,0.12)';
     roundedRect(ctx, typeX, 470, boxW, 34, 17);
     ctx.fill();
     ctx.fillStyle = '#cfc7b9';
