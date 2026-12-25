@@ -151,6 +151,16 @@ there are more than two, with "Match system" as the first entry.
   clearer button to close a deck, a better shuffle (E4), a life counter that says plainly who gains,
   loses and is out (E5), and a match log for more than one opponent. Captures and the comparison
   page in `.impeccable/review/tweaks16/`.
+- **Readability and effects, round 22.** Built: 11 changes and 5 effects, with 1A ("‹ My decks" over an
+  open deck's name), 2A (opponents as chips), 4B (the word "invalid" on the format's chip), 6A (a word under
+  each figure of the diagnosis), 8A (the playtest's log by turn), E2A (a weather for each color over the
+  cover), E3A (the page folds into the book), E4A (a shuffle over the table) and E5A (a band and a sash on
+  the plaque). Passed over: a ribbon or a labelled button at the end of the actions to close a deck (1B,
+  1C), a count of opponents with a field each or a drawn table (2B, 2C), a warning triangle on the chip
+  (4A), a scale under each figure (6B), folded turns (8B), a light that follows the pointer, a candle or
+  gold leaf over the cover (E2B, E2C, E2D), the page turning on its spine or the cover landing with a shine
+  (E3B, E3C), a fan or packets (E4B, E4C), gashes and cracks, or a bar of life and a seal (E5B, E5C).
+  Captures and the comparison page in `.impeccable/review/tweaks17/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

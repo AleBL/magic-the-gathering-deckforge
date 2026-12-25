@@ -383,7 +383,8 @@ catalog challengers), code-led.
 - The deck manager has no title band (the current tab names the section). An open deck shows
   its name with its cover art soaking into the page at the right, and only Playtest, Edit
   and a More menu (view, export, version history, the contents page) beside it; with no deck
-  open a slim row keeps New deck and Import/Export.
+  open a slim row keeps New deck and Import/Export. **"‹ My decks"** over the deck's name closes it, a
+  labelled way back in place of an "x" at the end of the actions.
 - Tailwind's small steps are two pixels up (`text-xs` 14px, `text-sm` 16px), and 14px is the
   floor: nothing in the interface is set smaller. Card names read at 16px, section names at
   18px, field labels at 16px in the secondary ink.
@@ -784,11 +785,11 @@ figures, lining), announced as "2 active"; it replaces the sea-green dot.
 - **Browse list:** under the chips, "Popular in Commander" as a section heading with its gilt
   rule, and the cards most played in Commander (`f:commander order:edhrec`), whatever the sort.
   While browsing the toolbar shows no count and no sort; both return with the first search.
-- **Printing caption:** a line between each result and its Add: the set code and rarity in
+- **Printing caption:** the card's name (15px, one line), then a line between it and its Add: the set code and rarity in
   14px muted ink on the left, the price in gilt Cinzel 14px (semibold, lining figures) on the
   right, in the collection's currency. A printing with no price of its own (nearly every
   non-English one) shows the English printing's price, fetched in batches per page and marked
-  as such in its tooltip; a dash when Scryfall has none.
+  as such in its tooltip; "no price" in muted ink when Scryfall has none.
 - **Zoom:** a mouse resting on a result for 350ms opens it large beside the pointer (the deck
   list's floating preview); not at the XL size, not on touch, gone on the next press, and never
   over the card sheet the result opened.
@@ -860,8 +861,8 @@ played or drawn answers it too. Once the game runs, the hand's line counts the *
 itself, so the count follows the reader's own tapping. The bottom bar: Next turn as a 44px primary; Draw, Shuffle, Untap all and Summon token joined
 into one group from `sm` (separate buttons on a phone); Mulligan and Restart quiet on the right.
 Draw, Shuffle and Next turn show their keys (D, S, T) as small keycaps from `sm`, never on touch.
-The game log is a page: a minor heading, each entry in Alegreya 16px on a dotted rule, its time
-(24h) small on the right; a run of life changes is one entry ("Life 20 → 5 (−15)"), and a run that
+The game log is a page **by turn**, the latest first and marked "now": each entry in Alegreya 16px behind
+the icon of what it did, its time (24h) in the tooltip and in the copied log; a run of life changes is one entry ("Life 20 → 5 (−15)"), and a run that
 comes back to where it began leaves none. Life is a **life figure** (see Motion): gilt, crimson at
 5 or less, nudged by each change with the run's sum beside it. A tapped card only turns 90°;
 the cards chosen in a mulligan take the sea-green edge, not an alert ring. No confetti, no
@@ -929,8 +930,9 @@ at least); from 900px two leaves meet at the rings, shaded toward the fold.
 
 ### Format tag
 
-A deck's format and its verdict: the format in Cinzel, then a check or a cross in pass green or
-fail crimson, with an accessible label, so it never rests on colour alone. A gilt-bordered tag
+A deck's format and its verdict: the format in Cinzel, then a check in pass green or, past a
+hairline, the word "invalid": a cross there read as a button that removes the format. In a list, and on a
+phone, "Moderno (Modern)" keeps to its first name. A gilt-bordered tag
 in every contents entry; large beside the open deck's title, with a soft status fill and a
 status border at 60%.
 
@@ -968,7 +970,9 @@ plaques stand two by two, every total in sight; the poison and commander counter
 **Counters** button, which names those that are not zero. A player can choose one of the saved
 **decks**: its cover fills the plaque, darkened, under a parchment figure, on the deck's cloth where the
 art does not load; the name, the counters and the choice stand on parchment. The deck stays for the
-next game.
+next game. A band across the plaque says each change ("Lost 3", "Gained 2"), and a sash says who is **out
+of the game** and why, or who won. With one player left a bar names the winner and writes the game in the
+match log of every deck at the table.
 A tap moves life by one, a press held half a second by five (a `useLongPress`, the same as the
 search's Add). A player's name is a button that renames in place (24 characters at most). Under
 the plaques, on the felt, a folded **History** keeps the latest eight runs ("Ana: 20 → 14 (−6)"),
@@ -976,7 +980,7 @@ newest first, saved with the game.
 
 ### Open deck
 
-The open deck's header is 262px tall for its **cover art**, which soaks into the page: at full
+The open deck's header is 262px tall (286px from `lg`) for its **cover art**, which soaks into the page: at full
 colour in the corner, gone before the words at its left and the tabs under it. The name (36px, two
 lines at most, 20px under 1180px), then its colours, format tag and card count; the actions stand at
 its foot. On a phone (236px) the art runs across the top and the name, on one line, and the tag stand
@@ -1027,7 +1031,7 @@ bars in full gilt), in plain hairline frames, with axis labels at 14px.
 
 The analysis is in **chapters**: Diagnosis, Sample hand, Curve and colours, Mana base, Games,
 Price and rarity, one at a time under a segmented row of their names, the open one in the
-sea-green tint; on a phone, a chooser. The sample hand is seen whole: two rows that fit the window's height (three across on a phone),
+sea-green tint; three to a row in the editor's narrow page; on a phone, a chooser. The sample hand is seen whole: two rows that fit the window's height (three across on a phone),
 with a **verdict**: a hand to keep has two to five lands and at least two spells. The **curve** stacks
 creatures under the other spells and marks the average under its axis, with the colour and type charts
 beside it. The **mana base** opens on the lands of each colour: a bar in that colour for the lands that
@@ -1036,9 +1040,13 @@ the colour in the opening hand. Symbols and lands are never drawn on one scale: 
 deck look short. The price chapter lists the five dearest cards with their art and their share of the
 deck's price, beside each **rarity's** share of the cards over its share of the price, in the colours
 printed on the cards.
-**Games** are logged by one press on their result (I won, I lost, We drew), with Undo on the notice; the
-opponent's deck, who started and an optional note sit around it, and the latest twelve games stand as a
-row of round seals, each with its result's icon. The Deck Doctor
+**Games** are logged by one press on their result (I won, I lost, We drew), with Undo on the notice. Up to
+five **opponents** are chips: Enter or a comma makes one, and the decks faced before are offered below; who
+started and an optional note sit around it, and the latest twelve games stand as a row of round seals, each
+with its result's icon. A game counts once for each deck at the table, and once a table had three or more,
+the wins at each size of table are set against what chance alone would give. The Deck Doctor gives each
+figure a **word** (good, watch, poor; few or many lands; a low, medium or high curve): the bounds are the
+app's advice, not a rule of the game. It
 sets each part of its score against its ideal ("20 lands · ideal about 15 for 36 cards"), with a
 one-line **Why?** under it. In the
 editor it no longer opens a window: the left pane switches between Search cards and Analysis,
@@ -1070,7 +1078,7 @@ has read as it is typed ("28 cards · 4 lines read"), opens a file, offers a sam
 imports only once there are cards.
 
 **Compare decks** sets the two covers side by side over their figures (cards, average cost, lands,
-creatures, price), then the cards whose counts differ and the ones only one of them runs, each on a line
+creatures, price), each with a bar from the middle, the larger in full gilt, then the cards whose counts differ and the ones only one of them runs, each on a line
 with its art. **Suggestions** are whole cards with their price and "I own", filtered to all, owned or
 cheap; a search that failed says so and offers to try again. **Version history** says what each version
 changed ("+1 Lightning Bolt") before it is opened. **Tags** are chips: a comma or Enter makes one, a press
@@ -1102,7 +1110,8 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
   fades (1.4s); a changed count rolls to its number; the curve's bar grows; the search's "✓ In
   deck" bumps. The rows a deck opens with do not move.
 - **Life:** the plaque takes a wash of crimson or green (520ms, one for a run of presses, never a flash),
-  and a player who is out loses colour and leans; the figure nudges 3px the way life went, and the run's sum ("−3", crimson; "+2",
+  its edge the same colour and a band with the run's sum in words (1.8s); a player who is out loses the art's
+  colour under a sash (420ms). In the playtest the figure nudges 3px the way life went, and the run's sum ("−3", crimson; "+2",
   success green) stands beside it for 1.5s.
 - **Sliding selection:** one mark slides to the new choice (200 to 220ms, `useSlidingMark`): the
   segmented controls, the content tabs, the zones and the collection's two shelves.
@@ -1118,10 +1127,14 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
 - **Dealing:** a sample hand is laid down card by card (240ms each, 45ms apart).
 - **Charts:** every chart draws at once (400ms).
 - **Who starts:** the light goes round the plaques, slowing to the one drawn (about a second).
-- **Closing a deck:** its cover goes back from the header to its place in the list (560ms); a press ends it.
-- **Embers:** eighteen motes in the deck's colour rise over an open deck's cover, the one motion that does
-  not stop by itself; it goes with the header's height once the cards scroll.
-- **Shuffle:** the library parts in two halves and falls back together (650ms).
+- **Closing a deck:** its page folds like a cover into the deck's book, or its entry, on the shelf (720ms);
+  a press ends it.
+- **Air over the cover:** an open deck's cover has the weather of its colour: embers (red and gold), rain
+  (blue), leaves (green), feathers (white), violet lights (black). The one motion that does not stop by
+  itself; it goes with the header's height once the cards scroll.
+- **Shuffle:** the deck comes to the middle of the table, two halves fall one over the other, and it goes back
+  squared to its pile (1.7s). It takes no press.
+- **Draw:** the card leaves the library face down and turns over on its way to the hand (640ms); a press ends it.
 - **Match seal:** the game just logged is pressed onto the row of seals (420ms).
 - **Theme:** the new theme spreads in a circle from its switch (620ms), the page's own transitions off
   meanwhile; a press ends it.

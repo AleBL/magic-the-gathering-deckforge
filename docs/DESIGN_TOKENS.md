@@ -339,10 +339,11 @@ noted, each off under `html[data-visual-effects='off']` and with reduced motion:
 | `.deck-book`                                         | A deck's board turns 26° on its spine under the pointer                  |
 | `.deck-header-art img` (`artDrift`)                  | The open deck's art drifts as the page scrolls                           |
 | `.set-entry-text .set-completion` (`setFill`)        | An edition's rule draws to its share (620ms)                             |
-| `shelveCover` (`data-travel="deck"`)                 | The open deck's cover goes back to its place in the list (560ms)         |
-| `.cover-air` (`CoverAir`, `moteRise`)                | Embers in the deck's color rise over its cover, in a loop                |
-| `.playtest-library[data-riffle]` (`riffle`)          | The library parts and falls back as it is shuffled (650ms)               |
-| `.life-wash` / `.life-player[data-out]`              | A plaque takes a wash of its change (520ms); a player who is out leans   |
+| `shelveCover` (`data-travel="shelve"`)               | The open deck's page folds into its book in the list (720ms)             |
+| `.cover-air` (`moteRise`, `airRain`, `airFall`)      | Embers, rain, leaves, feathers or lights over the cover, in a loop       |
+| `.shuffle-show` (`shuffleShow`)                      | The deck is shuffled in the middle of the table (1.7s)                   |
+| `travelDraw` (`data-travel="draw"`)                  | A drawn card turns over on its way to the hand (640ms)                   |
+| `.life-wash` / `.life-drama` (`LifeDrama`)           | A plaque's wash (520ms), its words (1.8s), the sash of who is out        |
 | `.match-seal[data-new]` (`sealPress`)                | The game just logged is pressed onto the row (420ms)                     |
 | `useChartMotion` (`chartTheme.ts`)                   | Every chart draws at once (400ms)                                        |
 | `.holo-foil`                                         | A parchment-white band of light follows the pointer on a rare's sheet    |
