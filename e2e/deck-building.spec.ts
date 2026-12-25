@@ -1,4 +1,5 @@
-import { expect, test } from './fixtures';
+import { expect, stubCard, test } from './fixtures';
+import { seedDecks } from './seed';
 import type { Page } from '@playwright/test';
 
 const search = 'Search cards...';
@@ -136,4 +137,27 @@ test('an empty deck on a phone leads back to the search', async ({ appPage }) =>
   const deckPane = appPage.getByRole('region', { name: 'Current deck' });
   await deckPane.getByRole('button', { name: 'Search cards' }).click();
   await expect(appPage.getByRole('combobox', { name: 'Search cards...' })).toBeFocused();
+});
+
+test('small card types share a row of the grid', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 1440, height: 900 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My decks' }).click();
+  await seedDecks(
+    appPage,
+    ['Mixed'],
+    [
+      stubCard({ name: 'Lightning Bolt' }),
+      stubCard({ name: 'Goblin Guide', typeLine: 'Creature — Goblin Scout' }),
+      stubCard({ name: 'Rift Bolt', typeLine: 'Sorcery' })
+    ]
+  );
+  await appPage.reload();
+  await appPage.getByRole('button', { name: 'My decks' }).click();
+  await appPage.getByText('Mixed', { exact: true }).first().click();
+  await appPage.getByRole('radio', { name: 'Grid', exact: true }).click();
+  const groups = appPage.locator('.deck-grid-flow > div');
+  await expect(groups).toHaveCount(3);
+  const tops = await groups.evaluateAll((all) => all.map((group) => Math.round(group.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
 });

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, memo } from 'react';
+import { CSSProperties, useState, useEffect, useCallback, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
@@ -207,11 +207,15 @@ const DeckCardList = memo(function DeckCardList({
     return (
       <div className="space-y-6">
         {!isTokenZone && commandersHeader}
-        <div className="space-y-6">
+        <div className="deck-grid-flow" data-size={cardSize}>
           {groups.map((group) => {
             const title = translateGroupTitle(group.title, t);
             return (
-              <div key={group.title} className="space-y-2">
+              <div
+                key={group.title}
+                className="space-y-2"
+                style={{ '--n': groupCardsByUnique(group.cards).length } as CSSProperties}
+              >
                 <h4 className="deck-group-heading">
                   <span className="section-label">{title}</span>
                   <span className="section-count">{group.cards.length}</span>

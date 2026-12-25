@@ -2884,3 +2884,57 @@ html[data-visual-effects='off'] .life-starts {
 .rarity-row-price small {
   @apply ml-2 inline-block w-9 text-sm font-normal text-fg-secondary;
 }
+
+/* ─── The deck's grid: small groups share a row ─── */
+
+.deck-grid-flow {
+  @apply flex flex-wrap items-start gap-x-8 gap-y-6;
+  --cell: 180px;
+  --cell-gap: 1rem;
+}
+
+.deck-grid-flow[data-size='small'] {
+  --cell: 140px;
+  --cell-gap: 0.5rem;
+}
+
+.deck-grid-flow[data-size='large'] {
+  --cell: 220px;
+  --cell-gap: 1.5rem;
+}
+
+.deck-grid-flow[data-size='xlarge'] {
+  --cell: 260px;
+  --cell-gap: 2rem;
+}
+
+.deck-grid-flow > div {
+  width: min(100%, calc(var(--n) * (var(--cell) + var(--cell-gap)) - var(--cell-gap)));
+}
+
+.deck-grid-flow > div {
+  min-width: min-content;
+}
+
+.deck-grid-flow .section-label {
+  white-space: nowrap;
+}
+
+.deck-grid-flow > div > :last-child {
+  @apply justify-start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cell)), var(--cell)));
+}
+
+@media (max-width: 639px) {
+  .deck-grid-flow {
+    @apply block space-y-6;
+  }
+
+  .deck-grid-flow > div {
+    width: auto;
+  }
+
+  .deck-grid-flow > div > :last-child {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+}
