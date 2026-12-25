@@ -7,6 +7,7 @@ import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { parseDeckText } from '../../services/deckImportService';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { ImportPreview } from './ImportPreview';
 
 interface DeckTextImportModalProps {
   isOpen: boolean;
@@ -48,7 +49,7 @@ function DeckTextImportModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="deck-text-import-title"
-        className="modal-container modal-container-medium w-full flex flex-col max-h-[90vh] overflow-hidden !p-0"
+        className="modal-container modal-container-medium w-full import-dialog flex flex-col max-h-[90vh] overflow-hidden !p-0"
       >
         {/* Modal Header */}
         <div className="modal-header-container">
@@ -67,16 +68,19 @@ function DeckTextImportModal({
             {t('deck.pasteTextList')}
           </p>
 
-          <textarea
-            rows={10}
-            value={textDeckList}
-            onChange={(e) => setTextDeckList(e.target.value)}
-            disabled={isImporting}
-            placeholder="4 Lightning Bolt&#10;2 Llanowar Elves&#10;1 Black Lotus"
-            aria-labelledby="deck-text-import-title"
-            aria-describedby="deck-text-import-help deck-text-import-count"
-            className="w-full text-sm font-mono p-3 bg-surface-2 text-fg border border-line-strong rounded-lg focus:ring-2 focus:ring-focus focus:border-transparent outline-none transition resize-none disabled:opacity-60"
-          />
+          <div className={parsed.length > 0 ? 'import-split' : 'contents'}>
+            <textarea
+              rows={10}
+              value={textDeckList}
+              onChange={(e) => setTextDeckList(e.target.value)}
+              disabled={isImporting}
+              placeholder="4 Lightning Bolt&#10;2 Llanowar Elves&#10;1 Black Lotus"
+              aria-labelledby="deck-text-import-title"
+              aria-describedby="deck-text-import-help deck-text-import-count"
+              className="w-full text-sm font-mono p-3 bg-surface-2 text-fg border border-line-strong rounded-lg focus:ring-2 focus:ring-focus focus:border-transparent outline-none transition resize-none disabled:opacity-60"
+            />
+            {parsed.length > 0 ? <ImportPreview parsed={parsed} /> : null}
+          </div>
 
           {/* What the list gives before it is sent: a line that is not a card was only found out
               after the whole lookup. */}

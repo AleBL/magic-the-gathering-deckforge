@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import i18n from '../../../plugins/i18n';
 import DeckTextImportModal from '../DeckTextImportModal';
+import { useDeckStore } from '../../../store/useDeckStore';
+import { DeckFormatType } from '../../../types/enums';
 
 const dispatchPendingAction = vi.hoisted(() => vi.fn());
 vi.mock('../../../hooks/usePendingAction', () => ({ dispatchPendingAction }));
@@ -42,5 +44,28 @@ describe('DeckTextImportModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open file' }));
     expect(onClose).toHaveBeenCalled();
     expect(dispatchPendingAction).toHaveBeenCalledWith('import-deck-file');
+  });
+
+  it('shows where each line will go and the format the deck will have', () => {
+    open();
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: "Commander\n1 Atraxa, Praetors' Voice (2XM) 190\n\nDeck\n10 Forest\n\nSideboard\n2 Duress" }
+    });
+    const [tally, ...zones] = screen.getAllByRole('list');
+    expect(
+      within(tally)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+    ).toEqual(['1 Commander', '10 Main deck', '2 Sideboard', 'Format: Commander']);
+    expect(zones.map((zone) => zone.textContent)).toEqual(["1Atraxa, Praetors' Voice2XM", '10Forest', '2Duress']);
+  });
+
+  it('keeps the format already chosen for the deck', () => {
+    const { editingDeck, setEditingDeck } = useDeckStore.getState();
+    act(() => setEditingDeck({ ...editingDeck, deckFormat: DeckFormatType.PAUPER }));
+    open();
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Commander\n1 Atraxa' } });
+    expect(screen.getByText('Pauper')).toBeInTheDocument();
+    act(() => setEditingDeck(editingDeck));
   });
 });

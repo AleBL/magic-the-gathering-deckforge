@@ -3517,3 +3517,62 @@ svg[stroke-linecap='round'] {
   }
 }
 
+/* ─── What a pasted list will become (ImportPreview) ──────────────────────── */
+.import-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.import-tally > li {
+  @apply inline-flex items-center text-sm;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--color-gilt);
+  border-radius: 0.5rem;
+  background: var(--color-surface-1);
+}
+
+.import-tally > .import-tally-format {
+  border-color: transparent;
+  background: none;
+  color: var(--color-fg-secondary);
+}
+
+.import-dialog:has(.import-split) {
+  max-width: 58rem;
+}
+
+.import-split {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (width >= 48rem) {
+  .import-split {
+    grid-template-columns: 1fr 1.15fr;
+  }
+}
+
+.import-read {
+  max-height: 19rem;
+  margin-top: 0.75rem;
+  padding: 0.25rem 0.9rem 0.75rem;
+  overflow-y: auto;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 0.6rem;
+  background: var(--color-surface-1);
+}
+
+.import-read li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  gap: 0.4rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px dotted var(--color-line-strong);
+}
+
+.import-read-set {
+  @apply text-sm text-fg-muted;
+}
+
