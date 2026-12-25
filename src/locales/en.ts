@@ -259,6 +259,7 @@ const en = {
       xlarge: 'Extra large'
     },
     deck: {
+      newBookPlaceholder: 'Your deck',
       factsLine: '{{lands}} lands, average cost {{average}}',
       factPrice: 'Price',
       factCreatures: 'Creatures',

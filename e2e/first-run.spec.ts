@@ -33,3 +33,19 @@ test.describe('first run', () => {
     await expect(dialog.getByRole('textbox')).toHaveValue(/4 Goblin Guide[\s\S]*20 Mountain/);
   });
 });
+
+test('a deck’s first cover takes its name and format as they are typed', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My decks' }).click();
+  await appPage
+    .getByRole('button', { name: /^New deck/ })
+    .last()
+    .click();
+  const dialog = appPage.getByRole('dialog', { name: 'New deck' });
+  const book = dialog.locator('.new-deck-book');
+  await expect(book).toContainText('Your deck');
+  await dialog.getByRole('textbox').fill('Dragons');
+  await dialog.getByRole('radio', { name: /^Commander/ }).check();
+  await expect(book).toContainText('Dragons');
+  await expect(book).toContainText('Commander');
+});

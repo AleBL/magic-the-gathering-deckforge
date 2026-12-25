@@ -987,3 +987,51 @@ html[data-visual-effects='off'] .deck-box-art-image {
     display: none;
   }
 }
+
+/* ─── The new deck's book, bound as it is named ─── */
+
+.new-deck {
+  @apply mb-6 grid items-start gap-6 sm:grid-cols-[13rem_minmax(0,1fr)];
+}
+
+.new-deck-book {
+  @apply relative flex aspect-[3/4] flex-col items-center justify-between text-center max-sm:hidden;
+  padding: 26px 20px 20px 30px;
+  border-radius: 3px 8px 8px 3px;
+  background: var(--cloth);
+  color: var(--color-on-chrome);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.35),
+    inset 5px 0 rgb(0 0 0 / 0.35),
+    inset 14px 0 var(--cloth),
+    inset 16px 0 rgb(0 0 0 / 0.38),
+    2px 2px 0 -1px var(--color-on-chrome),
+    3px 3px 0 -1px var(--color-on-chrome-muted),
+    0 14px 22px -10px rgb(39 28 21 / 0.6);
+}
+
+.new-deck-book::before {
+  content: '';
+  @apply pointer-events-none absolute rounded-[3px] border;
+  inset: 9px 8px 9px 22px;
+  border-color: var(--color-chrome-accent);
+  opacity: 0.75;
+}
+
+.new-deck-book-emblem {
+  @apply text-4xl;
+  color: var(--color-chrome-accent);
+}
+
+.new-deck-book-name {
+  @apply line-clamp-4 max-w-full text-xl leading-snug break-words;
+  font-family: var(--font-display);
+}
+
+.new-deck-book-name[data-empty] {
+  opacity: 0.72;
+}
+
+.new-deck-book-format {
+  @apply max-w-full rounded bg-surface-1 px-2 py-0.5 text-sm font-semibold text-fg;
+}
