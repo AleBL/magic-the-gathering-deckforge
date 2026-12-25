@@ -1477,11 +1477,6 @@ body {
   @apply mt-1.5 min-w-0;
 }
 
-.collection-card-name {
-  @apply truncate text-[length:calc(16px*var(--text-k,1))] leading-tight text-fg;
-  font-family: var(--font-book);
-}
-
 .collection-card-for {
   @apply mt-0.5 line-clamp-2 text-sm leading-snug text-accent;
 }
