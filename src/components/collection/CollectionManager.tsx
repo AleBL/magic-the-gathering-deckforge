@@ -36,6 +36,7 @@ import { useSlidingMark } from '../../hooks/useSlidingMark';
 import { CollectionSummaryBar } from './CollectionSummaryBar';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { usePendingAction } from '../../hooks/usePendingAction';
+import { CollectionHighlights } from './CollectionHighlights';
 
 function CollectionManager() {
   const { t } = useTranslation();
@@ -348,6 +349,11 @@ function CollectionManager() {
               </div>
             </div>
           )}
+
+          {/* Not over the binder, whose leaves are sized to fit the window whole. */}
+          {view === 'owned' && viewMode !== 'binder' ? (
+            <CollectionHighlights entries={entries} currency={currency} onSelectCard={setDetailCard} />
+          ) : null}
 
           {/* Below lg the filters and the totals fold away together, to leave the screen to the
               cards; from lg up they are a single line and stay. While loading they only keep their

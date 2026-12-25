@@ -287,7 +287,7 @@ test.describe('collection checklist view', () => {
   test('lists every card in one thin row each', async ({ appPage }) => {
     await openChecklist(appPage);
 
-    const rows = appPage.locator('ul > li');
+    const rows = appPage.locator('.collection-row');
     await expect(rows.first()).toBeVisible();
     expect(await rows.count()).toBe(30);
   });
@@ -299,7 +299,7 @@ test.describe('collection checklist view', () => {
   test('the tick toggles wishlist and leaves the owned count alone', async ({ appPage }) => {
     await openChecklist(appPage);
 
-    const row = appPage.locator('ul > li').first();
+    const row = appPage.locator('.collection-row').first();
     const quantityBefore = await row.locator('span').last().innerText();
 
     const tick = row.getByRole('button', { name: /Wishlist/i });
@@ -314,7 +314,7 @@ test.describe('collection checklist view', () => {
   test('a row opens the card detail', async ({ appPage }) => {
     await openChecklist(appPage);
 
-    await appPage.locator('ul > li').first().getByRole('button').nth(1).click();
+    await appPage.locator('.collection-row').first().getByRole('button').nth(1).click();
 
     await expect(appPage.getByRole('dialog')).toBeVisible();
   });
@@ -333,7 +333,7 @@ test.describe('collection by-set view', () => {
     await expect(appPage.locator(CARD_SELECTOR).first()).toBeVisible();
     await pickView(appPage, 'By set');
 
-    const sections = appPage.locator('section');
+    const sections = appPage.locator('.set-entry');
     await expect(sections.first()).toBeVisible();
 
     // Counts say what they mean: owned copies, with no invented total.
