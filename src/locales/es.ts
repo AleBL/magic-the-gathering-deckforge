@@ -443,6 +443,8 @@ const es = {
       changeRemoved: 'Eliminada',
       changeIncreased: 'Más copias',
       changeDecreased: 'Menos copias',
+      changeMoved: 'Cambió de lugar',
+      changeFormat: 'Formato',
       changePrinting: 'Edición',
       changeCommander: 'Comandante',
       changeRenamed: 'Renombrado',

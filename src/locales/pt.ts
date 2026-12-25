@@ -443,6 +443,8 @@ const pt = {
       changeRemoved: 'Removida',
       changeIncreased: 'Mais cópias',
       changeDecreased: 'Menos cópias',
+      changeMoved: 'Mudou de lugar',
+      changeFormat: 'Formato',
       changePrinting: 'Edição',
       changeCommander: 'Comandante',
       changeRenamed: 'Renomeado',

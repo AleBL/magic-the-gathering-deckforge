@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { LuChevronDown, LuHistory, LuTrash2, LuUndo2, LuX } from 'react-icons/lu';
 import { Deck, DeckVersion } from '../../types/Deck';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -7,6 +8,8 @@ import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { listDeckVersions, deleteDeckVersion } from '../../services/deckVersionService';
 import { diffDeckVersions, DeckVersionChange, DeckVersionChangeType } from '../../utils/deckVersionDiff';
 import { formatMoment } from '../../utils/numberFormat';
+import { formatLabelKey } from '../../utils/formatLabel';
+import { DeckZone } from '../../types/enums';
 
 interface DeckVersionHistoryModalProps {
   deck: Deck;
@@ -20,8 +23,17 @@ const CHANGE_LABEL_KEY: Record<DeckVersionChangeType, string> = {
   increased: 'deck.changeIncreased',
   decreased: 'deck.changeDecreased',
   printing: 'deck.changePrinting',
+  moved: 'deck.changeMoved',
+  format: 'deck.changeFormat',
   commander: 'deck.changeCommander',
   renamed: 'deck.changeRenamed'
+};
+
+const ZONE_LABEL_KEY: Record<DeckZone, string> = {
+  main: 'deck.printFilters.main',
+  sideboard: 'deck.printFilters.sideboard',
+  maybeboard: 'deck.printFilters.maybeboard',
+  tokens: 'tokens.tokensTab'
 };
 
 const CHANGE_TONE: Record<DeckVersionChangeType, string> = {
@@ -30,16 +42,23 @@ const CHANGE_TONE: Record<DeckVersionChangeType, string> = {
   increased: 'text-success',
   decreased: 'text-warning',
   printing: 'text-accent',
+  moved: 'text-accent',
+  format: 'text-fg-secondary',
   commander: 'text-accent',
   renamed: 'text-fg-secondary'
 };
 
 /** Human-readable right-hand detail for a change (counts, printings, names). */
-function changeDetail(change: DeckVersionChange): string {
+function changeDetail(change: DeckVersionChange, t: TFunction): string {
   if (change.type === 'added') return `+${change.to}×`;
   if (change.type === 'removed') return `−${change.from}×`;
   if (change.type === 'increased' || change.type === 'decreased') return `${change.from}× → ${change.to}×`;
-  if (change.type === 'printing' || change.type === 'renamed') return `${change.from} → ${change.to}`;
+  if (change.type === 'renamed') return `${change.from} → ${change.to}`;
+  if (change.type === 'printing') return `${change.from} → ${change.to}`.replace(/\|/g, ' ').toUpperCase();
+  if (change.type === 'moved')
+    return `${t(ZONE_LABEL_KEY[change.from as DeckZone])} → ${t(ZONE_LABEL_KEY[change.to as DeckZone])}`;
+  if (change.type === 'format')
+    return `${t(formatLabelKey(String(change.from)))} → ${t(formatLabelKey(String(change.to)))}`;
   return '';
 }
 
@@ -63,6 +82,11 @@ function VersionSummary({ changes }: { readonly changes: DeckVersionChange[] | n
     { sign: '+', tone: 'text-success', list: moved.filter(({ copies }) => copies > 0) },
     { sign: '−', tone: 'text-danger', list: moved.filter(({ copies }) => copies < 0) }
   ].filter(({ list }) => list.length > 0);
+  // Copies moved between zones, a new printing or name: no card came or went, so the kinds are named.
+  if (sides.length === 0) {
+    const kinds = [...new Set(changes.map((change) => t(CHANGE_LABEL_KEY[change.type])))];
+    return <span className="block text-sm text-fg-muted">{kinds.join(', ')}</span>;
+  }
 
   return (
     <span className="version-summary">
@@ -212,7 +236,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                                 </span>
                                 <span className="text-fg-secondary">: {change.name}</span>
                               </span>
-                              <span className="tabular-nums text-fg-muted shrink-0">{changeDetail(change)}</span>
+                              <span className="tabular-nums text-fg-muted shrink-0">{changeDetail(change, t)}</span>
                             </li>
                           ))}
                         </ul>

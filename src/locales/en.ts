@@ -439,6 +439,8 @@ const en = {
       changeRemoved: 'Removed',
       changeIncreased: 'More copies',
       changeDecreased: 'Fewer copies',
+      changeMoved: 'Moved',
+      changeFormat: 'Format',
       changePrinting: 'Printing',
       changeCommander: 'Commander',
       changeRenamed: 'Renamed',
