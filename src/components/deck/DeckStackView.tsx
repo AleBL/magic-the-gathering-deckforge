@@ -13,6 +13,7 @@ import {
 } from '../../utils/deckGrouping';
 import CardDetailModal from '../card/CardDetailModal';
 import { DeckStackPlaymatCard } from './DeckStackPlaymatCard';
+import { TypeEmblem } from '../icons';
 
 interface DeckStackViewProps {
   groups: GroupedCards[];
@@ -129,6 +130,7 @@ const DeckStackView = memo(function DeckStackView({
         <section key={pile.key} className="deck-stack-column" aria-label={pile.title || undefined}>
           {pile.title ? (
             <h4 className="deck-group-heading">
+              <TypeEmblem type={pile.key} />
               <span className="section-label">{pile.title}</span>
               <span className="section-count">{pile.count}</span>
             </h4>

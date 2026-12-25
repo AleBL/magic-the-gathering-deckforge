@@ -3390,3 +3390,16 @@ svg[stroke-linecap='round'] {
   stroke-linejoin: miter;
 }
 
+/* A card type's drawing, always beside its name: before a group's title and inside a filter. */
+.type-emblem {
+  margin-right: -0.35rem;
+  font-size: 1.15rem;
+  color: var(--color-accent);
+}
+
+.type-emblem-chip {
+  margin-right: 0.3rem;
+  font-size: 1rem;
+  color: var(--color-fg-secondary);
+}
+

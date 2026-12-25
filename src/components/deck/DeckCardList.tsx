@@ -17,6 +17,7 @@ import CardDetailModal from '../card/CardDetailModal';
 import DeckCommandersHeader from './DeckCommandersHeader';
 import { DeckCardListItem } from './DeckCardListItem';
 import { useAnimatedList } from '../../hooks/useAnimatedList';
+import { TypeEmblem } from '../icons';
 
 interface AnimatedDeckCardGroupProps {
   cards: Card[];
@@ -217,6 +218,7 @@ const DeckCardList = memo(function DeckCardList({
                 style={{ '--n': groupCardsByUnique(group.cards).length } as CSSProperties}
               >
                 <h4 className="deck-group-heading">
+                  <TypeEmblem type={group.title} />
                   <span className="section-label">{title}</span>
                   <span className="section-count">{group.cards.length}</span>
                 </h4>
@@ -257,6 +259,7 @@ const DeckCardList = memo(function DeckCardList({
             <div key={group.title} className="space-y-2 @4xl:break-inside-avoid @4xl:mb-6">
               {title && (
                 <h4 className="deck-group-heading select-none">
+                  <TypeEmblem type={group.title} />
                   <span className="section-label">{title}</span>
                   <span className="section-count">{group.cards.length}</span>
                 </h4>

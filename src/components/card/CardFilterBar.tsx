@@ -5,6 +5,7 @@ import { SearchFilters as SearchFiltersType } from '../../types';
 import { useSearchFilters } from '../../hooks/useSearchFilters';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { getSymbolUrl } from '../../utils/symbolHelper';
+import { TypeEmblem } from '../icons';
 
 interface CardFilterBarProps {
   filters: SearchFiltersType;
@@ -117,6 +118,7 @@ function TypeFilterMenu({ types, selected, onToggle }: TypeFilterMenuProps) {
                 }`}
               >
                 <LuCheck aria-hidden="true" className={`shrink-0 text-select ${isActive ? '' : 'invisible'}`} />
+                <TypeEmblem type={type.code} className="type-emblem-chip" />
                 {type.name}
               </button>
             );
@@ -178,6 +180,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
                     : 'bg-surface-1 text-fg-secondary border-line hover:bg-surface-2'
                 }`}
               >
+                <TypeEmblem type={type.code} className="type-emblem-chip" />
                 {type.name}
               </button>
             );
@@ -236,6 +239,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
                   : 'bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 hover:text-fg'
               }`}
             >
+              <TypeEmblem type={type.code} className="type-emblem-chip" />
               {type.name}
             </button>
           );
