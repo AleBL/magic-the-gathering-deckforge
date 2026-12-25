@@ -454,6 +454,11 @@ const en = {
     collection: {
       wantedNoDeck: 'No deck',
       wantedFor: 'For {{decks}}',
+      quickAddOwned_other: 'You own {{count}}',
+      quickAddOwned_one: 'You own {{count}}',
+      quickAddNoMatch: 'No card with that code and number',
+      quickAddLooking: 'Looking for the card',
+      quickAddPreview: 'About to add',
       addShort: 'Add',
       gotIt: 'Got it',
       moreActions: 'More',

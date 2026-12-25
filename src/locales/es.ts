@@ -458,6 +458,11 @@ const es = {
     collection: {
       wantedNoDeck: 'Sin mazo',
       wantedFor: 'Para {{decks}}',
+      quickAddOwned_other: 'Ya tienes {{count}}',
+      quickAddOwned_one: 'Ya tienes {{count}}',
+      quickAddNoMatch: 'Ninguna carta con ese código y número',
+      quickAddLooking: 'Buscando la carta',
+      quickAddPreview: 'Se va a añadir',
       addShort: 'Añadir',
       gotIt: 'La conseguí',
       moreActions: 'Más',

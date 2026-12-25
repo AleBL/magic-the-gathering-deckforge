@@ -458,6 +458,11 @@ const pt = {
     collection: {
       wantedNoDeck: 'Sem deck',
       wantedFor: 'Para {{decks}}',
+      quickAddOwned_other: 'Você já tem {{count}}',
+      quickAddOwned_one: 'Você já tem {{count}}',
+      quickAddNoMatch: 'Nenhuma carta com esse código e número',
+      quickAddLooking: 'Procurando a carta',
+      quickAddPreview: 'Vai entrar',
       addShort: 'Adicionar',
       gotIt: 'Consegui',
       moreActions: 'Mais',

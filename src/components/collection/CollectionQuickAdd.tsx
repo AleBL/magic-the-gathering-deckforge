@@ -6,6 +6,7 @@ import { incrementOwned, mergeEntries } from '../../services/collectionService';
 import { CollectionEntry } from '../../types/Collection';
 import { parseQuickAdd } from '../../utils/quickAddParse';
 import { logger } from '../../utils/logger';
+import { QuickAddPreview } from './QuickAddPreview';
 
 /**
  * Adds printings by set code and collector number, the two things printed on every card:
@@ -145,6 +146,7 @@ function CollectionQuickAdd() {
           </button>
         ))}
       </div>
+      <QuickAddPreview text={text} />
       {report ? (
         <p
           role="status"

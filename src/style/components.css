@@ -2932,6 +2932,20 @@ html[data-visual-effects='off'] .life-starts {
   @apply border-transparent text-success;
 }
 
+/* ─── The quick add's preview ─── */
+
+.quick-add-preview {
+  @apply mt-2 space-y-1.5;
+}
+
+.quick-add-missing {
+  @apply border-b border-line-strong px-2 py-3 text-sm text-warning;
+}
+
+.quick-add-preview .deck-row-art {
+  width: 42%;
+}
+
 /* ─── The deck's grid: small groups share a row ─── */
 
 .deck-grid-flow {
