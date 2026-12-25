@@ -66,13 +66,18 @@ describe('growCover', () => {
     expect(document.startViewTransition).not.toHaveBeenCalled();
   });
 
-  it('sends the cover back to its place in the list and leaves no name behind', async () => {
-    showHeader();
-    shelveCover('a', () => document.querySelector('.deck-header-art')?.remove());
+  it('folds the open page into its place in the list and leaves no name behind', async () => {
+    document.body.insertAdjacentHTML('beforeend', '<div class="pane"><div class="deck-preview-section"></div></div>');
+    let atClose: string | null = null;
+    shelveCover('a', () => {
+      atClose = nameOf('.pane');
+      document.querySelector('.deck-preview-section')?.remove();
+    });
     await vi.waitFor(() => expect(document.documentElement.dataset.travel).toBeUndefined());
 
     expect(document.startViewTransition).toHaveBeenCalledTimes(1);
-    expect(document.querySelector('.deck-header-art')).toBeNull();
+    expect(atClose).toBe('deck-cover');
+    expect(nameOf('.pane')).toBe('');
     expect(nameOf('.deck-box-art')).toBe('');
   });
 

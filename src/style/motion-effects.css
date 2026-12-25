@@ -645,3 +645,66 @@ html[data-visual-effects='off'] :is(.life-player, .deck-opening-start) {
     display: none;
   }
 }
+
+/* The page is photographed with its paper. */
+html[data-travel='shelve'] div:has(> .deck-preview-section) {
+  background: var(--color-surface-1);
+}
+
+/* The open page closes into the book on the shelf. */
+html[data-travel='shelve']::view-transition-group(deck-cover) {
+  animation-duration: 720ms;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+html[data-travel='shelve']::view-transition-image-pair(deck-cover) {
+  overflow: visible;
+  transform-origin: left center;
+  animation: bookClose 720ms ease-in-out both;
+}
+
+html[data-travel='shelve']::view-transition-old(deck-cover) {
+  object-fit: cover;
+  object-position: top;
+  animation: pageGone 720ms linear both;
+}
+
+html[data-travel='shelve']::view-transition-new(deck-cover) {
+  animation: coverSeen 720ms linear both;
+}
+
+@keyframes bookClose {
+  50% {
+    transform: perspective(1400px) rotateY(-84deg);
+  }
+}
+
+@keyframes pageGone {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes coverSeen {
+  0%,
+  49% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+html[data-travel='shelve']::view-transition-old(root) {
+  animation-duration: 160ms;
+}
+
+html[data-travel='shelve']::view-transition-new(root) {
+  animation-duration: 260ms;
+}

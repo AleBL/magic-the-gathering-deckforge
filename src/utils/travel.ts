@@ -77,6 +77,18 @@ export function growInto(source: HTMLElement, open: () => void) {
 const COVER_NAME = 'deck-cover';
 const SETTLE_LIMIT_MS = 350;
 
+/** Waits for the new page's pictures: it is photographed once, and would show blanks without them. */
+const decoded = (selector: string) =>
+  Promise.race([
+    Promise.allSettled(
+      [...document.querySelectorAll<HTMLImageElement>(selector)].slice(0, 12).map((picture) => {
+        picture.loading = 'eager';
+        return picture.decode();
+      })
+    ),
+    new Promise((resolve) => setTimeout(resolve, SETTLE_LIMIT_MS))
+  ]);
+
 /** Opens a deck from its place in a list: its cover grows into the open deck's header. */
 export function growCover(deckId: string, open: () => void) {
   // The all-decks dialog stays open over the page: a cover would fly under it.
@@ -99,19 +111,7 @@ export function growCover(deckId: string, open: () => void) {
     },
     () => {
       headerArt()?.style.setProperty('view-transition-name', COVER_NAME);
-      // The new page is photographed once: without its pictures the cover would grow into a blank.
-      const pictures = [
-        ...document.querySelectorAll<HTMLImageElement>('.deck-header-art img, .deck-row-art img')
-      ].slice(0, 12);
-      return Promise.race([
-        Promise.allSettled(
-          pictures.map((picture) => {
-            picture.loading = 'eager';
-            return picture.decode();
-          })
-        ),
-        new Promise((resolve) => setTimeout(resolve, SETTLE_LIMIT_MS))
-      ]);
+      return decoded('.deck-header-art img, .deck-row-art img');
     }
   );
   endAtPress(transition);
@@ -119,24 +119,29 @@ export function growCover(deckId: string, open: () => void) {
   void transition?.finished.finally(() => headerArt()?.style.removeProperty('view-transition-name'));
 }
 
-/** Closes the open deck: its cover goes back from the header to its place in the list. */
+/** The larger place of a deck on the page: its book on the opening page before its entry in the contents. */
+const shelfPlace = (deckId: string) =>
+  [...document.querySelectorAll<HTMLElement>('[data-deck] .deck-box-art')]
+    .filter((art) => art.closest<HTMLElement>('[data-deck]')?.dataset.deck === deckId && art.getClientRects().length)
+    .sort((a, b) => b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight)[0];
+
+/** Closes the open deck: its page folds into the deck's book, or its entry, in the list. */
 export function shelveCover(deckId: string, close: () => void) {
-  const header = document.querySelector<HTMLElement>('.deck-header-art');
-  if (isStill() || !header?.getClientRects().length) return close();
-  header.style.viewTransitionName = COVER_NAME;
+  // The pane, not the section in it: the section runs on under the window's edge.
+  const page = document.querySelector<HTMLElement>('.deck-preview-section')?.parentElement;
+  if (isStill() || !page?.getClientRects().length) return close();
+  page.style.viewTransitionName = COVER_NAME;
   let place: HTMLElement | null | undefined;
-  const transition = transitionTo('deck', () => {
-    close();
-    // The larger of its places: the book on the opening page before the entry in the contents.
-    place = [...document.querySelectorAll<HTMLElement>('[data-deck] .deck-box-art')]
-      .filter((art) => art.closest<HTMLElement>('[data-deck]')?.dataset.deck === deckId && art.getClientRects().length)
-      .sort((a, b) => b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight)[0];
+  const transition = transitionTo('shelve', close, () => {
+    page.style.removeProperty('view-transition-name');
+    // Looked for once the page has changed: the opening page's books were not there before.
+    const art = shelfPlace(deckId);
+    place = art?.closest<HTMLElement>('.deck-box-cover') ?? art;
     if (place) place.style.viewTransitionName = COVER_NAME;
+    return decoded('.deck-opening-tile img');
   });
   endAtPress(transition);
-  const unname = () => place?.style.removeProperty('view-transition-name');
-  if (transition) void transition.finished.finally(unname);
-  else unname();
+  void transition?.finished.finally(() => place?.style.removeProperty('view-transition-name'));
 }
 
 /** Runs a card's move so the browser slides it from where it was to where it lands. */
