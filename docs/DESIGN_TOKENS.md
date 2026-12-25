@@ -56,13 +56,16 @@ The desk the book lies on, a card table's green felt: the page container, the he
 phone's bottom bar, in both themes, one shade deeper in dark. `--color-chrome-edge`, `--color-on-chrome`,
 `--color-on-chrome-muted` and `--color-chrome-accent` do not switch with `html.dark`.
 
-| Token                     | Utility                | Light     | Dark      | Usage                                                                                                   |
-| ------------------------- | ---------------------- | --------- | --------- | ------------------------------------------------------------------------------------------------------- |
-| `--color-chrome`          | `bg-chrome`            | `#1e3a2f` | `#18302a` | Desk: page container, header, bottom tab bar                                                            |
-| `--color-chrome-edge`     | `border-chrome-edge`   | `#0e1f18` | `#0e1f18` | The bottom tab bar's top seam                                                                           |
-| `--color-on-chrome`       | `text-on-chrome`       | `#f6ead2` | `#f6ead2` | Text and mark on the desk; focus ring on the desk; inactive tabs' fill at 7% (13% on hover)             |
-| `--color-on-chrome-muted` | `text-on-chrome-muted` | `#dbc9a8` | `#dbc9a8` | Inactive book tabs and bottom tabs                                                                      |
-| `--color-chrome-accent`   | `fill-chrome-accent`   | `#f2c75c` | `#f2c75c` | Bright gilt: the brand mark's ribbon, the current bottom tab, inactive tabs' edge, a card's stepper rim |
+| Token                     | Utility                | Light     | Dark      | Usage                                                                                                  |
+| ------------------------- | ---------------------- | --------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `--color-chrome`          | `bg-chrome`            | `#1e3a2f` | `#18302a` | Desk: page container, header, bottom tab bar                                                           |
+| `--color-chrome-edge`     | `border-chrome-edge`   | `#0e1f18` | `#0e1f18` | The bottom tab bar's top seam                                                                          |
+| `--color-on-chrome`       | `text-on-chrome`       | `#f6ead2` | `#f6ead2` | Text and mark on the desk; focus ring on the desk; inactive tabs' fill at 7% (13% on hover)            |
+| `--color-on-chrome-muted` | `text-on-chrome-muted` | `#dbc9a8` | `#dbc9a8` | Inactive book tabs and bottom tabs                                                                     |
+| `--color-chrome-accent`   | `fill-chrome-accent`   | `#f2c75c` | `#f2c75c` | Bright gilt: the brand mark's flame, the current bottom tab, inactive tabs' edge, a card's stepper rim |
+
+The desk's cloth is the reader's choice (`html[data-desk]`, `utils/deskColor.ts`): `green`, the values above, or
+`blue`, `wine` and `graphite`, which set `--color-chrome` and `--color-chrome-edge` for both themes.
 
 ## Color — cover cloths
 

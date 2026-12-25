@@ -845,8 +845,9 @@ round 44px button at each side of the art.
 ### Playtest table
 
 The simulator as a printed playmat on the page: the table is the ground parchment, and the
-piles, the battlefield and the hand are zones drawn in a 1.5px dashed gilt line (60%), named in
-rubric Cinzel 16px, with no fill. The hand is held as a fan: each card turns 3.5° and drops a
+piles and the hand are zones drawn in a 1.5px dashed gilt line (60%), named in
+rubric Cinzel 16px, with no fill. The battlefield is the **mat**: the deck's cover art, laid pale under a
+veil of the page's own colour, inside a double gilt frame; a word on it stands on a slip of page. The hand is held as a fan: each card turns 3.5° and drops a
 little more per step from the middle (both stop growing past the fourth card). The one under
 the pointer or focus rises 16px **along its own tilt** and keeps the ground it left: straightened, its
 edge slipped from under the pointer and the card trembled. No transition with reduced motion. The top bar
@@ -906,6 +907,11 @@ One line of text: each figure in gilt Cinzel Decorative (22px) followed by its l
 secondary ink), a gilt middle dot between them from `sm` (CSS generated, hidden from screen
 readers), the USD / EUR choice at the end. How the value is estimated is behind an (i) beside it. Replaces the three stat boxes.
 
+Over them, except in the binder (whose leaves are sized to fit the window whole), the shelf opens on its
+**most valuable cards**: the six dearest ones owned, each a crop of its art over its name and price (three in
+sight on a phone, the rest by swiping), then one bar of the worth of every copy by rarity, with each share in
+words under it. Nothing owned has a price: no shelf.
+
 The totals share their line with **+ Add cards** (the primary), which opens the quick add in a
 sheet: its label over the field ("e.g. mh3 123"), the hint, example chips that fill the field,
 and a list of this session's adds, each with Undo. The codes typed are looked up as the typing pauses
@@ -918,7 +924,7 @@ row with its cards and a link that searches the missing ones, and the tiles afte
 left; the most complete sets come first once the sizes are known, by name before and offline. The
 list shows each card's art (52 × 36px), the collector number and the language, a stepper for the
 copies and "—" for no price. The
-**checklist** asks for a set: with one chosen it lists the whole set from Scryfall in collector
+**checklist** shows a thumbnail of each card's art, in grey while it is missing, and asks for a set: with one chosen it lists the whole set from Scryfall in collector
 order, the cards still missing unticked ("1 of 384 cards of the set"); with every set it lists the
 collection. The filters choose what is listed, never what counts as owned. Both views run in as
 many columns as keep a name near its count (26rem each). Its first mark is owned (a gilt tick; a click on an empty one adds the first
@@ -942,6 +948,10 @@ Two small pages, Light and Dark, side by side in a radio group: each drawn the s
 themes (parchment with ink lines and a rubric line; night slate with parchment lines), with its
 name and icon under it, so the theme is seen before it is picked. The chosen page takes the
 sea-green tint and edge. The effects setting stays an on/off switch with a worn-gilt track.
+
+**Table color**, under it, is the cloth the book lies on: Green (the default), Blue, Wine or Graphite, each a
+swatch with its name. It repaints the desk only (`[data-desk]`); the pages keep their parchment. The desktop's
+boot cover stays green.
 
 ### Menu
 
@@ -1075,7 +1085,9 @@ The new deck window lists the formats as one ruled radio list, each with its own
 Every window has the same title (Cinzel 20px, its icon in gilt), the same close button, a hairline
 under the title and over the buttons, and the dimmed page behind it. **Import a list** counts what it
 has read as it is typed ("28 cards · 4 lines read"), opens a file, offers a sample while empty, and
-imports only once there are cards.
+imports only once there are cards. Beside the text (under it on a phone) is the list **as it was read**: how
+many cards go to each place, the format the deck will have, and every line under its place, with its edition
+when it names one, so a sideboard read as the main deck is seen before it is imported.
 
 **Compare decks** sets the two covers side by side over their figures (cards, average cost, lands,
 creatures, price), each with a bar from the middle, the larger in full gilt, then the cards whose counts differ and the ones only one of them runs, each on a line
@@ -1093,9 +1105,9 @@ An empty page, or one that failed, is a note in the book's hand, centred: the ti
 Cinzel 20px over a short gilt rule (64px), one line in secondary ink, then the ways on as page
 buttons (the primary only where there is one obvious next step). A page that could not ask says so
 and never looks empty: the search falls back to this device's cards, and a deck's tokens tell
-"none found" from "not looked up yet" and "Scryfall did not answer". No icon
-in a grey circle, no pink error box. Inside a small panel the note is compact: a gilt icon and a
-line. A page still loading is its ruled skeleton (a title block and three or four ruled lines),
+"none found" from "not looked up yet" and "Scryfall did not answer". Over the title stands a **plate**: the
+page's icon at 96px among engraved gilt rays. No icon in a grey circle, no pink error box. Inside a small
+panel the note is compact: a gilt icon and a line. A page still loading is its ruled skeleton (a title block and three or four ruled lines),
 shown only after 200ms.
 
 ### Motion
@@ -1136,6 +1148,13 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
   squared to its pile (1.7s). It takes no press.
 - **Draw:** the card leaves the library face down and turns over on its way to the hand (640ms); a press ends it.
 - **Match seal:** the game just logged is pressed onto the row of seals (420ms).
+- **Drawn icons:** pointed at, a button's icon moves as the thing it draws (420 to 760ms): the die rolls, the
+  quill writes, the book opens, the swords clash; the rest only nod. On a screen with hover only.
+- **Waiting:** the die rolls (1.5s, looping) wherever the app waits for an answer.
+- **A card reaches the table:** a glow in its own colours behind it, once (1.1s). The one glow in the app.
+- **Deck ready:** the card that makes the deck being built legal stamps a wax seal over the page, "Deck
+  ready" and the format (2.6s). It takes no press, and a deck opened already legal, one only being read or
+  one with no format never shows it.
 - **Theme:** the new theme spreads in a circle from its switch (620ms), the page's own transitions off
   meanwhile; a press ends it.
 - **Playtest cards:** a card slides from where it was to where it lands (260ms, a view transition),
@@ -1160,9 +1179,19 @@ rainbow foil.
 
 ### Brand mark
 
-An open grimoire with a bright-gilt ribbon marking its page, in `currentColor` (parchment) on
-the desk. The app and PWA icons draw it in parchment on the felt (`resources/icon.svg`). It
-replaced a card on an anvil, which had replaced the Planeswalker symbol.
+The forge's flame in bright gilt over an open grimoire in `currentColor` (parchment), on the desk: the two
+words of the name. The app and PWA icons draw it on green felt (`resources/icon.svg`). It replaced the
+grimoire alone with a ribbon, which read as a reading app.
+
+### Icons
+
+What belongs to the book or to the game has a **drawing of its own** (`src/components/icons/`): 1.6px lines in
+the text's colour with one detail in gilt (`--glyph-gilt`), 24px square, solid where the control is on. The
+controls everybody knows (the cross, the arrows, + and −, the bin) stay Lucide's. A drawing always travels with a label or
+an accessible name, takes no mana colour and copies no mark of Wizards of the Coast.
+
+Each **card type** has its emblem (`TypeEmblem`) beside its name: over a group of the deck and in the search's
+type filters.
 
 ## Do's and Don'ts
 
@@ -1197,7 +1226,8 @@ replaced a card on an anvil, which had replaced the Planeswalker symbol.
   Cinzel, on names of places in the book, and no kickers or eyebrow labels.
 - **Don't** frame panels or deck entries as cards inside the spread's pages; on the book they
   are ruled entries and page notes.
-- **Don't** add `transition: all`, coloured shadows, glows or gradient text.
+- **Don't** add `transition: all`, coloured shadows, glows (but the one behind a card reaching the table) or
+  gradient text.
 - **Don't** use Wizards of the Coast trademarks or licensed fonts.
 - **Don't** put a heart on the wishlist or collection controls on a card's art; the wishlist is
   a bookmark, and the controls sit in the row under the card.
@@ -1212,6 +1242,8 @@ replaced a card on an anvil, which had replaced the Planeswalker symbol.
   show their state only on the Advanced filters button.
 - `--chart-mana-*` in light keeps two pairs under ΔE 8 for tritanopia, the rarest colour blindness;
   the mana symbols beside the bars carry the difference.
+- The drawn icons are to be redrawn simpler and closer to Magic: the die does not read as a true D20 and
+  several drawings have more facets than their size can carry.
 - Alegreya Sans has no 600 weight, so `font-semibold` interface text renders at 700.
 
 ## Checks

@@ -187,8 +187,8 @@ CardSearch Component
 
 ## Icon Library
 
-- **react-icons**: Lucide and FontAwesome icons
-- Used in: Header, buttons, status badges, playtest UI
+- **src/components/icons/**: the app's own drawings (`glyphs.ts` holds the paths, `index.tsx` one component each, `WaitingIcon` and `TypeEmblem`)
+- **react-icons**: Lucide for the standard controls (close, arrows, plus, bin)
 
 ## Styling
 

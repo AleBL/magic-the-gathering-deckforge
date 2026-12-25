@@ -161,6 +161,19 @@ there are more than two, with "Match system" as the first entry.
   gold leaf over the cover (E2B, E2C, E2D), the page turning on its spine or the cover landing with a shine
   (E3B, E3C), a fan or packets (E4B, E4C), gashes and cracks, or a bar of life and a seal (E5B, E5C).
   Captures and the comparison page in `.impeccable/review/tweaks17/`.
+- **Checked figures, icons and identity, round 23.** Built: 13 corrections from checking the app's figures
+  against sums made apart and against the real Scryfall, 9 changes and 4 effects, with 1B (icons drawn as an
+  illumination, one detail in gold), 2A (an emblem beside each card type's name), 3A (the forge's flame over
+  the grimoire), 4A (an engraved plate on empty pages), 5A (the deck's cover as the playtest's mat), 6B (the
+  collection's six dearest cards), 7B (the list as it was read, before importing it), the desk's color, art in the
+  checklist, E1A (icons that move as what they draw), E2A (a rolling die for the wait), E3B (a glow in the
+  card's colors as it reaches the table) and E4A (a seal when the deck becomes legal). Passed over: icons as pen
+  strokes or woodcuts (1A, 1C), type emblems in a medallion (2B), a closed grimoire with a clasp or an illuminated D as
+  the mark (3B, 3C), a medallion on empty pages (4B), green felt or a parchment map as the mat (5B, 5C), the one dearest
+  card across the collection's page (6A), only the counts of a list (7A), icons whose gold alone shines (E1B),
+  a writing quill or a turning page for the wait (E2B, E2C), the type's emblem over a card arriving (E3A) and a
+  band across the page for a legal deck (E4B). Asked for the next round: simpler icons, with fewer facets and closer to
+  Magic, and a true D20. Captures and the comparison page in `.impeccable/review/tweaks18/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.
