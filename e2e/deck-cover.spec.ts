@@ -188,7 +188,10 @@ test('closing a deck returns to the list, and nothing drifts over its cover with
   await appPage.setViewportSize({ width: 1440, height: 900 });
   await openBurn(appPage);
   await expect(appPage.locator('.cover-air')).toBeVisible();
-  await appPage.getByRole('button', { name: 'Close deck' }).first().click();
+  // Kept past the opening effect, the cover's name painted it over the next thing that moved.
+  const cover = appPage.locator('.deck-header-art');
+  await expect.poll(() => cover.evaluate((art) => art.style.viewTransitionName)).toBe('');
+  await appPage.locator('.deck-header-id').getByRole('button', { name: 'My decks' }).click();
   await expect(appPage.locator(HEADER)).toHaveCount(0);
   await expect(appPage.locator('html')).not.toHaveAttribute('data-travel');
   // A name left on the list's cover would clash with the header's at the next opening.

@@ -89,7 +89,6 @@ export function growCover(deckId: string, open: () => void) {
   );
   const cover = place(clicked && listed.includes(clicked) ? clicked : listed[0]);
 
-  // One element a name: the deck open until now may still carry it.
   headerArt()?.style.removeProperty('view-transition-name');
   if (cover) cover.style.viewTransitionName = COVER_NAME;
   const transition = transitionTo(
@@ -116,6 +115,8 @@ export function growCover(deckId: string, open: () => void) {
     }
   );
   endAtPress(transition);
+  // Named past the effect, the cover was painted over whatever moved next, such as a card played.
+  void transition?.finished.finally(() => headerArt()?.style.removeProperty('view-transition-name'));
 }
 
 /** Closes the open deck: its cover goes back from the header to its place in the list. */
