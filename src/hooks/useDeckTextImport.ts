@@ -5,8 +5,12 @@ import { useTranslation } from 'react-i18next';
 import type { i18n as I18nInstance } from 'i18next';
 import { Card } from '../types/Card';
 import { DeckFormat } from '../types/Deck';
-import { DeckFormatType } from '../types/enums';
-import { parseDeckText, fetchCardsFromParsedList, ImportProgressData } from '../services/deckImportService';
+import {
+  parseDeckText,
+  fetchCardsFromParsedList,
+  formatForImport,
+  ImportProgressData
+} from '../services/deckImportService';
 
 export function useDeckTextImport(
   i18n: I18nInstance,
@@ -87,7 +91,7 @@ export function useDeckTextImport(
     if (importedCardsCache.length > 0) {
       const deckIdToLoad = editingDeckId || '';
       const deckNameToLoad = editingDeckName || t('deck.importedDeckName');
-      const deckFormatToLoad = editingDeckFormat || DeckFormatType.FREEFORM;
+      const deckFormatToLoad = formatForImport(importedCardsCache, editingDeckId, editingDeckFormat);
 
       onLoadDeckToEdit(deckIdToLoad, deckNameToLoad, deckFormatToLoad, importedCardsCache);
       showToast(t('deck.deckImported'));

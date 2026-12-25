@@ -15,7 +15,8 @@ import { makeCard } from '../../test/factories';
 const parseDeckText = vi.hoisted(() => vi.fn());
 const fetchCardsFromParsedList = vi.hoisted(() => vi.fn());
 
-vi.mock('../../services/deckImportService', () => ({
+vi.mock('../../services/deckImportService', async (importActual) => ({
+  ...(await importActual<object>()),
   parseDeckText,
   fetchCardsFromParsedList
 }));
@@ -27,11 +28,11 @@ const showToast = vi.fn();
 const showAlert = vi.fn();
 const setIsTextImportOpen = vi.fn();
 
-const renderImport = () =>
+const renderImport = (deckId: string | null = 'deck-1') =>
   renderHook(() =>
     useDeckTextImport(
       i18n,
-      'deck-1',
+      deckId,
       'My Deck',
       DeckFormatType.FREEFORM,
       onLoadDeckToEdit,
@@ -152,5 +153,18 @@ describe('useDeckTextImport', () => {
     });
 
     await waitFor(() => expect(result.current.missingCards).toEqual(['Blakc Lotus']));
+  });
+
+  it('makes a new deck a Commander deck when the list names a commander', async () => {
+    const card = makeCard({ isCommander: true });
+    fetchCardsFromParsedList.mockResolvedValue({ cards: [card], missing: [] });
+    const { result } = renderImport(null);
+
+    await act(async () => {
+      await result.current.importTextDeck('Commander\n1 Atraxa');
+    });
+    act(() => result.current.finishImport());
+
+    expect(onLoadDeckToEdit).toHaveBeenCalledWith('', 'My Deck', DeckFormatType.COMMANDER, [card]);
   });
 });
