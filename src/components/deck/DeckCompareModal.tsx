@@ -35,6 +35,15 @@ function CompareCover({ deck, children }: { readonly deck: Deck; readonly childr
   );
 }
 
+/** How a deck's figure measures against the other's, growing out from the middle. */
+function FactBar({ share, isMore }: { readonly share: number; readonly isMore: boolean }) {
+  return (
+    <span className="fact-bar" data-more={isMore || undefined} aria-hidden="true">
+      <span style={{ width: `${share * 100}%` }} />
+    </span>
+  );
+}
+
 /** Both decks' figures facing each other, the measure between them. */
 function CompareFacts({ left, right }: { readonly left: Deck; readonly right: Deck }) {
   const { t } = useTranslation();
@@ -42,12 +51,16 @@ function CompareFacts({ left, right }: { readonly left: Deck; readonly right: De
     () => [computeDeckStatistics(mainOf(left)), computeDeckStatistics(mainOf(right))] as const,
     [left, right]
   );
-  const facts: [string, (stats: DeckStatistics) => string][] = [
-    ['cards', (stats) => String(stats.totalCards)],
-    ['average', (stats) => formatNumber(Number(stats.averageConvertedManaCost), 2)],
-    ['lands', (stats) => String(stats.totalLands)],
-    ['creatures', (stats) => String(stats.cardTypeCounts.creature ?? 0)],
-    ['price', (stats) => formatPrice(stats.totalUsdPrice, 'usd')]
+  const facts: [string, (stats: DeckStatistics) => string, (stats: DeckStatistics) => number][] = [
+    ['cards', (stats) => String(stats.totalCards), (stats) => stats.totalCards],
+    [
+      'average',
+      (stats) => formatNumber(Number(stats.averageConvertedManaCost), 2),
+      (stats) => Number(stats.averageConvertedManaCost)
+    ],
+    ['lands', (stats) => String(stats.totalLands), (stats) => stats.totalLands],
+    ['creatures', (stats) => String(stats.cardTypeCounts.creature ?? 0), (stats) => stats.cardTypeCounts.creature ?? 0],
+    ['price', (stats) => formatPrice(stats.totalUsdPrice, 'usd'), (stats) => Number(stats.totalUsdPrice) || 0]
   ];
   return (
     <table className="compare-facts">
@@ -59,11 +72,17 @@ function CompareFacts({ left, right }: { readonly left: Deck; readonly right: De
         </tr>
       </thead>
       <tbody>
-        {facts.map(([key, read]) => (
+        {facts.map(([key, read, amount]) => (
           <tr key={key}>
-            <td>{read(a)}</td>
+            <td>
+              <FactBar share={amount(a) / Math.max(amount(a), amount(b), 0.01)} isMore={amount(a) > amount(b)} />
+              {read(a)}
+            </td>
             <th scope="row">{t(`deckCompare.${key}`)}</th>
-            <td>{read(b)}</td>
+            <td>
+              <FactBar share={amount(b) / Math.max(amount(a), amount(b), 0.01)} isMore={amount(b) > amount(a)} />
+              {read(b)}
+            </td>
           </tr>
         ))}
       </tbody>
