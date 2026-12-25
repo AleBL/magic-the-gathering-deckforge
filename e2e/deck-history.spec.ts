@@ -57,3 +57,12 @@ test.describe('restoring a version keeps the notes', () => {
     await expect.poll(() => storedDeck(appPage)).toEqual({ cards: 1, notes: NOTES });
   });
 });
+
+test('a version says what it changed before it is opened', async ({ appPage }) => {
+  await editDeckWithNotes(appPage);
+  // Closing the editor saves the version with the second copy.
+  await appPage.getByRole('button', { name: 'Done' }).first().click();
+  await appPage.getByRole('button', { name: 'More actions' }).first().click();
+  await appPage.getByRole('menuitem', { name: 'Version history' }).click();
+  await expect(appPage.getByRole('dialog').locator('.version-summary').first()).toHaveText('+1 Lightning Bolt');
+});

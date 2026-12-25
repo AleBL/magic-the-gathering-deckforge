@@ -3070,3 +3070,13 @@ html[data-visual-effects='off'] .life-starts {
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   }
 }
+
+/* ─── What a version changed, in words ─── */
+
+.version-summary {
+  @apply mt-1 block space-y-0.5 text-sm text-fg-secondary;
+}
+
+.version-summary > span {
+  @apply block;
+}

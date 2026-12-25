@@ -269,6 +269,7 @@ const es = {
       factAverage: 'Coste medio',
       factLands: 'Tierras',
       factsLabel: 'Resumen del mazo',
+      versionSummaryMore: 'y {{count}} más',
       suggestionsError: 'No se pudo contactar con Scryfall. Tus cartas están intactas.',
       suggestionsNone: 'Ninguna sugerencia con este filtro',
       suggestionsCheap: 'Hasta {{price}}',

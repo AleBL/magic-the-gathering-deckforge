@@ -266,6 +266,7 @@ const en = {
       factAverage: 'Average cost',
       factLands: 'Lands',
       factsLabel: 'Deck summary',
+      versionSummaryMore: 'and {{count}} more',
       suggestionsError: 'Scryfall did not answer. Your cards are untouched.',
       suggestionsNone: 'No suggestion fits this filter',
       suggestionsCheap: 'Up to {{price}}',

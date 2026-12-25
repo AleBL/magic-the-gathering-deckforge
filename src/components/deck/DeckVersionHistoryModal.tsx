@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuChevronDown, LuHistory, LuTrash2, LuUndo2, LuX } from 'react-icons/lu';
 import { Deck, DeckVersion } from '../../types/Deck';
@@ -41,6 +41,48 @@ function changeDetail(change: DeckVersionChange): string {
   if (change.type === 'increased' || change.type === 'decreased') return `${change.from}× → ${change.to}×`;
   if (change.type === 'printing' || change.type === 'renamed') return `${change.from} → ${change.to}`;
   return '';
+}
+
+const NAMES_SHOWN = 3;
+
+/** How many copies came in (positive) or went out in a change; zero for the other kinds. */
+const copiesMoved = (change: DeckVersionChange) => {
+  if (change.type === 'added') return Number(change.to);
+  if (change.type === 'removed') return -Number(change.from);
+  if (change.type === 'increased' || change.type === 'decreased') return Number(change.to) - Number(change.from);
+  return 0;
+};
+
+/** What a version changed, in words, before anything is opened. */
+function VersionSummary({ changes }: { readonly changes: DeckVersionChange[] | null }) {
+  const { t } = useTranslation();
+  if (changes === null) return <span className="block text-sm text-fg-muted">{t('deck.versionFirst')}</span>;
+  if (changes.length === 0) return <span className="block text-sm text-fg-muted">{t('deck.versionNoChanges')}</span>;
+  const moved = changes.map((change) => ({ name: change.name, copies: copiesMoved(change) }));
+  const sides = [
+    { sign: '+', tone: 'text-success', list: moved.filter(({ copies }) => copies > 0) },
+    { sign: '−', tone: 'text-danger', list: moved.filter(({ copies }) => copies < 0) }
+  ].filter(({ list }) => list.length > 0);
+
+  return (
+    <span className="version-summary">
+      {sides.map(({ sign, tone, list }) => (
+        <span key={sign}>
+          {list.slice(0, NAMES_SHOWN).map(({ name, copies }, index) => (
+            <Fragment key={name}>
+              {index > 0 ? ', ' : ''}
+              <b className={tone}>
+                {sign}
+                {Math.abs(copies)}
+              </b>{' '}
+              {name}
+            </Fragment>
+          ))}
+          {list.length > NAMES_SHOWN ? ` ${t('deck.versionSummaryMore', { count: list.length - NAMES_SHOWN })}` : ''}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 /** Lists a deck's automatic snapshots with a per-snapshot change summary. */
@@ -89,7 +131,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
         role="dialog"
         aria-modal="true"
         aria-labelledby="deck-history-title"
-        className="modal-container sm:max-w-lg w-full max-h-[85vh] overflow-y-auto animate-fadeIn"
+        className="modal-container sm:max-w-2xl w-full max-h-[85vh] overflow-y-auto animate-fadeIn"
       >
         <div className="flex items-center justify-between mb-1">
           <h3 id="deck-history-title" className="modal-title">
@@ -114,12 +156,13 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                 <li key={version.id} className="rounded-lg bg-surface-1 border border-line">
                   <div className="flex items-center justify-between gap-2 p-2.5">
                     <div className="min-w-0">
-                      <span className="block text-xs font-semibold text-fg truncate">
+                      <span className="block text-base font-semibold text-fg truncate">
                         {formatMoment(version.createdAt)}
                       </span>
-                      <span className="block text-xs text-fg-muted">
+                      <span className="block text-sm text-fg-muted">
                         {t('deck.versionCards', { n: version.cards.length })}
                       </span>
+                      <VersionSummary changes={changes} />
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <button

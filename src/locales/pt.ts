@@ -269,6 +269,7 @@ const pt = {
       factAverage: 'Custo médio',
       factLands: 'Terrenos',
       factsLabel: 'Resumo do deck',
+      versionSummaryMore: 'e mais {{count}}',
       suggestionsError: 'Não foi possível falar com o Scryfall. Suas cartas estão intactas.',
       suggestionsNone: 'Nenhuma sugestão nesse filtro',
       suggestionsCheap: 'Até {{price}}',
