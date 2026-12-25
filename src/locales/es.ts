@@ -265,6 +265,7 @@ const es = {
       xlarge: 'Extra grande'
     },
     deck: {
+      ready: 'Mazo listo',
       newBookPlaceholder: 'Tu mazo',
       factsLine: '{{lands}} tierras, coste medio {{average}}',
       factPrice: 'Precio',

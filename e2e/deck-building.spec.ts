@@ -161,3 +161,23 @@ test('small card types share a row of the grid', async ({ appPage }) => {
   const tops = await groups.evaluateAll((all) => all.map((group) => Math.round(group.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
 });
+
+test('the card that makes a deck legal stamps its seal, which leaves by itself', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  const mountains = Array.from({ length: 59 }, (_, index) => ({
+    ...stubCard({ name: 'Mountain', typeLine: 'Basic Land \u2014 Mountain' }),
+    deckEntryId: `mountain-${index}`
+  }));
+  await seedDecks(appPage, ['Sixty'], mountains);
+  await appPage.reload();
+  await appPage.getByRole('button', { name: /Sixty/ }).first().click();
+  await appPage.getByRole('button', { name: 'Edit', exact: true }).first().click();
+  await appPage.getByRole('combobox', { name: 'Format' }).first().selectOption('modern');
+
+  const seal = appPage.locator('.deck-ready');
+  await expect(seal).toHaveCount(0);
+  await appPage.getByRole('button', { name: 'Add a copy of Mountain' }).first().click();
+  await expect(seal).toContainText('Deck ready');
+  await expect(seal).toHaveCount(0);
+});

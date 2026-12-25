@@ -1005,7 +1005,94 @@ html[data-travel='draw']::view-transition-group(*) {
   }
 }
 
+/* ── A deck becomes legal: the wax seal (DeckReady) ───────── */
+.deck-ready {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.deck-ready p {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid var(--color-gilt);
+  border-radius: 0.6rem;
+  background: var(--color-surface-1);
+  box-shadow: 0 10px 34px rgb(0 0 0 / 0.3);
+  text-align: center;
+  color: var(--color-fg);
+  animation: ready-note 2500ms ease both;
+}
+
+.deck-ready b {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+.deck-ready-seal {
+  display: grid;
+  place-items: center;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 47% 53% 51% 49% / 52% 47% 53% 48%;
+  background: #a32c17;
+  box-shadow:
+    inset 0 0 0 9px #b8391f,
+    inset 0 0 0 11px rgb(60 10 4 / 0.45),
+    inset 0 6px 14px rgb(255 190 160 / 0.4),
+    0 12px 30px rgb(0 0 0 / 0.4);
+  font-size: 4.4rem;
+  color: #fbe3cd;
+  animation: ready-seal 2500ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes ready-seal {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-18deg);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(0.9) rotate(-6deg);
+  }
+  20%,
+  80% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+@keyframes ready-note {
+  0%,
+  14% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  26%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Without effects the note still says the deck is ready, and the die waits still. */
 html[data-visual-effects='off'] .arrival-ring {
   display: none;
 }
 
+html[data-visual-effects='off'] :is(.deck-ready p, .deck-ready-seal, .waiting) {
+  animation: none;
+}

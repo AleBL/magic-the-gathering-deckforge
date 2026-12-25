@@ -30,6 +30,7 @@ import { DeckPreviewZoneCards } from './DeckPreviewZoneCards';
 import { useDeckStore } from '../../store/useDeckStore';
 import { DeckCurveStrip } from './DeckCurveStrip';
 import { PageSkeleton } from '../ui/PageSkeleton';
+import { DeckReady } from './DeckReady';
 
 /** A stored deck's notes are written once the typing rests; the editor's own autosave waits by itself. */
 const NOTES_SAVE_DELAY_MS = 500;
@@ -409,6 +410,7 @@ function DeckPreview({
       }
     >
       <DeckNotices slot="page" {...notices} />
+      <DeckReady key={editingDeckId} isBuilding={!selectedDeck} isValid={validation.isValid} format={activeFormat} />
 
       {/* While building, the curve and the counts stay above the list. */}
       {analysisInPane && activeCards.length > 0 ? <DeckCurveStrip cards={activeCards} /> : null}

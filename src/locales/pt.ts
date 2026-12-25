@@ -265,6 +265,7 @@ const pt = {
       xlarge: 'Extra grande'
     },
     deck: {
+      ready: 'Deck pronto',
       newBookPlaceholder: 'Seu deck',
       factsLine: '{{lands}} terrenos, custo médio {{average}}',
       factPrice: 'Preço',
