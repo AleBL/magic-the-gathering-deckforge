@@ -47,7 +47,10 @@ export function buildFilterTerms(filters: SearchFilters): string[] {
     // 'C' here means it is the only entry.
     terms.push(filters.colors.includes('C') ? 'c:c' : `c:${filters.colors.join('')}`);
   }
-  if (filters.types.length > 0) terms.push(`t:${filters.types.join(' ')}`);
+  // Any of the chosen types, each with its own `t:`: "t:creature instant" asked for a creature
+  // named "instant" and found nothing.
+  const types = filters.types.map((type) => `t:${type}`).join(' or ');
+  if (types) terms.push(filters.types.length > 1 ? `(${types})` : types);
   if (filters.rarity) terms.push(`r:${filters.rarity}`);
   // "7+" is the panel's last mana value: that much or more.
   const cmc = filters.cmc.trim();

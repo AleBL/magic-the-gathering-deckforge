@@ -505,9 +505,9 @@ describe('useCardSearch.buildQuery', () => {
     expect(result.current.buildQuery('')).toBe('c:c');
   });
 
-  it('space-separates multiple types under one term', async () => {
+  it('asks for any of several types', async () => {
     const result = await withFilters({ types: ['creature', 'instant'] });
-    expect(result.current.buildQuery('')).toBe('t:creature instant');
+    expect(result.current.buildQuery('')).toBe('(t:creature or t:instant)');
   });
 
   it('emits cmc as an equality term', async () => {
