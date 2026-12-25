@@ -46,9 +46,9 @@ function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredC
   const filteredList = activeFilter ? (
     <div className="mt-6 pt-6 border-t border-line animate-fadeIn">
       <div className="flex justify-between items-center mb-4">
-        <h4 className="font-semibold text-lg text-fg">
+        <h3 className="font-semibold text-lg text-fg">
           {t('search.filteredCards')} ({filteredCards.length})
-        </h4>
+        </h3>
         <button
           onClick={() => setActiveFilter(null)}
           className="text-xs flex items-center gap-1.5 text-fg-secondary hover:text-danger font-semibold px-3 py-1.5 bg-surface-2 rounded-lg transition-colors"

@@ -53,7 +53,7 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
 
   return (
     <div className="space-y-4 min-w-0">
-      <h4 className="rule-heading font-display">{t('stats.typesBreakdown')}</h4>
+      <h3 className="rule-heading font-display">{t('stats.typesBreakdown')}</h3>
 
       {!ready ? (
         <ChartSkeleton height="h-40" />

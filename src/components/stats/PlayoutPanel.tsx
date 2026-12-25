@@ -42,7 +42,7 @@ export function PlayoutPanel({ currentDeck }: PlayoutPanelProps) {
   if (!result) {
     return (
       <div className="space-y-4 min-w-0">
-        <h4 className="rule-heading font-display">{t('stats.playout')}</h4>
+        <h3 className="rule-heading font-display">{t('stats.playout')}</h3>
         <EmptyState title={t('stats.playoutTooSmall')} compact />
       </div>
     );
@@ -51,7 +51,7 @@ export function PlayoutPanel({ currentDeck }: PlayoutPanelProps) {
   return (
     <div className="space-y-4 min-w-0">
       <div className="flex items-center justify-between gap-3">
-        <h4 className="rule-heading font-display">{t('stats.playout')}</h4>
+        <h3 className="rule-heading font-display">{t('stats.playout')}</h3>
         <button
           type="button"
           onClick={reroll}

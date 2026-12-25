@@ -54,7 +54,7 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
 
   return (
     <div className="space-y-4">
-      <h4 className="rule-heading font-display">{t('stats.manaBaseOptimizer')}</h4>
+      <h3 className="rule-heading font-display">{t('stats.manaBaseOptimizer')}</h3>
       <p className="text-xs text-fg-muted">
         {t('stats.manaBaseExplanation', {
           target: stats.targetTotalLands,

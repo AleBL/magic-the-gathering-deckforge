@@ -43,7 +43,7 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
 
   return (
     <div className="space-y-4">
-      <h4 className="rule-heading font-display">{t('stats.budgetEstimator')}</h4>
+      <h3 className="rule-heading font-display">{t('stats.budgetEstimator')}</h3>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="stat-tile">

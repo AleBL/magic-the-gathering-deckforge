@@ -64,7 +64,7 @@ function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
 
   return (
     <div>
-      <h5 className="doctor-part">{t('stats.consistency')}</h5>
+      <h4 className="doctor-part">{t('stats.consistency')}</h4>
       <p className="text-xs text-fg-muted mb-2">{t('stats.consistencyDesc')}</p>
       <ChartFrame height="h-40">
         <ResponsiveContainer width="100%" height="100%">
@@ -259,7 +259,7 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
         <>
           {/* What to do comes before the numbers it is read from. */}
           <section className="pb-4">
-            <h4 className="rule-heading font-display">{t('deckDoctor.recommendations')}</h4>
+            <h3 className="rule-heading font-display">{t('deckDoctor.recommendations')}</h3>
             <ul className="advice-list">
               {recommendations.map((rec) => {
                 const { action, why } = adviceText(rec);
@@ -284,7 +284,7 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-6">
             {/* Consistency score + explainable breakdown */}
             <div className="space-y-3">
-              <h4 className="rule-heading font-display">{t('deckDoctor.consistencyScore')}</h4>
+              <h3 className="rule-heading font-display">{t('deckDoctor.consistencyScore')}</h3>
               <ScoreGauge score={score} />
               <div className="space-y-3">
                 {score.components.map((component) => (
@@ -296,7 +296,7 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
             {/* Goldfish + land odds + color sources */}
             <div className="space-y-4">
               <div>
-                <h4 className="rule-heading font-display mb-2">{t('deckDoctor.openingHands')}</h4>
+                <h3 className="rule-heading font-display mb-2">{t('deckDoctor.openingHands')}</h3>
                 {/* Exact odds, the same numbers the advice quotes: the simulated rates drifted a few
                   points from them ("Flood 40%" beside advice saying 44%). */}
                 <p className="text-xs text-fg-muted mb-2">{t('deckDoctor.handOdds')}</p>
@@ -318,7 +318,7 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
 
               {/* Land odds by turn — hypergeometric, on the play */}
               <div>
-                <h5 className="doctor-part">{t('deckDoctor.landOdds')}</h5>
+                <h4 className="doctor-part">{t('deckDoctor.landOdds')}</h4>
                 <div className="stat-tile-grid">
                   <StatTile
                     label={t('stats.avgLandsInHand')}
@@ -340,7 +340,7 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
               {/* Color source sufficiency */}
               {colorSources.length > 0 ? (
                 <div>
-                  <h5 className="doctor-part">{t('deckDoctor.colorSources')}</h5>
+                  <h4 className="doctor-part">{t('deckDoctor.colorSources')}</h4>
                   <div>
                     {colorSources.map((diag) => {
                       const short = diag.deficit > 0;

@@ -61,7 +61,7 @@ export function ColorDistributionPanel({
 
   return (
     <div className="space-y-4 relative z-10 min-w-0">
-      <h4 className="rule-heading font-display">{t('stats.colorsDistribution')}</h4>
+      <h3 className="rule-heading font-display">{t('stats.colorsDistribution')}</h3>
 
       {!ready ? (
         <ChartSkeleton height="h-64 sm:h-72" />
