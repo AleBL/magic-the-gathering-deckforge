@@ -141,7 +141,8 @@ function DeckZoneTabs({
       ) : null}
       <button {...tabProps('tokens')}>
         {t('tokens.tokensTab')}
-        <span className="zone-divider-count">{tokensCount}</span>
+        {/* None may only mean they were not looked up yet: "0" would be a guess. */}
+        {tokensCount === 0 ? null : <span className="zone-divider-count">{tokensCount}</span>}
       </button>
       {notes ? (
         <button
