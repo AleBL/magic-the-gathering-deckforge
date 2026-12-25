@@ -841,6 +841,86 @@ html[data-visual-effects='off'] .deck-box-art-image {
   }
 }
 
+/* ─── A card on one line (ArtRow), and the lists made of it ─── */
+
+.art-row-lead {
+  @apply relative z-10 shrink-0 pl-2;
+}
+
+.art-row-open {
+  @apply max-w-full cursor-pointer truncate text-left outline-none;
+}
+
+.value-rows > .art-row .value-row-name {
+  max-width: 58%;
+  text-shadow:
+    0 0 3px var(--color-surface-1),
+    0 0 6px var(--color-surface-1),
+    0 0 9px var(--color-surface-1);
+}
+
+.art-row-note {
+  @apply block truncate text-sm text-fg-secondary;
+  font-family: var(--font-sans);
+}
+
+.value-rows > .art-row:has(.art-row-note) {
+  @apply h-15;
+}
+
+.compare-count {
+  @apply inline-block min-w-6 text-center text-lg font-semibold text-gilt tabular-nums;
+}
+
+/* ─── Two decks compared ─── */
+
+.compare-head {
+  @apply grid gap-2 sm:grid-cols-2 sm:gap-3;
+}
+
+.compare-cover {
+  @apply relative flex min-h-32 items-end overflow-hidden rounded-lg max-sm:min-h-24;
+  background: var(--cloth);
+  isolation: isolate;
+}
+
+.compare-cover > img {
+  @apply absolute inset-0 -z-10 h-full w-full object-cover;
+}
+
+.compare-cover-name {
+  @apply m-2 flex max-w-[calc(100%-1rem)] min-w-0 flex-wrap items-center gap-2 rounded-md bg-surface-1 px-2.5 py-1.5;
+}
+
+.compare-deck-name {
+  @apply min-w-0 font-semibold text-fg;
+}
+
+.compare-select {
+  @apply h-9 max-w-full cursor-pointer rounded-md border border-line-strong bg-surface-1 px-2 font-semibold text-fg max-sm:h-11;
+}
+
+.compare-facts {
+  @apply mt-3 w-full;
+}
+
+.compare-facts td,
+.compare-facts th {
+  @apply border-b border-line py-1.5 text-center;
+}
+
+.compare-facts td {
+  @apply w-2/5 text-lg font-semibold text-fg tabular-nums;
+}
+
+.compare-facts th {
+  @apply text-sm font-normal whitespace-nowrap text-fg-secondary;
+}
+
+.compare-columns {
+  @apply mt-6 grid gap-x-6 gap-y-6 sm:grid-cols-2;
+}
+
 /* ─── The open deck's plate, over its cover (DeckFacts) ─── */
 
 .deck-facts {

@@ -859,14 +859,19 @@ const en = {
       suggestedDistribution: 'Suggested distribution'
     },
     deckCompare: {
+      noneHere: 'No card only here',
+      onlyHere_other: '{{count}} cards only here',
+      onlyHere_one: '{{count}} card only here',
+      cards: 'Cards',
+      price: 'Price',
+      creatures: 'Creatures',
+      lands: 'Lands',
+      average: 'Average cost',
       title: 'Compare decks',
       compareWith: 'Compare with…',
-      versus: 'vs',
-      none: 'Nothing',
       needTwo: 'Save another deck to compare with',
       shared_one: '{{count}} card in common at the same count',
       shared_other: '{{count}} cards in common at the same count',
-      onlyIn: 'Only in {{name}}',
       differentCounts: 'Different counts'
     },
     lifeCounter: {

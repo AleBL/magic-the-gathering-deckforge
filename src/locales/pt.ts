@@ -865,14 +865,19 @@ const pt = {
       suggestedDistribution: 'Distribuição sugerida'
     },
     deckCompare: {
+      noneHere: 'Nenhuma carta só aqui',
+      onlyHere_other: '{{count}} cartas só aqui',
+      onlyHere_one: '{{count}} carta só aqui',
+      cards: 'Cartas',
+      price: 'Preço',
+      creatures: 'Criaturas',
+      lands: 'Terrenos',
+      average: 'Custo médio',
       title: 'Comparar decks',
       compareWith: 'Comparar com…',
-      versus: 'vs',
-      none: 'Nada',
       needTwo: 'Salve outro deck para comparar',
       shared_one: '{{count}} carta em comum na mesma quantidade',
       shared_other: '{{count}} cartas em comum na mesma quantidade',
-      onlyIn: 'Só em {{name}}',
       differentCounts: 'Quantidades diferentes'
     },
     lifeCounter: {

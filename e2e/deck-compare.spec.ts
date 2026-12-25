@@ -15,6 +15,7 @@ test.describe('deck comparison', () => {
     const dialog = appPage.getByRole('dialog', { name: 'Compare decks' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('combobox')).toHaveValue('seed-deck-1');
+    await expect(dialog.getByRole('row', { name: /Cards/ })).toHaveText(/1\s*Cards\s*1/);
     // Both seeded decks hold the same single card, so it is the one card in common.
     await expect(dialog.getByText('1 card in common at the same count')).toBeVisible();
 
