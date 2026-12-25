@@ -184,7 +184,7 @@ export function CollectionListView({ entries, currency, onSelectCard }: Collecti
               <td className="px-3 py-2 text-right tabular-nums text-fg-muted hidden sm:table-cell">
                 {unitPrice(entry, currency) > 0
                   ? formatCurrency(unitPrice(entry, currency) * entry.quantity, currency)
-                  : '—'}
+                  : t('search.noPriceShort')}
               </td>
             </tr>
           ))}

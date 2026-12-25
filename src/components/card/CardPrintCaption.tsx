@@ -32,25 +32,30 @@ export function CardPrintCaption({ card, englishPrices, showLanguage = false }: 
     price = formatCurrency(parseFloat(raw), currency);
     if (!own) priceTitle = t('search.englishPriceHint');
   } else if (!isPending) {
-    price = '—';
+    price = t('search.noPriceShort');
     priceTitle = t('search.noPrice');
   }
 
   return (
-    <p className="card-print-caption">
-      <span
-        className="card-print-caption-set"
-        title={`${card.set_name ?? card.set?.toUpperCase()} · ${t(`search.${card.rarity}`, { defaultValue: card.rarity })}`}
-      >
-        {card.set?.toUpperCase()}
-        {showLanguage && card.lang && card.lang !== 'en' ? ` ${card.lang.toUpperCase()}` : ''} ·{' '}
-        {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
-      </span>
-      {price ? (
-        <span className="card-print-caption-price" title={priceTitle}>
-          {price}
+    <>
+      <p className="card-name-caption" title={card.name} aria-hidden="true">
+        {card.name}
+      </p>
+      <p className="card-print-caption">
+        <span
+          className="card-print-caption-set"
+          title={`${card.set_name ?? card.set?.toUpperCase()} · ${t(`search.${card.rarity}`, { defaultValue: card.rarity })}`}
+        >
+          {card.set?.toUpperCase()}
+          {showLanguage && card.lang && card.lang !== 'en' ? ` ${card.lang.toUpperCase()}` : ''} ·{' '}
+          {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
         </span>
-      ) : null}
-    </p>
+        {price ? (
+          <span className="card-print-caption-price" data-none={!raw || undefined} title={priceTitle}>
+            {price}
+          </span>
+        ) : null}
+      </p>
+    </>
   );
 }

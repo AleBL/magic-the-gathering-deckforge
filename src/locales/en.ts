@@ -98,6 +98,7 @@ const en = {
       browseTitle: 'Popular in Commander',
       englishPriceHint: 'Price of the English printing',
       noPrice: 'No price on Scryfall',
+      noPriceShort: 'no price',
       startBudget: 'Up to {{price}}',
       startLatestSet: 'Newest set',
       startOwned: 'Cards I own',

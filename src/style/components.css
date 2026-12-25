@@ -3333,3 +3333,18 @@ html[data-visual-effects='off'] .life-starts {
   @apply mt-0.5 shrink-0 text-sm text-fg-muted;
 }
 
+/* ─── The name under each result ─── */
+
+.card-name-caption {
+  @apply mt-1.5 truncate px-0.5 text-[length:calc(15px*var(--text-k,1))] leading-tight font-semibold text-fg;
+}
+
+.card-name-caption + .card-print-caption {
+  @apply mt-0.5;
+}
+
+.card-print-caption-price[data-none] {
+  @apply font-normal text-fg-muted;
+  font-family: inherit;
+}
+
