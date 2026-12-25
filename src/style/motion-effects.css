@@ -951,3 +951,61 @@ html[data-travel='draw']::view-transition-group(*) {
   }
 }
 
+/* ── A card reaches the table: a glow in its own colors ───── */
+.arrival-ring {
+  position: absolute;
+  inset: -10px;
+  z-index: -1;
+  display: flex;
+  overflow: hidden;
+  border-radius: 1rem;
+  filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  animation: arrival-ring 1100ms 220ms ease-out;
+}
+
+.arrival-ring > span {
+  flex: 1;
+  background: #cda34a;
+}
+
+.arrival-ring > [data-color='W'] {
+  background: #e9d48a;
+}
+
+.arrival-ring > [data-color='U'] {
+  background: #3d8fc4;
+}
+
+.arrival-ring > [data-color='B'] {
+  background: #7b6a86;
+}
+
+.arrival-ring > [data-color='R'] {
+  background: #d8502c;
+}
+
+.arrival-ring > [data-color='G'] {
+  background: #4f9a4e;
+}
+
+@keyframes arrival-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+html[data-visual-effects='off'] .arrival-ring {
+  display: none;
+}
+

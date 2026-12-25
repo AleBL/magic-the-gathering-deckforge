@@ -12,6 +12,19 @@ import { PlaytestCard, PlaytestDragData } from '../../types/Playtest';
 import { PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX } from '../../constants';
 import { clampMenuYToViewport } from '../../utils/contextMenuPosition';
 import { travelName } from '../../utils/travel';
+import { cardColors } from '../../utils/cardFaces';
+
+/** A glow in the card's own colors, once, as it reaches the table. */
+function Arrival({ card }: { readonly card: Card }) {
+  const colors = cardColors(card);
+  return (
+    <span className="arrival-ring" aria-hidden="true">
+      {(colors.length > 0 ? colors : ['C']).map((color) => (
+        <span key={color} data-color={color} />
+      ))}
+    </span>
+  );
+}
 
 const PlaytestBattlefieldCard = memo(
   ({
@@ -55,6 +68,7 @@ const PlaytestBattlefieldCard = memo(
         }}
       >
         <div className="battlefield-card relative flex items-center justify-center">
+          <Arrival card={card} />
           <div
             role="button"
             tabIndex={0}
