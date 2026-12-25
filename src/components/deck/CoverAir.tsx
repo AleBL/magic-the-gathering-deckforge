@@ -22,11 +22,14 @@ const MOTES = [
   [95, 13, 4.2, 6, 14]
 ] as const;
 
-/** Embers rising over an open deck's cover, in the deck's color. */
+// Rain falls thicker than the rest: every drop has a second one between it and the next.
+const DROPS = [...MOTES, ...MOTES.map(([x, t, d, s, sway]) => [x + 2.1, t * 0.8, d + 2.7, s, sway] as const)];
+
+/** The air over an open deck's cover, in the deck's color: rain, leaves, feathers, violet lights or embers. */
 export function CoverAir({ cloth }: { readonly cloth: string }) {
   return (
     <span className="cover-air" data-cloth={cloth} aria-hidden="true">
-      {MOTES.map(([x, seconds, delay, size, sway]) => (
+      {(cloth === 'U' ? DROPS : MOTES).map(([x, seconds, delay, size, sway]) => (
         <span
           key={x}
           style={

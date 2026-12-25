@@ -1051,18 +1051,6 @@ html[data-visual-effects='off'] .deck-box-art-image {
 .cover-air[data-cloth='R'] {
   --air: #ffb06b;
 }
-.cover-air[data-cloth='U'] {
-  --air: #bfe6ff;
-}
-.cover-air[data-cloth='G'] {
-  --air: #d5f0a4;
-}
-.cover-air[data-cloth='B'] {
-  --air: #d9c4f2;
-}
-.cover-air[data-cloth='W'] {
-  --air: #fff3cf;
-}
 
 .cover-air > span {
   @apply absolute rounded-full;
@@ -1073,6 +1061,82 @@ html[data-visual-effects='off'] .deck-box-art-image {
   background: color-mix(in srgb, var(--air) 45%, white);
   box-shadow: 0 1px 9px 3px color-mix(in srgb, var(--air) 80%, transparent);
   animation: moteRise var(--t) linear var(--d) infinite both;
+}
+
+/* Blue: rain. */
+.cover-air[data-cloth='U'] > span {
+  top: -70px;
+  bottom: auto;
+  width: 2px;
+  height: calc(var(--s) * 9);
+  border-radius: 100% 100% 40% 40%;
+  background: rgb(255 255 255 / 0.62);
+  box-shadow: none;
+  animation: airRain calc(var(--t) / 9) linear calc(var(--d) / 3) infinite both;
+}
+
+/* Green: leaves. White: feathers. Two tones by an inner shadow, down the middle. */
+.cover-air:is([data-cloth='G'], [data-cloth='W']) > span {
+  top: -34px;
+  bottom: auto;
+  animation: airFall var(--t) linear var(--d) infinite both;
+}
+
+.cover-air[data-cloth='G'] > span {
+  width: calc(var(--s) * 4.2);
+  height: calc(var(--s) * 2.2);
+  border-radius: 0 100% 0 100%;
+  background: #c3e26f;
+  box-shadow:
+    inset calc(var(--s) * -1.3) calc(var(--s) * -0.6) 0 calc(var(--s) * -0.3) #7ea535,
+    0 2px 5px rgb(0 0 0 / 0.4);
+}
+
+.cover-air[data-cloth='W'] > span {
+  width: calc(var(--s) * 6);
+  height: calc(var(--s) * 1.5);
+  border-radius: 100% 14% 100% 10%;
+  background: #fffaf0;
+  box-shadow:
+    inset 0 calc(var(--s) * -0.5) 0 calc(var(--s) * -0.2) #d8caa6,
+    0 2px 6px rgb(0 0 0 / 0.35);
+}
+
+/* Black: pale violet lights rising, wider and slower than embers. */
+.cover-air[data-cloth='B'] > span {
+  width: calc(var(--s) * 1.7);
+  height: calc(var(--s) * 1.7);
+  background: #f1e2ff;
+  box-shadow:
+    0 0 12px 5px #b07ae8,
+    0 0 30px 12px rgb(98 44 158 / 0.75);
+}
+
+@keyframes airRain {
+  from {
+    transform: rotate(12deg) translateY(0);
+  }
+  to {
+    transform: rotate(12deg) translateY(380px);
+  }
+}
+
+@keyframes airFall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate3d(1, 0.4, 0.3, 0deg);
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--sway) * 2.2), 140px) rotate3d(1, 0.4, 0.3, 400deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 290px) rotate3d(1, 0.4, 0.3, 800deg);
+  }
 }
 
 @keyframes moteRise {
