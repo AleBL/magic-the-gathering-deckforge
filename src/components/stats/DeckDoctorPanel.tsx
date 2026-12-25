@@ -13,7 +13,15 @@ import {
   XAxis,
   YAxis
 } from 'recharts';
-import { LuChevronRight, LuCircleAlert, LuCircleCheck, LuInfo, LuStethoscope, LuTriangleAlert } from 'react-icons/lu';
+import {
+  LuCheck,
+  LuChevronRight,
+  LuCircleAlert,
+  LuCircleCheck,
+  LuInfo,
+  LuStethoscope,
+  LuTriangleAlert
+} from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { analyzeDeck, ConsistencyScore, DeckRecommendation, ScoreComponent } from '../../utils/deckDoctor';
 import { DeckStatistics, LAND_FORMULA, landDrawProbabilities } from '../../utils/deckStatistics';
@@ -139,11 +147,43 @@ const ADVICE_CHAPTER: Record<DeckRecommendation['kind'], AnalysisChapter | null>
   balanced: null
 };
 
-function StatTile({ label, value, tone }: { label: string; value: string; tone?: string }) {
+/** What a figure means, in a word. The bounds are the app's own advice, not a rule of the game. */
+interface Reading {
+  word: 'good' | 'watch' | 'bad' | 'few' | 'many' | 'low' | 'medium' | 'high';
+  level: 'good' | 'watch' | 'bad' | 'plain';
+}
+
+const verdict = (level: 'good' | 'watch' | 'bad'): Reading => ({ word: level, level });
+const atLeast = (value: number, good: number, watch: number) =>
+  verdict(value >= good ? 'good' : value >= watch ? 'watch' : 'bad');
+const atMost = (value: number, good: number, watch: number) =>
+  verdict(value <= good ? 'good' : value <= watch ? 'watch' : 'bad');
+const within = (value: number, from: number, to: number): Reading =>
+  value >= from && value <= to ? verdict('good') : { word: value < from ? 'few' : 'many', level: 'watch' };
+/** Cheap or costly is a choice, not a fault: it gets a word and no verdict. */
+const curveOf = (cost: number): Reading => ({
+  word: cost < 2.3 ? 'low' : cost <= 3.3 ? 'medium' : 'high',
+  level: 'plain'
+});
+const READING_ICON = { good: LuCheck, watch: LuTriangleAlert, bad: LuTriangleAlert, plain: null };
+
+function StatReading({ reading }: { reading: Reading }) {
+  const { t } = useTranslation();
+  const Icon = READING_ICON[reading.level];
+  return (
+    <span className="reading-word" data-level={reading.level}>
+      {Icon ? <Icon aria-hidden="true" /> : null}
+      {t(`deckDoctor.reading.${reading.word}`)}
+    </span>
+  );
+}
+
+function StatTile({ label, value, tone, reading }: { label: string; value: string; tone?: string; reading?: Reading }) {
   return (
     <div className="stat-tile">
       <span className="stat-tile-label">{label}</span>
       <span className={`stat-tile-value font-display ${tone ?? 'text-gilt'}`}>{value}</span>
+      {reading ? <StatReading reading={reading} /> : null}
     </div>
   );
 }
@@ -301,17 +341,27 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
                   points from them ("Flood 40%" beside advice saying 44%). */}
                 <p className="text-xs text-fg-muted mb-2">{t('deckDoctor.handOdds')}</p>
                 <div className="stat-tile-grid">
-                  <StatTile label={t('deckDoctor.playableHands')} value={percent(landOdds.keepableProb)} />
-                  <StatTile label={t('deckDoctor.avgCurve')} value={formatNumber(openingHands.avgCurve, 1)} />
+                  <StatTile
+                    label={t('deckDoctor.playableHands')}
+                    value={percent(landOdds.keepableProb)}
+                    reading={atLeast(landOdds.keepableProb, 0.75, 0.6)}
+                  />
+                  <StatTile
+                    label={t('deckDoctor.avgCurve')}
+                    value={formatNumber(openingHands.avgCurve, 1)}
+                    reading={curveOf(openingHands.avgCurve)}
+                  />
                   <StatTile
                     label={t('deckDoctor.noLander')}
                     value={percent(landOdds.noLandProb)}
                     tone={landOdds.noLandProb > 0.1 ? 'text-danger' : undefined}
+                    reading={atMost(landOdds.noLandProb, 0.05, 0.1)}
                   />
                   <StatTile
                     label={t('deckDoctor.floodRisk')}
                     value={percent(landOdds.floodProb)}
                     tone={landOdds.floodProb > 0.15 ? 'text-warning' : undefined}
+                    reading={atMost(landOdds.floodProb, 0.15, 0.25)}
                   />
                 </div>
               </div>
@@ -323,12 +373,14 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
                   <StatTile
                     label={t('stats.avgLandsInHand')}
                     value={formatNumber((HAND_SIZE * stats.totalLands) / Math.max(1, stats.totalCards), 1)}
+                    reading={within((HAND_SIZE * stats.totalLands) / Math.max(1, stats.totalCards), 2.3, 3.5)}
                   />
                   {landOdds.byTurn.map((milestone) => (
                     <StatTile
                       key={milestone.turn}
                       label={t('deckDoctor.byTurnLabel', { lands: milestone.lands, turn: milestone.turn })}
                       value={percent(milestone.prob)}
+                      reading={atLeast(milestone.prob, 0.8, 0.65)}
                     />
                   ))}
                 </div>

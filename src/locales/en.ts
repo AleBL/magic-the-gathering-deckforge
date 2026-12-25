@@ -1004,6 +1004,16 @@ const en = {
       }
     },
     deckDoctor: {
+      reading: {
+        good: 'good',
+        watch: 'watch',
+        bad: 'poor',
+        few: 'few',
+        many: 'many',
+        low: 'low',
+        medium: 'medium',
+        high: 'high'
+      },
       pointsOf: '{{score}} of {{max}} points',
       noData: 'Add more cards to run a full diagnosis',
       consistencyScore: 'Consistency score',

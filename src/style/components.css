@@ -3266,3 +3266,25 @@ html[data-visual-effects='off'] .life-starts {
   }
 }
 
+/* ─── What a figure means (Deck Doctor) ─── */
+
+.reading-word {
+  @apply mt-1 inline-flex items-center gap-1 text-xs font-semibold;
+}
+
+.reading-word[data-level='good'] {
+  color: var(--color-success);
+}
+
+.reading-word[data-level='watch'] {
+  color: var(--color-warning);
+}
+
+.reading-word[data-level='plain'] {
+  @apply text-fg-secondary;
+}
+
+.reading-word[data-level='bad'] {
+  color: var(--color-danger);
+}
+

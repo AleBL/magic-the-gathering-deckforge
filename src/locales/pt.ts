@@ -1010,6 +1010,16 @@ const pt = {
       }
     },
     deckDoctor: {
+      reading: {
+        good: 'bom',
+        watch: 'atenção',
+        bad: 'ruim',
+        few: 'poucos',
+        many: 'muitos',
+        low: 'baixa',
+        medium: 'média',
+        high: 'alta'
+      },
       pointsOf: '{{score}} de {{max}} pontos',
       noData: 'Adicione mais cartas para rodar um diagnóstico completo',
       consistencyScore: 'Nota de consistência',
