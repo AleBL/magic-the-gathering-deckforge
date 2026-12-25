@@ -268,6 +268,13 @@ const es = {
       factAverage: 'Coste medio',
       factLands: 'Tierras',
       factsLabel: 'Resumen del mazo',
+      suggestionsError: 'No se pudo contactar con Scryfall. Tus cartas están intactas.',
+      suggestionsNone: 'Ninguna sugerencia con este filtro',
+      suggestionsCheap: 'Hasta {{price}}',
+      suggestionsOwned: 'Ya tengo',
+      suggestionsAll: 'Todas',
+      suggestionsHint:
+        'Cartas de los colores del mazo que aún no tiene, de las más jugadas en Commander (EDHREC) a las menos.',
       editorDeckTab: 'Mazo',
       countOf: '{{count}} de {{size}}',
       importOpenFile: 'Abrir archivo',

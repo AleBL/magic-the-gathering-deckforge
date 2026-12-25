@@ -268,6 +268,13 @@ const pt = {
       factAverage: 'Custo médio',
       factLands: 'Terrenos',
       factsLabel: 'Resumo do deck',
+      suggestionsError: 'Não foi possível falar com o Scryfall. Suas cartas estão intactas.',
+      suggestionsNone: 'Nenhuma sugestão nesse filtro',
+      suggestionsCheap: 'Até {{price}}',
+      suggestionsOwned: 'Já tenho',
+      suggestionsAll: 'Todas',
+      suggestionsHint:
+        'Cartas das cores do deck que ele ainda não tem, das mais usadas em Commander (EDHREC) para as menos.',
       editorDeckTab: 'Deck',
       countOf: '{{count}} de {{size}}',
       importOpenFile: 'Abrir arquivo',

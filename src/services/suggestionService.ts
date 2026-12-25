@@ -47,13 +47,15 @@ function toCard(json: ScryfallCardJson): Card {
 }
 
 /** Ordered by EDHREC popularity, and never a card the deck already holds. */
-export async function fetchDeckSuggestions(cards: Card[], format?: string, limit = 12): Promise<Card[]> {
+export async function fetchDeckSuggestions(cards: Card[], format?: string, limit = 24): Promise<Card[]> {
   const query = buildSuggestionQuery(cards, format);
   const url = scryfallSearchUrl(query, { order: 'edhrec', unique: 'cards' });
 
   try {
     const res = await pacedFetch(searchLine, url);
-    if (!res.ok) return [];
+    // 404 is Scryfall's "no card matches"; anything else is a failure the window has to name.
+    if (res.status === 404) return [];
+    if (!res.ok) throw new Error(`Scryfall answered ${res.status}`);
     const data = (await res.json()) as { data?: ScryfallCardJson[] };
     const existing = new Set(cards.map((c) => c.name));
     return (data.data ?? [])
@@ -62,6 +64,6 @@ export async function fetchDeckSuggestions(cards: Card[], format?: string, limit
       .slice(0, limit);
   } catch (error) {
     logger.error('Failed to fetch deck suggestions:', error);
-    return [];
+    throw error;
   }
 }

@@ -265,6 +265,13 @@ const en = {
       factAverage: 'Average cost',
       factLands: 'Lands',
       factsLabel: 'Deck summary',
+      suggestionsError: 'Scryfall did not answer. Your cards are untouched.',
+      suggestionsNone: 'No suggestion fits this filter',
+      suggestionsCheap: 'Up to {{price}}',
+      suggestionsOwned: 'I own',
+      suggestionsAll: 'All',
+      suggestionsHint:
+        "Cards in the deck's colors that it does not have yet, from the most played in Commander (EDHREC) down.",
       editorDeckTab: 'Deck',
       countOf: '{{count}} of {{size}}',
       importOpenFile: 'Open file',

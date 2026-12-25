@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPlus, LuWandSparkles, LuX } from 'react-icons/lu';
+import { LuCheck, LuPackageCheck, LuPlus, LuWandSparkles, LuX } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -9,6 +9,14 @@ import { getCardImageUrl } from '../../utils/deckGrouping';
 import { localizedCardName } from '../../utils/cardFaces';
 import { NESTED_CARD_DETAIL_Z_INDEX } from '../../constants';
 import CardDetailModal from '../card/CardDetailModal';
+import ErrorState from '../ui/ErrorState';
+import { SegmentedControl } from '../ui/SegmentedControl';
+import { useCollectionOwnership } from '../../hooks/useCollectionOwnership';
+import { useCollectionSettings } from '../../store/useCollectionSettings';
+import { formatCurrency } from '../../utils/collectionMath';
+
+/** What "cheap" means in the filter, in the collection's currency. */
+const CHEAP = 2;
 
 interface DeckSuggestionsModalProps {
   cards: Card[];
@@ -29,6 +37,12 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
 
   const [suggestions, setSuggestions] = useState<Card[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasFailed, setHasFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [filter, setFilter] = useState<'all' | 'owned' | 'cheap'>('all');
+  const { owns } = useCollectionOwnership();
+  const currency = useCollectionSettings((state) => state.currency);
+  const priceOf = (card: Card) => parseFloat((currency === 'eur' ? card.prices?.eur : card.prices?.usd) ?? '') || null;
   // The deck as it was when the window opened: each add changed it, and the whole list loaded again
   // under the pointer.
   const [cardsAtOpen] = useState(cards);
@@ -37,20 +51,58 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
   useEffect(() => {
     let active = true;
     setIsLoading(true);
-    fetchDeckSuggestions(cardsAtOpen, format).then((result) => {
-      if (active) {
-        setSuggestions(result);
-        setIsLoading(false);
-      }
-    });
+    setHasFailed(false);
+    fetchDeckSuggestions(cardsAtOpen, format)
+      .then((result) => active && setSuggestions(result))
+      .catch(() => active && setHasFailed(true))
+      .finally(() => active && setIsLoading(false));
     return () => {
       active = false;
     };
-  }, [cardsAtOpen, format]);
+  }, [cardsAtOpen, format, attempt]);
 
   const handleAdd = (card: Card) => {
     onAddToDeck(card);
     setAdded((prev) => new Set(prev).add(card.id));
+  };
+
+  const byFilter = {
+    all: suggestions,
+    owned: suggestions.filter(owns),
+    cheap: suggestions.filter((card) => {
+      const price = priceOf(card);
+      return price !== null && price <= CHEAP;
+    })
+  };
+  const shown = byFilter[filter];
+  const addButton = (card: Card) => (
+    <button
+      type="button"
+      onClick={() => handleAdd(card)}
+      disabled={added.has(card.id)}
+      aria-label={`${t(added.has(card.id) ? 'deck.suggestionAdded' : 'deck.addSuggestion')}: ${localizedCardName(card)}`}
+      className="suggestion-add"
+      data-added={added.has(card.id) || undefined}
+    >
+      {added.has(card.id) ? <LuCheck aria-hidden="true" /> : <LuPlus aria-hidden="true" />}
+      <span>{t(added.has(card.id) ? 'deck.suggestionAdded' : 'deck.addSuggestion')}</span>
+    </button>
+  );
+  const facts = (card: Card) => {
+    const price = priceOf(card);
+    return (
+      <span className="suggestion-facts">
+        {owns(card) ? (
+          <span className="suggestion-owned">
+            <LuPackageCheck aria-hidden="true" />
+            {t('deck.suggestionsOwned')}
+          </span>
+        ) : null}
+        <span className="text-gilt tabular-nums font-semibold">
+          {price === null ? '' : formatCurrency(price, currency)}
+        </span>
+      </span>
+    );
   };
 
   return (
@@ -82,52 +134,61 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
           </button>
         </div>
 
+        <p className="mb-3 shrink-0 text-sm text-fg-secondary">{t('deck.suggestionsHint')}</p>
+
         {isLoading ? (
           <p className="text-sm text-fg-muted text-center py-8">{t('deck.suggestionsLoading')}</p>
+        ) : hasFailed ? (
+          <ErrorState message={t('deck.suggestionsError')} onRetry={() => setAttempt((count) => count + 1)} />
         ) : suggestions.length === 0 ? (
           <p className="text-sm text-fg-muted text-center py-8">{t('deck.suggestionsEmpty')}</p>
         ) : (
-          // `min-h-0` is what lets this pane shrink inside the flex column; without it the
-          // grid dictates the height and the cap above never applies.
-          <div className="flex-1 min-h-0 overflow-y-auto -mx-1 px-1">
-            {/* Sized by the card rather than by a column count: a suggestion is only useful
-                if its rules text is readable, which the four-across grid was not. */}
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
-              {suggestions.map((card) => (
-                <li key={card.id} className="rounded-lg overflow-hidden bg-surface-1 border border-line">
-                  <button
-                    type="button"
-                    onClick={() => setDetailCard(card)}
-                    title={t('cardDetails.viewCardDetails')}
-                    aria-label={localizedCardName(card)}
-                    className="block w-full cursor-pointer transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                  >
-                    {getCardImageUrl(card) ? (
-                      <img
-                        src={getCardImageUrl(card)}
-                        alt={localizedCardName(card)}
-                        loading="lazy"
-                        className="w-full aspect-[63/88] object-cover"
-                      />
-                    ) : (
-                      <span className="w-full aspect-[63/88] flex items-center justify-center p-2 text-xs text-center text-fg-muted">
-                        {localizedCardName(card)}
-                      </span>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleAdd(card)}
-                    disabled={added.has(card.id)}
-                    className="w-full min-h-11 flex items-center justify-center gap-1.5 px-2 py-2 text-xs font-semibold text-accent hover:bg-accent-soft disabled:opacity-50 disabled:cursor-default transition cursor-pointer"
-                  >
-                    <LuPlus className="text-xs shrink-0" />
-                    {added.has(card.id) ? t('deck.suggestionAdded') : t('deck.addSuggestion')}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <>
+            <div className="mb-4 w-fit max-w-full shrink-0">
+              <SegmentedControl
+                ariaLabel={t('deck.suggestionsTitle')}
+                value={filter}
+                onChange={setFilter}
+                options={[
+                  { value: 'all', label: `${t('deck.suggestionsAll')} (${suggestions.length})` },
+                  { value: 'owned', label: `${t('deck.suggestionsOwned')} (${byFilter.owned.length})` },
+                  {
+                    value: 'cheap',
+                    label: `${t('deck.suggestionsCheap', { price: formatCurrency(CHEAP, currency) })} (${byFilter.cheap.length})`
+                  }
+                ]}
+              />
+            </div>
+            {/* `min-h-0` is what lets this pane shrink inside the flex column; without it the
+                grid dictates the height and the cap above never applies. */}
+            <div className="flex-1 min-h-0 overflow-y-auto -mx-1 px-1">
+              {shown.length === 0 ? (
+                <p className="text-sm text-fg-muted text-center py-8">{t('deck.suggestionsNone')}</p>
+              ) : (
+                <ul className="suggestion-grid">
+                  {shown.map((card) => (
+                    <li key={card.id} className="suggestion-card">
+                      <button
+                        type="button"
+                        onClick={() => setDetailCard(card)}
+                        title={t('cardDetails.viewCardDetails')}
+                        aria-label={localizedCardName(card)}
+                        className="suggestion-picture"
+                      >
+                        {getCardImageUrl(card) ? (
+                          <img src={getCardImageUrl(card)} alt="" loading="lazy" />
+                        ) : (
+                          <span className="p-2 text-sm text-fg">{localizedCardName(card)}</span>
+                        )}
+                      </button>
+                      {facts(card)}
+                      {addButton(card)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </>
         )}
       </div>
 
