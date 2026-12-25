@@ -556,7 +556,7 @@ html[data-visual-effects='off'] .deck-book > .deck-box-cover {
   opacity: 0.25;
 }
 
-/* A panel takes the blow, and a player who is out falls. */
+/* A panel takes the blow. */
 .life-wash {
   @apply pointer-events-none absolute inset-0 z-0 rounded-[5px];
   background: var(--color-success);
@@ -576,15 +576,152 @@ html[data-visual-effects='off'] .deck-book > .deck-box-cover {
   }
 }
 
-.life-player {
-  transition:
-    transform 700ms var(--ease-out),
-    filter 700ms var(--ease-out);
+.life-drama {
+  @apply pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[5px];
+  --hit: #b3261e;
+  --heal: #2c7a43;
 }
 
-.life-player[data-out] {
-  filter: grayscale(0.85);
-  transform: translateY(5px) rotate(-1.1deg);
+/* The band says it at length. */
+.life-player .life-delta {
+  display: none;
+}
+
+.drama-change {
+  @apply absolute inset-0;
+  animation: dramaHold 1800ms var(--ease-out) both;
+}
+
+.drama-change[data-way='hit'] {
+  box-shadow: inset 0 0 0 6px var(--hit);
+}
+
+.drama-change[data-way='heal'] {
+  box-shadow: inset 0 0 0 6px var(--heal);
+}
+
+.drama-words {
+  @apply absolute inset-x-0 flex items-center justify-center gap-2 py-1.5 font-display text-2xl font-semibold text-white;
+  top: 22%;
+  animation: dramaBand 260ms var(--ease-out) both;
+}
+
+.drama-change[data-way='hit'] .drama-words {
+  background: var(--hit);
+}
+
+.drama-change[data-way='heal'] .drama-words {
+  background: var(--heal);
+}
+
+@keyframes dramaHold {
+  0%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes dramaBand {
+  from {
+    transform: scaleX(0.3);
+    opacity: 0;
+  }
+}
+
+/* Out of the game: the words stay at full colour, only the art goes grey. */
+.life-player[data-out] .life-art img {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.drama-out,
+.drama-win {
+  @apply absolute inset-0;
+}
+
+.drama-out {
+  background: rgb(20 14 9 / 0.5);
+  animation: dramaFade 400ms var(--ease-out);
+}
+
+.drama-verdict {
+  @apply absolute inset-x-[-10%] flex flex-col items-center justify-center py-2 text-center text-white;
+  top: 15%;
+  background: var(--hit);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.5);
+  transform: rotate(-5deg);
+  animation: dramaSash 420ms var(--ease-out) both;
+}
+
+.drama-win .drama-verdict {
+  @apply flex-row flex-wrap gap-x-3;
+  background: #e3bd62;
+  color: #2a1c08;
+}
+
+.drama-verdict strong {
+  @apply font-display leading-tight font-semibold;
+  font-size: clamp(1.25rem, 3.4vw, 2.25rem);
+}
+
+.drama-verdict span {
+  @apply text-sm leading-snug;
+}
+
+.drama-verdict svg {
+  font-size: clamp(1.5rem, 3.4vw, 2.5rem);
+}
+
+@keyframes dramaSash {
+  from {
+    transform: rotate(-5deg) translateX(-105%);
+  }
+}
+
+@keyframes dramaFade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Three or four plaques share the height: the words go to the foot, clear of the total. */
+.life-grid[data-many] {
+  .drama-words {
+    top: auto;
+    bottom: 0;
+  }
+
+  .drama-verdict {
+    @apply flex-row flex-wrap gap-x-3 py-1.5;
+    top: auto;
+    bottom: 7%;
+  }
+
+  @media (max-width: 639px) {
+    .drama-words {
+      @apply text-base;
+    }
+
+    .drama-verdict strong {
+      @apply text-lg;
+    }
+
+    .drama-win span {
+      display: none;
+    }
+  }
+}
+
+html[data-visual-effects='off'] .life-drama * {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .life-drama * {
+    animation: none;
+  }
 }
 
 /* The seal of the game just logged is pressed onto the page. */
@@ -607,7 +744,7 @@ html[data-visual-effects='off'] :is(.cover-air, .life-wash) {
   display: none;
 }
 
-html[data-visual-effects='off'] :is(.life-player, .deck-opening-start) {
+html[data-visual-effects='off'] .deck-opening-start {
   transition: none;
 }
 

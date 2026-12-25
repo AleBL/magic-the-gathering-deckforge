@@ -9,6 +9,7 @@ import { STORAGE_KEYS } from '../../constants/storage';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useWakeLock } from '../../hooks/useWakeLock';
+import { LifeDrama } from './LifeDrama';
 import { LifeFigure } from '../ui/LifeFigure';
 import { useLongPress } from '../../hooks/useLongPress';
 import { useStarterDraw } from '../../hooks/useStarterDraw';
@@ -154,6 +155,7 @@ function PlayerPanel({
   flipped,
   isLit,
   starts,
+  isWinner,
   onChange
 }: {
   player: TablePlayer;
@@ -163,6 +165,7 @@ function PlayerPanel({
   /** The draw for who starts is passing over this player. */
   isLit: boolean;
   starts: boolean;
+  isWinner: boolean;
   onChange: (next: TableGame) => void;
 }) {
   const { t } = useTranslation();
@@ -195,6 +198,7 @@ function PlayerPanel({
       data-lit={isLit || undefined}
       data-cloth={deck ? deckCloth(deck.cards) : undefined}
       data-out={out || undefined}
+      data-winner={isWinner || undefined}
       className={`life-player ${flipped ? 'max-sm:rotate-180' : ''}`}
     >
       {deck && art ? (
@@ -203,6 +207,7 @@ function PlayerPanel({
         </div>
       ) : null}
       <LifeWash life={player.life} />
+      <LifeDrama player={player} isPlayerOut={out} isWinner={isWinner} />
       <div className="life-head">
         <PlayerName name={player.name} onRename={(name) => onChange(renamePlayer(game, player.id, name))} />
         {decks.length > 0 ? (
@@ -221,7 +226,6 @@ function PlayerPanel({
           </select>
         ) : null}
         {starts ? <span className="life-starts">{t('lifeCounter.starts')}</span> : null}
-        {out ? <span className="text-danger">{t('lifeCounter.out')}</span> : null}
       </div>
 
       {/* The life total fills the panel; each half is a big tap target for -1 / +1. */}
@@ -365,6 +369,9 @@ function LifeCounter({ onClose }: LifeCounterProps) {
   const draw = useStarterDraw(game.players.map(({ id }) => id));
   const starter = game.players.find(({ id }) => id === draw.starterId);
 
+  const standing = game.players.filter((player) => !isOut(player));
+  const winner = standing.length === 1 ? standing[0] : undefined;
+
   const decks = useLiveQuery(() => db.decks.orderBy('createdAt').reverse().toArray(), []) ?? [];
 
   const [gameNumber, setGameNumber] = useState(0);
@@ -494,6 +501,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             flipped={game.players.length === 2 && index === 0}
             isLit={draw.litId === player.id}
             starts={draw.starterId === player.id}
+            isWinner={winner?.id === player.id}
             onChange={(next) => setGame((previous) => withLifeHistory(previous, next))}
           />
         ))}
