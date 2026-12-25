@@ -314,3 +314,16 @@ test('every card of a phone hand keeps its "More" button in reach', async ({ bro
     .toBe(0);
   await page.close();
 });
+
+test('the library parts as it is shuffled, once', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 1440, height: 900 });
+  const simulator = await openPlaytest(appPage, Array(20).fill(GOBLIN));
+  await simulator.getByRole('button', { name: 'Keep hand' }).click();
+  await simulator
+    .getByRole('button', { name: /^Shuffle/ })
+    .first()
+    .click();
+  const library = simulator.locator('.playtest-library');
+  await expect(library).toHaveAttribute('data-riffle', '');
+  await expect(library).not.toHaveAttribute('data-riffle');
+});

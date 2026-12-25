@@ -1,3 +1,4 @@
+import { riffle } from '../../utils/travel';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playtestCardName, shufflePlaytestCards } from '../../utils/playtestBoard';
@@ -19,6 +20,7 @@ export function usePlaytestLibrary(zones: PlaytestZones, logAction: LogAction) {
   }, [setLibrary, setHand, logAction, t]);
 
   const handleShuffleLibrary = useCallback(() => {
+    riffle();
     setLibrary((previousLibrary) => {
       if (previousLibrary.length === 0) return previousLibrary;
       const shuffled = shufflePlaytestCards(previousLibrary);

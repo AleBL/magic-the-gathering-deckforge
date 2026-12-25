@@ -542,6 +542,46 @@ html[data-visual-effects='off'] .deck-book > .deck-box-cover {
   }
 }
 
+/* The library parts and falls back together. */
+.playtest-library::before,
+.playtest-library::after {
+  content: '';
+  @apply pointer-events-none absolute inset-1.5 z-20 rounded-[10px] opacity-0;
+  background: url('../assets/card-back.svg') center / cover;
+}
+
+.playtest-library[data-riffle]::before {
+  animation: riffleLeft 560ms var(--ease-out) both;
+}
+
+.playtest-library[data-riffle]::after {
+  animation: riffleRight 560ms 90ms var(--ease-out) both;
+}
+
+@keyframes riffleLeft {
+  0%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+  45% {
+    opacity: 1;
+    transform: translate(-46%, -10%) rotate(-13deg);
+  }
+}
+
+@keyframes riffleRight {
+  0%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+  45% {
+    opacity: 1;
+    transform: translate(46%, -14%) rotate(12deg);
+  }
+}
+
 /* The seal of the game just logged is pressed onto the page. */
 .match-seal[data-new] {
   animation: sealPress 420ms var(--ease-out) both;
@@ -558,7 +598,9 @@ html[data-visual-effects='off'] .deck-book > .deck-box-cover {
   }
 }
 
-html[data-visual-effects='off'] .cover-air {
+html[data-visual-effects='off'] .cover-air,
+html[data-visual-effects='off'] .playtest-library::before,
+html[data-visual-effects='off'] .playtest-library::after {
   display: none;
 }
 

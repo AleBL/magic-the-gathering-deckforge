@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { growCover, shelveCover } from '../travel';
+import { growCover, riffle, shelveCover } from '../travel';
 
 const nameOf = (selector: string) => document.querySelector<HTMLElement>(selector)?.style.viewTransitionName ?? null;
 
@@ -83,5 +83,24 @@ describe('growCover', () => {
     shelveCover('a', close);
     expect(close).toHaveBeenCalledTimes(1);
     expect(nameOf('.deck-box-art')).toBe('');
+  });
+});
+
+describe('riffle', () => {
+  afterEach(() => {
+    delete document.documentElement.dataset.visualEffects;
+    document.body.replaceChildren();
+  });
+
+  it('parts the library once a shuffle, and never with the effects off', () => {
+    document.body.insertAdjacentHTML('beforeend', '<div class="playtest-library"></div>');
+    const library = document.querySelector<HTMLElement>('.playtest-library')!;
+    document.documentElement.dataset.visualEffects = 'off';
+    riffle();
+    expect(library.dataset.riffle).toBeUndefined();
+
+    delete document.documentElement.dataset.visualEffects;
+    riffle();
+    expect(library.dataset.riffle).toBe('');
   });
 });

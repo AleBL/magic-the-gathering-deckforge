@@ -62,7 +62,11 @@ export function PlaytestLibraryGraveyard() {
             // Do nothing for unknown drops
           }
         }}
-        className={`playtest-pile group relative ${PLAYTEST_PILE_SIZE_CLASSES} rounded-2xl bg-gray-900 border-2 flex flex-col items-center justify-center cursor-pointer shadow-lg hover:-translate-y-0.5 transition duration-300 select-none ${library.length === 0 ? 'opacity-30 border-line-strong ' : dragOverZone === 'library' ? 'border-dashed border-accent/50 bg-accent-soft shadow-lg ring-2 ring-focus scale-105' : 'border-line-strong hover:border-accent/50'}`}
+        className={`playtest-pile playtest-library group relative ${PLAYTEST_PILE_SIZE_CLASSES} rounded-2xl bg-gray-900 border-2 flex flex-col items-center justify-center cursor-pointer shadow-lg hover:-translate-y-0.5 transition duration-300 select-none ${library.length === 0 ? 'opacity-30 border-line-strong ' : dragOverZone === 'library' ? 'border-dashed border-accent/50 bg-accent-soft shadow-lg ring-2 ring-focus scale-105' : 'border-line-strong hover:border-accent/50'}`}
+        onAnimationEnd={(event) => {
+          // The right half ends last; its end is the whole shuffle's.
+          if (event.animationName === 'riffleRight') delete event.currentTarget.dataset.riffle;
+        }}
         draggable={library.length > 0}
         onDragStart={(event) => {
           if (library.length === 0) {
