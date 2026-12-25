@@ -92,6 +92,8 @@ test.describe('cards with two faces', () => {
           return Math.round((box.width / box.height) * 10) / 10;
         })
         .toBe(1.4);
+      // The ratio rounds to that a few degrees before the end of the turn.
+      await dialog.evaluate(() => Promise.allSettled(document.getAnimations().map((animation) => animation.finished)));
 
       const { cut, covered, width } = await art.evaluate((img) => {
         const box = img.getBoundingClientRect();
