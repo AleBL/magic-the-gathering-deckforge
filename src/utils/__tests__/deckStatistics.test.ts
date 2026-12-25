@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  landProducedColors,
+  filterCardsByStat,
   computeDeckStatistics,
   landDrawProbabilities,
   hypergeometricExactly,
@@ -67,9 +69,15 @@ describe('computeDeckStatistics — colorless ({C}) and Wastes support', () => {
     // type_line.includes('land') check would wrongly treat the whole card as
     // a land and drop it out of nonLandCards before its pips are ever read.
     const dfc = spell('', {
+      colors: undefined,
       type_line: 'Legendary Creature — Bat God // Land',
       card_faces: [
-        { name: 'Aclazotz, Deepest Betrayal', mana_cost: '{3}{B}{B}', type_line: 'Legendary Creature — Bat God' },
+        {
+          name: 'Aclazotz, Deepest Betrayal',
+          mana_cost: '{3}{B}{B}',
+          colors: ['B'],
+          type_line: 'Legendary Creature — Bat God'
+        },
         { name: 'Temple of the Dead', mana_cost: '', type_line: 'Land' }
       ]
     });
@@ -331,5 +339,54 @@ describe('creatureManaCostCounts', () => {
     expect(convertedManaCostCounts[2]).toBe(3);
     expect(creatureManaCostCounts[2]).toBe(1);
     expect(creatureManaCostCounts['7+']).toBe(1);
+  });
+});
+
+describe('landProducedColors', () => {
+  const land = (overrides: Partial<Card>) =>
+    makeCard({ type_line: 'Land', colors: [], color_identity: [], ...overrides });
+
+  it.each([
+    ['a dual, by its subtypes', land({ type_line: 'Land — Island Mountain' }), ['U', 'R']],
+    [
+      'Command Tower, by what Scryfall lists',
+      land({ produced_mana: ['W', 'U', 'B', 'R', 'G'] }),
+      ['W', 'U', 'B', 'R', 'G']
+    ],
+    [
+      'a fetch, by what it finds',
+      land({ oracle_text: 'Search your library for an Island or Swamp card, put it onto the battlefield.' }),
+      ['U', 'B']
+    ]
+  ])('reads %s', (_name, card, colors) => {
+    expect([...landProducedColors(card)].sort()).toEqual([...colors].sort());
+  });
+});
+
+describe('the bars and the cards they open', () => {
+  it('always agree', () => {
+    const deck = [
+      makeCard({ type_line: 'Artifact Creature — Golem', colors: [] }),
+      makeCard({ type_line: 'Artifact', colors: [] }),
+      makeCard({ type_line: 'Battle — Siege', colors: ['R'] }),
+      makeCard({
+        type_line: 'Creature — Human // Creature — Werewolf',
+        colors: undefined,
+        card_faces: [{ name: 'a', type_line: 'Creature', colors: ['G'] }]
+      }),
+      makeCard({ type_line: 'Basic Land — Forest', name: 'Forest', colors: [] })
+    ];
+    const stats = computeDeckStatistics(deck);
+    for (const [type, count] of Object.entries(stats.cardTypeCounts)) {
+      expect([type, filterCardsByStat(deck, { type: 'type', value: type }).length]).toEqual([type, count]);
+    }
+    for (const [color, count] of Object.entries(stats.colorDistributionCounts)) {
+      expect([color, filterCardsByStat(deck, { type: 'color', value: color }).length]).toEqual([color, count]);
+    }
+  });
+
+  it('leaves the commander out of the library the odds are drawn from', () => {
+    const deck = Array.from({ length: 100 }, (_, i) => makeCard({ isCommander: i === 0 }));
+    expect(computeDeckStatistics(deck).librarySize).toBe(99);
   });
 });

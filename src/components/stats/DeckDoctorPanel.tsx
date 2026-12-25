@@ -64,7 +64,7 @@ const percent = (value: number): string => `${Math.round(value * 100)}%`;
 function OpeningHandChart({ stats }: { stats: DeckStatistics }) {
   const { t } = useTranslation();
   const motion = useChartMotion();
-  const deckSize = stats.totalCards;
+  const deckSize = stats.librarySize;
   const landCount = stats.totalLands;
   const distribution = useMemo(() => landDrawProbabilities(deckSize, landCount, HAND_SIZE), [deckSize, landCount]);
 
@@ -274,7 +274,7 @@ function useAdviceText() {
 }
 
 /**
- * Deck Doctor — synthesizes the mana-base math, a openingHands simulation and a
+ * Deck Doctor: synthesizes the mana-base math, the opening-hand odds and a
  * transparent consistency score into actionable, localized advice. It builds on
  * the existing statistics panels (ConsistencyPanel, ManaBaseOptimizerPanel)
  * rather than repeating their charts.
@@ -287,7 +287,8 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
   const report = useMemo(() => analyzeDeck(currentDeck), [currentDeck]);
   const ready = useChartReady([report]);
 
-  const { score, openingHands, landOdds, colorSources, recommendations, hasData } = report;
+  const averageCost = Number(stats.averageConvertedManaCost);
+  const { score, landOdds, colorSources, recommendations, hasData } = report;
 
   return (
     <div className="md:col-span-3 space-y-4">
@@ -337,8 +338,6 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
             <div className="space-y-4">
               <div>
                 <h3 className="rule-heading font-display mb-2">{t('deckDoctor.openingHands')}</h3>
-                {/* Exact odds, the same numbers the advice quotes: the simulated rates drifted a few
-                  points from them ("Flood 40%" beside advice saying 44%). */}
                 <p className="text-xs text-fg-muted mb-2">{t('deckDoctor.handOdds')}</p>
                 <div className="stat-tile-grid">
                   <StatTile
@@ -348,8 +347,8 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
                   />
                   <StatTile
                     label={t('deckDoctor.avgCurve')}
-                    value={formatNumber(openingHands.avgCurve, 1)}
-                    reading={curveOf(openingHands.avgCurve)}
+                    value={formatNumber(averageCost, 1)}
+                    reading={curveOf(averageCost)}
                   />
                   <StatTile
                     label={t('deckDoctor.noLander')}
@@ -372,8 +371,8 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
                 <div className="stat-tile-grid">
                   <StatTile
                     label={t('stats.avgLandsInHand')}
-                    value={formatNumber((HAND_SIZE * stats.totalLands) / Math.max(1, stats.totalCards), 1)}
-                    reading={within((HAND_SIZE * stats.totalLands) / Math.max(1, stats.totalCards), 2.3, 3.5)}
+                    value={formatNumber(landOdds.expectedLands, 1)}
+                    reading={within(landOdds.expectedLands, 2.3, 3.5)}
                   />
                   {landOdds.byTurn.map((milestone) => (
                     <StatTile

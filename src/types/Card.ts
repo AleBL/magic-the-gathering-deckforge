@@ -5,6 +5,7 @@ export interface CardFace {
   printed_name?: string;
   type_line: string;
   printed_type_line?: string;
+  colors?: string[];
   oracle_text?: string;
   printed_text?: string;
   mana_cost?: string;

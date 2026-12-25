@@ -30,7 +30,16 @@ interface TypesBreakdownPanelProps {
 }
 
 /** Fixed type key order. */
-const TYPE_KEYS = ['creature', 'instant', 'sorcery', 'enchantment', 'artifact', 'planeswalker', 'land'] as const;
+const TYPE_KEYS = [
+  'creature',
+  'instant',
+  'sorcery',
+  'enchantment',
+  'artifact',
+  'planeswalker',
+  'battle',
+  'land'
+] as const;
 
 export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: TypesBreakdownPanelProps) {
   const { t } = useTranslation();

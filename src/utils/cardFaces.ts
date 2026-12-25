@@ -70,3 +70,13 @@ export function cardWithFace(card: Card, faceIndex: number): Card {
     selectedPrintImageUri: faceIndex === 0 ? card.selectedPrintImageUri : undefined
   };
 }
+
+/** The colors a card has in a deck. Scryfall leaves the top level empty on a double-faced card: its front says it. */
+export const cardColors = (card: Card): string[] => card.colors ?? card.card_faces?.[0]?.colors ?? [];
+
+/** The type line of the face a card is cast as: "Creature — Dragon // Land" is a creature. */
+export const frontTypeLine = (card: Card): string => (card.type_line ?? '').split('//')[0].toLowerCase();
+
+/** The rules text of every face. */
+export const oracleTextOf = (card: Card): string =>
+  card.oracle_text ?? (card.card_faces ?? []).map((face) => face.oracle_text ?? '').join('\n');

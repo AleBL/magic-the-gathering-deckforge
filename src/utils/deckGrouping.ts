@@ -2,7 +2,7 @@ import { Card } from '../types/Card';
 import { GroupCriteria, SortCriteria } from '../types/enums';
 import locales from '../locales';
 import { scryfallNamedImageUrl, scryfallPrintingUrl } from '../constants/urls';
-import { localizedCardName } from './cardFaces';
+import { cardColors, frontTypeLine, localizedCardName } from './cardFaces';
 
 interface CardWithSelectedPrintImage extends Card {
   selectedPrintImageUri?: string;
@@ -78,13 +78,6 @@ export const translateGroupTitle = (title: string, t: (key: string, options?: Re
   return title;
 };
 
-/**
- * The type line of the face a card is cast as. A battle that transforms into a creature, or an
- * adventurer, is sorted by its front: the whole line put "Battle — Siege // Creature — Dragon"
- * among the creatures.
- */
-const frontTypeLine = (card: Card): string => (card.type_line ?? '').split('//')[0].toLowerCase();
-
 export const groupCards = (
   cardsList: Card[],
   groupCriteria: GroupCriteria,
@@ -125,11 +118,11 @@ export const groupCards = (
     });
   } else if (groupCriteria === GroupCriteria.COLOR) {
     sorted.forEach((card) => {
-      const colors = card.colors;
+      const colors = cardColors(card);
       let key = 'colorless';
-      if (colors && colors.length > 1) {
+      if (colors.length > 1) {
         key = 'multicolored';
-      } else if (colors && colors.length === 1) {
+      } else if (colors.length === 1) {
         const c = colors[0];
         if (c === 'W') key = 'white';
         else if (c === 'U') key = 'blue';
