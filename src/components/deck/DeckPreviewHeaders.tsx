@@ -8,7 +8,8 @@ import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { AutosaveIndicator } from './AutosaveIndicator';
 import { FinishEditingButton } from './FinishEditingButton';
 import { FormatChip } from './FormatChip';
-import { coverStyle, resolveDeckCoverArt } from '../../utils/deckCover';
+import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
+import { CoverAir } from './CoverAir';
 import { DeckFacts, DeckFactsLine } from './DeckFacts';
 import { requiredDeckSize } from '../../utils/deckValidator';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
@@ -48,6 +49,7 @@ export function SavedDeckHeader({ deck, isValid, compact = false, notices }: Sav
       {cover ? (
         <div className="deck-header-art" aria-hidden="true">
           <img src={cover} alt="" style={coverStyle(deck)} />
+          <CoverAir cloth={deckCloth(deck.cards)} />
         </div>
       ) : null}
       {!compact && deck.cards.length > 0 ? <DeckFacts cards={deck.cards} /> : null}

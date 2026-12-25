@@ -558,6 +558,16 @@ html[data-visual-effects='off'] .deck-book > .deck-box-cover {
   }
 }
 
+html[data-visual-effects='off'] .cover-air {
+  display: none;
+}
+
 html[data-visual-effects='off'] .deck-opening-start {
   transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-air {
+    display: none;
+  }
 }

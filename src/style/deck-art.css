@@ -1035,3 +1035,61 @@ html[data-visual-effects='off'] .deck-box-art-image {
 .new-deck-book-format {
   @apply max-w-full rounded bg-surface-1 px-2 py-0.5 text-sm font-semibold text-fg;
 }
+
+/* ─── The air over an open deck's cover (CoverAir) ─── */
+
+.cover-air {
+  @apply absolute inset-0 overflow-hidden;
+  --air: #ffe3a3;
+}
+
+.cover-air[data-cloth='R'] {
+  --air: #ffb06b;
+}
+.cover-air[data-cloth='U'] {
+  --air: #bfe6ff;
+}
+.cover-air[data-cloth='G'] {
+  --air: #d5f0a4;
+}
+.cover-air[data-cloth='B'] {
+  --air: #d9c4f2;
+}
+.cover-air[data-cloth='W'] {
+  --air: #fff3cf;
+}
+
+.cover-air > span {
+  @apply absolute rounded-full;
+  bottom: -10px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  background: color-mix(in srgb, var(--air) 45%, white);
+  box-shadow: 0 1px 9px 3px color-mix(in srgb, var(--air) 80%, transparent);
+  animation: moteRise var(--t) linear var(--d) infinite both;
+}
+
+@keyframes moteRise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(var(--sway), -130px);
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -270px);
+  }
+}
+
+[data-stuck] .cover-air {
+  display: none;
+}

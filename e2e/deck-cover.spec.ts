@@ -181,3 +181,25 @@ test('the notes in the cover open one list at a time, closed by Escape or a pres
   await appPage.getByRole('button', { name: /Elves/ }).first().click();
   await expect(lists).toHaveCount(0);
 });
+
+test('closing a deck returns to the list, and nothing drifts over its cover with the effects off', async ({
+  appPage
+}) => {
+  await appPage.setViewportSize({ width: 1440, height: 900 });
+  await openBurn(appPage);
+  await expect(appPage.locator('.cover-air')).toBeVisible();
+  await appPage.getByRole('button', { name: 'Close deck' }).first().click();
+  await expect(appPage.locator(HEADER)).toHaveCount(0);
+  await expect(appPage.locator('html')).not.toHaveAttribute('data-travel');
+  // A name left on the list's cover would clash with the header's at the next opening.
+  const named = () =>
+    appPage.evaluate(
+      () => [...document.querySelectorAll<HTMLElement>('[style]')].filter((el) => el.style.viewTransitionName).length
+    );
+  await expect.poll(named).toBe(0);
+
+  await appPage.evaluate(() => (document.documentElement.dataset.visualEffects = 'off'));
+  await appPage.getByRole('button', { name: /Burn/ }).first().click();
+  await expect(appPage.locator(HEADER)).toBeVisible();
+  await expect(appPage.locator('.cover-air')).toBeHidden();
+});
