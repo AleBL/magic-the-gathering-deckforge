@@ -30,7 +30,7 @@ export function formatCurrency(value: number, currency: Currency): string {
 
 /** Basic lands are free to obtain, so they never count toward "cards to buy". */
 export function isBasicLand(card: Card): boolean {
-  return /\bbasic land\b/i.test(card.type_line || '');
+  return /\bbasic\b.*\bland\b/i.test(card.type_line || '');
 }
 
 const normalizeName = (name: string): string => name.trim().toLowerCase();
