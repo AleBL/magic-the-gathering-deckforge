@@ -1020,6 +1020,77 @@ body {
   @apply mt-0.5 block text-sm text-fg-secondary;
 }
 
+/* The first deck: three books. */
+
+.deck-opening-starts[data-books] {
+  @apply max-w-3xl gap-6;
+}
+
+.deck-opening-starts[data-books] .deck-opening-start {
+  @apply relative flex-col items-center justify-center gap-4 border-0 text-center hover:bg-transparent sm:aspect-[3/4];
+  padding: 28px 22px 24px 34px;
+  border-radius: 3px 8px 8px 3px;
+  --cloth: var(--cloth-green);
+  background: var(--cloth);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.35),
+    inset 5px 0 rgb(0 0 0 / 0.35),
+    inset 14px 0 var(--cloth),
+    inset 16px 0 rgb(0 0 0 / 0.38),
+    2px 2px 0 -1px var(--color-on-chrome),
+    3px 3px 0 -1px var(--color-on-chrome-muted),
+    0 14px 22px -10px rgb(39 28 21 / 0.6);
+  transition: transform 260ms var(--ease-out);
+}
+
+@media (max-width: 639px) {
+  .deck-opening-starts[data-books] {
+    @apply gap-4;
+  }
+
+  .deck-opening-starts[data-books] .deck-opening-start {
+    @apply flex-row justify-start gap-4 text-left;
+    padding: 20px 20px 20px 38px;
+  }
+}
+
+.deck-opening-starts[data-books] .deck-opening-start:hover {
+  background: var(--cloth);
+  transform: translateY(-4px);
+}
+
+.deck-opening-starts[data-books] [data-start='import'] {
+  --cloth: var(--cloth-blue);
+}
+
+.deck-opening-starts[data-books] [data-start='sample'] {
+  --cloth: var(--cloth-red);
+}
+
+.deck-opening-starts[data-books] .deck-opening-start::before {
+  content: '';
+  @apply pointer-events-none absolute rounded-[3px] border;
+  inset: 9px 8px 9px 22px;
+  border-color: var(--color-chrome-accent);
+  opacity: 0.75;
+}
+
+.deck-opening-starts[data-books] .deck-opening-start-icon {
+  @apply mt-0 text-4xl;
+  color: var(--color-chrome-accent);
+}
+
+.deck-opening-starts[data-books] .deck-opening-start-title {
+  @apply text-xl;
+  color: var(--color-on-chrome);
+  font-family: var(--font-display);
+}
+
+.deck-opening-starts[data-books] .deck-opening-start-note {
+  @apply mt-2 text-base;
+  color: var(--color-on-chrome);
+}
+
 .deck-opening-note {
   @apply mt-8 max-w-[75ch] text-sm text-fg-muted;
 }

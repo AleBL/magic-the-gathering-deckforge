@@ -19,6 +19,7 @@ interface DeckOpeningPageProps {
   onSample: () => void;
 }
 
+/** What making a deck takes, for someone who has none yet. */
 /** The fourth shows only where the row has room for it (`.deck-opening-recent`). */
 const RECENT_COUNT = 4;
 
@@ -107,10 +108,13 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
           <span className="section-label">{t('deck.openingStart')}</span>
         </h4>
       ) : null}
-      <ul className={`deck-opening-starts ${recent.length > 0 ? '' : 'mt-6'}`}>
+      <ul
+        className={`deck-opening-starts ${recent.length > 0 ? '' : 'mt-6'}`}
+        data-books={recent.length === 0 || undefined}
+      >
         {starts.map((start) => (
           <li key={start.key}>
-            <button type="button" className="deck-opening-start" onClick={start.onClick}>
+            <button type="button" className="deck-opening-start" data-start={start.key} onClick={start.onClick}>
               <span className="deck-opening-start-icon" aria-hidden="true">
                 {start.icon}
               </span>

@@ -557,3 +557,7 @@ html[data-visual-effects='off'] .deck-book > .deck-box-cover {
     transform: scale(0.93) rotate(2deg);
   }
 }
+
+html[data-visual-effects='off'] .deck-opening-start {
+  transition: none;
+}
