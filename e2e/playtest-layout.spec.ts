@@ -315,7 +315,7 @@ test('every card of a phone hand keeps its "More" button in reach', async ({ bro
   await page.close();
 });
 
-test('the library parts as it is shuffled, once', async ({ appPage }) => {
+test('the deck is shuffled over the table and goes back to its pile', async ({ appPage }) => {
   await appPage.setViewportSize({ width: 1440, height: 900 });
   const simulator = await openPlaytest(appPage, Array(20).fill(GOBLIN));
   await simulator.getByRole('button', { name: 'Keep hand' }).click();
@@ -323,7 +323,8 @@ test('the library parts as it is shuffled, once', async ({ appPage }) => {
     .getByRole('button', { name: /^Shuffle/ })
     .first()
     .click();
-  const library = simulator.locator('.playtest-library');
-  await expect(library).toHaveAttribute('data-riffle', '');
-  await expect(library).not.toHaveAttribute('data-riffle');
+  const show = appPage.locator('.shuffle-show');
+  await expect(show).toHaveCount(1);
+  await expect(show).toHaveCount(0);
+  await expect(simulator.locator('.playtest-library')).not.toHaveAttribute('data-away');
 });

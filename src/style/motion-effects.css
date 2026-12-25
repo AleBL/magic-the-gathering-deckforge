@@ -542,44 +542,18 @@ html[data-visual-effects='off'] .deck-book > .deck-box-cover {
   }
 }
 
-/* The library parts and falls back together. */
-.playtest-library::before,
-.playtest-library::after {
-  content: '';
-  @apply pointer-events-none absolute inset-1.5 z-20 rounded-[10px] opacity-0;
-  background: url('../assets/card-back.svg') center / cover;
+/* The library is shuffled in the middle of the table (utils/shuffleShow.ts). */
+.shuffle-show {
+  @apply pointer-events-none fixed z-50;
 }
 
-.playtest-library[data-riffle]::before {
-  animation: riffleLeft 560ms var(--ease-out) both;
+.shuffle-show > img {
+  @apply absolute top-0 left-0 max-w-none rounded-lg object-cover;
+  box-shadow: 0 2px 7px rgb(0 0 0 / 0.45);
 }
 
-.playtest-library[data-riffle]::after {
-  animation: riffleRight 560ms 90ms var(--ease-out) both;
-}
-
-@keyframes riffleLeft {
-  0%,
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-  45% {
-    opacity: 1;
-    transform: translate(-46%, -10%) rotate(-13deg);
-  }
-}
-
-@keyframes riffleRight {
-  0%,
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-  45% {
-    opacity: 1;
-    transform: translate(46%, -14%) rotate(12deg);
-  }
+.playtest-library[data-away] > * {
+  opacity: 0.25;
 }
 
 /* A panel takes the blow, and a player who is out falls. */
@@ -629,9 +603,7 @@ html[data-visual-effects='off'] .deck-book > .deck-box-cover {
   }
 }
 
-html[data-visual-effects='off'] :is(.cover-air, .life-wash),
-html[data-visual-effects='off'] .playtest-library::before,
-html[data-visual-effects='off'] .playtest-library::after {
+html[data-visual-effects='off'] :is(.cover-air, .life-wash) {
   display: none;
 }
 

@@ -97,15 +97,24 @@ describe('riffle', () => {
     document.body.replaceChildren();
   });
 
-  it('parts the library once a shuffle, and never with the effects off', () => {
-    document.body.insertAdjacentHTML('beforeend', '<div class="playtest-library"></div>');
+  it('shuffles over the table and puts the pile back, and never with the effects off', async () => {
+    Element.prototype.animate = vi.fn(() => ({ finished: Promise.resolve() })) as unknown as Element['animate'];
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div class="modal-overlay"><div class="playtest-library"></div></div>'
+    );
     const library = document.querySelector<HTMLElement>('.playtest-library')!;
     document.documentElement.dataset.visualEffects = 'off';
     riffle();
-    expect(library.dataset.riffle).toBeUndefined();
+    expect(document.querySelector('.shuffle-show')).toBeNull();
 
     delete document.documentElement.dataset.visualEffects;
     riffle();
-    expect(library.dataset.riffle).toBe('');
+    riffle();
+    expect(document.querySelectorAll('.shuffle-show')).toHaveLength(1);
+    expect(library.dataset.away).toBe('');
+    await vi.waitFor(() => expect(document.querySelector('.shuffle-show')).toBeNull());
+    expect(library.dataset.away).toBeUndefined();
+    Reflect.deleteProperty(Element.prototype, 'animate');
   });
 });

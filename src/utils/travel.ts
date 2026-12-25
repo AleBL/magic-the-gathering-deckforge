@@ -1,4 +1,5 @@
 import { flushSync } from 'react-dom';
+import { shuffleShow } from './shuffleShow';
 
 /** The name that ties a playtest card to itself in two areas of the table. */
 export const travelName = (playtestId: string) => `pt-${playtestId.replace(/[^\w-]/g, '_')}`;
@@ -54,14 +55,10 @@ export function revealFrom(change: () => void) {
   endAtPress(transitionTo('theme', change));
 }
 
-/** The library's backs part and fall back together, once, as the pile is shuffled. */
+/** Shuffles the library's backs over the table. */
 export function riffle() {
   const pile = document.querySelector<HTMLElement>('.playtest-library');
-  if (!pile || isStill()) return;
-  delete pile.dataset.riffle;
-  // Read between the two writes, so a second shuffle restarts the animation.
-  void pile.offsetWidth;
-  pile.dataset.riffle = '';
+  if (pile && !isStill()) shuffleShow(pile);
 }
 
 /** Opens a card's sheet from the card that was clicked: its picture grows into the sheet's. */
