@@ -288,7 +288,7 @@ function DeckPreview({
    * is the header, where stats are shown, whether cards can be removed, and the empty state —
    * everything else was written out twice and had already started to drift.
    */
-  const shownDeck = selectedDeck ?? { cards: currentDeck, format: activeFormat };
+  const shownDeck = selectedDeck ?? { ...editingCover, cards: currentDeck, format: activeFormat };
   const deckCards = shownDeck.cards;
   const deckFormat = shownDeck.format || DeckFormatType.FREEFORM;
   // A saved deck always shows its summary; the working deck only once it holds something.
@@ -478,6 +478,7 @@ function DeckPreview({
 
       <DeckPreviewOverlays
         cards={activeCards}
+        coverCardId={shownDeck.coverCardId}
         isPlaytestOpen={isPlaytestOpen}
         onClosePlaytest={handleClosePlaytest}
         isProxyPrintOpen={isProxyPrintOpen}

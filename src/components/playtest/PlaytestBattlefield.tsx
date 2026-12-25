@@ -210,6 +210,7 @@ export function PlaytestBattlefield() {
   const { t } = useTranslation();
   const isCoarse = useMediaQuery('(pointer: coarse)');
   const {
+    matArt,
     battlefield,
     turn,
     dragOverZone,
@@ -251,10 +252,11 @@ export function PlaytestBattlefield() {
   return (
     <>
       <div
-        className={`battlefield relative flex-1 rounded-2xl p-3 sm:p-4 min-h-[200px] sm:min-h-[240px] lg:min-h-0 lg:overflow-y-auto flex flex-col transition duration-300 ${
+        style={{ '--mat-art': matArt ? `url(${matArt})` : undefined } as React.CSSProperties}
+        className={`battlefield playmat relative flex-1 rounded-2xl p-3 sm:p-4 min-h-[200px] sm:min-h-[240px] lg:min-h-0 lg:overflow-y-auto flex flex-col transition duration-300 ${
           dragOverZone === 'battlefield'
-            ? 'border-2 border-dashed border-accent/50 bg-accent-soft shadow-lg ring-2 ring-focus'
-            : 'border-[1.5px] border-dashed border-gilt/60'
+            ? 'border-2 border-dashed border-accent outline-2 outline-focus'
+            : 'border-2 border-gilt'
         }`}
         onDragOver={(event) => {
           event.preventDefault();
@@ -281,13 +283,15 @@ export function PlaytestBattlefield() {
           </div>
         ) : null}
         <div className="font-display text-[length:calc(16px*var(--text-k,1))] tracking-[0.05em] text-accent mb-3 flex items-center justify-between select-none">
-          <div>{t('playtest.battlefield')}</div>
+          <div className="playmat-label">{t('playtest.battlefield')}</div>
         </div>
 
         {battlefield.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-6 pointer-events-none w-full mx-auto">
-            <p className="text-sm text-fg-secondary font-medium">{t('playtest.emptyBattlefieldMessage')}</p>
-            <p className="text-xs text-fg-muted mt-1">
+            <p className="playmat-label text-sm text-fg-secondary font-medium">
+              {t('playtest.emptyBattlefieldMessage')}
+            </p>
+            <p className="playmat-label text-xs text-fg-muted mt-1">
               {t(isCoarse ? 'playtest.tapPlayCardsHint' : 'playtest.playCardsHint')}
             </p>
           </div>

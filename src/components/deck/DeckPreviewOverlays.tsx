@@ -1,12 +1,14 @@
 import { lazy, Suspense } from 'react';
 import { Card } from '../../types/Card';
 import { DeckFormat, DeckRelatedToken } from '../../types/Deck';
+import { resolveDeckCoverArt } from '../../utils/deckCover';
 
 const PlaytestSimulator = lazy(() => import('../playtest/PlaytestSimulator'));
 const DeckProxyPrint = lazy(() => import('./DeckProxyPrint'));
 
 interface DeckPreviewOverlaysProps {
   cards: Card[];
+  coverCardId?: string;
   isPlaytestOpen: boolean;
   onClosePlaytest: () => void;
   isProxyPrintOpen: boolean;
@@ -19,6 +21,7 @@ interface DeckPreviewOverlaysProps {
 /** Lazy-loaded playtest and proxy-print overlays shared by both DeckPreview branches. */
 function DeckPreviewOverlays({
   cards,
+  coverCardId,
   isPlaytestOpen,
   onClosePlaytest,
   isProxyPrintOpen,
@@ -35,6 +38,7 @@ function DeckPreviewOverlays({
           onClose={onClosePlaytest}
           deckCards={cards}
           deckFormat={deckFormat}
+          matArt={resolveDeckCoverArt({ cards, coverCardId })}
           deckRelatedTokens={deckRelatedTokens}
         />
       </Suspense>

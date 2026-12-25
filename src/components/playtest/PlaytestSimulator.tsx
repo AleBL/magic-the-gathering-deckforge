@@ -24,6 +24,8 @@ interface PlaytestSimulatorProps {
   onClose: () => void;
   deckCards: Card[];
   deckFormat?: string;
+  /** The deck's cover art, laid under the cards. */
+  matArt?: string;
   deckRelatedTokens?: DeckRelatedToken[];
 }
 
@@ -232,12 +234,13 @@ export default function PlaytestSimulator({
   onClose,
   deckCards,
   deckFormat,
+  matArt,
   deckRelatedTokens
 }: PlaytestSimulatorProps) {
   if (!isOpen) return null;
 
   return createPortal(
-    <PlaytestProvider deckCards={deckCards} deckFormat={deckFormat} isOpen={isOpen}>
+    <PlaytestProvider deckCards={deckCards} deckFormat={deckFormat} matArt={matArt} isOpen={isOpen}>
       <PlaytestSimulatorContent onClose={onClose} deckCards={deckCards} deckRelatedTokens={deckRelatedTokens || []} />
     </PlaytestProvider>,
     document.body

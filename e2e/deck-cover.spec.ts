@@ -206,3 +206,19 @@ test('closing a deck returns to the list, and nothing drifts over its cover with
   await expect(appPage.locator(HEADER)).toBeVisible();
   await expect(appPage.locator('.cover-air')).toBeHidden();
 });
+
+test('the playtest lays its mat with the cover chosen for the deck', async ({ appPage }) => {
+  await openBurn(appPage);
+  await appPage.getByRole('button', { name: 'More actions Burn' }).click();
+  await appPage.getByRole('menuitem', { name: 'Set cover' }).click();
+  await chooseGoblinGuide(appPage);
+
+  await appPage
+    .getByRole('button', { name: /playtest/i })
+    .first()
+    .click();
+  await expect(appPage.getByRole('dialog', { name: /playtest/i }).locator('.playmat')).toHaveCSS(
+    'background-image',
+    `url("${artOf('guide')}")`
+  );
+});

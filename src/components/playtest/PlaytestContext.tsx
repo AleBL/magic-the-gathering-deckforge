@@ -7,6 +7,8 @@ import { travel, travelDraw } from '../../utils/travel';
 type PlaytestState = ReturnType<typeof usePlaytestSimulator>;
 
 interface ExtendedPlaytestState extends PlaytestState {
+  /** The deck's cover art, for the playmat. */
+  matArt?: string;
   isLogOpen: boolean;
   setIsLogOpen: React.Dispatch<React.SetStateAction<boolean>>;
   isShortcutsOpen: boolean;
@@ -50,10 +52,11 @@ interface PlaytestProviderProps {
   children: ReactNode;
   deckCards: Card[];
   deckFormat?: string;
+  matArt?: string;
   isOpen: boolean;
 }
 
-export function PlaytestProvider({ children, deckCards, deckFormat, isOpen }: PlaytestProviderProps) {
+export function PlaytestProvider({ children, deckCards, deckFormat, matArt, isOpen }: PlaytestProviderProps) {
   const baseState = usePlaytestSimulator(deckCards, deckFormat, isOpen);
 
   // Start open on desktop, collapsed on small screens where it would overlay the board.
@@ -103,6 +106,7 @@ export function PlaytestProvider({ children, deckCards, deckFormat, isOpen }: Pl
   const value: ExtendedPlaytestState = {
     ...baseState,
     ...travellingMoves,
+    matArt,
     isLogOpen,
     setIsLogOpen,
     isShortcutsOpen,
