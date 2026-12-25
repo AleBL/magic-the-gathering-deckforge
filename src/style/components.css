@@ -3348,3 +3348,20 @@ html[data-visual-effects='off'] .life-starts {
   font-family: inherit;
 }
 
+/* ─── The analysis chapters in the editor's narrow page ─── */
+
+@media (min-width: 640px) {
+  :has(> .analysis-chapters) {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 820px) {
+    .analysis-chapters {
+      @apply grid w-full grid-cols-3;
+    }
+
+    .analysis-chapter {
+      @apply px-2;
+    }
+  }
+}
