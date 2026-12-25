@@ -7,8 +7,8 @@ import { useDeckStore } from '../../../store/useDeckStore';
 
 vi.mock('dexie-react-hooks', () => ({
   useLiveQuery: () => [
-    { id: 'd1', name: 'Burn' },
-    { id: 'd2', name: 'Elves' }
+    { id: 'd1', name: 'Burn', count: 60 },
+    { id: 'd2', name: 'Elves', count: 2 }
   ]
 }));
 
@@ -34,7 +34,7 @@ describe('CommandPalette', () => {
     const setActiveTab = renderPalette();
 
     await user.type(screen.getByRole('textbox'), 'bur');
-    await user.click(screen.getByRole('button', { name: 'Burn' }));
+    await user.click(screen.getByRole('button', { name: /^Burn/ }));
 
     expect(setActiveTab).toHaveBeenCalledWith('deck');
     expect(useDeckStore.getState().pendingOpenDeckId).toBe('d1');
@@ -50,9 +50,9 @@ describe('CommandPalette', () => {
       const labels = screen.getAllByRole('button').map((button) => button.textContent);
 
       expect(labels[0]).toBe(i18n.t('commandPalette.editDeck', { name: 'Burn' }));
-      expect(labels).toContain('Elves');
+      expect(labels).toContain(`Elves${i18n.t('commandPalette.deckMeta', { count: 2 })}`);
       // The open deck is not offered again as a deck to open.
-      expect(labels).not.toContain('Burn');
+      expect(labels.filter((label) => label?.startsWith('Burn'))).toEqual([]);
       const current = i18n.language.slice(0, 2);
       const currentName = { en: 'English', es: 'Español', pt: 'Português' }[current] ?? current;
       expect(labels).not.toContain(i18n.t('commandPalette.switchLanguage', { language: currentName }));

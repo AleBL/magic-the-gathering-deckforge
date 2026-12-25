@@ -582,6 +582,8 @@ const en = {
       deckGapToggle: 'Show missing-cards summary'
     },
     commandPalette: {
+      deckMeta_other: '{{count}} cards',
+      deckMeta_one: '{{count}} card',
       groupSearch: 'Card search',
       groupDecks: 'Decks',
       groupSettings: 'Settings',

@@ -586,6 +586,8 @@ const es = {
       deckGapToggle: 'Mostrar resumen de cartas faltantes'
     },
     commandPalette: {
+      deckMeta_other: '{{count}} cartas',
+      deckMeta_one: '{{count}} carta',
       groupSearch: 'Búsqueda de cartas',
       groupDecks: 'Mazos',
       groupSettings: 'Ajustes',

@@ -21,6 +21,7 @@ import {
   LuSwords
 } from 'react-icons/lu';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
+import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
 import { db } from '../../db/database';
 import { useDeckStore } from '../../store/useDeckStore';
 import { SUPPORTED_LANGUAGES } from '../../constants';
@@ -33,6 +34,8 @@ interface Command {
   id: string;
   /** The heading it is listed under. */
   group: string;
+  /** A quiet fact at the end of the row. */
+  note?: string;
   label: string;
   hint?: string;
   icon: React.ReactNode;
@@ -67,7 +70,22 @@ export default function CommandPalette({
   const setPendingSearchQuery = useDeckStore((state) => state.setPendingSearchQuery);
   // Names only, read while the palette is open: decks are found by name, never by their cards.
   const deckNames = useLiveQuery(
-    async () => (isOpen ? (await db.decks.toArray()).map(({ id, name, createdAt }) => ({ id, name, createdAt })) : []),
+    async () =>
+      isOpen
+        ? (await db.decks.toArray()).map((deck) => ({
+            id: deck.id,
+            name: deck.name,
+            createdAt: deck.createdAt,
+            count: deck.cards.length,
+            cover: (
+              <span className="palette-cover" data-cloth={deckCloth(deck.cards)}>
+                {resolveDeckCoverArt(deck) ? (
+                  <img src={resolveDeckCoverArt(deck)} alt="" style={coverStyle(deck)} />
+                ) : null}
+              </span>
+            )
+          }))
+        : [],
     [isOpen]
   );
   const openDeck = useDeckStore((state) => state.selectedDeckSummary);
@@ -220,7 +238,8 @@ export default function CommandPalette({
           id: `recent-${deck.id}`,
           group: t('commandPalette.groupRecent'),
           label: deck.name,
-          icon: <LuBook />,
+          icon: deck.cover,
+          note: t('commandPalette.deckMeta', { count: deck.count }),
           keywords: deck.name,
           run: () => {
             setActiveTab('deck');
@@ -246,7 +265,8 @@ export default function CommandPalette({
         id: `deck-${deck.id}`,
         group: t('commandPalette.groupDecks'),
         label: deck.name,
-        icon: <LuBook />,
+        icon: deck.cover,
+        note: t('commandPalette.deckMeta', { count: deck.count }),
         keywords: deck.name,
         run: () => {
           setActiveTab('deck');
@@ -359,6 +379,7 @@ export default function CommandPalette({
                 >
                   <span className="text-sm shrink-0 opacity-80">{command.icon}</span>
                   <span className="flex-1 text-sm font-medium">{command.label}</span>
+                  {command.note ? <span className="text-sm text-fg-muted">{command.note}</span> : null}
                   {command.hint && (
                     <kbd className="text-xs font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
                       {command.hint}

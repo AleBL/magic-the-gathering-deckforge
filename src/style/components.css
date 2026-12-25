@@ -3080,3 +3080,14 @@ html[data-visual-effects='off'] .life-starts {
 .version-summary > span {
   @apply block;
 }
+
+/* ─── The palette's decks by their covers ─── */
+
+.palette-cover {
+  @apply block h-8 w-11 overflow-hidden rounded-[3px];
+  background: var(--cloth);
+}
+
+.palette-cover img {
+  @apply h-full w-full object-cover;
+}
