@@ -147,3 +147,21 @@ test('a player’s deck dresses the plaque and stays for the next game', async (
   await again.getByRole('combobox', { name: 'Player 1’s deck' }).selectOption({ index: 0 });
   await expect(again.locator('.life-art')).toHaveCount(0);
 });
+
+test('a panel washes with the change, and stays still with the effects off', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+  await appPage.getByRole('button', { name: 'Life counter' }).click();
+  const first = appPage.getByRole('region', { name: 'Player 1' });
+  const wash = first.locator('.life-wash');
+
+  await first.getByRole('button', { name: 'Player 1 loses 1 life' }).click();
+  await expect(wash).toHaveAttribute('data-way', 'hit');
+  await expect(wash).toHaveCount(0);
+  await first.getByRole('button', { name: 'Player 1 gains 1 life' }).click();
+  await expect(wash).toHaveAttribute('data-way', 'heal');
+
+  await appPage.evaluate(() => (document.documentElement.dataset.visualEffects = 'off'));
+  await first.getByRole('button', { name: 'Player 1 loses 1 life' }).click();
+  await expect(wash).toBeHidden();
+});

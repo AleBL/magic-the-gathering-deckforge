@@ -132,6 +132,21 @@ function PlayerName({ name, onRename }: { name: string; onRename: (name: string)
   );
 }
 
+/** Washes a player's panel for a moment: crimson as life is lost, green as it is gained. */
+function LifeWash({ life }: { readonly life: number }) {
+  const [track, setTrack] = useState({ life, way: '' });
+  // A wash under way takes in the presses that follow: one per press would flash the panel.
+  if (track.life !== life) setTrack({ life, way: track.way || (life < track.life ? 'hit' : 'heal') });
+  return track.way ? (
+    <span
+      className="life-wash"
+      data-way={track.way}
+      aria-hidden="true"
+      onAnimationEnd={() => setTrack((now) => ({ ...now, way: '' }))}
+    />
+  ) : null;
+}
+
 function PlayerPanel({
   player,
   game,
@@ -179,13 +194,15 @@ function PlayerPanel({
       data-counters={countersOpen || undefined}
       data-lit={isLit || undefined}
       data-cloth={deck ? deckCloth(deck.cards) : undefined}
-      className={`life-player ${flipped ? 'max-sm:rotate-180' : ''} ${out ? 'opacity-60' : ''}`}
+      data-out={out || undefined}
+      className={`life-player ${flipped ? 'max-sm:rotate-180' : ''}`}
     >
       {deck && art ? (
         <div className="life-art" aria-hidden="true">
           <img src={art} alt="" style={coverStyle(deck)} />
         </div>
       ) : null}
+      <LifeWash life={player.life} />
       <div className="life-head">
         <PlayerName name={player.name} onRename={(name) => onChange(renamePlayer(game, player.id, name))} />
         {decks.length > 0 ? (

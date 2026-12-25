@@ -582,6 +582,37 @@ html[data-visual-effects='off'] .deck-book > .deck-box-cover {
   }
 }
 
+/* A panel takes the blow, and a player who is out falls. */
+.life-wash {
+  @apply pointer-events-none absolute inset-0 z-0 rounded-[5px];
+  background: var(--color-success);
+  animation: lifeWash 520ms var(--ease-out) both;
+}
+
+.life-wash[data-way='hit'] {
+  background: var(--color-danger);
+}
+
+@keyframes lifeWash {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.life-player {
+  transition:
+    transform 700ms var(--ease-out),
+    filter 700ms var(--ease-out);
+}
+
+.life-player[data-out] {
+  filter: grayscale(0.85);
+  transform: translateY(5px) rotate(-1.1deg);
+}
+
 /* The seal of the game just logged is pressed onto the page. */
 .match-seal[data-new] {
   animation: sealPress 420ms var(--ease-out) both;
@@ -598,18 +629,19 @@ html[data-visual-effects='off'] .deck-book > .deck-box-cover {
   }
 }
 
-html[data-visual-effects='off'] .cover-air,
+html[data-visual-effects='off'] :is(.cover-air, .life-wash),
 html[data-visual-effects='off'] .playtest-library::before,
 html[data-visual-effects='off'] .playtest-library::after {
   display: none;
 }
 
-html[data-visual-effects='off'] .deck-opening-start {
+html[data-visual-effects='off'] :is(.life-player, .deck-opening-start) {
   transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cover-air {
+  .cover-air,
+  .life-wash {
     display: none;
   }
 }
