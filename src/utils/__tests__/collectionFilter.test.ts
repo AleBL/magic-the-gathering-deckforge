@@ -50,8 +50,9 @@ describe('matchesFilters', () => {
     expect(matchesFilters(bolt(), withFilters({ rarity: 'mythic' }))).toBe(false);
   });
 
-  it('matches any of the selected colors', () => {
-    expect(matchesFilters(bolt(), withFilters({ colors: ['R', 'U'] }))).toBe(true);
+  it('wants every selected color, like the search', () => {
+    expect(matchesFilters(bolt({ colors: ['R', 'U'] }), withFilters({ colors: ['R', 'U'] }))).toBe(true);
+    expect(matchesFilters(bolt(), withFilters({ colors: ['R', 'U'] }))).toBe(false);
     expect(matchesFilters(bolt(), withFilters({ colors: ['U'] }))).toBe(false);
   });
 
@@ -131,5 +132,30 @@ describe('matchesFilters', () => {
     expect(matchesFilters(bolt(), filters)).toBe(true);
 
     expect(matchesFilters(bolt({ cmc: 3 }), filters)).toBe(false);
+  });
+});
+
+describe('what the filter panel can ask for', () => {
+  it('reads "7+" as seven or more', () => {
+    expect(matchesFilters(bolt({ cmc: 8 }), withFilters({ cmc: '7+' }))).toBe(true);
+    expect(matchesFilters(bolt({ cmc: 6 }), withFilters({ cmc: '7+' }))).toBe(false);
+  });
+
+  it('takes the colors of a double-faced card from its faces', () => {
+    const delver = bolt({
+      colors: undefined,
+      color_identity: ['U'],
+      card_faces: [
+        { name: 'Delver of Secrets', type_line: 'Creature', colors: ['U'] },
+        { name: 'Insectile Aberration', type_line: 'Creature', colors: ['U'] }
+      ]
+    });
+    expect(matchesFilters(delver, withFilters({ colors: ['U'] }))).toBe(true);
+    expect(matchesFilters(delver, withFilters({ colors: ['C'] }))).toBe(false);
+  });
+
+  it('searches the printed text too', () => {
+    const flyer = bolt({ oracle_text: 'Flying', printed_text: 'Voar' });
+    expect(matchesFilters(flyer, withFilters({ text: 'voar' }))).toBe(true);
   });
 });
