@@ -369,3 +369,41 @@ html[data-text='xl'] {
   --text-deck-name: 2.0312rem;
   --text-deck-name-narrow: 1.7188rem;
 }
+
+/* The cloth of the desk, chosen in the menu (utils/deskColor); green is the default above. Set on
+   the page, and on each swatch that shows a choice. */
+[data-desk='green'] {
+  --color-chrome: #1e3a2f;
+  --color-chrome-edge: #0e1f18;
+}
+
+[data-desk='blue'] {
+  --color-chrome: #1c3050;
+  --color-chrome-edge: #0d182a;
+}
+
+[data-desk='wine'] {
+  --color-chrome: #4b1b25;
+  --color-chrome-edge: #270c12;
+}
+
+[data-desk='graphite'] {
+  --color-chrome: #2d2a27;
+  --color-chrome-edge: #151311;
+}
+
+html.dark[data-desk='green'] {
+  --color-chrome: #18302a;
+}
+
+html.dark[data-desk='blue'] {
+  --color-chrome: #16263f;
+}
+
+html.dark[data-desk='wine'] {
+  --color-chrome: #3b161e;
+}
+
+html.dark[data-desk='graphite'] {
+  --color-chrome: #24211f;
+}

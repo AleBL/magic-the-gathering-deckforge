@@ -9,6 +9,7 @@ import { useBackupRecord } from '../../store/useBackupRecord';
 import { formatDay } from '../../utils/numberFormat';
 import { applyTextSize, readTextSize } from '../../utils/textSize';
 import { SegmentedControl } from '../ui/SegmentedControl';
+import { DeskColorChoice } from './DeskColorChoice';
 
 interface ProfileMenuMainSectionProps {
   readonly isDarkMode: boolean;
@@ -130,6 +131,8 @@ export function ProfileMenuMainSection({
           </button>
         </div>
       </div>
+
+      <DeskColorChoice />
 
       <div className="profile-menu-row profile-menu-row-stacked">
         <span className="text-sm font-medium text-fg-secondary">{t('common.textSize')}</span>

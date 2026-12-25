@@ -39,6 +39,8 @@ const en = {
       textSizeNormal: 'Normal',
       textSizeLarge: 'Large',
       textSizeLarger: 'Larger',
+      deskColor: 'Table color',
+      desk: { green: 'Green', blue: 'Blue', wine: 'Wine', graphite: 'Graphite' },
       themeDark: 'Dark',
       themeLight: 'Light',
       menuAppearance: 'Appearance',
