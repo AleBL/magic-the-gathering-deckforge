@@ -91,8 +91,8 @@ test.afterAll(async () => {
 });
 
 test('the preload paints the loading overlay before the app mounts', () => {
-  // #282c34, the wrapper background from src/style/loader.css.
-  expect(overlayAtBoot.background).toBe('rgb(40, 44, 52)');
+  // #1e3a2f, the wrapper background from src/style/loader.css.
+  expect(overlayAtBoot.background).toBe('rgb(30, 58, 47)');
   expect(overlayAtBoot.dots).toBe(6);
 });
 
