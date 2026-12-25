@@ -97,7 +97,9 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+        {/* Focusable, so the keyboard can scroll the pile. */}
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+        <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar" role="region" aria-label={title} tabIndex={0}>
           {filteredCards.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
               {filteredCards.map((item) => (

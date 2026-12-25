@@ -87,7 +87,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
           onClick={() => setShowDeckGap(false)}
           title={t('collection.deckGapHide')}
           aria-label={t('collection.deckGapHide')}
-          className={`${complete || missingRows.length === 0 ? 'ml-auto' : 'ml-1'} max-sm:hidden relative touch-hitarea flex shrink-0 items-center justify-center p-1 rounded text-fg-muted hover:text-fg-secondary hover:bg-surface-2 transition-colors`}
+          className={`${complete || missingRows.length === 0 ? 'ml-auto' : 'ml-1'} max-sm:hidden relative touch-hitarea flex shrink-0 items-center justify-center p-1.5 rounded text-fg-muted hover:text-fg-secondary hover:bg-surface-2 transition-colors`}
         >
           <LuX className="text-xs" />
         </button>
