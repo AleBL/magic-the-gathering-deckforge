@@ -2404,6 +2404,12 @@ html[data-travel='sheet'] .card-detail-image {
   view-transition-name: card-sheet;
 }
 
+/* A card that turns has a picture on each side, and one name can only move one of them: the
+   sheet opened with no transition at all. */
+html[data-travel='sheet'] .flip-card-face--back .card-detail-image {
+  view-transition-name: none;
+}
+
 ::view-transition-group(card-sheet) {
   animation-duration: 300ms;
   animation-timing-function: var(--ease-out);
