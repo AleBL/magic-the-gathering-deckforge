@@ -2209,10 +2209,6 @@ html[data-travel='leaf-previous']:has(.binder-leaf:only-child)::view-transition-
     @apply mx-auto flex max-w-xl flex-col items-center gap-3 px-4 py-16 text-center sm:py-20;
   }
 
-  .state-note-icon {
-    @apply text-2xl text-gilt;
-  }
-
   .state-note-title {
     @apply font-display text-xl leading-tight text-accent text-balance;
   }
@@ -3401,5 +3397,31 @@ svg[stroke-linecap='round'] {
   margin-right: 0.3rem;
   font-size: 1rem;
   color: var(--color-fg-secondary);
+}
+
+/* ─── The engraving over an empty page (EmptyState) ───────────────────────── */
+.state-plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 20rem;
+  max-width: 100%;
+  height: 12.4rem;
+  padding-top: 1.4rem;
+  font-size: 6rem;
+  color: var(--color-fg);
+}
+
+.state-plate .glyph path {
+  stroke-width: 0.85;
+}
+
+.state-plate-rays {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--color-gilt);
+  opacity: 0.6;
 }
 

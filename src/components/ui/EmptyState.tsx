@@ -18,6 +18,25 @@ interface EmptyStateProps {
   }[];
 }
 
+const RAYS = Array.from({ length: 41 }, (_, i) => {
+  const angle = Math.PI + (Math.PI * i) / 40;
+  const at = (turn: number, reach: number) =>
+    `${(Math.cos(angle + turn) * reach).toFixed(1)} ${(Math.sin(angle + turn) * reach * 0.66 + 32).toFixed(1)}`;
+  return `M${at(-0.011, 40)}L${at(0, i % 2 ? 66 : 86)}L${at(0.011, 40)}Z`;
+}).join('');
+const GROUND = [36, 41, 46, 51, 56]
+  .map((y, i) => `M${15 * i - 84} ${y}H${84 - 15 * i}V${y + 1.2 - i * 0.12}H${15 * i - 84}Z`)
+  .join('');
+
+/** The engraver's rays behind the drawing, long and short in turn, over a ground of hatching. */
+function Rays() {
+  return (
+    <svg viewBox="-100 -62 200 124" className="state-plate-rays">
+      <path d={RAYS + GROUND} />
+    </svg>
+  );
+}
+
 /**
  * An empty page in the book's own hand: the title in Cinzel, a short gilt rule, one line, one
  * action. It used to be an icon in a grey circle over a sans title, the SaaS empty state the rest
@@ -38,7 +57,12 @@ function EmptyState({ icon, title, compact, description, action, secondaryAction
 
   return (
     <div className="state-note animate-fadeIn">
-      {icon ? <span className="state-note-icon">{icon}</span> : null}
+      {icon ? (
+        <span className="state-plate" aria-hidden="true">
+          <Rays />
+          {icon}
+        </span>
+      ) : null}
       <h2 className="state-note-title">{title}</h2>
       <span className="state-note-rule" aria-hidden="true" />
       {description ? <p className="state-note-line">{description}</p> : null}
