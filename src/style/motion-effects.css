@@ -823,6 +823,116 @@ html[data-travel='draw']::view-transition-group(*) {
   animation-duration: 640ms;
   animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
 }
+
+/* ── The drawn icons move when their button is pointed at ─── */
+@media (hover: hover) {
+  html[data-visual-effects='on'] :is(button, a):is(:hover, :focus-visible) .glyph {
+    animation: 620ms cubic-bezier(0.2, 0.8, 0.2, 1) glyph-nod;
+  }
+
+  html[data-visual-effects='on'] :is(button, a):is(:hover, :focus-visible) .glyph[data-glyph='d20'] {
+    animation: 760ms cubic-bezier(0.2, 0.7, 0.2, 1) glyph-roll;
+  }
+
+  html[data-visual-effects='on'] :is(button, a):is(:hover, :focus-visible) .glyph[data-glyph='swords'] {
+    animation: 420ms ease-out glyph-clash;
+  }
+
+  html[data-visual-effects='on']
+    :is(button, a):is(:hover, :focus-visible)
+    .glyph:is([data-glyph='grimoire'], [data-glyph='openBook']) {
+    transform-origin: 20% 50%;
+    animation: 560ms ease-in-out glyph-open;
+  }
+
+  html[data-visual-effects='on'] :is(button, a):is(:hover, :focus-visible) .glyph[data-glyph='quill'] {
+    animation: 700ms ease-in-out glyph-write;
+  }
+
+  html[data-visual-effects='on']
+    :is(button, a):is(:hover, :focus-visible)
+    .glyph:is([data-glyph='scales'], [data-glyph='flask']) {
+    transform-origin: 50% 90%;
+    animation: 760ms ease-in-out glyph-tip;
+  }
+
+  html[data-visual-effects='on']
+    :is(button, a):is(:hover, :focus-visible)
+    .glyph:is([data-glyph='wand'], [data-glyph='search']) {
+    transform-origin: 20% 90%;
+    animation: 560ms ease-in-out glyph-wave;
+  }
+}
+
+@keyframes glyph-nod {
+  40% {
+    transform: translateY(-2.5px) scale(1.08);
+  }
+}
+
+@keyframes glyph-roll {
+  0% {
+    transform: rotate(0);
+  }
+  60% {
+    transform: translateY(-3px) rotate(300deg) scale(1.12);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes glyph-clash {
+  30% {
+    transform: scale(0.8) rotate(-14deg);
+  }
+  60% {
+    transform: scale(1.2) rotate(6deg);
+  }
+}
+
+@keyframes glyph-open {
+  45% {
+    transform: perspective(60px) rotateY(-48deg) scale(1.08);
+  }
+}
+
+@keyframes glyph-write {
+  20% {
+    transform: translate(-2px, 1px) rotate(-10deg);
+  }
+  40% {
+    transform: translate(1px, 0) rotate(4deg);
+  }
+  60% {
+    transform: translate(-1px, 1px) rotate(-8deg);
+  }
+  80% {
+    transform: translate(2px, 0) rotate(3deg);
+  }
+}
+
+@keyframes glyph-tip {
+  25% {
+    transform: rotate(-16deg);
+  }
+  55% {
+    transform: rotate(12deg);
+  }
+  80% {
+    transform: rotate(-5deg);
+  }
+}
+
+@keyframes glyph-wave {
+  35% {
+    transform: rotate(-22deg);
+  }
+  70% {
+    transform: rotate(10deg);
+  }
+}
+
 /* ── The wait: a die that keeps rolling ───────────────────── */
 .waiting {
   animation: waiting-roll 1.5s cubic-bezier(0.5, 0, 0.2, 1) infinite;
