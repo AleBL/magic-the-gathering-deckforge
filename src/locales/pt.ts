@@ -456,6 +456,8 @@ const pt = {
       draftNotSaved: 'Ainda não salvo como deck'
     },
     collection: {
+      wantedNoDeck: 'Sem deck',
+      wantedFor: 'Para {{decks}}',
       addShort: 'Adicionar',
       gotIt: 'Consegui',
       moreActions: 'Mais',

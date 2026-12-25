@@ -22,6 +22,8 @@ interface VirtualizedCardGridProps {
   showCollectionControls?: boolean;
   /** The collection's stored English prices, by card id: shown under a card with no price of its own. */
   englishPrices?: ReadonlyMap<string, EnglishPrices | null>;
+  /** A line of its own under a card: the decks a wanted card is for. */
+  noteOf?: (card: Card) => string;
 }
 
 const GRID_CLASSES: Record<CardSize, string> = {
@@ -45,7 +47,8 @@ export default function VirtualizedCardGrid({
   size,
   scrollRef,
   showCollectionControls = false,
-  englishPrices
+  englishPrices,
+  noteOf
 }: VirtualizedCardGridProps) {
   const gridRef = useRef<HTMLDivElement>(null);
   const [metrics, setMetrics] = useState<GridMetrics>({ columns: 1, rowGap: 16, trackWidth: 180 });
@@ -175,6 +178,11 @@ export default function VirtualizedCardGrid({
                       {card.printed_name || card.name}
                     </p>
                     <CardPrintCaption card={card} englishPrices={englishPrices.get(card.id) ?? null} showLanguage />
+                    {noteOf ? (
+                      <p className="collection-card-for" title={noteOf(card)}>
+                        {noteOf(card)}
+                      </p>
+                    ) : null}
                   </div>
                 ) : null}
                 {showCollectionControls ? <CardCollectionControls card={card} variant="bar" /> : null}

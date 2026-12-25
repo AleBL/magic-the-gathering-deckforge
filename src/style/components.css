@@ -1407,6 +1407,10 @@ body {
   font-family: var(--font-book);
 }
 
+.collection-card-for {
+  @apply mt-0.5 line-clamp-2 text-sm leading-snug text-accent;
+}
+
 /* The collection by edition (CollectionBySetView): a shelf of tiles, each with the art of its
    dearest card here. The open one takes the whole row and lists its cards, and the tiles after it
    fill the row it left. */

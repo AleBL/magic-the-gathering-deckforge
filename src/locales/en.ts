@@ -452,6 +452,8 @@ const en = {
       draftNotSaved: 'Not saved as a deck yet'
     },
     collection: {
+      wantedNoDeck: 'No deck',
+      wantedFor: 'For {{decks}}',
       addShort: 'Add',
       gotIt: 'Got it',
       moreActions: 'More',

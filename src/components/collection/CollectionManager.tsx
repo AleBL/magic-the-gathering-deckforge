@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState, ChangeEvent } from 'react';
+import { useDeckUses } from '../../hooks/useDeckUses';
 import CollectionQuickAdd from './CollectionQuickAdd';
 import { useTranslation } from 'react-i18next';
 import {
@@ -130,6 +131,15 @@ function CollectionManager() {
   const displayedEntries = useMemo(
     () => visibleEntries.filter((entry) => (!setFilter || entry.set === setFilter) && matchesCard(entry.card)),
     [visibleEntries, setFilter, matchesCard]
+  );
+
+  const usesOf = useDeckUses();
+  const wantedFor = useCallback(
+    (card: Card) => {
+      const names = usesOf(card).map(({ deck }) => deck.name);
+      return names.length > 0 ? t('collection.wantedFor', { decks: names.join(', ') }) : t('collection.wantedNoDeck');
+    },
+    [usesOf, t]
   );
 
   const tabs = useSlidingMark('[aria-pressed="true"]', view);
@@ -451,6 +461,7 @@ function CollectionManager() {
                   scrollRef={scrollRef}
                   showCollectionControls
                   englishPrices={englishPrices}
+                  noteOf={view === 'wishlist' ? wantedFor : undefined}
                 />
               ) : viewMode === 'list' ? (
                 <CollectionListView entries={displayedEntries} currency={currency} onSelectCard={setDetailCard} />

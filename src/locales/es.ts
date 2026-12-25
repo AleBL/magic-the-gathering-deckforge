@@ -456,6 +456,8 @@ const es = {
       draftNotSaved: 'Aún no guardado como mazo'
     },
     collection: {
+      wantedNoDeck: 'Sin mazo',
+      wantedFor: 'Para {{decks}}',
       addShort: 'Añadir',
       gotIt: 'La conseguí',
       moreActions: 'Más',
