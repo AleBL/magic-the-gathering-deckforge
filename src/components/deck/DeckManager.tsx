@@ -6,7 +6,7 @@ import { SAMPLE_DECK_TEXT } from '../../constants/sampleDeck';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { validateDeck } from '../../utils/deckValidator';
-import { growCover } from '../../utils/travel';
+import { growCover, shelveCover } from '../../utils/travel';
 import { formatLabelKey } from '../../utils/formatLabel';
 import { Card } from '../../types/Card';
 import { Deck, DeckFormat, DeckRelatedToken } from '../../types/Deck';
@@ -268,9 +268,13 @@ function DeckManager({ showToast }: DeckManagerProps) {
   );
 
   const handleDeselectDeck = useCallback(() => {
-    setSelectedDeck(null);
-    setShowDeckList(true);
-  }, [setSelectedDeck, setShowDeckList]);
+    const close = () => {
+      setSelectedDeck(null);
+      setShowDeckList(true);
+    };
+    if (selectedDeck) shelveCover(selectedDeck.id, close);
+    else close();
+  }, [selectedDeck, setSelectedDeck, setShowDeckList]);
 
   const handleDuplicateDeck = useCallback(
     async (deck: Deck) => {

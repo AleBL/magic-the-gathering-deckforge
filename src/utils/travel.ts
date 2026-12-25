@@ -108,6 +108,26 @@ export function growCover(deckId: string, open: () => void) {
   endAtPress(transition);
 }
 
+/** Closes the open deck: its cover goes back from the header to its place in the list. */
+export function shelveCover(deckId: string, close: () => void) {
+  const header = document.querySelector<HTMLElement>('.deck-header-art');
+  if (isStill() || !header?.getClientRects().length) return close();
+  header.style.viewTransitionName = COVER_NAME;
+  let place: HTMLElement | null | undefined;
+  const transition = transitionTo('deck', () => {
+    close();
+    // The larger of its places: the book on the opening page before the entry in the contents.
+    place = [...document.querySelectorAll<HTMLElement>('[data-deck] .deck-box-art')]
+      .filter((art) => art.closest<HTMLElement>('[data-deck]')?.dataset.deck === deckId && art.getClientRects().length)
+      .sort((a, b) => b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight)[0];
+    if (place) place.style.viewTransitionName = COVER_NAME;
+  });
+  endAtPress(transition);
+  const unname = () => place?.style.removeProperty('view-transition-name');
+  if (transition) void transition.finished.finally(unname);
+  else unname();
+}
+
 /** Runs a card's move so the browser slides it from where it was to where it lands. */
 export function travel<A extends unknown[]>(move: (...args: A) => void) {
   return (...args: A) => transitionTo('table', () => move(...args));

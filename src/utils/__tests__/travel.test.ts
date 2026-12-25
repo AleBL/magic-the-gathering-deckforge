@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { growCover } from '../travel';
+import { growCover, shelveCover } from '../travel';
 
 const nameOf = (selector: string) => document.querySelector<HTMLElement>(selector)?.style.viewTransitionName ?? null;
 
@@ -64,5 +64,24 @@ describe('growCover', () => {
     growCover('a', open);
     expect(open).toHaveBeenCalledTimes(1);
     expect(document.startViewTransition).not.toHaveBeenCalled();
+  });
+
+  it('sends the cover back to its place in the list and leaves no name behind', async () => {
+    showHeader();
+    shelveCover('a', () => document.querySelector('.deck-header-art')?.remove());
+    await vi.waitFor(() => expect(document.documentElement.dataset.travel).toBeUndefined());
+
+    expect(document.startViewTransition).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.deck-header-art')).toBeNull();
+    expect(nameOf('.deck-box-art')).toBe('');
+  });
+
+  it('only closes the deck where the page cannot make the transition', () => {
+    Reflect.deleteProperty(document, 'startViewTransition');
+    showHeader();
+    const close = vi.fn();
+    shelveCover('a', close);
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(nameOf('.deck-box-art')).toBe('');
   });
 });
