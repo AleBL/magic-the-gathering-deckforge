@@ -635,6 +635,7 @@ const es = {
         missingCards_other: 'Faltan {{count}} cartas para completar {{size}}',
         extraCards_one: 'Sobra {{count}} carta: el límite es {{size}}',
         extraCards_other: 'Sobran {{count}} cartas: el límite es {{size}}',
+        validationSideboardSize: 'El sideboard tiene {{count}} cartas; el máximo es {{size}}',
         validationMaxCopies: 'Demasiadas copias de {{name}}',
         validationCommanderSingleton: 'Cartas repetidas',
         validationCommanderNoCommander: 'Sin comandante elegido',

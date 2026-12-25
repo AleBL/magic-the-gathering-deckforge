@@ -1,4 +1,5 @@
 import { Card } from '../types/Card';
+import { frontTypeLine, oracleTextOf } from './cardFaces';
 import { isTokenCard } from './tokenCards';
 import { DeckFormat } from '../types/Deck';
 import { DeckFormatType, DeckZone } from '../types/enums';
@@ -36,6 +37,17 @@ type CheckListKey = (typeof CHECK_LIST_KEYS)[keyof typeof CHECK_LIST_KEYS];
 
 const MAX_COPIES_PER_CARD = 4;
 const MAX_COMMANDERS = 2;
+const MAX_SIDEBOARD = 15;
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+/** The copies a deck may run: a card's own text can lift or lower the format's limit ("up to nine cards named Nazgûl"). */
+function maxCopies(card: Card, usual: number): number {
+  const rule = /a deck can have (any number of|only one|up to (\w+)) cards? named/i.exec(oracleTextOf(card));
+  if (!rule) return usual;
+  if (rule[2]) return Math.max(usual, NUMBER_WORDS.indexOf(rule[2].toLowerCase()));
+  return rule[1].toLowerCase() === 'only one' ? 1 : Infinity;
+}
 
 // All three shipped languages, not the active one: a card can arrive with its oracle text
 // already translated, and matching one language would miss it.
@@ -69,11 +81,60 @@ export function cardFormatStatus(card: Card, format?: DeckFormat): CardFormatSta
   if (legality === 'banned') return 'banned';
   if (legality === 'restricted') return 'restricted';
 
-  // Pauper allows commons only, whatever the ban list says.
-  if (format === DeckFormatType.PAUPER && card.rarity && card.rarity !== 'common') return 'invalid';
   if (legality === 'not_legal') return 'invalid';
+  // Pauper takes any printing of a card that was once a common, and Scryfall's list knows which.
+  // The rarity of this printing decides only without that list.
+  if (format === DeckFormatType.PAUPER && !legality && card.rarity && card.rarity !== 'common') return 'invalid';
 
   return 'legal';
+}
+
+const isLegendary = (card: Card) => matchesPhraseList(frontTypeLine(card), CHECK_LIST_KEYS.legendary);
+const isBackground = (card: Card) => matchesPhraseList(frontTypeLine(card), CHECK_LIST_KEYS.background);
+
+/**
+ * A legendary creature, or since 2025 a legendary Vehicle or Spacecraft, or any legendary card
+ * whose text allows it, also as a creature everywhere but the battlefield (Grist).
+ */
+function canBeCommander(card: Card): boolean {
+  if (!isLegendary(card)) return false;
+  const typeLine = frontTypeLine(card);
+  const text = oracleTextOf(card);
+  return (
+    matchesPhraseList(typeLine, CHECK_LIST_KEYS.creature) ||
+    /\b(vehicle|spacecraft)\b/.test(typeLine) ||
+    matchesPhraseList(text, CHECK_LIST_KEYS.canBeCommander) ||
+    /isn['’]t on the battlefield, it['’]s a [^.]*creature/i.test(text)
+  );
+}
+
+/** "Partner with Toothy" names its one partner; "Partner—Survivors" pairs only with its own kind. */
+const namedPartner = (card: Card) => /partner with ([^\n(]+)/i.exec(oracleTextOf(card))?.[1].trim().toLowerCase();
+const partnerKind = (card: Card) =>
+  /partner\s*[—–-]\s*([^\n(]+)/i.exec(oracleTextOf(card))?.[1].trim().toLowerCase() ?? '';
+
+/** Whether two cards may lead a deck together. */
+function canShareCommand(first: Card, second: Card): boolean {
+  const both = (key: CheckListKey) => [first, second].every((card) => matchesPhraseList(oracleTextOf(card), key));
+  const eitherWay = (test: (a: Card, b: Card) => boolean) => test(first, second) || test(second, first);
+
+  if (namedPartner(first) || namedPartner(second)) {
+    if (namedPartner(first) === second.name.toLowerCase() && namedPartner(second) === first.name.toLowerCase())
+      return true;
+  } else if (both(CHECK_LIST_KEYS.partner) && partnerKind(first) === partnerKind(second)) return true;
+
+  return (
+    both(CHECK_LIST_KEYS.friends) ||
+    eitherWay(
+      (companion, doctor) =>
+        matchesPhraseList(oracleTextOf(companion), CHECK_LIST_KEYS.doctor) &&
+        /time lord doctor/.test(frontTypeLine(doctor))
+    ) ||
+    eitherWay(
+      (creature, background) =>
+        matchesPhraseList(oracleTextOf(creature), CHECK_LIST_KEYS.backgroundCreature) && isBackground(background)
+    )
+  );
 }
 
 /** The main deck a format asks for: exactly in Commander, at least elsewhere, 0 where any size goes. */
@@ -105,6 +166,8 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
   }
 
   const nonBasicCopiesByName: { [name: string]: number } = {};
+  const usualCopies = format === DeckFormatType.COMMANDER ? 1 : MAX_COPIES_PER_CARD;
+  const allowedCopies: { [name: string]: number } = {};
 
   playableCards.forEach((card) => {
     const { name } = card;
@@ -117,6 +180,7 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
       BASIC_LAND_NAMES.includes(name);
     if (!isBasic) {
       nonBasicCopiesByName[name] = (nonBasicCopiesByName[name] || 0) + 1;
+      allowedCopies[name] ??= maxCopies(card, usualCopies);
     }
   });
 
@@ -134,11 +198,16 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
       });
     }
 
+    const sideboardSize = playableCards.length - mainDeck.length;
+    if (sideboardSize > MAX_SIDEBOARD) {
+      errors.push({ key: 'validationSideboardSize', params: { count: sideboardSize, size: MAX_SIDEBOARD } });
+    }
+
     Object.entries(nonBasicCopiesByName).forEach(([name, count]) => {
-      if (count > MAX_COPIES_PER_CARD) {
+      if (count > allowedCopies[name]) {
         errors.push({
           key: 'validationMaxCopies',
-          params: { name, count, max: MAX_COPIES_PER_CARD }
+          params: { name, count, max: allowedCopies[name] }
         });
       }
     });
@@ -153,7 +222,7 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
     }
 
     Object.entries(nonBasicCopiesByName).forEach(([name, count]) => {
-      if (count > 1) {
+      if (count > allowedCopies[name]) {
         errors.push({
           key: 'validationCommanderSingleton',
           params: { name, count }
@@ -172,25 +241,7 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
           key: 'validationCommanderMaxTwo'
         });
       } else if (commanders.length === MAX_COMMANDERS) {
-        const [first, second] = commanders.map((commander) => ({
-          typeLine: (commander.type_line || '').toLowerCase(),
-          oracleText: (commander.oracle_text || '').toLowerCase()
-        }));
-
-        const hasPartner = (c: typeof first) => matchesPhraseList(c.oracleText, CHECK_LIST_KEYS.partner);
-        const hasFriendsForever = (c: typeof first) => matchesPhraseList(c.oracleText, CHECK_LIST_KEYS.friends);
-        const hasDoctorsCompanion = (c: typeof first) => matchesPhraseList(c.oracleText, CHECK_LIST_KEYS.doctor);
-        const choosesBackground = (c: typeof first) =>
-          matchesPhraseList(c.typeLine, CHECK_LIST_KEYS.creature) &&
-          matchesPhraseList(c.oracleText, CHECK_LIST_KEYS.backgroundCreature);
-        const isBackground = (c: typeof first) => matchesPhraseList(c.typeLine, CHECK_LIST_KEYS.background);
-
-        const isValidPartnership =
-          (hasPartner(first) && hasPartner(second)) ||
-          (hasFriendsForever(first) && hasFriendsForever(second)) ||
-          (hasDoctorsCompanion(first) && hasDoctorsCompanion(second)) ||
-          (choosesBackground(first) && isBackground(second)) ||
-          (choosesBackground(second) && isBackground(first));
+        const isValidPartnership = canShareCommand(commanders[0], commanders[1]);
 
         if (!isValidPartnership) {
           errors.push({
@@ -200,15 +251,7 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
       }
 
       commanders.forEach((commander) => {
-        const typeLine = (commander.type_line || '').toLowerCase();
-        const oracleText = (commander.oracle_text || '').toLowerCase();
-
-        const isLegendary = matchesPhraseList(typeLine, CHECK_LIST_KEYS.legendary);
-        const isCreature = matchesPhraseList(typeLine, CHECK_LIST_KEYS.creature);
-        const isPlaneswalker = matchesPhraseList(typeLine, CHECK_LIST_KEYS.planeswalker);
-        const canBeCommander = matchesPhraseList(oracleText, CHECK_LIST_KEYS.canBeCommander);
-
-        const isValidCommander = (isLegendary && isCreature) || (isLegendary && isPlaneswalker && canBeCommander);
+        const isValidCommander = canBeCommander(commander) || (commanders.length > 1 && isBackground(commander));
 
         if (!isValidCommander) {
           errors.push({
@@ -258,7 +301,7 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
   }
 
   if (format === DeckFormatType.PAUPER) {
-    const nonCommonCards = playableCards.filter((card) => card.rarity !== 'common');
+    const nonCommonCards = playableCards.filter((card) => !card.legalities?.pauper && card.rarity !== 'common');
     if (nonCommonCards.length > 0) {
       const uniqueNonCommons = Array.from(new Set(nonCommonCards.map((c) => c.name)));
       const list = uniqueNonCommons.slice(0, 5).join(', ') + (uniqueNonCommons.length > 5 ? '...' : '');

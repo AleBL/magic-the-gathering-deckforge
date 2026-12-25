@@ -158,12 +158,12 @@ describe('validateDeck — Commander partnerships', () => {
     expect(errorKeys(deck, DeckFormatType.COMMANDER)).not.toContain('validationCommanderInvalidPartnership');
   });
 
-  it("accepts two commanders that both have Doctor's companion", () => {
-    const deck = [
-      legendaryCreature('Companion A', { oracle_text: "Doctor's companion" }),
-      legendaryCreature('The Doctor', { oracle_text: "Doctor's companion" })
-    ];
-    expect(errorKeys(deck, DeckFormatType.COMMANDER)).not.toContain('validationCommanderInvalidPartnership');
+  it("accepts a Doctor's companion beside a Doctor, and not beside another companion", () => {
+    const companion = (name: string) => legendaryCreature(name, { oracle_text: "Doctor's companion" });
+    const doctor = legendaryCreature('The Tenth Doctor', { type_line: 'Legendary Creature — Time Lord Doctor' });
+    const problem = 'validationCommanderInvalidPartnership';
+    expect(errorKeys([companion('Rose'), doctor], DeckFormatType.COMMANDER)).not.toContain(problem);
+    expect(errorKeys([companion('Rose'), companion('Clara')], DeckFormatType.COMMANDER)).toContain(problem);
   });
 
   it('accepts a Choose a Background commander paired with a Background', () => {
@@ -436,8 +436,11 @@ describe('cardFormatStatus', () => {
   });
 
   // The reported gap: an uncommon made a Pauper deck invalid with nothing marked on the card.
-  it('marks a non-common as invalid in Pauper', () => {
+  it('trusts the Pauper list over the rarity of one printing', () => {
     expect(cardFormatStatus(card({ rarity: 'uncommon', legalities: { pauper: 'legal' } }), DeckFormatType.PAUPER)).toBe(
+      'legal'
+    );
+    expect(cardFormatStatus(card({ rarity: 'uncommon', legalities: { pauper: '' } }), DeckFormatType.PAUPER)).toBe(
       'invalid'
     );
     expect(cardFormatStatus(card({ rarity: 'common', legalities: { pauper: 'legal' } }), DeckFormatType.PAUPER)).toBe(
@@ -477,5 +480,67 @@ describe('cardFormatStatus', () => {
     delete (preset as Partial<Card>).legalities;
 
     expect(cardFormatStatus(preset, DeckFormatType.MODERN)).toBe('legal');
+  });
+});
+
+describe('validateDeck — cards with their own deck rules', () => {
+  const copies = (n: number, overrides: Partial<Card>) => Array.from({ length: n }, () => makeCard(overrides));
+
+  it.each([
+    ['any number of', 30, 31, DeckFormatType.MODERN],
+    ['up to seven', 7, 8, DeckFormatType.MODERN],
+    ['any number of', 30, 31, DeckFormatType.COMMANDER]
+  ])('lets a deck run %s copies when the card says so', (limit, allowed, over, format) => {
+    const named = { name: 'Rat', oracle_text: `A deck can have ${limit} cards named Rat.` };
+    const key = format === DeckFormatType.COMMANDER ? 'validationCommanderSingleton' : 'validationMaxCopies';
+    expect(errorKeys(copies(allowed, named), format)).not.toContain(key);
+    if (limit !== 'any number of') expect(errorKeys(copies(over, named), format)).toContain(key);
+  });
+
+  it('holds the sideboard to fifteen cards', () => {
+    const side = (n: number) => uniqueCards(n, { zone: DeckZone.SIDEBOARD });
+    expect(errorKeys([...uniqueCards(60), ...side(15)], DeckFormatType.MODERN)).not.toContain(
+      'validationSideboardSize'
+    );
+    expect(errorKeys([...uniqueCards(60), ...side(16)], DeckFormatType.MODERN)).toContain('validationSideboardSize');
+  });
+});
+
+describe('validateDeck — who may lead a Commander deck', () => {
+  const invalid = 'validationCommanderInvalidCommander';
+  const leads = (overrides: Partial<Card>) =>
+    !errorKeys([makeCard({ isCommander: true, ...overrides })], DeckFormatType.COMMANDER).includes(invalid);
+
+  it.each([
+    ['a legendary Vehicle', { type_line: 'Legendary Artifact — Vehicle' }, true],
+    [
+      'Grist, a creature everywhere but the battlefield',
+      {
+        type_line: 'Legendary Planeswalker — Grist',
+        oracle_text:
+          "As long as Grist isn't on the battlefield, it's a 1/1 Insect creature in addition to its other types."
+      },
+      true
+    ],
+    [
+      'a planeswalker that says so',
+      { type_line: 'Legendary Planeswalker — Daretti', oracle_text: 'Daretti, Scrap Savant can be your commander.' },
+      true
+    ],
+    ['any other planeswalker', { type_line: 'Legendary Planeswalker — Jace', oracle_text: '' }, false],
+    ['a land with a legendary creature on its back', { type_line: 'Land // Legendary Creature — Demon' }, false]
+  ])('%s', (_name, overrides, expected) => {
+    expect(leads(overrides)).toBe(expected);
+  });
+
+  it('pairs "Partner with" only with the card it names', () => {
+    const pir = legendaryCreature('Pir', { oracle_text: 'Partner with Toothy (When this creature enters, …)' });
+    const toothy = legendaryCreature('Toothy', { oracle_text: 'Partner with Pir (When this creature enters, …)' });
+    const other = legendaryCreature('Tymna', {
+      oracle_text: 'Partner (You can have two commanders if both have partner.)'
+    });
+    const problem = 'validationCommanderInvalidPartnership';
+    expect(errorKeys([pir, toothy], DeckFormatType.COMMANDER)).not.toContain(problem);
+    expect(errorKeys([pir, other], DeckFormatType.COMMANDER)).toContain(problem);
   });
 });

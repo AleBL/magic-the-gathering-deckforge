@@ -631,6 +631,7 @@ const en = {
         missingCards_other: '{{count}} cards short of {{size}}',
         extraCards_one: '{{count}} card over {{size}}',
         extraCards_other: '{{count}} cards over {{size}}',
+        validationSideboardSize: 'The sideboard has {{count}} cards; the most allowed is {{size}}',
         validationMaxCopies: 'Too many copies of {{name}}',
         validationCommanderSingleton: 'Duplicate cards',
         validationCommanderNoCommander: 'No commander chosen',
