@@ -1,19 +1,7 @@
 import { ReactElement, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  LuArrowDownToLine,
-  LuCopy,
-  LuDices,
-  LuHand,
-  LuHeart,
-  LuPlay,
-  LuRotateCcw,
-  LuShuffle,
-  LuSkull,
-  LuSparkles,
-  LuUndo2,
-  LuX
-} from 'react-icons/lu';
+import { LuArrowDownToLine, LuCopy, LuHeart, LuPlay, LuRotateCcw, LuUndo2, LuX } from 'react-icons/lu';
+import { D20Icon, HandIcon, ShuffleIcon, SkullIcon, SparkleIcon } from '../icons';
 import { LogEntry, LogKind } from '../../types/Playtest';
 import { usePlaytestContext } from './PlaytestContext';
 import { dispatchToast } from '../../utils/toastHelper';
@@ -23,14 +11,14 @@ import { useEscapeKey } from '../../hooks/useEscapeKey';
 const KIND_ICON: Record<LogKind, ReactElement> = {
   draw: <LuArrowDownToLine />,
   play: <LuPlay />,
-  cast: <LuSparkles />,
-  shuffle: <LuShuffle />,
-  grave: <LuSkull />,
+  cast: <SparkleIcon />,
+  shuffle: <ShuffleIcon />,
+  grave: <SkullIcon />,
   tap: <LuRotateCcw />,
   undo: <LuUndo2 />,
-  hand: <LuHand />
+  hand: <HandIcon />
 };
-const iconOf = ({ life, kind }: LogEntry) => (life ? <LuHeart /> : kind ? KIND_ICON[kind] : <LuDices />);
+const iconOf = ({ life, kind }: LogEntry) => (life ? <LuHeart /> : kind ? KIND_ICON[kind] : <D20Icon />);
 
 /** The entries under the turn they happened in, the latest first. A cleared log starts mid-game. */
 function byTurn(log: LogEntry[], currentTurn: number) {

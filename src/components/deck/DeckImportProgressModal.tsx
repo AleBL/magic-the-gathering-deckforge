@@ -1,4 +1,5 @@
-import { LuCircleCheck, LuLoaderCircle, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { LuCircleCheck, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { WaitingIcon } from '../icons';
 import { useTranslation } from 'react-i18next';
 import { ImportProgressData } from '../../services/deckImportService';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -70,7 +71,7 @@ export default function DeckImportProgressModal({
         <div className="flex justify-between items-center mb-6">
           <h2 id="deck-import-progress-title" className="modal-title">
             {progress.isImporting ? (
-              <LuLoaderCircle className="animate-spin text-accent" />
+              <WaitingIcon className="text-accent" />
             ) : errorMsg ? (
               <LuTriangleAlert className="text-danger" />
             ) : (

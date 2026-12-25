@@ -13,15 +13,8 @@ import {
   XAxis,
   YAxis
 } from 'recharts';
-import {
-  LuCheck,
-  LuChevronRight,
-  LuCircleAlert,
-  LuCircleCheck,
-  LuInfo,
-  LuStethoscope,
-  LuTriangleAlert
-} from 'react-icons/lu';
+import { LuCheck, LuChevronRight, LuCircleAlert, LuCircleCheck, LuInfo, LuTriangleAlert } from 'react-icons/lu';
+import { FlaskIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { analyzeDeck, ConsistencyScore, DeckRecommendation, ScoreComponent } from '../../utils/deckDoctor';
 import { DeckStatistics, LAND_FORMULA, landDrawProbabilities } from '../../utils/deckStatistics';
@@ -295,7 +288,7 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
       {!ready ? (
         <ChartSkeleton height="h-40" />
       ) : !hasData ? (
-        <EmptyState icon={<LuStethoscope />} title={t('deckDoctor.noData')} />
+        <EmptyState icon={<FlaskIcon />} title={t('deckDoctor.noData')} />
       ) : (
         <>
           {/* What to do comes before the numbers it is read from. */}

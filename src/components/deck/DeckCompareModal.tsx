@@ -1,6 +1,7 @@
 import { ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuGitCompareArrows, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import { ScalesIcon } from '../icons';
 import { Deck } from '../../types/Deck';
 import { DeckZone } from '../../types/enums';
 import { compareDecks } from '../../utils/deckCompare';
@@ -122,7 +123,7 @@ function DeckCompareModal({ baseDeck, decks, onClose }: DeckCompareModalProps) {
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <h3 id="deck-compare-title" className="modal-title">
-            <LuGitCompareArrows className="text-fg-muted" aria-hidden="true" />
+            <ScalesIcon className="text-fg-muted" aria-hidden="true" />
             {t('deckCompare.title')}
           </h3>
           <button type="button" onClick={onClose} className="ghost-button px-2" aria-label={t('common.close')}>

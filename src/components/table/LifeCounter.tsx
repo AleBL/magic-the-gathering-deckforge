@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { LuChevronRight, LuDices, LuMinus, LuPencil, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
+import { LuChevronRight, LuMinus, LuPencil, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
+import { D20Icon } from '../icons';
 import { db } from '../../db/database';
 import { Deck } from '../../types/Deck';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
@@ -449,7 +450,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             {t('lifeCounter.newGame')}
           </button>
           <button type="button" className="secondary-button" onClick={draw.run} disabled={draw.isRunning}>
-            <LuDices aria-hidden="true" />
+            <D20Icon aria-hidden="true" />
             {t('lifeCounter.drawStarter')}
           </button>
           <span className="sr-only" role="status">

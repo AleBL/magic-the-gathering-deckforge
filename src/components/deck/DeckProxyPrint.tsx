@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuInfo, LuLoaderCircle, LuPrinter, LuX } from 'react-icons/lu';
+import { LuInfo, LuPrinter, LuX } from 'react-icons/lu';
+import { WaitingIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckRelatedToken } from '../../types/Deck';
 import { DeckZone } from '../../types/enums';
@@ -201,11 +202,7 @@ function DeckProxyPrint({
               disabled={isPrinting}
               className="primary-button text-sm px-4 flex items-center gap-2"
             >
-              {isPrinting ? (
-                <LuLoaderCircle className="text-xs shrink-0 animate-spin" />
-              ) : (
-                <LuPrinter className="text-xs shrink-0" />
-              )}
+              {isPrinting ? <WaitingIcon className="text-xs shrink-0" /> : <LuPrinter className="text-xs shrink-0" />}
               {isPrinting ? t('print.preparing') : t('print.printAll')}
             </button>
           </div>

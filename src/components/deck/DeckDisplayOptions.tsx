@@ -2,7 +2,8 @@ import { RefObject, useLayoutEffect, useRef, useState } from 'react';
 import { useCollectionSettings } from '../../store/useCollectionSettings';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuGrid3X3, LuLayers, LuList, LuSlidersHorizontal } from 'react-icons/lu';
+import { LuChevronDown, LuGrid3X3, LuList, LuSlidersHorizontal } from 'react-icons/lu';
+import { GrimoireIcon } from '../icons';
 import { CardSize } from '../../types';
 import { GroupCriteria, SortCriteria } from '../../types/enums';
 import { ViewMode } from '../../hooks/useDeckPreviewState';
@@ -106,7 +107,7 @@ export function DeckDisplayOptions({
                       [
                         { mode: 'list', label: t('common.listView'), icon: LuList },
                         { mode: 'grid', label: t('common.gridView'), icon: LuGrid3X3 },
-                        { mode: 'stack', label: t('strategy.stackView'), icon: LuLayers }
+                        { mode: 'stack', label: t('strategy.stackView'), icon: GrimoireIcon }
                       ] as const
                     ).map(({ mode, label, icon: Icon }) => (
                       <button

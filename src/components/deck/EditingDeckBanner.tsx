@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuBookOpen, LuCheck } from 'react-icons/lu';
+import { LuCheck } from 'react-icons/lu';
+import { OpenBookIcon } from '../icons';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { useDeckStore } from '../../store/useDeckStore';
 import { formatLabelKey } from '../../utils/formatLabel';
@@ -38,7 +39,7 @@ function EditingDeckBanner() {
           onClick={() => emitAppEvent(APP_EVENTS.navigateTab, 'deck')}
           className="secondary-button max-sm:hidden"
         >
-          <LuBookOpen className="shrink-0" aria-hidden="true" />
+          <OpenBookIcon className="shrink-0" aria-hidden="true" />
           {t('deck.openEditor')}
         </button>
         {/* Autosave means leaving loses nothing, so it is a neutral action, not a red cancel. */}

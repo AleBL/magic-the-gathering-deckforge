@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuEllipsis, LuInbox, LuInfo, LuRefreshCw, LuSkull } from 'react-icons/lu';
+import { LuBan, LuEllipsis, LuInfo, LuRefreshCw } from 'react-icons/lu';
+import { PileIcon, SkullIcon } from '../icons';
 import cardBack from '../../assets/card-back.svg';
 import { usePlaytestContext } from './PlaytestContext';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -154,7 +155,7 @@ const PlaytestBattlefieldCard = memo(
             title={t('playtest.returnToHand')}
             className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-accent border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
-            <LuInbox />
+            <PileIcon />
           </button>
           <button
             type="button"
@@ -165,7 +166,7 @@ const PlaytestBattlefieldCard = memo(
             title={t('playtest.sendToGraveyard')}
             className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-danger border border-line-strong hover:bg-danger hover:text-on-danger transition text-xs cursor-pointer"
           >
-            <LuSkull />
+            <SkullIcon />
           </button>
           <button
             type="button"

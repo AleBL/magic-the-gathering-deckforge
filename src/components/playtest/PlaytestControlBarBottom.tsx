@@ -1,17 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import {
-  LuArrowRight,
-  LuDices,
-  LuEllipsis,
-  LuEye,
-  LuFileText,
-  LuLayers,
-  LuPlus,
-  LuRefreshCw,
-  LuScanEye,
-  LuUndo2,
-  LuX
-} from 'react-icons/lu';
+import { LuArrowRight, LuEllipsis, LuPlus, LuRefreshCw, LuScanEye, LuUndo2, LuX } from 'react-icons/lu';
+import { EyeIcon, PileIcon, ScrollIcon, ShuffleIcon } from '../icons';
 import { useState } from 'react';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -163,7 +152,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 xl:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title={`${t('playtest.drawCard')} (D)`}
           >
-            <LuLayers className="text-sm text-gilt" />
+            <PileIcon className="text-sm text-gilt" />
             <span className="max-sm:sr-only">{t('playtest.drawCard')}</span>
             <kbd
               aria-hidden="true"
@@ -180,7 +169,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 xl:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title={`${t('playtest.shuffle')} (S)`}
           >
-            <LuDices className="text-sm text-gilt" />
+            <ShuffleIcon className="text-sm text-gilt" />
             <span className="max-sm:sr-only">{t('playtest.shuffle')}</span>
             <kbd
               aria-hidden="true"
@@ -237,12 +226,12 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           actions={[
             {
               key: 'draw',
-              icon: LuLayers,
+              icon: PileIcon,
               label: t('playtest.drawCard'),
               run: handleDrawCard,
               disabled: library.length === 0
             },
-            { key: 'shuffle', icon: LuDices, label: t('playtest.shuffle'), run: handleShuffleLibrary },
+            { key: 'shuffle', icon: ShuffleIcon, label: t('playtest.shuffle'), run: handleShuffleLibrary },
             {
               key: 'untap',
               icon: LuRefreshCw,
@@ -251,7 +240,12 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
               disabled: battlefield.length === 0
             },
             { key: 'token', icon: LuPlus, label: t('tokens.summonToken'), run: () => setIsTokenModalOpen(true) },
-            { key: 'scry', icon: LuEye, label: t('playtest.scry'), run: () => setScrySurveilPrompt({ type: 'scry' }) },
+            {
+              key: 'scry',
+              icon: EyeIcon,
+              label: t('playtest.scry'),
+              run: () => setScrySurveilPrompt({ type: 'scry' })
+            },
             {
               key: 'surveil',
               icon: LuScanEye,
@@ -260,7 +254,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             },
             {
               key: 'log',
-              icon: LuFileText,
+              icon: ScrollIcon,
               label: t('playtest.playtestLog'),
               run: () => setIsLogOpen((open: boolean) => !open)
             },

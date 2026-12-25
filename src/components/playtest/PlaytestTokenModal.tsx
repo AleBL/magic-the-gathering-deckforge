@@ -1,6 +1,7 @@
 import { ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuLoaderCircle, LuPalette, LuPlus, LuSearch, LuX } from 'react-icons/lu';
+import { LuPlus, LuX } from 'react-icons/lu';
+import { PaletteIcon, SearchIcon, WaitingIcon } from '../icons';
 import { getCardImageUrl } from '../../utils/deckGrouping';
 import { Card } from '../../types/Card';
 import { RelatedToken } from '../../hooks/useCardRelatedTokens';
@@ -37,7 +38,7 @@ function TokenTile({ token, note, onSelect }: { token: Card; note?: string; onSe
         <img src={imageUrl} alt="" loading="lazy" onError={() => setIsMissing(true)} />
       ) : (
         <span className="token-tile-blank">
-          <LuPalette aria-hidden="true" />
+          <PaletteIcon aria-hidden="true" />
         </span>
       )}
       <span className="token-tile-name">{name}</span>
@@ -64,11 +65,7 @@ function CommonTokens({ onSelectToken }: { onSelectToken: (token: Card) => void 
           className="h-11 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface-0 px-3 text-base text-fg"
         />
         <button type="submit" className="secondary-button" disabled={search.isSearching || !search.searchTerm.trim()}>
-          {search.isSearching ? (
-            <LuLoaderCircle className="animate-spin" aria-hidden="true" />
-          ) : (
-            <LuSearch aria-hidden="true" />
-          )}
+          {search.isSearching ? <WaitingIcon aria-hidden="true" /> : <SearchIcon aria-hidden="true" />}
           {t('search.searchButton')}
         </button>
       </form>

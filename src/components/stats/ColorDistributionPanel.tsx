@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
-import { LuPalette } from 'react-icons/lu';
+import { PaletteIcon } from '../icons';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { DeckStatistics, StatFilter } from '../../utils/deckStatistics';
 import { ColorLabel } from './colorLabels';
@@ -137,7 +137,7 @@ export function ColorDistributionPanel({
         </ChartFrame>
       ) : (
         <ChartFrame height="h-64 sm:h-72" className="flex items-center justify-center">
-          <EmptyState icon={<LuPalette />} title={t('export.noColorData')} />
+          <EmptyState icon={<PaletteIcon />} title={t('export.noColorData')} />
         </ChartFrame>
       )}
 

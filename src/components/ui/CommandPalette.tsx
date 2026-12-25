@@ -3,23 +3,18 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { LuCopyPlus, LuGlobe, LuKeyboard, LuPlus, LuSave, LuSquarePen } from 'react-icons/lu';
 import {
-  LuBook,
-  LuCopyPlus,
-  LuFlaskConical,
-  LuGitCompareArrows,
-  LuGlobe,
-  LuHistory,
-  LuKeyboard,
-  LuMoon,
-  LuPackageOpen,
-  LuPlus,
-  LuSave,
-  LuSearch,
-  LuSquarePen,
-  LuSun,
-  LuSwords
-} from 'react-icons/lu';
+  FlaskIcon,
+  GrimoireIcon,
+  MoonIcon,
+  ScalesIcon,
+  ScrollIcon,
+  SearchIcon,
+  ShelfIcon,
+  SunIcon,
+  SwordsIcon
+} from '../icons';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
 import { db } from '../../db/database';
@@ -101,7 +96,7 @@ export default function CommandPalette({
         id: 'search',
         group: t('commandPalette.groupGo'),
         label: t('commandPalette.goToSearch'),
-        icon: <LuSearch />,
+        icon: <SearchIcon />,
         keywords: 'search buscar cards cartas find',
         run: () => {
           setActiveTab('search');
@@ -112,7 +107,7 @@ export default function CommandPalette({
         id: 'decks',
         group: t('commandPalette.groupGo'),
         label: t('commandPalette.goToDecks'),
-        icon: <LuBook />,
+        icon: <GrimoireIcon />,
         keywords: 'deck decks mazo manager',
         run: () => setActiveTab('deck')
       },
@@ -120,7 +115,7 @@ export default function CommandPalette({
         id: 'collection',
         group: t('commandPalette.groupGo'),
         label: t('commandPalette.goToCollection'),
-        icon: <LuPackageOpen />,
+        icon: <ShelfIcon />,
         keywords: 'collection coleccion coleção owned wishlist have',
         run: () => setActiveTab('collection')
       },
@@ -151,7 +146,7 @@ export default function CommandPalette({
         id: 'playtest',
         group: t('commandPalette.groupMake'),
         label: t('commandPalette.playtest'),
-        icon: <LuFlaskConical />,
+        icon: <FlaskIcon />,
         keywords: 'playtest simular test jugar jogar',
         run: () => {
           setActiveTab('deck');
@@ -162,7 +157,7 @@ export default function CommandPalette({
         id: 'theme',
         group: t('commandPalette.groupSettings'),
         label: isDarkMode ? t('commandPalette.lightMode') : t('commandPalette.darkMode'),
-        icon: isDarkMode ? <LuSun /> : <LuMoon />,
+        icon: isDarkMode ? <SunIcon /> : <MoonIcon />,
         keywords: 'theme tema dark light claro escuro modo',
         run: () => setIsDarkMode((prev) => !prev)
       },
@@ -170,7 +165,7 @@ export default function CommandPalette({
         id: 'life-counter',
         group: t('commandPalette.groupGo'),
         label: t('lifeCounter.title'),
-        icon: <LuSwords />,
+        icon: <SwordsIcon />,
         keywords: 'life counter vida contador table mesa poison veneno commander',
         run: () => emitAppEvent(APP_EVENTS.openLifeCounter)
       },
@@ -210,8 +205,8 @@ export default function CommandPalette({
           [
             ['edit-selected-deck', t('commandPalette.editDeck', { name: openDeck.name }), <LuSquarePen key="i" />],
             ['duplicate-selected-deck', t('deck.duplicateDeck'), <LuCopyPlus key="i" />],
-            ['compare-selected-deck', t('deckCompare.compareWith'), <LuGitCompareArrows key="i" />],
-            ['open-history', t('deck.versionHistory'), <LuHistory key="i" />]
+            ['compare-selected-deck', t('deckCompare.compareWith'), <ScalesIcon key="i" />],
+            ['open-history', t('deck.versionHistory'), <ScrollIcon key="i" />]
           ] as const
         ).map(([action, label, icon]) => ({
           id: `deck-action-${action}`,
@@ -277,7 +272,7 @@ export default function CommandPalette({
       id: 'search-cards-for',
       group: t('commandPalette.groupSearch'),
       label: t('commandPalette.searchCardsFor', { query: raw }),
-      icon: <LuSearch />,
+      icon: <SearchIcon />,
       keywords: raw,
       run: () => {
         setActiveTab('search');
@@ -348,7 +343,7 @@ export default function CommandPalette({
         onKeyDown={handleKeyDown}
       >
         <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
-          <LuSearch className="text-fg-muted shrink-0 text-sm" />
+          <SearchIcon className="text-fg-muted shrink-0 text-sm" />
           <input
             type="text"
             value={query}

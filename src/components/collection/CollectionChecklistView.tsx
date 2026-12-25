@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBookmark, LuCheck } from 'react-icons/lu';
+import { LuCheck } from 'react-icons/lu';
+import { RibbonIcon } from '../icons';
 import { CollectionEntry } from '../../types/Collection';
 import { Card } from '../../types/Card';
 import { incrementOwned, toggleWishlist } from '../../services/collectionService';
@@ -175,7 +176,7 @@ export function CollectionChecklistView({
                     : 'bg-surface-1 border-line-strong text-gilt hover:border-select'
                 }`}
               >
-                <LuBookmark className="text-sm" fill={row.wishlist ? 'currentColor' : 'none'} />
+                <RibbonIcon className="text-sm" fill={row.wishlist ? 'currentColor' : 'none'} />
               </button>
             </li>
           );

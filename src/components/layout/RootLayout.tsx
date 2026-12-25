@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useState } from 'react';
 import { APP_EVENTS, onAppEvent } from '../../constants/appEvents';
 import LifeCounter from '../table/LifeCounter';
 import { useTranslation } from 'react-i18next';
-import { LuLayers, LuPackageOpen, LuSearch } from 'react-icons/lu';
+import { GrimoireIcon, SearchIcon, ShelfIcon } from '../icons';
 import { AppTab } from '../../types';
 import Header from './Header';
 import ToastStack from '../ui/Toast';
@@ -90,7 +90,7 @@ export default function RootLayout({
           aria-label={t('common.searchTab')}
           aria-current={activeTab === 'search' ? 'page' : undefined}
         >
-          <LuSearch className="bottom-tab-button-icon" />
+          <SearchIcon className="bottom-tab-button-icon" />
           <span>{t('common.searchTab')}</span>
         </button>
         <button
@@ -100,7 +100,7 @@ export default function RootLayout({
           aria-label={t('common.decksTab')}
           aria-current={activeTab === 'deck' ? 'page' : undefined}
         >
-          <LuLayers className="bottom-tab-button-icon" />
+          <GrimoireIcon className="bottom-tab-button-icon" />
           <span>{t('common.decksTab')}</span>
         </button>
         <button
@@ -110,7 +110,7 @@ export default function RootLayout({
           aria-label={t('collection.title')}
           aria-current={activeTab === 'collection' ? 'page' : undefined}
         >
-          <LuPackageOpen className="bottom-tab-button-icon" />
+          <ShelfIcon className="bottom-tab-button-icon" />
           <span>{t('collection.tab')}</span>
         </button>
       </nav>

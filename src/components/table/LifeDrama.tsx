@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuHeart, LuHeartCrack, LuTrophy } from 'react-icons/lu';
+import { LuHeart, LuHeartCrack } from 'react-icons/lu';
+import { ChaliceIcon } from '../icons';
 import { COMMANDER_DAMAGE_LIMIT, POISON_LIMIT, TablePlayer } from '../../utils/lifeCounter';
 
 const RUN_MS = 1800;
@@ -60,7 +61,7 @@ export function LifeDrama({
       {isWinner ? (
         <div className="drama-win">
           <p className="drama-verdict">
-            <LuTrophy aria-hidden="true" />
+            <ChaliceIcon aria-hidden="true" />
             <strong>{t('lifeCounter.won')}</strong>
             <span>{t('lifeCounter.lastStanding')}</span>
           </p>

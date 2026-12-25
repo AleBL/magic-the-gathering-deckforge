@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { hasTag, tagsInUse } from '../../utils/deckTags';
 import { useTranslation } from 'react-i18next';
-import { LuDownload, LuFileInput, LuLayers, LuPlus, LuSearch } from 'react-icons/lu';
+import { LuPlus } from 'react-icons/lu';
+import { DownloadIcon, GrimoireIcon, ImportIcon, SearchIcon } from '../icons';
 import { MenuButton } from '../ui/MenuButton';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { Deck, DeckFormat } from '../../types/Deck';
@@ -74,26 +75,26 @@ function DeckList({
   const importMenu = (
     <MenuButton
       label={t('deck.importExport')}
-      icon={<LuFileInput aria-hidden="true" />}
+      icon={<ImportIcon aria-hidden="true" />}
       labelClassName="sr-only"
       buttonClassName="secondary-button h-9 px-2.5 text-sm"
       items={[
         {
           key: 'text',
           label: t('deck.importTextList'),
-          icon: <LuFileInput aria-hidden="true" />,
+          icon: <ImportIcon aria-hidden="true" />,
           onSelect: () => dispatchPendingAction('import-deck-text')
         },
         {
           key: 'file',
           label: t('deck.importDeckFile'),
-          icon: <LuFileInput aria-hidden="true" />,
+          icon: <ImportIcon aria-hidden="true" />,
           onSelect: () => dispatchPendingAction('import-deck-file')
         },
         {
           key: 'export-all',
           label: t('deck.exportAllDecks'),
-          icon: <LuDownload aria-hidden="true" />,
+          icon: <DownloadIcon aria-hidden="true" />,
           onSelect: () => dispatchPendingAction('export-all-decks'),
           disabled: decks.length === 0
         }
@@ -144,7 +145,7 @@ function DeckList({
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <label className={`relative min-w-[10rem] flex-1 ${layout === 'column' ? 'lg:basis-full' : ''}`}>
               <span className="sr-only">{t('deck.searchDecks')}</span>
-              <LuSearch className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-muted" />
+              <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-muted" />
               <input
                 type="search"
                 value={query}
@@ -205,7 +206,7 @@ function DeckList({
           <div className="empty-deck-list-state group">
             <div className="empty-deck-list-state-bg" />
             <div className="empty-deck-list-state-icon-wrapper">
-              <LuLayers className="text-xl text-accent" />
+              <GrimoireIcon className="text-xl text-accent" />
             </div>
             <p className="text-sm font-semibold text-fg mb-1">{t('deck.noSavedDecks')}</p>
             <p className="text-xs text-fg-muted">{t('deck.noSavedDecksHint')}</p>

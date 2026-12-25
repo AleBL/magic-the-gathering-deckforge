@@ -54,6 +54,8 @@
   --color-on-chrome: #f6ead2;
   --color-on-chrome-muted: #dbc9a8;
   --color-chrome-accent: #f2c75c;
+  /* The gold part of a drawn icon (components/icons). */
+  --glyph-gilt: #d19a2a;
 
   /* The cloths a deck's book is bound in, one for each color of its identity, gold for several.
      The same in both themes, like the desk; the chrome's parchment and gilt are printed on them. */
@@ -236,6 +238,7 @@ html.dark {
   --color-line-strong: rgb(242 234 214 / 0.27);
 
   --color-chrome: #18302a;
+  --glyph-gilt: #f2c75c;
   --color-gilt: #f2c75c;
 
   --color-primary: #c8441f;

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuFileInput, LuPlus, LuSparkles } from 'react-icons/lu';
+import { LuPlus } from 'react-icons/lu';
+import { ImportIcon, SparkleIcon } from '../icons';
 import { Deck } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
@@ -39,14 +40,14 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
     { key: 'new', icon: <LuPlus />, title: t('deck.newDeck'), note: t('deck.openingNewNote'), onClick: onNewDeck },
     {
       key: 'import',
-      icon: <LuFileInput />,
+      icon: <ImportIcon />,
       title: t('deck.openingImport'),
       note: t('deck.openingImportNote'),
       onClick: onImport
     },
     {
       key: 'sample',
-      icon: <LuSparkles />,
+      icon: <SparkleIcon />,
       title: t('deck.trySampleDeck'),
       note: t('deck.openingSampleNote'),
       onClick: onSample

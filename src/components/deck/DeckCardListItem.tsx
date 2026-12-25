@@ -1,6 +1,7 @@
 import { memo, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCrown, LuEllipsis, LuMinus, LuPalette, LuPlus, LuTrash2 } from 'react-icons/lu';
+import { LuEllipsis, LuMinus, LuPlus, LuTrash2 } from 'react-icons/lu';
+import { CrownIcon, PaletteIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckFormat } from '../../types/Deck';
 import { getCardArtCropUrl } from '../../utils/deckGrouping';
@@ -169,7 +170,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
 
             {card.isCommander && (
               <span className="deck-card-status-chip-commander">
-                <LuCrown className="text-warning shrink-0 text-xs" />
+                <CrownIcon className="text-warning shrink-0 text-xs" />
                 {t('cardDetails.commanderBadge')}
               </span>
             )}
@@ -197,7 +198,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                         title={t('cardDetails.changeArt')}
                         aria-label={t('cardDetails.changeArtOf', { name: displayName })}
                       >
-                        <LuPalette className="text-xs" />
+                        <PaletteIcon className="text-xs" />
                       </button>
                     ) : null}
                     <button
@@ -236,7 +237,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                                 label: card.isCommander
                                   ? t('cardDetails.removeAsCommander')
                                   : t('cardDetails.setAsCommander'),
-                                icon: <LuCrown aria-hidden="true" />,
+                                icon: <CrownIcon aria-hidden="true" />,
                                 onSelect: () => onToggleCommander(card)
                               }
                             ]
@@ -246,7 +247,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                               {
                                 key: 'printing',
                                 label: t('cardDetails.changeArt'),
-                                icon: <LuPalette aria-hidden="true" />,
+                                icon: <PaletteIcon aria-hidden="true" />,
                                 onSelect: () => onUpdateCard(card)
                               }
                             ]

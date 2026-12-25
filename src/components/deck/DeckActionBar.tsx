@@ -4,16 +4,9 @@ import {
   LuChevronDown,
   LuChevronLeft,
   LuChevronRight,
-  LuClipboardList,
   LuCopy,
   LuCopyPlus,
-  LuDices,
-  LuDownload,
   LuEllipsis,
-  LuFileOutput,
-  LuGitCompareArrows,
-  LuHistory,
-  LuImage,
   LuLink,
   LuPanelLeftClose,
   LuPanelLeftOpen,
@@ -22,10 +15,9 @@ import {
   LuSettings2,
   LuSlidersHorizontal,
   LuSquarePen,
-  LuSwords,
-  LuTag,
   LuTrash2
 } from 'react-icons/lu';
+import { D20Icon, DownloadIcon, ExportIcon, PortraitIcon, ScalesIcon, ScrollIcon, SwordsIcon, TagIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
@@ -154,7 +146,7 @@ function DeckMoreMenuPanel({
           onClick={() => setPage('export')}
           className={MENU_ITEM}
         >
-          <LuFileOutput className="text-fg-muted shrink-0" />
+          <ExportIcon className="text-fg-muted shrink-0" />
           <span className="flex-1">{t('deck.export')}</span>
           <LuChevronRight className="shrink-0 text-fg-muted" />
         </button>
@@ -162,7 +154,7 @@ function DeckMoreMenuPanel({
       {printItem}
       {onOpenHistory ? (
         <button type="button" role="menuitem" onClick={item(onOpenHistory)} className={MENU_ITEM}>
-          <LuHistory className="text-fg-muted shrink-0" />
+          <ScrollIcon className="text-fg-muted shrink-0" />
           {t('deck.versionHistory')}
         </button>
       ) : null}
@@ -172,7 +164,7 @@ function DeckMoreMenuPanel({
         onClick={item(() => emitAppEvent(APP_EVENTS.openLifeCounter))}
         className={MENU_ITEM}
       >
-        <LuSwords className="text-fg-muted shrink-0" />
+        <SwordsIcon className="text-fg-muted shrink-0" />
         {t('lifeCounter.title')}
       </button>
       {manageActions.length > 0 ? (
@@ -353,9 +345,9 @@ function DeckActionBar({
     : [
         { key: 'duplicate-selected-deck', icon: LuCopyPlus, label: t('deck.duplicateDeck') },
         { key: 'new-from-selected-deck', icon: LuPlus, label: t('deck.newDeckFromThis') },
-        { key: 'cover-selected-deck', icon: LuImage, label: t('deck.setCover') },
-        { key: 'tag-selected-deck', icon: LuTag, label: t('deckTags.edit') },
-        { key: 'compare-selected-deck', icon: LuGitCompareArrows, label: t('deckCompare.compareWith') },
+        { key: 'cover-selected-deck', icon: PortraitIcon, label: t('deck.setCover') },
+        { key: 'tag-selected-deck', icon: TagIcon, label: t('deckTags.edit') },
+        { key: 'compare-selected-deck', icon: ScalesIcon, label: t('deckCompare.compareWith') },
         { key: 'delete-selected-deck', icon: LuTrash2, label: t('deck.delete'), danger: true }
       ];
 
@@ -367,7 +359,7 @@ function DeckActionBar({
         {t('export.copyLink')}
       </button>
       <button type="button" role="menuitem" onClick={item(handleDownloadDecFile)} className={MENU_ITEM}>
-        <LuDownload className="text-fg-muted shrink-0" />
+        <DownloadIcon className="text-fg-muted shrink-0" />
         {t('strategy.downloadDec')}
       </button>
       <button
@@ -376,11 +368,11 @@ function DeckActionBar({
         onClick={item(() => downloadAsJson(selectedDeck || { cards }, `${selectedDeck?.name || 'deck'}.json`))}
         className={MENU_ITEM}
       >
-        <LuDownload className="text-fg-muted shrink-0" />
+        <DownloadIcon className="text-fg-muted shrink-0" />
         {t('export.downloadJson')}
       </button>
       <button type="button" role="menuitem" onClick={item(handleCopyArenaFormat)} className={MENU_ITEM}>
-        <LuClipboardList className="text-fg-muted shrink-0" />
+        <ScrollIcon className="text-fg-muted shrink-0" />
         {t('strategy.exportArena')}
       </button>
       <button type="button" role="menuitem" onClick={item(handleCopyDeckList)} className={MENU_ITEM}>
@@ -418,7 +410,7 @@ function DeckActionBar({
             className={`${BAR_BUTTON} ${BAR_SECONDARY}`}
             aria-label={t('playtest.playtest')}
           >
-            <LuDices className="text-sm shrink-0" />
+            <D20Icon className="text-sm shrink-0" />
             <span className="hidden md:inline">{t('playtest.playtest')}</span>
           </button>
           <ActionTooltip label={t('playtest.playtest')} />

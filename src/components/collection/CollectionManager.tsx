@@ -2,19 +2,8 @@ import { useCallback, useMemo, useRef, useState, ChangeEvent } from 'react';
 import { useDeckUses } from '../../hooks/useDeckUses';
 import CollectionQuickAdd from './CollectionQuickAdd';
 import { useTranslation } from 'react-i18next';
-import {
-  LuChevronUp,
-  LuFileInput,
-  LuFileOutput,
-  LuBookmark,
-  LuLoaderCircle,
-  LuPackageOpen,
-  LuTrash2,
-  LuEllipsis,
-  LuPlus,
-  LuSearch,
-  LuX
-} from 'react-icons/lu';
+import { LuChevronUp, LuTrash2, LuEllipsis, LuPlus, LuX } from 'react-icons/lu';
+import { ExportIcon, ImportIcon, RibbonIcon, SearchIcon, ShelfIcon, WaitingIcon } from '../icons';
 import { SearchFilters } from '../../types';
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
 import { useCardSizePreference } from '../../hooks/useCardSizePreference';
@@ -192,7 +181,7 @@ function CollectionManager() {
               (at 820 one row ran past the edge, "Ocultar filtros" off screen). Phones: stacked. */}
           <div className="panel-header panel-header-tabs relative z-10 flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-center lg:flex-nowrap lg:items-end">
             <h2 className="text-fg text-xl font-display flex items-center gap-2 shrink-0 max-md:min-h-11 lg:pb-2.5">
-              <LuPackageOpen className="text-accent shrink-0" />
+              <ShelfIcon className="text-accent shrink-0" />
               {t('collection.title')}
             </h2>
             {view === 'owned' && !isFirstVisit ? (
@@ -213,8 +202,8 @@ function CollectionManager() {
               className="sliding-tabs order-last lg:order-none flex w-full lg:w-auto lg:flex-1 lg:pl-6 items-end gap-1"
             >
               {tabs.mark ? <span aria-hidden="true" className="zone-divider-mark" style={tabs.mark} /> : null}
-              {viewTab('owned', <LuPackageOpen className="text-xs" />, t('collection.owned'), summary.uniquePrintings)}
-              {viewTab('wishlist', <LuBookmark className="text-xs" />, t('collection.wishlist'), summary.wishlistCount)}
+              {viewTab('owned', <ShelfIcon className="text-xs" />, t('collection.owned'), summary.uniquePrintings)}
+              {viewTab('wishlist', <RibbonIcon className="text-xs" />, t('collection.wishlist'), summary.wishlistCount)}
             </div>
 
             {/* Below lg: three equal compact buttons filling the row. The view picker lives
@@ -248,14 +237,14 @@ function CollectionManager() {
                   {
                     key: 'import',
                     label: isImporting ? t('collection.importing') : t('collection.importCsv'),
-                    icon: <LuFileInput className="shrink-0" aria-hidden="true" />,
+                    icon: <ImportIcon className="shrink-0" aria-hidden="true" />,
                     onSelect: () => fileInputRef.current?.click(),
                     disabled: isImporting
                   },
                   {
                     key: 'export',
                     label: t('collection.exportCsv'),
-                    icon: <LuFileOutput className="shrink-0" aria-hidden="true" />,
+                    icon: <ExportIcon className="shrink-0" aria-hidden="true" />,
                     onSelect: exportCsv
                   },
                   {
@@ -333,7 +322,7 @@ function CollectionManager() {
           {isImporting && (
             <div className="modal-overlay" role="status" aria-live="polite">
               <div className="bg-surface-1 border border-line rounded-2xl shadow-2xl w-full max-w-sm p-6 flex flex-col items-center gap-3 text-center">
-                <LuLoaderCircle className="text-3xl text-accent animate-spin" />
+                <WaitingIcon className="text-3xl text-accent" />
                 <h3 className="text-sm font-semibold text-fg">{t('collection.importingTitle')}</h3>
                 {importProgress && importProgress.total > 0 ? (
                   <>
@@ -377,7 +366,7 @@ function CollectionManager() {
             <div className="@container flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
               <label className="relative block sm:order-2 sm:flex-1 sm:min-w-[11rem] sm:max-w-[22rem]">
                 <span className="sr-only">{t('collection.searchLabel')}</span>
-                <LuSearch
+                <SearchIcon
                   className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted"
                   aria-hidden="true"
                 />
@@ -481,7 +470,7 @@ function CollectionManager() {
             </>
           ) : isFirstVisit ? (
             <EmptyState
-              icon={<LuPackageOpen />}
+              icon={<ShelfIcon />}
               title={t('collection.firstVisitTitle')}
               description={t('collection.firstVisitHint')}
               action={{ label: t('collection.addCards'), onClick: () => setIsQuickAddOpen(true) }}
@@ -489,7 +478,7 @@ function CollectionManager() {
             />
           ) : (
             <EmptyState
-              icon={view === 'wishlist' ? <LuBookmark /> : <LuPackageOpen />}
+              icon={view === 'wishlist' ? <RibbonIcon /> : <ShelfIcon />}
               title={view === 'wishlist' ? t('collection.emptyWishlist') : t('collection.empty')}
               description={t('collection.emptyHint')}
               action={{

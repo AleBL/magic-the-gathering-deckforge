@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { LuCrown } from 'react-icons/lu';
+import { CrownIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
 import { groupCardsByUnique } from '../../utils/deckGrouping';
@@ -51,7 +51,7 @@ function DeckCommandersHeader({
   const header = (
     <h4 className="deck-group-heading">
       <span className="section-label flex items-center gap-1.5">
-        <LuCrown className="text-gilt shrink-0 text-base" aria-hidden="true" />
+        <CrownIcon className="text-gilt shrink-0 text-base" aria-hidden="true" />
         {t('cardDetails.commanders')}
       </span>
       <span className="section-count">{commanders.length}</span>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuNotebookPen, LuRotateCcw, LuTrophy } from 'react-icons/lu';
+import { LuCheck, LuRotateCcw } from 'react-icons/lu';
+import { ChaliceIcon, QuillIcon } from '../icons';
 import { db } from '../../db/database';
 import { Deck, MatchRecord } from '../../types/Deck';
 import { newId } from '../../utils/id';
@@ -61,7 +62,7 @@ export function GameResultBar({
   return (
     <div className="result-bar" role="status">
       <p className="result-bar-name">
-        <LuTrophy aria-hidden="true" />
+        <ChaliceIcon aria-hidden="true" />
         {t('lifeCounter.wonGame', { name: winner.name })}
       </p>
       {brought.length === 0 ? (
@@ -85,7 +86,7 @@ export function GameResultBar({
       <div className="result-bar-actions">
         {brought.length > 0 && !isLogged ? (
           <button type="button" className="primary-button" onClick={() => void log()}>
-            <LuNotebookPen aria-hidden="true" />
+            <QuillIcon aria-hidden="true" />
             {t('lifeCounter.logGame')}
           </button>
         ) : null}

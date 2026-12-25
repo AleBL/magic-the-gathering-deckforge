@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { LuLayers } from 'react-icons/lu';
+import { GrimoireIcon } from '../icons';
 import { DeckFormat } from '../../types/Deck';
 import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -49,7 +49,7 @@ function DeckSaveDialog({
           <div className="new-deck">
             <div className="new-deck-book" data-cloth="C" aria-hidden="true">
               <span className="new-deck-book-emblem">
-                <LuLayers />
+                <GrimoireIcon />
               </span>
               <span className="new-deck-book-name" data-empty={!deckName.trim() || undefined}>
                 {deckName.trim() || t('deck.newBookPlaceholder')}

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuLayers, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import { GrimoireIcon } from '../icons';
 import DeckList, { DeckListProps } from './DeckList';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -37,7 +38,7 @@ function AllDecksModal({ onClose, ...deckListProps }: AllDecksModalProps) {
       >
         <div className="flex items-center justify-between mb-4 shrink-0">
           <h3 id="all-decks-title" className="modal-title">
-            <LuLayers aria-hidden="true" />
+            <GrimoireIcon aria-hidden="true" />
             {t('deck.savedDecks')} ({deckListProps.decks.length})
           </h3>
           <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>

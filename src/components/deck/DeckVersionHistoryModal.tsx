@@ -1,7 +1,8 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { LuChevronDown, LuHistory, LuTrash2, LuUndo2, LuX } from 'react-icons/lu';
+import { LuChevronDown, LuTrash2, LuUndo2, LuX } from 'react-icons/lu';
+import { ScrollIcon } from '../icons';
 import { Deck, DeckVersion } from '../../types/Deck';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -159,7 +160,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
       >
         <div className="flex items-center justify-between mb-1">
           <h3 id="deck-history-title" className="modal-title">
-            <LuHistory aria-hidden="true" />
+            <ScrollIcon aria-hidden="true" />
             {t('deck.versionHistory')}
           </h3>
           <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>

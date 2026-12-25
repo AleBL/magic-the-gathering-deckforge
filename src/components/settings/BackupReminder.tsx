@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { LuShieldAlert } from 'react-icons/lu';
+import { ShieldAlertIcon } from '../icons';
 import { useProfileBackup } from '../../hooks/useProfileBackup';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { useBackupRecord } from '../../store/useBackupRecord';
@@ -27,7 +27,7 @@ export function BackupReminder() {
 
   return (
     <div className="backup-reminder">
-      <LuShieldAlert aria-hidden="true" />
+      <ShieldAlertIcon aria-hidden="true" />
       <p>
         <strong>{last ? t('backup.lastOn', { date: formatDay(last) }) : t('backup.never')}</strong>{' '}
         {t('backup.onlyHere', { what })}

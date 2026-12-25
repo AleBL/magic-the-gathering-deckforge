@@ -3360,3 +3360,33 @@ html[data-visual-effects='off'] .life-starts {
     }
   }
 }
+
+/* ─── The app's own icons (components/icons) ──────────────────────────────── */
+.glyph {
+  flex: none;
+  scale: 1.12;
+  overflow: visible;
+}
+
+.glyph-gilt {
+  fill: var(--glyph-gilt);
+}
+
+/* On the desk's cloth and on a filled button the gold is the light one. */
+.header-container,
+.bottom-tab-bar,
+.primary-button {
+  --glyph-gilt: var(--color-chrome-accent);
+}
+
+/* The drawing needs its ink: one tinted gilt all over would lose its gold part. */
+.glyph.text-gilt {
+  color: var(--color-fg-secondary);
+}
+
+/* The library's icons that stay (arrows, plus, close) take the same cut corners. */
+svg[stroke-linecap='round'] {
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+

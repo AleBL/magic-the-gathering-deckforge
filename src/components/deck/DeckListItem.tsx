@@ -11,19 +11,8 @@ import { createPortal } from 'react-dom';
 import { useMenuPosition } from '../../hooks/useMenuPosition';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useTranslation } from 'react-i18next';
-import {
-  LuCopyPlus,
-  LuDownload,
-  LuEllipsis,
-  LuGitCompareArrows,
-  LuHistory,
-  LuImage,
-  LuLayers,
-  LuPlus,
-  LuSquarePen,
-  LuTag,
-  LuTrash2
-} from 'react-icons/lu';
+import { LuCopyPlus, LuEllipsis, LuPlus, LuSquarePen, LuTrash2 } from 'react-icons/lu';
+import { DownloadIcon, GrimoireIcon, PortraitIcon, ScalesIcon, ScrollIcon, TagIcon } from '../icons';
 import { Deck, DeckFormat } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { validateDeck } from '../../utils/deckValidator';
@@ -198,7 +187,7 @@ export const DeckListItem = memo(function DeckListItem({
             <img src={coverArt} alt="" loading="lazy" className="deck-box-art-image" style={coverStyle(deck)} />
           ) : (
             <div className="deck-box-art-placeholder">
-              <LuLayers />
+              <GrimoireIcon />
             </div>
           )}
         </div>
@@ -291,7 +280,7 @@ export const DeckListItem = memo(function DeckListItem({
                   {t('common.edit')}
                 </button>
                 <button type="button" role="menuitem" onClick={runFromMenu(() => onExport(deck))} className={MENU_ITEM}>
-                  <LuDownload className="shrink-0" />
+                  <DownloadIcon className="shrink-0" />
                   {t('deck.export')}
                 </button>
                 {/* The version history, as in the open deck's More menu: open the deck, then it. */}
@@ -304,7 +293,7 @@ export const DeckListItem = memo(function DeckListItem({
                   })}
                   className={MENU_ITEM}
                 >
-                  <LuHistory className="shrink-0" />
+                  <ScrollIcon className="shrink-0" />
                   {t('deck.versionHistory')}
                 </button>
                 <button
@@ -331,7 +320,7 @@ export const DeckListItem = memo(function DeckListItem({
                   onClick={runFromMenu(() => onChangeCover(deck))}
                   className={MENU_ITEM}
                 >
-                  <LuImage className="shrink-0" />
+                  <PortraitIcon className="shrink-0" />
                   {t('deck.setCover')}
                 </button>
                 {onEditTags ? (
@@ -341,7 +330,7 @@ export const DeckListItem = memo(function DeckListItem({
                     onClick={runFromMenu(() => onEditTags(deck))}
                     className={MENU_ITEM}
                   >
-                    <LuTag className="shrink-0" />
+                    <TagIcon className="shrink-0" />
                     {t('deckTags.edit')}
                   </button>
                 ) : null}
@@ -352,7 +341,7 @@ export const DeckListItem = memo(function DeckListItem({
                     onClick={runFromMenu(() => onCompare(deck))}
                     className={MENU_ITEM}
                   >
-                    <LuGitCompareArrows className="shrink-0" />
+                    <ScalesIcon className="shrink-0" />
                     {t('deckCompare.compareWith')}
                   </button>
                 ) : null}

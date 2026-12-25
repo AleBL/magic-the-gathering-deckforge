@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuSearch } from 'react-icons/lu';
+import { LuChevronDown } from 'react-icons/lu';
+import { SearchIcon } from '../icons';
 import { fetchSetSizes } from '../../services/latestSet';
 import { useDeckStore } from '../../store/useDeckStore';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
@@ -129,7 +130,7 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
             </button>
             {isOpen && size && group.printings < size ? (
               <button type="button" className="set-missing-link" onClick={() => showMissing(group.code)}>
-                <LuSearch aria-hidden="true" />
+                <SearchIcon aria-hidden="true" />
                 {t('collection.setShowMissing', { count: size - group.printings })}
               </button>
             ) : null}

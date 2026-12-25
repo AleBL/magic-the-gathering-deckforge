@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuCheck, LuCircleAlert, LuCrown, LuMinus } from 'react-icons/lu';
+import { LuBan, LuCheck, LuCircleAlert, LuMinus } from 'react-icons/lu';
+import { CrownIcon } from '../icons';
 import { Card, CardFace } from '../../types/Card';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { DECK_FORMATS, LEGALITY } from '../../types/enums';
@@ -147,7 +148,7 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
     <>
       {card.isCommander && (
         <span className="inline-flex self-start items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-warning-soft text-warning border border-warning/40">
-          <LuCrown className="text-xs shrink-0" />
+          <CrownIcon className="text-xs shrink-0" />
           {t('cardDetails.commanderBadge')}
         </span>
       )}

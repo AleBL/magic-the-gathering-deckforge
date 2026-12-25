@@ -1,6 +1,7 @@
 import { RefObject, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuClock, LuSearch } from 'react-icons/lu';
+import { LuClock } from 'react-icons/lu';
+import { SearchIcon } from '../icons';
 import { useNameSuggestions } from '../../hooks/search/useNameSuggestions';
 import { clearRecentSearches, readRecentSearches, rememberSearch } from '../../utils/recentSearches';
 
@@ -46,7 +47,7 @@ export function SearchSuggestInput({ value, onChange, onSubmit, inputRef }: Sear
   return (
     <div className="relative flex-1 group">
       <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-fg-muted group-focus-within:text-fg-secondary transition-colors">
-        <LuSearch className="text-lg" />
+        <SearchIcon className="text-lg" />
       </div>
       <input
         ref={inputRef}

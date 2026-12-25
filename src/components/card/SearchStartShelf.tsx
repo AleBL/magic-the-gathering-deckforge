@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBookmark, LuCoins, LuLibrary, LuSparkles } from 'react-icons/lu';
+import { CoinsIcon, PileIcon, RibbonIcon, SparkleIcon } from '../icons';
 import { SearchSortOrder } from '../../hooks/useCardSearch';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
@@ -47,19 +47,19 @@ export function SearchStartShelf({ onSearch }: SearchStartShelfProps) {
       </h2>
       <div className="search-start-row">
         <button type="button" className="search-start-chip" onClick={openNewestSet} aria-busy={isFindingSet}>
-          <LuSparkles aria-hidden="true" />
+          <SparkleIcon aria-hidden="true" />
           {t('search.startLatestSet')}
         </button>
         <button type="button" className="search-start-chip" onClick={() => onSearch(`${currency}<=1`, 'edhrec')}>
-          <LuCoins aria-hidden="true" />
+          <CoinsIcon aria-hidden="true" />
           {t('search.startBudget', { price: budget })}
         </button>
         <button type="button" className="search-start-chip" onClick={() => openCollection('owned')}>
-          <LuLibrary aria-hidden="true" />
+          <PileIcon aria-hidden="true" />
           {t('search.startOwned')}
         </button>
         <button type="button" className="search-start-chip" onClick={() => openCollection('wishlist')}>
-          <LuBookmark aria-hidden="true" />
+          <RibbonIcon aria-hidden="true" />
           {t('search.startWishlist')}
         </button>
       </div>

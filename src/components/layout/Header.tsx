@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { LuLayers, LuPackageOpen, LuSearch } from 'react-icons/lu';
+import { GrimoireIcon, SearchIcon, ShelfIcon } from '../icons';
 import { BrandMark } from './BrandMark';
 import ProfileMenu from './ProfileMenu';
 import MobilePageMenu from './MobilePageMenu';
@@ -34,7 +34,7 @@ function Header({ activeTab, setActiveTab, isOnline, isDarkMode, setIsDarkMode }
             aria-current={activeTab === 'search' ? 'page' : undefined}
             aria-label={t('common.searchTab')}
           >
-            <LuSearch className="tab-button-icon" />
+            <SearchIcon className="tab-button-icon" />
             <span>{t('common.searchTab')}</span>
           </button>
           <button
@@ -43,7 +43,7 @@ function Header({ activeTab, setActiveTab, isOnline, isDarkMode, setIsDarkMode }
             aria-current={activeTab === 'deck' ? 'page' : undefined}
             aria-label={t('common.decksTab')}
           >
-            <LuLayers className="tab-button-icon" />
+            <GrimoireIcon className="tab-button-icon" />
             <span>{t('common.decksTab')}</span>
           </button>
           <button
@@ -52,7 +52,7 @@ function Header({ activeTab, setActiveTab, isOnline, isDarkMode, setIsDarkMode }
             aria-current={activeTab === 'collection' ? 'page' : undefined}
             aria-label={t('collection.title')}
           >
-            <LuPackageOpen className="tab-button-icon" />
+            <ShelfIcon className="tab-button-icon" />
             <span>{t('collection.tab')}</span>
           </button>
         </nav>

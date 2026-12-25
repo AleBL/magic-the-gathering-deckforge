@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuCircleX, LuCrown, LuTriangleAlert } from 'react-icons/lu';
+import { LuBan, LuCircleX, LuTriangleAlert } from 'react-icons/lu';
+import { CrownIcon } from '../icons';
 
 interface CardItemStatusBadgesProps {
   readonly isCommander: boolean;
@@ -26,7 +27,7 @@ export function CardItemStatusBadges({
     <>
       {isCommander && (
         <div className="absolute top-[12%] left-2 z-10 bg-warning text-on-warning px-2 py-0.5 rounded-full text-xs font-semibold shadow-md border border-warning flex items-center gap-1 select-none">
-          <LuCrown className="shrink-0" aria-hidden="true" />
+          <CrownIcon className="shrink-0" aria-hidden="true" />
           {t('cardDetails.commanderBadge')}
         </div>
       )}

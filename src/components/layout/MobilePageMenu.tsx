@@ -1,25 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LuCheck, LuCopy, LuCopyPlus, LuMenu, LuPlus, LuPrinter, LuSave, LuSquarePen } from 'react-icons/lu';
 import {
-  LuDices,
-  LuFileInput,
-  LuFileOutput,
-  LuGitCompareArrows,
-  LuHistory,
-  LuImage,
-  LuLayers,
-  LuCheck,
-  LuCopy,
-  LuCopyPlus,
-  LuMenu,
-  LuPlus,
-  LuPrinter,
-  LuSave,
-  LuSquarePen,
-  LuSwords,
-  LuTag,
-  LuWandSparkles
-} from 'react-icons/lu';
+  D20Icon,
+  ExportIcon,
+  GrimoireIcon,
+  ImportIcon,
+  PortraitIcon,
+  ScalesIcon,
+  ScrollIcon,
+  SwordsIcon,
+  TagIcon,
+  WandIcon
+} from '../icons';
 import { PendingAction, useDeckStore } from '../../store/useDeckStore';
 import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingAction';
 import BottomSheet from '../ui/BottomSheet';
@@ -82,9 +75,9 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
     const hasSelectedCards = selectedDeckSummary.cardCount > 0;
     items = [
       { key: 'edit', label: t('common.edit'), icon: <LuSquarePen />, action: 'edit-selected-deck', group: 'deck' },
-      { key: 'history', label: t('deck.versionHistory'), icon: <LuHistory />, action: 'open-history', group: 'deck' },
-      { key: 'cover', label: t('deck.setCover'), icon: <LuImage />, action: 'cover-selected-deck', group: 'deck' },
-      { key: 'tags', label: t('deckTags.edit'), icon: <LuTag />, action: 'tag-selected-deck', group: 'deck' },
+      { key: 'history', label: t('deck.versionHistory'), icon: <ScrollIcon />, action: 'open-history', group: 'deck' },
+      { key: 'cover', label: t('deck.setCover'), icon: <PortraitIcon />, action: 'cover-selected-deck', group: 'deck' },
+      { key: 'tags', label: t('deckTags.edit'), icon: <TagIcon />, action: 'tag-selected-deck', group: 'deck' },
       {
         key: 'duplicate',
         label: t('deck.duplicateDeck'),
@@ -95,7 +88,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
       {
         key: 'compare',
         label: t('deckCompare.compareWith'),
-        icon: <LuGitCompareArrows />,
+        icon: <ScalesIcon />,
         action: 'compare-selected-deck',
         group: 'deck',
         disabled: savedDeckCount < 2
@@ -103,7 +96,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
       {
         key: 'playtest',
         label: t('playtest.playtest'),
-        icon: <LuDices />,
+        icon: <D20Icon />,
         action: 'playtest-deck',
         group: 'use',
         disabled: !hasSelectedCards
@@ -119,12 +112,18 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
       {
         key: 'export',
         label: t('deck.export'),
-        icon: <LuFileOutput />,
+        icon: <ExportIcon />,
         action: 'export-deck',
         group: 'use',
         disabled: !hasSelectedCards
       },
-      { key: 'saved', label: t('deck.savedDecks'), icon: <LuLayers />, action: 'show-saved-decks', group: 'library' }
+      {
+        key: 'saved',
+        label: t('deck.savedDecks'),
+        icon: <GrimoireIcon />,
+        action: 'show-saved-decks',
+        group: 'library'
+      }
     ];
   } else {
     items = [
@@ -137,7 +136,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
             {
               key: 'history',
               label: t('deck.versionHistory'),
-              icon: <LuHistory />,
+              icon: <ScrollIcon />,
               action: 'open-history',
               group: 'deck'
             },
@@ -152,7 +151,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
             {
               key: 'suggestions',
               label: t('common.suggestions'),
-              icon: <LuWandSparkles />,
+              icon: <WandIcon />,
               action: 'open-suggestions',
               group: 'deck',
               disabled: !hasDeckCards
@@ -164,7 +163,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
       {
         key: 'playtest',
         label: t('playtest.playtest'),
-        icon: <LuDices />,
+        icon: <D20Icon />,
         action: 'playtest-deck',
         group: 'use',
         disabled: !hasDeckCards
@@ -180,12 +179,18 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
       {
         key: 'export',
         label: t('deck.export'),
-        icon: <LuFileOutput />,
+        icon: <ExportIcon />,
         action: 'export-deck',
         group: 'use',
         disabled: !hasDeckCards
       },
-      { key: 'saved', label: t('deck.savedDecks'), icon: <LuLayers />, action: 'show-saved-decks', group: 'library' },
+      {
+        key: 'saved',
+        label: t('deck.savedDecks'),
+        icon: <GrimoireIcon />,
+        action: 'show-saved-decks',
+        group: 'library'
+      },
       // Importing assembles new decks, so it waits until the editor is closed, as on the desktop
       // toolbar.
       ...(isEditing
@@ -194,21 +199,21 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
             {
               key: 'import-text',
               label: t('deck.importTextList'),
-              icon: <LuFileInput />,
+              icon: <ImportIcon />,
               action: 'import-deck-text',
               group: 'library'
             },
             {
               key: 'import-file',
               label: t('deck.importDeck'),
-              icon: <LuFileInput />,
+              icon: <ImportIcon />,
               action: 'import-deck-file',
               group: 'library'
             },
             {
               key: 'export-all',
               label: t('deck.exportAllDecks'),
-              icon: <LuFileOutput />,
+              icon: <ExportIcon />,
               action: 'export-all-decks',
               group: 'library',
               disabled: savedDeckCount === 0
@@ -224,7 +229,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
     {
       key: 'life-counter',
       label: t('lifeCounter.title'),
-      icon: <LuSwords />,
+      icon: <SwordsIcon />,
       run: () => emitAppEvent(APP_EVENTS.openLifeCounter),
       group: 'use'
     }

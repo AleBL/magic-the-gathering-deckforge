@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuFileInput, LuFolderOpen, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { LuFolderOpen, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { ImportIcon } from '../icons';
 import { SAMPLE_DECK_TEXT } from '../../constants/sampleDeck';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { parseDeckText } from '../../services/deckImportService';
@@ -52,7 +53,7 @@ function DeckTextImportModal({
         {/* Modal Header */}
         <div className="modal-header-container">
           <h3 id="deck-text-import-title" className="modal-title">
-            <LuFileInput aria-hidden="true" />
+            <ImportIcon aria-hidden="true" />
             {t('deck.importTextListTitle')}
           </h3>
           <button type="button" onClick={onClose} aria-label={t('common.close')} className="modal-close-btn">
@@ -137,7 +138,7 @@ function DeckTextImportModal({
               </>
             ) : (
               <>
-                <LuFileInput />
+                <ImportIcon />
                 {t('deck.importAction')}
               </>
             )}

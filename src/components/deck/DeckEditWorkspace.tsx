@@ -1,6 +1,6 @@
 import { DragEvent, ReactNode, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChartColumn, LuLayers, LuSearch, LuWandSparkles } from 'react-icons/lu';
+import { CurveIcon, GrimoireIcon, SearchIcon, WandIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { ADD_CARD_DRAG_TYPE } from '../card/CardItem';
 import { EditorLeftView, EditorPaneContext } from './editorPaneContext';
@@ -78,7 +78,7 @@ export default function DeckEditWorkspace({ search, deck, onDropCard, hasCards }
             aria-pressed={mobileView === 'search' && leftView === 'search'}
             className={`deck-edit-mobile-tab ${mobileView === 'search' && leftView === 'search' ? 'deck-edit-mobile-tab-active' : ''}`}
           >
-            <LuSearch className="text-xs" aria-hidden="true" /> {t('search.searchButton')}
+            <SearchIcon className="text-xs" aria-hidden="true" /> {t('search.searchButton')}
           </button>
           <button
             type="button"
@@ -86,7 +86,7 @@ export default function DeckEditWorkspace({ search, deck, onDropCard, hasCards }
             aria-pressed={mobileView === 'deck'}
             className={`deck-edit-mobile-tab ${mobileView === 'deck' ? 'deck-edit-mobile-tab-active' : ''}`}
           >
-            <LuLayers className="text-xs" aria-hidden="true" /> {t('deck.editorDeckTab')}
+            <GrimoireIcon className="text-xs" aria-hidden="true" /> {t('deck.editorDeckTab')}
           </button>
           <button
             type="button"
@@ -97,7 +97,7 @@ export default function DeckEditWorkspace({ search, deck, onDropCard, hasCards }
             aria-pressed={mobileView === 'search' && leftView === 'analysis'}
             className={`deck-edit-mobile-tab ${mobileView === 'search' && leftView === 'analysis' ? 'deck-edit-mobile-tab-active' : ''}`}
           >
-            <LuChartColumn className="text-xs" aria-hidden="true" /> {t('deck.tabAnalysis')}
+            <CurveIcon className="text-xs" aria-hidden="true" /> {t('deck.tabAnalysis')}
           </button>
           {hasCards ? (
             <button
@@ -107,7 +107,7 @@ export default function DeckEditWorkspace({ search, deck, onDropCard, hasCards }
               title={t('deck.suggestionsTitle')}
               aria-label={t('common.suggestions')}
             >
-              <LuWandSparkles aria-hidden="true" />
+              <WandIcon aria-hidden="true" />
             </button>
           ) : null}
           {/* In reach from both pages; a phone has it in the page menu. */}
@@ -131,7 +131,7 @@ export default function DeckEditWorkspace({ search, deck, onDropCard, hasCards }
                     value: 'search',
                     label: (
                       <>
-                        <LuSearch aria-hidden="true" /> {t('deck.editorSearchCards')}
+                        <SearchIcon aria-hidden="true" /> {t('deck.editorSearchCards')}
                       </>
                     )
                   },
@@ -139,7 +139,7 @@ export default function DeckEditWorkspace({ search, deck, onDropCard, hasCards }
                     value: 'analysis',
                     label: (
                       <>
-                        <LuChartColumn aria-hidden="true" /> {t('deck.tabAnalysis')}
+                        <CurveIcon aria-hidden="true" /> {t('deck.tabAnalysis')}
                       </>
                     )
                   }
@@ -153,7 +153,7 @@ export default function DeckEditWorkspace({ search, deck, onDropCard, hasCards }
                   className="deck-toolbar-btn max-sm:hidden"
                   title={t('deck.suggestionsTitle')}
                 >
-                  <LuWandSparkles className="text-xs shrink-0" aria-hidden="true" />
+                  <WandIcon className="text-xs shrink-0" aria-hidden="true" />
                   {t('common.suggestions')}
                 </button>
               ) : null}

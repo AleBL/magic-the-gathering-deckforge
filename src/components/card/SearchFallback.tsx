@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { LuCloudOff } from 'react-icons/lu';
+import { SnuffedIcon } from '../icons';
 import { db } from '../../db/database';
 import { Card } from '../../types/Card';
 import useOnlineStatus from '../../hooks/useOnlineStatus';
@@ -70,7 +70,7 @@ export function SearchFallback({ query, scryfallQuery, onRetry, children }: Sear
   return (
     <>
       <div className="search-fallback">
-        <LuCloudOff aria-hidden="true" />
+        <SnuffedIcon aria-hidden="true" />
         <p>
           <strong role="status">{isOnline ? t('search.fallbackBusy') : t('search.fallbackOffline')}</strong>{' '}
           {isOnline ? t('search.fallbackRetry', { seconds: secondsLeft }) : t('search.fallbackOfflineNote')}

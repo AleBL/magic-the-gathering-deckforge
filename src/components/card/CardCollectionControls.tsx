@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBookmark, LuCheck, LuMinus, LuPackageOpen, LuPlus } from 'react-icons/lu';
+import { LuCheck, LuMinus, LuPlus } from 'react-icons/lu';
+import { RibbonIcon, ShelfIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { useCardCollection } from '../../hooks/useCardCollection';
 
@@ -37,7 +38,7 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
   // The wishlist is a bookmark, not a heart: a heart read as "like", and a marked page belongs
   // to the book. Marked, it takes the selection's sea green.
   const wishlistIcon = (
-    <LuBookmark className={wishlist ? 'text-select' : 'text-gilt'} fill={wishlist ? 'currentColor' : 'none'} />
+    <RibbonIcon className={wishlist ? 'text-select' : 'text-gilt'} fill={wishlist ? 'currentColor' : 'none'} />
   );
 
   if (variant === 'wishlist') {
@@ -188,7 +189,7 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
       role="img"
       aria-label={quantity > 0 ? t('collection.ownedCount', { count: quantity }) : otherPrintingsNote}
     >
-      <LuPackageOpen aria-hidden="true" />
+      <ShelfIcon aria-hidden="true" />
       {quantity > 0 ? quantity : totalOwned}
       {quantity > 0 ? null : <span aria-hidden="true">*</span>}
     </span>

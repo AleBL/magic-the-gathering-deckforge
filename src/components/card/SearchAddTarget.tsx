@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { LuLayers, LuPlus } from 'react-icons/lu';
+import { LuPlus } from 'react-icons/lu';
+import { GrimoireIcon } from '../icons';
 import { db } from '../../db/database';
 import { useDeckStore } from '../../store/useDeckStore';
 import { flushDeckWrite } from '../../store/deckAutosave';
@@ -31,7 +32,7 @@ export function SearchAddTarget() {
     const switchTo: MenuButtonItem[] = recent.map((deck) => ({
       key: deck.id,
       label: deck.name,
-      icon: <LuLayers aria-hidden="true" />,
+      icon: <GrimoireIcon aria-hidden="true" />,
       onSelect: () => {
         // The deck being edited is written first, so switching never loses its last change.
         void flushDeckWrite().then(() =>
@@ -69,14 +70,14 @@ export function SearchAddTarget() {
       {items.length > 0 ? (
         <MenuButton
           label={label}
-          icon={<LuLayers aria-hidden="true" />}
+          icon={<GrimoireIcon aria-hidden="true" />}
           items={items}
           buttonClassName="search-add-target-deck"
           labelClassName="truncate"
         />
       ) : (
         <span className="search-add-target-deck">
-          <LuLayers aria-hidden="true" />
+          <GrimoireIcon aria-hidden="true" />
           <span className="truncate">{label}</span>
         </span>
       )}

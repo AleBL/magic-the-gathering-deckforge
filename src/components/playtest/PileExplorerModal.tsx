@@ -1,7 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlaytestCard } from '../../types/Playtest';
-import { LuSearch, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import { SearchIcon } from '../icons';
 
 import { PlaytestZone, LibraryPlacement } from '../../types/enums';
 import { useDismissTransition } from '../../hooks/useDismissTransition';
@@ -77,7 +78,7 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
           </h2>
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="relative flex-1 sm:flex-none">
-              <LuSearch className="w-4 h-4 text-fg-secondary absolute left-3 top-1/2 -translate-y-1/2" />
+              <SearchIcon className="w-4 h-4 text-fg-secondary absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder={t('common.searchCards')}

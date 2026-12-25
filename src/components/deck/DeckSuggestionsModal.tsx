@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuPackageCheck, LuPlus, LuWandSparkles, LuX } from 'react-icons/lu';
+import { LuCheck, LuPackageCheck, LuPlus, LuX } from 'react-icons/lu';
+import { WandIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -126,7 +127,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
       >
         <div className="flex items-center justify-between mb-4 shrink-0">
           <h3 id="deck-suggestions-title" className="modal-title">
-            <LuWandSparkles aria-hidden="true" />
+            <WandIcon aria-hidden="true" />
             {t('deck.suggestionsTitle')}
           </h3>
           <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>

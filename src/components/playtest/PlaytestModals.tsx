@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuSkull } from 'react-icons/lu';
+import { LuBan } from 'react-icons/lu';
+import { SkullIcon } from '../icons';
 import { usePlaytestContext } from './PlaytestContext';
 import { PlaytestBattlefieldContextMenu } from './PlaytestBattlefieldContextMenu';
 import PileExplorerModal from './PileExplorerModal';
@@ -144,7 +145,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
                   setContextMenu(null);
                 }}
               >
-                <LuSkull className="text-xs" />
+                <SkullIcon className="text-xs" />
                 {t('playtest.discardCard')}
               </button>
               <button

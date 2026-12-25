@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuInfo, LuLoaderCircle, LuPalette, LuPlus, LuRefreshCw, LuTrash2 } from 'react-icons/lu';
+import { LuInfo, LuPlus, LuRefreshCw, LuTrash2 } from 'react-icons/lu';
+import { PaletteIcon, WaitingIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckRelatedToken } from '../../types/Deck';
 import { RelatedToken } from '../../hooks/useCardRelatedTokens';
@@ -61,7 +62,7 @@ function DeckTokensTab({
   if (isLoading) {
     return (
       <div className="h-64 flex flex-col items-center justify-center gap-3 text-fg-muted">
-        <LuLoaderCircle className="text-3xl text-accent animate-spin" />
+        <WaitingIcon className="text-3xl text-accent" />
         <p className="text-xs font-semibold">{t('tokens.loadingTokens')}</p>
       </div>
     );
@@ -160,7 +161,7 @@ function DeckTokensTab({
                       />
                     ) : (
                       <div className="flex flex-col items-center justify-center gap-1.5 p-1 text-center w-full h-full bg-surface-1 border border-line rounded-lg">
-                        <LuPalette className="text-accent text-xs shrink-0" />
+                        <PaletteIcon className="text-accent text-xs shrink-0" />
                         <span className="text-xs text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
                           {tokenCard.name}
                         </span>

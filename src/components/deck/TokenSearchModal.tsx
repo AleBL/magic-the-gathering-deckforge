@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuLoaderCircle, LuPalette, LuPlus, LuSearch, LuX } from 'react-icons/lu';
+import { LuPlus, LuX } from 'react-icons/lu';
+import { PaletteIcon, SearchIcon, WaitingIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { getCardImageUrl } from '../../utils/deckGrouping';
 import { TokenPreset } from '../../constants/tokenPresets';
@@ -70,7 +71,7 @@ export function TokenSearchModal({
         {/* Modal Header */}
         <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-line">
           <h3 id="token-search-modal-title" className="modal-title">
-            <LuPalette aria-hidden="true" />
+            <PaletteIcon aria-hidden="true" />
             {t('tokens.searchTokensTitle')}
           </h3>
           <button type="button" onClick={onClose} aria-label={t('common.close')} className="modal-close-btn">
@@ -90,14 +91,14 @@ export function TokenSearchModal({
                 placeholder={t('tokens.searchTokenPlaceholder')}
                 className="w-full text-sm py-2 px-3 pl-9 bg-surface-2 text-fg border border-line-strong rounded-xl focus:ring-2 focus:ring-focus focus:border-transparent outline-none transition"
               />
-              <LuSearch className="absolute left-3 top-3 text-xs text-fg-muted" />
+              <SearchIcon className="absolute left-3 top-3 text-xs text-fg-muted" />
             </div>
             <button
               type="submit"
               disabled={isSearching || !searchTerm.trim()}
               className="bg-surface-3 hover:bg-surface-3 disabled:bg-surface-3 text-fg font-semibold text-xs py-2 px-4 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer"
             >
-              {isSearching ? <LuLoaderCircle className="animate-spin text-xs" /> : <LuSearch className="text-xs" />}
+              {isSearching ? <WaitingIcon className="text-xs" /> : <SearchIcon className="text-xs" />}
               {t('search.searchButton')}
             </button>
           </form>
@@ -141,7 +142,7 @@ export function TokenSearchModal({
 
             {isSearching ? (
               <div className="h-48 flex flex-col items-center justify-center gap-2.5 text-fg-muted">
-                <LuLoaderCircle className="text-2xl text-accent animate-spin" />
+                <WaitingIcon className="text-2xl text-accent" />
                 <span className="text-xs font-semibold">{t('tokens.searching')}</span>
               </div>
             ) : searchError ? (
@@ -184,7 +185,7 @@ export function TokenSearchModal({
                           />
                         ) : (
                           <div className="flex flex-col items-center justify-center gap-1.5 p-1 text-center w-full h-full bg-surface-1 border border-line rounded-lg">
-                            <LuPalette className="text-accent text-xs shrink-0" />
+                            <PaletteIcon className="text-accent text-xs shrink-0" />
                             <span className="text-xs text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
                               {token.name}
                             </span>

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuMinus, LuPalette, LuPlus, LuRefreshCw } from 'react-icons/lu';
+import { LuMinus, LuPlus, LuRefreshCw } from 'react-icons/lu';
+import { PaletteIcon } from '../icons';
 import { Card } from '../../types/Card';
 
 interface CardDetailEditControlsProps {
@@ -41,7 +42,7 @@ export function CardDetailEditControls({
   return (
     <div className="border-t border-line pt-4 mt-auto space-y-4">
       <h3 className="font-semibold text-xs text-fg-muted flex items-center gap-2 select-none">
-        <LuPalette className="text-accent" />
+        <PaletteIcon className="text-accent" />
         <span>{t('cardDetails.copiesAndArt')}</span>
       </h3>
 
@@ -116,7 +117,7 @@ export function CardDetailEditControls({
                 showPrintsSidebar ? 'bg-accent-soft text-accent border-line-strong' : ''
               }`}
             >
-              <LuPalette className="text-xs shrink-0" />
+              <PaletteIcon className="text-xs shrink-0" />
               {t('cardDetails.showEditions')}
             </button>
           )}
@@ -143,7 +144,7 @@ export function CardDetailEditControls({
               showPrintsSidebar ? 'bg-accent-soft text-accent border-line-strong' : ''
             }`}
           >
-            <LuPalette className="text-xs shrink-0" />
+            <PaletteIcon className="text-xs shrink-0" />
             {t('cardDetails.changeArt')}
           </button>
 

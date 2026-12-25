@@ -1,18 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import {
-  LuCheck,
-  LuEye,
-  LuFileText,
-  LuInbox,
-  LuKeyboard,
-  LuMinus,
-  LuPlus,
-  LuRedo2,
-  LuScanEye,
-  LuSkull,
-  LuUndo2,
-  LuX
-} from 'react-icons/lu';
+import { LuKeyboard, LuMinus, LuPlus, LuRedo2, LuScanEye, LuUndo2, LuX } from 'react-icons/lu';
+import { EyeIcon, HandIcon, PileIcon, ScrollIcon, SkullIcon } from '../icons';
 import { usePlaytestContext } from './PlaytestContext';
 import { LifeFigure } from '../ui/LifeFigure';
 
@@ -109,12 +97,12 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
               className="flex items-center gap-1.5 hover:text-accent transition-colors cursor-pointer"
               title={t('playtest.viewLibrary')}
             >
-              <LuInbox className="text-fg-muted" />
+              <PileIcon className="text-fg-muted" />
               {t('playtest.library')}:{' '}
               <strong className="font-display text-xl text-gilt ml-0.5">{library.length}</strong>
             </button>
             <span className="flex items-center gap-1.5">
-              <LuCheck className="text-fg-muted" />
+              <HandIcon className="text-fg-muted" />
               {t('playtest.hand')}: <strong className="font-display text-xl text-gilt ml-0.5">{hand.length}</strong>
             </span>
             <button
@@ -123,7 +111,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
               className="flex items-center gap-1.5 hover:text-accent transition-colors cursor-pointer"
               title={t('playtest.viewGraveyard')}
             >
-              <LuSkull className="text-fg-muted" />
+              <SkullIcon className="text-fg-muted" />
               {t('playtest.graveyard')}:{' '}
               <strong className="font-display text-xl text-gilt ml-0.5">{graveyard.length}</strong>
             </button>
@@ -145,7 +133,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
                 : 'bg-surface-1 border-line-strong text-fg hover:bg-surface-2'
             }`}
           >
-            <LuFileText className={`text-sm shrink-0 ${isLogOpen ? 'text-select' : 'text-gilt'}`} />
+            <ScrollIcon className={`text-sm shrink-0 ${isLogOpen ? 'text-select' : 'text-gilt'}`} />
             <span className="hidden md:inline font-semibold">{t('playtest.playtestLog')}</span>
           </button>
 
@@ -166,7 +154,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
               onClick={() => setScrySurveilPrompt({ type: 'scry' })}
               className="min-h-[44px] sm:min-h-0 sm:h-9 min-w-[44px] px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer bg-surface-1 border-line-strong text-fg hover:bg-surface-2"
             >
-              <LuEye className="text-sm shrink-0 text-gilt" />
+              <EyeIcon className="text-sm shrink-0 text-gilt" />
               <span className="max-sm:sr-only">{t('playtest.scry')}</span>
             </button>
             <button

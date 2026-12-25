@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuSkull } from 'react-icons/lu';
+import { LuBan } from 'react-icons/lu';
+import { SkullIcon } from '../icons';
 import cardBack from '../../assets/card-back.svg';
 import { usePlaytestContext } from './PlaytestContext';
 import { PlaytestDragData } from '../../types/Playtest';
@@ -141,7 +142,7 @@ export function PlaytestLibraryGraveyard() {
               loading="lazy"
             />
             <div className="playtest-pile-label absolute inset-0 flex flex-col items-center justify-center text-center p-2">
-              <LuSkull className="text-danger text-lg mb-1 transition-transform" />
+              <SkullIcon className="text-danger text-lg mb-1 transition-transform" />
               <span className="text-xs font-semibold text-fg-secondary">{t('playtest.graveyard')}</span>
             </div>
             <div className="playtest-pile-count absolute -top-2 -right-2 bg-surface-2 text-fg-secondary font-semibold text-xs w-5 h-5 rounded-full flex items-center justify-center border border-line shadow">
@@ -150,7 +151,7 @@ export function PlaytestLibraryGraveyard() {
           </>
         ) : (
           <>
-            <LuSkull className="text-fg-muted text-lg mb-1" />
+            <SkullIcon className="text-fg-muted text-lg mb-1" />
             <span className="text-xs font-semibold text-fg-muted">{t('playtest.graveyard')}</span>
           </>
         )}

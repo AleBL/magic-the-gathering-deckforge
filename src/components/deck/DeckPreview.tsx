@@ -1,7 +1,7 @@
 import { ComponentProps, lazy, ReactNode, Suspense, useCallback, useId, useMemo, useRef, useState } from 'react';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { useTranslation } from 'react-i18next';
-import { LuChartColumn, LuLayers } from 'react-icons/lu';
+import { CurveIcon, GrimoireIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { Deck, DeckFormat, DeckRelatedToken } from '../../types/Deck';
 import { CardSize } from '../../types';
@@ -88,7 +88,7 @@ function EditorPaneAnalysis({
   if (cards.length === 0) {
     return createPortal(
       <EmptyState
-        icon={<LuChartColumn />}
+        icon={<CurveIcon />}
         title={t('deck.analysisEmptyTitle')}
         description={t('deck.analysisEmptyDescription')}
         // Quiet: the deck page beside it already has the one red "Search cards".
@@ -313,7 +313,7 @@ function DeckPreview({
   );
   const emptyDeckNote = (
     <EmptyState
-      icon={<LuLayers />}
+      icon={<GrimoireIcon />}
       title={t('deck.emptyDeck')}
       description={t('deck.emptyDeckHint')}
       action={{

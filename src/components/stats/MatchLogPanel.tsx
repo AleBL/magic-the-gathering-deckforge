@@ -1,7 +1,8 @@
 import { ReactNode, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { LuMinus, LuPencil, LuTrash2, LuTrophy, LuX } from 'react-icons/lu';
+import { LuMinus, LuPencil, LuTrash2, LuX } from 'react-icons/lu';
+import { ChaliceIcon } from '../icons';
 import { db } from '../../db/database';
 import { MatchRecord, MatchResult } from '../../types/Deck';
 import { newId } from '../../utils/id';
@@ -15,7 +16,7 @@ interface MatchLogPanelProps {
 }
 
 const RESULTS: { value: MatchResult; icon: ReactNode; label: string }[] = [
-  { value: 'win', icon: <LuTrophy aria-hidden="true" />, label: 'matchLog.logWin' },
+  { value: 'win', icon: <ChaliceIcon aria-hidden="true" />, label: 'matchLog.logWin' },
   { value: 'loss', icon: <LuX aria-hidden="true" />, label: 'matchLog.logLoss' },
   { value: 'draw', icon: <LuMinus aria-hidden="true" />, label: 'matchLog.logDraw' }
 ];

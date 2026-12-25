@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { LuChevronDown, LuCircleCheck, LuPackageOpen, LuX } from 'react-icons/lu';
+import { LuChevronDown, LuCircleCheck, LuX } from 'react-icons/lu';
+import { ShelfIcon } from '../icons';
 import { db } from '../../db/database';
 import { Card } from '../../types/Card';
 import { CollectionEntry } from '../../types/Collection';
@@ -44,7 +45,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
         {complete ? (
           <LuCircleCheck className="text-success shrink-0" />
         ) : (
-          <LuPackageOpen className="text-warning shrink-0" />
+          <ShelfIcon className="text-warning shrink-0" />
         )}
         <span className="text-sm font-semibold text-fg">
           {complete ? (

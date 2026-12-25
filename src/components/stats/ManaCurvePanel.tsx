@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis
 } from 'recharts';
-import { LuChartColumn } from 'react-icons/lu';
+import { CurveIcon } from '../icons';
 import { DeckStatistics, StatFilter } from '../../utils/deckStatistics';
 import { CHART_SEQUENTIAL, CHART_TICK_STYLE, CHART_VALUE_STYLE, useChartMotion } from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
@@ -53,7 +53,7 @@ export function ManaCurvePanel({ stats, activeFilter, setActiveFilter }: ManaCur
         <ChartSkeleton height="h-64 sm:h-72" />
       ) : totalSpells === 0 ? (
         <ChartFrame height="h-64 sm:h-72" className="flex items-center justify-center">
-          <EmptyState icon={<LuChartColumn />} title={t('stats.noCurveData')} />
+          <EmptyState icon={<CurveIcon />} title={t('stats.noCurveData')} />
         </ChartFrame>
       ) : (
         <ChartFrame height="h-64 sm:h-72">

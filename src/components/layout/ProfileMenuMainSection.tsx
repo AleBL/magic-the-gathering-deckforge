@@ -1,18 +1,7 @@
 import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  LuChevronDown,
-  LuDownload,
-  LuEarth,
-  LuGithub,
-  LuInfo,
-  LuKeyboard,
-  LuMoon,
-  LuShield,
-  LuSun,
-  LuWandSparkles,
-  LuSwords
-} from 'react-icons/lu';
+import { LuChevronDown, LuEarth, LuGithub, LuInfo, LuKeyboard } from 'react-icons/lu';
+import { DownloadIcon, MoonIcon, ShieldIcon, SunIcon, SwordsIcon, WandIcon } from '../icons';
 import { APP_VERSION, APP_NAME } from '../../constants';
 import { ProfileMenuLanguageOption } from './profileMenuLanguages';
 import { BrandMark } from './BrandMark';
@@ -113,7 +102,7 @@ export function ProfileMenuMainSection({
               </svg>
             </span>
             <span className="flex items-center gap-1.5">
-              <LuSun aria-hidden="true" />
+              <SunIcon aria-hidden="true" />
               {t('common.themeLight')}
             </span>
           </button>
@@ -135,7 +124,7 @@ export function ProfileMenuMainSection({
               </svg>
             </span>
             <span className="flex items-center gap-1.5">
-              <LuMoon aria-hidden="true" />
+              <MoonIcon aria-hidden="true" />
               {t('common.themeDark')}
             </span>
           </button>
@@ -163,7 +152,7 @@ export function ProfileMenuMainSection({
 
       <div className="profile-menu-row">
         <div className="flex items-center gap-2 text-fg-secondary">
-          <LuWandSparkles className="text-sm text-fg-muted shrink-0" aria-hidden="true" />
+          <WandIcon className="text-sm text-fg-muted shrink-0" aria-hidden="true" />
           {/* What the switch turns off, said: the name alone did not tell. */}
           <span className="flex flex-col">
             <span className="text-sm font-medium">{t('common.visualEffects')}</span>
@@ -197,7 +186,7 @@ export function ProfileMenuMainSection({
       {canInstall ? (
         <button type="button" className="profile-menu-item" onClick={onInstall}>
           <div className="flex items-center gap-2">
-            <LuDownload className="text-fg-muted text-sm shrink-0" />
+            <DownloadIcon className="text-fg-muted text-sm shrink-0" />
             <span>{t('common.installApp')}</span>
           </div>
         </button>
@@ -207,7 +196,7 @@ export function ProfileMenuMainSection({
 
       <button type="button" className="profile-menu-item" onClick={onOpenBackup}>
         <div className="flex items-center gap-2">
-          <LuShield className="text-fg-muted text-sm shrink-0" />
+          <ShieldIcon className="text-fg-muted text-sm shrink-0" />
           <span className="flex flex-col text-left">
             <span>{t('backup.title')}</span>
             <span className="text-xs text-fg-muted">
@@ -220,7 +209,7 @@ export function ProfileMenuMainSection({
 
       <button type="button" className="profile-menu-item" onClick={onOpenLifeCounter}>
         <div className="flex items-center gap-2">
-          <LuSwords className="text-fg-muted text-sm shrink-0" />
+          <SwordsIcon className="text-fg-muted text-sm shrink-0" />
           <span>{t('lifeCounter.title')}</span>
         </div>
       </button>

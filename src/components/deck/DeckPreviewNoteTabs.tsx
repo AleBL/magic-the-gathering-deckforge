@@ -1,6 +1,7 @@
 import { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChartColumn, LuLayers, LuPencil } from 'react-icons/lu';
+import { LuPencil } from 'react-icons/lu';
+import { CurveIcon, PileIcon } from '../icons';
 import { handleTabListKeyDown } from '../../utils/tabList';
 import { useSlidingMark } from '../../hooks/useSlidingMark';
 
@@ -57,10 +58,10 @@ export function DeckPreviewNoteTabs({
         >
           {mark ? <span aria-hidden="true" className="deck-content-tab-mark" style={mark} /> : null}
           <button {...tabProps('cards', onSelectCardsTab)}>
-            <LuLayers className="text-sm" aria-hidden="true" /> {t('deck.tabCards')}
+            <PileIcon className="text-sm" aria-hidden="true" /> {t('deck.tabCards')}
           </button>
           <button {...tabProps('stats', onSelectStatsTab)}>
-            <LuChartColumn className="text-sm" aria-hidden="true" /> {t('deck.tabAnalysis')}
+            <CurveIcon className="text-sm" aria-hidden="true" /> {t('deck.tabAnalysis')}
           </button>
           <button {...tabProps('notes', onSelectNotesTab)}>
             <LuPencil className="text-sm" aria-hidden="true" /> {t('deck.tabNotes')}

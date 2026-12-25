@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuImage, LuX } from 'react-icons/lu';
+import { LuCheck, LuX } from 'react-icons/lu';
+import { PortraitIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
 import { cardArtCrop, coverCrop, deckCloth, DEFAULT_COVER_FOCUS, resolveDeckCoverCard } from '../../utils/deckCover';
@@ -57,7 +58,7 @@ export default function DeckCoverModal({ deck, onSelect, onClose }: DeckCoverMod
       >
         <div className="flex items-center justify-between mb-4">
           <h3 id="deck-cover-title" className="modal-title">
-            <LuImage aria-hidden="true" />
+            <PortraitIcon aria-hidden="true" />
             {t('deck.setCover')}
           </h3>
           <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>
