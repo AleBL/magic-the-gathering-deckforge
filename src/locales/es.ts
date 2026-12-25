@@ -1302,6 +1302,7 @@ const es = {
       toggleLogPanel: 'Mostrar/Ocultar registro',
       topOfLibrary: 'Cima de la biblioteca',
       turnLabel: 'Turno {{turn}}',
+      logNow: 'ahora',
       turnStartedLog: 'Turno {{turn}} iniciado',
       untapAll: 'Enderezar todo',
       untappedAllLog: 'Enderezó todas las permanentes',

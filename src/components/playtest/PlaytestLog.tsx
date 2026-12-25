@@ -1,14 +1,76 @@
-import { useEffect, useRef } from 'react';
+import { ReactElement, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCopy, LuX } from 'react-icons/lu';
+import {
+  LuArrowDownToLine,
+  LuCopy,
+  LuDices,
+  LuHand,
+  LuHeart,
+  LuPlay,
+  LuRotateCcw,
+  LuShuffle,
+  LuSkull,
+  LuSparkles,
+  LuUndo2,
+  LuX
+} from 'react-icons/lu';
+import { LogEntry, LogKind } from '../../types/Playtest';
 import { usePlaytestContext } from './PlaytestContext';
 import { dispatchToast } from '../../utils/toastHelper';
 import { useMountTransition } from '../../hooks/useMountTransition';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
+const KIND_ICON: Record<LogKind, ReactElement> = {
+  draw: <LuArrowDownToLine />,
+  play: <LuPlay />,
+  cast: <LuSparkles />,
+  shuffle: <LuShuffle />,
+  grave: <LuSkull />,
+  tap: <LuRotateCcw />,
+  undo: <LuUndo2 />,
+  hand: <LuHand />
+};
+const iconOf = ({ life, kind }: LogEntry) => (life ? <LuHeart /> : kind ? KIND_ICON[kind] : <LuDices />);
+
+/** The entries under the turn they happened in, the latest first. A cleared log starts mid-game. */
+function byTurn(log: LogEntry[], currentTurn: number) {
+  const next = log.find((entry) => entry.turn)?.turn;
+  const turns = [{ turn: next ? next - 1 : currentTurn, entries: [] as LogEntry[] }];
+  for (const entry of log) {
+    if (entry.turn) turns.push({ turn: entry.turn, entries: [] });
+    else turns[turns.length - 1].entries.push(entry);
+  }
+  return turns
+    .filter(({ entries }, index) => index > 0 || entries.length > 0)
+    .reverse()
+    .map(({ turn, entries }) => ({ turn, entries: entries.reverse() }));
+}
+
+function LogTurns({ log, turn: currentTurn }: { readonly log: LogEntry[]; readonly turn: number }) {
+  const { t } = useTranslation();
+  const turns = byTurn(log, currentTurn);
+  return turns.map(({ turn, entries }, index) => (
+    // Counted from the first turn: an undone turn is played again under the same number.
+    <section key={turns.length - index} className="log-turn">
+      <h5>
+        {t('playtest.turnLabel', { turn })}
+        {index === 0 ? <small>{t('playtest.logNow')}</small> : null}
+      </h5>
+      <ol>
+        {entries.map((entry) => (
+          <li key={entry.id} title={entry.timestamp}>
+            <span aria-hidden="true">{iconOf(entry)}</span>
+            {entry.text}
+          </li>
+        ))}
+      </ol>
+    </section>
+  ));
+}
+
 export function PlaytestLog() {
   const { t } = useTranslation();
-  const { isLogOpen, gameLog, setGameLog, setIsLogOpen } = usePlaytestContext();
+  const { isLogOpen, gameLog, setGameLog, setIsLogOpen, turn } = usePlaytestContext();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleCopyLog = () => {
@@ -76,15 +138,7 @@ export function PlaytestLog() {
           {gameLog.length === 0 ? (
             <p className="text-fg-muted text-center py-8 select-none">{t('playtest.playtestLogEmpty')}</p>
           ) : (
-            [...gameLog].reverse().map((log) => (
-              <div
-                key={log.id}
-                className="flex items-baseline justify-between gap-2.5 py-2 border-b border-dotted border-line-strong"
-              >
-                <span className="font-book text-base leading-snug text-fg break-words lining-nums">{log.text}</span>
-                <span className="shrink-0 text-xs text-fg-muted tabular-nums select-none">{log.timestamp}</span>
-              </div>
-            ))
+            <LogTurns log={gameLog} turn={turn} />
           )}
         </div>
       </div>

@@ -83,7 +83,7 @@ export function usePlaytestBattlefield(zones: PlaytestZones, logAction: LogActio
   const handleUntapAll = useCallback(() => {
     setBattlefield((previousBattlefield) => {
       if (previousBattlefield.length === 0) return previousBattlefield;
-      logAction(t('playtest.untappedAllLog'));
+      logAction(t('playtest.untappedAllLog'), { kind: 'tap' });
       return previousBattlefield.map((item) => ({ ...item, isTapped: false }));
     });
   }, [setBattlefield, logAction, t]);

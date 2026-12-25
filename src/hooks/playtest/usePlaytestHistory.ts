@@ -85,7 +85,7 @@ export function usePlaytestHistory({
     historyIndexRef.current -= 1;
     restoreSnapshot(historyRef.current[historyIndexRef.current]);
     refreshUndoState();
-    logAction(t('playtest.undoLog'));
+    logAction(t('playtest.undoLog'), { kind: 'undo' });
   }, [restoreSnapshot, refreshUndoState, logAction, t]);
 
   const handleRedo = useCallback(() => {
@@ -93,7 +93,7 @@ export function usePlaytestHistory({
     historyIndexRef.current += 1;
     restoreSnapshot(historyRef.current[historyIndexRef.current]);
     refreshUndoState();
-    logAction(t('playtest.redoLog'));
+    logAction(t('playtest.redoLog'), { kind: 'undo' });
   }, [restoreSnapshot, refreshUndoState, logAction, t]);
 
   const resetHistory = useCallback(() => {

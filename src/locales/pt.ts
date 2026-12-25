@@ -1300,6 +1300,7 @@ const pt = {
       toggleLogPanel: 'Exibir/Ocultar log',
       topOfLibrary: 'Topo do grimório',
       turnLabel: 'Turno {{turn}}',
+      logNow: 'agora',
       turnStartedLog: 'Turno {{turn}} iniciado',
       untapAll: 'Desvirar tudo',
       untappedAllLog: 'Desvirou todas as permanentes',

@@ -1296,6 +1296,7 @@ const en = {
       toggleLogPanel: 'Toggle log',
       topOfLibrary: 'Top of library',
       turnLabel: 'Turn {{turn}}',
+      logNow: 'now',
       turnStartedLog: 'Turn {{turn}} started',
       untapAll: 'Untap all',
       untappedAllLog: 'Untapped all permanents',

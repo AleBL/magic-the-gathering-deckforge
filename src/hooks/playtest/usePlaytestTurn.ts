@@ -23,10 +23,10 @@ export function usePlaytestTurn(zones: PlaytestZones, logAction: LogAction) {
           setHand((previousHand) => [...previousHand, { ...nextCard, isFaceDown: false }]);
         }
 
-        logAction(t('playtest.turnStartedLog', { turn: nextTurn }));
-        logAction(t('playtest.untappedAllLog'));
+        logAction(t('playtest.turnStartedLog', { turn: nextTurn }), { turn: nextTurn });
+        logAction(t('playtest.untappedAllLog'), { kind: 'tap' });
         if (drawnCardName) {
-          logAction(t('playtest.drewCardLog', { name: drawnCardName }));
+          logAction(t('playtest.drewCardLog', { name: drawnCardName }), { kind: 'draw' });
         }
 
         return previousLibrary.slice(1);

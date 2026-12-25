@@ -328,3 +328,27 @@ test('the deck is shuffled over the table and goes back to its pile', async ({ a
   await expect(show).toHaveCount(0);
   await expect(simulator.locator('.playtest-library')).not.toHaveAttribute('data-away');
 });
+
+test('the log files each action under its turn, also after it is cleared', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 1440, height: 900 });
+  const simulator = await openPlaytest(appPage, Array(20).fill(GOBLIN));
+  await simulator.getByRole('button', { name: 'Keep hand' }).click();
+  await simulator
+    .getByRole('button', { name: /^Next turn/i })
+    .first()
+    .click();
+
+  const turns = simulator.locator('.log-turn');
+  await expect(turns).toHaveCount(2);
+  await expect(turns.first().getByRole('heading')).toHaveText(/Turn 2/);
+  await expect(turns.first()).toContainText('Goblin Guide');
+  await expect(turns.last().getByRole('heading')).toHaveText('Turn 1');
+
+  await simulator.getByRole('button', { name: 'Clear', exact: true }).click();
+  await simulator
+    .getByRole('button', { name: /^Shuffle/ })
+    .first()
+    .click();
+  await expect(turns).toHaveCount(1);
+  await expect(turns.getByRole('heading')).toHaveText(/Turn 2/);
+});

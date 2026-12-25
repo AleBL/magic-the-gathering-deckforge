@@ -17,7 +17,12 @@ export interface LogEntry {
   timestamp: string;
   /** A life change: consecutive ones merge into one line from the run's start to its end. */
   life?: { from: number; to: number };
+  kind?: LogKind;
+  /** The turn that this entry begins. */
+  turn?: number;
 }
+
+export type LogKind = 'draw' | 'play' | 'cast' | 'shuffle' | 'grave' | 'tap' | 'undo' | 'hand';
 
 // Zone subsets derived from the canonical PlaytestZone so they never drift apart.
 export type PlaytestDragZone = PlaytestZone;

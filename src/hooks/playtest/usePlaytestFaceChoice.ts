@@ -26,11 +26,11 @@ export function usePlaytestFaceChoice(zones: PlaytestZones, logAction: LogAction
       // An instant or sorcery resolves and goes to the graveyard; it never stays on the table.
       if (inHand && isInstantOrSorcery(inHand.card)) {
         const cast = moveCard(playtestId, PlaytestZone.HAND, PlaytestZone.GRAVEYARD);
-        if (cast) logAction(t('playtest.castSpellLog', { name: playtestCardName(cast) }));
+        if (cast) logAction(t('playtest.castSpellLog', { name: playtestCardName(cast) }), { kind: 'cast' });
         return;
       }
       const moved = moveCard(playtestId, PlaytestZone.HAND, PlaytestZone.BATTLEFIELD);
-      if (moved) logAction(t('playtest.playedCardLog', { name: playtestCardName(moved) }));
+      if (moved) logAction(t('playtest.playedCardLog', { name: playtestCardName(moved) }), { kind: 'play' });
     },
     [hand, moveCard, logAction, t]
   );
@@ -49,7 +49,8 @@ export function usePlaytestFaceChoice(zones: PlaytestZones, logAction: LogAction
       // A modal card cast as its instant or sorcery face resolves into the graveyard.
       if (isInstantOrSorcery(playedCard)) {
         const cast = moveCard(pending.playtestId, PlaytestZone.HAND, PlaytestZone.GRAVEYARD);
-        if (cast) logAction(t('playtest.castSpellLog', { name: playedCard.printed_name || playedCard.name }));
+        if (cast)
+          logAction(t('playtest.castSpellLog', { name: playedCard.printed_name || playedCard.name }), { kind: 'cast' });
         return;
       }
       // Route battlefield entry through the same normalization every other
@@ -60,7 +61,7 @@ export function usePlaytestFaceChoice(zones: PlaytestZones, logAction: LogAction
       );
       setHand((previousHand) => previousHand.filter((item) => item.playtestId !== pending.playtestId));
       setBattlefield((previousBattlefield) => [...previousBattlefield, entering]);
-      logAction(t('playtest.playedCardLog', { name: playedCard.printed_name || playedCard.name }));
+      logAction(t('playtest.playedCardLog', { name: playedCard.printed_name || playedCard.name }), { kind: 'play' });
     },
     [pendingFaceChoice, hand, setHand, setBattlefield, moveCard, logAction, t]
   );

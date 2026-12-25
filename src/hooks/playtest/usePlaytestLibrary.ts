@@ -14,7 +14,7 @@ export function usePlaytestLibrary(zones: PlaytestZones, logAction: LogAction) {
       if (previousLibrary.length === 0) return previousLibrary;
       const nextCard = previousLibrary[0];
       setHand((previousHand) => [...previousHand, { ...nextCard, isFaceDown: false }]);
-      logAction(t('playtest.drewCardLog', { name: playtestCardName(nextCard) }));
+      logAction(t('playtest.drewCardLog', { name: playtestCardName(nextCard) }), { kind: 'draw' });
       return previousLibrary.slice(1);
     });
   }, [setLibrary, setHand, logAction, t]);
@@ -24,7 +24,7 @@ export function usePlaytestLibrary(zones: PlaytestZones, logAction: LogAction) {
     setLibrary((previousLibrary) => {
       if (previousLibrary.length === 0) return previousLibrary;
       const shuffled = shufflePlaytestCards(previousLibrary);
-      logAction(t('playtest.shuffleLibraryLog'));
+      logAction(t('playtest.shuffleLibraryLog'), { kind: 'shuffle' });
       return shuffled;
     });
   }, [setLibrary, logAction, t]);

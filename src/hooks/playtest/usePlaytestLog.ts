@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { LogEntry } from '../../types/Playtest';
 import { newId } from '../../utils/id';
 
-export type LogAction = (text: string) => void;
+export type LogAction = (text: string, mark?: Pick<LogEntry, 'kind' | 'turn'>) => void;
 /** Logs a life change; `describe` writes the line for a run from `from` to `to`. */
 export type LogLife = (from: number, to: number, describe: (from: number, to: number) => string) => void;
 
@@ -12,8 +12,8 @@ const nowLabel = (): string => new Date().toLocaleTimeString('en-GB', { hour: '2
 export function usePlaytestLog() {
   const [gameLog, setGameLog] = useState<LogEntry[]>([]);
 
-  const logAction = useCallback<LogAction>((text) => {
-    setGameLog((previousLog) => [...previousLog, { id: newId(), text, timestamp: nowLabel() }]);
+  const logAction = useCallback<LogAction>((text, mark) => {
+    setGameLog((previousLog) => [...previousLog, { id: newId(), text, timestamp: nowLabel(), ...mark }]);
   }, []);
 
   // Fifteen clicks on −1 used to write fifteen lines. A change right after another one extends
@@ -32,7 +32,7 @@ export function usePlaytestLog() {
   }, []);
 
   const resetLog = useCallback((text: string) => {
-    setGameLog([{ id: 'start', text, timestamp: nowLabel() }]);
+    setGameLog([{ id: 'start', text, timestamp: nowLabel(), kind: 'hand' }]);
   }, []);
 
   return { gameLog, setGameLog, logAction, logLife, resetLog };

@@ -27,7 +27,7 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
     setIsMulliganPhase(true);
     setSelectedToBottom(new Set());
     // The new hand is seven cards, but this mulligan keeps one fewer than the last.
-    logAction(t('playtest.mulliganLog', { cards: OPENING_HAND_SIZE - (mulligans + 1) }));
+    logAction(t('playtest.mulliganLog', { cards: OPENING_HAND_SIZE - (mulligans + 1) }), { kind: 'hand' });
   };
 
   const handleToggleCardSelection = (playtestId: string) => {
@@ -66,14 +66,14 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
     setHasKeptHand(true);
     setSelectedToBottom(new Set());
 
-    logAction(t('playtest.keptHandLog', { count: OPENING_HAND_SIZE - mulligans }));
+    logAction(t('playtest.keptHandLog', { count: OPENING_HAND_SIZE - mulligans }), { kind: 'hand' });
   };
 
   const handleKeepHand = () => {
     setIsMulliganPhase(false);
     setHasKeptHand(true);
     setSelectedToBottom(new Set());
-    logAction(t('playtest.keptHandLog', { count: OPENING_HAND_SIZE - mulligans }));
+    logAction(t('playtest.keptHandLog', { count: OPENING_HAND_SIZE - mulligans }), { kind: 'hand' });
   };
 
   return {

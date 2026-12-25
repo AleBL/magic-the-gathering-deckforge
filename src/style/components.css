@@ -3311,3 +3311,25 @@ html[data-visual-effects='off'] .life-starts {
   background: var(--color-gilt);
 }
 
+/* ─── The playtest's log by turn ─── */
+
+.log-turn {
+  @apply mb-3;
+}
+
+.log-turn > h5 {
+  @apply sticky top-0 z-10 flex items-baseline justify-between gap-2 border-b border-gilt/50 bg-surface-1 py-1.5 font-display text-base text-accent;
+}
+
+.log-turn small {
+  @apply font-sans text-xs text-fg-muted normal-case;
+}
+
+.log-turn li {
+  @apply flex items-start gap-2 py-1.5 font-book text-base leading-snug text-fg lining-nums;
+}
+
+.log-turn li > span {
+  @apply mt-0.5 shrink-0 text-sm text-fg-muted;
+}
+
