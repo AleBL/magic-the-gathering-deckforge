@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPencil } from 'react-icons/lu';
+import { LuChevronLeft, LuPencil } from 'react-icons/lu';
 import { useDeckStore } from '../../store/useDeckStore';
 import { Deck, DeckFormat } from '../../types/Deck';
 import { DeckFormatType, DeckZone } from '../../types/enums';
@@ -30,6 +30,7 @@ interface SavedDeckHeaderProps {
   compact?: boolean;
   /** What is wrong with the deck and what is missing from the collection, beside the art. */
   notices?: ReactNode;
+  onClose?: () => void;
 }
 
 /**
@@ -38,7 +39,7 @@ interface SavedDeckHeaderProps {
  * cards all change in the editor behind the one Edit button. A pencil that opened a name/format
  * dialog sat beside that button, two ways to "edit" one deck.
  */
-export function SavedDeckHeader({ deck, isValid, compact = false, notices }: SavedDeckHeaderProps) {
+export function SavedDeckHeader({ deck, isValid, compact = false, notices, onClose }: SavedDeckHeaderProps) {
   const { t } = useTranslation();
   const cover = compact ? undefined : resolveDeckCoverArt(deck);
   const size = requiredDeckSize(deck.format);
@@ -54,6 +55,12 @@ export function SavedDeckHeader({ deck, isValid, compact = false, notices }: Sav
       ) : null}
       {!compact && deck.cards.length > 0 ? <DeckFacts cards={deck.cards} /> : null}
       <div className="deck-header-id">
+        {onClose ? (
+          <button type="button" className="deck-back max-lg:hidden!" onClick={onClose}>
+            <LuChevronLeft aria-hidden="true" />
+            {t('common.decksTab')}
+          </button>
+        ) : null}
         <h3 className="deck-title deck-title-line min-w-0 break-words" title={deck.name}>
           {deck.name}
         </h3>

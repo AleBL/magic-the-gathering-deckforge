@@ -24,8 +24,7 @@ import {
   LuSquarePen,
   LuSwords,
   LuTag,
-  LuTrash2,
-  LuX
+  LuTrash2
 } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
@@ -41,12 +40,8 @@ import type { IconType } from 'react-icons';
 /** One shape for every action in the bar; only Edit, on a saved deck, is primary. */
 const BAR_BUTTON =
   'flex items-center justify-center gap-1.5 w-11 h-11 sm:w-8 sm:h-8 md:w-auto md:px-3 rounded-lg text-xs font-medium transition-colors duration-150 active:scale-[0.98]';
-/** An icon-only button at every width: a saved deck's close, beside the More menu. */
-const BAR_ICON =
-  'flex items-center justify-center w-11 h-11 sm:w-8 sm:h-8 rounded-lg text-xs font-medium transition-colors duration-150 active:scale-[0.98]';
 const BAR_PRIMARY = 'bg-primary text-on-primary hover:bg-primary-hover';
 const BAR_SECONDARY = 'bg-surface-1 border border-line-strong text-fg hover:bg-surface-2';
-const BAR_GHOST = 'text-fg-secondary hover:bg-surface-2 hover:text-fg';
 const MENU_ITEM =
   'w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer';
 
@@ -229,7 +224,6 @@ interface DeckActionBarProps {
   onPrintProxies?: () => void;
   /** Mostrado apenas quando há deck selecionado */
   onLoadDeckToEdit?: () => void;
-  onDeselectDeck?: () => void;
   /** The open deck's version history; it used to sit in the band above the panes. */
   onOpenHistory?: () => void;
   /** Hides or shows the contents page (the saved decks list) beside the open deck. */
@@ -248,7 +242,6 @@ function DeckActionBar({
   onPlaytest,
   onPrintProxies,
   onLoadDeckToEdit,
-  onDeselectDeck,
   onOpenHistory,
   onToggleDeckList,
   isDeckListShown = true,
@@ -411,7 +404,7 @@ function DeckActionBar({
     // Hidden below `sm`: the navbar's MobilePageMenu (visible at the same
     // breakpoint) owns every action here — playtest/print/export plus
     // edit/back-to-decks when a saved deck is selected.
-    <div className="hidden sm:flex flex-wrap gap-2 items-center">
+    <div className="hidden sm:flex flex-wrap gap-2 items-center" data-open-deck={selectedDeck ? '' : undefined}>
       {/* Playtest button — hidden below sm: the multi-zone simulator isn't
           usable on phone-width screens, so we don't expose an entry point there. */}
       {cards.length > 0 ? (
@@ -480,21 +473,6 @@ function DeckActionBar({
           />
         ) : null}
       </div>
-
-      {onDeselectDeck ? (
-        <div className="relative group/tooltip inline-flex items-center">
-          <button
-            type="button"
-            onClick={onDeselectDeck}
-            className={`${BAR_ICON} ${BAR_GHOST}`}
-            aria-label={t('deck.closeDeck')}
-            title={t('deck.closeDeck')}
-          >
-            <LuX className="text-sm shrink-0" />
-          </button>
-          <ActionTooltip label={t('deck.closeDeck')} />
-        </div>
-      ) : null}
     </div>
   );
 }

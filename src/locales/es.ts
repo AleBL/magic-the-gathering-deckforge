@@ -311,7 +311,6 @@ const es = {
       cardCount_one: '{{count}} carta',
       cardCount_other: '{{count}} cartas',
       noDeckOpen: 'Ningún mazo abierto',
-      closeDeck: 'Cerrar mazo',
       showAddedCard: 'Mostrar la carta añadida',
       manageDeck: 'Gestionar',
       printFilters: {

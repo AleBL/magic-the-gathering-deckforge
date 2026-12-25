@@ -308,7 +308,6 @@ const en = {
       cardCount_one: '{{count}} card',
       cardCount_other: '{{count}} cards',
       noDeckOpen: 'No deck open',
-      closeDeck: 'Close deck',
       showAddedCard: 'Show the card just added',
       manageDeck: 'Manage',
       printFilters: {

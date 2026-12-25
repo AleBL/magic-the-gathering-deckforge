@@ -599,6 +599,11 @@
   .deck-preview-section:has(.deck-header-art) {
     --head-h: 262px;
 
+    /* The way back to the decks stands over the title. */
+    @media (min-width: 1024px) {
+      --head-h: 286px;
+    }
+
     .deck-header-id .deck-notices {
       @apply mt-2 mb-0 flex-col gap-0 border-b-0 pb-0;
       container-type: normal;
@@ -1092,4 +1097,45 @@ html[data-visual-effects='off'] .deck-box-art-image {
 
 [data-stuck] .cover-air {
   display: none;
+}
+
+/* ─── Closing the open deck, and its actions ─── */
+
+[data-open-deck] button:not([role='menuitem']) {
+  @apply font-semibold;
+}
+
+@media (min-width: 1280px) {
+  [data-open-deck] > div > button,
+  [data-open-deck] > div > div > button {
+    @apply h-10 px-3.5 text-[length:calc(15px*var(--text-k,1))];
+  }
+
+  [data-open-deck] > div > button svg,
+  [data-open-deck] > div > div > button svg {
+    @apply text-base;
+  }
+
+  .panel-header-controls .segmented-option {
+    @apply text-[length:calc(15px*var(--text-k,1))];
+  }
+}
+
+.deck-back {
+  @apply -mt-1.5 -ml-1.5 mb-1 inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md bg-surface-1/85 px-1.5 text-base font-semibold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+[data-stuck] .deck-back {
+  @apply mt-0 mb-0 mr-2;
+}
+
+[data-stuck] .deck-header-id:has(.deck-back) {
+  @apply flex items-center;
+}
+
+/* The figures under the title keep to one line: wrapped, they pushed the buttons over the tabs. */
+@media (min-width: 1280px) {
+  .deck-preview-section:has(.deck-header-art) .deck-header-meta {
+    @apply w-max flex-nowrap whitespace-nowrap;
+  }
 }

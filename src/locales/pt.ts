@@ -311,7 +311,6 @@ const pt = {
       cardCount_one: '{{count}} carta',
       cardCount_other: '{{count}} cartas',
       noDeckOpen: 'Nenhum deck aberto',
-      closeDeck: 'Fechar deck',
       showAddedCard: 'Mostrar a carta adicionada',
       manageDeck: 'Gerenciar',
       printFilters: {

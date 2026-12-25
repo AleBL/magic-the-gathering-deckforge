@@ -353,6 +353,7 @@ function DeckPreview({
             isValid={validation.isValid}
             compact={isFolded}
             notices={<DeckNotices slot="header" {...notices} />}
+            onClose={onDeselectDeck}
           />
         ) : (
           <WorkingDeckHeader
@@ -398,7 +399,6 @@ function DeckPreview({
                 ? {
                     selectedDeck,
                     onLoadDeckToEdit: handleLoadSelectedDeckToEdit,
-                    onDeselectDeck,
                     onToggleDeckList,
                     isDeckListShown
                   }
