@@ -197,7 +197,15 @@ describe('profile backup', () => {
         collection: [],
         deckVersions: [],
         matches: [
-          { id: 'm1', deckId: 'old-id', result: 'win', opponent: 'Mono-red', onPlay: true, playedAt: '2026-01-02' }
+          {
+            id: 'm1',
+            deckId: 'old-id',
+            result: 'win',
+            opponent: 'Mono-red, Elves',
+            opponents: ['Mono-red', 'Elves'],
+            onPlay: true,
+            playedAt: '2026-01-02'
+          }
         ],
         settings: {}
       });
@@ -207,7 +215,7 @@ describe('profile backup', () => {
       const [deck] = [...tables.decks.values()];
       const [match] = [...tables.matches.values()];
       expect(match.deckId).toBe(deck.id);
-      expect(match.opponent).toBe('Mono-red');
+      expect(match.opponents).toEqual(['Mono-red', 'Elves']);
     });
 
     // The database repairs suffixed card ids once, on upgrade. A backup taken before that

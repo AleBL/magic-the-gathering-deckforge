@@ -35,6 +35,8 @@ export interface MatchRecord {
   result: MatchResult;
   /** What the opponent played, as the user names it ("Mono-red", "Azorius control"). */
   opponent: string;
+  /** Everyone faced, one name per seat; absent on games logged before tables were. */
+  opponents?: string[];
   /** Whether this deck went first. */
   onPlay: boolean;
   notes?: string;

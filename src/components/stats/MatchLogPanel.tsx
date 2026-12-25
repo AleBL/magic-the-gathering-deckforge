@@ -5,10 +5,10 @@ import { LuMinus, LuPencil, LuTrash2, LuTrophy, LuX } from 'react-icons/lu';
 import { db } from '../../db/database';
 import { MatchRecord, MatchResult } from '../../types/Deck';
 import { newId } from '../../utils/id';
-import { matchSummary, matchupTable } from '../../utils/matchStats';
+import { bySeats, matchSummary, matchupTable, opponentsOf } from '../../utils/matchStats';
 import { logger } from '../../utils/logger';
 import { dispatchToast } from '../../utils/toastHelper';
-import { SegmentedControl } from '../ui/SegmentedControl';
+import { OpponentFields } from './OpponentFields';
 
 interface MatchLogPanelProps {
   deckId: string;
@@ -36,14 +36,15 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
     [deckId],
     [] as MatchRecord[]
   );
-  const [opponent, setOpponent] = useState('');
-  const [onPlay, setOnPlay] = useState(true);
+  const [opponents, setOpponents] = useState<string[]>([]);
+  const [isOnPlay, setIsOnPlay] = useState(true);
   const [notes, setNotes] = useState('');
   const [isNoting, setIsNoting] = useState(false);
   const [justLogged, setJustLogged] = useState<string | null>(null);
 
   const summary = matchSummary(matches);
   const matchups = matchupTable(matches);
+  const tables = bySeats(matches);
   const knownOpponents = matchups.map((row) => row.opponent).filter(Boolean);
 
   const logGame = async (result: MatchResult) => {
@@ -51,8 +52,9 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
       id: newId(),
       deckId,
       result,
-      opponent: opponent.trim(),
-      onPlay,
+      opponent: opponents.join(', '),
+      opponents,
+      onPlay: isOnPlay,
       notes: notes.trim() || undefined,
       playedAt: new Date().toISOString()
     };
@@ -83,6 +85,25 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
       <h3 className="rule-heading font-display">{t('matchLog.title')}</h3>
 
       <div className="match-form">
+        <OpponentFields
+          opponents={opponents}
+          known={knownOpponents}
+          isOnPlay={isOnPlay}
+          onChange={setOpponents}
+          onPlayChange={setIsOnPlay}
+        />
+        {isNoting ? (
+          <label className="match-field">
+            <span>{t('matchLog.notes')}</span>
+            {/* eslint-disable-next-line jsx-a11y/no-autofocus -- opened by the press right before it */}
+            <input autoFocus value={notes} onChange={(event) => setNotes(event.target.value)} />
+          </label>
+        ) : (
+          <button type="button" className="match-note-button" onClick={() => setIsNoting(true)}>
+            <LuPencil aria-hidden="true" />
+            {t('matchLog.addNote')}
+          </button>
+        )}
         <div className="match-buttons" role="group" aria-label={t('matchLog.result')}>
           {RESULTS.map(({ value, icon, label }) => (
             <button
@@ -98,44 +119,6 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
           ))}
         </div>
         <p className="match-hint">{t('matchLog.logHint')}</p>
-        <label className="match-field">
-          <span>{t('matchLog.opponentDeck')}</span>
-          <input
-            value={opponent}
-            onChange={(event) => setOpponent(event.target.value)}
-            list={`opponents-${deckId}`}
-            placeholder={t('matchLog.opponentPlaceholder')}
-          />
-          <datalist id={`opponents-${deckId}`}>
-            {knownOpponents.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
-        </label>
-        <div className="match-field">
-          <span>{t('matchLog.whoStarted')}</span>
-          <SegmentedControl
-            ariaLabel={t('matchLog.whoStarted')}
-            value={onPlay ? 'me' : 'them'}
-            onChange={(value) => setOnPlay(value === 'me')}
-            options={[
-              { value: 'me', label: t('matchLog.iStarted') },
-              { value: 'them', label: t('matchLog.opponent') }
-            ]}
-          />
-        </div>
-        {isNoting ? (
-          <label className="match-field">
-            <span>{t('matchLog.notes')}</span>
-            {/* eslint-disable-next-line jsx-a11y/no-autofocus -- opened by the press right before it */}
-            <input autoFocus value={notes} onChange={(event) => setNotes(event.target.value)} />
-          </label>
-        ) : (
-          <button type="button" className="match-note-button" onClick={() => setIsNoting(true)}>
-            <LuPencil aria-hidden="true" />
-            {t('matchLog.addNote')}
-          </button>
-        )}
       </div>
 
       {matches.length === 0 ? (
@@ -184,6 +167,22 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
             ))}
           </dl>
 
+          {tables.some(({ seats }) => seats > 2) ? (
+            <ul className="match-tables" aria-label={t('matchLog.byTable')}>
+              {tables.map(({ seats, winRate, games }) => (
+                <li key={seats}>
+                  <span>{seats === 2 ? t('matchLog.oneOnOne') : t('matchLog.tableOf', { seats })}</span>
+                  <span className="match-meter" aria-hidden="true">
+                    <span style={{ width: `${(winRate ?? 0) * 100}%` }} />
+                    <i style={{ left: `${100 / seats}%` }} />
+                  </span>
+                  <strong>{percent(winRate) || t('matchLog.onlyDraws')}</strong>
+                  <small>{t('matchLog.tableNote', { count: games, share: Math.round(100 / seats) })}</small>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
           <table className="w-full text-sm">
             <caption className="mb-1 text-left text-xs text-fg-muted">{t('matchLog.byMatchup')}</caption>
             <thead>
@@ -209,6 +208,11 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
               <li key={match.id} className="flex items-center gap-3 border-t border-line pt-1">
                 <span className="w-16 shrink-0 text-fg">{t(`matchLog.results.${match.result}`)}</span>
                 <span className="min-w-0 flex-1 truncate text-fg-secondary">
+                  {opponentsOf(match).length > 1 ? (
+                    <span className="match-seats">
+                      {t('matchLog.tableOf', { seats: opponentsOf(match).length + 1 })}
+                    </span>
+                  ) : null}
                   {match.opponent || t('matchLog.unknownOpponent')}
                   {match.notes ? <span className="ml-2 text-fg-muted">{match.notes}</span> : null}
                 </span>

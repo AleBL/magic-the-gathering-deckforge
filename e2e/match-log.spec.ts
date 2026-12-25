@@ -13,9 +13,8 @@ test.describe('match log', () => {
     await appPage.getByRole('button', { name: 'Games', exact: true }).click();
 
     await expect(appPage.getByText(/No games logged yet/)).toBeVisible();
-    await appPage.getByLabel('Opponent’s deck').fill('Mono-red');
+    await appPage.getByLabel('Against whom?').fill('Mono-red');
     await appPage.getByRole('button', { name: 'I won' }).click();
-    await appPage.getByLabel('Opponent’s deck').fill('mono-red');
     await appPage.getByRole('button', { name: 'I lost' }).click();
 
     const table = appPage.getByRole('table', { name: 'By matchup' });
@@ -46,5 +45,35 @@ test.describe('match log', () => {
     await appPage.getByRole('tab', { name: /^Analysis$/ }).click();
     await appPage.getByRole('button', { name: 'Games', exact: true }).click();
     await expect(appPage.getByRole('table', { name: 'By matchup' })).toBeVisible();
+  });
+
+  test('a game against several opponents counts for each of them', async ({ appPage }) => {
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'My decks' }).click();
+    await seedDecks(appPage, ['Burn']);
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My decks' }).click();
+    await appPage.getByText('Burn', { exact: true }).first().click();
+    await appPage.getByRole('tab', { name: /^Analysis$/ }).click();
+    await appPage.getByRole('button', { name: 'Games', exact: true }).click();
+
+    const field = appPage.getByLabel('Against whom?');
+    for (const name of ['Elves', 'Control', 'Zombies', 'Slip']) {
+      await field.fill(name);
+      await field.press('Enter');
+    }
+    await appPage.getByRole('button', { name: 'Remove Slip' }).click();
+    await expect(appPage.getByText('Table of 4')).toBeVisible();
+    await appPage.getByRole('button', { name: 'I won' }).click();
+
+    const rows = appPage.getByRole('table', { name: 'By matchup' }).locator('tbody tr');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.filter({ hasText: 'Zombies' })).toContainText('100%');
+    await expect(appPage.getByRole('list', { name: 'By table size' })).toContainText('1 game, 25% expected');
+
+    // Decks faced before come back with one press.
+    await appPage.getByRole('button', { name: 'Remove Elves' }).click();
+    await appPage.getByRole('button', { name: 'Elves', exact: true }).click();
+    await expect(appPage.getByRole('button', { name: 'Remove Elves' })).toBeVisible();
   });
 });
