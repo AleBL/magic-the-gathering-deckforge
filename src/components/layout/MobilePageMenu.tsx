@@ -4,16 +4,20 @@ import {
   LuDices,
   LuFileInput,
   LuFileOutput,
+  LuGitCompareArrows,
   LuHistory,
+  LuImage,
   LuLayers,
   LuCheck,
   LuCopy,
+  LuCopyPlus,
   LuMenu,
   LuPlus,
   LuPrinter,
   LuSave,
   LuSquarePen,
   LuSwords,
+  LuTag,
   LuWandSparkles
 } from 'react-icons/lu';
 import { PendingAction, useDeckStore } from '../../store/useDeckStore';
@@ -78,6 +82,23 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
     items = [
       { key: 'edit', label: t('common.edit'), icon: <LuSquarePen />, action: 'edit-selected-deck', group: 'deck' },
       { key: 'history', label: t('deck.versionHistory'), icon: <LuHistory />, action: 'open-history', group: 'deck' },
+      { key: 'cover', label: t('deck.setCover'), icon: <LuImage />, action: 'cover-selected-deck', group: 'deck' },
+      { key: 'tags', label: t('deckTags.edit'), icon: <LuTag />, action: 'tag-selected-deck', group: 'deck' },
+      {
+        key: 'duplicate',
+        label: t('deck.duplicateDeck'),
+        icon: <LuCopyPlus />,
+        action: 'duplicate-selected-deck',
+        group: 'deck'
+      },
+      {
+        key: 'compare',
+        label: t('deckCompare.compareWith'),
+        icon: <LuGitCompareArrows />,
+        action: 'compare-selected-deck',
+        group: 'deck',
+        disabled: savedDeckCount < 2
+      },
       {
         key: 'playtest',
         label: t('playtest.playtest'),

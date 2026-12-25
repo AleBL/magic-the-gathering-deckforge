@@ -23,3 +23,23 @@ test.describe('deck comparison', () => {
     await expect(dialog).toBeHidden();
   });
 });
+
+// The toolbar with these actions is hidden on a phone, and its menu left six of them out.
+test('a phone reaches the open deck’s other actions from the page menu', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My decks' }).click();
+  await seedDecks(appPage, ['Burn', 'Burn Budget']);
+  await appPage.reload();
+  await appPage.getByRole('button', { name: 'My decks' }).click();
+  await appPage.getByText('Burn', { exact: true }).first().click();
+
+  await appPage.getByRole('button', { name: 'Page actions' }).click();
+  for (const name of ['Set cover', 'Edit tags', 'Duplicate deck']) {
+    await expect(appPage.getByRole('button', { name, exact: true })).toBeVisible();
+  }
+  await appPage.getByRole('button', { name: 'Compare with…', exact: true }).click();
+  const dialog = appPage.getByRole('dialog', { name: 'Compare decks' });
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((box) => box.scrollWidth <= box.clientWidth)).toBe(true);
+});
