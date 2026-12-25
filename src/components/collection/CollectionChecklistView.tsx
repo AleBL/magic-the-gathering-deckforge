@@ -6,6 +6,7 @@ import { CollectionEntry } from '../../types/Collection';
 import { Card } from '../../types/Card';
 import { incrementOwned, toggleWishlist } from '../../services/collectionService';
 import { fetchSetCards } from '../../services/setChecklist';
+import { artView, cardArtCrop } from '../../utils/deckCover';
 
 interface CollectionChecklistViewProps {
   /** The rows on screen while no set is chosen. */
@@ -132,6 +133,11 @@ export function CollectionChecklistView({
                 <LuCheck className="text-sm" aria-hidden="true" />
               </button>
 
+              <span className="checklist-art" data-owned={row.quantity > 0 || undefined} aria-hidden="true">
+                {cardArtCrop(row.card) ? (
+                  <img src={cardArtCrop(row.card)} alt="" loading="lazy" style={artView(row.card)} />
+                ) : null}
+              </span>
               {setCode ? (
                 <span className="w-10 shrink-0 text-xs tabular-nums text-fg-muted">
                   {row.card.collector_number ? `#${row.card.collector_number}` : ''}
