@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuStar } from 'react-icons/lu';
+import { Card } from '../../types/Card';
 import { DeckStatistics } from '../../utils/deckStatistics';
 import { planBudgetCuts } from '../../utils/budgetPlanner';
 import { STORAGE_KEYS } from '../../constants/storage';
@@ -11,28 +12,32 @@ import { formatNumber, formatPrice } from '../../utils/numberFormat';
 
 interface BudgetEstimatorPanelProps {
   stats: DeckStatistics;
+  cards: Card[];
 }
+
+/** The cuts named one by one; a deck far over its target would list most of itself. */
+const CUTS_SHOWN = 6;
 
 const BUDGET_TARGET_KEY = STORAGE_KEYS.budgetTarget;
 
-export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
+export function BudgetEstimatorPanel({ stats, cards }: BudgetEstimatorPanelProps) {
   const { t } = useTranslation();
 
-  const chartData = useMemo(
+  const copies = useMemo(
     () =>
-      stats.mostExpensiveCards.map((card) => ({
+      cards.map((card) => ({
         id: card.id,
         name: card.printed_name || card.name,
         price: parseFloat(card.prices?.usd || '0')
       })),
-    [stats.mostExpensiveCards]
+    [cards]
   );
 
   const [budgetTarget, setBudgetTarget] = useState<string>(() => localStorage.getItem(BUDGET_TARGET_KEY) || '');
   const targetNum = parseFloat(budgetTarget) || 0;
   const plan = useMemo(
-    () => planBudgetCuts(chartData, stats.totalUsdPrice, targetNum),
-    [chartData, stats.totalUsdPrice, targetNum]
+    () => planBudgetCuts(copies, stats.totalUsdPrice, targetNum),
+    [copies, stats.totalUsdPrice, targetNum]
   );
 
   const handleTargetChange = (value: string) => {
@@ -81,22 +86,29 @@ export function BudgetEstimatorPanel({ stats }: BudgetEstimatorPanelProps) {
               </span>
               <span className="text-xs font-semibold text-fg-muted block">{t('stats.cutSuggestions')}</span>
               <ul className="space-y-1">
-                {plan.cuts.map((card) => (
+                {plan.cuts.slice(0, CUTS_SHOWN).map((card) => (
                   <li key={card.id} className="flex items-center justify-between gap-2 text-xs">
-                    <span className="truncate text-fg-secondary">{card.name}</span>
+                    <span className="truncate text-fg-secondary">
+                      {card.copies}× {card.name}
+                    </span>
                     <span className="tabular-nums font-semibold text-danger shrink-0">
-                      −{formatPrice(card.price, 'usd')}
+                      −{formatPrice(card.price * card.copies, 'usd')}
                     </span>
                   </li>
                 ))}
               </ul>
+              {plan.cuts.length > CUTS_SHOWN ? (
+                <span className="block text-xs text-fg-muted">
+                  {t('deck.versionSummaryMore', { count: plan.cuts.length - CUTS_SHOWN })}
+                </span>
+              ) : null}
             </div>
           ) : (
             <span className="text-xs font-semibold text-success">{t('stats.withinBudget')}</span>
           ))}
       </div>
 
-      {chartData.length > 0 ? (
+      {stats.mostExpensiveCards.length > 0 ? (
         <div className="space-y-1.5">
           <span className="text-xs font-semibold text-fg-muted flex items-center gap-1">
             <LuStar className="text-warning" />

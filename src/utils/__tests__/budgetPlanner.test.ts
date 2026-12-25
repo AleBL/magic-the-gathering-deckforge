@@ -36,4 +36,9 @@ describe('planBudgetCuts', () => {
     const plan = planBudgetCuts(unsorted, 16, 5); // over by 11 -> Pricey(12) covers it
     expect(plan.cuts.map((c) => c.id)).toEqual(['pricey']);
   });
+
+  it('cuts only the copies it takes', () => {
+    const playset = Array.from({ length: 4 }, () => ({ id: 'k', name: 'K', price: 10 }));
+    expect(planBudgetCuts(playset, 40, 15).cuts).toEqual([{ id: 'k', name: 'K', price: 10, copies: 3 }]);
+  });
 });

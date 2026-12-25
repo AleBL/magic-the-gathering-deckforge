@@ -141,7 +141,7 @@ function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredC
       ) : null}
       {chapter === 'cost' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-10">
-          <BudgetEstimatorPanel stats={stats} />
+          <BudgetEstimatorPanel stats={stats} cards={currentDeck} />
           <RarityCost cards={currentDeck} />
         </div>
       ) : null}
