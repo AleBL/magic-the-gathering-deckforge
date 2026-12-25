@@ -1,6 +1,6 @@
 import { SetStateAction, useCallback, useLayoutEffect, useState } from 'react';
 
-import { transitionTo } from '../utils/travel';
+import { revealFrom } from '../utils/travel';
 import { STORAGE_KEYS, readStoredPreference } from '../constants/storage';
 
 export default function useDarkMode() {
@@ -22,7 +22,7 @@ export default function useDarkMode() {
     localStorage.setItem(STORAGE_KEYS.darkMode, isDarkMode.toString());
   }, [isDarkMode]);
 
-  const change = useCallback((next: SetStateAction<boolean>) => transitionTo('theme', () => setIsDarkMode(next)), []);
+  const change = useCallback((next: SetStateAction<boolean>) => revealFrom(() => setIsDarkMode(next)), []);
 
   return [isDarkMode, change] as const;
 }

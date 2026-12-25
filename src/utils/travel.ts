@@ -32,6 +32,28 @@ export function transitionTo(scope: string, change: () => void, settle?: () => P
   return transition;
 }
 
+/** The page takes no press while a transition runs: one ends the effect, so the next lands. */
+function endAtPress(transition: ViewTransition | undefined) {
+  if (!transition) return;
+  const skip = () => transition.skipTransition();
+  window.addEventListener('pointerdown', skip, { once: true });
+  void transition.finished.finally(() => window.removeEventListener('pointerdown', skip));
+}
+
+/** The theme spreads as a circle from the switch that was pressed, or from the page's corner. */
+export function revealFrom(change: () => void) {
+  const pressed = document.activeElement;
+  const box = pressed instanceof HTMLElement && pressed !== document.body ? pressed.getBoundingClientRect() : null;
+  const x = box ? box.left + box.width / 2 : window.innerWidth;
+  const y = box ? box.top + box.height / 2 : 0;
+  const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  const { style } = document.documentElement;
+  style.setProperty('--reveal-x', `${x}px`);
+  style.setProperty('--reveal-y', `${y}px`);
+  style.setProperty('--reveal-r', `${reach}px`);
+  endAtPress(transitionTo('theme', change));
+}
+
 /** Opens a card's sheet from the card that was clicked: its picture grows into the sheet's. */
 export function growInto(source: HTMLElement, open: () => void) {
   const picture = source.querySelector<HTMLElement>('img') ?? source;
@@ -83,11 +105,7 @@ export function growCover(deckId: string, open: () => void) {
       ]);
     }
   );
-  // The page takes no press while the cover grows: one ends the effect, so the next lands.
-  if (!transition) return;
-  const skip = () => transition.skipTransition();
-  window.addEventListener('pointerdown', skip, { once: true });
-  void transition.finished.finally(() => window.removeEventListener('pointerdown', skip));
+  endAtPress(transition);
 }
 
 /** Runs a card's move so the browser slides it from where it was to where it lands. */
