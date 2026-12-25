@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { LuTrash2 } from 'react-icons/lu';
+import { LuMinus, LuPencil, LuTrash2, LuTrophy, LuX } from 'react-icons/lu';
 import { db } from '../../db/database';
 import { MatchRecord, MatchResult } from '../../types/Deck';
 import { newId } from '../../utils/id';
@@ -14,7 +14,14 @@ interface MatchLogPanelProps {
   deckId: string;
 }
 
-const RESULTS: MatchResult[] = ['win', 'loss', 'draw'];
+const RESULTS: { value: MatchResult; icon: ReactNode; label: string }[] = [
+  { value: 'win', icon: <LuTrophy aria-hidden="true" />, label: 'matchLog.logWin' },
+  { value: 'loss', icon: <LuX aria-hidden="true" />, label: 'matchLog.logLoss' },
+  { value: 'draw', icon: <LuMinus aria-hidden="true" />, label: 'matchLog.logDraw' }
+];
+const RESULT_ICON = Object.fromEntries(RESULTS.map(({ value, icon }) => [value, icon]));
+/** The run of seals over the table: enough to read a trend, in one line on a phone. */
+const SEALS_SHOWN = 12;
 
 const percent = (rate: number | null) => (rate === null ? '' : `${Math.round(rate * 100)}%`);
 
@@ -29,16 +36,17 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
     [deckId],
     [] as MatchRecord[]
   );
-  const [result, setResult] = useState<MatchResult>('win');
   const [opponent, setOpponent] = useState('');
   const [onPlay, setOnPlay] = useState(true);
   const [notes, setNotes] = useState('');
+  const [isNoting, setIsNoting] = useState(false);
+  const [justLogged, setJustLogged] = useState<string | null>(null);
 
   const summary = matchSummary(matches);
   const matchups = matchupTable(matches);
   const knownOpponents = matchups.map((row) => row.opponent).filter(Boolean);
 
-  const logGame = async () => {
+  const logGame = async (result: MatchResult) => {
     const record: MatchRecord = {
       id: newId(),
       deckId,
@@ -51,6 +59,12 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
     try {
       await db.matches.put(record);
       setNotes('');
+      setIsNoting(false);
+      setJustLogged(record.id);
+      dispatchToast(t('matchLog.logged', { result: t(`matchLog.results.${result}`) }), 'success', {
+        label: t('common.undo'),
+        onClick: () => void db.matches.delete(record.id)
+      });
     } catch (error) {
       logger.error('Failed to log the game:', error);
     }
@@ -68,34 +82,22 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
     <section className="min-w-0 space-y-4">
       <h3 className="rule-heading font-display">{t('matchLog.title')}</h3>
 
-      <form
-        className="match-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void logGame();
-        }}
-      >
-        <div className="match-field">
-          <span>{t('matchLog.result')}</span>
-          <SegmentedControl
-            ariaLabel={t('matchLog.result')}
-            value={result}
-            onChange={setResult}
-            options={RESULTS.map((value) => ({ value, label: t(`matchLog.results.${value}`) }))}
-          />
+      <div className="match-form">
+        <div className="match-buttons" role="group" aria-label={t('matchLog.result')}>
+          {RESULTS.map(({ value, icon, label }) => (
+            <button
+              key={value}
+              type="button"
+              className="match-button"
+              data-result={value}
+              onClick={() => void logGame(value)}
+            >
+              {icon}
+              {t(label)}
+            </button>
+          ))}
         </div>
-        <div className="match-field">
-          <span>{t('matchLog.whoStarted')}</span>
-          <SegmentedControl
-            ariaLabel={t('matchLog.whoStarted')}
-            value={onPlay ? 'me' : 'them'}
-            onChange={(value) => setOnPlay(value === 'me')}
-            options={[
-              { value: 'me', label: t('matchLog.iStarted') },
-              { value: 'them', label: t('matchLog.opponent') }
-            ]}
-          />
-        </div>
+        <p className="match-hint">{t('matchLog.logHint')}</p>
         <label className="match-field">
           <span>{t('matchLog.opponentDeck')}</span>
           <input
@@ -110,19 +112,54 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
             ))}
           </datalist>
         </label>
-        <label className="match-field">
-          <span>{t('matchLog.notes')}</span>
-          <input value={notes} onChange={(event) => setNotes(event.target.value)} />
-        </label>
-        <button type="submit" className="primary-button justify-self-start">
-          {t('matchLog.logGame')}
-        </button>
-      </form>
+        <div className="match-field">
+          <span>{t('matchLog.whoStarted')}</span>
+          <SegmentedControl
+            ariaLabel={t('matchLog.whoStarted')}
+            value={onPlay ? 'me' : 'them'}
+            onChange={(value) => setOnPlay(value === 'me')}
+            options={[
+              { value: 'me', label: t('matchLog.iStarted') },
+              { value: 'them', label: t('matchLog.opponent') }
+            ]}
+          />
+        </div>
+        {isNoting ? (
+          <label className="match-field">
+            <span>{t('matchLog.notes')}</span>
+            {/* eslint-disable-next-line jsx-a11y/no-autofocus -- opened by the press right before it */}
+            <input autoFocus value={notes} onChange={(event) => setNotes(event.target.value)} />
+          </label>
+        ) : (
+          <button type="button" className="match-note-button" onClick={() => setIsNoting(true)}>
+            <LuPencil aria-hidden="true" />
+            {t('matchLog.addNote')}
+          </button>
+        )}
+      </div>
 
       {matches.length === 0 ? (
         <p className="text-sm text-fg-muted">{t('matchLog.empty')}</p>
       ) : (
         <>
+          <ol className="match-seals" aria-label={t('matchLog.streak')}>
+            {matches
+              .slice(0, SEALS_SHOWN)
+              .reverse()
+              .map((match) => (
+                <li
+                  key={match.id}
+                  className="match-seal"
+                  data-result={match.result}
+                  data-new={match.id === justLogged || undefined}
+                  title={`${t(`matchLog.results.${match.result}`)}: ${match.opponent || t('matchLog.unknownOpponent')}`}
+                >
+                  {RESULT_ICON[match.result]}
+                  <span className="sr-only">{t(`matchLog.results.${match.result}`)}</span>
+                </li>
+              ))}
+          </ol>
+
           <dl className="grid grid-cols-3 gap-3 text-sm">
             {(
               [

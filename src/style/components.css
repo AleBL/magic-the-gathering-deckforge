@@ -2272,8 +2272,9 @@ html[data-visual-effects='off'] .sample-hand > li {
   @apply mb-1.5 block text-sm font-semibold text-fg-secondary;
 }
 
-/* Logging a game: two choices, two fields, one action, in two columns where the page has room. */
+/* Logging a game: one press on its result; who started and the notes fill the columns below. */
 .match-form {
+  container-type: inline-size;
   @apply grid gap-x-4 gap-y-3;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
 }
@@ -2286,8 +2287,56 @@ html[data-visual-effects='off'] .sample-hand > li {
   @apply h-10 rounded-lg border border-line-strong bg-surface-1 px-2.5 text-base text-fg placeholder:text-fg-muted max-sm:h-11;
 }
 
-.match-form > button {
-  @apply self-end;
+.match-buttons {
+  @apply col-span-full grid grid-cols-3 gap-2;
+}
+
+.match-button {
+  @apply flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface-1 px-2 font-semibold text-fg outline-none transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-focus;
+  --seal: var(--color-fg-muted);
+}
+
+@container (max-width: 24rem) {
+  .match-button {
+    @apply min-h-16 flex-col gap-1 text-sm;
+  }
+}
+
+.match-button svg {
+  @apply shrink-0 text-lg;
+  color: var(--seal);
+}
+
+[data-result='win'] {
+  --seal: var(--color-success);
+}
+[data-result='loss'] {
+  --seal: var(--color-danger);
+}
+[data-result='draw'] {
+  --seal: var(--color-fg-muted);
+}
+
+.match-button:hover {
+  border-color: var(--seal);
+}
+
+.match-hint {
+  @apply col-span-full text-sm text-fg-muted;
+}
+
+.match-note-button {
+  @apply inline-flex min-h-11 cursor-pointer items-center gap-2 self-end justify-self-start rounded-lg px-2 text-sm font-medium text-accent underline underline-offset-4 outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+.match-seals {
+  @apply flex flex-wrap gap-1.5;
+}
+
+.match-seal {
+  @apply grid size-8 place-items-center rounded-full text-surface-1;
+  background: var(--seal);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--seal) 70%, black);
 }
 
 /* The paper a deck row stands on, for what must read over its art (deck-art.css). */

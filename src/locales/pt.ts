@@ -920,6 +920,13 @@ const pt = {
       all: 'Todos'
     },
     matchLog: {
+      addNote: 'Anotar algo',
+      streak: 'Últimas partidas, da mais antiga para a mais nova',
+      logged: 'Partida registrada: {{result}}',
+      logHint: 'Um toque registra a partida com o oponente e quem começou escolhidos abaixo.',
+      logDraw: 'Empatamos',
+      logLoss: 'Perdi',
+      logWin: 'Venci',
       noneYet: 'Nenhuma ainda',
       opponentDeck: 'Deck do oponente',
       iStarted: 'Eu',
@@ -930,7 +937,6 @@ const pt = {
       opponent: 'Oponente',
       opponentPlaceholder: 'ex. controle Azorius',
       notes: 'Notas',
-      logGame: 'Registrar partida',
       empty: 'Nenhuma partida ainda. Registre cada uma para ver a taxa de vitória por confronto',
       overall: 'Taxa de vitória',
       onPlayRate: 'Quando comecei',

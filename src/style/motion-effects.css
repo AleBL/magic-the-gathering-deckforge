@@ -541,3 +541,19 @@ html[data-visual-effects='off'] .deck-book > .deck-box-cover {
     transform: none;
   }
 }
+
+/* The seal of the game just logged is pressed onto the page. */
+.match-seal[data-new] {
+  animation: sealPress 420ms var(--ease-out) both;
+}
+
+@keyframes sealPress {
+  from {
+    opacity: 0;
+    transform: scale(2.1) rotate(-18deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.93) rotate(2deg);
+  }
+}

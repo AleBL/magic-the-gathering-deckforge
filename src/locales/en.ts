@@ -914,6 +914,13 @@ const en = {
       all: 'All'
     },
     matchLog: {
+      addNote: 'Add a note',
+      streak: 'Latest games, oldest first',
+      logged: 'Game logged: {{result}}',
+      logHint: 'One press logs the game, with the opponent and the first player chosen below.',
+      logDraw: 'We drew',
+      logLoss: 'I lost',
+      logWin: 'I won',
       noneYet: 'None yet',
       opponentDeck: 'Opponent’s deck',
       iStarted: 'Me',
@@ -924,7 +931,6 @@ const en = {
       opponent: 'Opponent',
       opponentPlaceholder: 'e.g. Azorius control',
       notes: 'Notes',
-      logGame: 'Log game',
       empty: 'No games logged yet. Log each game to see the win rate by matchup',
       overall: 'Win rate',
       onPlayRate: 'When I started',
