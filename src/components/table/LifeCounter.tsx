@@ -350,7 +350,9 @@ function LifeCounter({ onClose }: LifeCounterProps) {
 
   const decks = useLiveQuery(() => db.decks.orderBy('createdAt').reverse().toArray(), []) ?? [];
 
+  const [gameNumber, setGameNumber] = useState(0);
   const restart = (playerCount: number, startingLife: number) => {
+    setGameNumber((number) => number + 1);
     draw.clear();
     // The next game is played with the same decks.
     setGame((previous) => {
@@ -466,7 +468,8 @@ function LifeCounter({ onClose }: LifeCounterProps) {
       >
         {game.players.map((player, index) => (
           <PlayerPanel
-            key={player.id}
+            // A new game is a new panel: the old total is not a change to announce.
+            key={`${gameNumber}-${player.id}`}
             player={player}
             game={game}
             decks={decks}

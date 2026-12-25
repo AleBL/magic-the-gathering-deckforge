@@ -23,6 +23,8 @@ test.describe('life counter', () => {
     await confirmRestart.getByRole('button', { name: 'New game' }).click();
     await expect(confirmRestart).toBeHidden();
 
+    // The old game's total is not a change to announce in the new one.
+    await expect(counter.locator('.life-delta')).toHaveCount(0);
     // Nothing has moved in the new game yet, so this change applies straight away.
     await counter.getByRole('combobox').nth(1).selectOption('40');
     await expect(counter.getByRole('region')).toHaveCount(4);
