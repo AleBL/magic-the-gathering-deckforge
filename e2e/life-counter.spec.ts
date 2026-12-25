@@ -165,3 +165,40 @@ test('a panel washes with the change, and stays still with the effects off', asy
   await first.getByRole('button', { name: 'Player 1 loses 1 life' }).click();
   await expect(wash).toBeHidden();
 });
+
+test('a player out of the game is told why, and the winner’s game goes to both decks’ logs', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My decks' }).click();
+  await seedDecks(appPage, ['Burn', 'Elves']);
+  await appPage.reload();
+  await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+  await appPage.getByRole('button', { name: 'Life counter' }).click();
+  const counter = appPage.getByRole('dialog', { name: 'Life counter' });
+  const first = counter.getByRole('region', { name: 'Player 1' });
+  const second = counter.getByRole('region', { name: 'Player 2' });
+  await first.getByRole('combobox').selectOption({ label: 'Burn' });
+  await second.getByRole('combobox').selectOption({ label: 'Elves' });
+
+  const lose = second.getByRole('button', { name: 'Player 2 loses 1 life' });
+  await lose.click();
+  await lose.click();
+  await expect(second.locator('.drama-words')).toHaveText('Lost 2');
+  for (let i = 0; i < 18; i += 1) await lose.click();
+  await expect(second).toContainText('Out of the game');
+  await expect(second).toContainText('No life left');
+  await expect(first).toContainText('Winner');
+
+  const result = counter.getByRole('status').filter({ hasText: 'Player 1 won the game' });
+  await result.getByRole('combobox', { name: 'Who started' }).selectOption({ label: 'Player 2' });
+  await result.getByRole('button', { name: 'Add to the match log' }).click();
+  await expect(result).toContainText('Kept in the match log of Burn and Elves');
+  await counter.getByRole('button', { name: 'Close' }).first().click();
+
+  await appPage.getByRole('button', { name: 'My decks' }).click();
+  await appPage.getByText('Elves', { exact: true }).first().click();
+  await appPage.getByRole('tab', { name: /^Analysis$/ }).click();
+  await appPage.getByRole('button', { name: 'Games', exact: true }).click();
+  const recent = appPage.getByRole('list', { name: 'Recent games' }).getByRole('listitem');
+  await expect(recent).toHaveCount(1);
+  await expect(recent).toContainText(/Loss.*Burn.*Started/);
+});

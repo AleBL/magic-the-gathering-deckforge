@@ -3127,6 +3127,66 @@ html[data-visual-effects='off'] .life-starts {
     left: -0.375rem;
   }
 }
+
+/* ─── The life counter: the winner, and the game in the diary ─── */
+
+.result-bar {
+  @apply flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-surface-1 px-4 py-2.5 text-fg;
+  border: 2px solid var(--color-gilt);
+}
+
+.result-bar-name {
+  @apply flex items-center gap-2 font-display text-xl;
+}
+
+.result-bar-name svg {
+  @apply text-gilt;
+}
+
+.result-bar-note {
+  @apply flex items-center gap-1.5 text-sm text-fg-secondary;
+}
+
+.result-bar-first {
+  @apply flex items-center gap-2 text-sm;
+}
+
+.result-bar-first select {
+  @apply h-10 rounded-lg border border-line-strong bg-surface-0 px-2 text-sm;
+}
+
+.result-bar-actions {
+  @apply ml-auto flex flex-wrap gap-2;
+}
+
+@media (max-width: 639px) {
+  .result-bar {
+    @apply gap-y-1.5 px-3 py-2;
+  }
+
+  .result-bar-name {
+    @apply text-lg;
+  }
+
+  .result-bar-actions {
+    @apply w-full;
+  }
+
+  .result-bar-actions > .primary-button {
+    @apply flex-1;
+  }
+
+  /* The bar above it has the same button. */
+  .result-bar-actions > .secondary-button {
+    display: none;
+  }
+
+  /* The game is over: the counters give their height to the totals. */
+  .result-bar ~ .life-grid[data-many] .life-counters-toggle {
+    display: none;
+  }
+}
+
 /* ─── The match log: several opponents ─── */
 
 .match-form > .match-opponents {

@@ -9,6 +9,7 @@ import { STORAGE_KEYS } from '../../constants/storage';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useWakeLock } from '../../hooks/useWakeLock';
+import { GameResultBar } from './GameResultBar';
 import { LifeDrama } from './LifeDrama';
 import { LifeFigure } from '../ui/LifeFigure';
 import { useLongPress } from '../../hooks/useLongPress';
@@ -461,6 +462,17 @@ function LifeCounter({ onClose }: LifeCounterProps) {
           </div>
         </div>
       </div>
+
+      {winner && !pendingRestart ? (
+        <GameResultBar
+          key={gameNumber}
+          game={game}
+          decks={decks}
+          winner={winner}
+          starterId={draw.starterId}
+          onNewGame={() => restart(game.players.length, game.startingLife)}
+        />
+      ) : null}
 
       {pendingRestart ? (
         <div
