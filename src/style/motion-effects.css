@@ -708,3 +708,9 @@ html[data-travel='shelve']::view-transition-old(root) {
 html[data-travel='shelve']::view-transition-new(root) {
   animation-duration: 260ms;
 }
+
+/* The drawn card turns over on its way to the hand. */
+html[data-travel='draw']::view-transition-group(*) {
+  animation-duration: 640ms;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+}

@@ -2,7 +2,7 @@ import React, { createContext, useContext, ReactNode, useMemo, useState } from '
 import { usePlaytestSimulator } from '../../hooks/usePlaytestSimulator';
 import { Card } from '../../types/Card';
 import { PlaytestDragZone, PlaytestMenuZone, PlaytestPileZone, ScrySurveilType } from '../../types/Playtest';
-import { travel } from '../../utils/travel';
+import { travel, travelDraw } from '../../utils/travel';
 
 type PlaytestState = ReturnType<typeof usePlaytestSimulator>;
 
@@ -92,7 +92,7 @@ export function PlaytestProvider({ children, deckCards, deckFormat, isOpen }: Pl
   const travellingMoves = useMemo(
     () => ({
       handlePlayCard: travel(handlePlayCard),
-      handleDrawCard: travel(handleDrawCard),
+      handleDrawCard: travelDraw(handleDrawCard),
       handleReturnToHand: travel(handleReturnToHand),
       handleSendToGraveyard: travel(handleSendToGraveyard),
       handleSendToExile: travel(handleSendToExile)

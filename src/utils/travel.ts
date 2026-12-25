@@ -74,6 +74,8 @@ export function growInto(source: HTMLElement, open: () => void) {
   });
 }
 
+/** As long as the stylesheet's `draw` scope. */
+const DRAW_MS = 640;
 const COVER_NAME = 'deck-cover';
 const SETTLE_LIMIT_MS = 350;
 
@@ -147,4 +149,35 @@ export function shelveCover(deckId: string, close: () => void) {
 /** Runs a card's move so the browser slides it from where it was to where it lands. */
 export function travel<A extends unknown[]>(move: (...args: A) => void) {
   return (...args: A) => transitionTo('table', () => move(...args));
+}
+
+/** Draws a card: it leaves the library face down and turns over on its way to the hand. */
+export function travelDraw<A extends unknown[]>(move: (...args: A) => void) {
+  return (...args: A) => {
+    const top = document.querySelector<HTMLElement>('.playtest-library .playtest-pile-card');
+    const name = top?.style.viewTransitionName;
+    const transition = transitionTo(
+      'draw',
+      () => move(...args),
+      () => decoded('.playtest-hand-fan img')
+    );
+    endAtPress(transition);
+    if (!transition || !name) return;
+    const turn = (side: 'old' | 'new', from: number, to: number) =>
+      document.documentElement.animate(
+        [
+          { transform: `perspective(900px) rotateY(${from}deg)`, opacity: side === 'old' ? 1 : 0, offset: 0 },
+          { transform: `perspective(900px) rotateY(${side === 'old' ? to : from}deg)`, opacity: 1, offset: 0.5 },
+          { transform: `perspective(900px) rotateY(${to}deg)`, opacity: side === 'old' ? 0 : 1, offset: 1 }
+        ],
+        { duration: DRAW_MS, fill: 'both', pseudoElement: `::view-transition-${side}(${name})` }
+      );
+    void transition.ready.then(
+      () => {
+        turn('old', 0, 90);
+        turn('new', -90, 0);
+      },
+      () => undefined
+    );
+  };
 }
