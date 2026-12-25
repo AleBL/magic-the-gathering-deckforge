@@ -311,7 +311,7 @@ export function PlaytestBattlefield() {
                 aria-label={lane.label}
                 style={
                   {
-                    '--n': Math.min(4, Math.max(3, lane.cards.length)),
+                    '--n': Math.min(lane.key === 'lands' ? 5 : 4, Math.max(3, lane.cards.length)),
                     '--across': Math.ceil(lane.places / lane.rows)
                   } as React.CSSProperties
                 }

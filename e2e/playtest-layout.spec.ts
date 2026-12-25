@@ -287,3 +287,30 @@ test('the opening hand is whole on a phone while it asks whether to keep it', as
     )
     .toBe(0);
 });
+
+// The next card of the fan used to cover all but two of them.
+test('every card of a phone hand keeps its "More" button in reach', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await page.addInitScript(() => window.localStorage.setItem('deckforge_language', 'en'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mockScryfall(page);
+  const simulator = await openPlaytest(page, Array(20).fill(GOBLIN));
+  await simulator.getByRole('button', { name: 'Keep hand' }).click();
+  const more = simulator.locator('.playtest-hand-more');
+  await expect(more).toHaveCount(7);
+  await expect
+    .poll(() =>
+      more.evaluateAll(
+        (all) =>
+          all.filter((button) => {
+            const box = button.getBoundingClientRect();
+            const x = box.left + box.width / 2;
+            // The hand scrolls sideways: only what is on screen can be pressed now.
+            if (x < 0 || x > innerWidth) return false;
+            return !button.contains(document.elementFromPoint(x, box.top + box.height / 2));
+          }).length
+      )
+    )
+    .toBe(0);
+  await page.close();
+});
