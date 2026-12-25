@@ -758,6 +758,11 @@ const es = {
       wastes: 'Yermos'
     },
     stats: {
+      rarityRow_other: '{{count}} cartas',
+      rarityRow_one: '{{count}} carta',
+      rarityHint: 'Las dos bandas juntas muestran dónde está el dinero del mazo.',
+      rarityPrice: 'Del precio',
+      rarityCards: 'De las cartas',
       sourcesHand: '{{percent}} de probabilidad de tener el color en la mano inicial',
       sourcesMissing_other: 'Faltan {{count}}',
       sourcesMissing_one: 'Falta {{count}}',
@@ -807,8 +812,6 @@ const es = {
       nLands_other: '{{count}} tierras',
       consistencyBasis: 'Basado en {{lands}} tierras en {{total}} cartas',
       noCurveData: 'Aún no hay hechizos para graficar',
-      noPipData: 'Este mazo no tiene símbolos de maná de color',
-      noRarityData: 'Aún no hay datos de rareza',
       noTypeData: 'Aún no hay tipos de carta para graficar',
       rarityBreakdown: 'Rareza',
       rarityCommon: 'Común',

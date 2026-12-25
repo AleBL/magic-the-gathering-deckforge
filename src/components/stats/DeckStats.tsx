@@ -13,7 +13,7 @@ import { ColorDistributionPanel } from '../stats/ColorDistributionPanel';
 import { TypesBreakdownPanel } from '../stats/TypesBreakdownPanel';
 import { ManaBaseOptimizerPanel } from '../stats/ManaBaseOptimizerPanel';
 import { BudgetEstimatorPanel } from '../stats/BudgetEstimatorPanel';
-import { RarityPanel } from '../stats/RarityPanel';
+import { RarityCost } from '../stats/RarityCost';
 import { DeckDoctorPanel } from '../stats/DeckDoctorPanel';
 import { PlayoutPanel } from '../stats/PlayoutPanel';
 import { ANALYSIS_CHAPTER_LABEL, AnalysisChapter } from './analysisChapters';
@@ -142,7 +142,7 @@ function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredC
       {chapter === 'cost' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-10">
           <BudgetEstimatorPanel stats={stats} />
-          <RarityPanel stats={stats} />
+          <RarityCost cards={currentDeck} />
         </div>
       ) : null}
     </div>

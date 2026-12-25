@@ -2759,3 +2759,79 @@ html[data-visual-effects='off'] .life-starts {
   @apply absolute -inset-y-1.5 w-[3px] rounded-full bg-fg;
   left: calc(100% * var(--need) - 1.5px);
 }
+
+/* ─── Rarity against price (RarityCost) ─── */
+
+:root {
+  --rarity-common: #3b3530;
+  --rarity-uncommon: #6b7c88;
+  --rarity-rare: #a27a18;
+  --rarity-mythic: #c24b12;
+}
+
+.dark {
+  --rarity-common: #e9e1d0;
+  --rarity-uncommon: #8fa5b3;
+  --rarity-rare: #d6ab42;
+  --rarity-mythic: #ee7738;
+}
+
+[data-rarity='common'] {
+  --rarity: var(--rarity-common);
+}
+[data-rarity='uncommon'] {
+  --rarity: var(--rarity-uncommon);
+}
+[data-rarity='rare'] {
+  --rarity: var(--rarity-rare);
+}
+[data-rarity='mythic'] {
+  --rarity: var(--rarity-mythic);
+}
+
+.rarity-bands {
+  @apply space-y-2;
+}
+
+.rarity-band {
+  @apply grid items-center gap-3;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+}
+
+.rarity-band-label {
+  @apply text-sm text-fg-secondary;
+}
+
+.rarity-band-bar {
+  @apply flex h-8 gap-0.5 overflow-hidden rounded-[4px];
+}
+
+.rarity-part {
+  background: var(--rarity);
+  flex: var(--share) 1 0;
+}
+
+.rarity-rows {
+  @apply border-t border-line;
+}
+
+.rarity-rows > li {
+  @apply flex items-center gap-3 border-b border-line py-2 text-fg;
+}
+
+.rarity-gem {
+  @apply h-3.5 w-3.5 shrink-0 rotate-45 rounded-[2px];
+  background: var(--rarity);
+}
+
+.rarity-row-count {
+  @apply text-sm text-fg-secondary tabular-nums;
+}
+
+.rarity-row-price {
+  @apply w-32 text-right font-semibold text-gilt tabular-nums;
+}
+
+.rarity-row-price small {
+  @apply ml-2 inline-block w-9 text-sm font-normal text-fg-secondary;
+}

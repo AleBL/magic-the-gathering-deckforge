@@ -755,6 +755,11 @@ const pt = {
       wastes: 'Ermo'
     },
     stats: {
+      rarityRow_other: '{{count}} cartas',
+      rarityRow_one: '{{count}} carta',
+      rarityHint: 'As duas faixas lado a lado mostram onde o dinheiro do deck está.',
+      rarityPrice: 'Do preço',
+      rarityCards: 'Das cartas',
       sourcesHand: '{{percent}} de chance de ter a cor na mão inicial',
       sourcesMissing_other: 'Faltam {{count}}',
       sourcesMissing_one: 'Falta {{count}}',
@@ -804,8 +809,6 @@ const pt = {
       nLands_other: '{{count}} terrenos',
       consistencyBasis: 'Baseado em {{lands}} terrenos em {{total}} cartas',
       noCurveData: 'Ainda não há mágicas para exibir no gráfico',
-      noPipData: 'Este deck não possui símbolos de mana colorida',
-      noRarityData: 'Ainda não há dados de raridade',
       noTypeData: 'Ainda não há tipos de carta para exibir no gráfico',
       rarityBreakdown: 'Raridade',
       rarityCommon: 'Comum',

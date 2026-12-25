@@ -750,6 +750,11 @@ const en = {
       wastes: 'Wastes'
     },
     stats: {
+      rarityRow_other: '{{count}} cards',
+      rarityRow_one: '{{count}} card',
+      rarityHint: "The two bands side by side show where the deck's money is.",
+      rarityPrice: 'Of the price',
+      rarityCards: 'Of the cards',
       sourcesHand: '{{percent}} chance of the color in the opening hand',
       sourcesMissing_other: '{{count}} short',
       sourcesMissing_one: '{{count}} short',
@@ -799,8 +804,6 @@ const en = {
       nLands_other: '{{count}} lands',
       consistencyBasis: 'Based on {{lands}} lands in {{total}} cards',
       noCurveData: 'No spells to chart yet',
-      noPipData: 'No colored mana symbols in this deck',
-      noRarityData: 'No rarity data yet',
       noTypeData: 'No card types to chart yet',
       rarityBreakdown: 'Rarity',
       rarityCommon: 'Common',
