@@ -755,6 +755,14 @@ const pt = {
       wastes: 'Ermo'
     },
     stats: {
+      sourcesHand: '{{percent}} de chance de ter a cor na mão inicial',
+      sourcesMissing_other: 'Faltam {{count}}',
+      sourcesMissing_one: 'Falta {{count}}',
+      sourcesEnough: 'Suficiente',
+      sourcesCount: 'Tem {{sources}}, pede {{ideal}}',
+      sourcesHint:
+        'A barra mostra quantos terrenos geram a cor. O traço marca quantos o deck pede, pelo peso dos símbolos nos custos.',
+      sourcesTitle: 'Terrenos de cada cor',
       shareOfDeck: '{{percent}}% do deck',
       curveOthers: 'Outras mágicas',
       curveCreatures: 'Criaturas',
@@ -805,7 +813,6 @@ const pt = {
       rarityRare: 'Rara',
       rarityMythic: 'Mítica',
       landsAlreadySufficient: 'A quantidade de terrenos está boa: os terrenos não-básicos já cobrem o alvo.',
-      landsAvailable: 'Fontes',
       manaBaseExplanation:
         'O alvo vem do custo médio das suas mágicas ({{average}}): cerca de {{target}} terrenos. A divisão por cor segue os símbolos de mana que as cartas pedem.',
       playout: 'Simulação turno a turno',
@@ -837,11 +844,7 @@ const pt = {
       manaBaseWarning:
         'Aviso: Adicionar estes terrenos fará o deck ter {{finalSize}} cartas (limite de {{limit}}). Recomendamos remover {{removeCount}} mágicas para otimizar o deck.',
       manaCurve: 'Curva de mana',
-      manaPipAnalysis: 'Análise de símbolos de mana',
-      manaPipAnalysisDesc:
-        'Compara a quantidade de símbolos de cada cor no custo das suas mágicas com a quantidade de fontes de mana (terrenos) daquela cor.',
       percentage: 'Porcentagem',
-      pipsNeeded: 'Símbolos',
       prices: 'Preços estimados',
       topExpensiveCards: 'Cartas mais valiosas',
       totalEur: 'Total EUR',

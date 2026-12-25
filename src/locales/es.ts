@@ -758,6 +758,14 @@ const es = {
       wastes: 'Yermos'
     },
     stats: {
+      sourcesHand: '{{percent}} de probabilidad de tener el color en la mano inicial',
+      sourcesMissing_other: 'Faltan {{count}}',
+      sourcesMissing_one: 'Falta {{count}}',
+      sourcesEnough: 'Suficiente',
+      sourcesCount: 'Tiene {{sources}}, pide {{ideal}}',
+      sourcesHint:
+        'La barra muestra cuántas tierras generan el color. La marca indica cuántas pide el mazo, según el peso de sus símbolos.',
+      sourcesTitle: 'Tierras de cada color',
       shareOfDeck: '{{percent}}% del mazo',
       curveOthers: 'Otros hechizos',
       curveCreatures: 'Criaturas',
@@ -808,7 +816,6 @@ const es = {
       rarityRare: 'Rara',
       rarityMythic: 'Mítica',
       landsAlreadySufficient: 'La cantidad de tierras está bien: las tierras no básicas ya cubren el objetivo.',
-      landsAvailable: 'Fuentes',
       manaBaseExplanation:
         'El objetivo sale del coste medio de tus hechizos ({{average}}): unas {{target}} tierras. El reparto por color sigue los símbolos de maná que piden las cartas.',
       playout: 'Simulación turno a turno',
@@ -840,11 +847,7 @@ const es = {
       manaBaseWarning:
         'Aviso: Agregar estas tierras hará que el mazo tenga {{finalSize}} cartas (límite de {{limit}}). Recomendamos quitar {{removeCount}} hechizos para optimizar su mazo.',
       manaCurve: 'Curva de maná',
-      manaPipAnalysis: 'Análisis de símbolos de maná',
-      manaPipAnalysisDesc:
-        'Compara la cantidad de símbolos de cada color en el costo de tus hechizos con la cantidad de fuentes de maná (tierras) de ese color.',
       percentage: 'Porcentaje',
-      pipsNeeded: 'Símbolos',
       prices: 'Precios estimados',
       topExpensiveCards: 'Cartas más valiosas',
       totalEur: 'Total EUR',

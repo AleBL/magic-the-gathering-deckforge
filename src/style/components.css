@@ -2681,3 +2681,81 @@ html[data-visual-effects='off'] .life-starts {
     min-width: 40px;
   }
 }
+
+/* ─── Lands for each color (ManaSources) ─── */
+
+.mana-sources {
+  @apply space-y-5;
+}
+
+.mana-source {
+  @apply flex items-start gap-3;
+  --mana: var(--chart-mana-c);
+}
+
+.mana-source[data-color='W'] {
+  --mana: var(--chart-mana-w);
+}
+.mana-source[data-color='U'] {
+  --mana: var(--chart-mana-u);
+}
+.mana-source[data-color='B'] {
+  --mana: var(--chart-mana-b);
+}
+.mana-source[data-color='R'] {
+  --mana: var(--chart-mana-r);
+}
+.mana-source[data-color='G'] {
+  --mana: var(--chart-mana-g);
+}
+
+.mana-source-symbol {
+  @apply mt-0.5 h-9 w-9 shrink-0 rounded-full;
+  box-shadow: 0 0 0 1px rgb(31 22 15 / 0.62);
+}
+
+.mana-source-body {
+  @apply min-w-0 flex-1;
+}
+
+.mana-source-line {
+  @apply flex flex-wrap items-baseline gap-x-3 gap-y-0.5;
+}
+
+.mana-source-name {
+  @apply text-lg font-semibold text-fg;
+}
+
+.mana-source-count {
+  @apply text-fg-secondary tabular-nums;
+}
+
+.mana-source-verdict {
+  @apply ml-auto inline-flex items-center gap-1.5 font-semibold text-success;
+}
+
+.mana-source[data-short] .mana-source-verdict {
+  @apply text-warning;
+}
+
+.mana-source-note {
+  @apply mt-1.5 text-sm text-fg-muted;
+}
+
+.mana-source-track {
+  @apply relative mt-2 h-4 rounded-[4px] bg-surface-2;
+}
+
+.mana-source-track::before {
+  content: '';
+  @apply absolute inset-0 rounded-[4px];
+  background: var(--mana);
+  transform: scaleX(var(--have));
+  transform-origin: left;
+}
+
+.mana-source-track::after {
+  content: '';
+  @apply absolute -inset-y-1.5 w-[3px] rounded-full bg-fg;
+  left: calc(100% * var(--need) - 1.5px);
+}

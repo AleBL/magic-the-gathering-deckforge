@@ -53,16 +53,20 @@ test.describe('deck analysis', () => {
     await expect(appPage.locator('.floating-card-preview')).toHaveCount(0);
   });
 
-  test('the mana symbols chart names every colour and its legend uses the colours drawn', async ({ appPage }) => {
+  // The chart it replaces set mana symbols beside lands, so every color of every deck looked short.
+  test('the mana base says how many lands each color has and lacks', async ({ appPage }) => {
     await openAnalysis(appPage, 'Mana base');
-    await expect(appPage.locator('svg image[aria-label="Red"]')).toBeVisible();
-    await expect(appPage.locator('svg image[aria-label="White"]')).toBeVisible();
+    const rows = appPage.getByRole('region', { name: 'Lands for each color' }).getByRole('listitem');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: 'White' })).toContainText(/Has 3, asks for 6.*3 short/);
+    await expect(rows.filter({ hasText: 'Red' })).toContainText(/Has 3, asks for \d+/);
+  });
 
-    // The deck has no blue card, and the dot was always blue.
-    const dots = appPage.getByText('Symbols', { exact: true }).locator('xpath=preceding-sibling::span');
-    await expect(dots).toHaveCount(2);
-    await expect(dots.first()).toHaveAttribute('style', /--chart-mana-w/);
-    await expect(dots.last()).toHaveAttribute('style', /--chart-mana-r/);
+  test('the curve keeps its color and type charts beside it', async ({ appPage }) => {
+    await openAnalysis(appPage, 'Curve and colours');
+    for (const name of ['Mana curve', 'Color distribution', 'Card types breakdown']) {
+      await expect(appPage.getByRole('heading', { name })).toBeVisible();
+    }
   });
 
   test('the most valuable cards lead with the dearest, its name in full', async ({ appPage }) => {

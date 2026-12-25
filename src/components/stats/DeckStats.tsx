@@ -8,10 +8,10 @@ import CardItem from '../card/CardItem';
 import { computeDeckStatistics, filterCardsByStat, StatFilter } from '../../utils/deckStatistics';
 import { useColorLabels } from '../stats/colorLabels';
 import { ManaCurvePanel } from '../stats/ManaCurvePanel';
+import { ManaSources } from '../stats/ManaSources';
 import { ColorDistributionPanel } from '../stats/ColorDistributionPanel';
 import { TypesBreakdownPanel } from '../stats/TypesBreakdownPanel';
 import { ManaBaseOptimizerPanel } from '../stats/ManaBaseOptimizerPanel';
-import { ManaPipAnalysisPanel } from '../stats/ManaPipAnalysisPanel';
 import { BudgetEstimatorPanel } from '../stats/BudgetEstimatorPanel';
 import { RarityPanel } from '../stats/RarityPanel';
 import { DeckDoctorPanel } from '../stats/DeckDoctorPanel';
@@ -127,8 +127,8 @@ function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredC
       ) : null}
       {chapter === 'mana' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-10">
+          <ManaSources stats={stats} colorLabels={colorLabels} />
           <ManaBaseOptimizerPanel stats={stats} onApplySuggestedLands={onApplySuggestedLands} />
-          <ManaPipAnalysisPanel stats={stats} colorLabels={colorLabels} />
         </div>
       ) : null}
       {chapter === 'games' ? (

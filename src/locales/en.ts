@@ -750,6 +750,14 @@ const en = {
       wastes: 'Wastes'
     },
     stats: {
+      sourcesHand: '{{percent}} chance of the color in the opening hand',
+      sourcesMissing_other: '{{count}} short',
+      sourcesMissing_one: '{{count}} short',
+      sourcesEnough: 'Enough',
+      sourcesCount: 'Has {{sources}}, asks for {{ideal}}',
+      sourcesHint:
+        'The bar shows how many lands make the color. The mark shows how many the deck asks for, by the weight of its mana symbols.',
+      sourcesTitle: 'Lands for each color',
       shareOfDeck: '{{percent}}% of the deck',
       curveOthers: 'Other spells',
       curveCreatures: 'Creatures',
@@ -800,7 +808,6 @@ const en = {
       rarityRare: 'Rare',
       rarityMythic: 'Mythic',
       landsAlreadySufficient: 'Land count looks good: non-basic lands already cover the target.',
-      landsAvailable: 'Sources',
       manaBaseExplanation:
         'The target comes from the average cost of your spells ({{average}}): about {{target}} lands. The split by color follows the mana symbols your cards ask for.',
       playout: 'Turn-by-turn simulation',
@@ -831,11 +838,7 @@ const en = {
       manaBaseWarning:
         'Warning: Adding these lands will make the deck have {{finalSize}} cards (limit {{limit}}). We suggest removing {{removeCount}} non-land cards to keep the deck optimized.',
       manaCurve: 'Mana curve',
-      manaPipAnalysis: 'Mana pip analysis',
-      manaPipAnalysisDesc:
-        "Compares the colored mana symbols in your spells' costs with your lands that produce that color.",
       percentage: 'Percentage',
-      pipsNeeded: 'Symbols',
       prices: 'Estimated prices',
       topExpensiveCards: 'Top expensive cards',
       totalEur: 'Total EUR',
