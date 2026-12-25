@@ -33,7 +33,7 @@
 - **Card**: CardSearch, CardGrid, VirtualizedCardGrid, CardDetailModal (+ ImagePanel, Data, Actions, EditControls, RelatedTokens, PrintsSidebar), CardItem (+ StatusBadges, HoverControls), FlipCard, SearchFilters, CollectionFilterSelector
 - **Collection**: CollectionManager — owned printings + wishlist, windowed grid
 - **Deck**: DeckManager, DeckEditWorkspace (two-pane editor), DeckList, SavedDecksPanel, AllDecksModal, DeckPreview, DeckCoverModal, DeckVersionHistoryModal, DeckSuggestionsModal, DeckValidationBadge
-- **Stats**: DeckStats + panels (ManaCurve, ColorDistribution, TypesBreakdown, ManaBaseOptimizer, ManaPipAnalysis, DeckDoctor, Playout, BudgetEstimator, Rarity)
+- **Stats**: DeckStats + panels (ManaCurve, ColorDistribution, TypesBreakdown, ManaBaseOptimizer, ManaSources, DeckDoctor, Playout, BudgetEstimator, RarityCost)
 - **Playtest**: PlaytestSimulator, Battlefield, Hand, TokenModal, Particles, PileExplorer, ScrySurveil
 - **Settings**: BackupPanel — storage usage, persistence request, export/restore
 - **UI**: Dialogs, Toasts, Command Palette, Shortcuts Overlay, BottomSheet, ErrorBoundary

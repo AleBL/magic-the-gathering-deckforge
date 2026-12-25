@@ -680,7 +680,8 @@ deck, then the page before; from the editor it is Done.
 With no deck open the right page is the **opening page**: the title "Open a deck" ("Start a
 deck" with none yet), the three latest decks (four from 1600px) as bound books across the page's
 whole width, then three ways to start (New deck, Import a list, a sample deck) as ruled entries with a
-line each, and the note on where the data is kept. Once enough would be lost (ten changes since the last backup, or three decks with
+line each, and the note on where the data is kept. With no deck yet the three ways are themselves bound
+books, one cloth each. Once enough would be lost (ten changes since the last backup, or three decks with
 none) a gilt-edged line above that note offers to save a **backup** or be reminded in 7 days; the
 settings menu always carries the last backup's date. The contents page's heading carries **New**
 (secondary) and an import menu (paste a list, a file, export all), in view while a deck is open;
@@ -906,7 +907,8 @@ readers), the USD / EUR choice at the end. How the value is estimated is behind 
 
 The totals share their line with **+ Add cards** (the primary), which opens the quick add in a
 sheet: its label over the field ("e.g. mh3 123"), the hint, example chips that fill the field,
-and a list of this session's adds, each with Undo. On a phone Add stands
+and a list of this session's adds, each with Undo. The codes typed are looked up as the typing pauses
+and shown with art, edition, price and the copies already owned, or as a code with no card. On a phone Add stands
 beside the page's name. The tools (filters, name search, set, size) are one row, so the first cards sit about 300px down. The grid names each card and its printing
 with the price under it. The **by-set** view is a shelf of tiles, one per edition: the art of its
 dearest card here behind a gilt spine, the name in Alegreya, the code in Cinzel, and a gilt rule
@@ -978,7 +980,11 @@ The open deck's header is 262px tall for its **cover art**, which soaks into the
 colour in the corner, gone before the words at its left and the tabs under it. The name (36px, two
 lines at most, 20px under 1180px), then its colours, format tag and card count; the actions stand at
 its foot. On a phone (236px) the art runs across the top and the name, on one line, and the tag stand
-under it. The header keeps its height as the cards scroll and only its last strip stays pinned (66px,
+under it. On the cover's lower corner a **plate** (parchment, gilt edge) gives the deck in figures: its
+curve in small gilt bars, lands, average cost, creatures and price; it drops to lands and average below
+1360px, and on a phone they are words after the count ("18 lands, average cost 1.76"). The figures
+count the main deck only. In the **grid** a card type takes the width of its own cards, so small types
+share a row. The header keeps its height as the cards scroll and only its last strip stays pinned (66px,
 56px on a phone) with the name and the actions, so nothing jumps. Over the analysis and the notes,
 and for a deck without art, it is a plain line with no picture. From `sm` the deck's **notes** (its
 verdict, the missing cards and, from 1400px, what they cost) stand in the header under the name, so
@@ -1023,9 +1029,16 @@ The analysis is in **chapters**: Diagnosis, Sample hand, Curve and colours, Mana
 Price and rarity, one at a time under a segmented row of their names, the open one in the
 sea-green tint; on a phone, a chooser. The sample hand is seen whole: two rows that fit the window's height (three across on a phone),
 with a **verdict**: a hand to keep has two to five lands and at least two spells. The **curve** stacks
-creatures under the other spells and marks the average under its axis. The price chapter lists the
-five dearest cards with their art and their share of the deck's price.
-**Games** are logged in a two-column form beside the playout, and a deleted one can be undone. The Deck Doctor
+creatures under the other spells and marks the average under its axis, with the colour and type charts
+beside it. The **mana base** opens on the lands of each colour: a bar in that colour for the lands that
+make it, a mark where the deck asks to be, and the verdict in words ("Enough", "8 short") with the odds of
+the colour in the opening hand. Symbols and lands are never drawn on one scale: 46 beside 13 made every
+deck look short. The price chapter lists the five dearest cards with their art and their share of the
+deck's price, beside each **rarity's** share of the cards over its share of the price, in the colours
+printed on the cards.
+**Games** are logged by one press on their result (I won, I lost, We drew), with Undo on the notice; the
+opponent's deck, who started and an optional note sit around it, and the latest twelve games stand as a
+row of round seals, each with its result's icon. The Deck Doctor
 sets each part of its score against its ideal ("20 lands · ideal about 15 for 36 cards"), with a
 one-line **Why?** under it. In the
 editor it no longer opens a window: the left pane switches between Search cards and Analysis,
@@ -1046,7 +1059,8 @@ the same page set, with its headings and lists.
 ### New deck
 
 The new deck window lists the formats as one ruled radio list, each with its own rule beside it
-("Exactly 100 cards, 1 copy of each, with a commander"); the chosen one takes the sea-green tint.
+("Exactly 100 cards, 1 copy of each, with a commander"); the chosen one takes the sea-green tint. From
+`sm` the deck's **book** stands beside the form and takes the name and the format as they are chosen.
 
 ### Windows
 
@@ -1054,6 +1068,13 @@ Every window has the same title (Cinzel 20px, its icon in gilt), the same close 
 under the title and over the buttons, and the dimmed page behind it. **Import a list** counts what it
 has read as it is typed ("28 cards · 4 lines read"), opens a file, offers a sample while empty, and
 imports only once there are cards.
+
+**Compare decks** sets the two covers side by side over their figures (cards, average cost, lands,
+creatures, price), then the cards whose counts differ and the ones only one of them runs, each on a line
+with its art. **Suggestions** are whole cards with their price and "I own", filtered to all, owned or
+cheap; a search that failed says so and offers to try again. **Version history** says what each version
+changed ("+1 Lightning Bolt") before it is opened. **Tags** are chips: a comma or Enter makes one, a press
+takes it off, and the ones other decks use are offered below.
 
 ### Empty and failed pages
 
@@ -1080,7 +1101,8 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
 - **Card entering the deck:** a card added opens its row (200ms) under a sea-green tint that
   fades (1.4s); a changed count rolls to its number; the curve's bar grows; the search's "✓ In
   deck" bumps. The rows a deck opens with do not move.
-- **Life:** the figure nudges 3px the way life went, and the run's sum ("−3", crimson; "+2",
+- **Life:** the plaque takes a wash of crimson or green (520ms, one for a run of presses, never a flash),
+  and a player who is out loses colour and leans; the figure nudges 3px the way life went, and the run's sum ("−3", crimson; "+2",
   success green) stands beside it for 1.5s.
 - **Sliding selection:** one mark slides to the new choice (200 to 220ms, `useSlidingMark`): the
   segmented controls, the content tabs, the zones and the collection's two shelves.
@@ -1096,8 +1118,13 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
 - **Dealing:** a sample hand is laid down card by card (240ms each, 45ms apart).
 - **Charts:** every chart draws at once (400ms).
 - **Who starts:** the light goes round the plaques, slowing to the one drawn (about a second).
-- **Theme:** the whole page crosses from one theme to the other (320ms), its own transitions off
-  meanwhile.
+- **Closing a deck:** its cover goes back from the header to its place in the list (560ms); a press ends it.
+- **Embers:** eighteen motes in the deck's colour rise over an open deck's cover, the one motion that does
+  not stop by itself; it goes with the header's height once the cards scroll.
+- **Shuffle:** the library parts in two halves and falls back together (650ms).
+- **Match seal:** the game just logged is pressed onto the row of seals (420ms).
+- **Theme:** the new theme spreads in a circle from its switch (620ms), the page's own transitions off
+  meanwhile; a press ends it.
 - **Playtest cards:** a card slides from where it was to where it lands (260ms, a view transition),
   between the hand, the table and the piles; without browser support it is simply there.
 - **Turn:** a new turn's name crosses the table on a parchment ribbon between gilt rules (1.3s). It
@@ -1115,7 +1142,7 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
 
 All of it stops with the OS's reduced motion and with the Visual effects switch
 (`html[data-visual-effects='off']`). Out of the world, and gone: the Material ripple, the
-playtest's confetti and floating particles, the card tilt and white glare, the 0.96 press, the
+playtest's confetti and floating particles (the embers of a deck's cover are the exception), the card tilt and white glare, the 0.96 press, the
 rainbow foil.
 
 ### Brand mark

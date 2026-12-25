@@ -137,6 +137,20 @@ there are more than two, with "Match system" as the first entry.
   and 18A (a deck's cover filling a player's plaque). Passed over: dimming the cards the mana does
   not pay for (13B), an index in columns with every edition open (17B) and the cover as a plate set
   in the plaque (18B). Captures and the comparison page in `.impeccable/review/tweaks15/`.
+- **Readability and effects, round 21.** Built: 16 changes and 6 effects, with 2A (a bar of the
+  lands each color has, marked where the deck asks), 3A (the deck's figures on a plate over its
+  cover), 4A (small types sharing a row of the grid), 5A (two covers facing each other over their
+  figures), 6A (suggestions as whole cards), 7A (who a wished card is for, under it), 8A (the new
+  deck's book beside its form), 9A (three books on the first visit) and E2A (embers over the
+  cover). Refused: the curve built from the cards' art with its rise (1, E6), which seemed to lose the
+  color and type charts and read as clutter, and the card sheet's "In your decks" (13), which seemed to
+  take the rulings and the legality away. Passed over: shares of symbols against lands (2B), a strip or words for the deck's
+  figures (3B, 3C), one flow of cards with title cards (4B), a comparison table (5B), suggestions in
+  rows (6B), the wishlist grouped by deck (7B), the name typed on the cover (8B), three steps (9B), a
+  sheen or mist over the cover (E2B, E2C). Asked for the next round: other versions of E2 and E3, a
+  clearer button to close a deck, a better shuffle (E4), a life counter that says plainly who gains,
+  loses and is out (E5), and a match log for more than one opponent. Captures and the comparison
+  page in `.impeccable/review/tweaks16/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

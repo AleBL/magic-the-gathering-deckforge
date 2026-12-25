@@ -330,7 +330,7 @@ noted, each off under `html[data-visual-effects='off']` and with reduced motion:
 | `leafLift` / `leafLand` (`data-travel="leaf-*"`)     | A binder leaf lifts and lands on the rings (220ms + 220ms)               |
 | `::view-transition-group(card-sheet)`                | The clicked card grows into its sheet (300ms)                            |
 | `::view-transition-group(deck-cover)` (`growCover`)  | The clicked cover grows into the open deck's header (560ms)              |
-| `themeCross` (`data-travel="theme"`)                 | The page crosses to the other theme (320ms)                              |
+| `themeReveal` (`revealFrom`)                         | The new theme spreads in a circle from its switch (620ms)                |
 | `dealCard`                                           | A sample hand dealt card by card (240ms, 45ms apart)                     |
 | `.flying-card` (`utils/flyToDeck.ts`)                | An added card flies to "Adding to" (380ms)                               |
 | `.turn-ribbon`                                       | A new turn's name crosses the playtest on a ribbon (1.3s)                |
@@ -339,6 +339,11 @@ noted, each off under `html[data-visual-effects='off']` and with reduced motion:
 | `.deck-book`                                         | A deck's board turns 26° on its spine under the pointer                  |
 | `.deck-header-art img` (`artDrift`)                  | The open deck's art drifts as the page scrolls                           |
 | `.set-entry-text .set-completion` (`setFill`)        | An edition's rule draws to its share (620ms)                             |
+| `shelveCover` (`data-travel="deck"`)                 | The open deck's cover goes back to its place in the list (560ms)         |
+| `.cover-air` (`CoverAir`, `moteRise`)                | Embers in the deck's color rise over its cover, in a loop                |
+| `.playtest-library[data-riffle]` (`riffle`)          | The library parts and falls back as it is shuffled (650ms)               |
+| `.life-wash` / `.life-player[data-out]`              | A plaque takes a wash of its change (520ms); a player who is out leans   |
+| `.match-seal[data-new]` (`sealPress`)                | The game just logged is pressed onto the row (420ms)                     |
 | `useChartMotion` (`chartTheme.ts`)                   | Every chart draws at once (400ms)                                        |
 | `.holo-foil`                                         | A parchment-white band of light follows the pointer on a rare's sheet    |
 | `::view-transition-group(*)` (`utils/travel.ts`)     | A playtest card slides from where it was to where it lands (260ms)       |
@@ -355,13 +360,13 @@ chart re-themes with the dark-mode toggle automatically, no JS branching needed.
 Palette derived from the dataviz skill's reference instance; run
 `validate_palette.js` again before changing any hue.
 
-| Token group                                         | Purpose                                                                                                                                                                                     |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--chart-surface` / `--chart-grid` / `--chart-axis` | Chart chrome (frame bg, gridlines, axis line)                                                                                                                                               |
-| `--chart-text-primary` / `-secondary` / `-muted`    | Tick labels, tooltip/legend ink                                                                                                                                                             |
-| `--chart-sequential-1..4`                           | Neutral parchment-and-ink ramp, low→high magnitude — ordinal ranks (`RarityPanel`) or plain magnitude (`ManaCurvePanel`, `TypesBreakdownPanel`, `ConsistencyPanel`, `BudgetEstimatorPanel`) |
-| `--chart-status-good/-warning/-serious/-critical`   | Reserved status meaning (e.g. "keepable hand" in `ConsistencyPanel`, "lands available" in `ManaPipAnalysisPanel`) — never reused as a generic series                                        |
-| `--chart-mana-w/-u/-b/-r/-g/-c`                     | Fixed MTG mana-color identity, always paired with the mana-symbol icon (`parseTextWithSymbols`) so identity never rests on hue alone                                                        |
+| Token group                                         | Purpose                                                                                                                              |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `--chart-surface` / `--chart-grid` / `--chart-axis` | Chart chrome (frame bg, gridlines, axis line)                                                                                        |
+| `--chart-text-primary` / `-secondary` / `-muted`    | Tick labels, tooltip/legend ink                                                                                                      |
+| `--chart-sequential-1..4`                           | Neutral parchment-and-ink ramp, low→high magnitude (`ManaCurvePanel`, `TypesBreakdownPanel`, `DeckDoctorPanel`)                      |
+| `--chart-status-good/-warning/-serious/-critical`   | Reserved status meaning (the odds in `DeckDoctorPanel`) — never reused as a generic series                                           |
+| `--chart-mana-w/-u/-b/-r/-g/-c`                     | Fixed MTG mana-color identity, always paired with the mana-symbol icon (`parseTextWithSymbols`) so identity never rests on hue alone |
 
 **Mana-color mapping** (`MANA_CHART_COLOR` in `chartTheme.ts`): six fixed hues with their own
 values per theme (round 17), checked with `validate_palette.js` for the pairs that sit side by side
