@@ -26,11 +26,12 @@ import { useSuggestedLands } from '../../hooks/useSuggestedLands';
 import { useCardSizePreference } from '../../hooks/useCardSizePreference';
 import { useDeckRoute } from '../../hooks/useDeckRoute';
 import { useSelectedDeckSync } from '../../hooks/useSelectedDeckSync';
-import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingAction';
+import { usePendingAction } from '../../hooks/usePendingAction';
 import { flushDeckWrite, snapshotDeck } from '../../store/deckAutosave';
 import { newId } from '../../utils/id';
 import DeckSaveDialog from './DeckSaveDialog';
 import { DeckOpeningPage } from './DeckOpeningPage';
+import { DeckPhoneActions } from './DeckPhoneActions';
 
 interface DeckManagerProps {
   readonly showToast: ShowToastFn;
@@ -570,29 +571,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
           />
         )}
 
-        {/* Phones: the deck's two main actions stay in reach of the thumb instead of behind the
-            page menu. The toolbars that carry them are hidden below `sm`. Above the layers the
-            cards use inside themselves (up to z-30), which painted over the buttons. */}
-        {selectedDeck && !editingDeckId ? (
-          <div className="deck-phone-actions sm:hidden sticky bottom-0 z-40 flex gap-2 border-t border-line bg-surface-0 px-4 py-2">
-            <button
-              type="button"
-              className="secondary-button flex-1 h-11"
-              onClick={() => dispatchPendingAction('playtest-deck')}
-              disabled={selectedDeck.cards.length === 0}
-            >
-              {t('playtest.playtest')}
-            </button>
-            {/* Edit leads: building a deck is done far more often than testing it. */}
-            <button
-              type="button"
-              className="primary-button flex-1 h-11"
-              onClick={() => dispatchPendingAction('edit-selected-deck')}
-            >
-              {t('common.edit')}
-            </button>
-          </div>
-        ) : null}
+        {selectedDeck && !editingDeckId ? <DeckPhoneActions isEmpty={selectedDeck.cards.length === 0} /> : null}
       </div>
 
       {newDeckDraft ? (

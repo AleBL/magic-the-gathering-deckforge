@@ -34,7 +34,8 @@ test('a phone reaches the open deck’s other actions from the page menu', async
   await appPage.getByRole('button', { name: 'My decks' }).click();
   await appPage.getByText('Burn', { exact: true }).first().click();
 
-  await appPage.getByRole('button', { name: 'Page actions' }).click();
+  // Its button is at the top of the window; "More" opens it from the bar under the thumb.
+  await appPage.locator('.deck-phone-actions').getByRole('button', { name: 'More' }).click();
   for (const name of ['Set cover', 'Edit tags', 'Duplicate deck']) {
     await expect(appPage.getByRole('button', { name, exact: true })).toBeVisible();
   }

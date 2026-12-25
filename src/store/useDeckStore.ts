@@ -90,6 +90,7 @@ export interface SelectedDeckSummary {
  * to compile instead of silently no-opping.
  */
 export type PendingAction =
+  | 'open-page-menu'
   | 'focus-search'
   | 'open-search-filters'
   | 'save-deck'

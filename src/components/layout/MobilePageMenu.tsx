@@ -21,7 +21,7 @@ import {
   LuWandSparkles
 } from 'react-icons/lu';
 import { PendingAction, useDeckStore } from '../../store/useDeckStore';
-import { dispatchPendingAction } from '../../hooks/usePendingAction';
+import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingAction';
 import BottomSheet from '../ui/BottomSheet';
 import { AppTab } from '../../types';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
@@ -63,6 +63,7 @@ const GROUPS: ReadonlyArray<{ id: PageMenuGroup; labelKey: string }> = [
 function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  usePendingAction({ 'open-page-menu': () => setIsOpen(true) });
   const currentDeckLength = useDeckStore((state) => state.currentDeck.length);
   const editingDeck = useDeckStore((state) => state.editingDeck);
   const selectedDeckSummary = useDeckStore((state) => state.selectedDeckSummary);
