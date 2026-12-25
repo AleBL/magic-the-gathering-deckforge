@@ -934,9 +934,12 @@ const en = {
       }
     },
     deckTags: {
+      used: 'Used in other decks',
+      remove: 'Remove the tag {{tag}}',
+      addHint: 'Enter or a comma makes the tag',
+      add: 'New tag',
       edit: 'Edit tags',
       title: 'Tags for {{name}}',
-      label: 'Separate tags with commas',
       placeholder: 'aggro, budget, paper',
       save: 'Save tags',
       filter: 'Filter by tag',

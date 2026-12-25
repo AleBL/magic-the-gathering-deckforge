@@ -940,9 +940,12 @@ const pt = {
       }
     },
     deckTags: {
+      used: 'Usadas em outros decks',
+      remove: 'Tirar a tag {{tag}}',
+      addHint: 'Enter ou vírgula cria a tag',
+      add: 'Nova tag',
       edit: 'Editar tags',
       title: 'Tags de {{name}}',
-      label: 'Separe as tags com vírgulas',
       placeholder: 'aggro, barato, papel',
       save: 'Salvar tags',
       filter: 'Filtrar por tag',

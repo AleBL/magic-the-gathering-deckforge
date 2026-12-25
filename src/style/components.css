@@ -3081,7 +3081,7 @@ html[data-visual-effects='off'] .life-starts {
   @apply block;
 }
 
-/* ─── The palette's decks by their covers ─── */
+/* ─── The palette's decks by their covers; tags as chips ─── */
 
 .palette-cover {
   @apply block h-8 w-11 overflow-hidden rounded-[3px];
@@ -3090,4 +3090,20 @@ html[data-visual-effects='off'] .life-starts {
 
 .palette-cover img {
   @apply h-full w-full object-cover;
+}
+
+.tag-field {
+  @apply flex min-h-12 flex-wrap items-center gap-2 rounded-lg border border-line-strong bg-surface-1 p-2 focus-within:ring-2 focus-within:ring-focus;
+}
+
+.tag-field input {
+  @apply h-8 min-w-28 flex-1 bg-transparent px-1 text-base text-fg outline-none placeholder:text-fg-muted;
+}
+
+.tag-chip {
+  @apply inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-select bg-select-soft px-3 text-sm font-medium text-fg outline-none hover:border-fg focus-visible:ring-2 focus-visible:ring-focus max-sm:min-h-10;
+}
+
+.tag-chip[data-offered] {
+  @apply border-line-strong bg-surface-1 text-fg-secondary hover:bg-surface-2;
 }

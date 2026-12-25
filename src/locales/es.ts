@@ -943,9 +943,12 @@ const es = {
       }
     },
     deckTags: {
+      used: 'Usadas en otros mazos',
+      remove: 'Quitar la etiqueta {{tag}}',
+      addHint: 'Intro o una coma crea la etiqueta',
+      add: 'Nueva etiqueta',
       edit: 'Editar etiquetas',
       title: 'Etiquetas de {{name}}',
-      label: 'Separa las etiquetas con comas',
       placeholder: 'aggro, económico, papel',
       save: 'Guardar etiquetas',
       filter: 'Filtrar por etiqueta',
