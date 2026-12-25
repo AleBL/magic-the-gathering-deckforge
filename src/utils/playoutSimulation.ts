@@ -1,5 +1,6 @@
 import { Card } from '../types/Card';
 import { ManaColor, MANA_COLORS, isLandCard, landProducedColors } from './deckStatistics';
+import { coversPips } from './availableMana';
 
 /** Seedable PRNG: same seed, same sequence, which is what makes the simulation testable. */
 export function mulberry32(seed: number): () => number {
@@ -87,29 +88,14 @@ function toSimCard(card: Card): SimCard {
   };
 }
 
-// Scarcest pip first, then generic from whatever is left: a naive left-to-right assignment
-// spends a dual on a pip a basic could have paid and reports castable spells as uncastable.
 function isCastable(card: SimCard, lands: SimCard[]): boolean {
-  if (card.cmc > lands.length) return false;
-  if (card.pips.length === 0) return true;
-
-  const available = lands.map((land) => land.produces);
-  const used = new Array(available.length).fill(false);
-
-  const sortedPips = [...card.pips].sort((a, b) => {
-    const supply = (options: ManaColor[]) =>
-      available.filter((produces) => produces.some((color) => options.includes(color))).length;
-    return supply(a) - supply(b);
-  });
-
-  for (const options of sortedPips) {
-    const index = available.findIndex((produces, i) => !used[i] && produces.some((color) => options.includes(color)));
-    if (index === -1) return false;
-    used[index] = true;
-  }
-
-  const remaining = used.filter((isUsed) => !isUsed).length;
-  return card.cmc - card.pips.length <= remaining;
+  return (
+    card.cmc <= lands.length &&
+    coversPips(
+      card.pips,
+      lands.map((land) => land.produces)
+    )
+  );
 }
 
 function shuffle(cards: SimCard[], random: () => number): SimCard[] {
@@ -143,7 +129,8 @@ export function simulatePlayout(deck: Card[], options: PlayoutOptions = {}): Pla
   const turns = Math.max(1, Math.floor(options.turns ?? 8));
   const onPlay = options.onPlay ?? true;
 
-  const library = deck.map(toSimCard);
+  // A commander starts in the command zone, so no hand can hold it.
+  const library = deck.filter((card) => !card.isCommander).map(toSimCard);
   if (library.length < OPENING_HAND_SIZE) return null;
 
   const random = mulberry32(options.seed ?? Math.floor(Math.random() * 2 ** 31));

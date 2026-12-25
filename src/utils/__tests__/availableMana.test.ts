@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { availableMana, canCast, canPay } from '../availableMana';
+import { availableMana, canCast, canPay, coversPips } from '../availableMana';
 import { makeCard } from '../../test/factories';
 import type { Card } from '../../types/Card';
 import type { PlaytestCard } from '../../types/Playtest';
@@ -55,5 +55,13 @@ describe('canCast', () => {
     const faces = [{ mana_cost: '{3}{G}' }, { mana_cost: '' }] as Card['card_faces'];
     expect(canCast(makeCard({ mana_cost: undefined, card_faces: faces }), [['G']])).toBe(false);
     expect(canCast(makeCard({ type_line: 'Land', mana_cost: '' }), [['G']])).toBe(false);
+  });
+});
+
+describe('coversPips', () => {
+  it('finds the one way to share the lands out', () => {
+    // Taking the first land that fits each symbol spends the Island on {W/U} and leaves {U} unpaid.
+    expect(coversPips([['W', 'U'], ['U']], [['U'], ['W']])).toBe(true);
+    expect(coversPips([['U'], ['U']], [['U'], ['W']])).toBe(false);
   });
 });
