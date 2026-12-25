@@ -259,6 +259,12 @@ const en = {
       xlarge: 'Extra large'
     },
     deck: {
+      factsLine: '{{lands}} lands, average cost {{average}}',
+      factPrice: 'Price',
+      factCreatures: 'Creatures',
+      factAverage: 'Average cost',
+      factLands: 'Lands',
+      factsLabel: 'Deck summary',
       editorDeckTab: 'Deck',
       countOf: '{{count}} of {{size}}',
       importOpenFile: 'Open file',

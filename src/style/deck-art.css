@@ -840,3 +840,70 @@ html[data-visual-effects='off'] .deck-box-art-image {
     transition: none;
   }
 }
+
+/* ─── The open deck's plate, over its cover (DeckFacts) ─── */
+
+.deck-facts {
+  @apply absolute right-4 bottom-4 flex items-end gap-4 rounded-md border border-gilt bg-surface-1 px-3.5 py-2.5;
+}
+
+.deck-facts-curve {
+  @apply flex h-10 items-end gap-[3px] border-b border-gilt;
+}
+
+.deck-facts-curve > span {
+  @apply w-[7px] rounded-t-[2px];
+  min-height: 1px;
+  background: var(--color-gilt);
+}
+
+.deck-facts dl {
+  @apply flex gap-4;
+}
+
+.deck-facts dt {
+  @apply text-sm text-fg-secondary;
+}
+
+.deck-facts dd {
+  @apply text-lg leading-tight font-semibold text-fg tabular-nums;
+}
+
+[data-stuck] .deck-facts {
+  display: none;
+}
+
+/* The row of actions ends short of the plate. */
+@media (max-width: 1599px) {
+  .deck-facts dl > :nth-child(3) {
+    display: none;
+  }
+}
+
+@media (max-width: 1360px) {
+  .deck-facts-curve,
+  .deck-facts dl > :nth-child(4) {
+    display: none;
+  }
+}
+
+/* A narrow header is all picture and name: the plate would cover the face. */
+@media (max-width: 767px) {
+  .deck-facts {
+    display: none;
+  }
+
+  .panel-header-sticky .deck-header-meta:has(.deck-facts-line) {
+    @apply flex-wrap gap-y-1.5;
+  }
+
+  .deck-header-meta .deck-header-count:has(.deck-facts-line) {
+    @apply block w-full text-sm;
+  }
+}
+
+@media (min-width: 768px) {
+  .deck-facts-line {
+    display: none;
+  }
+}

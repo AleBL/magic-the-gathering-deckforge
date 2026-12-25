@@ -9,6 +9,7 @@ import { AutosaveIndicator } from './AutosaveIndicator';
 import { FinishEditingButton } from './FinishEditingButton';
 import { FormatChip } from './FormatChip';
 import { coverStyle, resolveDeckCoverArt } from '../../utils/deckCover';
+import { DeckFacts, DeckFactsLine } from './DeckFacts';
 import { requiredDeckSize } from '../../utils/deckValidator';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
@@ -49,6 +50,7 @@ export function SavedDeckHeader({ deck, isValid, compact = false, notices }: Sav
           <img src={cover} alt="" style={coverStyle(deck)} />
         </div>
       ) : null}
+      {!compact && deck.cards.length > 0 ? <DeckFacts cards={deck.cards} /> : null}
       <div className="deck-header-id">
         <h3 className="deck-title deck-title-line min-w-0 break-words" title={deck.name}>
           {deck.name}
@@ -60,6 +62,7 @@ export function SavedDeckHeader({ deck, isValid, compact = false, notices }: Sav
             {mainCount < size
               ? t('deck.cardCountOf', { count: mainCount, size })
               : t('deck.cardCount', { count: deck.cards.length })}
+            <DeckFactsLine cards={deck.cards} />
           </span>
         </div>
         {notices}

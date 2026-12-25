@@ -262,6 +262,12 @@ const es = {
       xlarge: 'Extra grande'
     },
     deck: {
+      factsLine: '{{lands}} tierras, coste medio {{average}}',
+      factPrice: 'Precio',
+      factCreatures: 'Criaturas',
+      factAverage: 'Coste medio',
+      factLands: 'Tierras',
+      factsLabel: 'Resumen del mazo',
       editorDeckTab: 'Mazo',
       countOf: '{{count}} de {{size}}',
       importOpenFile: 'Abrir archivo',

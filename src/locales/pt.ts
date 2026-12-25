@@ -262,6 +262,12 @@ const pt = {
       xlarge: 'Extra grande'
     },
     deck: {
+      factsLine: '{{lands}} terrenos, custo médio {{average}}',
+      factPrice: 'Preço',
+      factCreatures: 'Criaturas',
+      factAverage: 'Custo médio',
+      factLands: 'Terrenos',
+      factsLabel: 'Resumo do deck',
       editorDeckTab: 'Deck',
       countOf: '{{count}} de {{size}}',
       importOpenFile: 'Abrir arquivo',
