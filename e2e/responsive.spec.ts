@@ -250,6 +250,27 @@ test.describe('an open deck on a phone', () => {
   });
 });
 
+// The list scrolls, so a ring drawn outside a full-width action lost its two sides.
+test('the phone page menu shows the whole focus ring beside a large icon', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await appPage.getByRole('button', { name: 'Page actions' }).click();
+  const action = appPage.getByRole('dialog').getByRole('group').getByRole('button', { disabled: false }).first();
+  await expect(action).toBeVisible();
+  await appPage.keyboard.press('Tab'); // a key press, so the focus shows its ring
+  await action.focus();
+  const { ring, icon } = await action.evaluate((button) => {
+    const style = getComputedStyle(button);
+    return {
+      ring: parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset),
+      icon: parseFloat(getComputedStyle(button.querySelector('svg')!).width)
+    };
+  });
+  expect(ring, 'the ring reaches past the button, where the list clips it').toBeLessThanOrEqual(0);
+  expect(icon).toBe(22);
+});
+
 // The view button covered the end of the saved note in the editor's header.
 test('the saved note is not covered in the phone editor', async ({ appPage }) => {
   await appPage.addInitScript(() => window.localStorage.setItem('deckforge_language', 'pt'));

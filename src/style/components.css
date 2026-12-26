@@ -3401,6 +3401,18 @@ html[data-visual-effects='off'] .life-starts {
   color: var(--color-fg-secondary);
 }
 
+/* A menu's action has room for a larger drawing than a line of text, and its ring stays inside the list,
+   which scrolls and would clip it. */
+[role='menuitem'],
+.page-menu-item {
+  outline-offset: -2px;
+}
+
+[role='menuitem'] > svg:first-child,
+.page-menu-item svg {
+  font-size: 1.375em;
+}
+
 /* The library's icons that stay (arrows, plus, close) take the weight of the solid drawings. */
 svg[stroke-linecap='round'] {
   stroke-width: 2.7;
