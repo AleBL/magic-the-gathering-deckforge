@@ -933,24 +933,6 @@ html[data-travel='draw']::view-transition-group(*) {
   }
 }
 
-/* ── The wait: a die that keeps rolling ───────────────────── */
-.waiting {
-  animation: waiting-roll 1.5s cubic-bezier(0.5, 0, 0.2, 1) infinite;
-}
-
-@keyframes waiting-roll {
-  0% {
-    transform: rotate(0) translateY(0);
-  }
-  35% {
-    transform: rotate(180deg) translateY(4px) scale(1.06);
-  }
-  70%,
-  100% {
-    transform: rotate(360deg) translateY(0);
-  }
-}
-
 /* ── A card reaches the table: a glow in its own colors ───── */
 .arrival-ring {
   position: absolute;
@@ -1088,11 +1070,11 @@ html[data-travel='draw']::view-transition-group(*) {
   }
 }
 
-/* Without effects the note still says the deck is ready, and the die waits still. */
+/* Without effects the note still says the deck is ready. */
 html[data-visual-effects='off'] .arrival-ring {
   display: none;
 }
 
-html[data-visual-effects='off'] :is(.deck-ready p, .deck-ready-seal, .waiting) {
+html[data-visual-effects='off'] :is(.deck-ready p, .deck-ready-seal) {
   animation: none;
 }

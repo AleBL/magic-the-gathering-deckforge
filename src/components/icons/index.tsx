@@ -97,10 +97,8 @@ export const UploadIcon = drawn('upload');
 export const WandIcon = drawn('wand');
 export const WarningIcon = drawn('warning');
 
-/** The wait, in place of a spinner: a die that keeps rolling. */
-export function WaitingIcon({ className = '', ...props }: Omit<IconBaseProps, 'name'>) {
-  return <Glyph {...props} name="d20" className={`waiting ${className}`} />;
-}
+/** The wait, in place of a spinner: a D20 thrown again and again. */
+export { RollingDie as WaitingIcon } from './RollingDie';
 
 const isCardType = (name: string): name is keyof typeof EMBLEMS => Object.hasOwn(EMBLEMS, name);
 

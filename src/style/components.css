@@ -3407,6 +3407,25 @@ svg[stroke-linecap='round'] {
   fill: var(--glyph-gilt);
 }
 
+/* The D20: a face takes the text's color, more of it the more light it gets; the first one is gold. */
+.rolling-die polygon {
+  fill: color-mix(in srgb, currentColor var(--light), var(--color-surface-1));
+  stroke: currentColor;
+  stroke-width: 0.35;
+  stroke-opacity: 0.35;
+  stroke-linejoin: round;
+}
+
+.rolling-die polygon:first-of-type {
+  fill: var(--glyph-gilt);
+}
+
+.rolling-die text {
+  font: 700 5.6px var(--font-sans);
+  font-variant-numeric: lining-nums;
+  fill: var(--glyph-ink);
+}
+
 /* ─── The engraving over an empty page (EmptyState) ───────────────────────── */
 .state-plate {
   position: relative;
