@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { LuEllipsis, LuPlus } from 'react-icons/lu';
 import {
   CopyPlusIcon,
-  DownloadIcon,
+  ExportIcon,
   GrimoireIcon,
   PencilIcon,
   PortraitIcon,
@@ -290,7 +290,7 @@ export const DeckListItem = memo(function DeckListItem({
                   {t('common.edit')}
                 </button>
                 <button type="button" role="menuitem" onClick={runFromMenu(() => onExport(deck))} className={MENU_ITEM}>
-                  <DownloadIcon className="shrink-0" />
+                  <ExportIcon className="shrink-0" />
                   {t('deck.export')}
                 </button>
                 {/* The version history, as in the open deck's More menu: open the deck, then it. */}

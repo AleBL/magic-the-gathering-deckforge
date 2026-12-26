@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { hasTag, tagsInUse } from '../../utils/deckTags';
 import { useTranslation } from 'react-i18next';
 import { LuPlus } from 'react-icons/lu';
-import { DownloadIcon, GrimoireIcon, ImportIcon, SearchIcon } from '../icons';
+import { ExportIcon, GrimoireIcon, ImportIcon, SearchIcon } from '../icons';
 import { MenuButton } from '../ui/MenuButton';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { Deck, DeckFormat } from '../../types/Deck';
@@ -94,7 +94,7 @@ function DeckList({
         {
           key: 'export-all',
           label: t('deck.exportAllDecks'),
-          icon: <DownloadIcon aria-hidden="true" />,
+          icon: <ExportIcon aria-hidden="true" />,
           onSelect: () => dispatchPendingAction('export-all-decks'),
           disabled: decks.length === 0
         }
