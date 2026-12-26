@@ -187,8 +187,8 @@ CardSearch Component
 
 ## Icon Library
 
-- **src/components/icons/**: the app's own drawings (`glyphs.ts` holds the paths, `index.tsx` one component each, `WaitingIcon` and `TypeEmblem`)
-- **react-icons**: Lucide for the standard controls (close, arrows, plus, bin)
+- **src/components/icons/**: the app's own drawings (`glyphs.ts` holds the paths, `index.tsx` one component each and `TypeEmblem`, `RollingDie.tsx` the D20 of the wait and of the draw for who starts, over the geometry in `dieFaces.ts`)
+- **react-icons**: Lucide for the plain strokes (close, arrows, plus, check)
 
 ## Styling
 

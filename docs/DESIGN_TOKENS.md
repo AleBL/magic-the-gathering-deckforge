@@ -173,8 +173,11 @@ where the game's own data uses them (set and language codes), `uppercase: 4`.
 
 ### Icons
 
-One family: Lucide, through `react-icons/lu`. Icons take the colour of their text role and
-size with the surrounding `text-*` class. Mana symbols (Scryfall SVGs via
+The app's own drawings, from [`src/components/icons`](../src/components/icons/index.tsx); Lucide
+(`react-icons/lu`) only for strokes that are no object: arrows, chevrons, the cross, + and −, the check.
+Icons take the colour of their text role and size with the surrounding `text-*` class. `--glyph-gilt`
+(`#d19a2a`, `#f2c75c` in dark and on the desk) is a drawing's gold part and a type seal's disc;
+`--glyph-ink` (`#2a1c10`) is what stands on that gold. Mana symbols (Scryfall SVGs via
 `getSymbolUrl` / `parseTextWithSymbols`) are the only coloured iconography. Icon suggestions
 for the world are in [IDENTITY_ROADMAP.md](IDENTITY_ROADMAP.md).
 

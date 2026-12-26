@@ -174,6 +174,17 @@ there are more than two, with "Match system" as the first entry.
   a writing quill or a turning page for the wait (E2B, E2C), the type's emblem over a card arriving (E3A) and a
   band across the page for a legal deck (E4B). Asked for the next round: simpler icons, with fewer facets and closer to
   Magic, and a true D20. Captures and the comparison page in `.impeccable/review/tweaks18/`.
+- **Icons cut like a card's symbols, round 24.** Built: 10 changes and 3 effects, with 1B (solid shapes with one
+  part in gold), 2A (the D20's ten faces, the upper one in gold), 3B (each card type on a gold disc), 4A (a book for My
+  decks), 5A (a shelf for the collection), 6A (the D20 for the playtest), 7A (a skull for the graveyard), 8A (a crown for
+  the commander), 9A (the flame over the book as two solid shapes, on the card back too), one drawing for each job, E1B (a
+  D20 that rolls and lands on its gold face for the wait), E2A (icons that move as what they draw) and a D20 for each player
+  to draw who starts. Passed over: shapes of one colour, round strokes, every icon on a disc or the Game Icons library (1A, 1C,
+  1D, 1E), a hexagon with "20", an outline or shaded faces for the die (2B, 2C, 2D), type drawings with no disc or of
+  other objects (3A, 3C), cards or a deck box (4B, 4C), a binder or a chest (5B, 5C), a tapped card (6B), a tombstone
+  (7B), a helm (8B), the flame in a D20 or on a card (9B, 9C), a die that never stops or five stones for the wait (E1A,
+  E1C) and icons that turn like a tapped card or gleam (E2B, E2C). Captures and the comparison page in
+  `.impeccable/review/tweaks19/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

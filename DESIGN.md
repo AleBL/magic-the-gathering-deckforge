@@ -974,8 +974,9 @@ The **life counter** is the playmat: the felt, each player a parchment plaque in
 rule (a 1px gilt border and an outline 3px out), the name in rubric Cinzel, the total in gilt
 Cinzel Decorative as large as the plaque allows, crimson at 5 or less, with the run's sum beside
 it. The halves that add and take life have no fill: one painted under half the number split it.
-Their signs are round 52-80px buttons, the commander damage steps 32px. **Draw who starts** passes a
-light over the plaques and leaves "Starts" on one. On a phone three or four
+Their signs are round 52-80px buttons, the commander damage steps 32px. **Draw who starts** throws a
+D20 for each player, no two alike: the highest stays at full strength, with "Starts" on its plaque, and the
+dice leave with the first change to the game. On a phone three or four
 plaques stand two by two, every total in sight; the poison and commander counters are behind a
 **Counters** button, which names those that are not zero. A player can choose one of the saved
 **decks**: its cover fills the plaque, darkened, under a parchment figure, on the deck's cloth where the
@@ -1138,7 +1139,8 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
 - **Adding from the search:** a small copy of the card flies to "Adding to" (380ms).
 - **Dealing:** a sample hand is laid down card by card (240ms each, 45ms apart).
 - **Charts:** every chart draws at once (400ms).
-- **Who starts:** the light goes round the plaques, slowing to the one drawn (about a second).
+- **Who starts:** every player's D20 rolls at once and lands on its number (1.25s); the highest is named a beat
+  later.
 - **Closing a deck:** its page folds like a cover into the deck's book, or its entry, on the shelf (720ms);
   a press ends it.
 - **Air over the cover:** an open deck's cover has the weather of its colour: embers (red and gold), rain
@@ -1149,8 +1151,9 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
 - **Draw:** the card leaves the library face down and turns over on its way to the hand (640ms); a press ends it.
 - **Match seal:** the game just logged is pressed onto the row of seals (420ms).
 - **Drawn icons:** pointed at, a button's icon moves as the thing it draws (420 to 760ms): the die rolls, the
-  quill writes, the book opens, the swords clash; the rest only nod. On a screen with hover only.
-- **Waiting:** the die rolls (1.5s, looping) wherever the app waits for an answer.
+  quill writes, the book opens, the swords clash; the rest, the controls redrawn in the same hand included, only nod. On a screen with hover only.
+- **Waiting:** a D20 in the round is thrown, hops, lands on its gold face (1.25s) and rests (0.85s), again and
+  again, wherever the app waits for an answer. With motion off it lies on that face.
 - **A card reaches the table:** a glow in its own colours behind it, once (1.1s). The one glow in the app.
 - **Deck ready:** the card that makes the deck being built legal stamps a wax seal over the page, "Deck
   ready" and the format (2.6s). It takes no press, and a deck opened already legal, one only being read or
@@ -1179,19 +1182,25 @@ rainbow foil.
 
 ### Brand mark
 
-The forge's flame in bright gilt over an open grimoire in `currentColor` (parchment), on the desk: the two
-words of the name. The app and PWA icons draw it on green felt (`resources/icon.svg`). It replaced the
-grimoire alone with a ribbon, which read as a reading app.
+The forge's flame in bright gilt over an open grimoire in `currentColor` (parchment), two solid shapes on the
+desk: the two words of the name. The app and PWA icons draw it on green felt (`resources/icon.svg`), and the
+playtest's card back carries it on its dark sleeve (`src/assets/card-back.svg`): the three change together.
 
 ### Icons
 
-What belongs to the book or to the game has a **drawing of its own** (`src/components/icons/`): 1.6px lines in
-the text's colour with one detail in gilt (`--glyph-gilt`), 24px square, solid where the control is on. The
-controls everybody knows (the cross, the arrows, + and −, the bin) stay Lucide's. A drawing always travels with a label or
-an accessible name, takes no mana colour and copies no mark of Wizards of the Coast.
+Every noun has a **drawing of its own** (`src/components/icons/`), cut like the symbols printed on a card: a
+solid shape in the text's colour, few parts, one of them in gilt (`--glyph-gilt`), 24px square. The common ones
+(the bin, the pencil, the gear, the warning) are in the same hand and keep the shape everybody knows. Only the
+strokes that are no object stay Lucide's (the cross, the arrows, + and −, the check), drawn 2.7 wide to weigh the same.
+The gilt is about 2.4:1 on the page, so it never says anything alone: a drawing always travels with a label or an
+accessible name, takes no mana colour and copies no mark of Wizards of the Coast.
 
-Each **card type** has its emblem (`TypeEmblem`) beside its name: over a group of the deck and in the search's
-type filters.
+**One drawing, one job:** the quill is Notes and the pencil is Edit; the crystal ball is Scry and the eye is
+Surveil; a card with an arrow is tapping and untapping. The **D20** is a true icosahedron seen from above, its
+upper face in gold.
+
+Each **card type** has its seal (`TypeEmblem`) beside its name, dark on a gold disc (6.8:1) as a mana symbol is on
+its own: over a group of the deck and in the search's type filters.
 
 ## Do's and Don'ts
 
@@ -1242,8 +1251,6 @@ type filters.
   show their state only on the Advanced filters button.
 - `--chart-mana-*` in light keeps two pairs under ΔE 8 for tritanopia, the rarest colour blindness;
   the mana symbols beside the bars carry the difference.
-- The drawn icons are to be redrawn simpler and closer to Magic: the die does not read as a true D20 and
-  several drawings have more facets than their size can carry.
 - Alegreya Sans has no 600 weight, so `font-semibold` interface text renders at 700.
 
 ## Checks
