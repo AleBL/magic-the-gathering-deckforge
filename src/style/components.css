@@ -3386,17 +3386,26 @@ svg[stroke-linecap='round'] {
   stroke-linejoin: miter;
 }
 
-/* A card type's drawing, always beside its name: before a group's title and inside a filter. */
+/* A card type's seal, always beside its name: before a group's title and inside a filter. */
+.type-emblem,
+.type-emblem-chip {
+  scale: 1;
+  width: 1.5em;
+  height: 1.5em;
+  fill: var(--glyph-ink);
+}
+
 .type-emblem {
-  margin-right: -0.35rem;
-  font-size: 1.15rem;
-  color: var(--color-accent);
+  font-size: 1.05rem;
 }
 
 .type-emblem-chip {
   margin-right: 0.3rem;
   font-size: 1rem;
-  color: var(--color-fg-secondary);
+}
+
+:is(.type-emblem, .type-emblem-chip) circle {
+  fill: var(--glyph-gilt);
 }
 
 /* ─── The engraving over an empty page (EmptyState) ───────────────────────── */

@@ -1,5 +1,5 @@
 import type { IconBaseProps, IconType } from 'react-icons';
-import { GLYPHS, GlyphName } from './glyphs';
+import { EMBLEMS, GLYPHS, GlyphName } from './glyphs';
 
 /** One drawing: its lines take the text's color, its gilt part the gold. A filled one is a solid shape. */
 export function Glyph({
@@ -78,18 +78,9 @@ export function WaitingIcon({ className = '', ...props }: Omit<IconBaseProps, 'n
   return <Glyph {...props} name="d20" className={`waiting ${className}`} />;
 }
 
-const CARD_TYPES: string[] = [
-  'creature',
-  'instant',
-  'sorcery',
-  'artifact',
-  'enchantment',
-  'land',
-  'planeswalker',
-  'battle'
-] satisfies GlyphName[];
+const isCardType = (name: string): name is keyof typeof EMBLEMS => Object.hasOwn(EMBLEMS, name);
 
-/** The drawing of a card type, by the type's name; nothing for a group that is not a type. */
+/** The seal of a card type, by the type's name; nothing for a group that is not a type. */
 export function TypeEmblem({
   type,
   className = 'type-emblem'
@@ -98,5 +89,11 @@ export function TypeEmblem({
   readonly className?: string;
 }) {
   const name = type.toLowerCase();
-  return CARD_TYPES.includes(name) ? <Glyph name={name as GlyphName} className={className} aria-hidden="true" /> : null;
+  if (!isCardType(name)) return null;
+  return (
+    <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true" data-glyph={name} className={`glyph ${className}`}>
+      <circle cx="12" cy="12" r="11.6" />
+      <path d={EMBLEMS[name]} />
+    </svg>
+  );
 }
