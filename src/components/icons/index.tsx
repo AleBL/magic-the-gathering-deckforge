@@ -47,6 +47,7 @@ export const HandIcon = drawn('hand');
 export const ImportIcon = drawn('import');
 export const MoonIcon = drawn('moon');
 export const OpenBookIcon = drawn('openBook');
+export const OrbIcon = drawn('orb');
 export const PaletteIcon = drawn('palette');
 export const PileIcon = drawn('pile');
 export const PortraitIcon = drawn('portrait');
@@ -66,6 +67,8 @@ export const SparkleIcon = drawn('sparkle');
 export const SunIcon = drawn('sun');
 export const SwordsIcon = drawn('swords');
 export const TagIcon = drawn('tag');
+export const TappedIcon = drawn('tapped');
+export const UntapIcon = drawn('untap');
 export const UploadIcon = drawn('upload');
 export const WandIcon = drawn('wand');
 

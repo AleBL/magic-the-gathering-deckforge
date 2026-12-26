@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPencil } from 'react-icons/lu';
+import { QuillIcon } from '../icons';
 import { DeckZone } from '../../types/enums';
 import { handleTabListKeyDown } from '../../utils/tabList';
 import { useSlidingMark } from '../../hooks/useSlidingMark';
@@ -156,7 +156,7 @@ function DeckZoneTabs({
           onKeyDown={handleTabListKeyDown}
           className={`zone-divider ${notes.isOpen ? 'zone-divider-active' : ''}`}
         >
-          <LuPencil aria-hidden="true" /> {t('deck.tabNotes')}
+          <QuillIcon aria-hidden="true" /> {t('deck.tabNotes')}
         </button>
       ) : null}
     </div>

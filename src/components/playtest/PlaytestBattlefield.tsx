@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuEllipsis, LuInfo, LuRefreshCw } from 'react-icons/lu';
-import { PileIcon, SkullIcon } from '../icons';
+import { LuBan, LuEllipsis, LuInfo } from 'react-icons/lu';
+import { PileIcon, SkullIcon, TappedIcon } from '../icons';
 import cardBack from '../../assets/card-back.svg';
 import { usePlaytestContext } from './PlaytestContext';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -158,7 +158,7 @@ const PlaytestBattlefieldCard = memo(
             title={t('playtest.tapUntap')}
             className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-warning border border-line-strong hover:bg-warning hover:text-on-warning transition text-xs cursor-pointer"
           >
-            <LuRefreshCw />
+            <TappedIcon />
           </button>
           <button
             type="button"

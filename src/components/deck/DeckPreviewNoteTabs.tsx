@@ -1,7 +1,6 @@
 import { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPencil } from 'react-icons/lu';
-import { CurveIcon, PileIcon } from '../icons';
+import { CurveIcon, PileIcon, QuillIcon } from '../icons';
 import { handleTabListKeyDown } from '../../utils/tabList';
 import { useSlidingMark } from '../../hooks/useSlidingMark';
 
@@ -64,7 +63,7 @@ export function DeckPreviewNoteTabs({
             <CurveIcon className="text-sm" aria-hidden="true" /> {t('deck.tabAnalysis')}
           </button>
           <button {...tabProps('notes', onSelectNotesTab)}>
-            <LuPencil className="text-sm" aria-hidden="true" /> {t('deck.tabNotes')}
+            <QuillIcon className="text-sm" aria-hidden="true" /> {t('deck.tabNotes')}
           </button>
         </div>
         <div ref={zoneSlotRef} className="deck-zone-slot" />

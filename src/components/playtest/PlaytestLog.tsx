@@ -1,7 +1,7 @@
 import { ReactElement, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuArrowDownToLine, LuCopy, LuHeart, LuPlay, LuRotateCcw, LuUndo2, LuX } from 'react-icons/lu';
-import { D20Icon, HandIcon, ShuffleIcon, SkullIcon, SparkleIcon } from '../icons';
+import { LuArrowDownToLine, LuCopy, LuHeart, LuPlay, LuUndo2, LuX } from 'react-icons/lu';
+import { D20Icon, HandIcon, ShuffleIcon, SkullIcon, SparkleIcon, TappedIcon } from '../icons';
 import { LogEntry, LogKind } from '../../types/Playtest';
 import { usePlaytestContext } from './PlaytestContext';
 import { dispatchToast } from '../../utils/toastHelper';
@@ -14,7 +14,7 @@ const KIND_ICON: Record<LogKind, ReactElement> = {
   cast: <SparkleIcon />,
   shuffle: <ShuffleIcon />,
   grave: <SkullIcon />,
-  tap: <LuRotateCcw />,
+  tap: <TappedIcon />,
   undo: <LuUndo2 />,
   hand: <HandIcon />
 };

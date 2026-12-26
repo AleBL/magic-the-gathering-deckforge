@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuArrowRight, LuEllipsis, LuPlus, LuRefreshCw, LuScanEye, LuUndo2, LuX } from 'react-icons/lu';
-import { EyeIcon, PileIcon, ScrollIcon, ShuffleIcon } from '../icons';
+import { LuArrowRight, LuEllipsis, LuPlus, LuScanEye, LuUndo2, LuX } from 'react-icons/lu';
+import { OrbIcon, PileIcon, ScrollIcon, ShuffleIcon, UntapIcon } from '../icons';
 import { useState } from 'react';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -185,7 +185,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             disabled={battlefield.length === 0 || isMulliganPhase}
             className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 xl:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
-            <LuRefreshCw className="text-sm text-gilt" />
+            <UntapIcon className="text-sm text-gilt" />
             <span className="max-sm:sr-only">{t('playtest.untapAll')}</span>
           </button>
 
@@ -234,7 +234,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             { key: 'shuffle', icon: ShuffleIcon, label: t('playtest.shuffle'), run: handleShuffleLibrary },
             {
               key: 'untap',
-              icon: LuRefreshCw,
+              icon: UntapIcon,
               label: t('playtest.untapAll'),
               run: handleUntapAll,
               disabled: battlefield.length === 0
@@ -242,7 +242,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             { key: 'token', icon: LuPlus, label: t('tokens.summonToken'), run: () => setIsTokenModalOpen(true) },
             {
               key: 'scry',
-              icon: EyeIcon,
+              icon: OrbIcon,
               label: t('playtest.scry'),
               run: () => setScrySurveilPrompt({ type: 'scry' })
             },
