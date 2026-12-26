@@ -3380,10 +3380,9 @@ html[data-visual-effects='off'] .life-starts {
   color: var(--color-fg-secondary);
 }
 
-/* The library's icons that stay (arrows, plus, close) take the same cut corners. */
+/* The library's icons that stay (arrows, plus, close) take the weight of the solid drawings. */
 svg[stroke-linecap='round'] {
-  stroke-linecap: butt;
-  stroke-linejoin: miter;
+  stroke-width: 2.7;
 }
 
 /* A card type's seal, always beside its name: before a group's title and inside a filter. */
@@ -3419,10 +3418,6 @@ svg[stroke-linecap='round'] {
   padding-top: 1.4rem;
   font-size: 6rem;
   color: var(--color-fg);
-}
-
-.state-plate .glyph path {
-  stroke-width: 0.85;
 }
 
 .state-plate-rays {

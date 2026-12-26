@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck } from 'react-icons/lu';
-import { RibbonIcon } from '../icons';
+import { RibbonIcon, RibbonOutlineIcon } from '../icons';
 import { CollectionEntry } from '../../types/Collection';
 import { Card } from '../../types/Card';
 import { incrementOwned, toggleWishlist } from '../../services/collectionService';
@@ -182,7 +182,11 @@ export function CollectionChecklistView({
                     : 'bg-surface-1 border-line-strong text-gilt hover:border-select'
                 }`}
               >
-                <RibbonIcon className="text-sm" fill={row.wishlist ? 'currentColor' : 'none'} />
+                {row.wishlist ? (
+                  <RibbonIcon className="text-sm" fill="currentColor" />
+                ) : (
+                  <RibbonOutlineIcon className="text-sm" />
+                )}
               </button>
             </li>
           );

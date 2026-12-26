@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck, LuMinus, LuPlus } from 'react-icons/lu';
-import { RibbonIcon, ShelfIcon } from '../icons';
+import { RibbonIcon, RibbonOutlineIcon, ShelfIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { useCardCollection } from '../../hooks/useCardCollection';
 
@@ -37,8 +37,10 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
 
   // The wishlist is a bookmark, not a heart: a heart read as "like", and a marked page belongs
   // to the book. Marked, it takes the selection's sea green.
-  const wishlistIcon = (
-    <RibbonIcon className={wishlist ? 'text-select' : 'text-gilt'} fill={wishlist ? 'currentColor' : 'none'} />
+  const wishlistIcon = wishlist ? (
+    <RibbonIcon className="text-select" fill="currentColor" />
+  ) : (
+    <RibbonOutlineIcon className="text-gilt" />
   );
 
   if (variant === 'wishlist') {

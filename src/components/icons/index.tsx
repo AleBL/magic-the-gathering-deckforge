@@ -1,15 +1,14 @@
 import type { IconBaseProps, IconType } from 'react-icons';
 import { EMBLEMS, GLYPHS, GlyphName } from './glyphs';
 
-/** One drawing: its lines take the text's color, its gilt part the gold. A filled one is a solid shape. */
+/** One drawing: a shape in the text's color with its gilt part in gold, or all of one color when filled. */
 export function Glyph({
   name,
   fill,
   className = '',
   ...props
 }: Omit<IconBaseProps, 'name'> & { readonly name: GlyphName }) {
-  const { ink, gilt }: { ink: string; gilt?: string } = GLYPHS[name];
-  const line = { fill: 'none', stroke: 'currentColor', strokeMiterlimit: 6 };
+  const [ink, gilt]: readonly string[] = GLYPHS[name];
   return (
     <svg
       viewBox="0 0 24 24"
@@ -20,14 +19,10 @@ export function Glyph({
       data-glyph={name}
       className={`glyph ${className}`}
     >
-      {fill === 'currentColor' ? (
-        <path d={ink + (gilt ?? '')} fill="currentColor" fillRule="evenodd" />
-      ) : (
-        <>
-          <path d={ink} {...line} strokeWidth="1.6" />
-          {gilt ? <path d={gilt} {...line} strokeWidth="1.25" className="glyph-gilt" /> : null}
-        </>
-      )}
+      <path d={ink} fill="currentColor" />
+      {gilt ? (
+        <path d={gilt} fill="currentColor" className={fill === 'currentColor' ? undefined : 'glyph-gilt'} />
+      ) : null}
     </svg>
   );
 }
@@ -57,12 +52,13 @@ export const PileIcon = drawn('pile');
 export const PortraitIcon = drawn('portrait');
 export const QuillIcon = drawn('quill');
 export const RibbonIcon = drawn('ribbon');
+export const RibbonOutlineIcon = drawn('ribbonOutline');
 export const ScalesIcon = drawn('scales');
 export const ScrollIcon = drawn('scroll');
 export const SearchIcon = drawn('search');
 export const ShelfIcon = drawn('shelf');
-export const ShieldIcon = drawn('shield');
 export const ShieldAlertIcon = drawn('shieldAlert');
+export const ShieldIcon = drawn('shield');
 export const ShuffleIcon = drawn('shuffle');
 export const SkullIcon = drawn('skull');
 export const SnuffedIcon = drawn('snuffed');
