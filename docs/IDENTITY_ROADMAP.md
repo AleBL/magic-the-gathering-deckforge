@@ -185,6 +185,14 @@ there are more than two, with "Match system" as the first entry.
   (7B), a helm (8B), the flame in a D20 or on a card (9B, 9C), a die that never stops or five stones for the wait (E1A,
   E1C) and icons that turn like a tapped card or gleam (E2B, E2C). Captures and the comparison page in
   `.impeccable/review/tweaks19/`.
+- **Icons drawn for 16 to 18px, round 25.** Built: 42 of the 64 drawings redone on one rule (no part or gap under a
+  pixel at that size), with 1B (a fan of three cards, the middle one in gold), 2A (crossed swords with gold guards),
+  3A (the button's D20 with three edges; the rolling die keeps its ten faces), 4A (a card with a gold arrow to tap and
+  untap), 5A (a sheet with the arrow leaving or entering for export and import), 6A (a thicker lens with its spark) and
+  7A (a fuller spark and wand), larger icons in the menus of actions and their focus ring drawn inside. Passed over:
+  a fan led by its last card or two cards (1A, 1C), one sword or a sword on a shield (2B, 2C), a D20 with no edges
+  (3B), a card lying or standing with no arrow (4B), a box with a thicker arrow (5B), an empty lens (6B) and a single
+  star (7B). Captures and the comparison page in `.impeccable/review/tweaks20/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

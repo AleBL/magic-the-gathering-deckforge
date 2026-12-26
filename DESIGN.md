@@ -1199,6 +1199,11 @@ accessible name, takes no mana colour and copies no mark of Wizards of the Coast
 Surveil; a card with an arrow is tapping and untapping. The **D20** is a true icosahedron seen from above, its
 upper face in gold.
 
+**Drawn for its size:** most icons are seen at 16 to 18px, so no part and no gap of a drawing is thinner than about
+1.5 units of its 24, it fills the square from 2 to 22, and its weight matches its neighbours'. The D20 of a button
+keeps the gold face and three edges; the die that rolls keeps its ten faces. A menu's actions carry a larger drawing
+(1.375em) and draw their focus ring inside, since a scrolling list clips what goes past its edge.
+
 Each **card type** has its seal (`TypeEmblem`) beside its name, dark on a gold disc (6.8:1) as a mana symbol is on
 its own: over a group of the deck and in the search's type filters.
 
