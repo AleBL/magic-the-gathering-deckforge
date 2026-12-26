@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuInfo, LuPrinter, LuX } from 'react-icons/lu';
-import { WaitingIcon } from '../icons';
+import { LuX } from 'react-icons/lu';
+import { InfoIcon, PrinterIcon, WaitingIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckRelatedToken } from '../../types/Deck';
 import { DeckZone } from '../../types/enums';
@@ -81,7 +81,7 @@ function DeckProxyPrint({
         >
           <div className="modal-header-container">
             <h3 id="proxy-print-title" className="modal-title">
-              <LuPrinter className="text-gilt" />
+              <PrinterIcon className="text-gilt" />
               {t('print.printProxies')}
             </h3>
             <button
@@ -116,7 +116,7 @@ function DeckProxyPrint({
           />
 
           <p className="flex items-start gap-2 px-5 pt-3 text-sm text-fg-secondary">
-            <LuInfo className="mt-1 shrink-0 text-gilt" aria-hidden="true" />
+            <InfoIcon className="mt-1 shrink-0 text-gilt" aria-hidden="true" />
             {useRealSize ? t('print.sizeRealNote') : t('print.sizeFitNote')}
           </p>
 
@@ -202,7 +202,7 @@ function DeckProxyPrint({
               disabled={isPrinting}
               className="primary-button text-sm px-4 flex items-center gap-2"
             >
-              {isPrinting ? <WaitingIcon className="text-xs shrink-0" /> : <LuPrinter className="text-xs shrink-0" />}
+              {isPrinting ? <WaitingIcon className="text-xs shrink-0" /> : <PrinterIcon className="text-xs shrink-0" />}
               {isPrinting ? t('print.preparing') : t('print.printAll')}
             </button>
           </div>

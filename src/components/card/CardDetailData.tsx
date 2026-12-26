@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuCheck, LuCircleAlert, LuMinus } from 'react-icons/lu';
-import { CrownIcon } from '../icons';
+import { LuBan, LuCheck, LuMinus } from 'react-icons/lu';
+import { AlertIcon, CrownIcon } from '../icons';
 import { Card, CardFace } from '../../types/Card';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { DECK_FORMATS, LEGALITY } from '../../types/enums';
@@ -59,7 +59,7 @@ const EXTRA_FORMAT_NAMES: Record<string, string> = {
 /** The legality lines in order, each with an icon as well as its word: never colour alone. */
 const LEGALITY_LINES = [
   { status: LEGALITY.LEGAL, icon: LuCheck, tone: 'text-success', labelKey: 'cardDetails.legalIn' },
-  { status: LEGALITY.RESTRICTED, icon: LuCircleAlert, tone: 'text-warning', labelKey: 'cardDetails.restrictedIn' },
+  { status: LEGALITY.RESTRICTED, icon: AlertIcon, tone: 'text-warning', labelKey: 'cardDetails.restrictedIn' },
   { status: LEGALITY.BANNED, icon: LuBan, tone: 'text-danger', labelKey: 'cardDetails.bannedIn' },
   { status: LEGALITY.NOT_LEGAL, icon: LuMinus, tone: 'text-fg-muted', labelKey: 'cardDetails.notLegalIn' }
 ] as const;

@@ -1,12 +1,17 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuCopy, LuCopyPlus, LuMenu, LuPlus, LuPrinter, LuSave, LuSquarePen } from 'react-icons/lu';
+import { LuCheck, LuMenu, LuPlus } from 'react-icons/lu';
 import {
+  CopyIcon,
+  CopyPlusIcon,
   D20Icon,
   ExportIcon,
   GrimoireIcon,
   ImportIcon,
+  PencilIcon,
   PortraitIcon,
+  PrinterIcon,
+  SaveIcon,
   ScalesIcon,
   ScrollIcon,
   SwordsIcon,
@@ -74,14 +79,14 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
   if (selectedDeckSummary) {
     const hasSelectedCards = selectedDeckSummary.cardCount > 0;
     items = [
-      { key: 'edit', label: t('common.edit'), icon: <LuSquarePen />, action: 'edit-selected-deck', group: 'deck' },
+      { key: 'edit', label: t('common.edit'), icon: <PencilIcon />, action: 'edit-selected-deck', group: 'deck' },
       { key: 'history', label: t('deck.versionHistory'), icon: <ScrollIcon />, action: 'open-history', group: 'deck' },
       { key: 'cover', label: t('deck.setCover'), icon: <PortraitIcon />, action: 'cover-selected-deck', group: 'deck' },
       { key: 'tags', label: t('deckTags.edit'), icon: <TagIcon />, action: 'tag-selected-deck', group: 'deck' },
       {
         key: 'duplicate',
         label: t('deck.duplicateDeck'),
-        icon: <LuCopyPlus />,
+        icon: <CopyPlusIcon />,
         action: 'duplicate-selected-deck',
         group: 'deck'
       },
@@ -104,7 +109,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
       {
         key: 'print',
         label: t('print.printProxies'),
-        icon: <LuPrinter />,
+        icon: <PrinterIcon />,
         action: 'print-proxies',
         group: 'use',
         disabled: !hasSelectedCards
@@ -132,7 +137,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
       ...(isEditing
         ? ([
             { key: 'done', label: t('deck.finishEditing'), icon: <LuCheck />, action: 'finish-editing', group: 'deck' },
-            { key: 'version', label: t('deck.saveVersion'), icon: <LuSave />, action: 'save-deck', group: 'deck' },
+            { key: 'version', label: t('deck.saveVersion'), icon: <SaveIcon />, action: 'save-deck', group: 'deck' },
             {
               key: 'history',
               label: t('deck.versionHistory'),
@@ -143,7 +148,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
             {
               key: 'duplicate',
               label: t('deck.duplicateDeck'),
-              icon: <LuCopy />,
+              icon: <CopyIcon />,
               action: 'save-deck-as-new',
               group: 'deck',
               disabled: !hasDeckCards
@@ -171,7 +176,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
       {
         key: 'print',
         label: t('print.printProxies'),
-        icon: <LuPrinter />,
+        icon: <PrinterIcon />,
         action: 'print-proxies',
         group: 'use',
         disabled: !hasDeckCards

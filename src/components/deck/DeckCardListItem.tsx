@@ -1,7 +1,7 @@
 import { memo, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuEllipsis, LuMinus, LuPlus, LuTrash2 } from 'react-icons/lu';
-import { CrownIcon, PaletteIcon } from '../icons';
+import { LuEllipsis, LuMinus, LuPlus } from 'react-icons/lu';
+import { CrownIcon, PaletteIcon, TrashIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckFormat } from '../../types/Deck';
 import { getCardArtCropUrl } from '../../utils/deckGrouping';
@@ -217,7 +217,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                       title={t('tokens.deleteToken')}
                       aria-label={`${t('tokens.deleteToken')}: ${displayName}`}
                     >
-                      <LuTrash2 className="text-xs" />
+                      <TrashIcon className="text-xs" />
                     </button>
                   </>
                 ) : (
@@ -255,7 +255,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                         {
                           key: 'delete',
                           label: t('cardDetails.deleteCard'),
-                          icon: <LuTrash2 aria-hidden="true" />,
+                          icon: <TrashIcon aria-hidden="true" />,
                           danger: true,
                           onSelect: () => {
                             for (let copyIndex = 0; copyIndex < count; copyIndex++) onRemoveFromDeck(card);

@@ -1,6 +1,7 @@
 import React, { memo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuEllipsis, LuInfo } from 'react-icons/lu';
+import { LuEllipsis } from 'react-icons/lu';
+import { InfoIcon } from '../icons';
 import { usePlaytestContext } from './PlaytestContext';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { Card } from '../../types/Card';
@@ -117,7 +118,7 @@ const PlaytestHandCard = memo(
               aria-label={`${t('cardDetails.viewCardDetails')}: ${card.printed_name || card.name}`}
               className="touch-hitarea absolute -top-3 -left-2.5 sm:-top-2.5 sm:-left-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex pointer-coarse:hidden items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-accent hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity z-20 text-xs cursor-pointer"
             >
-              <LuInfo />
+              <InfoIcon />
             </button>
             <button
               type="button"

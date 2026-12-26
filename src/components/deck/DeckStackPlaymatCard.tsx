@@ -1,6 +1,7 @@
 import { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuCircleX, LuMinus, LuPlus, LuTriangleAlert } from 'react-icons/lu';
+import { LuBan, LuMinus, LuPlus } from 'react-icons/lu';
+import { ErrorIcon, WarningIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckZone } from '../../types/enums';
 import { DeckFormat } from '../../types/Deck';
@@ -110,7 +111,7 @@ export function DeckStackPlaymatCard({
 
         {isRestricted ? (
           <div className="deck-stack-status-badge deck-stack-status-badge-restricted">
-            <LuTriangleAlert className="text-xs shrink-0" />
+            <WarningIcon className="text-xs shrink-0" />
             <span>{t('cardDetails.restricted')}</span>
           </div>
         ) : null}
@@ -120,7 +121,7 @@ export function DeckStackPlaymatCard({
             className="deck-stack-status-badge bg-surface-3 text-fg border border-accent/50"
             title={t('cardDetails.invalidInFormatHint')}
           >
-            <LuCircleX className="text-xs shrink-0" />
+            <ErrorIcon className="text-xs shrink-0" />
             <span>{t('cardDetails.invalidInFormat')}</span>
           </div>
         ) : null}

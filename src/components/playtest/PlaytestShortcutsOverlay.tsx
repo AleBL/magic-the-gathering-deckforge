@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuKeyboard, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import { KeyboardIcon } from '../icons';
 import { usePlaytestContext } from './PlaytestContext';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -33,7 +34,7 @@ export function PlaytestShortcutsOverlay() {
       >
         <div className="flex items-center justify-between px-5 py-3 border-b border-line">
           <h3 id="playtest-shortcuts-title" className="modal-title">
-            <LuKeyboard aria-hidden="true" />
+            <KeyboardIcon aria-hidden="true" />
             {t('playtest.shortcutsTitle')}
           </h3>
           <button

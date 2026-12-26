@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuStar } from 'react-icons/lu';
+import { StarIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckStatistics } from '../../utils/deckStatistics';
 import { planBudgetCuts } from '../../utils/budgetPlanner';
@@ -111,7 +111,7 @@ export function BudgetEstimatorPanel({ stats, cards }: BudgetEstimatorPanelProps
       {stats.mostExpensiveCards.length > 0 ? (
         <div className="space-y-1.5">
           <span className="text-xs font-semibold text-fg-muted flex items-center gap-1">
-            <LuStar className="text-warning" />
+            <StarIcon className="text-warning" />
             {t('stats.topExpensiveCards')}
           </span>
           <ol className="value-rows">

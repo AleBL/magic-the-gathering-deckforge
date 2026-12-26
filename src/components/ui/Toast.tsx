@@ -1,4 +1,5 @@
-import { LuCircleCheck, LuInfo, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import { InfoIcon, SuccessIcon, WarningIcon } from '../icons';
 import { useTranslation } from 'react-i18next';
 import type { ToastItem } from '../../types/Toast';
 
@@ -8,10 +9,10 @@ interface ToastStackProps {
 }
 
 const ICONS = {
-  success: <LuCircleCheck className="text-lg shrink-0 text-success" aria-hidden="true" />,
-  error: <LuTriangleAlert className="text-lg shrink-0 text-danger" aria-hidden="true" />,
-  warning: <LuTriangleAlert className="text-lg shrink-0 text-warning" aria-hidden="true" />,
-  info: <LuInfo className="text-lg shrink-0 text-fg-muted" aria-hidden="true" />
+  success: <SuccessIcon className="text-lg shrink-0 text-success" aria-hidden="true" />,
+  error: <WarningIcon className="text-lg shrink-0 text-danger" aria-hidden="true" />,
+  warning: <WarningIcon className="text-lg shrink-0 text-warning" aria-hidden="true" />,
+  info: <InfoIcon className="text-lg shrink-0 text-fg-muted" aria-hidden="true" />
 };
 
 /**

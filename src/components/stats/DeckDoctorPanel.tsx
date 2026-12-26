@@ -13,8 +13,8 @@ import {
   XAxis,
   YAxis
 } from 'recharts';
-import { LuCheck, LuChevronRight, LuCircleAlert, LuCircleCheck, LuInfo, LuTriangleAlert } from 'react-icons/lu';
-import { FlaskIcon } from '../icons';
+import { LuCheck, LuChevronRight } from 'react-icons/lu';
+import { AlertIcon, FlaskIcon, InfoIcon, SuccessIcon, WarningIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { analyzeDeck, ConsistencyScore, DeckRecommendation, ScoreComponent } from '../../utils/deckDoctor';
 import { DeckStatistics, LAND_FORMULA, landDrawProbabilities } from '../../utils/deckStatistics';
@@ -123,10 +123,10 @@ function scoreColor(total: number): string {
 }
 
 const SEVERITY_ICON: Record<DeckRecommendation['severity'], ReactNode> = {
-  critical: <LuCircleAlert className="text-danger" aria-hidden="true" />,
-  warning: <LuTriangleAlert className="text-warning" aria-hidden="true" />,
-  info: <LuInfo className="text-accent" aria-hidden="true" />,
-  good: <LuCircleCheck className="text-success" aria-hidden="true" />
+  critical: <AlertIcon className="text-danger" aria-hidden="true" />,
+  warning: <WarningIcon className="text-warning" aria-hidden="true" />,
+  info: <InfoIcon className="text-accent" aria-hidden="true" />,
+  good: <SuccessIcon className="text-success" aria-hidden="true" />
 };
 
 /** The chapter where each piece of advice is acted on. */
@@ -158,7 +158,7 @@ const curveOf = (cost: number): Reading => ({
   word: cost < 2.3 ? 'low' : cost <= 3.3 ? 'medium' : 'high',
   level: 'plain'
 });
-const READING_ICON = { good: LuCheck, watch: LuTriangleAlert, bad: LuTriangleAlert, plain: null };
+const READING_ICON = { good: LuCheck, watch: WarningIcon, bad: WarningIcon, plain: null };
 
 function StatReading({ reading }: { reading: Reading }) {
   const { t } = useTranslation();

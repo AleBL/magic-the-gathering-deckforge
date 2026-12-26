@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuEllipsis, LuInfo } from 'react-icons/lu';
-import { PileIcon, SkullIcon, TappedIcon } from '../icons';
+import { LuBan, LuEllipsis } from 'react-icons/lu';
+import { InfoIcon, PileIcon, SkullIcon, TappedIcon } from '../icons';
 import cardBack from '../../assets/card-back.svg';
 import { usePlaytestContext } from './PlaytestContext';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -147,7 +147,7 @@ const PlaytestBattlefieldCard = memo(
             title={t('cardDetails.viewCardDetails')}
             className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-accent border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
-            <LuInfo />
+            <InfoIcon />
           </button>
           <button
             type="button"

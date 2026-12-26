@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuFolderOpen, LuTriangleAlert, LuX } from 'react-icons/lu';
-import { ImportIcon } from '../icons';
+import { LuX } from 'react-icons/lu';
+import { FolderIcon, ImportIcon, WarningIcon } from '../icons';
 import { SAMPLE_DECK_TEXT } from '../../constants/sampleDeck';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { parseDeckText } from '../../services/deckImportService';
@@ -110,7 +110,7 @@ function DeckTextImportModal({
                   dispatchPendingAction('import-deck-file');
                 }}
               >
-                <LuFolderOpen aria-hidden="true" />
+                <FolderIcon aria-hidden="true" />
                 {t('deck.importOpenFile')}
               </button>
             </div>
@@ -118,7 +118,7 @@ function DeckTextImportModal({
 
           {errorMsg && (
             <div className="text-xs text-danger bg-danger-soft dark:text-danger p-3 rounded-lg border border-danger/40 flex items-center gap-1.5">
-              <LuTriangleAlert className="text-danger shrink-0" />
+              <WarningIcon className="text-danger shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}

@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis
 } from 'recharts';
-import { LuDroplet, LuTriangleAlert } from 'react-icons/lu';
+import { DropIcon, WarningIcon } from '../icons';
 import { DeckStatistics, MANA_COLOR_TO_BASIC_LAND } from '../../utils/deckStatistics';
 import {
   CHART_BAR_RADIUS_HORIZONTAL,
@@ -82,7 +82,7 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
 
           {stats.removeCount > 0 ? (
             <div className="p-3 bg-warning-soft border border-warning/40 rounded-xl flex items-start gap-2.5 mt-2 animate-fadeIn">
-              <LuTriangleAlert className="text-warning shrink-0 mt-0.5" />
+              <WarningIcon className="text-warning shrink-0 mt-0.5" />
               <p className="text-xs text-warning font-medium leading-relaxed">
                 {t('stats.manaBaseWarning')
                   .replace('{{finalSize}}', String(stats.finalDeckSize))
@@ -155,7 +155,7 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
         </>
       ) : (
         <div className="flex items-center gap-2 mt-4 text-success dark:text-success bg-success-soft p-3 rounded-lg border border-success/40">
-          <LuDroplet className="shrink-0" />
+          <DropIcon className="shrink-0" />
           <p className="text-xs font-semibold">{t('stats.landsAlreadySufficient')}</p>
         </div>
       )}

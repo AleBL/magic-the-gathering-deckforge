@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuHeart, LuHeartCrack } from 'react-icons/lu';
-import { ChaliceIcon } from '../icons';
+import { ChaliceIcon, HeartCrackIcon, HeartIcon } from '../icons';
 import { COMMANDER_DAMAGE_LIMIT, POISON_LIMIT, TablePlayer } from '../../utils/lifeCounter';
 
 const RUN_MS = 1800;
@@ -45,7 +44,7 @@ export function LifeDrama({
       {delta !== 0 && !isPlayerOut ? (
         <div key={String(isLoss)} className="drama-change" data-way={isLoss ? 'hit' : 'heal'} aria-hidden="true">
           <strong className="drama-words">
-            {isLoss ? <LuHeartCrack /> : <LuHeart />}
+            {isLoss ? <HeartCrackIcon /> : <HeartIcon />}
             {t(isLoss ? 'lifeCounter.lost' : 'lifeCounter.gained', { amount: Math.abs(delta) })}
           </strong>
         </div>

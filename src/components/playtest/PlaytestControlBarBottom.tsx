@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuArrowRight, LuEllipsis, LuPlus, LuScanEye, LuUndo2, LuX } from 'react-icons/lu';
-import { OrbIcon, PileIcon, ScrollIcon, ShuffleIcon, UntapIcon } from '../icons';
+import { LuArrowRight, LuEllipsis, LuPlus, LuUndo2, LuX } from 'react-icons/lu';
+import { EyeIcon, OrbIcon, PileIcon, ScrollIcon, ShuffleIcon, UntapIcon } from '../icons';
 import { useState } from 'react';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -248,7 +248,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             },
             {
               key: 'surveil',
-              icon: LuScanEye,
+              icon: EyeIcon,
               label: t('playtest.surveil'),
               run: () => setScrySurveilPrompt({ type: 'surveil' })
             },

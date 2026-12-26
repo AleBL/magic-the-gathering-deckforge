@@ -11,8 +11,18 @@ import { createPortal } from 'react-dom';
 import { useMenuPosition } from '../../hooks/useMenuPosition';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useTranslation } from 'react-i18next';
-import { LuCopyPlus, LuEllipsis, LuPlus, LuSquarePen, LuTrash2 } from 'react-icons/lu';
-import { DownloadIcon, GrimoireIcon, PortraitIcon, ScalesIcon, ScrollIcon, TagIcon } from '../icons';
+import { LuEllipsis, LuPlus } from 'react-icons/lu';
+import {
+  CopyPlusIcon,
+  DownloadIcon,
+  GrimoireIcon,
+  PencilIcon,
+  PortraitIcon,
+  ScalesIcon,
+  ScrollIcon,
+  TagIcon,
+  TrashIcon
+} from '../icons';
 import { Deck, DeckFormat } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { validateDeck } from '../../utils/deckValidator';
@@ -276,7 +286,7 @@ export const DeckListItem = memo(function DeckListItem({
                   )}
                   className={MENU_ITEM}
                 >
-                  <LuSquarePen className="shrink-0" />
+                  <PencilIcon className="shrink-0" />
                   {t('common.edit')}
                 </button>
                 <button type="button" role="menuitem" onClick={runFromMenu(() => onExport(deck))} className={MENU_ITEM}>
@@ -302,7 +312,7 @@ export const DeckListItem = memo(function DeckListItem({
                   onClick={runFromMenu(() => onDuplicate(deck))}
                   className={MENU_ITEM}
                 >
-                  <LuCopyPlus className="shrink-0" />
+                  <CopyPlusIcon className="shrink-0" />
                   {t('deck.duplicateDeck')}
                 </button>
                 <button
@@ -353,7 +363,7 @@ export const DeckListItem = memo(function DeckListItem({
                   onClick={runFromMenu(() => onDelete(deck))}
                   className={MENU_ITEM_DANGER}
                 >
-                  <LuTrash2 className="shrink-0" />
+                  <TrashIcon className="shrink-0" />
                   {t('deck.delete')}
                 </button>
               </div>,

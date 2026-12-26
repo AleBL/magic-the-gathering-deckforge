@@ -1,7 +1,17 @@
 import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuEarth, LuGithub, LuInfo, LuKeyboard } from 'react-icons/lu';
-import { DownloadIcon, MoonIcon, ShieldIcon, SunIcon, SwordsIcon, WandIcon } from '../icons';
+import { LuChevronDown, LuGithub } from 'react-icons/lu';
+import {
+  DownloadIcon,
+  GlobeIcon,
+  InfoIcon,
+  KeyboardIcon,
+  MoonIcon,
+  ShieldIcon,
+  SunIcon,
+  SwordsIcon,
+  WandIcon
+} from '../icons';
 import { APP_VERSION, APP_NAME } from '../../constants';
 import { ProfileMenuLanguageOption } from './profileMenuLanguages';
 import { BrandMark } from './BrandMark';
@@ -176,7 +186,7 @@ export function ProfileMenuMainSection({
 
       <button type="button" className="profile-menu-item" onClick={onOpenLanguage}>
         <div className="flex items-center gap-2">
-          <LuEarth className="text-fg-muted text-sm shrink-0" />
+          <GlobeIcon className="text-fg-muted text-sm shrink-0" />
           <span>{t('common.language')}</span>
         </div>
         <div className="flex items-center gap-1.5">
@@ -221,7 +231,7 @@ export function ProfileMenuMainSection({
 
       <button type="button" className="profile-menu-item" onClick={onOpenAbout}>
         <div className="flex items-center gap-2">
-          <LuInfo className="text-fg-muted text-sm shrink-0" />
+          <InfoIcon className="text-fg-muted text-sm shrink-0" />
           <span>{t('strategy.aboutApp')}</span>
         </div>
         <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
@@ -231,7 +241,7 @@ export function ProfileMenuMainSection({
           keyboard on phone-width screens, so the shortcuts are unusable there. */}
       <button type="button" className="profile-menu-item hidden sm:flex" onClick={onOpenHelp}>
         <div className="flex items-center gap-2">
-          <LuKeyboard className="text-fg-muted text-sm shrink-0" />
+          <KeyboardIcon className="text-fg-muted text-sm shrink-0" />
           <span>{t('common.help')}</span>
         </div>
         <LuChevronDown className="text-fg-muted text-xs -rotate-90" />

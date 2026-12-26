@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuLayoutGrid } from 'react-icons/lu';
+import { GridIcon } from '../icons';
 import DeckList, { DeckListProps } from './DeckList';
 import AllDecksModal from './AllDecksModal';
 
@@ -40,7 +40,7 @@ function SavedDecksPanel({ savedDeckCount, ...deckListProps }: SavedDecksPanelPr
             onClick={() => setIsAllDecksOpen(true)}
             className="view-all-decks mt-3 w-full min-h-11 flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-1 border border-line text-xs font-semibold text-fg-secondary hover:bg-surface-2 transition-colors"
           >
-            <LuLayoutGrid className="text-xs shrink-0" />
+            <GridIcon className="text-xs shrink-0" />
             {t('deck.viewAllDecks')}
           </button>
         ) : null}

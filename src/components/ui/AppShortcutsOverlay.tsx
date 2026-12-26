@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuKeyboard, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import { KeyboardIcon } from '../icons';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { SHORTCUT_GROUPS } from '../../constants/appShortcuts';
@@ -36,7 +37,7 @@ export default function AppShortcutsOverlay({ isOpen, onClose }: AppShortcutsOve
       >
         <div className="flex items-center justify-between px-5 py-3 border-b border-line">
           <h3 id="app-shortcuts-title" className="modal-title">
-            <LuKeyboard aria-hidden="true" />
+            <KeyboardIcon aria-hidden="true" />
             {t('commandPalette.shortcutsTitle')}
           </h3>
           <button

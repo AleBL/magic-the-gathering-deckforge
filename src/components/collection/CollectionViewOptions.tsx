@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuFolderOpen, LuGrid3X3, LuList, LuSlidersHorizontal, LuSquareCheck } from 'react-icons/lu';
-import { GrimoireIcon } from '../icons';
+import { LuChevronDown, LuList, LuSlidersHorizontal, LuSquareCheck } from 'react-icons/lu';
+import { FolderIcon, GridIcon, GrimoireIcon } from '../icons';
 import type { BinderLayout } from './CollectionBinderView';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -71,11 +71,11 @@ export function CollectionViewOptions({
 
   const modes = (
     [
-      { mode: 'grid', label: t('collection.viewGrid'), icon: LuGrid3X3 },
+      { mode: 'grid', label: t('collection.viewGrid'), icon: GridIcon },
       { mode: 'list', label: t('collection.viewList'), icon: LuList },
       { mode: 'binder', label: t('collection.viewBinder'), icon: GrimoireIcon },
       { mode: 'checklist', label: t('collection.viewChecklist'), icon: LuSquareCheck },
-      { mode: 'bySet', label: t('collection.viewBySet'), icon: LuFolderOpen }
+      { mode: 'bySet', label: t('collection.viewBySet'), icon: FolderIcon }
     ] as const
   ).filter((entry) => entry.mode !== 'binder' || canUseBinder);
 

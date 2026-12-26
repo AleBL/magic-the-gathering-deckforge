@@ -1,8 +1,8 @@
 import { logger } from '../../utils/logger';
 import { ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCopy, LuFileCode, LuLink } from 'react-icons/lu';
-import { ExportIcon, PortraitIcon } from '../icons';
+import { LuFileCode, LuLink } from 'react-icons/lu';
+import { CopyIcon, ExportIcon, PortraitIcon } from '../icons';
 import { Deck } from '../../types/Deck';
 import { ShowToastFn } from '../../types/Toast';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -133,7 +133,7 @@ export function DeckExportDialog({ deck, onExportJson, onExportDec, onCancel, sh
         {/* Export / download options — one consistent visual language. */}
         <div className="grid grid-cols-1 gap-2">
           <ExportOption
-            icon={<LuCopy />}
+            icon={<CopyIcon />}
             accent="bg-slate-500/10 text-fg-secondary"
             title={t('export.copyText')}
             description=""

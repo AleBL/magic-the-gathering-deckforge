@@ -1,8 +1,8 @@
 import { ReactNode, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { LuMinus, LuPencil, LuTrash2, LuX } from 'react-icons/lu';
-import { ChaliceIcon } from '../icons';
+import { LuMinus, LuX } from 'react-icons/lu';
+import { ChaliceIcon, PencilIcon, TrashIcon } from '../icons';
 import { db } from '../../db/database';
 import { MatchRecord, MatchResult } from '../../types/Deck';
 import { newId } from '../../utils/id';
@@ -101,7 +101,7 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
           </label>
         ) : (
           <button type="button" className="match-note-button" onClick={() => setIsNoting(true)}>
-            <LuPencil aria-hidden="true" />
+            <PencilIcon aria-hidden="true" />
             {t('matchLog.addNote')}
           </button>
         )}
@@ -229,7 +229,7 @@ function MatchLogPanel({ deckId }: MatchLogPanelProps) {
                   aria-label={t('matchLog.delete')}
                   className="grid size-9 shrink-0 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-danger max-sm:size-11"
                 >
-                  <LuTrash2 aria-hidden="true" />
+                  <TrashIcon aria-hidden="true" />
                 </button>
               </li>
             ))}

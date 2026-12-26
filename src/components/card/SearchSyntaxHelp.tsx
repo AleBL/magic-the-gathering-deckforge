@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCircleHelp } from 'react-icons/lu';
+import { HelpIcon } from '../icons';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 /** The Scryfall terms people use most, each with what it finds; a click puts it in the box. */
@@ -50,7 +50,7 @@ export function SearchSyntaxHelp({ onPick }: SearchSyntaxHelpProps) {
         title={t('search.syntaxTitle')}
         onClick={() => setIsOpen((open) => !open)}
       >
-        <LuCircleHelp aria-hidden="true" />
+        <HelpIcon aria-hidden="true" />
       </button>
       {isOpen ? (
         <div id={panelId} className="search-syntax-panel" role="region" aria-label={t('search.syntaxTitle')}>

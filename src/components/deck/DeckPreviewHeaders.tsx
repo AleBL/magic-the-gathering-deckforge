@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChevronLeft, LuPencil } from 'react-icons/lu';
+import { LuChevronLeft } from 'react-icons/lu';
+import { PencilIcon } from '../icons';
 import { useDeckStore } from '../../store/useDeckStore';
 import { Deck, DeckFormat } from '../../types/Deck';
 import { DeckFormatType, DeckZone } from '../../types/enums';
@@ -140,7 +141,7 @@ function EditableDeckName({ name }: { name: string }) {
         title={t('deck.renameDeck')}
         aria-label={t('deck.renameDeck')}
       >
-        <LuPencil className="text-xs" aria-hidden="true" />
+        <PencilIcon className="text-xs" aria-hidden="true" />
       </button>
     </div>
   );

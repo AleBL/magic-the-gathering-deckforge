@@ -1,7 +1,6 @@
 import { ChangeEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuLock, LuTriangleAlert } from 'react-icons/lu';
-import { ChestIcon, DownloadIcon, UploadIcon } from '../icons';
+import { ChestIcon, DownloadIcon, LockIcon, UploadIcon, WarningIcon } from '../icons';
 import { useProfileBackup } from '../../hooks/useProfileBackup';
 import { ProfileBackup } from '../../services/profileBackup';
 import { formatDay, formatNumber } from '../../utils/numberFormat';
@@ -58,7 +57,7 @@ export default function BackupPanel() {
         </div>
 
         <div className="flex items-center gap-2 text-sm text-fg-secondary">
-          <LuLock className="text-accent shrink-0 text-xs" />
+          <LockIcon className="text-accent shrink-0 text-xs" />
           <span className="font-semibold">{t('backup.persistence')}</span>
           <span className="ml-auto">
             {status.persisted === null
@@ -140,7 +139,7 @@ export default function BackupPanel() {
               disabled={isWorking}
               className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold bg-danger text-on-danger hover:bg-danger transition-colors disabled:opacity-50"
             >
-              <LuTriangleAlert className="text-xs shrink-0" />
+              <WarningIcon className="text-xs shrink-0" />
               {t('backup.replaceConfirm')}
             </button>
           ) : (

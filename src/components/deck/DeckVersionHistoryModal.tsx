@@ -1,8 +1,8 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { LuChevronDown, LuTrash2, LuUndo2, LuX } from 'react-icons/lu';
-import { ScrollIcon } from '../icons';
+import { LuChevronDown, LuUndo2, LuX } from 'react-icons/lu';
+import { ScrollIcon, TrashIcon } from '../icons';
 import { Deck, DeckVersion } from '../../types/Deck';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -213,7 +213,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                         aria-label={t('deck.deleteVersion')}
                         className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center p-2 rounded-lg text-fg-muted hover:text-danger hover:bg-danger-soft transition cursor-pointer"
                       >
-                        <LuTrash2 className="text-xs" />
+                        <TrashIcon className="text-xs" />
                       </button>
                     </div>
                   </div>

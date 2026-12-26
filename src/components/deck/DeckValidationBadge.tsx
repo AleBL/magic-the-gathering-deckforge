@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuChevronUp, LuCircleCheck, LuTriangleAlert } from 'react-icons/lu';
+import { LuChevronDown, LuChevronUp } from 'react-icons/lu';
+import { SuccessIcon, WarningIcon } from '../icons';
 import { useNoteList } from '../../hooks/useNoteList';
 import { ValidationResult, ValidationError } from '../../utils/deckValidator';
 import { formatLabelKey } from '../../utils/formatLabel';
@@ -35,7 +36,7 @@ function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: D
   const format = t(formatLabelKey(formatKey));
   const [firstError] = validation.errors;
   const summary = firstError ? shortReason(firstError, t) : null;
-  const StatusIcon = validation.isValid ? LuCircleCheck : LuTriangleAlert;
+  const StatusIcon = validation.isValid ? SuccessIcon : WarningIcon;
   // Shown legal from the start, the check sits still; turned legal while editing, it is stamped.
   const [shownValid] = useState(validation.isValid);
 
@@ -46,7 +47,7 @@ function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: D
     if (hideWhenValid) return null;
     return (
       <p className="flex items-center gap-2 text-sm text-fg-secondary">
-        <LuCircleCheck className={`shrink-0 text-success ${shownValid ? '' : 'validity-stamp'}`} aria-hidden="true" />
+        <SuccessIcon className={`shrink-0 text-success ${shownValid ? '' : 'validity-stamp'}`} aria-hidden="true" />
         {t('validation.validFor', { format })}
       </p>
     );

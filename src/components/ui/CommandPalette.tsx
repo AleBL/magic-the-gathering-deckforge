@@ -3,11 +3,16 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuCopyPlus, LuGlobe, LuKeyboard, LuPlus, LuSave, LuSquarePen } from 'react-icons/lu';
+import { LuPlus } from 'react-icons/lu';
 import {
+  CopyPlusIcon,
   FlaskIcon,
+  GlobeIcon,
   GrimoireIcon,
+  KeyboardIcon,
   MoonIcon,
+  PencilIcon,
+  SaveIcon,
   ScalesIcon,
   ScrollIcon,
   SearchIcon,
@@ -124,7 +129,7 @@ export default function CommandPalette({
         group: t('commandPalette.groupMake'),
         label: t('commandPalette.saveDeck'),
         hint: 'Ctrl+S',
-        icon: <LuSave />,
+        icon: <SaveIcon />,
         keywords: 'save salvar guardar deck version versão versión history',
         run: () => {
           setActiveTab('deck');
@@ -174,7 +179,7 @@ export default function CommandPalette({
         group: t('commandPalette.groupSettings'),
         label: t('commandPalette.shortcuts'),
         hint: '?',
-        icon: <LuKeyboard />,
+        icon: <KeyboardIcon />,
         keywords: 'shortcuts atalhos atajos keyboard teclado help',
         run: onShowShortcuts
       }
@@ -187,7 +192,7 @@ export default function CommandPalette({
         id: `lang-${lng}`,
         group: t('commandPalette.groupSettings'),
         label: t('commandPalette.switchLanguage', { language: LANGUAGE_LABELS[lng] ?? lng }),
-        icon: <LuGlobe />,
+        icon: <GlobeIcon />,
         keywords: `language idioma ${lng} ${LANGUAGE_LABELS[lng] ?? ''}`,
         run: () => i18n.changeLanguage(lng)
       })
@@ -203,8 +208,8 @@ export default function CommandPalette({
     return openDeck
       ? (
           [
-            ['edit-selected-deck', t('commandPalette.editDeck', { name: openDeck.name }), <LuSquarePen key="i" />],
-            ['duplicate-selected-deck', t('deck.duplicateDeck'), <LuCopyPlus key="i" />],
+            ['edit-selected-deck', t('commandPalette.editDeck', { name: openDeck.name }), <PencilIcon key="i" />],
+            ['duplicate-selected-deck', t('deck.duplicateDeck'), <CopyPlusIcon key="i" />],
             ['compare-selected-deck', t('deckCompare.compareWith'), <ScalesIcon key="i" />],
             ['open-history', t('deck.versionHistory'), <ScrollIcon key="i" />]
           ] as const

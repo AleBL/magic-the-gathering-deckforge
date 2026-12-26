@@ -1,7 +1,6 @@
 import { useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuFilter } from 'react-icons/lu';
-import { SearchIcon } from '../icons';
+import { FilterIcon, SearchIcon } from '../icons';
 import CardGrid, { CardHoverHandler } from './CardGrid';
 import { CardHoverZoom } from './CardHoverZoom';
 import { SearchFallback } from './SearchFallback';
@@ -256,7 +255,7 @@ function CardSearch({
                 aria-label={t('search.advancedFilters')}
                 title={t('search.advancedFilters')}
               >
-                <LuFilter />
+                <FilterIcon />
               </button>
             </div>
 

@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuSettings } from 'react-icons/lu';
+import { LuChevronDown } from 'react-icons/lu';
+import { GearIcon } from '../icons';
 import { useVisualEffects } from '../../hooks/useVisualEffects';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import useInstallPrompt from '../../hooks/useInstallPrompt';
@@ -79,7 +80,7 @@ function ProfileMenu({ isDarkMode, setIsDarkMode }: ProfileMenuProps) {
       >
         {/* A gear, not a person: the app has no account, and the menu holds its settings. */}
         <div className="profile-avatar">
-          <LuSettings className="text-sm" />
+          <GearIcon className="text-sm" />
         </div>
         <LuChevronDown
           className={`text-on-chrome-muted text-xs transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}

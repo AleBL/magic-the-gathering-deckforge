@@ -1,7 +1,8 @@
 import { ReactNode, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuCircleCheck, LuInfo, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import { InfoIcon, SuccessIcon, WarningIcon } from '../icons';
 import { AlertVariant } from '../../types';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -52,10 +53,10 @@ function CustomDialog({
   if (!isOpen) return null;
 
   const iconMap = {
-    [AlertVariant.DANGER]: <LuTriangleAlert className="text-danger text-3xl shrink-0" />,
-    [AlertVariant.WARNING]: <LuTriangleAlert className="text-warning text-3xl shrink-0" />,
-    [AlertVariant.SUCCESS]: <LuCircleCheck className="text-success text-3xl shrink-0" />,
-    [AlertVariant.INFO]: <LuInfo className="text-accent text-3xl shrink-0" />
+    [AlertVariant.DANGER]: <WarningIcon className="text-danger text-3xl shrink-0" />,
+    [AlertVariant.WARNING]: <WarningIcon className="text-warning text-3xl shrink-0" />,
+    [AlertVariant.SUCCESS]: <SuccessIcon className="text-success text-3xl shrink-0" />,
+    [AlertVariant.INFO]: <InfoIcon className="text-accent text-3xl shrink-0" />
   };
 
   return createPortal(

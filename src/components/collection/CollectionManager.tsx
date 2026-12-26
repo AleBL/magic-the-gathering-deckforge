@@ -2,8 +2,8 @@ import { useCallback, useMemo, useRef, useState, ChangeEvent } from 'react';
 import { useDeckUses } from '../../hooks/useDeckUses';
 import CollectionQuickAdd from './CollectionQuickAdd';
 import { useTranslation } from 'react-i18next';
-import { LuChevronUp, LuTrash2, LuEllipsis, LuPlus, LuX } from 'react-icons/lu';
-import { ExportIcon, ImportIcon, RibbonIcon, SearchIcon, ShelfIcon, WaitingIcon } from '../icons';
+import { LuChevronUp, LuEllipsis, LuPlus, LuX } from 'react-icons/lu';
+import { ExportIcon, ImportIcon, RibbonIcon, SearchIcon, ShelfIcon, TrashIcon, WaitingIcon } from '../icons';
 import { SearchFilters } from '../../types';
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
 import { useCardSizePreference } from '../../hooks/useCardSizePreference';
@@ -251,7 +251,7 @@ function CollectionManager() {
                   {
                     key: 'clear',
                     label: t('collection.clearTitle'),
-                    icon: <LuTrash2 className="shrink-0" aria-hidden="true" />,
+                    icon: <TrashIcon className="shrink-0" aria-hidden="true" />,
                     onSelect: handleClear,
                     disabled: entries.length === 0,
                     danger: true

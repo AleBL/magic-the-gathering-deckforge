@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCircleCheck, LuPlus, LuRefreshCw, LuTriangleAlert, LuUndo2 } from 'react-icons/lu';
+import { LuPlus, LuRefreshCw, LuUndo2 } from 'react-icons/lu';
+import { SuccessIcon, WarningIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { isLandCard } from '../../utils/cardTypePredicates';
 import { getCardItemImageUrl } from '../card/cardItemImage';
@@ -55,9 +56,9 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
           <h3 className="rule-heading font-display">{t('stats.sampleHand')}</h3>
           <p className="hand-verdict" aria-live="polite">
             {verdict === 'keep' ? (
-              <LuCircleCheck className="text-success" aria-hidden="true" />
+              <SuccessIcon className="text-success" aria-hidden="true" />
             ) : (
-              <LuTriangleAlert className="text-warning" aria-hidden="true" />
+              <WarningIcon className="text-warning" aria-hidden="true" />
             )}
             <strong>{t(`stats.handVerdict.${verdict}`)}</strong>
             <span>

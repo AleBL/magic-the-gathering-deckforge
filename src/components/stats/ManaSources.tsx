@@ -1,6 +1,7 @@
 import { CSSProperties, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuTriangleAlert } from 'react-icons/lu';
+import { LuCheck } from 'react-icons/lu';
+import { WarningIcon } from '../icons';
 import { DeckStatistics } from '../../utils/deckStatistics';
 import { diagnoseColorSources } from '../../utils/deckDoctor';
 import { formatNumber } from '../../utils/numberFormat';
@@ -40,7 +41,7 @@ export function ManaSources({ stats, colorLabels }: ManaSourcesProps) {
                   {t('stats.sourcesCount', { sources: row.sources, ideal: row.idealSources })}
                 </span>
                 <span className="mana-source-verdict">
-                  {row.deficit > 0 ? <LuTriangleAlert aria-hidden="true" /> : <LuCheck aria-hidden="true" />}
+                  {row.deficit > 0 ? <WarningIcon aria-hidden="true" /> : <LuCheck aria-hidden="true" />}
                   {row.deficit > 0 ? t('stats.sourcesMissing', { count: row.deficit }) : t('stats.sourcesEnough')}
                 </span>
               </p>

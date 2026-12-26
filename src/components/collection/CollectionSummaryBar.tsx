@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuInfo } from 'react-icons/lu';
+import { InfoIcon } from '../icons';
 import { Currency } from '../../types/Collection';
 import { CollectionSummary, formatCurrency } from '../../utils/collectionMath';
 import { CollectionView } from '../../hooks/useCollection';
@@ -64,7 +64,7 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
               onClick={() => setIsNoteOpen((open) => !open)}
               className="touch-hitarea relative flex h-7 w-7 items-center justify-center rounded-full text-fg-muted hover:bg-surface-2 hover:text-fg"
             >
-              <LuInfo aria-hidden="true" />
+              <InfoIcon aria-hidden="true" />
             </button>
           ) : null}
         </div>
@@ -84,7 +84,7 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
 
       {summary.fallbackPricedCount > 0 && isNoteOpen ? (
         <p className="absolute right-0 top-full z-20 mt-2 flex w-80 max-w-[calc(100vw-2rem)] items-start gap-1.5 rounded-lg border border-line-strong bg-surface-1 p-3 text-sm text-fg-secondary shadow-lg">
-          <LuInfo className="mt-1 text-gilt shrink-0" />
+          <InfoIcon className="mt-1 text-gilt shrink-0" />
           {t('collection.priceFallbackNote', { count: summary.fallbackPricedCount })}
         </p>
       ) : null}

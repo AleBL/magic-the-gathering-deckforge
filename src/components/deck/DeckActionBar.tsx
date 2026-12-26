@@ -4,20 +4,29 @@ import {
   LuChevronDown,
   LuChevronLeft,
   LuChevronRight,
-  LuCopy,
-  LuCopyPlus,
   LuEllipsis,
   LuLink,
   LuPanelLeftClose,
   LuPanelLeftOpen,
   LuPlus,
-  LuPrinter,
   LuSettings2,
-  LuSlidersHorizontal,
-  LuSquarePen,
-  LuTrash2
+  LuSlidersHorizontal
 } from 'react-icons/lu';
-import { D20Icon, DownloadIcon, ExportIcon, PortraitIcon, ScalesIcon, ScrollIcon, SwordsIcon, TagIcon } from '../icons';
+import {
+  CopyIcon,
+  CopyPlusIcon,
+  D20Icon,
+  DownloadIcon,
+  ExportIcon,
+  PencilIcon,
+  PortraitIcon,
+  PrinterIcon,
+  ScalesIcon,
+  ScrollIcon,
+  SwordsIcon,
+  TagIcon,
+  TrashIcon
+} from '../icons';
 import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
@@ -343,12 +352,12 @@ function DeckActionBar({
   const deckActions: DeckAction[] = !selectedDeck
     ? []
     : [
-        { key: 'duplicate-selected-deck', icon: LuCopyPlus, label: t('deck.duplicateDeck') },
+        { key: 'duplicate-selected-deck', icon: CopyPlusIcon, label: t('deck.duplicateDeck') },
         { key: 'new-from-selected-deck', icon: LuPlus, label: t('deck.newDeckFromThis') },
         { key: 'cover-selected-deck', icon: PortraitIcon, label: t('deck.setCover') },
         { key: 'tag-selected-deck', icon: TagIcon, label: t('deckTags.edit') },
         { key: 'compare-selected-deck', icon: ScalesIcon, label: t('deckCompare.compareWith') },
-        { key: 'delete-selected-deck', icon: LuTrash2, label: t('deck.delete'), danger: true }
+        { key: 'delete-selected-deck', icon: TrashIcon, label: t('deck.delete'), danger: true }
       ];
 
   // The ways out of the app for this list.
@@ -376,7 +385,7 @@ function DeckActionBar({
         {t('strategy.exportArena')}
       </button>
       <button type="button" role="menuitem" onClick={item(handleCopyDeckList)} className={MENU_ITEM}>
-        <LuCopy className="text-fg-muted shrink-0" />
+        <CopyIcon className="text-fg-muted shrink-0" />
         {t('deck.copyList')}
       </button>
     </>
@@ -384,7 +393,7 @@ function DeckActionBar({
 
   const printItem = onPrintProxies ? (
     <button type="button" role="menuitem" onClick={item(onPrintProxies)} className={MENU_ITEM}>
-      <LuPrinter className="text-fg-muted shrink-0" />
+      <PrinterIcon className="text-fg-muted shrink-0" />
       {t('print.printProxies')}
     </button>
   ) : null;
@@ -425,7 +434,7 @@ function DeckActionBar({
             className={`${BAR_BUTTON} ${BAR_PRIMARY}`}
             aria-label={t('common.edit')}
           >
-            <LuSquarePen className="text-sm shrink-0" />
+            <PencilIcon className="text-sm shrink-0" />
             <span className="hidden md:inline">{t('common.edit')}</span>
           </button>
           <ActionTooltip label={t('common.edit')} />

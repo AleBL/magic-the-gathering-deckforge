@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { LuChevronRight, LuMinus, LuPencil, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
-import { D20Icon } from '../icons';
+import { LuChevronRight, LuMinus, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
+import { D20Icon, PencilIcon } from '../icons';
 import { db } from '../../db/database';
 import { Deck } from '../../types/Deck';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
@@ -127,7 +127,7 @@ function PlayerName({ name, onRename }: { name: string; onRename: (name: string)
       className="life-player-name group/name inline-flex items-center gap-1.5"
     >
       {name}
-      <LuPencil
+      <PencilIcon
         className="text-xs text-fg-muted opacity-0 group-hover/name:opacity-100 group-focus-visible/name:opacity-100"
         aria-hidden="true"
       />

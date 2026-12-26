@@ -1,6 +1,7 @@
 import { useState, Dispatch, SetStateAction, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuFilter, LuUndo2, LuX } from 'react-icons/lu';
+import { LuUndo2, LuX } from 'react-icons/lu';
+import { FilterIcon } from '../icons';
 import { SearchFilters as SearchFiltersType } from '../../types';
 import { KEYWORD_OPTIONS, ORACLE_TAG_OPTIONS, toLabelKey } from '../../constants/searchOptions';
 import { countActiveFilters } from '../../utils/searchQuery';
@@ -347,7 +348,7 @@ function SearchFilters({
         }`}
         title={t('search.advancedFilters')}
       >
-        <LuFilter
+        <FilterIcon
           className={`text-sm shrink-0 transition-colors duration-300 ${hasActiveFilters ? 'text-select' : 'text-gilt'}`}
         />
         <span>{t('search.advancedFilters')}</span>

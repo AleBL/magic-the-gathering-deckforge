@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuInfo, LuPlus, LuRefreshCw, LuTrash2 } from 'react-icons/lu';
-import { PaletteIcon, WaitingIcon } from '../icons';
+import { LuPlus, LuRefreshCw } from 'react-icons/lu';
+import { InfoIcon, PaletteIcon, TrashIcon, WaitingIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckRelatedToken } from '../../types/Deck';
 import { RelatedToken } from '../../hooks/useCardRelatedTokens';
@@ -106,7 +106,7 @@ function DeckTokensTab({
         />
       ) : localTokens.length === 0 ? (
         <EmptyState
-          icon={<LuInfo />}
+          icon={<InfoIcon />}
           title={t(`tokens.${emptyText}`)}
           description={t(`tokens.${emptyText}Note`)}
           action={
@@ -134,7 +134,7 @@ function DeckTokensTab({
                       title={t('tokens.deleteToken')}
                       className="absolute top-1.5 right-1.5 z-20 w-6 h-6 rounded-full bg-danger-soft text-danger hover:bg-danger hover:text-on-danger border border-danger/40 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 cursor-pointer shadow-sm"
                     >
-                      <LuTrash2 className="text-xs" />
+                      <TrashIcon className="text-xs" />
                     </button>
                   )}
 

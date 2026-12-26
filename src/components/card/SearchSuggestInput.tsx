@@ -1,7 +1,6 @@
 import { RefObject, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuClock } from 'react-icons/lu';
-import { SearchIcon } from '../icons';
+import { ClockIcon, SearchIcon } from '../icons';
 import { useNameSuggestions } from '../../hooks/search/useNameSuggestions';
 import { clearRecentSearches, readRecentSearches, rememberSearch } from '../../utils/recentSearches';
 
@@ -122,7 +121,7 @@ export function SearchSuggestInput({ value, onChange, onSubmit, inputRef }: Sear
                   index === activeIndex ? 'bg-surface-2 text-fg' : 'text-fg-secondary hover:bg-surface-2'
                 }`}
               >
-                {showingRecent ? <LuClock className="shrink-0 text-fg-muted" aria-hidden="true" /> : null}
+                {showingRecent ? <ClockIcon className="shrink-0 text-fg-muted" aria-hidden="true" /> : null}
                 <span className="truncate">{option}</span>
               </li>
             ))}

@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuTriangleAlert } from 'react-icons/lu';
+import { LuCheck } from 'react-icons/lu';
+import { WarningIcon } from '../icons';
 
 import { Card } from '../../types/Card';
 import { DeckRelatedToken } from '../../types/Deck';
@@ -155,7 +156,7 @@ function PlaytestSimulatorContent({
         {isMulliganPhase ? (
           <div className="bg-warning-soft border-b border-warning/40 px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
             <span className="text-xs text-warning font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
-              <LuTriangleAlert className="text-warning shrink-0" />
+              <WarningIcon className="text-warning shrink-0" />
               <span>
                 {t('playtest.mulliganPhaseBanner', {
                   mulligans: String(mulligans),

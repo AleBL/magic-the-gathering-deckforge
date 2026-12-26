@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuCircleX, LuTriangleAlert } from 'react-icons/lu';
+import { LuBan } from 'react-icons/lu';
+import { ErrorIcon, WarningIcon } from '../icons';
 import { cardFormatStatus } from '../../utils/deckValidator';
 
 /** Why a card cannot be played as it is in the deck's format; nothing for a card that can. */
@@ -16,7 +17,7 @@ export function CardStatusChip({ status }: { readonly status: ReturnType<typeof 
   if (status === 'restricted') {
     return (
       <span className="deck-card-status-chip-restricted">
-        <LuTriangleAlert className="text-warning text-xs shrink-0" />
+        <WarningIcon className="text-warning text-xs shrink-0" />
         {t('cardDetails.restricted')}
       </span>
     );
@@ -24,7 +25,7 @@ export function CardStatusChip({ status }: { readonly status: ReturnType<typeof 
   if (status === 'invalid') {
     return (
       <span className="deck-card-status-chip-invalid" title={t('cardDetails.invalidInFormatHint')}>
-        <LuCircleX className="text-accent text-xs shrink-0" />
+        <ErrorIcon className="text-accent text-xs shrink-0" />
         {t('cardDetails.invalidInFormat')}
       </span>
     );

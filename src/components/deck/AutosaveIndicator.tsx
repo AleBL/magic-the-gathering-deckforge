@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuCircleAlert, LuCircleDashed } from 'react-icons/lu';
+import { LuCheck, LuCircleDashed } from 'react-icons/lu';
+import { AlertIcon } from '../icons';
 import { useAutosaveStatus } from '../../store/deckAutosave';
 
 /**
@@ -13,7 +14,7 @@ export function AutosaveIndicator() {
 
   const icon =
     status === 'error' ? (
-      <LuCircleAlert aria-hidden="true" />
+      <AlertIcon aria-hidden="true" />
     ) : status === 'saving' ? (
       <LuCircleDashed aria-hidden="true" />
     ) : (
