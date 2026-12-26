@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { seedDecks } from './seed';
 
@@ -113,8 +114,22 @@ test('the life counter draws who starts', async ({ appPage }) => {
   await appPage.getByRole('button', { name: 'Profile & settings' }).click();
   await appPage.getByRole('button', { name: 'Life counter' }).click();
   const counter = appPage.getByRole('dialog', { name: 'Life counter' });
+  await counter.getByRole('combobox').first().selectOption('4');
   await counter.getByRole('button', { name: 'Draw who starts' }).click();
-  await expect(counter.getByRole('region').getByText('Starts', { exact: true })).toHaveCount(1);
+  const starter = counter.getByRole('region').filter({ hasText: 'Starts' });
+  await expect(starter).toHaveCount(1);
+
+  // Each player threw a D20 and the highest starts.
+  const face = async (die: Locator) => Number((await die.getAttribute('aria-label'))!.replace('Rolled ', ''));
+  const dice = counter.getByRole('img', { name: /^Rolled \d+$/ });
+  await expect(dice).toHaveCount(4);
+  const faces = await Promise.all((await dice.all()).map(face));
+  expect(await face(starter.getByRole('img', { name: /^Rolled/ }))).toBe(Math.max(...faces));
+
+  // The dice leave the table with the first change; who starts stays.
+  await counter.getByRole('button', { name: 'Player 1 loses 1 life' }).click();
+  await expect(dice).toHaveCount(0);
+  await expect(starter).toHaveCount(1);
 });
 
 // The plaque in a deck's cover, chosen once: a new game and a new visit keep it.

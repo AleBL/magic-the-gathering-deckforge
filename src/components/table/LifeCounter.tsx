@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { LuChevronRight, LuMinus, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
 import { D20Icon, PencilIcon } from '../icons';
+import { RollingDie } from '../icons/RollingDie';
 import { db } from '../../db/database';
 import { Deck } from '../../types/Deck';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
@@ -155,7 +156,8 @@ function PlayerPanel({
   game,
   decks,
   flipped,
-  isLit,
+  roll,
+  round,
   starts,
   isWinner,
   onChange
@@ -164,8 +166,9 @@ function PlayerPanel({
   game: TableGame;
   decks: Deck[];
   flipped: boolean;
-  /** The draw for who starts is passing over this player. */
-  isLit: boolean;
+  /** This player's D20 in the draw for who starts, while it lies on the table. */
+  roll?: number;
+  round: number;
   starts: boolean;
   isWinner: boolean;
   onChange: (next: TableGame) => void;
@@ -197,7 +200,6 @@ function PlayerPanel({
     <section
       aria-label={player.name}
       data-counters={countersOpen || undefined}
-      data-lit={isLit || undefined}
       data-cloth={deck ? deckCloth(deck.cards) : undefined}
       data-out={out || undefined}
       data-winner={isWinner || undefined}
@@ -232,6 +234,17 @@ function PlayerPanel({
 
       {/* The life total fills the panel; each half is a big tap target for -1 / +1. */}
       <div className="life-score relative flex flex-1 items-center justify-center py-2">
+        {roll ? (
+          <RollingDie
+            key={round}
+            value={roll}
+            className="life-die"
+            data-highest={starts || undefined}
+            role="img"
+            aria-hidden={false}
+            aria-label={t('lifeCounter.rolled', { value: roll })}
+          />
+        ) : null}
         {/* No fill on the halves: one painted under half the number split it in two (and
             stuck after a tap on touch screens). The sign fills instead. */}
         <LifeHalf
@@ -512,10 +525,14 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             decks={decks}
             // Face to face on a phone: the first player's panel reads from the other side.
             flipped={game.players.length === 2 && index === 0}
-            isLit={draw.litId === player.id}
+            roll={draw.rolls.get(player.id)}
+            round={draw.round}
             starts={draw.starterId === player.id}
             isWinner={winner?.id === player.id}
-            onChange={(next) => setGame((previous) => withLifeHistory(previous, next))}
+            onChange={(next) => {
+              draw.putDiceAway();
+              setGame((previous) => withLifeHistory(previous, next));
+            }}
           />
         ))}
       </div>

@@ -913,6 +913,7 @@ const es = {
       starterIs: '{{name}} empieza',
       starts: 'Empieza',
       drawStarter: 'Sortear quién empieza',
+      rolled: 'Sacó {{value}}',
       rename: 'Renombrar a {{name}}',
       holdHint: 'Mantén pulsado para mover cinco',
       history: 'Historial',

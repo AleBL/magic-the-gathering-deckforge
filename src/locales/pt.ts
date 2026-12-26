@@ -910,6 +910,7 @@ const pt = {
       starterIs: '{{name}} começa',
       starts: 'Começa',
       drawStarter: 'Sortear quem começa',
+      rolled: 'Tirou {{value}}',
       rename: 'Renomear {{name}}',
       holdHint: 'Toque e segure para mudar cinco',
       history: 'Histórico',

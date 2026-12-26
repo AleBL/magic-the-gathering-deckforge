@@ -904,6 +904,7 @@ const en = {
       starterIs: '{{name}} starts',
       starts: 'Starts',
       drawStarter: 'Draw who starts',
+      rolled: 'Rolled {{value}}',
       rename: 'Rename {{name}}',
       holdHint: 'Touch and hold to move five',
       history: 'History',

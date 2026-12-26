@@ -7,7 +7,6 @@ const PLAYERS = [1, 2, 3, 4];
 describe('useStarterDraw', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.spyOn(Math, 'random').mockReturnValue(0.6);
   });
 
   afterEach(() => {
@@ -16,25 +15,39 @@ describe('useStarterDraw', () => {
     vi.useRealTimers();
   });
 
-  it('passes over the players in order and stops on the one drawn', () => {
+  it('gives each player a different face and names the highest once the dice land', () => {
+    const { result } = renderHook(() => useStarterDraw(PLAYERS));
+    for (let game = 0; game < 200; game++) {
+      act(() => result.current.run());
+      expect(result.current).toMatchObject({ starterId: null, isRunning: true });
+      act(() => void vi.runAllTimers());
+
+      const { rolls, starterId } = result.current;
+      const values = [...rolls.values()];
+      expect([...rolls.keys()]).toEqual(PLAYERS);
+      expect(new Set(values).size).toBe(PLAYERS.length);
+      expect(values.every((value) => value >= 1 && value <= 20)).toBe(true);
+      expect(rolls.get(starterId!)).toBe(Math.max(...values));
+      expect(result.current.isRunning).toBe(false);
+    }
+  });
+
+  it('keeps the starter after the dice leave the table', () => {
+    // Always the highest face left: 20, 19, 18 and 17.
+    vi.spyOn(Math, 'random').mockReturnValue(0.999);
     const { result } = renderHook(() => useStarterDraw(PLAYERS));
     act(() => result.current.run());
-
-    const lit = [result.current.litId];
-    while (result.current.isRunning) {
-      act(() => void vi.advanceTimersToNextTimer());
-      if (result.current.litId !== null) lit.push(result.current.litId);
-    }
-
-    expect(result.current.starterId).toBe(3);
-    expect(lit.at(-1)).toBe(3);
-    lit.slice(1).forEach((id, index) => expect(id).toBe((lit[index]! % PLAYERS.length) + 1));
+    act(() => void vi.runAllTimers());
+    act(() => result.current.putDiceAway());
+    expect(result.current).toMatchObject({ starterId: 1, isRunning: false });
+    expect(result.current.rolls.size).toBe(0);
   });
 
   it('answers at once with the effects off', () => {
     document.documentElement.dataset.visualEffects = 'off';
+    vi.spyOn(Math, 'random').mockReturnValue(0);
     const { result } = renderHook(() => useStarterDraw(PLAYERS));
     act(() => result.current.run());
-    expect(result.current).toMatchObject({ starterId: 3, isRunning: false });
+    expect(result.current).toMatchObject({ starterId: 4, isRunning: false });
   });
 });
