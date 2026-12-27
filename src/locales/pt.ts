@@ -1034,6 +1034,10 @@ const pt = {
       pointsOf: '{{score}} de {{max}} pontos',
       noData: 'Adicione mais cartas para rodar um diagnóstico completo',
       consistencyScore: 'Nota de consistência',
+      urgentFixes_one: 'Falta 1 ajuste urgente',
+      urgentFixes_other: 'Faltam {{count}} ajustes urgentes',
+      grade: '{{total}} de 100 em consistência.',
+      gradeShortOfLands: '{{total}} de 100. Acertar os terrenos vale até {{points}} pontos.',
       rating: {
         excellent: 'Excelente',
         good: 'Sólido',
@@ -1067,7 +1071,6 @@ const pt = {
       byTurnLabel: '{{lands}} terrenos no turno {{turn}}',
       colorSources: 'Fontes de cor',
       sourcesOfIdeal: '{{sources}}/{{ideal}} fontes',
-      recommendations: 'O que fazer agora',
       advice: {
         'add-lands': {
           action: 'Adicione terrenos: cerca de {{count}}.',

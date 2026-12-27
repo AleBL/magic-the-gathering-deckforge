@@ -3659,6 +3659,26 @@ h2 > .english-name {
   text-align: right;
 }
 
+/* ─── The grade and what to do about it, together (DeckDoctorPanel) ───────── */
+.doctor-verdict {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+}
+
+.doctor-verdict .advice-list {
+  grid-column: 1 / -1;
+  border-top: 1px solid color-mix(in srgb, var(--color-gilt) 45%, transparent);
+}
+
+@media (width < 40rem) {
+  .doctor-verdict {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+}
+
 /* ─── What a pasted list will become (ImportPreview) ──────────────────────── */
 .import-tally {
   display: flex;

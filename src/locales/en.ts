@@ -1028,6 +1028,10 @@ const en = {
       pointsOf: '{{score}} of {{max}} points',
       noData: 'Add more cards to run a full diagnosis',
       consistencyScore: 'Consistency score',
+      urgentFixes_one: '1 urgent fix left',
+      urgentFixes_other: '{{count}} urgent fixes left',
+      grade: '{{total}} out of 100 for consistency.',
+      gradeShortOfLands: '{{total}} out of 100. The right number of lands is worth up to {{points}} points.',
       rating: {
         excellent: 'Excellent',
         good: 'Solid',
@@ -1061,7 +1065,6 @@ const en = {
       byTurnLabel: '{{lands}} lands by turn {{turn}}',
       colorSources: 'Color sources',
       sourcesOfIdeal: '{{sources}}/{{ideal}} sources',
-      recommendations: 'What to do now',
       advice: {
         'add-lands': {
           action: 'Add lands: about {{count}}.',

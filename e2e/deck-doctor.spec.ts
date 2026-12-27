@@ -82,12 +82,13 @@ test.describe('Deck Doctor', () => {
     ];
     await openDoctorFor(appPage, 'Doctor Full', cards);
 
-    // What to do is read before the numbers it comes from.
-    const advice = appPage.getByRole('heading', { name: 'What to do now' });
+    // The grade and what to do are read before the numbers they come from.
+    const verdict = appPage.locator('.doctor-verdict');
     const score = appPage.getByText('Consistency score');
-    await expect(advice).toBeVisible();
+    await expect(verdict.getByText(/^\d+ out of 100/)).toBeVisible();
+    await expect(verdict.getByRole('listitem').first()).toBeVisible();
     await expect(score).toBeVisible();
-    expect((await advice.boundingBox())!.y).toBeLessThan((await score.boundingBox())!.y);
+    expect((await verdict.boundingBox())!.y).toBeLessThan((await score.boundingBox())!.y);
 
     // The other sections a diagnosis is made of. Their absence is how a broken report hides:
     // the panel still renders its heading while the body silently collapses.
@@ -119,6 +120,10 @@ test.describe('Deck Doctor', () => {
     // The point of the panel: the advice reacts to this deck. A landless deck that gets
     // "balanced" back is the failure this test exists to catch, and it is invisible without it.
     await expect(appPage.getByText(/^Add lands: about \d+\./)).toBeVisible();
+
+    // The grade does not call the deck fine beside that notice: it counts what is urgent.
+    await expect(appPage.getByRole('heading', { name: /^\d urgent fix(es)? left$/ })).toBeVisible();
+    await expect(appPage.getByText(/lands is worth up to 30 points\.$/)).toBeVisible();
 
     // Each piece of advice opens the chapter it is about.
     await appPage

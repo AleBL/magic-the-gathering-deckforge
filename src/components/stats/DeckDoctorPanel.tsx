@@ -225,14 +225,13 @@ function ScoreBreakdownRow({ component, stats }: { component: ScoreComponent; st
   );
 }
 
-function ScoreGauge({ score }: { score: ConsistencyScore }) {
-  const { t } = useTranslation();
+function ScoreGauge({ score, isUrgent }: { score: ConsistencyScore; isUrgent: boolean }) {
   const motion = useChartMotion();
-  const color = scoreColor(score.total);
-  const data = [{ value: score.total, fill: color }];
+  // In the danger color whatever the grade: a gilt ring beside an urgent notice said two things at once.
+  const data = [{ value: score.total, fill: isUrgent ? CHART_STATUS.critical : scoreColor(score.total) }];
 
   return (
-    <div className="relative w-full h-40">
+    <div className="relative h-30 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <RadialBarChart innerRadius="72%" outerRadius="100%" data={data} startAngle={90} endAngle={-270} barSize={12}>
           <PolarAngleAxis type="number" domain={[0, 100]} angleAxisId={0} tick={false} />
@@ -245,11 +244,9 @@ function ScoreGauge({ score }: { score: ConsistencyScore }) {
           />
         </RadialBarChart>
       </ResponsiveContainer>
-      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-        <span className="font-decor text-[46px] leading-none text-gilt">{score.total}</span>
-        <span className="text-xs font-semibold" style={{ color }}>
-          {t(`deckDoctor.rating.${score.rating}`)}
-        </span>
+      {/* The line beside the ring says the grade in words. */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+        <span className="font-decor text-[36px] leading-none text-gilt">{score.total}</span>
       </div>
     </div>
   );
@@ -282,6 +279,9 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
 
   const averageCost = Number(stats.averageConvertedManaCost);
   const { score, landOdds, colorSources, recommendations, hasData } = report;
+  const urgent = recommendations.filter(({ severity }) => severity === 'critical');
+  const landScore = score.components.find(({ key }) => key === 'manaRatio');
+  const landPoints = landScore ? Math.round(landScore.max - landScore.score) : 0;
 
   return (
     <div className="md:col-span-3 space-y-4">
@@ -291,9 +291,21 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
         <EmptyState icon={<Engraving name="flask" />} title={t('deckDoctor.noData')} />
       ) : (
         <>
-          {/* What to do comes before the numbers it is read from. */}
-          <section className="pb-4">
-            <h3 className="rule-heading font-display">{t('deckDoctor.recommendations')}</h3>
+          {/* What to do comes before the numbers it is read from, the grade beside it. */}
+          <section className="doctor-verdict" aria-labelledby="doctor-verdict-title">
+            <ScoreGauge score={score} isUrgent={urgent.length > 0} />
+            <div>
+              <h3 id="doctor-verdict-title" className="font-display text-xl text-fg sm:text-2xl">
+                {urgent.length > 0
+                  ? t('deckDoctor.urgentFixes', { count: urgent.length })
+                  : t(`deckDoctor.rating.${score.rating}`)}
+              </h3>
+              <p className="text-base text-fg-secondary">
+                {urgent.some(({ kind }) => kind === 'add-lands')
+                  ? t('deckDoctor.gradeShortOfLands', { total: score.total, points: landPoints })
+                  : t('deckDoctor.grade', { total: score.total })}
+              </p>
+            </div>
             <ul className="advice-list">
               {recommendations.map((rec) => {
                 const { action, why } = adviceText(rec);
@@ -319,7 +331,6 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
             {/* Consistency score + explainable breakdown */}
             <div className="space-y-3">
               <h3 className="rule-heading font-display">{t('deckDoctor.consistencyScore')}</h3>
-              <ScoreGauge score={score} />
               <div className="space-y-3">
                 {score.components.map((component) => (
                   <ScoreBreakdownRow key={component.key} component={component} stats={stats} />
