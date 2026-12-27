@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render } from '@testing-library/react';
 import { Glyph, TypeEmblem, WaitingIcon } from '..';
+import { GLYPHS } from '../glyphs';
 import { RollingDie } from '../RollingDie';
 
 const facesOf = (container: HTMLElement) =>
@@ -18,6 +19,11 @@ describe('the drawn icons', () => {
     rerender(<Glyph name="crown" fill="currentColor" />);
     expect(container.querySelectorAll('path')).toHaveLength(2);
     expect(container.querySelectorAll('.glyph-gilt')).toHaveLength(0);
+  });
+
+  it('never gives two icons the same drawing', () => {
+    const drawings = Object.values(GLYPHS).map((shape) => shape.join('|'));
+    expect(new Set(drawings).size).toBe(drawings.length);
   });
 
   it('seals a card type and nothing else', () => {
