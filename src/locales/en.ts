@@ -555,6 +555,7 @@ const en = {
       emptyWishlist: 'Your wishlist is empty',
       emptyHint: 'Mark cards as owned or wishlisted from the search results or card details.',
       priceNoteLabel: 'How the value is estimated',
+      pricesFrom: 'Prices from {{date}}.',
       priceFallbackNote_one:
         'Scryfall only has prices for English printings. {{count}} card in another language uses the English printing’s price as an estimate.',
       priceFallbackNote_other:

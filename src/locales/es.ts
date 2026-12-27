@@ -559,6 +559,7 @@ const es = {
       emptyWishlist: 'Tu lista de deseos está vacía',
       emptyHint: 'Marca cartas como adquiridas o deseadas desde los resultados de búsqueda o los detalles de la carta.',
       priceNoteLabel: 'Cómo se estima el valor',
+      pricesFrom: 'Precios del {{date}}.',
       priceFallbackNote_one:
         'Scryfall solo tiene precio de las ediciones en inglés. {{count}} carta en otro idioma usa el precio de la edición en inglés como estimación.',
       priceFallbackNote_other:

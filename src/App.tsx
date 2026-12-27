@@ -10,6 +10,7 @@ import RootLayout from './components/layout/RootLayout';
 import { useDeckStore } from './store/useDeckStore';
 import { dispatchPendingAction } from './hooks/usePendingAction';
 import { extractShareParam, SHARE_PARAM } from './services/deckShare';
+import { refreshSavedCards } from './services/savedCardRefresh';
 import { useDeckActions } from './hooks/useDeckActions';
 import { useVisualEffects } from './hooks/useVisualEffects';
 import useOnlineStatus from './hooks/useOnlineStatus';
@@ -108,6 +109,12 @@ function App() {
     url.searchParams.delete(SHARE_PARAM);
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
   }, [setPendingSharedDeck]);
+
+  // Once the first screen has settled: it reads every deck and the whole collection.
+  useEffect(() => {
+    const timer = setTimeout(() => void refreshSavedCards(), 5000);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     fetchSymbols();

@@ -153,3 +153,31 @@ test.describe('the collection counts every tap', () => {
     await expect(appPage.getByText(/added to your collection/i)).toHaveCount(0);
   });
 });
+
+// Prices and legality were kept as on the day a card was saved: a ban never reached the deck.
+test('saved cards take the current price and legality', async ({ appPage }) => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  const bolt = stubCard({ id });
+  await appPage.route('**/api.scryfall.com/cards/collection', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        data: [
+          { ...bolt, prices: { usd: '42.00', eur: '40.00' }, legalities: { ...bolt.legalities, modern: 'banned' } }
+        ]
+      })
+    })
+  );
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await expect(appPage.getByRole('heading', { name: /Saved decks/ })).toBeVisible();
+  await seedDecks(appPage, ['Burn'], [bolt]);
+  await appPage.reload();
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await appPage.getByRole('button', { name: /Burn/ }).first().click();
+  await appPage.getByRole('button', { name: 'Edit', exact: true }).first().click();
+  await expect(deckPane(appPage)).toContainText('~$1.00');
+  // The deck open in the editor follows, without a reload.
+  await expect(deckPane(appPage)).toContainText('~$42.00', { timeout: 20_000 });
+});

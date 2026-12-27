@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { InfoIcon } from '../icons';
 import { Currency } from '../../types/Collection';
+import { lastCardRefresh } from '../../services/savedCardRefresh';
 import { CollectionSummary, formatCurrency } from '../../utils/collectionMath';
+import { formatDay } from '../../utils/numberFormat';
 import { CollectionView } from '../../hooks/useCollection';
 import { SegmentedControl } from '../ui/SegmentedControl';
 
@@ -31,6 +33,9 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
   const value = isWishlist ? summary.wishlistValue : summary.totalValue;
   const valueLabel = isWishlist ? t('collection.wishlistValue') : t('collection.ownedValue');
 
+  const refreshed = lastCardRefresh();
+  const pricesFrom = refreshed ? t('collection.pricesFrom', { date: formatDay(refreshed) }) : undefined;
+
   const stat = (label: string, value: string) => (
     <div className="collection-stat flex items-baseline gap-1 lg:gap-1.5">
       <span className="font-decor text-[length:calc(22px*var(--text-k,1))] leading-none text-gilt">{value}</span>
@@ -54,7 +59,7 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
             {stat(t('collection.uniquePrintings', { count: summary.uniquePrintings }), String(summary.uniquePrintings))}
           </>
         )}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1" title={pricesFrom}>
           {stat(valueLabel, `${summary.fallbackPricedCount > 0 ? '~' : ''}${formatCurrency(value, currency)}`)}
           {summary.fallbackPricedCount > 0 ? (
             <button
@@ -85,7 +90,7 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
       {summary.fallbackPricedCount > 0 && isNoteOpen ? (
         <p className="absolute right-0 top-full z-20 mt-2 flex w-80 max-w-[calc(100vw-2rem)] items-start gap-1.5 rounded-lg border border-line-strong bg-surface-1 p-3 text-sm text-fg-secondary shadow-lg">
           <InfoIcon className="mt-1 text-gilt shrink-0" />
-          {t('collection.priceFallbackNote', { count: summary.fallbackPricedCount })}
+          {t('collection.priceFallbackNote', { count: summary.fallbackPricedCount })} {pricesFrom}
         </p>
       ) : null}
     </div>

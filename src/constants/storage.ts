@@ -15,7 +15,8 @@ export const STORAGE_KEYS = {
   tableGame: 'deckforge_table_game',
   textSize: 'deckforge_text_size',
   deskColor: 'deckforge_desk_color',
-  /** About this device, so a backup file never carries these two. */
+  /** About this device, so a backup file never carries these three. */
+  cardsRefreshed: 'deckforge_cards_refreshed',
   lastBackup: 'deckforge_last_backup',
   backupSnooze: 'deckforge_backup_snooze'
 } as const;
