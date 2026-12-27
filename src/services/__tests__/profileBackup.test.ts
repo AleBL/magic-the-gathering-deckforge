@@ -363,6 +363,28 @@ describe('profile backup', () => {
     expect(device.map((key) => window.localStorage.getItem(key))).toEqual(['device', 'device', 'device', null]);
   });
 
+  describe('preferences', () => {
+    const withSettings = async () => ({
+      ...(await createProfileBackup()),
+      decks: [aDeck('d1')],
+      settings: { [STORAGE_KEYS.language]: 'es', [STORAGE_KEYS.tableGame]: 'old game' }
+    });
+    const stored = () => [STORAGE_KEYS.language, STORAGE_KEYS.tableGame].map((key) => window.localStorage.getItem(key));
+
+    // "Nothing is deleted or overwritten" used to cost the language and the game on the table.
+    it('stay as they are when the file is added to the profile', async () => {
+      window.localStorage.setItem(STORAGE_KEYS.tableGame, 'game in progress');
+      await restoreProfileBackup(await withSettings(), 'merge');
+      expect(stored()).toEqual([null, 'game in progress']);
+    });
+
+    it('come from the file when it replaces the profile', async () => {
+      window.localStorage.setItem(STORAGE_KEYS.tableGame, 'game in progress');
+      await restoreProfileBackup(await withSettings(), 'replace');
+      expect(stored()).toEqual(['es', 'old game']);
+    });
+  });
+
   it('leaves the profile untouched when the write fails', async () => {
     tables.decks.set('mine', aDeck('mine', 'Already here'));
     transaction.fail = true;
@@ -432,7 +454,7 @@ describe('profile backup', () => {
         settings: { evil: 'value' } as never
       });
 
-      await restoreProfileBackup(parseProfileBackup(file)!, 'merge');
+      await restoreProfileBackup(parseProfileBackup(file)!, 'replace');
       expect(window.localStorage.getItem('evil')).toBeNull();
     });
   });

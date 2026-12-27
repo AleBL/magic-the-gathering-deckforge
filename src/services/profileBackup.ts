@@ -24,7 +24,10 @@ export interface ProfileBackup {
   settings: Partial<Record<StorageKey, string>>;
 }
 
-/** `merge` never lowers a count or deletes anything; `replace` swaps the profile wholesale. */
+/**
+ * `merge` never lowers a count, deletes anything or touches the preferences; `replace` swaps the
+ * profile wholesale.
+ */
 export type RestoreMode = 'merge' | 'replace';
 
 export interface RestoreSummary {
@@ -216,5 +219,5 @@ export async function restoreProfileBackup(backup: ProfileBackup, mode: RestoreM
 
   // Outside the transaction: localStorage is not part of it, and a failed Dexie write
   // must not leave settings from a backup that was rolled back.
-  return { ...summary, settings: applySettings(backup.settings) };
+  return { ...summary, settings: mode === 'replace' ? applySettings(backup.settings) : 0 };
 }
