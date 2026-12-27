@@ -34,24 +34,12 @@ interface FaceLike {
   toughness?: string;
 }
 
-/** Formats shown in the legality grid: the five the app validates plus the other common ones. */
-const LEGALITY_FORMATS = [
-  ...DECK_FORMATS,
-  'pioneer',
-  'legacy',
-  'historic',
-  'timeless',
-  'brawl',
-  'oathbreaker',
-  'premodern'
-] as const;
+/** Formats shown in the legality grid: the ones the app validates plus the other common ones. */
+const LEGALITY_FORMATS = [...DECK_FORMATS, 'historic', 'timeless', 'oathbreaker', 'premodern'] as const;
 
 const EXTRA_FORMAT_NAMES: Record<string, string> = {
-  pioneer: 'Pioneer',
-  legacy: 'Legacy',
   historic: 'Historic',
   timeless: 'Timeless',
-  brawl: 'Brawl',
   oathbreaker: 'Oathbreaker',
   premodern: 'Premodern'
 };

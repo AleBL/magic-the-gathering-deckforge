@@ -654,12 +654,18 @@ const en = {
       backgroundCheckList: 'background',
       backgroundCreatureCheckList: 'choose a background',
       canBeCommanderCheckList: 'can be your commander',
+      brawl: 'Brawl',
       commander: 'Commander',
+      legacy: 'Legacy',
+      pioneer: 'Pioneer',
       formatRules: {
         freeform: 'No rules: any card, any number of copies',
         standard: '60 cards or more, up to 4 copies, recent sets',
+        pioneer: '60 cards or more, up to 4 copies, from 2012 on',
         modern: '60 cards or more, up to 4 copies, from 2003 on',
         commander: 'Exactly 100 cards, 1 copy of each, with a commander',
+        brawl: 'Commander for MTG Arena: exactly 100 cards, 1 copy of each',
+        legacy: '60 cards or more, up to 4 copies, every set',
         vintage: '60 cards or more, up to 4 copies, almost anything goes',
         pauper: '60 cards or more, up to 4 copies, commons only'
       },

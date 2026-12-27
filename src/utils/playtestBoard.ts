@@ -6,13 +6,12 @@ import { newId } from './id';
 
 export const OPENING_HAND_SIZE = 7;
 
-const COMMANDER_LIFE_TOTAL = 40;
+const LIFE_TOTALS: Record<string, number> = { commander: 40, brawl: 25 };
 const DEFAULT_LIFE_TOTAL = 20;
 
 export const playtestCardName = (item: PlaytestCard): string => localizedCardName(item.card);
 
-export const startingLifeTotal = (deckFormat?: string): number =>
-  deckFormat === 'commander' ? COMMANDER_LIFE_TOTAL : DEFAULT_LIFE_TOTAL;
+export const startingLifeTotal = (deckFormat = ''): number => LIFE_TOTALS[deckFormat] ?? DEFAULT_LIFE_TOTAL;
 
 export function shufflePlaytestCards(cards: PlaytestCard[]): PlaytestCard[] {
   const shuffledCards = [...cards];

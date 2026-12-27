@@ -68,6 +68,22 @@ describe('DeckCardListItem', () => {
     expect(props.onSelectCard).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['commander', true],
+    ['brawl', true],
+    ['legacy', false]
+  ] as const)('offers a legendary card as the commander in %s: %s', async (activeFormat, offered) => {
+    const card = makeCard({ name: 'Teferi', printed_name: 'Teferi', type_line: 'Legendary Planeswalker — Teferi' });
+    renderRow({ card, activeFormat });
+
+    await userEvent.click(
+      screen.getByRole('button', { name: i18n.t('cardDetails.moreOptionsFor', { name: 'Teferi' }) })
+    );
+    expect(screen.queryAllByRole('menuitem', { name: i18n.t('cardDetails.setAsCommander') })).toHaveLength(
+      offered ? 1 : 0
+    );
+  });
+
   it('removes every copy from the row menu', async () => {
     const user = userEvent.setup();
     const props = renderRow();

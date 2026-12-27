@@ -43,7 +43,7 @@ describe('parseDeckJson', () => {
 
   // A format string the app does not know would fail every legality check downstream.
   it('defaults an unknown format to freeform', () => {
-    const alien = { ...aDeck('Atraxa'), format: 'pioneer' };
+    const alien = { ...aDeck('Atraxa'), format: 'oathbreaker' };
     expect(parseDeckJson(JSON.stringify(alien))?.[0].format).toBe(DeckFormatType.FREEFORM);
   });
 

@@ -658,12 +658,18 @@ const es = {
       backgroundCheckList: 'trasfondo',
       backgroundCreatureCheckList: 'elegir un trasfondo',
       canBeCommanderCheckList: 'puede ser tu comandante',
+      brawl: 'Brawl',
       commander: 'Commander',
+      legacy: 'Legacy',
+      pioneer: 'Pioneer',
       formatRules: {
         freeform: 'Sin reglas: cualquier carta, cualquier cantidad',
         standard: '60 cartas o más, hasta 4 copias, ediciones recientes',
+        pioneer: '60 cartas o más, hasta 4 copias, de 2012 en adelante',
         modern: '60 cartas o más, hasta 4 copias, de 2003 en adelante',
         commander: '100 cartas exactas, 1 copia de cada una, con comandante',
+        brawl: 'Commander de MTG Arena: 100 cartas exactas, 1 copia de cada una',
+        legacy: '60 cartas o más, hasta 4 copias, todas las ediciones',
         vintage: '60 cartas o más, hasta 4 copias, casi todo vale',
         pauper: '60 cartas o más, hasta 4 copias, solo comunes'
       },

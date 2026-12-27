@@ -171,7 +171,7 @@ describe('toImportedDeck', () => {
 
   // A format the app does not know would fail every legality check downstream, and it is
   // recoverable — freeform imposes no restrictions.
-  it.each([['pioneer'], [''], [null], [7]])('falls back to freeform for the format %s', (format) => {
+  it.each([['oathbreaker'], [''], [null], [7]])('falls back to freeform for the format %s', (format) => {
     expect(toImportedDeck(aDeck({ format }))?.format).toBe(DeckFormatType.FREEFORM);
   });
 

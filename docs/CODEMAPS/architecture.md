@@ -80,7 +80,7 @@ import the orchestrator, never a file inside it.
 - Full offline support; Dexie version bumps migrate and leave unlisted stores untouched
 
 ### **Utilities & Helpers**
-- **deckValidator** → Commander rules, format legality, partner validation
+- **deckValidator** → Commander and Brawl rules, format legality, partner validation
 - **deckEntry** → Per-copy identity (`instanceId`), so copies can differ by printing
 - **searchQuery** → Builds the Scryfall query; `hasActiveFilters` is derived from it
 - **playoutSimulation** → Turn-by-turn Monte Carlo (distinct from deckDoctor's opening-hand one)

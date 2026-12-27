@@ -8,7 +8,7 @@ import { getCardArtCropUrl } from '../../utils/deckGrouping';
 import { artView } from '../../utils/deckCover';
 import { localizedCardName } from '../../utils/cardFaces';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
-import { cardFormatStatus } from '../../utils/deckValidator';
+import { cardFormatStatus, usesCommander } from '../../utils/deckValidator';
 import { MenuButton } from '../ui/MenuButton';
 import { CardStatusChip } from './CardStatusChip';
 
@@ -230,7 +230,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                       labelClassName="sr-only"
                       chevron={false}
                       items={[
-                        ...(activeFormat === 'commander' && isLegendary
+                        ...(usesCommander(activeFormat) && isLegendary
                           ? [
                               {
                                 key: 'commander',

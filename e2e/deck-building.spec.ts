@@ -181,3 +181,31 @@ test('the card that makes a deck legal stamps its seal, which leaves by itself',
   await expect(seal).toContainText('Deck ready');
   await expect(seal).toHaveCount(0);
 });
+
+test('a planeswalker leads a Brawl deck, and not a Commander one', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  const mountains = Array.from({ length: 99 }, (_, index) => ({
+    ...stubCard({ name: 'Mountain', typeLine: 'Basic Land \u2014 Mountain' }),
+    deckEntryId: `mountain-${index}`
+  }));
+  const chandra = {
+    ...stubCard({ name: 'Chandra', typeLine: 'Legendary Planeswalker \u2014 Chandra' }),
+    deckEntryId: 'chandra'
+  };
+  await seedDecks(appPage, ['Arena'], [chandra, ...mountains]);
+  await appPage.reload();
+  await appPage.getByRole('button', { name: /Arena/ }).first().click();
+  await appPage.getByRole('button', { name: 'Edit', exact: true }).first().click();
+  const format = appPage.getByRole('combobox', { name: 'Format' }).first();
+  await format.selectOption('brawl');
+
+  const problems = appPage.locator('.alert-banner-danger');
+  await expect(problems).toContainText('No commander chosen');
+  await appPage.getByRole('button', { name: 'More options for Chandra' }).first().click();
+  await appPage.getByRole('menuitem', { name: 'Set as commander' }).click();
+  await expect(problems).toHaveCount(0);
+
+  await format.selectOption('commander');
+  await expect(problems).toContainText('Chandra');
+});

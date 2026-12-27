@@ -544,3 +544,75 @@ describe('validateDeck — who may lead a Commander deck', () => {
     expect(errorKeys([pir, other], DeckFormatType.COMMANDER)).toContain(problem);
   });
 });
+
+describe.each([DeckFormatType.PIONEER, DeckFormatType.LEGACY])('validateDeck in %s', (format) => {
+  const legal = { legalities: { [format]: 'legal' } as Card['legalities'] };
+
+  it('takes 60 cards with up to four copies of each', () => {
+    const deck = [...copies(4, { name: 'Bolt', ...legal }), ...uniqueCards(56, legal)];
+    expect(validateDeck(deck, format)).toEqual({ isValid: true, errors: [] });
+    expect(errorKeys(deck.slice(1), format)).toEqual(['validationMinCards']);
+    expect(errorKeys([...deck, makeCard({ name: 'Bolt', ...legal })], format)).toEqual(['validationMaxCopies']);
+  });
+
+  it.each([
+    ['banned', 'validationBanlist'],
+    ['not_legal', 'validationNotLegal']
+  ])('refuses a card that Scryfall marks %s', (status, problem) => {
+    const deck = [
+      makeCard({ name: 'Refused', legalities: { [format]: status } as Card['legalities'] }),
+      ...uniqueCards(59, legal)
+    ];
+    expect(errorKeys(deck, format)).toEqual([problem]);
+  });
+});
+
+describe('validateDeck in Brawl', () => {
+  const planeswalker = makeCard({
+    name: 'Teferi',
+    type_line: 'Legendary Planeswalker — Teferi',
+    color_identity: ['W', 'U'],
+    isCommander: true
+  });
+  const basic = (name: string, color: string) =>
+    makeCard({ name, type_line: `Basic Land — ${name}`, color_identity: [color] });
+
+  it('takes exactly 100 different cards led by any legendary planeswalker', () => {
+    const deck = [planeswalker, ...uniqueCards(99)];
+    expect(validateDeck(deck, DeckFormatType.BRAWL)).toEqual({ isValid: true, errors: [] });
+    expect(errorKeys(deck, DeckFormatType.COMMANDER)).toEqual(['validationCommanderInvalidCommander']);
+    expect(errorKeys(deck.slice(0, 60), DeckFormatType.BRAWL)).toEqual(['validationCommanderExactCards']);
+  });
+
+  it('refuses a second copy, a missing commander and a planeswalker that is not legendary', () => {
+    const twins = [planeswalker, ...copies(2, { name: 'Twin' }), ...uniqueCards(97)];
+    expect(errorKeys(twins, DeckFormatType.BRAWL)).toEqual(['validationCommanderSingleton']);
+    expect(errorKeys(uniqueCards(100), DeckFormatType.BRAWL)).toEqual(['validationCommanderNoCommander']);
+    const plain = { ...planeswalker, type_line: 'Planeswalker — Teferi' };
+    expect(errorKeys([plain, ...uniqueCards(99)], DeckFormatType.BRAWL)).toEqual([
+      'validationCommanderInvalidCommander'
+    ]);
+  });
+
+  it('lets a colorless commander run basic lands of one type, and no other colored card', () => {
+    const karn = { ...planeswalker, name: 'Karn', color_identity: [] };
+    const deck = [
+      karn,
+      ...uniqueCards(60, { color_identity: [] }),
+      ...Array.from({ length: 39 }, () => basic('Island', 'U'))
+    ];
+    const problem = ['validationCommanderColorIdentity'];
+    expect(errorKeys(deck, DeckFormatType.BRAWL)).toEqual([]);
+    expect(errorKeys([...deck.slice(0, -1), basic('Forest', 'G')], DeckFormatType.BRAWL)).toEqual(problem);
+    expect(
+      errorKeys([...deck.slice(0, -1), makeCard({ name: 'Opt', color_identity: ['U'] })], DeckFormatType.BRAWL)
+    ).toEqual(problem);
+    const creature = { ...karn, type_line: 'Legendary Artifact Creature — Golem' };
+    expect(errorKeys([creature, ...deck.slice(1)], DeckFormatType.COMMANDER)).toEqual(problem);
+  });
+
+  it('keeps the basic lands of a colored commander inside its colors', () => {
+    const deck = [planeswalker, ...uniqueCards(98), basic('Forest', 'G')];
+    expect(errorKeys(deck, DeckFormatType.BRAWL)).toEqual(['validationCommanderColorIdentity']);
+  });
+});

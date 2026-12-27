@@ -77,6 +77,7 @@ export interface Card {
     pauper: string;
     vintage: string;
     pioneer: string;
+    brawl?: string;
   };
   card_faces?: CardFace[];
   /** Scryfall frame layout. Separates same-side multi-face cards (`split`, `aftermath`, read

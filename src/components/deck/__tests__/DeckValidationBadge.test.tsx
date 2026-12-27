@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import i18n from '../../../plugins/i18n';
 import DeckValidationBadge from '../DeckValidationBadge';
 import { validateDeck } from '../../../utils/deckValidator';
@@ -22,5 +23,13 @@ describe('DeckValidationBadge', () => {
   it('says how many cards are over in a Commander deck', () => {
     show(103, 'commander');
     expect(screen.getByText(i18n.t('validation.short.extraCards', { count: 3, size: 100 }))).toBeInTheDocument();
+  });
+
+  it('names the format of the deck in the list of problems', async () => {
+    show(60, 'brawl');
+    await userEvent.click(screen.getByRole('button'));
+    const sentence = i18n.t('validation.validationCommanderExactCards', { count: 60, format: 'Brawl' });
+    expect(sentence).toContain('Brawl');
+    expect(screen.getByText(sentence)).toBeInTheDocument();
   });
 });

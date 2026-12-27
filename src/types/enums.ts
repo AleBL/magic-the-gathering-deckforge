@@ -9,8 +9,11 @@ export type AlertVariant = (typeof AlertVariant)[keyof typeof AlertVariant];
 
 export const DeckFormatType = {
   STANDARD: 'standard',
+  PIONEER: 'pioneer',
   MODERN: 'modern',
   COMMANDER: 'commander',
+  BRAWL: 'brawl',
+  LEGACY: 'legacy',
   VINTAGE: 'vintage',
   PAUPER: 'pauper',
   FREEFORM: 'freeform'
@@ -76,7 +79,16 @@ export type PlaytestZone = (typeof PlaytestZone)[keyof typeof PlaytestZone];
 /** Where a card lands when moved into the library: the top, the bottom, or a 0-based index. */
 export type LibraryPlacement = 'top' | 'bottom' | number;
 
-export const DECK_FORMATS = ['standard', 'modern', 'commander', 'vintage', 'pauper'] as const;
+export const DECK_FORMATS = [
+  'standard',
+  'pioneer',
+  'modern',
+  'commander',
+  'brawl',
+  'legacy',
+  'vintage',
+  'pauper'
+] as const;
 
 export const LEGALITY = {
   LEGAL: 'legal',

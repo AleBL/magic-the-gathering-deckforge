@@ -89,19 +89,28 @@ export function cardFormatStatus(card: Card, format?: DeckFormat): CardFormatSta
   return 'legal';
 }
 
+// "Basic" and "Land" are matched as two separate words because Scryfall puts the snow
+// supertype between them ("Basic Snow Land — Forest"), and through the phrase lists
+// because a pt/es type line never contains the English substring.
+const isBasicLand = ({ type_line = '', name }: Card): boolean =>
+  (matchesPhraseList(type_line, CHECK_LIST_KEYS.basicLand) && matchesPhraseList(type_line, CHECK_LIST_KEYS.land)) ||
+  BASIC_LAND_NAMES.includes(name);
+
 const isLegendary = (card: Card) => matchesPhraseList(frontTypeLine(card), CHECK_LIST_KEYS.legendary);
 const isBackground = (card: Card) => matchesPhraseList(frontTypeLine(card), CHECK_LIST_KEYS.background);
 
 /**
  * A legendary creature, or since 2025 a legendary Vehicle or Spacecraft, or any legendary card
- * whose text allows it, also as a creature everywhere but the battlefield (Grist).
+ * whose text allows it, also as a creature everywhere but the battlefield (Grist). Brawl adds
+ * every legendary planeswalker.
  */
-function canBeCommander(card: Card): boolean {
+function canBeCommander(card: Card, format: DeckFormat): boolean {
   if (!isLegendary(card)) return false;
   const typeLine = frontTypeLine(card);
   const text = oracleTextOf(card);
   return (
     matchesPhraseList(typeLine, CHECK_LIST_KEYS.creature) ||
+    (format === DeckFormatType.BRAWL && matchesPhraseList(typeLine, CHECK_LIST_KEYS.planeswalker)) ||
     /\b(vehicle|spacecraft)\b/.test(typeLine) ||
     matchesPhraseList(text, CHECK_LIST_KEYS.canBeCommander) ||
     /isn['’]t on the battlefield, it['’]s a [^.]*creature/i.test(text)
@@ -137,10 +146,14 @@ function canShareCommand(first: Card, second: Card): boolean {
   );
 }
 
-/** The main deck a format asks for: exactly in Commander, at least elsewhere, 0 where any size goes. */
+/** The formats led by a commander: exactly 100 cards, one copy of each. */
+export const usesCommander = (format?: string): boolean =>
+  format === DeckFormatType.COMMANDER || format === DeckFormatType.BRAWL;
+
+/** The main deck a format asks for: exactly where a commander leads, at least elsewhere, 0 where any size goes. */
 export function requiredDeckSize(format?: DeckFormat): number {
   if (!format || format === DeckFormatType.FREEFORM) return 0;
-  return format === DeckFormatType.COMMANDER ? COMMANDER_DECK_SIZE : MIN_DECK_SIZE;
+  return usesCommander(format) ? COMMANDER_DECK_SIZE : MIN_DECK_SIZE;
 }
 
 export function validateDeck(cards: Card[], format: DeckFormat): ValidationResult {
@@ -166,31 +179,18 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
   }
 
   const nonBasicCopiesByName: { [name: string]: number } = {};
-  const usualCopies = format === DeckFormatType.COMMANDER ? 1 : MAX_COPIES_PER_CARD;
+  const usualCopies = usesCommander(format) ? 1 : MAX_COPIES_PER_CARD;
   const allowedCopies: { [name: string]: number } = {};
 
   playableCards.forEach((card) => {
     const { name } = card;
-    // "Basic" and "Land" are matched as two separate words because Scryfall puts the snow
-    // supertype between them ("Basic Snow Land — Forest"), and through the phrase lists
-    // because a pt/es type line never contains the English substring.
-    const typeLine = card.type_line || '';
-    const isBasic =
-      (matchesPhraseList(typeLine, CHECK_LIST_KEYS.basicLand) && matchesPhraseList(typeLine, CHECK_LIST_KEYS.land)) ||
-      BASIC_LAND_NAMES.includes(name);
-    if (!isBasic) {
+    if (!isBasicLand(card)) {
       nonBasicCopiesByName[name] = (nonBasicCopiesByName[name] || 0) + 1;
       allowedCopies[name] ??= maxCopies(card, usualCopies);
     }
   });
 
-  const limitedCopyFormats: DeckFormat[] = [
-    DeckFormatType.STANDARD,
-    DeckFormatType.MODERN,
-    DeckFormatType.VINTAGE,
-    DeckFormatType.PAUPER
-  ];
-  if (limitedCopyFormats.includes(format)) {
+  if (!usesCommander(format)) {
     if (mainDeck.length < MIN_DECK_SIZE) {
       errors.push({
         key: 'validationMinCards',
@@ -213,7 +213,7 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
     });
   }
 
-  if (format === DeckFormatType.COMMANDER) {
+  if (usesCommander(format)) {
     if (mainDeck.length !== COMMANDER_DECK_SIZE) {
       errors.push({
         key: 'validationCommanderExactCards',
@@ -251,7 +251,8 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
       }
 
       commanders.forEach((commander) => {
-        const isValidCommander = canBeCommander(commander) || (commanders.length > 1 && isBackground(commander));
+        const isValidCommander =
+          canBeCommander(commander, format) || (commanders.length > 1 && isBackground(commander));
 
         if (!isValidCommander) {
           errors.push({
@@ -268,9 +269,16 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
         }
       });
 
+      // Brawl lets a colorless commander run basic lands of one type (rule 903.12e).
+      const freeBasic =
+        format === DeckFormatType.BRAWL && commanderColors.size === 0
+          ? playableCards.find((card) => isBasicLand(card) && card.color_identity?.length)?.color_identity?.[0]
+          : undefined;
+
       const invalidCards: { name: string; colors: string[] }[] = [];
       playableCards.forEach((card) => {
         if (card.isCommander) return;
+        if (freeBasic && isBasicLand(card) && card.color_identity?.[0] === freeBasic) return;
 
         if (card.color_identity) {
           const hasInvalidColor = card.color_identity.some((color) => !commanderColors.has(color));
