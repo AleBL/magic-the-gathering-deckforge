@@ -4,7 +4,7 @@ import { dispatchPendingAction } from '../../hooks/usePendingAction';
 
 /**
  * Phones: the open deck's main actions stay in reach of the thumb. The toolbars that carry them are
- * hidden below `sm`; "More" opens the page menu, whose button is at the top of the window. Above the
+ * hidden below `sm`; "More" opens the page menu, with the rest of them (MobilePageMenu). Above the
  * layers the cards use inside themselves (up to z-30), which painted over the buttons.
  */
 export function DeckPhoneActions({ isEmpty }: { readonly isEmpty: boolean }) {

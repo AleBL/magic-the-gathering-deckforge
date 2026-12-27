@@ -3408,9 +3408,12 @@ html[data-visual-effects='off'] .life-starts {
   outline-offset: -2px;
 }
 
-[role='menuitem'] > svg:first-child,
-.page-menu-item svg {
+[role='menuitem'] > svg:first-child {
   font-size: 1.375em;
+}
+
+.page-menu-item svg {
+  font-size: 1.5rem;
 }
 
 /* The library's icons that stay (arrows, plus, close) take the weight of the solid drawings. */

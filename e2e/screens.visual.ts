@@ -181,19 +181,10 @@ test.describe('visual baseline', () => {
       });
 
       await step(page, 'playtest', async () => {
-        if (mode.name.startsWith('mobile')) {
-          await page.getByRole('button', { name: 'Page actions' }).click();
-          await page
-            .getByRole('dialog')
-            .getByRole('button', { name: /playtest/i })
-            .first()
-            .click();
-        } else {
-          await page
-            .getByRole('button', { name: /playtest/i })
-            .first()
-            .click();
-        }
+        await page
+          .getByRole('button', { name: /playtest/i })
+          .first()
+          .click();
         await page.waitForTimeout(1500);
         await capture(page, mode.name, '09-playtest');
         await page.getByRole('button', { name: 'Close' }).last().click();

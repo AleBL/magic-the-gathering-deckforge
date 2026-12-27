@@ -248,6 +248,35 @@ test.describe('an open deck on a phone', () => {
     });
     expect(onTop, 'a deck row paints over the bar').toBe(true);
   });
+
+  // The button at the top and the bar's "More" opened the same list.
+  test('it has one menu, without what the bar already holds', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 320, height: 640 });
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await seedDecks(appPage, ['Only Deck']);
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    const top = appPage.getByRole('button', { name: 'Page actions' });
+    await expect(top).toBeVisible();
+
+    await appPage.locator('.deck-box').first().click();
+    await expect(top).toBeHidden();
+    await appPage.locator('.deck-phone-actions').getByRole('button', { name: 'More' }).click();
+
+    const menu = appPage.getByRole('dialog');
+    await expect(menu.getByRole('button', { name: 'Version history' })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Life counter' })).toBeVisible();
+    await expect(menu.getByRole('button', { name: /^(Edit|Playtest|Saved decks)$/ })).toHaveCount(0);
+    const cut = await menu
+      .locator('.page-menu-item')
+      .evaluateAll((items) => items.filter((item) => item.scrollWidth > item.clientWidth).map((i) => i.textContent));
+    expect(cut, 'a label runs out of its tile').toEqual([]);
+
+    await appPage.keyboard.press('Escape');
+    await appPage.locator('.deck-back-link').click();
+    await expect(top).toBeVisible();
+  });
 });
 
 // The list scrolls, so a ring drawn outside a full-width action lost its two sides.
@@ -268,7 +297,7 @@ test('the phone page menu shows the whole focus ring beside a large icon', async
     };
   });
   expect(ring, 'the ring reaches past the button, where the list clips it').toBeLessThanOrEqual(0);
-  expect(icon).toBe(22);
+  expect(icon).toBe(24);
 });
 
 // The view button covered the end of the saved note in the editor's header.

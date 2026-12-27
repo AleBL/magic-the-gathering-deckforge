@@ -8,7 +8,6 @@ import {
   ExportIcon,
   GrimoireIcon,
   ImportIcon,
-  PencilIcon,
   PortraitIcon,
   PrinterIcon,
   SaveIcon,
@@ -41,7 +40,7 @@ interface PageMenuItem {
   disabled?: boolean;
 }
 
-// Eleven actions in one undivided list read as eleven equal choices. Grouped, the sheet says
+// Up to nine actions in one undivided list read as equal choices. Grouped, the sheet says
 // which act on the open deck, which take it somewhere, and which reach the rest of the library.
 const GROUPS: ReadonlyArray<{ id: PageMenuGroup; labelKey: string }> = [
   { id: 'deck', labelKey: 'deck.menuThisDeck' },
@@ -50,11 +49,11 @@ const GROUPS: ReadonlyArray<{ id: PageMenuGroup; labelKey: string }> = [
 ];
 
 /**
- * Mobile-only (< sm) page-actions menu in the navbar. Opens a bottom sheet with
- * the current page's actions. Below `sm` this menu REPLACES the on-screen
- * toolbars (search filter row, DeckActionBar) — they are
- * hidden at the same breakpoint that shows this button, so every action they
- * offer must exist here. Actions are dispatched through the store's
+ * Mobile-only (< sm) page-actions menu: a bottom sheet with the current page's actions. Below `sm`
+ * it REPLACES the on-screen toolbars (search filter row, DeckActionBar), so every action they
+ * offer must exist here, or on an open deck's own bar (DeckPhoneActions). That bar's "More" opens
+ * the sheet too, so the navbar's button leaves while it is on screen: two buttons for one list
+ * read as two menus. Actions are dispatched through the store's
  * pendingAction channel — the same mechanism keyboard shortcuts use — so the
  * owning component executes them with its full context.
  */
@@ -69,6 +68,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
 
   const hasDeckCards = currentDeckLength > 0;
   const isEditing = editingDeck.deckId !== null;
+  const hasDeckBar = selectedDeckSummary !== null && !isEditing;
 
   // The on-screen toolbar (DeckActionBar) is hidden
   // below `sm`, so every action it offers must be reachable from here. Items
@@ -79,7 +79,6 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
   if (selectedDeckSummary) {
     const hasSelectedCards = selectedDeckSummary.cardCount > 0;
     items = [
-      { key: 'edit', label: t('common.edit'), icon: <PencilIcon />, action: 'edit-selected-deck', group: 'deck' },
       { key: 'history', label: t('deck.versionHistory'), icon: <ScrollIcon />, action: 'open-history', group: 'deck' },
       { key: 'cover', label: t('deck.setCover'), icon: <PortraitIcon />, action: 'cover-selected-deck', group: 'deck' },
       { key: 'tags', label: t('deckTags.edit'), icon: <TagIcon />, action: 'tag-selected-deck', group: 'deck' },
@@ -99,14 +98,6 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
         disabled: savedDeckCount < 2
       },
       {
-        key: 'playtest',
-        label: t('playtest.playtest'),
-        icon: <D20Icon />,
-        action: 'playtest-deck',
-        group: 'use',
-        disabled: !hasSelectedCards
-      },
-      {
         key: 'print',
         label: t('print.printProxies'),
         icon: <PrinterIcon />,
@@ -121,13 +112,6 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
         action: 'export-deck',
         group: 'use',
         disabled: !hasSelectedCards
-      },
-      {
-        key: 'saved',
-        label: t('deck.savedDecks'),
-        icon: <GrimoireIcon />,
-        action: 'show-saved-decks',
-        group: 'library'
       }
     ];
   } else {
@@ -253,16 +237,18 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className="sm:hidden flex items-center justify-center w-11 h-11 rounded-lg text-on-chrome hover:bg-on-chrome/10 active:scale-[0.98] transition-colors duration-150 cursor-pointer"
-        aria-label={t('common.pageMenu')}
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-      >
-        <LuMenu className="text-base" />
-      </button>
+      {hasDeckBar ? null : (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="sm:hidden flex items-center justify-center w-11 h-11 rounded-lg text-on-chrome hover:bg-on-chrome/10 active:scale-[0.98] transition-colors duration-150 cursor-pointer"
+          aria-label={t('common.pageMenu')}
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+        >
+          <LuMenu className="text-base" />
+        </button>
+      )}
 
       <BottomSheet isOpen={isOpen} onClose={() => setIsOpen(false)} labelledBy="page-menu-title">
         <h3 id="page-menu-title" className="text-xs font-semibold text-fg-muted mb-3">
@@ -274,8 +260,13 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
             if (groupItems.length === 0) return null;
             const headingId = `page-menu-${group.id}`;
             return (
-              <div key={group.id} role="group" aria-labelledby={headingId} className="flex flex-col gap-1">
-                <h4 id={headingId} className="px-3 text-xs font-semibold text-fg-muted">
+              <div
+                key={group.id}
+                role="group"
+                aria-labelledby={headingId}
+                className="grid grid-cols-3 gap-1.5 min-[23rem]:gap-2"
+              >
+                <h4 id={headingId} className="col-span-3 text-xs font-semibold text-fg-muted">
                   {t(group.labelKey)}
                 </h4>
                 {groupItems.map((item) => (
@@ -284,12 +275,12 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
                     type="button"
                     disabled={item.disabled}
                     onClick={() => handleItemClick(item)}
-                    className="page-menu-item flex items-center gap-3 w-full min-h-11 px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-fg hover:bg-surface-2 active:scale-[0.99] transition duration-150 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className="page-menu-item flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface-1 px-0.5 min-[23rem]:px-1.5 py-2.5 text-center text-xs min-[23rem]:text-sm font-semibold leading-tight text-fg hover:bg-surface-2 active:scale-[0.99] transition duration-150 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    <span className="text-fg-muted shrink-0 w-6 flex justify-center" aria-hidden="true">
+                    <span className="text-fg-muted" aria-hidden="true">
                       {item.icon}
                     </span>
-                    <span className="truncate">{item.label}</span>
+                    <span className="max-w-full wrap-break-word">{item.label}</span>
                   </button>
                 ))}
               </div>
