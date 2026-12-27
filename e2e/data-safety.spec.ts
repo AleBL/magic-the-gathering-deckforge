@@ -49,6 +49,8 @@ test.describe('a deck open in two windows', () => {
   // The window left behind used to save its old copy when it closed: 65 cards went back to 60.
   test('the window closed last does not bring an old copy back', async ({ appPage, context }) => {
     await editSeededDeck(appPage);
+    // The other window opens on the session, which is stored a moment after the deck opens.
+    await appPage.waitForFunction(() => window.localStorage.getItem('deckforge_draft_deck')?.includes('Burn'));
     const left = await context.newPage();
     await left.addInitScript(() => window.localStorage.setItem('deckforge_language', 'en'));
     await mockScryfall(left);
