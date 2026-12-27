@@ -10,6 +10,7 @@ import {
   serializeProfileBackup
 } from '../services/profileBackup';
 import { StorageStatus, readStorageStatus, requestPersistence } from '../services/storagePersistence';
+import { flushDeckWrite } from '../store/deckAutosave';
 import { useBackupRecord } from '../store/useBackupRecord';
 import { dispatchToast } from '../utils/toastHelper';
 import { logger } from '../utils/logger';
@@ -32,6 +33,7 @@ export function useProfileBackup() {
   const exportBackup = useCallback(async () => {
     setIsWorking(true);
     try {
+      await flushDeckWrite();
       const backup = await createProfileBackup();
       const stamp = new Date().toISOString().slice(0, 10);
       downloadAsText(serializeProfileBackup(backup), `deckforge-backup-${stamp}.json`, 'application/json');
@@ -65,6 +67,8 @@ export function useProfileBackup() {
     async (backup: ProfileBackup, mode: RestoreMode) => {
       setIsWorking(true);
       try {
+        // An edit still waiting to be saved would otherwise land on top of the restored deck.
+        await flushDeckWrite();
         const summary = await restoreProfileBackup(backup, mode);
         // Everything here is now what the file holds; after a merge that is not so.
         if (mode === 'replace') useBackupRecord.getState().recordBackup(backup.exportedAt);

@@ -35,7 +35,9 @@ export interface RestoreSummary {
   settings: number;
 }
 
-const DEVICE_KEYS: StorageKey[] = [STORAGE_KEYS.lastBackup, STORAGE_KEYS.backupSnooze];
+// The open deck is saved with the others. Its working copy stays out: an old one brought back
+// by a restore would be written over the deck at the next start.
+const DEVICE_KEYS: StorageKey[] = [STORAGE_KEYS.lastBackup, STORAGE_KEYS.backupSnooze, STORAGE_KEYS.draftDeck];
 const PROFILE_KEYS = Object.values(STORAGE_KEYS).filter((key) => !DEVICE_KEYS.includes(key));
 
 function readSettings(): Partial<Record<StorageKey, string>> {

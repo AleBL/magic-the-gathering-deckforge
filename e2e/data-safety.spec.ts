@@ -90,4 +90,31 @@ test.describe('a deck open in two windows', () => {
     await appPage.waitForTimeout(1200);
     expect(await storedDeck(appPage, 'Burn')).toBe(4);
   });
+
+  test('restoring a backup reaches the deck open in the editor', async ({ appPage }) => {
+    await editSeededDeck(appPage);
+    await appPage.getByRole('button', { name: 'Profile & Settings' }).click();
+    await appPage.getByRole('button', { name: /^Backup/ }).click();
+    const [download] = await Promise.all([
+      appPage.waitForEvent('download'),
+      appPage.getByRole('button', { name: 'Export backup' }).click()
+    ]);
+    const file = await download.path();
+    await appPage.keyboard.press('Escape');
+
+    await addBolts(appPage, 3);
+    await expect.poll(() => storedDeck(appPage, 'Burn')).toBe(4);
+
+    await appPage.getByRole('button', { name: 'Profile & Settings' }).click();
+    await appPage.getByRole('button', { name: /^Backup/ }).click();
+    await appPage.getByRole('dialog', { name: 'Settings' }).locator('input[type="file"]').setInputFiles(file);
+    await appPage.getByRole('button', { name: 'Replace everything' }).click();
+    await appPage.getByRole('button', { name: 'Yes, delete and replace' }).click();
+    await expect(appPage.getByText(/Restored 1 deck/)).toBeVisible();
+
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await appPage.waitForTimeout(1200);
+    expect(await storedDeck(appPage, 'Burn')).toBe(1);
+  });
 });
