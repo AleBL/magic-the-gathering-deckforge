@@ -94,6 +94,12 @@ test.describe('offline', () => {
     await expect(appPage.getByText('Scryfall did not answer.')).toBeVisible({ timeout: 20_000 });
     await expect(appPage.getByRole('button', { name: 'Seeded Card 00003', exact: true })).toBeVisible();
 
+    // A filter counts here too: a search by text alone used to list every card on the device.
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('');
+    await appPage.getByLabel('Contains text').fill('flying');
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+    await expect(appPage.getByText('No card on this device matches this search.')).toBeVisible({ timeout: 20_000 });
+
     await mockScryfall(appPage);
     await appPage.getByRole('button', { name: 'Try again' }).click();
     await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible({ timeout: 20_000 });

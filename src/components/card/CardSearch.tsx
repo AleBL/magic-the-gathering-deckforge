@@ -25,6 +25,7 @@ import { APP_EVENTS, onAppEvent } from '../../constants/appEvents';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useDeckStore } from '../../store/useDeckStore';
 import { DeckFormatType } from '../../types/enums';
+import { matchesFilters } from '../../utils/collectionFilter';
 import { formatLabelKey } from '../../utils/formatLabel';
 
 interface CardSearchProps {
@@ -101,6 +102,17 @@ function CardSearch({
 
   // Page-local: Scryfall has no "cards I own" query, so a page can filter down to nothing.
   const visibleCards = applyOwnership(cards, ownership);
+  // Only Scryfall knows its oracle tags: with one set, no local card can be said to match.
+  const narrowLocally = useCallback(
+    (local: Card[]) =>
+      filters.oracleTag
+        ? []
+        : applyOwnership(
+            local.filter((card) => matchesFilters(card, filters)),
+            ownership
+          ),
+    [applyOwnership, filters, ownership]
+  );
   // Off the raw results, which keep their identity between renders: the filtered list is new
   // on every render and would ask again each time.
   const englishPrices = useEnglishPrices(cards);
@@ -366,6 +378,7 @@ function CardSearch({
               <SearchFallback
                 query={searchQuery}
                 scryfallQuery={buildQuery(searchQuery)}
+                narrow={narrowLocally}
                 onRetry={() => loadFirstPage(buildQuery(searchQuery))}
               >
                 {renderGrid}

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import i18n from '../../../plugins/i18n';
 import { makeCard } from '../../../test/factories';
+import type { Card } from '../../../types/Card';
 
 const store = vi.hoisted(() => ({ decks: [] as unknown[], collection: [] as unknown[] }));
 const explain = vi.hoisted(() => vi.fn());
@@ -14,9 +15,10 @@ vi.mock('../../../utils/scryfallSearch', () => ({ explainEmptySearch: explain })
 const { SearchFallback } = await import('../SearchFallback');
 
 const names = (cards: { name: string }[]) => <p data-testid="found">{cards.map((card) => card.name).join(', ')}</p>;
-const show = (query: string, onRetry = vi.fn()) => {
+const everything = (cards: Card[]) => cards;
+const show = (query: string, onRetry = vi.fn(), narrow = everything) => {
   render(
-    <SearchFallback query={query} scryfallQuery={`${query} sort`} onRetry={onRetry}>
+    <SearchFallback query={query} scryfallQuery={`${query} sort`} narrow={narrow} onRetry={onRetry}>
       {names}
     </SearchFallback>
   );
@@ -48,6 +50,12 @@ describe('SearchFallback', () => {
     store.collection.reverse();
     show('arvore');
     expect(screen.getByTestId('found')).toHaveTextContent(/^Tree Goddess$/);
+  });
+
+  // With a filter and no name, every card of the device used to be listed.
+  it('lists only the cards that pass the filters of the search', () => {
+    show('', vi.fn(), (cards) => cards.filter((card) => card.name === 'Shock'));
+    expect(screen.getByTestId('found')).toHaveTextContent(/^Shock$/);
   });
 
   it('says so when this device has no such card', () => {

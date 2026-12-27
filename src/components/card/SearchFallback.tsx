@@ -16,6 +16,8 @@ interface SearchFallbackProps {
   query: string;
   /** The whole Scryfall query, to ask whether it answers again. */
   scryfallQuery: string;
+  /** The search's filters, over this device's cards. */
+  narrow: (cards: Card[]) => Card[];
   /** Runs the search again, in place of this. */
   onRetry: () => void;
   /** The grid for the cards found on this device. */
@@ -27,7 +29,7 @@ interface SearchFallbackProps {
  * decks and the collection. It asks again by itself every half minute, and at once when the
  * connection returns, but only a real answer takes the local cards away.
  */
-export function SearchFallback({ query, scryfallQuery, onRetry, children }: SearchFallbackProps) {
+export function SearchFallback({ query, scryfallQuery, narrow, onRetry, children }: SearchFallbackProps) {
   const { t } = useTranslation();
   const isOnline = useOnlineStatus();
   const [secondsLeft, setSecondsLeft] = useState(isOnline ? RETRY_SECONDS : 0);
@@ -60,12 +62,13 @@ export function SearchFallback({ query, scryfallQuery, onRetry, children }: Sear
     if (!decks || !owned) return null;
     const name = plainText(query);
     const byName = new Map<string, Card>();
-    for (const card of [...owned.map((entry) => entry.card), ...decks.flatMap((deck) => deck.cards)]) {
+    // Before one printing stands for the card: the filters ask about printings too, by rarity.
+    for (const card of narrow([...owned.map((entry) => entry.card), ...decks.flatMap((deck) => deck.cards)])) {
       if (!byName.has(card.name) && plainText(`${card.name} ${card.printed_name ?? ''}`).includes(name))
         byName.set(card.name, card);
     }
     return [...byName.values()];
-  }, [query, owned, decks]);
+  }, [query, narrow, owned, decks]);
 
   return (
     <>
