@@ -14,7 +14,7 @@ import {
   YAxis
 } from 'recharts';
 import { LuCheck, LuChevronRight } from 'react-icons/lu';
-import { AlertIcon, FlaskIcon, InfoIcon, SuccessIcon, WarningIcon } from '../icons';
+import { AlertIcon, Engraving, InfoIcon, SuccessIcon, WarningIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { analyzeDeck, ConsistencyScore, DeckRecommendation, ScoreComponent } from '../../utils/deckDoctor';
 import { DeckStatistics, LAND_FORMULA, landDrawProbabilities } from '../../utils/deckStatistics';
@@ -288,7 +288,7 @@ export function DeckDoctorPanel({ currentDeck, stats, onOpenChapter }: DeckDocto
       {!ready ? (
         <ChartSkeleton height="h-40" />
       ) : !hasData ? (
-        <EmptyState icon={<FlaskIcon />} title={t('deckDoctor.noData')} />
+        <EmptyState icon={<Engraving name="flask" />} title={t('deckDoctor.noData')} />
       ) : (
         <>
           {/* What to do comes before the numbers it is read from. */}

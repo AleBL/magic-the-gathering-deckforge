@@ -1,6 +1,6 @@
 import { useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FilterIcon, SearchIcon } from '../icons';
+import { Engraving, FilterIcon } from '../icons';
 import CardGrid, { CardHoverHandler } from './CardGrid';
 import { CardHoverZoom } from './CardHoverZoom';
 import { SearchFallback } from './SearchFallback';
@@ -311,7 +311,7 @@ function CardSearch({
 
             {!isLoadingInitial && !error && visibleCards.length === 0 && (
               <EmptyState
-                icon={<SearchIcon />}
+                icon={<Engraving name="search" />}
                 title={t('search.noResults')}
                 description={t('search.tryAdjustingFilters')}
                 suggestions={[

@@ -1,30 +1,32 @@
 import type { IconBaseProps, IconType } from 'react-icons';
+import { ENGRAVINGS } from './engravings';
 import { EMBLEMS, GLYPHS, GlyphName } from './glyphs';
 
+type DrawingProps = Omit<IconBaseProps, 'name'>;
+
 /** One drawing: a shape in the text's color with its gilt part in gold, or all of one color when filled. */
-export function Glyph({
-  name,
+function Drawing({
+  shape: [ink, gilt],
   fill,
   className = '',
   ...props
-}: Omit<IconBaseProps, 'name'> & { readonly name: GlyphName }) {
-  const [ink, gilt]: readonly string[] = GLYPHS[name];
+}: DrawingProps & { readonly shape: readonly string[] }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width="1em"
-      height="1em"
-      focusable="false"
-      {...props}
-      data-glyph={name}
-      className={`glyph ${className}`}
-    >
+    <svg viewBox="0 0 24 24" width="1em" height="1em" focusable="false" {...props} className={`glyph ${className}`}>
       <path d={ink} fill="currentColor" />
       {gilt ? (
         <path d={gilt} fill="currentColor" className={fill === 'currentColor' ? undefined : 'glyph-gilt'} />
       ) : null}
     </svg>
   );
+}
+
+export function Glyph({ name, ...props }: DrawingProps & { readonly name: GlyphName }) {
+  return <Drawing {...props} shape={GLYPHS[name]} data-glyph={name} />;
+}
+
+export function Engraving({ name }: { readonly name: keyof typeof ENGRAVINGS }) {
+  return <Drawing shape={ENGRAVINGS[name]} data-engraving={name} />;
 }
 
 const drawn = (name: GlyphName): IconType =>

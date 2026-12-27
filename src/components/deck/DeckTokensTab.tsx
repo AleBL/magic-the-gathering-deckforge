@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LuPlus, LuRefreshCw } from 'react-icons/lu';
-import { InfoIcon, PaletteIcon, TrashIcon, WaitingIcon } from '../icons';
+import { Engraving, PaletteIcon, TrashIcon, WaitingIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckRelatedToken } from '../../types/Deck';
 import { RelatedToken } from '../../hooks/useCardRelatedTokens';
@@ -106,7 +106,7 @@ function DeckTokensTab({
         />
       ) : localTokens.length === 0 ? (
         <EmptyState
-          icon={<InfoIcon />}
+          icon={<Engraving name="info" />}
           title={t(`tokens.${emptyText}`)}
           description={t(`tokens.${emptyText}Note`)}
           action={

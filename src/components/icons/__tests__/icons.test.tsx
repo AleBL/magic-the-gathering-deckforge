@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render } from '@testing-library/react';
-import { Glyph, TypeEmblem, WaitingIcon } from '..';
+import { Engraving, Glyph, TypeEmblem, WaitingIcon } from '..';
 import { GLYPHS } from '../glyphs';
 import { RollingDie } from '../RollingDie';
 
@@ -24,6 +24,13 @@ describe('the drawn icons', () => {
   it('never gives two icons the same drawing', () => {
     const drawings = Object.values(GLYPHS).map((shape) => shape.join('|'));
     expect(new Set(drawings).size).toBe(drawings.length);
+  });
+
+  it('engraves an empty page with a drawing of its own', () => {
+    const { container } = render(<Engraving name="shelf" />);
+    const engraved = container.querySelector('[data-engraving="shelf"] path')?.getAttribute('d');
+    expect(engraved).toBeTruthy();
+    expect(engraved).not.toBe(GLYPHS.shelf[0]);
   });
 
   it('seals a card type and nothing else', () => {

@@ -3,7 +3,7 @@ import { useDeckUses } from '../../hooks/useDeckUses';
 import CollectionQuickAdd from './CollectionQuickAdd';
 import { useTranslation } from 'react-i18next';
 import { LuChevronUp, LuEllipsis, LuPlus, LuX } from 'react-icons/lu';
-import { ExportIcon, ImportIcon, RibbonIcon, SearchIcon, ShelfIcon, TrashIcon, WaitingIcon } from '../icons';
+import { Engraving, ExportIcon, ImportIcon, RibbonIcon, SearchIcon, ShelfIcon, TrashIcon, WaitingIcon } from '../icons';
 import { SearchFilters } from '../../types';
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
 import { useCardSizePreference } from '../../hooks/useCardSizePreference';
@@ -476,7 +476,7 @@ function CollectionManager() {
             </>
           ) : isFirstVisit ? (
             <EmptyState
-              icon={<ShelfIcon />}
+              icon={<Engraving name="shelf" />}
               title={t('collection.firstVisitTitle')}
               description={t('collection.firstVisitHint')}
               action={{ label: t('collection.addCards'), onClick: () => setIsQuickAddOpen(true) }}
@@ -484,7 +484,7 @@ function CollectionManager() {
             />
           ) : (
             <EmptyState
-              icon={view === 'wishlist' ? <RibbonIcon /> : <ShelfIcon />}
+              icon={<Engraving name={view === 'wishlist' ? 'ribbon' : 'shelf'} />}
               title={view === 'wishlist' ? t('collection.emptyWishlist') : t('collection.empty')}
               description={t('collection.emptyHint')}
               action={{

@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis
 } from 'recharts';
-import { LuReceipt } from 'react-icons/lu';
+import { Engraving } from '../icons';
 import { DeckStatistics, StatFilter } from '../../utils/deckStatistics';
 import {
   CHART_BAR_RADIUS_HORIZONTAL,
@@ -68,7 +68,7 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
         <ChartSkeleton height="h-40" />
       ) : chartData.length === 0 ? (
         <ChartFrame height="h-32" className="flex items-center justify-center">
-          <EmptyState icon={<LuReceipt />} title={t('stats.noTypeData')} />
+          <EmptyState icon={<Engraving name="pile" />} title={t('stats.noTypeData')} />
         </ChartFrame>
       ) : (
         <ChartFrame style={{ height: rowHeight }}>
