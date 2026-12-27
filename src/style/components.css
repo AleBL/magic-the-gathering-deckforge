@@ -1157,8 +1157,8 @@ body {
 }
 
 .deck-curve-strip-facts dd {
-  @apply text-base leading-tight text-gilt;
-  font-family: var(--font-display);
+  /* The text face: at this size the display face's comma read as a point. */
+  @apply font-sans text-base leading-tight font-semibold text-gilt;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
