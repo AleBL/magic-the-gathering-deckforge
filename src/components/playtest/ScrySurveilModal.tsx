@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlaytestCard } from '../../types/Playtest';
@@ -100,7 +101,7 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
                       type="button"
                       disabled={i === 0}
                       onClick={() => moveLeft(card.playtestId, topCards, setTopCards)}
-                      aria-label={t('playtest.moveEarlier', { name: card.card.printed_name || card.card.name })}
+                      aria-label={t('playtest.moveEarlier', { name: localizedCardName(card.card) })}
                       className="scry-step"
                     >
                       <LuArrowLeft aria-hidden="true" />
@@ -109,7 +110,7 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
                       type="button"
                       disabled={i === topCards.length - 1}
                       onClick={() => moveRight(card.playtestId, topCards, setTopCards)}
-                      aria-label={t('playtest.moveLater', { name: card.card.printed_name || card.card.name })}
+                      aria-label={t('playtest.moveLater', { name: localizedCardName(card.card) })}
                       className="scry-step"
                     >
                       <LuArrowRight aria-hidden="true" />
@@ -117,7 +118,7 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
                   </div>
                   <img
                     src={card.card.image_uris?.normal || card.card.card_faces?.[0]?.image_uris?.normal || ''}
-                    alt={card.card.name}
+                    alt={localizedCardName(card.card)}
                     className="w-full rounded-[4.75%/3.4%] shadow-md"
                   />
                   <button
@@ -152,7 +153,7 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
                   </button>
                   <img
                     src={card.card.image_uris?.normal || card.card.card_faces?.[0]?.image_uris?.normal || ''}
-                    alt={card.card.name}
+                    alt={localizedCardName(card.card)}
                     className="w-full rounded-[4.75%/3.4%] shadow-md"
                   />
                   <div className="flex gap-1 w-full justify-center">
@@ -160,7 +161,7 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
                       type="button"
                       disabled={i === 0}
                       onClick={() => moveLeft(card.playtestId, otherCards, setOtherCards)}
-                      aria-label={t('playtest.moveEarlier', { name: card.card.printed_name || card.card.name })}
+                      aria-label={t('playtest.moveEarlier', { name: localizedCardName(card.card) })}
                       className="scry-step"
                     >
                       <LuArrowLeft aria-hidden="true" />
@@ -169,7 +170,7 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
                       type="button"
                       disabled={i === otherCards.length - 1}
                       onClick={() => moveRight(card.playtestId, otherCards, setOtherCards)}
-                      aria-label={t('playtest.moveLater', { name: card.card.printed_name || card.card.name })}
+                      aria-label={t('playtest.moveLater', { name: localizedCardName(card.card) })}
                       className="scry-step"
                     >
                       <LuArrowRight aria-hidden="true" />

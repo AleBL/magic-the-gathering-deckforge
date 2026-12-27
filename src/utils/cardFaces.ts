@@ -35,9 +35,12 @@ export function facePrintedText(
   return { printed_name: half(face.printed_name), printed_type_line: half(face.printed_type_line) };
 }
 
+/** What naming takes: a card, or one of its faces. */
+type NamedCard = Pick<Card, 'name' | 'card_faces'> & { printed_name?: string };
+
 // Multi-face cards usually have no top-level `printed_name`, so the localized name has to be
 // rebuilt from the faces ("Expansão // Explosão") or the card shows up in English.
-export function localizedCardName(card: Card): string {
+export function localizedCardName(card: NamedCard): string {
   if (card.printed_name) return card.printed_name;
   const faces = card.card_faces;
   if (faces && faces.length > 1) {
@@ -46,6 +49,10 @@ export function localizedCardName(card: Card): string {
   }
   return card.name;
 }
+
+/** The English name, for a card shown in another language; null when it is the one on screen. */
+export const englishCardName = (card: NamedCard): string | null =>
+  localizedCardName(card) === card.name ? null : card.name;
 
 /** Printed attributes come from the face, identity (ids, set, prices) from the physical card. */
 export function cardWithFace(card: Card, faceIndex: number): Card {

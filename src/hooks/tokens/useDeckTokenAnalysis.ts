@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import { logger } from '../../utils/logger';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -92,7 +93,7 @@ async function collectTokenPartIds(
       .filter((part) => isTokenPart(part) && part.id !== generator.id && part.name !== generator.name)
       .forEach((part) => {
         if (!partIdToGenerator.has(part.id)) {
-          partIdToGenerator.set(part.id, generator.printed_name || generator.name);
+          partIdToGenerator.set(part.id, localizedCardName(generator));
         }
       });
   });

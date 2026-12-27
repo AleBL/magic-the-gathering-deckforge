@@ -36,7 +36,7 @@ async function fetchRelatedTokens(card: Card, language: string): Promise<DeckRel
         const translated = await translateCards([fetchedCard], language);
         tokens.push({
           tokenCard: translated[0] || fetchedCard,
-          generatorCardName: card.printed_name || card.name,
+          generatorCardName: localizedCardName(card),
           isActive: true
         });
       } catch (tokenFetchError) {

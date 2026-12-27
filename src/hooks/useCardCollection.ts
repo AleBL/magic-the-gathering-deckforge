@@ -1,3 +1,4 @@
+import { localizedCardName } from '../utils/cardFaces';
 import { useCallback } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
@@ -37,7 +38,7 @@ export function useCardCollection(card: Card) {
 
   const quantity = entry?.quantity ?? 0;
   const wishlist = entry?.wishlist ?? false;
-  const displayName = card.printed_name || card.name;
+  const displayName = localizedCardName(card);
 
   const increment = useCallback(async () => {
     const count = await incrementOwned(card);

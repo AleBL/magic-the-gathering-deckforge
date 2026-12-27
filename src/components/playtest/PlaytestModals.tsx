@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BanIcon, SkullIcon } from '../icons';
@@ -325,7 +326,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
             if (moved) {
               logAction(
                 t('playtest.movedFromPileLog', {
-                  name: moved.card.printed_name || moved.card.name,
+                  name: localizedCardName(moved.card),
                   source: t(`playtest.${pileExplorerConfig.pile}`),
                   dest: t(`playtest.${destination}`)
                 })

@@ -3573,6 +3573,17 @@ svg[stroke-linecap='round'] {
   }
 }
 
+/* The English name under the one printed on the card. */
+.english-name {
+  @apply block font-sans text-xs font-normal text-fg-muted;
+  margin-top: -1px;
+  line-height: 0.875rem;
+}
+
+h2 > .english-name {
+  @apply mt-1 text-sm;
+}
+
 /* ─── What a pasted list will become (ImportPreview) ──────────────────────── */
 .import-tally {
   display: flex;

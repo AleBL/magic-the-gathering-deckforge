@@ -27,7 +27,7 @@ export function BudgetEstimatorPanel({ stats, cards }: BudgetEstimatorPanelProps
     () =>
       cards.map((card) => ({
         id: card.id,
-        name: card.printed_name || card.name,
+        name: localizedCardName(card),
         price: parseFloat(card.prices?.usd || '0')
       })),
     [cards]

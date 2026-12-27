@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlaytestCard } from '../../types/Playtest';
@@ -24,7 +25,7 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
 
   const filteredCards = cards.filter((c) => {
     if (!searchTerm) return true;
-    const name = (c.card.printed_name || c.card.name || '').toLowerCase();
+    const name = localizedCardName(c.card).toLowerCase();
     return name.includes(searchTerm.toLowerCase());
   });
 
@@ -111,7 +112,7 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
                 >
                   <img
                     src={item.card.image_uris?.normal || item.card.card_faces?.[0]?.image_uris?.normal || ''}
-                    alt={item.card.name}
+                    alt={localizedCardName(item.card)}
                     loading="lazy"
                     decoding="async"
                     className="w-full rounded-xl shadow-md transition-transform"

@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import { ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuPlus, LuX } from 'react-icons/lu';
@@ -31,7 +32,7 @@ function TokenSection({ title, children }: { title: string; children: ReactNode 
 function TokenTile({ token, note, onSelect }: { token: Card; note?: string; onSelect: (token: Card) => void }) {
   const imageUrl = getCardImageUrl(token);
   const [isMissing, setIsMissing] = useState(false);
-  const name = token.printed_name || token.name;
+  const name = localizedCardName(token);
   return (
     <button type="button" className="token-tile" onClick={() => onSelect(token)}>
       {imageUrl && !isMissing ? (

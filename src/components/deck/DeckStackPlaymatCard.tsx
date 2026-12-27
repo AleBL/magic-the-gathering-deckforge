@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuMinus, LuPlus } from 'react-icons/lu';
@@ -63,7 +64,7 @@ export function DeckStackPlaymatCard({
       <div
         role="button"
         tabIndex={0}
-        aria-label={count > 1 ? `${count} × ${card.printed_name || card.name}` : card.printed_name || card.name}
+        aria-label={count > 1 ? `${count} × ${localizedCardName(card)}` : localizedCardName(card)}
         className={`deck-stack-main-card ${
           isBanned ? 'border-danger' : isRestricted ? 'border-warning' : 'border-line-strong hover:border-accent/50'
         }`}
@@ -96,7 +97,7 @@ export function DeckStackPlaymatCard({
             <span
               className={`text-xs font-semibold block leading-tight truncate-2-lines ${isBanned ? 'text-danger ' : 'text-fg '}`}
             >
-              {card.printed_name || card.name}
+              {localizedCardName(card)}
             </span>
             <span className="text-xs text-warning font-mono font-semibold">{card.mana_cost}</span>
           </div>

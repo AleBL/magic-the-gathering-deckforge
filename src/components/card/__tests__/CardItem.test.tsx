@@ -7,10 +7,10 @@ import { makeCard } from '../../../test/factories';
 import { Card } from '../../../types/Card';
 
 describe('CardItem', () => {
-  it('renders the card art labelled with the card name', () => {
-    render(<CardItem card={makeCard({ name: 'Serra Angel' })} size="small" />);
+  it('renders the card art labelled with the name printed on it', () => {
+    render(<CardItem card={makeCard({ name: 'Serra Angel', printed_name: 'Anjo de Serra' })} size="small" />);
 
-    expect(screen.getByRole('img', { name: 'Serra Angel' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Anjo de Serra' })).toBeInTheDocument();
   });
 
   it('adds the card to the deck when the add button is clicked', async () => {
@@ -46,6 +46,7 @@ describe('CardItem', () => {
     const user = userEvent.setup();
     const card = makeCard({
       name: 'Command Tower',
+      printed_name: 'Command Tower',
       image_uris: {
         small: 'https://cards.scryfall.io/small/tower.jpg',
         normal: 'https://cards.scryfall.io/normal/tower.jpg'

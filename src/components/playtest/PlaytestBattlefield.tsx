@@ -12,7 +12,7 @@ import { PlaytestCard, PlaytestDragData } from '../../types/Playtest';
 import { PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX } from '../../constants';
 import { clampMenuYToViewport } from '../../utils/contextMenuPosition';
 import { travelName } from '../../utils/travel';
-import { cardColors } from '../../utils/cardFaces';
+import { cardColors, localizedCardName } from '../../utils/cardFaces';
 
 /** A glow in the card's own colors, once, as it reaches the table. */
 function Arrival({ card }: { readonly card: Card }) {
@@ -72,7 +72,7 @@ const PlaytestBattlefieldCard = memo(
           <div
             role="button"
             tabIndex={0}
-            aria-label={card.printed_name || card.name}
+            aria-label={localizedCardName(card)}
             onClick={() => onTap(playtestId)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -92,14 +92,14 @@ const PlaytestBattlefieldCard = memo(
             ) : imageUrl ? (
               <img
                 src={imageUrl}
-                alt={card.name}
+                alt={localizedCardName(card)}
                 className="w-full h-full object-cover pointer-events-none"
                 loading="lazy"
               />
             ) : (
               <div className="w-full h-full p-2 flex flex-col justify-between text-left bg-surface-2">
                 <span className="text-xs font-semibold text-white bg-black/50 p-1 rounded leading-tight line-clamp-3 shadow-md">
-                  {card.printed_name || card.name}
+                  {localizedCardName(card)}
                 </span>
                 <span className="text-xs font-semibold text-fg-secondary capitalize">
                   {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
@@ -130,7 +130,7 @@ const PlaytestBattlefieldCard = memo(
             onContextMenu(event, playtestId);
           }}
           title={t('common.moreActions')}
-          aria-label={`${t('common.moreActions')}: ${card.printed_name || card.name}`}
+          aria-label={`${t('common.moreActions')}: ${localizedCardName(card)}`}
           className="touch-hitarea absolute -top-3 -right-2.5 z-30 hidden pointer-coarse:flex w-7 h-7 rounded-full items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary text-xs cursor-pointer"
         >
           <LuEllipsis />

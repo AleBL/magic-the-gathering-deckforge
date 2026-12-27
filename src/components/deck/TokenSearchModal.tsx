@@ -8,6 +8,7 @@ import { TokenPreset } from '../../constants/tokenPresets';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useSwipeToClose } from '../../hooks/useSwipeToClose';
+import { localizedCardName } from '../../utils/cardFaces';
 
 interface TokenSearchModalProps {
   onClose: () => void;
@@ -164,7 +165,7 @@ export function TokenSearchModal({
                       key={token.id}
                       role="button"
                       tabIndex={0}
-                      aria-label={token.name}
+                      aria-label={localizedCardName(token)}
                       onClick={() => onSelectToken(token)}
                       onKeyDown={(e) => {
                         if (e.target !== e.currentTarget) return;
@@ -179,7 +180,7 @@ export function TokenSearchModal({
                         {imgUrl ? (
                           <img
                             src={imgUrl}
-                            alt={token.name}
+                            alt={localizedCardName(token)}
                             className="w-full h-full object-cover transition-transform duration-300"
                             loading="lazy"
                           />
@@ -187,7 +188,7 @@ export function TokenSearchModal({
                           <div className="flex flex-col items-center justify-center gap-1.5 p-1 text-center w-full h-full bg-surface-1 border border-line rounded-lg">
                             <PaletteIcon className="text-accent text-xs shrink-0" />
                             <span className="text-xs text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
-                              {token.name}
+                              {localizedCardName(token)}
                             </span>
                           </div>
                         )}
@@ -200,7 +201,7 @@ export function TokenSearchModal({
 
                       <div className="w-full min-w-0">
                         <h5 className="text-xs font-semibold text-fg-secondary truncate leading-tight group-hover:text-accent transition-colors">
-                          {token.name}
+                          {localizedCardName(token)}
                         </h5>
                         <p className="text-xs text-fg-muted truncate mt-0.5">{token.type_line}</p>
                       </div>

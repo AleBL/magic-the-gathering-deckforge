@@ -5,6 +5,7 @@ import { RefreshIcon, SuccessIcon, UndoIcon, WarningIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { isLandCard } from '../../utils/cardTypePredicates';
 import { getCardItemImageUrl } from '../card/cardItemImage';
+import { localizedCardName } from '../../utils/cardFaces';
 import {
   canDraw,
   handSize,
@@ -106,7 +107,7 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
           >
             <img
               src={getCardItemImageUrl(card, 'large')}
-              alt={card.name}
+              alt={localizedCardName(card)}
               loading="lazy"
               className={`aspect-[5/7] w-full rounded-[4.5%/3.2%] border object-cover ${
                 index >= handSize(hand) ? 'border-accent' : 'border-line'

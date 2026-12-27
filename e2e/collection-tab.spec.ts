@@ -108,6 +108,68 @@ test.describe('collection tab', () => {
     await expect(appPage.getByText('15')).toBeVisible();
     await expect(appPage.getByText('$65.00')).toBeVisible();
   });
+
+  // Scryfall names a double-faced card on its faces only: some views showed it in English, others not.
+  test('shows and finds a double-faced card by the name printed on it', async ({ appPage }) => {
+    await appPage.getByRole('button', { name: 'My Collection' }).click();
+    await appPage.evaluate(async () => {
+      const face = (name: string, printed_name: string) => ({ name, printed_name, type_line: 'Legendary Creature' });
+      const card = {
+        id: 'esika',
+        oracle_id: 'esika',
+        name: 'Esika, God of the Tree // The Prismatic Bridge',
+        lang: 'pt',
+        type_line: 'Legendary Creature // Legendary Enchantment',
+        rarity: 'mythic',
+        cmc: 3,
+        set: 'khm',
+        set_name: 'Kaldheim',
+        collector_number: '168',
+        card_faces: [
+          face('Esika, God of the Tree', 'Esika, Deusa da Árvore'),
+          face('The Prismatic Bridge', 'A Ponte Prismática')
+        ],
+        prices: { usd: '21.80' }
+      };
+      const database: IDBDatabase = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('MagicDecksDB');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const transaction = database.transaction('collection', 'readwrite');
+        transaction.objectStore('collection').put({
+          id: card.id,
+          oracleId: card.oracle_id,
+          name: card.name,
+          set: card.set,
+          rarity: card.rarity,
+          quantity: 1,
+          wishlist: false,
+          updatedAt: new Date().toISOString(),
+          card
+        });
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+      });
+    });
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My Collection' }).click();
+
+    const printed = 'Esika, Deusa da Árvore // A Ponte Prismática';
+    const grid = appPage.locator('[class*="card-grid-"]');
+    await expect(grid.getByText(printed).first()).toBeVisible();
+
+    await appPage.getByPlaceholder(/card name/i).fill('ponte');
+    await expect(grid.getByText(printed).first()).toBeVisible();
+
+    // At this width the five views stand side by side.
+    await appPage.setViewportSize({ width: 2560, height: 1080 });
+    await appPage.getByRole('radio', { name: 'List', exact: true }).click();
+    const row = appPage.getByRole('row').filter({ hasText: printed });
+    await expect(row.locator('[lang="en"]')).toHaveText('Esika, God of the Tree // The Prismatic Bridge');
+  });
+
   /**
    * A real collection file is thousands of rows against a deliberately paced endpoint, so the
    * import takes tens of seconds. It used to show nothing at all: one disabled button, no

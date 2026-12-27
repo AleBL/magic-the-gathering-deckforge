@@ -3,6 +3,7 @@ import { Card } from '../../types/Card';
 import { EnglishPrices, needsEnglishPrice } from '../../services/printingPrices';
 import { useCollectionSettings } from '../../store/useCollectionSettings';
 import { formatCurrency } from '../../utils/collectionMath';
+import { localizedCardName } from '../../utils/cardFaces';
 
 interface CardPrintCaptionProps {
   readonly card: Card;
@@ -38,8 +39,8 @@ export function CardPrintCaption({ card, englishPrices, showLanguage = false }: 
 
   return (
     <>
-      <p className="card-name-caption" title={card.name} aria-hidden="true">
-        {card.name}
+      <p className="card-name-caption" title={localizedCardName(card)} aria-hidden="true">
+        {localizedCardName(card)}
       </p>
       <p className="card-print-caption">
         <span

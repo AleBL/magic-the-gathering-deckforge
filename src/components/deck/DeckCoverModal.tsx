@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck, LuX } from 'react-icons/lu';
@@ -78,7 +79,7 @@ export default function DeckCoverModal({ deck, onSelect, onClose }: DeckCoverMod
                   onClick={() => setTryingId(card.id)}
                 >
                   <img src={cardArtCrop(card)} alt="" loading="lazy" />
-                  <span>{card.printed_name || card.name}</span>
+                  <span>{localizedCardName(card)}</span>
                 </button>
               ))}
             </div>

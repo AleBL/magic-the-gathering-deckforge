@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import { RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck } from 'react-icons/lu';
@@ -121,7 +122,7 @@ export function CollectionChecklistView({
 
       <ul ref={listRef} className="collection-rows" style={{ paddingTop: shown.before, paddingBottom: shown.after }}>
         {rows.slice(shown.start, shown.end).map((row, offset) => {
-          const name = row.card.printed_name || row.card.name;
+          const name = localizedCardName(row.card);
           return (
             <li
               key={row.key}

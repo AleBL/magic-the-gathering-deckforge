@@ -7,6 +7,7 @@ import { Card } from '../../types/Card';
 import useOnlineStatus from '../../hooks/useOnlineStatus';
 import { explainEmptySearch } from '../../utils/scryfallSearch';
 import { plainText } from '../../utils/plainText';
+import { localizedCardName } from '../../utils/cardFaces';
 
 const RETRY_SECONDS = 30;
 const MAX_LOCAL_CARDS = 60;
@@ -64,7 +65,7 @@ export function SearchFallback({ query, scryfallQuery, narrow, onRetry, children
     const byName = new Map<string, Card>();
     // Before one printing stands for the card: the filters ask about printings too, by rarity.
     for (const card of narrow([...owned.map((entry) => entry.card), ...decks.flatMap((deck) => deck.cards)])) {
-      if (!byName.has(card.name) && plainText(`${card.name} ${card.printed_name ?? ''}`).includes(name))
+      if (!byName.has(card.name) && plainText(`${card.name} ${localizedCardName(card)}`).includes(name))
         byName.set(card.name, card);
     }
     return [...byName.values()];

@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
@@ -154,13 +155,13 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
                     type="button"
                     onClick={() => onSelectCard(entry.card)}
                     className="binder-pocket"
-                    aria-label={`${entry.card.printed_name || entry.name}, ${entry.quantity}x`}
+                    aria-label={`${localizedCardName(entry.card)}, ${entry.quantity}x`}
                   >
                     {artOf(entry.card) ? (
                       <img src={artOf(entry.card)} alt="" decoding="sync" className="binder-pocket-card" />
                     ) : (
                       <span className="binder-pocket-card flex items-center justify-center p-2 text-xs font-semibold text-center text-fg-secondary">
-                        {entry.card.printed_name || entry.name}
+                        {localizedCardName(entry.card)}
                       </span>
                     )}
                     {entry.quantity > 1 ? <span className="binder-pocket-count">{entry.quantity}</span> : null}

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { usePlaytestContext } from './PlaytestContext';
-import { faceImage } from '../../utils/cardFaces';
+import { faceImage, localizedCardName } from '../../utils/cardFaces';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
@@ -44,7 +44,7 @@ export function PlaytestFaceChoiceModal() {
         </h3>
         <p id="face-choice-description" className="text-sm text-fg-secondary mt-1 mb-5">
           {t('playtest.chooseFaceDescription', {
-            name: pendingFaceChoice.card.printed_name || pendingFaceChoice.card.name
+            name: localizedCardName(pendingFaceChoice.card)
           })}
         </p>
 

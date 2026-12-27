@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import { useTranslation } from 'react-i18next';
 import { LuPlus } from 'react-icons/lu';
 import { Engraving, PaletteIcon, RefreshIcon, TrashIcon, WaitingIcon } from '../icons';
@@ -142,7 +143,7 @@ function DeckTokensTab({
                   <div
                     role="button"
                     tabIndex={0}
-                    aria-label={tokenCard.printed_name || tokenCard.name}
+                    aria-label={localizedCardName(tokenCard)}
                     onClick={() => onTokenClick?.(tokenCard)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
@@ -178,7 +179,7 @@ function DeckTokensTab({
                   {/* Text metadata */}
                   <div className="w-full text-center space-y-0.5 min-w-0">
                     <h5 className="text-xs font-semibold text-fg truncate leading-tight">
-                      {tokenCard.printed_name || tokenCard.name}
+                      {localizedCardName(tokenCard)}
                     </h5>
                     <p className="text-xs text-fg-muted truncate font-semibold">
                       {t('common.generatedBy')}: <span className="font-semibold text-accent">{generatorCardName}</span>

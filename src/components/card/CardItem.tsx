@@ -11,7 +11,7 @@ import FlipCard from './FlipCard';
 import { CardCollectionControls } from './CardCollectionControls';
 import { CardItemStatusBadges } from './CardItemStatusBadges';
 import { CardItemHoverControls } from './CardItemHoverControls';
-import { getCardFaceImages } from '../../utils/cardFaces';
+import { getCardFaceImages, localizedCardName } from '../../utils/cardFaces';
 import { useVisualEffects } from '../../hooks/useVisualEffects';
 import { cardFormatStatus } from '../../utils/deckValidator';
 import { getCardItemImageUrl } from './cardItemImage';
@@ -74,6 +74,7 @@ function CardItem({
   // The card the sheet walked to from this one; null while it shows this one.
   const [steppedCard, setSteppedCard] = useState<Card | null>(null);
   const shownCard = steppedCard ?? card;
+  const name = localizedCardName(card);
   const [isFlipped, setIsFlipped] = useState(false);
   // A failed or empty image leaves a named card-shaped placeholder instead of a blank frame.
   const [imageFailed, setImageFailed] = useState(false);
@@ -154,14 +155,14 @@ function CardItem({
           })
         }
         className={`card-image-button animate-fadeIn relative group-hover:z-20`}
-        aria-label={card.name}
+        aria-label={name}
       >
         {canFlip && faceImages ? (
           <FlipCard
             frontSrc={faceImages.front}
             backSrc={faceImages.back}
             isFlipped={isFlipped}
-            alt={card.name}
+            alt={name}
             animated={motionEnabled}
             imgClassName={imageClassName}
             imgStyle={imageStyle}
@@ -170,15 +171,15 @@ function CardItem({
           <div
             className={`${imageClassName} flex aspect-[5/7] w-full flex-col justify-between rounded-lg border border-line-strong bg-surface-2 p-3 text-left`}
             role="img"
-            aria-label={card.name}
+            aria-label={name}
           >
-            <span className="text-sm font-semibold text-fg line-clamp-3">{card.name}</span>
+            <span className="text-sm font-semibold text-fg line-clamp-3">{name}</span>
             <span className="text-xs text-fg-muted line-clamp-2">{card.type_line}</span>
           </div>
         ) : (
           <img
             src={imageUrl}
-            alt={card.name}
+            alt={name}
             className={imageClassName}
             style={imageStyle}
             loading="lazy"

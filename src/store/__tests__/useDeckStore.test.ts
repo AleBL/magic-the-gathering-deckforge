@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useDeckStore } from '../useDeckStore';
 import { DeckFormatType, DeckZone } from '../../types/enums';
+import { Card } from '../../types/Card';
 import { makeCard } from '../../test/factories';
 import { DeckRelatedToken } from '../../types/Deck';
 
@@ -85,6 +86,27 @@ describe('useDeckStore', () => {
   it('prunes related tokens when the last copy of the generator is removed', () => {
     const only = makeCard({ id: '1', name: 'Krenko' });
     const token: DeckRelatedToken = { tokenCard: makeCard({ name: 'Goblin Token' }), generatorCardName: 'Krenko' };
+    useDeckStore.setState({ currentDeck: [only], currentDeckRelatedTokens: [token] });
+
+    useDeckStore.getState().removeCard('1');
+
+    expect(useDeckStore.getState().currentDeckRelatedTokens).toEqual([]);
+  });
+
+  it('prunes the tokens of a double-faced card in another language, kept under its printed name', () => {
+    const only = makeCard({
+      id: '1',
+      name: 'Front // Back',
+      printed_name: undefined,
+      card_faces: [
+        { name: 'Front', printed_name: 'Frente' },
+        { name: 'Back', printed_name: 'Verso' }
+      ] as Card['card_faces']
+    });
+    const token: DeckRelatedToken = {
+      tokenCard: makeCard({ name: 'Goblin Token' }),
+      generatorCardName: 'Frente // Verso'
+    };
     useDeckStore.setState({ currentDeck: [only], currentDeckRelatedTokens: [token] });
 
     useDeckStore.getState().removeCard('1');

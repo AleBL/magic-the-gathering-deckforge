@@ -10,6 +10,7 @@ import { logger } from '../utils/logger';
 import { isTokenCard } from '../utils/tokenCards';
 import i18n from '../plugins/i18n';
 import { flushDraft, readDraft, StoredDraft, writeDraft } from './draftStorage';
+import { localizedCardName } from '../utils/cardFaces';
 import {
   baseRevision,
   flushDeckWrite,
@@ -202,7 +203,7 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
         let newTokens = state.currentDeckRelatedTokens;
         if (!remains) {
           const cardName = removedCard!.name;
-          const printedName = removedCard!.printed_name || removedCard!.name;
+          const printedName = localizedCardName(removedCard!);
           newTokens = state.currentDeckRelatedTokens.filter(
             (token) => token.generatorCardName !== cardName && token.generatorCardName !== printedName
           );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardWithFace, facePrintedText, localizedCardName } from '../cardFaces';
+import { cardWithFace, englishCardName, facePrintedText, localizedCardName } from '../cardFaces';
 import { makeCard } from '../../test/factories';
 
 // As Scryfall sends the Portuguese printing: the whole card's name and type on each half.
@@ -33,6 +33,12 @@ describe('localized names of a split card', () => {
 
   it('names the whole card once', () => {
     expect(localizedCardName(split)).toBe('Expansão // Explosão');
+  });
+
+  it('gives the English name only beside another one', () => {
+    expect(englishCardName(split)).toBe('Expansion // Explosion');
+    expect(englishCardName(cardWithFace(split, 1))).toBe('Explosion');
+    expect(englishCardName(makeCard({ name: 'Shock', printed_name: 'Shock' }))).toBeNull();
   });
 
   it('leaves faces that already carry their own name alone', () => {

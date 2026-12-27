@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import React, { memo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuEllipsis } from 'react-icons/lu';
@@ -45,7 +46,7 @@ const PlaytestHandCard = memo(
         <div
           role="button"
           tabIndex={0}
-          aria-label={`${card.printed_name || card.name}${isCastable ? `, ${t('playtest.castable')}` : ''}`}
+          aria-label={`${localizedCardName(card)}${isCastable ? `, ${t('playtest.castable')}` : ''}`}
           onClick={() => {
             if (isMulliganPhase) {
               onToggleSelection(playtestId);
@@ -77,14 +78,14 @@ const PlaytestHandCard = memo(
           {imageUrl ? (
             <img
               src={imageUrl}
-              alt={card.name}
+              alt={localizedCardName(card)}
               className="w-full h-full object-cover pointer-events-none"
               loading="lazy"
             />
           ) : (
             <div className="w-full h-full p-2 flex flex-col justify-between text-left bg-surface-2">
               <span className="text-xs font-semibold text-white bg-black/50 p-1 rounded leading-tight line-clamp-3 shadow-md">
-                {card.printed_name || card.name}
+                {localizedCardName(card)}
               </span>
               <span className="text-xs font-semibold text-fg-secondary capitalize">
                 {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
@@ -115,7 +116,7 @@ const PlaytestHandCard = memo(
               }}
               title={t('cardDetails.viewCardDetails')}
               // Seven hands of "View details" and "More actions" told a screen reader nothing.
-              aria-label={`${t('cardDetails.viewCardDetails')}: ${card.printed_name || card.name}`}
+              aria-label={`${t('cardDetails.viewCardDetails')}: ${localizedCardName(card)}`}
               className="touch-hitarea absolute -top-3 -left-2.5 sm:-top-2.5 sm:-left-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex pointer-coarse:hidden items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-accent hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity z-20 text-xs cursor-pointer"
             >
               <InfoIcon />
@@ -127,7 +128,7 @@ const PlaytestHandCard = memo(
                 onContextMenu(event, playtestId);
               }}
               title={t('common.moreActions')}
-              aria-label={`${t('common.moreActions')}: ${card.printed_name || card.name}`}
+              aria-label={`${t('common.moreActions')}: ${localizedCardName(card)}`}
               className="playtest-hand-more touch-hitarea absolute -top-3 -right-2.5 sm:-top-2.5 sm:-right-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-fg hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity z-20 text-xs cursor-pointer"
             >
               <LuEllipsis />

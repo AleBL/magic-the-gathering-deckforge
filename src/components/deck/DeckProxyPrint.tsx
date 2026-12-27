@@ -9,6 +9,7 @@ import { useProxyPrint, resolveFaceImageUrl } from '../../hooks/useProxyPrint';
 import { ProxyPrintSettingsBar } from '../deck/ProxyPrintSettingsBar';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { localizedCardName } from '../../utils/cardFaces';
 
 interface DeckProxyPrintProps {
   isOpen: boolean;
@@ -167,11 +168,11 @@ function DeckProxyPrint({
                             }}
                           >
                             {cardImageUrl ? (
-                              <img src={cardImageUrl} alt={card.name} className="proxy-card-image" />
+                              <img src={cardImageUrl} alt={localizedCardName(card)} className="proxy-card-image" />
                             ) : (
                               <div className="proxy-card-placeholder">
                                 <span className="text-xs text-fg-muted text-center px-1 font-semibold">
-                                  {card.name}
+                                  {localizedCardName(card)}
                                 </span>
                               </div>
                             )}
@@ -278,7 +279,7 @@ function DeckProxyPrint({
                     {cardImageUrl ? (
                       <img
                         src={cardImageUrl}
-                        alt={card.name}
+                        alt={localizedCardName(card)}
                         loading="eager"
                         decoding="sync"
                         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -293,7 +294,7 @@ function DeckProxyPrint({
                           fontFamily: 'system-ui, sans-serif'
                         }}
                       >
-                        {card.name}
+                        {localizedCardName(card)}
                       </span>
                     )}
                   </div>

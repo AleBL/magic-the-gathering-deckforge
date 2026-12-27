@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlaytestCard } from '../../types/Playtest';
 import { PlaytestZone } from '../../types/enums';
-import { cardWithFace, isDoubleFaced } from '../../utils/cardFaces';
+import { cardWithFace, isDoubleFaced, localizedCardName } from '../../utils/cardFaces';
 import { applyZoneTransform, playtestCardName } from '../../utils/playtestBoard';
 import { isInstantOrSorcery } from '../../utils/cardTypePredicates';
 import { LogAction } from './usePlaytestLog';
@@ -49,8 +49,7 @@ export function usePlaytestFaceChoice(zones: PlaytestZones, logAction: LogAction
       // A modal card cast as its instant or sorcery face resolves into the graveyard.
       if (isInstantOrSorcery(playedCard)) {
         const cast = moveCard(pending.playtestId, PlaytestZone.HAND, PlaytestZone.GRAVEYARD);
-        if (cast)
-          logAction(t('playtest.castSpellLog', { name: playedCard.printed_name || playedCard.name }), { kind: 'cast' });
+        if (cast) logAction(t('playtest.castSpellLog', { name: localizedCardName(playedCard) }), { kind: 'cast' });
         return;
       }
       // Route battlefield entry through the same normalization every other
@@ -61,7 +60,7 @@ export function usePlaytestFaceChoice(zones: PlaytestZones, logAction: LogAction
       );
       setHand((previousHand) => previousHand.filter((item) => item.playtestId !== pending.playtestId));
       setBattlefield((previousBattlefield) => [...previousBattlefield, entering]);
-      logAction(t('playtest.playedCardLog', { name: playedCard.printed_name || playedCard.name }), { kind: 'play' });
+      logAction(t('playtest.playedCardLog', { name: localizedCardName(playedCard) }), { kind: 'play' });
     },
     [pendingFaceChoice, hand, setHand, setBattlefield, moveCard, logAction, t]
   );

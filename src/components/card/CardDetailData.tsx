@@ -8,7 +8,7 @@ import { DECK_FORMATS, LEGALITY } from '../../types/enums';
 import { formatLabelKey } from '../../utils/formatLabel';
 import { useEnglishPrices } from '../../hooks/search/useEnglishPrices';
 import { formatNumber, formatPrice } from '../../utils/numberFormat';
-import { facePrintedText, localizedCardName } from '../../utils/cardFaces';
+import { englishCardName, facePrintedText, localizedCardName } from '../../utils/cardFaces';
 
 interface CardDetailDataProps {
   readonly card: Card;
@@ -86,10 +86,15 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
       <div className={`flex items-start justify-between gap-3 ${isTitle ? 'md:pr-8' : ''}`}>
         {isTitle ? (
           <h2 id="modal-card-title" className="font-book text-[30px] font-semibold leading-tight text-fg lining-nums">
-            {source.printed_name || source.name}
+            {localizedCardName(source)}
+            {englishCardName(source) ? (
+              <small className="english-name" lang="en">
+                {englishCardName(source)}
+              </small>
+            ) : null}
           </h2>
         ) : (
-          <h3 className="font-book text-lg font-semibold text-fg lining-nums">{source.printed_name || source.name}</h3>
+          <h3 className="font-book text-lg font-semibold text-fg lining-nums">{localizedCardName(source)}</h3>
         )}
         {source.mana_cost && (
           <span

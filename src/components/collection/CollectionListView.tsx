@@ -1,3 +1,4 @@
+import { englishCardName, localizedCardName } from '../../utils/cardFaces';
 import { useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuArrowDown, LuArrowUp, LuArrowUpDown, LuMinus, LuPlus } from 'react-icons/lu';
@@ -155,7 +156,12 @@ export function CollectionListView({ entries, currency, onSelectCard, scrollRef 
                     ) : null}
                   </span>
                   <button type="button" className="text-left font-semibold text-fg hover:text-accent">
-                    {entry.card.printed_name || entry.name}
+                    {localizedCardName(entry.card)}
+                    {englishCardName(entry.card) ? (
+                      <small className="english-name" lang="en">
+                        {englishCardName(entry.card)}
+                      </small>
+                    ) : null}
                   </button>
                 </span>
               </td>
@@ -181,7 +187,7 @@ export function CollectionListView({ entries, currency, onSelectCard, scrollRef 
                 <span className="collection-list-stepper">
                   <button
                     type="button"
-                    aria-label={`${t('collection.decrement')}: ${entry.card.printed_name || entry.name}`}
+                    aria-label={`${t('collection.decrement')}: ${localizedCardName(entry.card)}`}
                     onClick={(event) => {
                       event.stopPropagation();
                       void decrementOwned(entry.card);
@@ -192,7 +198,7 @@ export function CollectionListView({ entries, currency, onSelectCard, scrollRef 
                   <span className="min-w-[2ch] text-center font-semibold tabular-nums text-fg">{entry.quantity}</span>
                   <button
                     type="button"
-                    aria-label={`${t('collection.increment')}: ${entry.card.printed_name || entry.name}`}
+                    aria-label={`${t('collection.increment')}: ${localizedCardName(entry.card)}`}
                     onClick={(event) => {
                       event.stopPropagation();
                       void incrementOwned(entry.card);

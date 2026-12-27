@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuChevronDown } from 'react-icons/lu';
@@ -146,9 +147,7 @@ export function CollectionBySetView({ entries, onSelectCard }: CollectionBySetVi
                       <span className="w-10 shrink-0 text-xs tabular-nums text-fg-muted">
                         {entry.card.collector_number ? `#${entry.card.collector_number}` : ''}
                       </span>
-                      <span className="flex-1 min-w-0 truncate text-sm text-fg">
-                        {entry.card.printed_name || entry.name}
-                      </span>
+                      <span className="flex-1 min-w-0 truncate text-sm text-fg">{localizedCardName(entry.card)}</span>
                       <span className="shrink-0 text-xs font-semibold tabular-nums text-fg-secondary">
                         {entry.quantity}
                       </span>

@@ -10,6 +10,7 @@ import { useCardSizePreference } from '../../hooks/useCardSizePreference';
 import { useCollection, CollectionView } from '../../hooks/useCollection';
 import { useCollectionImportExport } from '../../hooks/useCollectionImportExport';
 import { useCollectionSettings } from '../../store/useCollectionSettings';
+import { localizedCardName } from '../../utils/cardFaces';
 import { matchesFilters } from '../../utils/collectionFilter';
 import { clearCollection } from '../../services/collectionService';
 import { MenuButton } from '../ui/MenuButton';
@@ -113,7 +114,7 @@ function CollectionManager() {
       if (!matchesFilters(card, filters)) return false;
       // Printed name too, so a localised collection is searched by what is on the card.
       const term = nameQuery.trim().toLowerCase();
-      return [card.name, card.printed_name].some((name) => name?.toLowerCase().includes(term));
+      return [card.name, localizedCardName(card)].some((name) => name.toLowerCase().includes(term));
     },
     [filters, nameQuery]
   );
