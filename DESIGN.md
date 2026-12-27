@@ -940,10 +940,10 @@ at least); from 900px two leaves meet at the rings, shaded toward the fold.
 ### Format tag
 
 A deck's format and its verdict: the format in Cinzel, then a check in pass green or, past a
-hairline, the word "invalid": a cross there read as a button that removes the format. In a deck's box under
-384px the verdict takes a line of its own rather than cut the format. In a list, and on a
-phone, "Moderno (Modern)" keeps to its first name. A gilt-bordered tag
-in every contents entry; large beside the open deck's title, with a soft status fill and a
+hairline, the word "invalid": a cross there read as a button that removes the format. In a deck's box the
+verdict takes the line below wherever the two do not fit side by side, and on a phone's covers the tag takes the
+cover's margins and smaller letters (11 to 12px). In a list, and on a phone, "Moderno (Modern)" keeps to its
+first name. A gilt-bordered tag in every contents entry; large beside the open deck's title, with a soft status fill and a
 status border at 60%.
 
 ### Theme choice

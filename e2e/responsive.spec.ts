@@ -299,6 +299,47 @@ test('the new deck button is whole on the narrowest phone', async ({ appPage }) 
   expect(under, 'the heading runs under the buttons').toBeLessThanOrEqual(0);
 });
 
+// "Comman… invál…" beside an open list, and "Commander" past the edge of its cover on a phone.
+test('a format tag is whole in the deck list and on the covers', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await seedDecks(appPage, ['One', 'Two']);
+  await appPage.evaluate(async () => {
+    const database: IDBDatabase = await new Promise((resolve) => {
+      const request = indexedDB.open('MagicDecksDB');
+      request.onsuccess = () => resolve(request.result);
+    });
+    const transaction = database.transaction('decks', 'readwrite');
+    const store = transaction.objectStore('decks');
+    const all = store.getAll();
+    all.onsuccess = () => all.result.forEach((deck) => store.put({ ...deck, format: 'commander' }));
+    await new Promise((resolve) => (transaction.oncomplete = resolve));
+  });
+
+  const lost = () =>
+    appPage
+      .locator('.deck-box .format-chip:visible')
+      .evaluateAll((chips) =>
+        chips.flatMap((chip) =>
+          [chip, ...chip.children].filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent)
+        )
+      );
+  for (const width of [320, 390, 1024]) {
+    await appPage.setViewportSize({ width, height: 760 });
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await expect(appPage.locator('.deck-box .format-chip:visible').first()).toContainText('Commander');
+    expect(await lost(), `in the list at ${width}px`).toEqual([]);
+
+    await appPage
+      .getByRole('button', { name: /all decks/i })
+      .first()
+      .click();
+    await expect(appPage.locator('.deck-box-cover').first()).toBeVisible();
+    expect(await lost(), `on the covers at ${width}px`).toEqual([]);
+  }
+});
+
 // The list scrolls, so a ring drawn outside a full-width action lost its two sides.
 test('the phone page menu shows the whole focus ring beside a large icon', async ({ appPage }) => {
   await appPage.setViewportSize({ width: 390, height: 844 });

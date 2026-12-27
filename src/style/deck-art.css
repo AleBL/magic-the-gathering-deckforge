@@ -220,24 +220,26 @@
   color: var(--color-chrome-accent);
 }
 
-/* A format tag wider than its column ran over the next deck's: the name inside it gives way. */
+/* Where the format and its verdict do not fit side by side, the verdict takes the line below. The
+   rule between them hangs 1px off the tag's edge, so there it is clipped away. */
 .deck-box .format-chip {
-  @apply min-w-0 max-w-full shrink;
+  @apply min-w-0 max-w-full shrink flex-wrap gap-x-0 overflow-hidden pl-0;
 }
 
 .deck-box .format-chip > span {
-  @apply truncate;
+  @apply overflow-hidden pl-1.5 text-left text-ellipsis whitespace-normal;
 }
 
-/* On the narrowest phones the format and its verdict take a line each instead of losing letters. */
-@media (width < 24rem) {
-  .deck-box .format-chip {
-    @apply flex-wrap;
-  }
+.deck-box .format-chip > .format-chip-word {
+  @apply -ml-px;
+}
 
-  .deck-box .format-chip > span {
-    @apply ml-0 max-w-none overflow-visible border-l-0 pl-0;
-  }
+.deck-box .format-chip > span:first-child {
+  @apply pr-1;
+}
+
+.deck-box .format-chip > svg {
+  @apply ml-1.5;
 }
 
 .deck-box-cover .format-chip {
@@ -359,8 +361,19 @@
     @apply text-[length:calc(14px*var(--text-k,1))];
   }
 
+  /* A cover is 100px wide on the narrowest phone: the tag takes its margins, and the letters the
+     size at which "Commander" is whole there. */
   .deck-box-cover .format-chip {
-    @apply px-1 text-xs;
+    @apply -mx-2 max-w-[calc(100%+1rem)] pr-px tracking-normal;
+    font-size: min(calc(12px * var(--text-k, 1)), 3.5vw);
+  }
+
+  .deck-box-cover .format-chip > span {
+    @apply pl-1 text-[1em];
+  }
+
+  .deck-box-cover .format-chip > span:first-child {
+    @apply pr-0;
   }
 
   .deck-box-cover .deck-box-menu {
