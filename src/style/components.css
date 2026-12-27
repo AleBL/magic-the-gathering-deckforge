@@ -3642,6 +3642,23 @@ h2 > .english-name {
   @apply mt-1 text-sm;
 }
 
+/* ─── The checklist's names (CollectionChecklistView) ─────────────────────── */
+/* Where the row gets tight the set shortens before the name does. */
+.checklist-rows {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
+}
+
+.checklist-name:has(+ .checklist-set) {
+  flex: 0 0 auto;
+  max-width: 72%;
+}
+
+.checklist-set {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: right;
+}
+
 /* ─── What a pasted list will become (ImportPreview) ──────────────────────── */
 .import-tally {
   display: flex;

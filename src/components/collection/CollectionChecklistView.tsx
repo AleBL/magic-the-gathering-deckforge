@@ -120,7 +120,11 @@ export function CollectionChecklistView({
               : t('collection.checklistOffline')}
       </p>
 
-      <ul ref={listRef} className="collection-rows" style={{ paddingTop: shown.before, paddingBottom: shown.after }}>
+      <ul
+        ref={listRef}
+        className="collection-rows checklist-rows"
+        style={{ paddingTop: shown.before, paddingBottom: shown.after }}
+      >
         {rows.slice(shown.start, shown.end).map((row, offset) => {
           const name = localizedCardName(row.card);
           return (
@@ -159,7 +163,7 @@ export function CollectionChecklistView({
               <button
                 type="button"
                 onClick={() => onSelectCard(row.card)}
-                className={`flex-1 min-w-0 text-left text-sm font-medium truncate hover:text-accent ${
+                className={`checklist-name flex-1 min-w-0 text-left text-sm font-medium truncate hover:text-accent ${
                   row.quantity > 0 ? 'text-fg' : 'text-fg-secondary'
                 }`}
               >
@@ -168,7 +172,7 @@ export function CollectionChecklistView({
 
               {/* Full set name where there is room; the code once the row gets tight. */}
               {setCode ? null : (
-                <span className="shrink-0 text-xs text-fg-muted hidden sm:inline max-w-[160px] truncate">
+                <span className="checklist-set text-xs text-fg-muted hidden sm:inline truncate">
                   <span className="hidden lg:inline">{row.card.set_name || row.card.set?.toUpperCase()}</span>
                   <span className="lg:hidden">{row.card.set}</span>
                 </span>

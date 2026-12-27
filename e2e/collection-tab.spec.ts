@@ -165,11 +165,16 @@ test.describe('collection tab', () => {
     await appPage.getByPlaceholder(/card name/i).fill('ponte');
     await expect(grid.getByText(printed).first()).toBeVisible();
 
-    // At this width the five views stand side by side.
+    // At this width the five views stand side by side, and the checklist's narrow columns cut names.
     await appPage.setViewportSize({ width: 2560, height: 1080 });
     await appPage.getByRole('radio', { name: 'List', exact: true }).click();
     const row = appPage.getByRole('row').filter({ hasText: printed });
     await expect(row.locator('[lang="en"]')).toHaveText('Esika, God of the Tree // The Prismatic Bridge');
+
+    await appPage.getByRole('radio', { name: 'Checklist' }).click();
+    const name = appPage.locator('.collection-row').getByRole('button', { name: printed, exact: true });
+    await expect(name).toBeVisible();
+    expect(await name.evaluate((el) => el.scrollWidth - el.clientWidth), 'the name is cut').toBeLessThanOrEqual(0);
   });
 
   /**
