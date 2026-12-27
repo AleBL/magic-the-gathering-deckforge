@@ -24,6 +24,8 @@ export interface Deck {
   coverFocus?: number;
   /** Free-form labels for the library filter. Non-indexed like coverCardId: no schema bump. */
   tags?: string[];
+  /** New on every save from the editor, so a window can tell that another one wrote the deck. */
+  revision?: string;
 }
 
 export type MatchResult = 'win' | 'loss' | 'draw';

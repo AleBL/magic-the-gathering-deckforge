@@ -3,6 +3,7 @@ import { db } from '../db/database';
 import i18n from '../plugins/i18n';
 import { Card } from '../types/Card';
 import { Deck, DeckFormat, DeckRelatedToken } from '../types/Deck';
+import { newId } from '../utils/id';
 import { logger } from '../utils/logger';
 import { saveDeckSnapshotIfChanged } from '../services/deckVersionService';
 import { requestPersistenceOnce } from '../services/storagePersistence';
@@ -42,6 +43,18 @@ let pending: WorkingDeck | null = null;
 let queue: Promise<void> = Promise.resolve();
 /** Decks deleted while a write was still waiting: the write must not bring them back. */
 const discarded = new Set<string>();
+/** The stored revision this window's copy comes from. */
+let base: { id: string; revision?: string } | null = null;
+let unsaved = false;
+
+/** Whether the working copy holds changes IndexedDB does not have yet. */
+export const hasUnsavedChanges = (): boolean => unsaved;
+
+export const baseRevision = (deckId: string): string | undefined => (base?.id === deckId ? base.revision : undefined);
+
+export function setBaseRevision(deckId: string, revision: string | undefined): void {
+  base = { id: deckId, revision };
+}
 
 const enqueue = (task: () => Promise<void>): Promise<void> => {
   queue = queue.then(task, task);
@@ -49,21 +62,36 @@ const enqueue = (task: () => Promise<void>): Promise<void> => {
 };
 
 async function writeDeck(working: WorkingDeck): Promise<void> {
-  if (discarded.has(working.id)) return;
+  if (discarded.has(working.id)) {
+    unsaved = pending !== null;
+    return;
+  }
+  const revision = newId();
   try {
-    const existing = await db.decks.get(working.id);
-    // Keeps what the editor does not own (cover, tags, created date) from the stored deck.
-    const deck: Deck = {
-      ...existing,
-      id: working.id,
-      name: working.name.trim() || i18n.t('deck.unnamedDeck'),
-      format: working.format,
-      notes: working.notes,
-      cards: working.cards,
-      relatedTokens: working.relatedTokens,
-      createdAt: existing?.createdAt ?? new Date().toISOString()
-    };
-    await db.decks.put(deck);
+    const existing = await db.transaction('rw', db.decks, db.deckVersions, async () => {
+      const current = await db.decks.get(working.id);
+      // Another window saved this deck since this one read it. The last edit wins, but what it
+      // replaces stays in the version history.
+      if (current && base?.id === working.id && current.revision !== base.revision) {
+        await saveDeckSnapshotIfChanged(current);
+      }
+      // Keeps what the editor does not own (cover, tags, created date) from the stored deck.
+      const deck: Deck = {
+        ...current,
+        id: working.id,
+        name: working.name.trim() || i18n.t('deck.unnamedDeck'),
+        format: working.format,
+        notes: working.notes,
+        cards: working.cards,
+        relatedTokens: working.relatedTokens,
+        createdAt: current?.createdAt ?? new Date().toISOString(),
+        revision
+      };
+      await db.decks.put(deck);
+      return current;
+    });
+    setBaseRevision(working.id, revision);
+    unsaved = pending !== null;
     // Asked on the first deck rather than on boot: the browser only grants persistent storage
     // to an origin the user has engaged with, and there is nothing to protect until now.
     if (!existing) void requestPersistenceOnce();
@@ -88,6 +116,7 @@ export function scheduleDeckWrite(working: WorkingDeck): void {
   // Editing a deck again (after undoing its deletion) lifts the discard.
   discarded.delete(working.id);
   pending = working;
+  unsaved = true;
   setStatus('saving');
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => {
@@ -100,6 +129,7 @@ export function discardDeckWrite(deckId: string): void {
   discarded.add(deckId);
   if (pending?.id === deckId) {
     pending = null;
+    unsaved = false;
     if (timer) clearTimeout(timer);
     timer = null;
     setStatus('idle');
@@ -131,5 +161,7 @@ export function resetDeckAutosave(): void {
   pending = null;
   queue = Promise.resolve();
   discarded.clear();
+  base = null;
+  unsaved = false;
   setStatus('idle');
 }

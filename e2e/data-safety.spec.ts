@@ -1,0 +1,93 @@
+import { expect, mockScryfall, test } from './fixtures';
+import { seedDecks } from './seed';
+import type { Page } from '@playwright/test';
+
+/** What IndexedDB holds, whatever the screen says. */
+const storedDeck = (page: Page, name: string) =>
+  page.evaluate(async (deckName) => {
+    const database: IDBDatabase = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('MagicDecksDB');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const decks: { name: string; cards: unknown[] }[] = await new Promise((resolve, reject) => {
+      const request = database.transaction('decks').objectStore('decks').getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    database.close();
+    return decks.find((deck) => deck.name === deckName)?.cards.length ?? null;
+  }, name);
+
+const search = (page: Page) => page.getByRole('region', { name: 'Search' });
+const deckPane = (page: Page) => page.getByRole('region', { name: 'Current deck' });
+
+async function editSeededDeck(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'My Decks' }).click();
+  await expect(page.getByRole('heading', { name: /Saved decks/ })).toBeVisible();
+  await seedDecks(page, ['Burn']);
+  await page.reload();
+  await page.getByRole('button', { name: 'My Decks' }).click();
+  await page.getByRole('button', { name: /Burn/ }).first().click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).first().click();
+  await expect(deckPane(page).getByRole('heading', { name: 'Burn' })).toBeVisible();
+}
+
+async function addBolts(page: Page, copies: number) {
+  await search(page).getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
+  await search(page).getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+  for (let copy = 0; copy < copies; copy += 1) {
+    await search(page)
+      .getByRole('button', { name: /^Add .*Lightning Bolt/ })
+      .first()
+      .click();
+  }
+}
+
+test.describe('a deck open in two windows', () => {
+  // The window left behind used to save its old copy when it closed: 65 cards went back to 60.
+  test('the window closed last does not bring an old copy back', async ({ appPage, context }) => {
+    await editSeededDeck(appPage);
+    const left = await context.newPage();
+    await left.addInitScript(() => window.localStorage.setItem('deckforge_language', 'en'));
+    await mockScryfall(left);
+    await left.goto('/');
+    await left.getByRole('button', { name: 'My Decks' }).click();
+    await expect(deckPane(left).getByRole('heading', { name: 'Burn' })).toBeVisible();
+
+    await addBolts(appPage, 3);
+    await expect.poll(() => storedDeck(appPage, 'Burn')).toBe(4);
+    await appPage.close({ runBeforeUnload: true });
+    // The other window shows the newer deck without being touched.
+    await expect(deckPane(left)).toContainText('4 cards');
+    await left.close({ runBeforeUnload: true });
+
+    const reopened = await context.newPage();
+    await mockScryfall(reopened);
+    await reopened.goto('/');
+    await reopened.getByRole('button', { name: 'My Decks' }).click();
+    await reopened.waitForTimeout(1200);
+    expect(await storedDeck(reopened, 'Burn')).toBe(4);
+  });
+
+  // A window the browser had frozen never hears of the newer deck: only its session is left.
+  test('a session older than the saved deck opens the saved deck', async ({ appPage }) => {
+    await editSeededDeck(appPage);
+    const session = () => appPage.evaluate(() => window.localStorage.getItem('deckforge_draft_deck'));
+    await expect.poll(async () => JSON.parse((await session()) ?? '{}').deck?.saved).toBe(true);
+    const old = await session();
+
+    await addBolts(appPage, 3);
+    await expect.poll(() => storedDeck(appPage, 'Burn')).toBe(4);
+    await appPage.getByRole('button', { name: 'Done' }).click();
+    await expect.poll(session).toBeNull();
+
+    await appPage.addInitScript((draft) => window.localStorage.setItem('deckforge_draft_deck', draft!), old);
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await expect(deckPane(appPage)).toContainText('4 cards');
+    await appPage.waitForTimeout(1200);
+    expect(await storedDeck(appPage, 'Burn')).toBe(4);
+  });
+});
