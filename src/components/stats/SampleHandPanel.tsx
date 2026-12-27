@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPlus, LuRefreshCw, LuUndo2 } from 'react-icons/lu';
-import { SuccessIcon, WarningIcon } from '../icons';
+import { LuPlus } from 'react-icons/lu';
+import { RefreshIcon, SuccessIcon, UndoIcon, WarningIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { isLandCard } from '../../utils/cardTypePredicates';
 import { getCardItemImageUrl } from '../card/cardItemImage';
@@ -69,7 +69,7 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="secondary-button" onClick={() => dealHand()}>
-            <LuRefreshCw aria-hidden="true" />
+            <RefreshIcon aria-hidden="true" />
             {t('stats.newHand')}
           </button>
           <button
@@ -78,7 +78,7 @@ function SampleHandPanel({ currentDeck }: SampleHandPanelProps) {
             disabled={handSize(hand) <= 1}
             onClick={() => dealHand(hand.mulligans + 1)}
           >
-            <LuUndo2 aria-hidden="true" />
+            <UndoIcon aria-hidden="true" />
             {t('stats.mulliganTo', { count: handSize(hand) - 1 })}
           </button>
           <button

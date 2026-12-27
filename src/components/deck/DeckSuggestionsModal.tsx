@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuPackageCheck, LuPlus, LuX } from 'react-icons/lu';
-import { WandIcon } from '../icons';
+import { LuCheck, LuPlus, LuX } from 'react-icons/lu';
+import { ChestIcon, WandIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -95,7 +95,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
       <span className="suggestion-facts">
         {owns(card) ? (
           <span className="suggestion-owned">
-            <LuPackageCheck aria-hidden="true" />
+            <ChestIcon aria-hidden="true" />
             {t('deck.suggestionsOwned')}
           </span>
         ) : null}

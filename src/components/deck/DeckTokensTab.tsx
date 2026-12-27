@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuPlus, LuRefreshCw } from 'react-icons/lu';
-import { Engraving, PaletteIcon, TrashIcon, WaitingIcon } from '../icons';
+import { LuPlus } from 'react-icons/lu';
+import { Engraving, PaletteIcon, RefreshIcon, TrashIcon, WaitingIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckRelatedToken } from '../../types/Deck';
 import { RelatedToken } from '../../hooks/useCardRelatedTokens';
@@ -81,7 +81,7 @@ function DeckTokensTab({
               className="flex items-center gap-1.5 bg-surface-2 hover:bg-surface-3 text-fg border border-line-strong font-semibold text-xs py-1.5 px-3 rounded-lg transition cursor-pointer"
               title={t('deck.analyzeDeck')}
             >
-              <LuRefreshCw className="text-xs" />
+              <RefreshIcon className="text-xs" />
               {t('deck.analyzeDeck')}
             </button>
 

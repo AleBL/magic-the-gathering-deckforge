@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuArrowRight, LuEllipsis, LuPlus, LuUndo2, LuX } from 'react-icons/lu';
-import { EyeIcon, OrbIcon, PileIcon, ScrollIcon, ShuffleIcon, UntapIcon } from '../icons';
+import { LuArrowRight, LuEllipsis, LuPlus, LuX } from 'react-icons/lu';
+import { EyeIcon, OrbIcon, PileIcon, RefreshIcon, RestartIcon, ScrollIcon, ShuffleIcon, UntapIcon } from '../icons';
 import { useState } from 'react';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -208,7 +208,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           disabled={deckCards.length === 0 || isMulliganPhase}
           className="min-h-11 min-w-11 justify-center px-3 xl:px-4 rounded-xl text-sm font-medium text-fg-secondary hover:bg-surface-3 hover:text-fg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
-          <LuUndo2 className="text-sm rotate-90" />
+          <RefreshIcon className="text-sm" />
           <span className="max-sm:sr-only">{t('playtest.mulligan')}</span>
         </button>
         <button
@@ -216,7 +216,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           onClick={() => requestRestart()}
           className="min-h-11 min-w-11 justify-center px-3 xl:px-4 rounded-xl text-sm font-medium text-fg-secondary hover:bg-surface-3 hover:text-fg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
-          <LuUndo2 className="text-sm" />
+          <RestartIcon className="text-sm" />
           <span className="max-sm:sr-only">{t('playtest.resetSimulator')}</span>
         </button>
       </div>
@@ -260,12 +260,12 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             },
             {
               key: 'mulligan',
-              icon: LuUndo2,
+              icon: RefreshIcon,
               label: t('playtest.mulligan'),
               run: requestMulligan,
               disabled: isMulliganPhase
             },
-            { key: 'restart', icon: LuUndo2, label: t('playtest.resetSimulator'), run: requestRestart }
+            { key: 'restart', icon: RestartIcon, label: t('playtest.resetSimulator'), run: requestRestart }
           ]}
         />
       ) : null}

@@ -1,7 +1,7 @@
 import { useState, Dispatch, SetStateAction, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuUndo2, LuX } from 'react-icons/lu';
-import { FilterIcon } from '../icons';
+import { LuX } from 'react-icons/lu';
+import { FilterIcon, UndoIcon } from '../icons';
 import { SearchFilters as SearchFiltersType } from '../../types';
 import { KEYWORD_OPTIONS, ORACLE_TAG_OPTIONS, toLabelKey } from '../../constants/searchOptions';
 import { countActiveFilters } from '../../utils/searchQuery';
@@ -314,7 +314,7 @@ function SearchFilters({
             // With nothing to clear it is quiet text, not a grey slab beside "Show cards".
             className="flex-1 min-h-11 flex items-center justify-center gap-2 px-4 bg-surface-2 hover:bg-danger-soft text-fg-secondary hover:text-danger border border-transparent hover:border-danger/40 text-sm font-semibold rounded-xl transition-colors duration-300 disabled:bg-transparent disabled:text-fg-muted disabled:hover:border-transparent disabled:cursor-not-allowed"
           >
-            <LuUndo2 className={hasActiveFilters ? 'animate-spin-slow once' : ''} />
+            <UndoIcon className={hasActiveFilters ? 'animate-spin-slow once' : ''} />
             {t('search.clearFilters')}
           </button>
           {inline ? null : (

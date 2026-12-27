@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuListPlus, LuMinus, LuPlus } from 'react-icons/lu';
+import { LuMinus, LuPlus } from 'react-icons/lu';
+import { ListPlusIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckZone } from '../../types/enums';
 
@@ -34,7 +35,7 @@ export function CardItemHoverControls({
   // deck, so it gets its own name and the list icon: the collection stepper beside it already
   // owns the bare "+".
   const addLabel = showRemoveButton ? t('cardDetails.addCopy') : t('cardDetails.addToDeck');
-  const AddIcon = showRemoveButton ? LuPlus : LuListPlus;
+  const AddIcon = showRemoveButton ? LuPlus : ListPlusIcon;
 
   return (
     <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-row gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity z-30 pointer-events-none items-center justify-center bg-black/65 p-1.5 rounded-full shadow-lg border border-white/10">

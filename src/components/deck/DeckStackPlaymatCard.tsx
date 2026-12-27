@@ -1,7 +1,7 @@
 import { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuMinus, LuPlus } from 'react-icons/lu';
-import { ErrorIcon, WarningIcon } from '../icons';
+import { LuMinus, LuPlus } from 'react-icons/lu';
+import { BanIcon, ErrorIcon, WarningIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckZone } from '../../types/enums';
 import { DeckFormat } from '../../types/Deck';
@@ -104,7 +104,7 @@ export function DeckStackPlaymatCard({
 
         {isBanned ? (
           <div className="deck-stack-status-badge deck-stack-status-badge-banned">
-            <LuBan className="text-xs shrink-0" />
+            <BanIcon className="text-xs shrink-0" />
             <span>{t('cardDetails.banned')}</span>
           </div>
         ) : null}

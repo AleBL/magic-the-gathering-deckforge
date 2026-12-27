@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPlus, LuUndo2 } from 'react-icons/lu';
+import { LuPlus } from 'react-icons/lu';
+import { UndoIcon } from '../icons';
 import { resolveCollectionCsvRows } from '../../services/collectionCsv';
 import { incrementOwned, mergeEntries } from '../../services/collectionService';
 import { CollectionEntry } from '../../types/Collection';
@@ -161,7 +162,7 @@ function CollectionQuickAdd() {
             <li key={item.id}>
               <span className="min-w-0 truncate">{item.label}</span>
               <button type="button" className="quick-add-undo" onClick={() => void undo(item.id)}>
-                <LuUndo2 aria-hidden="true" />
+                <UndoIcon aria-hidden="true" />
                 {t('common.undo')}
               </button>
             </li>

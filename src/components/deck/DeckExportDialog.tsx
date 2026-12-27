@@ -1,8 +1,8 @@
 import { logger } from '../../utils/logger';
 import { ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuFileCode, LuLink } from 'react-icons/lu';
-import { CopyIcon, ExportIcon, PortraitIcon } from '../icons';
+import { LuLink } from 'react-icons/lu';
+import { CopyIcon, ExportIcon, FileCodeIcon, PortraitIcon } from '../icons';
 import { Deck } from '../../types/Deck';
 import { ShowToastFn } from '../../types/Toast';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -147,14 +147,14 @@ export function DeckExportDialog({ deck, onExportJson, onExportDec, onCancel, sh
             onClick={handleDownloadDeckFile}
           />
           <ExportOption
-            icon={<LuFileCode />}
+            icon={<FileCodeIcon />}
             accent="bg-accent-soft text-accent"
             title="JSON"
             description={t('export.exportJsonDesc')}
             onClick={() => onExportJson(deck)}
           />
           <ExportOption
-            icon={<LuFileCode />}
+            icon={<FileCodeIcon />}
             accent="bg-success-soft text-success"
             title="DEC (MTGO)"
             description={t('export.exportDecDesc')}

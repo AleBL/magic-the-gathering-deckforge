@@ -2,8 +2,8 @@ import { RefObject, useLayoutEffect, useRef, useState } from 'react';
 import { useCollectionSettings } from '../../store/useCollectionSettings';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuList, LuSlidersHorizontal } from 'react-icons/lu';
-import { GridIcon, GrimoireIcon } from '../icons';
+import { LuChevronDown } from 'react-icons/lu';
+import { GridIcon, GrimoireIcon, ListIcon, SlidersIcon } from '../icons';
 import { CardSize } from '../../types';
 import { GroupCriteria, SortCriteria } from '../../types/enums';
 import { ViewMode } from '../../hooks/useDeckPreviewState';
@@ -80,7 +80,7 @@ export function DeckDisplayOptions({
         title={t('common.displaySettings')}
         aria-label={t('common.viewMode')}
       >
-        <LuSlidersHorizontal className="text-xs shrink-0 text-accent" />
+        <SlidersIcon className="text-xs shrink-0 text-accent" />
         <LuChevronDown
           className="text-xs shrink-0 opacity-70 transition-transform duration-200"
           style={{ transform: isOpen ? 'rotate(180deg)' : 'none' }}
@@ -105,7 +105,7 @@ export function DeckDisplayOptions({
                   <div className="grid grid-cols-3 gap-1.5">
                     {(
                       [
-                        { mode: 'list', label: t('common.listView'), icon: LuList },
+                        { mode: 'list', label: t('common.listView'), icon: ListIcon },
                         { mode: 'grid', label: t('common.gridView'), icon: GridIcon },
                         { mode: 'stack', label: t('strategy.stackView'), icon: GrimoireIcon }
                       ] as const

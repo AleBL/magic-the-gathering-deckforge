@@ -1,28 +1,21 @@
 import { ReactNode, RefObject, useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  LuChevronDown,
-  LuChevronLeft,
-  LuChevronRight,
-  LuEllipsis,
-  LuLink,
-  LuPanelLeftClose,
-  LuPanelLeftOpen,
-  LuPlus,
-  LuSettings2,
-  LuSlidersHorizontal
-} from 'react-icons/lu';
+import { LuChevronDown, LuChevronLeft, LuChevronRight, LuEllipsis, LuLink, LuPlus } from 'react-icons/lu';
 import {
   CopyIcon,
   CopyPlusIcon,
   D20Icon,
   DownloadIcon,
   ExportIcon,
+  GearIcon,
+  PanelCloseIcon,
+  PanelIcon,
   PencilIcon,
   PortraitIcon,
   PrinterIcon,
   ScalesIcon,
   ScrollIcon,
+  SlidersIcon,
   SwordsIcon,
   TagIcon,
   TrashIcon
@@ -144,7 +137,7 @@ function DeckMoreMenuPanel({
   return (
     <div ref={panelRef} className={className} role="menu" aria-label={t('common.moreActions')}>
       <button type="button" role="menuitem" onClick={item(onOpenDisplaySettings)} className={MENU_ITEM}>
-        <LuSlidersHorizontal className="text-fg-muted shrink-0" />
+        <SlidersIcon className="text-fg-muted shrink-0" />
         {t('common.viewMode')}
       </button>
       {exportItems ? (
@@ -184,7 +177,7 @@ function DeckMoreMenuPanel({
           onClick={() => setPage('manage')}
           className={MENU_ITEM}
         >
-          <LuSettings2 className="text-fg-muted shrink-0" />
+          <GearIcon className="text-fg-muted shrink-0" />
           <span className="flex-1">{t('deck.manageDeck')}</span>
           <LuChevronRight className="shrink-0 text-fg-muted" />
         </button>
@@ -192,9 +185,9 @@ function DeckMoreMenuPanel({
       {onToggleDeckList ? (
         <button type="button" role="menuitem" onClick={item(onToggleDeckList)} className={MENU_ITEM}>
           {isDeckListShown ? (
-            <LuPanelLeftClose className="text-fg-muted shrink-0" />
+            <PanelCloseIcon className="text-fg-muted shrink-0" />
           ) : (
-            <LuPanelLeftOpen className="text-fg-muted shrink-0" />
+            <PanelIcon className="text-fg-muted shrink-0" />
           )}
           {isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList')}
         </button>

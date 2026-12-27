@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuRotateCcw } from 'react-icons/lu';
-import { ChaliceIcon, QuillIcon } from '../icons';
+import { LuCheck } from 'react-icons/lu';
+import { ChaliceIcon, QuillIcon, RestartIcon } from '../icons';
 import { db } from '../../db/database';
 import { Deck, MatchRecord } from '../../types/Deck';
 import { newId } from '../../utils/id';
@@ -91,7 +91,7 @@ export function GameResultBar({
           </button>
         ) : null}
         <button type="button" className="secondary-button" onClick={onNewGame}>
-          <LuRotateCcw aria-hidden="true" />
+          <RestartIcon aria-hidden="true" />
           {t('lifeCounter.newGame')}
         </button>
       </div>

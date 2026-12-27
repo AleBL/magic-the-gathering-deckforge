@@ -1,6 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { LuMinus, LuPlus, LuRedo2, LuUndo2, LuX } from 'react-icons/lu';
-import { EyeIcon, HandIcon, KeyboardIcon, OrbIcon, PileIcon, ScrollIcon, SkullIcon } from '../icons';
+import { LuMinus, LuPlus, LuX } from 'react-icons/lu';
+import {
+  EyeIcon,
+  HandIcon,
+  KeyboardIcon,
+  OrbIcon,
+  PileIcon,
+  RedoIcon,
+  ScrollIcon,
+  SkullIcon,
+  UndoIcon
+} from '../icons';
 import { usePlaytestContext } from './PlaytestContext';
 import { LifeFigure } from '../ui/LifeFigure';
 
@@ -40,7 +50,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
               title={`${t('playtest.undo')} (Ctrl+Z)`}
               className="w-11 h-11 sm:w-7 sm:h-7 rounded-lg bg-surface-2 border border-line text-fg-secondary flex items-center justify-center hover:bg-surface-3 transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer text-xs"
             >
-              <LuUndo2 />
+              <UndoIcon />
             </button>
             <button
               type="button"
@@ -49,7 +59,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
               title={`${t('playtest.redo')} (Ctrl+Y)`}
               className="w-11 h-11 sm:w-7 sm:h-7 rounded-lg bg-surface-2 border border-line text-fg-secondary flex items-center justify-center hover:bg-surface-3 transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer text-xs"
             >
-              <LuRedo2 />
+              <RedoIcon />
             </button>
           </div>
 

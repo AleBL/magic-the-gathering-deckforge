@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBan } from 'react-icons/lu';
-import { SkullIcon } from '../icons';
+import { BanIcon, SkullIcon } from '../icons';
 import { usePlaytestContext } from './PlaytestContext';
 import { PlaytestBattlefieldContextMenu } from './PlaytestBattlefieldContextMenu';
 import PileExplorerModal from './PileExplorerModal';
@@ -156,7 +155,7 @@ export function PlaytestModals({ deckRelatedTokens }: { deckRelatedTokens: DeckR
                   setContextMenu(null);
                 }}
               >
-                <LuBan className="text-xs" />
+                <BanIcon className="text-xs" />
                 {t('playtest.moveToExile')}
               </button>
             </>

@@ -1,6 +1,6 @@
 import { ReactElement, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuArrowDownToLine, LuUndo2, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
 import {
   CopyIcon,
   D20Icon,
@@ -10,7 +10,9 @@ import {
   ShuffleIcon,
   SkullIcon,
   SparkleIcon,
-  TappedIcon
+  TappedIcon,
+  ToBottomIcon,
+  UndoIcon
 } from '../icons';
 import { LogEntry, LogKind } from '../../types/Playtest';
 import { usePlaytestContext } from './PlaytestContext';
@@ -19,13 +21,13 @@ import { useMountTransition } from '../../hooks/useMountTransition';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 const KIND_ICON: Record<LogKind, ReactElement> = {
-  draw: <LuArrowDownToLine />,
+  draw: <ToBottomIcon />,
   play: <PlayIcon />,
   cast: <SparkleIcon />,
   shuffle: <ShuffleIcon />,
   grave: <SkullIcon />,
   tap: <TappedIcon />,
-  undo: <LuUndo2 />,
+  undo: <UndoIcon />,
   hand: <HandIcon />
 };
 const iconOf = ({ life, kind }: LogEntry) => (life ? <HeartIcon /> : kind ? KIND_ICON[kind] : <D20Icon />);

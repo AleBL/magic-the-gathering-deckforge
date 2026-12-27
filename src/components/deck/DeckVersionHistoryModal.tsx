@@ -1,8 +1,8 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { LuChevronDown, LuUndo2, LuX } from 'react-icons/lu';
-import { ScrollIcon, TrashIcon } from '../icons';
+import { LuChevronDown, LuX } from 'react-icons/lu';
+import { ScrollIcon, TrashIcon, UndoIcon } from '../icons';
 import { Deck, DeckVersion } from '../../types/Deck';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -204,7 +204,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                         onClick={() => onRestore(version)}
                         className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-accent-soft hover:bg-accent-soft text-accent text-xs font-semibold transition cursor-pointer"
                       >
-                        <LuUndo2 className="text-xs" />
+                        <UndoIcon className="text-xs" />
                         {t('deck.restoreVersion')}
                       </button>
                       <button

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { LuBan } from 'react-icons/lu';
-import { ErrorIcon, WarningIcon } from '../icons';
+import { BanIcon, ErrorIcon, WarningIcon } from '../icons';
 import { cardFormatStatus } from '../../utils/deckValidator';
 
 /** Why a card cannot be played as it is in the deck's format; nothing for a card that can. */
@@ -9,7 +8,7 @@ export function CardStatusChip({ status }: { readonly status: ReturnType<typeof 
   if (status === 'banned') {
     return (
       <span className="deck-card-status-chip-banned">
-        <LuBan className="text-danger text-xs shrink-0" />
+        <BanIcon className="text-danger text-xs shrink-0" />
         {t('cardDetails.banned')}
       </span>
     );

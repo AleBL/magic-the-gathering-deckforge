@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuMinus, LuPlus, LuRefreshCw } from 'react-icons/lu';
-import { PaletteIcon } from '../icons';
+import { LuMinus, LuPlus } from 'react-icons/lu';
+import { PaletteIcon, RefreshIcon } from '../icons';
 import { Card } from '../../types/Card';
 
 interface CardDetailEditControlsProps {
@@ -128,7 +128,7 @@ export function CardDetailEditControls({
               onClick={handleConfirmArtChange}
               className="success-button text-xs py-2 px-3.5 flex-1 flex items-center justify-center gap-1.5 shadow-md transition"
             >
-              <LuRefreshCw className="text-xs shrink-0 animate-spin-slow" />
+              <RefreshIcon className="text-xs shrink-0 animate-spin-slow" />
               {t('cardDetails.updateArt')}
             </button>
           )}
@@ -154,7 +154,7 @@ export function CardDetailEditControls({
               onClick={handleConfirmArtChange}
               className="success-button text-xs py-2 px-3.5 flex-1 flex items-center justify-center gap-1.5 shadow-md transition"
             >
-              <LuRefreshCw className="text-xs shrink-0 animate-spin-slow" />
+              <RefreshIcon className="text-xs shrink-0 animate-spin-slow" />
               {t('cardDetails.updateArt')}
             </button>
           )}

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { LuChevronRight, LuMinus, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu';
-import { D20Icon, PencilIcon } from '../icons';
+import { LuChevronRight, LuMinus, LuPlus, LuX } from 'react-icons/lu';
+import { D20Icon, PencilIcon, RestartIcon } from '../icons';
 import { RollingDie } from '../icons/RollingDie';
 import { db } from '../../db/database';
 import { Deck } from '../../types/Deck';
@@ -459,7 +459,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             </select>
           </label>
           <button type="button" className="secondary-button" onClick={() => requestRestart()}>
-            <LuRotateCcw aria-hidden="true" />
+            <RestartIcon aria-hidden="true" />
             {t('lifeCounter.newGame')}
           </button>
           <button type="button" className="secondary-button" onClick={draw.run} disabled={draw.isRunning}>

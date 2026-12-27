@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { LuBan } from 'react-icons/lu';
-import { CrownIcon, ErrorIcon, WarningIcon } from '../icons';
+import { BanIcon, CrownIcon, ErrorIcon, WarningIcon } from '../icons';
 
 interface CardItemStatusBadgesProps {
   readonly isCommander: boolean;
@@ -34,7 +33,7 @@ export function CardItemStatusBadges({
 
       {isBanned && (
         <div className="absolute top-[12%] right-2 z-10 bg-danger text-on-danger px-2 py-0.5 rounded-full text-xs font-semibold shadow-md border border-danger flex items-center gap-1 select-none">
-          <LuBan className="shrink-0" aria-hidden="true" />
+          <BanIcon className="shrink-0" aria-hidden="true" />
           {t('cardDetails.banned')}
         </div>
       )}

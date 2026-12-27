@@ -1,6 +1,6 @@
 import { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuRedo2, LuRefreshCw } from 'react-icons/lu';
+import { RedoIcon, RefreshIcon } from '../icons';
 import { Card, CardFace } from '../../types/Card';
 import { getCardImageUrl } from '../../utils/deckGrouping';
 import { CardFaceImages } from '../../utils/cardFaces';
@@ -127,7 +127,7 @@ export function CardDetailImagePanel({
               flex items-center justify-center opacity-80 hover:opacity-100"
             title={t('cardDetails.flipAction')}
           >
-            <LuRefreshCw
+            <RefreshIcon
               className={`text-xl transition-transform duration-500 ${showBackFace ? '-rotate-180' : 'rotate-0'}`}
             />
           </button>
@@ -135,7 +135,7 @@ export function CardDetailImagePanel({
         {canRotate && (
           // Under the card: over it, the button hid the first half's name.
           <button type="button" onClick={onToggleRotated} className="secondary-button" aria-pressed={isRotated}>
-            <LuRedo2 aria-hidden="true" />
+            <RedoIcon aria-hidden="true" />
             {t('cardDetails.rotateAction')}
           </button>
         )}

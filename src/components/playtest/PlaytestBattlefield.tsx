@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuBan, LuEllipsis } from 'react-icons/lu';
-import { InfoIcon, PileIcon, SkullIcon, TappedIcon } from '../icons';
+import { LuEllipsis } from 'react-icons/lu';
+import { BanIcon, InfoIcon, PileIcon, SkullIcon, TappedIcon } from '../icons';
 import cardBack from '../../assets/card-back.svg';
 import { usePlaytestContext } from './PlaytestContext';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -191,7 +191,7 @@ const PlaytestBattlefieldCard = memo(
             title={t('playtest.moveToExile')}
             className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-fg-secondary border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
-            <LuBan />
+            <BanIcon />
           </button>
           <button
             type="button"

@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuList, LuSlidersHorizontal, LuSquareCheck } from 'react-icons/lu';
-import { FolderIcon, GridIcon, GrimoireIcon } from '../icons';
+import { LuChevronDown } from 'react-icons/lu';
+import { ChecklistIcon, FolderIcon, GridIcon, GrimoireIcon, ListIcon, SlidersIcon } from '../icons';
 import type { BinderLayout } from './CollectionBinderView';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -72,9 +72,9 @@ export function CollectionViewOptions({
   const modes = (
     [
       { mode: 'grid', label: t('collection.viewGrid'), icon: GridIcon },
-      { mode: 'list', label: t('collection.viewList'), icon: LuList },
+      { mode: 'list', label: t('collection.viewList'), icon: ListIcon },
       { mode: 'binder', label: t('collection.viewBinder'), icon: GrimoireIcon },
-      { mode: 'checklist', label: t('collection.viewChecklist'), icon: LuSquareCheck },
+      { mode: 'checklist', label: t('collection.viewChecklist'), icon: ChecklistIcon },
       { mode: 'bySet', label: t('collection.viewBySet'), icon: FolderIcon }
     ] as const
   ).filter((entry) => entry.mode !== 'binder' || canUseBinder);
@@ -121,7 +121,7 @@ export function CollectionViewOptions({
         className={`display-settings-btn ${isOpen ? 'display-settings-btn-active' : ''}`}
         title={t('common.viewMode')}
       >
-        <LuSlidersHorizontal className="text-xs shrink-0 text-accent" />
+        <SlidersIcon className="text-xs shrink-0 text-accent" />
         <span>{activeLabel}</span>
         <LuChevronDown
           className="text-xs shrink-0 opacity-70 transition-transform duration-200"

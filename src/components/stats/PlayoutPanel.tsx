@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuRedo2 } from 'react-icons/lu';
+import { RedoIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { simulatePlayout } from '../../utils/playoutSimulation';
 import EmptyState from '../ui/EmptyState';
@@ -57,7 +57,7 @@ export function PlayoutPanel({ currentDeck }: PlayoutPanelProps) {
           onClick={reroll}
           className="flex items-center gap-1.5 text-xs font-semibold text-fg-muted hover:text-accent transition-colors"
         >
-          <LuRedo2 className="text-xs" />
+          <RedoIcon className="text-xs" />
           {t('stats.playoutRerun')}
         </button>
       </div>

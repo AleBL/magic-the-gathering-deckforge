@@ -1,6 +1,6 @@
 import { useState, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuRefreshCw } from 'react-icons/lu';
+import { RefreshIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
 import { DeckFormat } from '../../types/Deck';
@@ -201,7 +201,7 @@ function CardItem({
           aria-label={t('cardDetails.flipAction')}
           aria-pressed={isFlipped}
         >
-          <LuRefreshCw className="text-xs" />
+          <RefreshIcon className="text-xs" />
         </button>
       )}
 

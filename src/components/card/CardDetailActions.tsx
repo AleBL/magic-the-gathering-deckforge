@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuExternalLink } from 'react-icons/lu';
+import { ExternalIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { GATHERER_FAVICON_URL, SCRYFALL_FAVICON_URL } from '../../constants/urls';
 import { useDeckStore } from '../../store/useDeckStore';
@@ -37,7 +37,7 @@ export function CardExternalLinks({ card, className = '' }: { card: Card; classN
           onError={(e) => (e.currentTarget.style.display = 'none')}
         />
         {t('export.scryfall')}
-        <LuExternalLink className="text-xs opacity-60" aria-hidden="true" />
+        <ExternalIcon className="text-xs opacity-60" aria-hidden="true" />
       </a>
       {card.related_uris?.gatherer && (
         <a
@@ -54,7 +54,7 @@ export function CardExternalLinks({ card, className = '' }: { card: Card; classN
             onError={(e) => (e.currentTarget.style.display = 'none')}
           />
           {t('export.gatherer')}
-          <LuExternalLink className="text-xs opacity-60" aria-hidden="true" />
+          <ExternalIcon className="text-xs opacity-60" aria-hidden="true" />
         </a>
       )}
     </div>
