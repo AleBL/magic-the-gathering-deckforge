@@ -1356,6 +1356,8 @@ const en = {
       replaceHint: 'Deletes your current decks, collection and history first',
       replaceConfirm: 'Yes, delete and replace',
       restored: 'Restored {{decks}} decks and {{cards}} collection entries',
+      restoredNoRoom:
+        'Restored {{decks}} decks and {{cards}} collection entries, but not all your preferences: this browser is out of space',
       restoreFailed: 'Nothing was restored: your data is unchanged'
     },
     strategy: {

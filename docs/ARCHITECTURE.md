@@ -121,7 +121,7 @@ the same card can be found in one query — that index is what lets a card's bad
 - Auto-migrations handled by Dexie version bumps; unlisted stores survive an upgrade untouched
 - `profileBackup.ts` exports/imports all three tables as one envelope, restoring inside a
   single `rw` transaction so a failed merge leaves nothing half-written. Preferences come back only
-  when the file replaces the profile, after the transaction
+  when the file replaces the profile, after the transaction; the ones with no room are reported
 
 ### Autosave
 

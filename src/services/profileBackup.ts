@@ -3,6 +3,7 @@ import { STORAGE_KEYS, StorageKey } from '../constants/storage';
 import { Deck, DeckVersion, MatchRecord } from '../types/Deck';
 import { CollectionEntry } from '../types/Collection';
 import { newId } from '../utils/id';
+import { logger } from '../utils/logger';
 import { withPrintingIds } from '../utils/deckEntry';
 
 // There is no backend: decks, collection and version history live in one IndexedDB on one
@@ -35,7 +36,8 @@ export interface RestoreSummary {
   collection: number;
   deckVersions: number;
   matches: number;
-  settings: number;
+  /** Preferences the browser had no room for. The rest of the profile is already in place. */
+  lostSettings: number;
 }
 
 // The open deck is saved with the others. Its working copy stays out: an old one brought back
@@ -128,16 +130,21 @@ export function serializeProfileBackup(backup: ProfileBackup): string {
   return JSON.stringify(backup, null, 2);
 }
 
+/** Returns how many could not be written. */
 function applySettings(settings: Partial<Record<StorageKey, string>>): number {
   const owned = new Set<string>(PROFILE_KEYS);
-  let applied = 0;
+  let lost = 0;
   for (const [key, value] of Object.entries(settings)) {
     // Only keys this build owns: a backup is not a channel for writing arbitrary storage.
     if (!owned.has(key) || typeof value !== 'string') continue;
-    window.localStorage.setItem(key, value);
-    applied += 1;
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (error) {
+      logger.error('Failed to restore a preference:', error);
+      lost += 1;
+    }
   }
-  return applied;
+  return lost;
 }
 
 // One Dexie transaction across all three tables, so a failure part-way rolls back instead of
@@ -158,8 +165,7 @@ export async function restoreProfileBackup(backup: ProfileBackup, mode: RestoreM
         decks: backup.decks.length,
         collection: backup.collection.length,
         deckVersions: backup.deckVersions.length,
-        matches: backup.matches.length,
-        settings: 0
+        matches: backup.matches.length
       };
     }
 
@@ -209,8 +215,7 @@ export async function restoreProfileBackup(backup: ProfileBackup, mode: RestoreM
       decks: decks.length,
       collection: collection.length,
       deckVersions: deckVersions.length,
-      matches: matches.length,
-      settings: 0
+      matches: matches.length
     };
   });
 
@@ -219,5 +224,5 @@ export async function restoreProfileBackup(backup: ProfileBackup, mode: RestoreM
 
   // Outside the transaction: localStorage is not part of it, and a failed Dexie write
   // must not leave settings from a backup that was rolled back.
-  return { ...summary, settings: mode === 'replace' ? applySettings(backup.settings) : 0 };
+  return { ...summary, lostSettings: mode === 'replace' ? applySettings(backup.settings) : 0 };
 }

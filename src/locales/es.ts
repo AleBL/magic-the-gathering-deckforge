@@ -1362,6 +1362,8 @@ const es = {
       replaceHint: 'Borra antes tus mazos, colección e historial actuales',
       replaceConfirm: 'Sí, borrar y reemplazar',
       restored: '{{decks}} mazos y {{cards}} entradas de colección restaurados',
+      restoredNoRoom:
+        '{{decks}} mazos y {{cards}} entradas de colección restaurados, pero no todas las preferencias: el navegador no tiene espacio',
       restoreFailed: 'No se restauró nada: tus datos siguen igual'
     },
     strategy: {

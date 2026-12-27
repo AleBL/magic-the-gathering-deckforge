@@ -1360,6 +1360,8 @@ const pt = {
       replaceHint: 'Apaga antes seus decks, coleção e histórico atuais',
       replaceConfirm: 'Sim, apagar e substituir',
       restored: '{{decks}} decks e {{cards}} itens da coleção restaurados',
+      restoredNoRoom:
+        '{{decks}} decks e {{cards}} itens da coleção restaurados, mas nem todas as preferências: o navegador está sem espaço',
       restoreFailed: 'Nada foi restaurado: seus dados continuam como estavam'
     },
     strategy: {

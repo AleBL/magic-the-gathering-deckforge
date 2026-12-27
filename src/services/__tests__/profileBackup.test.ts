@@ -342,7 +342,7 @@ describe('profile backup', () => {
     const summary = await restoreProfileBackup(parseProfileBackup(file)!, 'replace');
 
     expect(Object.values(tables).map((table) => [...table.keys()])).toEqual([['d1'], ['c1'], ['v1'], ['m1']]);
-    expect(summary).toEqual({ decks: 1, collection: 1, deckVersions: 1, matches: 1, settings: 0 });
+    expect(summary).toEqual({ decks: 1, collection: 1, deckVersions: 1, matches: 1, lostSettings: 0 });
   });
 
   // An old working copy would be written over the deck, and an old date would silence the reminder.
@@ -380,8 +380,20 @@ describe('profile backup', () => {
 
     it('come from the file when it replaces the profile', async () => {
       window.localStorage.setItem(STORAGE_KEYS.tableGame, 'game in progress');
-      await restoreProfileBackup(await withSettings(), 'replace');
+      expect((await restoreProfileBackup(await withSettings(), 'replace')).lostSettings).toBe(0);
       expect(stored()).toEqual(['es', 'old game']);
+    });
+
+    // The decks are back by then: failing here read as "nothing was restored".
+    it('are counted as lost when the browser has no room for them', async () => {
+      const backup = await withSettings();
+      const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation((key) => {
+        if (key === STORAGE_KEYS.tableGame) throw new DOMException('full', 'QuotaExceededError');
+      });
+      const summary = await restoreProfileBackup(backup, 'replace');
+      setItem.mockRestore();
+      expect(summary).toMatchObject({ decks: 1, lostSettings: 1 });
+      expect([...tables.decks.keys()]).toEqual(['d1']);
     });
   });
 

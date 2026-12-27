@@ -72,7 +72,9 @@ export function useProfileBackup() {
         const summary = await restoreProfileBackup(backup, mode);
         // Everything here is now what the file holds; after a merge that is not so.
         if (mode === 'replace') useBackupRecord.getState().recordBackup(backup.exportedAt);
-        dispatchToast(t('backup.restored', { decks: summary.decks, cards: summary.collection }));
+        const restored = { decks: summary.decks, cards: summary.collection };
+        if (summary.lostSettings > 0) dispatchToast(t('backup.restoredNoRoom', restored), 'warning');
+        else dispatchToast(t('backup.restored', restored));
         await refreshStatus();
         return true;
       } catch (error) {

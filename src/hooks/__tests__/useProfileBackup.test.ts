@@ -63,7 +63,7 @@ beforeEach(async () => {
   });
   restoreProfileBackup.mockImplementation(async () => {
     calls.push('restore');
-    return { decks: 3, collection: 7, deckVersions: 0, matches: 0, settings: 0 };
+    return { decks: 3, collection: 7, deckVersions: 0, matches: 0, lostSettings: 0 };
   });
 });
 
@@ -142,6 +142,16 @@ describe('useProfileBackup restore', () => {
   ] as const)('after a %s the last backup is %s', async (mode, last) => {
     await restore(mode);
     expect(useBackupRecord.getState().last).toBe(last);
+  });
+
+  it('says that the preferences did not fit, not that nothing was restored', async () => {
+    restoreProfileBackup.mockResolvedValue({ decks: 3, collection: 7, deckVersions: 0, matches: 0, lostSettings: 2 });
+    const { isDone } = await restore('replace');
+    expect(dispatchToast).toHaveBeenCalledExactlyOnceWith(
+      'Restored 3 decks and 7 collection entries, but not all your preferences: this browser is out of space',
+      'warning'
+    );
+    expect(isDone).toBe(true);
   });
 
   it('reports a failure and frees the buttons', async () => {
