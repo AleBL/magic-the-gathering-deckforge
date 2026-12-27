@@ -513,6 +513,7 @@ const es = {
       uniquePrintings_zero: 'impresiones',
       uniquePrintings_one: 'impresión',
       uniquePrintings_other: 'impresiones',
+      worthOf: 'Del valor:',
       ownedValue: 'Valor de las copias que tengo',
       wishlistValue: 'Valor de la lista de deseos',
       wishlistCards_one: 'carta deseada',
@@ -523,8 +524,8 @@ const es = {
       quantity: 'Cantidad',
       value: 'Valor',
       viewGrid: 'Cuadrícula',
-      hideTools: 'Ocultar resumen y búsqueda',
-      showTools: 'Mostrar resumen y búsqueda',
+      hideTools: 'Ocultar filtros y búsqueda',
+      showTools: 'Mostrar filtros y búsqueda',
       toolsLabel: 'Filtros',
       firstVisitTitle: 'Registra las cartas que tienes',
       firstVisitHint:

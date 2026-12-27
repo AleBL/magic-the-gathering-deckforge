@@ -34,10 +34,14 @@ import CustomDialog from '../ui/CustomDialog';
 import BottomSheet from '../ui/BottomSheet';
 import useDialog from '../../hooks/useDialog';
 import { useSlidingMark } from '../../hooks/useSlidingMark';
-import { CollectionSummaryBar } from './CollectionSummaryBar';
+import { CollectionSummaryBar, CurrencyChoice } from './CollectionSummaryBar';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { usePendingAction } from '../../hooks/usePendingAction';
 import { CollectionHighlights } from './CollectionHighlights';
+
+/** Not over the binder, whose leaves are sized to fit the window whole. */
+const showsHighlights = (view: CollectionView, viewMode: CollectionViewMode, worth: number) =>
+  view === 'owned' && viewMode !== 'binder' && worth > 0;
 
 function CollectionManager() {
   const { t } = useTranslation();
@@ -173,6 +177,17 @@ function CollectionManager() {
       {label}
       <span className="zone-divider-count">{count}</span>
     </button>
+  );
+
+  const hasHighlights = showsHighlights(view, viewMode, summary.totalValue);
+  const totals = (
+    <CollectionSummaryBar
+      summary={summary}
+      currency={currency}
+      onCurrencyChange={setCurrency}
+      view={view}
+      isInHighlights={hasHighlights}
+    />
   );
 
   return (
@@ -351,21 +366,21 @@ function CollectionManager() {
             </div>
           )}
 
-          {/* Not over the binder, whose leaves are sized to fit the window whole. */}
-          {view === 'owned' && viewMode !== 'binder' ? (
-            <CollectionHighlights entries={entries} currency={currency} onSelectCard={setDetailCard} />
+          {hasHighlights ? (
+            <CollectionHighlights entries={entries} currency={currency} onSelectCard={setDetailCard} totals={totals} />
           ) : null}
 
-          {/* Below lg the filters and the totals fold away together, to leave the screen to the
-              cards; from lg up they are a single line and stay. While loading they only keep their
-              place: a first visit has none of them to show. */}
+          {/* Below lg the filters fold away, to leave the screen to the cards; from lg up they are a
+              single line and stay. While loading they only keep their place: a first visit has none
+              of them to show. */}
           <div
             id="collection-tools"
             className={
               isFirstVisit ? 'hidden' : `${areToolsOpen ? '' : 'max-lg:hidden'} ${isLoading ? 'invisible' : ''}`
             }
           >
-            {/* One row: the filters, the name, the set, the card size and the totals. The colour
+            {/* One row: the filters, the name, the set, the card size and, where no highlights stand
+                above to hold them, the totals. The colour
                 and type quick filters live in the filters panel (and in the phone's sheet), not on
                 a row of their own. The filters come first so the panel opens from the left edge.
                 Rarity lives in the advanced panel only: a second rarity select on this row set
@@ -430,12 +445,11 @@ function CollectionManager() {
                   </div>
                 ) : null}
                 <div className="sm:order-5 sm:ml-auto">
-                  <CollectionSummaryBar
-                    summary={summary}
-                    currency={currency}
-                    onCurrencyChange={setCurrency}
-                    view={view}
-                  />
+                  {hasHighlights ? (
+                    <CurrencyChoice currency={currency} onChange={setCurrency} className="lg:hidden" />
+                  ) : (
+                    totals
+                  )}
                 </div>
               </div>
             </div>

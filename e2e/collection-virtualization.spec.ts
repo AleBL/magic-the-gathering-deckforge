@@ -557,7 +557,7 @@ test.describe('collection header layout', () => {
   });
 });
 
-/** Below lg the summary and filters take several lines, and collapse to give the cards their height back. */
+/** Below lg the filters take several lines, and collapse to give the cards their height back. */
 test.describe('collection tools panel', () => {
   const openTab = async (page: import('@playwright/test').Page) => {
     await page.setViewportSize({ width: 820, height: 1000 });
@@ -570,24 +570,25 @@ test.describe('collection tools panel', () => {
     await expect(page.locator(CARD_SELECTOR).first()).toBeVisible();
   };
 
-  test('hides the summary and filters, and brings them back', async ({ appPage }) => {
+  test('hides the filters, and brings them back', async ({ appPage }) => {
     await openTab(appPage);
 
-    const toggle = appPage.getByRole('button', { name: /Hide summary and search/i });
+    const toggle = appPage.getByRole('button', { name: /Hide filters and search/i });
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeVisible();
 
     await toggle.click();
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeHidden();
-    await expect(appPage.locator('.collection-stat').first()).toBeHidden();
+    // The totals head the most valuable cards, which stay.
+    await expect(appPage.locator('.collection-stat').first()).toBeVisible();
 
-    await appPage.getByRole('button', { name: /Show summary and search/i }).click();
+    await appPage.getByRole('button', { name: /Show filters and search/i }).click();
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeVisible();
   });
 
   /** Collapsing must not strand anyone inside the binder with no way back to the grid. */
   test('the view picker stays reachable while collapsed', async ({ appPage }) => {
     await openTab(appPage);
-    await appPage.getByRole('button', { name: /Hide summary and search/i }).click();
+    await appPage.getByRole('button', { name: /Hide filters and search/i }).click();
 
     await pickView(appPage, 'Binder');
     await expect(appPage.locator('[data-binder-page]').first()).toBeVisible();
@@ -598,12 +599,12 @@ test.describe('collection tools panel', () => {
 
   test('the choice survives a reload', async ({ appPage }) => {
     await openTab(appPage);
-    await appPage.getByRole('button', { name: /Hide summary and search/i }).click();
+    await appPage.getByRole('button', { name: /Hide filters and search/i }).click();
 
     await appPage.reload();
     await appPage.getByRole('button', { name: 'Collection' }).click();
 
-    await expect(appPage.getByRole('button', { name: /Show summary and search/i })).toBeVisible();
+    await expect(appPage.getByRole('button', { name: /Show filters and search/i })).toBeVisible();
     await expect(appPage.getByRole('button', { name: 'Advanced Filters' })).toBeHidden();
   });
 });

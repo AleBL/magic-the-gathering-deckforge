@@ -159,6 +159,8 @@ test.describe('collection tab', () => {
     const printed = 'Esika, Deusa da Árvore // A Ponte Prismática';
     const grid = appPage.locator('[class*="card-grid-"]');
     await expect(grid.getByText(printed).first()).toBeVisible();
+    // The band over the cards says what its shares are of.
+    await expect(appPage.getByText('Value:', { exact: true })).toBeVisible();
 
     await appPage.getByPlaceholder(/card name/i).fill('ponte');
     await expect(grid.getByText(printed).first()).toBeVisible();

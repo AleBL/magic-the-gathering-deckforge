@@ -14,6 +14,31 @@ interface CollectionSummaryBarProps {
   onCurrencyChange: (currency: Currency) => void;
   /** Which tab is open — the value stat reports on that tab, not on the whole database. */
   view: CollectionView;
+  /** Heads the highlights, where the phone keeps the currency with the filters. */
+  isInHighlights?: boolean;
+}
+
+interface CurrencyChoiceProps {
+  readonly currency: Currency;
+  readonly onChange: (currency: Currency) => void;
+  readonly className?: string;
+}
+
+export function CurrencyChoice({ currency, onChange, className = '' }: CurrencyChoiceProps) {
+  const { t } = useTranslation();
+  return (
+    <SegmentedControl
+      ariaLabel={t('collection.currency')}
+      value={currency}
+      onChange={onChange}
+      options={[
+        { value: 'usd', label: 'USD' },
+        { value: 'eur', label: 'EUR' }
+      ]}
+      className={`w-fit ${className}`}
+      optionClassName="px-3 font-semibold"
+    />
+  );
 }
 
 /**
@@ -23,7 +48,13 @@ interface CollectionSummaryBarProps {
  * mismatched set of numbers. A line of text rather than a row of boxes: the figures in the
  * book's gilt numerals, a gilt point between them (components.css).
  */
-export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view }: CollectionSummaryBarProps) {
+export function CollectionSummaryBar({
+  summary,
+  currency,
+  onCurrencyChange,
+  view,
+  isInHighlights = false
+}: CollectionSummaryBarProps) {
   const { t } = useTranslation();
   const [isNoteOpen, setIsNoteOpen] = useState(false);
 
@@ -74,16 +105,10 @@ export function CollectionSummaryBar({ summary, currency, onCurrencyChange, view
           ) : null}
         </div>
 
-        <SegmentedControl
-          ariaLabel={t('collection.currency')}
-          value={currency}
+        <CurrencyChoice
+          currency={currency}
           onChange={onCurrencyChange}
-          options={[
-            { value: 'usd', label: 'USD' },
-            { value: 'eur', label: 'EUR' }
-          ]}
-          className="w-fit lg:ml-2"
-          optionClassName="px-3 font-semibold"
+          className={isInHighlights ? 'max-lg:hidden ml-auto' : 'lg:ml-2'}
         />
       </div>
 

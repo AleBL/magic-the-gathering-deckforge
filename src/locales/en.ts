@@ -509,6 +509,7 @@ const en = {
       uniquePrintings_zero: 'printings',
       uniquePrintings_one: 'printing',
       uniquePrintings_other: 'printings',
+      worthOf: 'Value:',
       ownedValue: 'Value of owned copies',
       wishlistValue: 'Value of the wishlist',
       wishlistCards_one: 'card wanted',
@@ -519,8 +520,8 @@ const en = {
       quantity: 'Quantity',
       value: 'Value',
       viewGrid: 'Grid',
-      hideTools: 'Hide summary and search',
-      showTools: 'Show summary and search',
+      hideTools: 'Hide filters and search',
+      showTools: 'Show filters and search',
       toolsLabel: 'Filters',
       firstVisitTitle: 'Record the cards you own',
       firstVisitHint:

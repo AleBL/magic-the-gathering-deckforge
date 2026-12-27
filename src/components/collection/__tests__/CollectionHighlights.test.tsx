@@ -38,7 +38,7 @@ describe('CollectionHighlights', () => {
       'Card 1'
     ]);
     // 40 of 60, 15 of 60 and 5 of 60.
-    expect(document.querySelector('.worth-key')).toHaveTextContent('Mythic 67%Rare 25%Common 8%');
+    expect(document.querySelector('.worth-key')).toHaveTextContent('Value:Mythic 67%Rare 25%Common 8%');
 
     fireEvent.click(jewels[0]);
     expect(onSelectCard).toHaveBeenCalledWith(entries[5].card);
