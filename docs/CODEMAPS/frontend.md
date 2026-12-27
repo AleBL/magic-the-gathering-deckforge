@@ -193,7 +193,7 @@ CardSearch Component
 ## Styling
 
 - **Tailwind CSS v4** (utility-first)
-- **Dark mode**: Toggle via useDarkMode hook, persisted under `STORAGE_KEYS.darkMode`
+- **Dark mode**: Toggle via useDarkMode hook, persisted under `STORAGE_KEYS.darkMode`. `src/assets/icons/theme-boot.js` applies it, and the table colour, before the first paint: change its keys with theirs
   (`src/constants/storage.ts` — the single registry for every localStorage key)
 - **Custom CSS**: src/style/ for global variables and components
 - **Responsive**: Mobile-first breakpoints (sm, md, lg, xl)

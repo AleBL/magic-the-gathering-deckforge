@@ -200,6 +200,15 @@ there are more than two, with "Match system" as the first entry.
   page. Passed over: lit candles or towers for the analysis (2A, 2B: the user did not like the candles), light and shade
   in each icon (1B), a disk (3B), a torn or burning card to delete (4B, 4C), an armillary sphere (5B), a card under the
   lens (6B), a book and a ring as seals (8B). Captures and the comparison page in `.impeccable/review/tweaks21/`.
+- **Clearer first screens, round 27.** Built: 11A (the collection's totals, worth by rarity and most valuable cards in
+  one band), 12B (a card has its printed name everywhere, with the English one under it in the list and on its sheet),
+  13B (a verdict over the analysis, which counts the urgent fixes before it grades), 14B (one menu on an open deck, its
+  actions as tiles), 15A (wider checklist columns, so no name is cut) and 16 (the theme set before the first paint).
+  Passed over: a line that opens the most valuable cards (11B), a column beside the grid (11C, the list's names broke
+  into several lines), the printed name alone (12A), English everywhere (12C), a warning inside the score (13A), a score
+  that loses points for an urgent fix (13C, it changed the score of every saved deck), the single menu as a list (14A),
+  two menus with different actions (14C) and the edition under the checklist's names (15B). Captures and the comparison
+  page in `.impeccable/review/tweaks22/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

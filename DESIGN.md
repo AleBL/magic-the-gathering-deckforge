@@ -907,10 +907,12 @@ One line of text: each figure in gilt Cinzel Decorative (22px) followed by its l
 secondary ink), a gilt middle dot between them from `sm` (CSS generated, hidden from screen
 readers), the USD / EUR choice at the end. How the value is estimated is behind an (i) beside it. Replaces the three stat boxes.
 
-Over them, except in the binder (whose leaves are sized to fit the window whole), the shelf opens on its
-**most valuable cards**: the six dearest ones owned, each a crop of its art over its name and price (three in
-sight on a phone, the rest by swiping), then one bar of the worth of every copy by rarity, with each share in
-words under it. Nothing owned has a price: no shelf.
+Except in the binder (whose leaves are sized to fit the window whole), the totals head a **band**: under them one
+bar of the worth of every copy by rarity, its key opening with what it is a share of ("Value: Mythic 62%"), and
+beside them the **most valuable cards**, a thumbnail of the art with the name and the price (six from 1536px,
+four from 1280px, two from 1024px). Below `lg` the cards run in one row that swipes, under the bar, and the
+currency stays with the filters, which fold while the band does not. Nothing owned has a price: no band, only the
+line of totals. At 1280 × 800 the first cards start 334px down.
 
 The totals share their line with **+ Add cards** (the primary), which opens the quick add in a
 sheet: its label over the field ("e.g. mh3 123"), the hint, example chips that fill the field,
@@ -922,12 +924,13 @@ dearest card here behind a gilt spine, the name in Alegreya, the code in Cinzel,
 filled to how much of the set is owned ("12 of 280 · 4%", by printing). A tile opens over the whole
 row with its cards and a link that searches the missing ones, and the tiles after it fill the row it
 left; the most complete sets come first once the sizes are known, by name before and offline. The
-list shows each card's art (52 × 36px), the collector number and the language, a stepper for the
+list shows each card's art (52 × 36px), its English name in small under the printed one, the collector number and the language, a stepper for the
 copies and "—" for no price. The
 **checklist** shows a thumbnail of each card's art, in grey while it is missing, and asks for a set: with one chosen it lists the whole set from Scryfall in collector
 order, the cards still missing unticked ("1 of 384 cards of the set"); with every set it lists the
 collection. The filters choose what is listed, never what counts as owned. Both views run in as
-many columns as keep a name near its count (26rem each). Its first mark is owned (a gilt tick; a click on an empty one adds the first
+many columns as keep a name near its count (26rem each, 32rem in the checklist, where the edition shortens
+before the name does). Its first mark is owned (a gilt tick; a click on an empty one adds the first
 copy); the wishlist bookmark ends the row. A wished card has **Got it**, which takes it off the
 wishlist and into the collection, with Undo. The **binder** is parchment leaves of 3×3 pockets
 ruled by the sheet's seams, each card sleeved with its count in gilt, and a leaf turns on the rings
@@ -937,7 +940,8 @@ at least); from 900px two leaves meet at the rings, shaded toward the fold.
 ### Format tag
 
 A deck's format and its verdict: the format in Cinzel, then a check in pass green or, past a
-hairline, the word "invalid": a cross there read as a button that removes the format. In a list, and on a
+hairline, the word "invalid": a cross there read as a button that removes the format. In a deck's box under
+384px the verdict takes a line of its own rather than cut the format. In a list, and on a
 phone, "Moderno (Modern)" keeps to its first name. A gilt-bordered tag
 in every contents entry; large beside the open deck's title, with a soft status fill and a
 status border at 60%.
@@ -962,6 +966,12 @@ Large and Larger, effects with a line on what they are, language, install), Your
 keyboard help, GitHub). It never runs past the window (it scrolls inside) and closes with Escape. The About page shows the same mark. The life counter is also in the
 deck's More menu and the phone's page menu. Offline, a small seal ("You're offline", the icon
 alone on a phone) sits on the felt beside the gear; there is no band across the app.
+
+On a phone the **page menu** (☰) sets its actions three to a row, a 24px icon over a short name. An open deck has
+one menu, not two: its bar holds Playtest, Edit and More, so the ☰ steps aside until the deck is closed or edited.
+
+The app **opens in the chosen theme**: a script of its own (`theme-boot.js`) reads the theme and the table
+colour before the first paint, and the empty page is the desk, never a sheet of light paper.
 
 The **command palette** (Ctrl+K) opens, with nothing typed, on the open deck's actions (Edit,
 Duplicate, Compare, Version history), then the three latest decks, then the commands, each group
@@ -1064,8 +1074,11 @@ editor it no longer opens a window: the left pane switches between Search cards 
 beside the deck it describes, and the deck's own tabs are Cards and Notes. Figures are written
 the reader's way ("1,5" and "$ 13,54" in Portuguese). Outside its cards, an open deck's header is
 one line (name, format, size) and its notes on validity step aside, so the chapter starts about
-290px down. The Diagnosis opens with **What to do now**: each piece of
-advice in ink with its reason and a link to the chapter where it is done, before the score and the
+290px down. The Diagnosis opens with a **verdict**: the score's ring beside one sentence, which is the number of
+urgent fixes while there is any ("1 urgent fix left") and the score's word only when there is none, so a deck is
+never called solid next to an urgent warning. Under it, what the score is out of and how many points the right
+number of lands is worth, then each piece of
+advice in ink with its reason and a link to the chapter where it is done, before the
 odds it is read from. **Lands** have one target everywhere, Frank Karsten's formula on the deck's average
 cost (19.59 + 1.90 × average for 60 cards, 31.42 + 3.13 × average for Commander), written out in
 the Why?. Every bar carries its **value** at its end, for touch, where there is no tooltip.
