@@ -684,16 +684,16 @@ const pt = {
       validationBanlist: 'Cartas banidas encontradas: as seguintes cartas estão banidas em {{format}}: {{list}}.',
       validationCommanderColorIdentity:
         'Identidade de cor inválida: {{list}} não são compatíveis com as cores do comandante ({{cmdColors}}).',
-      validationCommanderExactCards: 'Decks de Commander devem ter exatamente 100 cartas (atualmente tem {{count}}).',
+      validationCommanderExactCards: 'Decks de {{format}} devem ter exatamente 100 cartas (atualmente tem {{count}}).',
       validationCommanderInvalidCommander:
         'O comandante "{{name}}" é inválido. Comandantes devem ser Criaturas Lendárias ou Planeswalkers válidos.',
       validationCommanderInvalidPartnership:
         'Parceria de comandantes inválida. Ambos devem ter Parceiro ou um ser uma Criatura com "Escolha um Segundo Plano" e o outro ser um Segundo Plano.',
-      validationCommanderMaxTwo: 'Decks de Commander podem ter no máximo dois comandantes',
+      validationCommanderMaxTwo: 'Decks de {{format}} podem ter no máximo dois comandantes',
       validationCommanderNoCommander:
-        'O deck de Commander precisa ter pelo menos um comandante designado (marque uma carta como comandante na aba "Meus Decks").',
+        'O deck de {{format}} precisa ter pelo menos um comandante designado (marque uma carta como comandante na aba "Meus Decks").',
       validationCommanderSingleton:
-        'Duplicata encontrada: "{{name}}" tem {{count}} cópias (máximo permitido em Commander é 1).',
+        'Duplicata encontrada: "{{name}}" tem {{count}} cópias (máximo permitido em {{format}} é 1).',
       validationEmptyDeck: 'O deck está vazio',
       validationFormatSuccess: '✓ Deck cumpre todos os requisitos do formato',
       validationMaxCopies: 'Limite de cópias excedido: "{{name}}" tem {{count}} cópias (máximo permitido é {{max}}).',

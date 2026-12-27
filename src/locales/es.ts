@@ -685,16 +685,16 @@ const es = {
       validationCommanderColorIdentity:
         'Identidad de color no válida: {{list}} no son compatibles con los colores del comandante ({{cmdColors}}).',
       validationCommanderExactCards:
-        'Los mazos de Commander devem tener exactamente 100 cartas (actualmente tiene {{count}}).',
+        'Los mazos de {{format}} deben tener exactamente 100 cartas (actualmente tiene {{count}}).',
       validationCommanderInvalidCommander:
         'El comandante "{{name}}" no es válido. Los comandantes deben ser Criaturas Legendarias o Planeswalkers válidos.',
       validationCommanderInvalidPartnership:
         'Compañerismo de comandantes no válido. Ambos deben tener Compañero o uno debe ser una Criatura con "Elegir un trasfondo" y el otro un Trasfondo.',
-      validationCommanderMaxTwo: 'Los mazos de Commander pueden tener como máximo dos comandantes.',
+      validationCommanderMaxTwo: 'Los mazos de {{format}} pueden tener como máximo dos comandantes.',
       validationCommanderNoCommander:
-        'El mazo de Commander necesita al menos un comandante designado (marca una carta como comandante en la pestaña "Mis Mazos").',
+        'El mazo de {{format}} necesita al menos un comandante designado (marca una carta como comandante en la pestaña "Mis Mazos").',
       validationCommanderSingleton:
-        'Duplicado encontrado: "{{name}}" tiene {{count}} cópias (máximo permitido en Commander es 1).',
+        'Duplicado encontrado: "{{name}}" tiene {{count}} copias (máximo permitido en {{format}} es 1).',
       validationEmptyDeck: 'El mazo está vacío',
       validationFormatSuccess: '✓ El mazo cumple con todos los requisitos del formato',
       validationMaxCopies:

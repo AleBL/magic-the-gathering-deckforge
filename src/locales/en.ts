@@ -679,16 +679,16 @@ const en = {
       validationBanlist: 'Banned cards found: the following cards are banned in {{format}}: {{list}}.',
       validationCommanderColorIdentity:
         'Invalid color identity: {{list}} are not compatible with the commander colors ({{cmdColors}}).',
-      validationCommanderExactCards: 'Commander decks must have exactly 100 cards (currently has {{count}}).',
+      validationCommanderExactCards: '{{format}} decks must have exactly 100 cards (currently has {{count}}).',
       validationCommanderInvalidCommander:
         'The commander "{{name}}" is invalid. Commanders must be Legendary Creatures or valid Planeswalkers.',
       validationCommanderInvalidPartnership:
         'Invalid commander partnership. Both must have Partner or one must be a Creature with "Choose a Background" and the other a Background.',
-      validationCommanderMaxTwo: 'Commander decks can have at most two commanders',
+      validationCommanderMaxTwo: '{{format}} decks can have at most two commanders',
       validationCommanderNoCommander:
-        'Commander decks must have at least one designated commander (mark a card as commander in the "My Decks" tab).',
+        '{{format}} decks must have at least one designated commander (mark a card as commander in the "My Decks" tab).',
       validationCommanderSingleton:
-        'Duplicate found: "{{name}}" has {{count}} copies (maximum allowed in Commander is 1).',
+        'Duplicate found: "{{name}}" has {{count}} copies (maximum allowed in {{format}} is 1).',
       validationEmptyDeck: 'The deck is empty',
       validationFormatSuccess: '✓ Deck complies with all format requirements',
       validationMaxCopies: 'Limit of copies exceeded: "{{name}}" has {{count}} copies (maximum allowed is {{max}}).',

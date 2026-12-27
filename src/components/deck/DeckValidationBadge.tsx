@@ -15,8 +15,8 @@ interface DeckValidationBadgeProps {
 }
 
 /** The first problem in a few words, for the closed line; the list below has the full sentences. */
-function shortReason({ key, params }: ValidationError, t: TFunction): string {
-  // The two size problems: what is missing, or what is over in a Commander deck, not the total.
+function shortReason({ key, params }: ValidationError, t: TFunction, format: string): string {
+  // The two size problems: what is missing, or what is over where the size is exact, not the total.
   if (typeof params?.size === 'number') {
     const missing = params.size - Number(params.count);
     return t(missing > 0 ? 'validation.short.missingCards' : 'validation.short.extraCards', {
@@ -24,7 +24,7 @@ function shortReason({ key, params }: ValidationError, t: TFunction): string {
       size: params.size
     });
   }
-  return t(`validation.short.${key}`, { ...params, defaultValue: t(`validation.${key}`, params) });
+  return t(`validation.short.${key}`, { ...params, defaultValue: t(`validation.${key}`, { ...params, format }) });
 }
 
 /** The open deck's verdict and its problems. A library row shows the same verdict as a FormatChip. */
@@ -35,7 +35,7 @@ function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: D
   const hasErrors = validation.errors.length > 0;
   const format = t(formatLabelKey(formatKey));
   const [firstError] = validation.errors;
-  const summary = firstError ? shortReason(firstError, t) : null;
+  const summary = firstError ? shortReason(firstError, t, format) : null;
   const StatusIcon = validation.isValid ? SuccessIcon : WarningIcon;
   // Shown legal from the start, the check sits still; turned legal while editing, it is stamped.
   const [shownValid] = useState(validation.isValid);
@@ -98,7 +98,7 @@ function DeckValidationBadge({ validation, formatKey, hideWhenValid = false }: D
         <ul tabIndex={listTabIndex} className="mt-2 space-y-1 text-sm border-t border-line pt-2 list-disc pl-5">
           {validation.errors.map((err: ValidationError, i: number) => (
             <li key={i} className="text-fg-secondary">
-              {t(`validation.${err.key}`, err.params) as string}
+              {t(`validation.${err.key}`, { ...err.params, format }) as string}
             </li>
           ))}
         </ul>
