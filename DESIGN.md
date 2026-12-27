@@ -1191,7 +1191,9 @@ playtest's card back carries it on its dark sleeve (`src/assets/card-back.svg`):
 Every noun has a **drawing of its own** (`src/components/icons/`), cut like the symbols printed on a card: a
 solid shape in the text's colour, few parts, one of them in gilt (`--glyph-gilt`), 24px square. The common ones
 (the bin, the pencil, the gear, the warning) are in the same hand and keep the shape everybody knows. Only the
-strokes that are no object stay Lucide's (the cross, the arrows, + and −, the check), drawn 2.7 wide to weigh the same.
+strokes that are no object stay Lucide's (the cross, the plain arrows and chevrons, + and −, the check), drawn 2.7 wide
+to weigh the same; undo, start again, exile, a list and an outside link are ours. A **gem** cut out of the shape marks
+what is a card or belongs to one, and an arrow has a barbed head.
 The gilt is about 2.4:1 on the page, so it never says anything alone: a drawing always travels with a label or an
 accessible name, takes no mana colour and copies no mark of Wizards of the Coast.
 
@@ -1203,6 +1205,12 @@ upper face in gold.
 1.5 units of its 24, it fills the square from 2 to 22, and its weight matches its neighbours'. The D20 of a button
 keeps the gold face and three edges; the die that rolls keeps its ten faces. A menu's actions carry a larger drawing
 (1.375em) and draw their focus ring inside, since a scrolling list clips what goes past its edge.
+
+**A notice is known by its outline**, not by its colour: a scalloped seal for done, a diamond for an error, a burst for
+urgent, a triangle for care, a disc for information, a bare question mark for help. The analysis keeps its plain bars.
+
+**An empty page has an engraving** (`Engraving`, `engravings.ts`), not the small icon enlarged: the same object, hatched
+on its shadow side, in front of the engraver's rays.
 
 Each **card type** has its seal (`TypeEmblem`) beside its name, dark on a gold disc (6.8:1) as a mana symbol is on
 its own: over a group of the deck and in the search's type filters.

@@ -193,6 +193,13 @@ there are more than two, with "Match system" as the first entry.
   a fan led by its last card or two cards (1A, 1C), one sword or a sword on a shield (2B, 2C), a D20 with no edges
   (3B), a card lying or standing with no arrow (4B), a box with a thicker arrow (5B), an empty lens (6B) and a single
   star (7B). Captures and the comparison page in `.impeccable/review/tweaks20/`.
+- **Icons closer to the game, round 26.** Built: 62 of the 64 drawings redone (the D20 and the analysis bars stay), 14
+  Lucide icons replaced by our own, with 1A (a solid shape with one part in gold), 3A (a page under a wax seal to save),
+  4A (a bin with a gold handle), 5A (a globe with a gold band), 6A (a lens with a gold ring), 8A (a flame, an anvil and a
+  hood as the seals of sorcery, artifact and planeswalker), a notice known by its outline and an engraving on each empty
+  page. Passed over: lit candles or towers for the analysis (2A, 2B: the user did not like the candles), light and shade
+  in each icon (1B), a disk (3B), a torn or burning card to delete (4B, 4C), an armillary sphere (5B), a card under the
+  lens (6B), a book and a ring as seals (8B). Captures and the comparison page in `.impeccable/review/tweaks21/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.
