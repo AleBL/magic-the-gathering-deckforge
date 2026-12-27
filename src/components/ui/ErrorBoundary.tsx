@@ -25,6 +25,10 @@ interface ErrorBoundaryState {
   resetKey: number;
 }
 
+/** How each browser words a page's own code that did not arrive: the network dropped, or an update replaced it. */
+const CODE_NOT_LOADED =
+  /dynamically imported module|importing a module script|unable to preload css|valid javascript mime type/i;
+
 class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { hasError: false, resetKey: 0 };
 
@@ -66,6 +70,8 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     const isSection = this.props.variant === 'section';
 
     if (this.state.hasError) {
+      // `React.lazy` keeps a failed load for good, so remounting would only fail again.
+      const canRemount = isSection && !CODE_NOT_LOADED.test(this.state.error?.message ?? '');
       return (
         <div
           className={
@@ -74,9 +80,9 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
         >
           <ErrorState
             title={i18n.t('common.somethingWentWrong') as string}
-            message={i18n.t(isSection ? 'common.sectionErrorMessage' : 'common.errorBoundaryMessage') as string}
-            onRetry={isSection ? this.handleRetry : this.handleReload}
-            retryLabel={i18n.t(isSection ? 'common.tryAgain' : 'common.reload') as string}
+            message={i18n.t(canRemount ? 'common.sectionErrorMessage' : 'common.errorBoundaryMessage') as string}
+            onRetry={canRemount ? this.handleRetry : this.handleReload}
+            retryLabel={i18n.t(canRemount ? 'common.tryAgain' : 'common.reload') as string}
             note={i18n.t('common.dataSafeNote') as string}
             actions={[
               { label: i18n.t('backup.export') as string, onClick: () => void this.handleExportBackup() },

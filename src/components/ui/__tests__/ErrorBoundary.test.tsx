@@ -82,6 +82,24 @@ describe('ErrorBoundary', () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
+  it('offers a reload when the code of the section did not arrive', async () => {
+    const reload = vi.fn();
+    vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, reload } as Location);
+    const LostPage = (): React.ReactElement => {
+      throw new TypeError('Failed to fetch dynamically imported module: https://app/assets/DeckManager-abc.js');
+    };
+
+    render(
+      <ErrorBoundary variant="section">
+        <LostPage />
+      </ErrorBoundary>
+    );
+
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Reload' }));
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
   it('offers a reload at page scope, where there is nothing left to remount', async () => {
     const reload = vi.fn();
     vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, reload } as Location);

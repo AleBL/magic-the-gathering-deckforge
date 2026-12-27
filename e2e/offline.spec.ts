@@ -216,6 +216,19 @@ test.describe('offline', () => {
    * so an offline tab switch fails for reasons that do not exist in a real build. Testing
    * it here would assert the harness, not the app.
    */
+  // The failed load is kept by the page, so "Try again" could never succeed: only a reload does.
+  test('a page whose code did not arrive opens after a reload', async ({ appPage }) => {
+    const code = '**/components/collection/CollectionManager*';
+    await appPage.route(code, (route) => route.abort());
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'Collection' }).click();
+    await expect(appPage.getByText('Something went wrong')).toBeVisible();
+
+    await appPage.unroute(code);
+    await appPage.getByRole('button', { name: 'Reload', exact: true }).click();
+    await expect(appPage.getByRole('button', { name: /Owned/ })).toBeVisible();
+  });
+
   test('the collection keeps working with no connection', async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'Collection' }).click();
