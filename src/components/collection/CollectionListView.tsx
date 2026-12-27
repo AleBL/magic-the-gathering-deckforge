@@ -1,6 +1,7 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuArrowDown, LuArrowUp, LuArrowUpDown, LuMinus, LuPlus } from 'react-icons/lu';
+import { useWindowedRows } from '../../hooks/useWindowedRows';
 import { decrementOwned, incrementOwned } from '../../services/collectionService';
 import { CollectionEntry, Currency } from '../../types/Collection';
 import { Card } from '../../types/Card';
@@ -11,6 +12,7 @@ interface CollectionListViewProps {
   entries: CollectionEntry[];
   currency: Currency;
   onSelectCard: (card: Card) => void;
+  scrollRef: RefObject<HTMLElement | null>;
 }
 
 type SortKey = 'name' | 'set' | 'rarity' | 'quantity' | 'price';
@@ -41,7 +43,7 @@ const unitPrice = (entry: CollectionEntry, currency: Currency): number => {
  * about eight cards per screen; this shows forty, and it can answer "what is my most valuable
  * card" or "where are my duplicates" — questions the card grid cannot.
  */
-export function CollectionListView({ entries, currency, onSelectCard }: CollectionListViewProps) {
+export function CollectionListView({ entries, currency, onSelectCard, scrollRef }: CollectionListViewProps) {
   const { t } = useTranslation();
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: 'name', asc: true });
 
@@ -62,6 +64,15 @@ export function CollectionListView({ entries, currency, onSelectCard }: Collecti
       }
     });
   }, [entries, sort, currency]);
+
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  const rows = useWindowedRows({ count: sorted.length, scrollRef, listRef: bodyRef, estimate: 49 });
+  const spacer = (height: number) =>
+    height > 0 ? (
+      <tr aria-hidden="true">
+        <td style={{ height, padding: 0 }} />
+      </tr>
+    ) : null;
 
   const toggle = (key: SortKey) => setSort((current) => ({ key, asc: current.key === key ? !current.asc : true }));
 
@@ -92,20 +103,27 @@ export function CollectionListView({ entries, currency, onSelectCard }: Collecti
   return (
     // Wide on purpose: the table scrolls inside itself rather than pushing the page sideways.
     <div className="overflow-x-auto rounded-xl border border-line">
-      <table className="w-full min-w-[320px] text-sm">
+      {/* Fixed columns: sized by the rows on screen, they would shift while the list scrolls. */}
+      <table className="w-full min-w-[320px] table-fixed text-sm" aria-rowcount={sorted.length + 1}>
         <thead className="bg-surface-2 border-b border-line">
           <tr>
             {header('name', t('collection.cardName'), 'text-left')}
-            {header('set', t('collection.set'), 'text-left hidden sm:table-cell')}
+            {header('set', t('collection.set'), 'text-left hidden sm:table-cell sm:w-21 lg:w-62')}
             {/* Two printings of one card in one set differ by number and language: without them
                 two "Lightning Bolt · Secret Lair" rows could not be told apart. */}
-            <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-fg-muted hidden sm:table-cell">
+            <th
+              scope="col"
+              className="px-3 py-2 text-left text-xs font-semibold text-fg-muted hidden sm:table-cell w-14 lg:w-18"
+            >
               {t('collection.collectorNumber')}
             </th>
-            <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-fg-muted hidden md:table-cell">
+            <th
+              scope="col"
+              className="px-3 py-2 text-left text-xs font-semibold text-fg-muted hidden md:table-cell w-17 lg:w-20"
+            >
               {t('collection.language')}
             </th>
-            {header('rarity', t('search.rarity'), 'text-left hidden md:table-cell')}
+            {header('rarity', t('search.rarity'), 'text-left hidden md:table-cell w-24 lg:w-28')}
             {/* One column, label spelled out only where it fits — two <th> would leave the
                 body cells misaligned against the header. */}
             {header(
@@ -114,15 +132,18 @@ export function CollectionListView({ entries, currency, onSelectCard }: Collecti
                 <span className="hidden md:inline">{t('collection.quantity')}</span>
                 <span className="md:hidden">{t('collection.quantityShort')}</span>
               </>,
-              'text-right'
+              'text-right w-25 md:w-30 lg:w-36'
             )}
-            {header('price', t('collection.value'), 'text-right hidden sm:table-cell')}
+            {header('price', t('collection.value'), 'text-right hidden sm:table-cell w-24 lg:w-28')}
           </tr>
         </thead>
-        <tbody>
-          {sorted.map((entry) => (
+        <tbody ref={bodyRef}>
+          {spacer(rows.before)}
+          {sorted.slice(rows.start, rows.end).map((entry, offset) => (
             <tr
               key={entry.id}
+              {...rows.rowProps(rows.start + offset)}
+              aria-rowindex={rows.start + offset + 2}
               onClick={() => onSelectCard(entry.card)}
               className="border-b border-line last:border-0 hover:bg-surface-2 cursor-pointer transition-colors"
             >
@@ -188,6 +209,7 @@ export function CollectionListView({ entries, currency, onSelectCard }: Collecti
               </td>
             </tr>
           ))}
+          {spacer(rows.after)}
         </tbody>
       </table>
     </div>

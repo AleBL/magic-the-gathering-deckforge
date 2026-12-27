@@ -459,7 +459,12 @@ function CollectionManager() {
                   noteOf={view === 'wishlist' ? wantedFor : undefined}
                 />
               ) : viewMode === 'list' ? (
-                <CollectionListView entries={displayedEntries} currency={currency} onSelectCard={setDetailCard} />
+                <CollectionListView
+                  entries={displayedEntries}
+                  currency={currency}
+                  onSelectCard={setDetailCard}
+                  scrollRef={scrollRef}
+                />
               ) : viewMode === 'checklist' ? (
                 <CollectionChecklistView
                   entries={displayedEntries}
@@ -467,6 +472,7 @@ function CollectionManager() {
                   matchesCard={matchesCard}
                   setCode={setFilter}
                   onSelectCard={setDetailCard}
+                  scrollRef={scrollRef}
                 />
               ) : viewMode === 'bySet' ? (
                 <CollectionBySetView entries={displayedEntries} onSelectCard={setDetailCard} />

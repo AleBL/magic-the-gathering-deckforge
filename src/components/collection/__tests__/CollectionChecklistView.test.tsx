@@ -49,6 +49,7 @@ describe('CollectionChecklistView', () => {
         matchesCard={() => true}
         setCode="2xm"
         onSelectCard={vi.fn()}
+        scrollRef={{ current: null }}
       />
     );
     expect(await screen.findByRole('button', { name: /Walking Ballista/, pressed: true })).toBeInTheDocument();
@@ -62,6 +63,7 @@ describe('CollectionChecklistView', () => {
         matchesCard={(card) => card.name === 'Goblin Guide'}
         setCode="2xm"
         onSelectCard={vi.fn()}
+        scrollRef={{ current: null }}
       />
     );
     expect(await screen.findByText('1 of 2 cards of the set')).toBeInTheDocument();

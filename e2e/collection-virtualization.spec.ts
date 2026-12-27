@@ -60,6 +60,27 @@ test.describe('the collection at size', () => {
     await expect(appPage.getByLabel('Seeded Card 01499').first()).toBeVisible();
   });
 
+  // Both drew every row: 5,000 cards held the page for seconds each time they were opened.
+  for (const [view, row] of [
+    ['List', 'tbody tr[data-index]'],
+    ['Checklist', '.collection-row']
+  ]) {
+    test(`the ${view.toLowerCase()} draws the rows near the screen and scrolls to the last`, async ({ appPage }) => {
+      await pickView(appPage, view);
+      const rows = appPage.locator(row);
+      await expect(rows.first()).toContainText('Seeded Card 00000');
+      expect(await rows.count()).toBeLessThan(120);
+
+      const scroller = appPage.locator('.workspace-body');
+      await scroller.evaluate((element) => {
+        element.scrollTop = element.scrollHeight;
+      });
+      await expect(rows.last()).toContainText('Seeded Card 01499');
+      await expect(rows.last()).toBeInViewport();
+      expect(await rows.count()).toBeLessThan(120);
+    });
+  }
+
   test('keeps the window bounded after scrolling through the collection', async ({ appPage }) => {
     const scroller = appPage.locator('.workspace-body');
     for (let step = 0; step < 12; step += 1) {

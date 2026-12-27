@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck } from 'react-icons/lu';
 import { RibbonIcon, RibbonOutlineIcon } from '../icons';
+import { useWindowedRows } from '../../hooks/useWindowedRows';
 import { CollectionEntry } from '../../types/Collection';
 import { Card } from '../../types/Card';
 import { incrementOwned, toggleWishlist } from '../../services/collectionService';
@@ -18,6 +19,7 @@ interface CollectionChecklistViewProps {
   /** The set picked in the collection's own filter. */
   setCode: string;
   onSelectCard: (card: Card) => void;
+  scrollRef: RefObject<HTMLElement | null>;
 }
 
 /** One line of the checklist: a card of the collection, or of the chosen set not owned yet. */
@@ -49,7 +51,8 @@ export function CollectionChecklistView({
   allEntries,
   matchesCard,
   setCode,
-  onSelectCard
+  onSelectCard,
+  scrollRef
 }: CollectionChecklistViewProps) {
   const { t } = useTranslation();
   const [pending, setPending] = useState<string | null>(null);
@@ -92,6 +95,9 @@ export function CollectionChecklistView({
   const rows = setCode && fetched ? setRows.filter((row) => matchesCard(row.card)) : setRows;
   const ownedInSet = setRows.filter((row) => row.quantity > 0).length;
 
+  const listRef = useRef<HTMLUListElement>(null);
+  const shown = useWindowedRows({ count: rows.length, scrollRef, listRef, estimate: 47 });
+
   const handleToggle = async (row: ChecklistRow) => {
     setPending(row.key);
     try {
@@ -113,11 +119,17 @@ export function CollectionChecklistView({
               : t('collection.checklistOffline')}
       </p>
 
-      <ul className="collection-rows">
-        {rows.map((row) => {
+      <ul ref={listRef} className="collection-rows" style={{ paddingTop: shown.before, paddingBottom: shown.after }}>
+        {rows.slice(shown.start, shown.end).map((row, offset) => {
           const name = row.card.printed_name || row.card.name;
           return (
-            <li key={row.key} className="collection-row">
+            <li
+              key={row.key}
+              {...shown.rowProps(shown.start + offset)}
+              aria-setsize={rows.length}
+              aria-posinset={shown.start + offset + 1}
+              className="collection-row"
+            >
               <button
                 type="button"
                 onClick={() => (row.quantity > 0 ? onSelectCard(row.card) : void incrementOwned(row.card))}
