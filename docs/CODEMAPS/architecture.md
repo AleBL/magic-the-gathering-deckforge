@@ -65,6 +65,7 @@ import the orchestrator, never a file inside it.
 ### **Services Layer**
 - **deckImportService** → Parse MTG Arena / .DEC / JSON imports, normalize card names
 - **profileBackup** → Whole-profile export/restore (merge or replace) in one transaction
+- **savedCardRefresh** → Once a day, brings the prices and legalities of saved cards up to date
 - **deckVersionService** → Snapshot a deck on save; powers version history
 - **suggestionService** → Card suggestions for the deck being edited
 - **storagePersistence** → `navigator.storage.persist()` / `estimate()`
