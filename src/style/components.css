@@ -968,7 +968,7 @@ body {
 
 /* The contents page's heading: its name, then the ways to add a deck. */
 .deck-list-heading {
-  @apply mb-3 items-center gap-2;
+  @apply mb-3 flex-wrap items-center gap-2;
 }
 
 /* The opening page: with no deck open, the right page lists the latest decks by their covers

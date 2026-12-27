@@ -279,6 +279,26 @@ test.describe('an open deck on a phone', () => {
   });
 });
 
+// Its label ran past the heading in Spanish: "Nuev".
+test('the new deck button is whole on the narrowest phone', async ({ appPage }) => {
+  await appPage.addInitScript(() => window.localStorage.setItem('deckforge_language', 'es'));
+  await appPage.setViewportSize({ width: 320, height: 640 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'Mis mazos' }).click();
+  await seedDecks(appPage, ['Uno', 'Dos']);
+  await appPage.reload();
+  await appPage.getByRole('button', { name: 'Mis mazos' }).click();
+
+  const button = appPage.getByRole('button', { name: 'Nuevo mazo', exact: true });
+  await expect(button).toBeVisible();
+  const [box, cut] = await button.evaluate((el) => [el.getBoundingClientRect().right, el.scrollWidth - el.clientWidth]);
+  expect(cut, 'the label is cut').toBeLessThanOrEqual(0);
+  expect(box).toBeLessThanOrEqual(320 - 16);
+  const heading = appPage.getByRole('heading', { name: /Mazos guardados/ });
+  const under = await heading.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(under, 'the heading runs under the buttons').toBeLessThanOrEqual(0);
+});
+
 // The list scrolls, so a ring drawn outside a full-width action lost its two sides.
 test('the phone page menu shows the whole focus ring beside a large icon', async ({ appPage }) => {
   await appPage.setViewportSize({ width: 390, height: 844 });

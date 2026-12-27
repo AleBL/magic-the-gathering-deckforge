@@ -124,19 +124,21 @@ function DeckList({
           // the ways to add a deck, in view even while a deck is open (they used to live only in
           // a toolbar that disappeared as soon as one was).
           <div className="deck-list-heading flex">
-            <h3 className="font-display text-xl leading-tight text-fg mr-auto whitespace-nowrap">
+            <h3 className="font-display text-xl leading-tight text-fg flex-1 min-w-min">
               {t('deck.savedDecks')} ({decks.length})
             </h3>
-            {showTools ? null : importMenu}
-            <button
-              type="button"
-              className="secondary-button h-9 px-3 text-sm"
-              onClick={() => dispatchPendingAction('new-deck')}
-              aria-label={t('deck.newDeck')}
-            >
-              <LuPlus aria-hidden="true" />
-              {t('deck.newDeckShort')}
-            </button>
+            <div className="flex shrink-0 gap-2">
+              {showTools ? null : importMenu}
+              <button
+                type="button"
+                className="secondary-button h-9 shrink-0 whitespace-nowrap px-3 text-sm"
+                onClick={() => dispatchPendingAction('new-deck')}
+                aria-label={t('deck.newDeck')}
+              >
+                <LuPlus aria-hidden="true" />
+                {t('deck.newDeckShort')}
+              </button>
+            </div>
           </div>
         )}
         {showTools && (

@@ -229,6 +229,17 @@
   @apply truncate;
 }
 
+/* On the narrowest phones the format and its verdict take a line each instead of losing letters. */
+@media (width < 24rem) {
+  .deck-box .format-chip {
+    @apply flex-wrap;
+  }
+
+  .deck-box .format-chip > span {
+    @apply ml-0 max-w-none overflow-visible border-l-0 pl-0;
+  }
+}
+
 .deck-box-cover .format-chip {
   background: var(--color-surface-1);
 }
