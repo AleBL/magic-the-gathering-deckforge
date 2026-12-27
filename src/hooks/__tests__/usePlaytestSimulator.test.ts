@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
+import i18n from '../../plugins/i18n';
 import { usePlaytestSimulator } from '../usePlaytestSimulator';
 import { makeCard } from '../../test/factories';
 import { Card } from '../../types/Card';
@@ -335,6 +336,27 @@ describe('usePlaytestSimulator — opening a game', () => {
 
     expect(result.current.hand.map((item) => item.playtestId).slice(0, 7)).toEqual(dealt);
     expect(result.current.hand).toHaveLength(8);
+  });
+});
+
+// The table opens already dealing, so the empty one before the deal was logged as a life change
+// and kept as a move: undo at the start took the hand and the library away.
+describe('usePlaytestSimulator — the first deal', () => {
+  it.each([
+    ['brawl', 25],
+    ['commander', 40]
+  ])('opens a %s game at %i life with nothing to undo', (format, life) => {
+    const deck = deckOf(20);
+    const { result } = renderHook(() => usePlaytestSimulator(deck, format, true));
+
+    expect(result.current.lifeTotal).toBe(life);
+    expect(result.current.gameLog.map(({ text }) => text)).toEqual([i18n.t('playtest.gameStartedLog')]);
+    expect(result.current.canUndo).toBe(false);
+
+    act(() => result.current.handleDrawCard());
+    act(() => result.current.handleUndo());
+    expect(result.current.hand).toHaveLength(7);
+    expect(result.current.canUndo).toBe(false);
   });
 });
 

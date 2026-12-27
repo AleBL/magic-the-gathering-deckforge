@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../types/Card';
 import { dealOpeningHand, OPENING_HAND_SIZE, startingLifeTotal } from '../utils/playtestBoard';
@@ -42,8 +42,13 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
   const { handleCancelFaceChoice } = faceChoice;
   const { setTurn } = turnState;
 
+  // The effects below also run for the empty table before the first deal, which is no move to undo
+  // and whose life total is no change to log.
+  const [isDealt, setIsDealt] = useState(false);
+
   const startSimulation = useCallback(() => {
     if (deckCards.length === 0) return;
+    setIsDealt(true);
     resetZones(dealOpeningHand(deckCards));
     resetLife(startingLifeTotal(deckFormat));
     resetMulligan();
@@ -74,12 +79,12 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
   }, [isOpen, startSimulation]);
 
   useEffect(() => {
-    logLifeChange();
-  }, [logLifeChange]);
+    if (isDealt) logLifeChange();
+  }, [isDealt, logLifeChange]);
 
   useEffect(() => {
-    captureSnapshot();
-  }, [captureSnapshot]);
+    if (isDealt) captureSnapshot();
+  }, [isDealt, captureSnapshot]);
 
   // Untouched since the deal: the table asks whether the player keeps the hand. A card played or
   // drawn answers it.
