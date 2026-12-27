@@ -59,6 +59,12 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Until the app is there the page is the desk, not a sheet of light paper. */
+  body:has(> #root:empty) {
+    background-color: var(--color-chrome);
+    transition: none;
+  }
+
   html.dark {
     color-scheme: dark;
   }
