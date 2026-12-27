@@ -323,6 +323,46 @@ describe('profile backup', () => {
     });
   });
 
+  it('replaces every table, so nothing of the old profile is left', async () => {
+    tables.decks.set('mine', aDeck('mine'));
+    tables.collection.set('mine', anEntry('mine'));
+    tables.deckVersions.set('mine', aVersion('mine', 'mine'));
+    tables.matches.set('mine', { id: 'mine', deckId: 'mine' } as MatchRecord);
+
+    const file = serializeProfileBackup({
+      format: BACKUP_FORMAT,
+      version: 2,
+      exportedAt: '2026-01-01T00:00:00.000Z',
+      decks: [aDeck('d1')],
+      collection: [anEntry('c1')],
+      deckVersions: [aVersion('v1', 'd1')],
+      matches: [{ id: 'm1', deckId: 'd1' } as MatchRecord],
+      settings: {}
+    });
+    const summary = await restoreProfileBackup(parseProfileBackup(file)!, 'replace');
+
+    expect(Object.values(tables).map((table) => [...table.keys()])).toEqual([['d1'], ['c1'], ['v1'], ['m1']]);
+    expect(summary).toEqual({ decks: 1, collection: 1, deckVersions: 1, matches: 1, settings: 0 });
+  });
+
+  // An old working copy would be written over the deck, and an old date would silence the reminder.
+  it('leaves out what belongs to the device', async () => {
+    const device = [
+      STORAGE_KEYS.draftDeck,
+      STORAGE_KEYS.lastBackup,
+      STORAGE_KEYS.backupSnooze,
+      STORAGE_KEYS.cardsRefreshed
+    ];
+    device.forEach((key) => window.localStorage.setItem(key, 'device'));
+    const backup = await createProfileBackup();
+    expect(backup.settings).toEqual({});
+
+    // Nor is it taken from a file that carries it, and the restored cards are due a refresh.
+    const carried = Object.fromEntries(device.map((key) => [key, 'file']));
+    await restoreProfileBackup({ ...backup, settings: carried }, 'replace');
+    expect(device.map((key) => window.localStorage.getItem(key))).toEqual(['device', 'device', 'device', null]);
+  });
+
   it('leaves the profile untouched when the write fails', async () => {
     tables.decks.set('mine', aDeck('mine', 'Already here'));
     transaction.fail = true;
@@ -364,7 +404,18 @@ describe('profile backup', () => {
           collection: [],
           deckVersions: []
         })
-      ]
+      ],
+      [
+        'a collection row with no id',
+        JSON.stringify({
+          format: BACKUP_FORMAT,
+          version: 1,
+          decks: [],
+          collection: [{ quantity: 1 }],
+          deckVersions: []
+        })
+      ],
+      ['a file cut short', JSON.stringify({ format: BACKUP_FORMAT, version: 1, decks: [], collection: [] })]
     ])('refuses %s', (_label, content) => {
       expect(parseProfileBackup(content)).toBeNull();
     });
