@@ -871,8 +871,10 @@ const en = {
         'Card text is not read, so ramp, rituals, card draw and lands that enter tapped count as ordinary cards. Read it as how the mana behaves, not how the deck plays.',
       playoutTooSmall: 'Add at least seven cards to simulate an opening hand',
       manaBaseOptimizer: 'Mana base optimizer',
-      manaBaseWarning:
-        'Warning: Adding these lands will make the deck have {{finalSize}} cards (limit {{limit}}). We suggest removing {{removeCount}} non-land cards to keep the deck optimized.',
+      manaBaseWarning_one:
+        'With these lands the deck goes to {{finalSize}} cards. To stay at {{limit}}, take out {{count}} spell.',
+      manaBaseWarning_other:
+        'With these lands the deck goes to {{finalSize}} cards. To stay at {{limit}}, take out {{count}} spells.',
       manaCurve: 'Mana curve',
       percentage: 'Percentage',
       prices: 'Estimated prices',

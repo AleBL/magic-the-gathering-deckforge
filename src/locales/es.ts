@@ -880,8 +880,10 @@ const es = {
         'No se lee el texto de las cartas, así que aceleración, rituales, robo y tierras que entran giradas cuentan como cartas normales. Léelo como se comporta el maná, no como juega el mazo.',
       playoutTooSmall: 'Añade al menos siete cartas para simular una mano inicial',
       manaBaseOptimizer: 'Optimizador de base de maná',
-      manaBaseWarning:
-        'Aviso: Agregar estas tierras hará que el mazo tenga {{finalSize}} cartas (límite de {{limit}}). Recomendamos quitar {{removeCount}} hechizos para optimizar su mazo.',
+      manaBaseWarning_one:
+        'Con estas tierras el mazo pasa a tener {{finalSize}} cartas. Para seguir con {{limit}}, quita {{count}} hechizo.',
+      manaBaseWarning_other:
+        'Con estas tierras el mazo pasa a tener {{finalSize}} cartas. Para seguir con {{limit}}, quita {{count}} hechizos.',
       manaCurve: 'Curva de maná',
       percentage: 'Porcentaje',
       prices: 'Precios estimados',

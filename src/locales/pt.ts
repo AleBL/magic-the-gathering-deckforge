@@ -877,8 +877,10 @@ const pt = {
         'O texto das cartas não é lido, então aceleração, rituais, compra e terrenos que entram virados contam como cartas comuns. Leia como o mana se comporta, não como o deck joga.',
       playoutTooSmall: 'Adicione ao menos sete cartas para simular uma mão inicial',
       manaBaseOptimizer: 'Otimizador da base de mana',
-      manaBaseWarning:
-        'Aviso: Adicionar estes terrenos fará o deck ter {{finalSize}} cartas (limite de {{limit}}). Recomendamos remover {{removeCount}} mágicas para otimizar o deck.',
+      manaBaseWarning_one:
+        'Com estes terrenos o deck passa a ter {{finalSize}} cartas. Para continuar com {{limit}}, tire {{count}} mágica.',
+      manaBaseWarning_other:
+        'Com estes terrenos o deck passa a ter {{finalSize}} cartas. Para continuar com {{limit}}, tire {{count}} mágicas.',
       manaCurve: 'Curva de mana',
       percentage: 'Porcentagem',
       prices: 'Preços estimados',

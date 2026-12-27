@@ -84,10 +84,11 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
             <div className="p-3 bg-warning-soft border border-warning/40 rounded-xl flex items-start gap-2.5 mt-2 animate-fadeIn">
               <WarningIcon className="text-warning shrink-0 mt-0.5" />
               <p className="text-xs text-warning font-medium leading-relaxed">
-                {t('stats.manaBaseWarning')
-                  .replace('{{finalSize}}', String(stats.finalDeckSize))
-                  .replace('{{limit}}', String(stats.targetDeckLimit))
-                  .replace('{{removeCount}}', String(stats.removeCount))}
+                {t('stats.manaBaseWarning', {
+                  finalSize: stats.finalDeckSize,
+                  limit: stats.targetDeckLimit,
+                  count: stats.removeCount
+                })}
               </p>
             </div>
           ) : null}
