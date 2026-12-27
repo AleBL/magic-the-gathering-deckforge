@@ -360,6 +360,48 @@ describe('usePlaytestSimulator — the first deal', () => {
   });
 });
 
+describe('usePlaytestSimulator — the free mulligan of Brawl', () => {
+  const brawlGame = () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(20), 'brawl'));
+    act(() => result.current.startSimulation());
+    return result;
+  };
+
+  it('asks about the new seven instead of taking a card for the first mulligan', () => {
+    const result = brawlGame();
+    expect(result.current.isNextMulliganFree).toBe(true);
+
+    act(() => result.current.handleMulligan());
+
+    expect(result.current.isMulliganPhase).toBe(false);
+    expect(result.current.isHandOffered).toBe(true);
+    expect(result.current.isNextMulliganFree).toBe(false);
+    act(() => result.current.handleKeepHand());
+    expect(result.current.hand).toHaveLength(7);
+    expect(result.current.gameLog.map(({ text }) => text)).toContain(i18n.t('playtest.keptHandLog', { count: 7 }));
+  });
+
+  it('takes one card for the second mulligan', () => {
+    const result = brawlGame();
+    act(() => result.current.handleMulligan());
+    act(() => result.current.handleMulligan());
+
+    expect(result.current.isMulliganPhase).toBe(true);
+    expect(result.current.cardsToBottomCount).toBe(1);
+    act(() => result.current.handleToggleCardSelection(result.current.hand[0].playtestId));
+    act(() => result.current.handleToggleCardSelection(result.current.hand[1].playtestId));
+    expect(result.current.selectedToBottom.size).toBe(1);
+    act(() => result.current.handleConfirmMulligan());
+    expect(result.current.hand).toHaveLength(6);
+    expect(result.current.library).toHaveLength(14);
+  });
+
+  it('gives no free mulligan in another format', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(20), 'commander'));
+    expect(result.current.isNextMulliganFree).toBe(false);
+  });
+});
+
 describe('usePlaytestSimulator — the London mulligan', () => {
   const afterOneMulligan = () => {
     const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));

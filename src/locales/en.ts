@@ -1262,6 +1262,7 @@ const en = {
       movedFromPileLog: 'Moved {{name}} from {{source}} to {{dest}}',
       movedToLibraryLog: 'Moved {{name}} to library',
       mulligan: 'Mulligan',
+      mulliganFree: 'Free mulligan',
       mulliganLog: 'Mulligan to {{cards}} cards',
       mulliganPhaseBanner_one:
         'Mulligan {{mulligans}}: select {{count}} card from your hand to put on the bottom of your library.',
@@ -1286,6 +1287,8 @@ const en = {
       discardGameMessage: 'The game in progress is not saved.',
       discardGameAction: 'Close and discard',
       mulliganConfirmTitle: 'Mulligan now?',
+      mulliganConfirmFree:
+        'The table goes back to the start and you draw a new hand of seven. In Brawl the first mulligan costs no card.',
       mulliganConfirmMessage: 'The table goes back to the start and you draw a new hand of seven, keeping one fewer.',
       restartConfirmTitle: 'Start the game over?',
       restartConfirmMessage: 'The table, graveyard and turn go back to the start, with a new hand.',

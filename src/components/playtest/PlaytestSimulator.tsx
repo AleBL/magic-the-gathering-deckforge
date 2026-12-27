@@ -44,6 +44,7 @@ function PlaytestSimulatorContent({
   const {
     isMulliganPhase,
     mulligans,
+    cardsToBottomCount,
     selectedToBottom,
     handleConfirmMulligan,
     handleKeepHand,
@@ -76,7 +77,7 @@ function PlaytestSimulatorContent({
     );
   };
 
-  const remainingToSelect = mulligans - selectedToBottom.size;
+  const remainingToSelect = cardsToBottomCount - selectedToBottom.size;
 
   // `blocksLowerLayers` is what used to be a `data-playtest-open` flag read by RootLayout:
   // this is a fullscreen mode, so app shortcuts must not fire on the UI hidden behind it —

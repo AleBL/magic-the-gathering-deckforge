@@ -75,6 +75,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
     handleUntapAll,
     setIsTokenModalOpen,
     handleMulligan,
+    isNextMulliganFree,
     startSimulation,
     isMulliganPhase,
     isHandOffered,
@@ -101,7 +102,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
   const requestMulligan = guarded(
     handleMulligan,
     t('playtest.mulliganConfirmTitle'),
-    t('playtest.mulliganConfirmMessage'),
+    t(isNextMulliganFree ? 'playtest.mulliganConfirmFree' : 'playtest.mulliganConfirmMessage'),
     t('playtest.mulligan')
   );
   const requestRestart = guarded(

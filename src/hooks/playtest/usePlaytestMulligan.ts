@@ -6,13 +6,18 @@ import { dealOpeningHand, OPENING_HAND_SIZE } from '../../utils/playtestBoard';
 import { LogAction } from './usePlaytestLog';
 import { PlaytestZones } from './usePlaytestZones';
 
-export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, logAction: LogAction) {
+/** `freeMulligans` cost no card: Brawl gives one (rule 903.12g). */
+export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, logAction: LogAction, freeMulligans = 0) {
   const { t } = useTranslation();
   const { hand, setHand, setLibrary, resetZones } = zones;
   const [mulligans, setMulligans] = useState(0);
   const [isMulliganPhase, setIsMulliganPhase] = useState(false);
   const [hasKeptHand, setHasKeptHand] = useState(false);
   const [selectedToBottom, setSelectedToBottom] = useState<Set<string>>(new Set());
+
+  const costOf = (taken: number) => Math.max(0, taken - freeMulligans);
+  const cardsToBottomCount = costOf(mulligans);
+  const isNextMulliganFree = mulligans < freeMulligans;
 
   const resetMulligan = useCallback(() => {
     setMulligans(0);
@@ -23,11 +28,13 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
 
   const handleMulligan = () => {
     resetZones(dealOpeningHand(deckCards));
+    const cost = costOf(mulligans + 1);
     setMulligans(mulligans + 1);
-    setIsMulliganPhase(true);
+    setIsMulliganPhase(cost > 0);
+    setHasKeptHand(false);
     setSelectedToBottom(new Set());
     // The new hand is seven cards, but this mulligan keeps one fewer than the last.
-    logAction(t('playtest.mulliganLog', { cards: OPENING_HAND_SIZE - (mulligans + 1) }), { kind: 'hand' });
+    logAction(t('playtest.mulliganLog', { cards: OPENING_HAND_SIZE - cost }), { kind: 'hand' });
   };
 
   const handleToggleCardSelection = (playtestId: string) => {
@@ -37,7 +44,7 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
       const nextSelection = new Set(previousSelection);
       if (nextSelection.has(playtestId)) {
         nextSelection.delete(playtestId);
-      } else if (nextSelection.size < mulligans) {
+      } else if (nextSelection.size < cardsToBottomCount) {
         nextSelection.add(playtestId);
       }
       return nextSelection;
@@ -45,7 +52,7 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
   };
 
   const handleConfirmMulligan = () => {
-    if (selectedToBottom.size !== mulligans) return;
+    if (selectedToBottom.size !== cardsToBottomCount) return;
 
     const cardsToKeep: PlaytestCard[] = [];
     const cardsToBottom: PlaytestCard[] = [];
@@ -66,18 +73,20 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
     setHasKeptHand(true);
     setSelectedToBottom(new Set());
 
-    logAction(t('playtest.keptHandLog', { count: OPENING_HAND_SIZE - mulligans }), { kind: 'hand' });
+    logAction(t('playtest.keptHandLog', { count: OPENING_HAND_SIZE - cardsToBottomCount }), { kind: 'hand' });
   };
 
   const handleKeepHand = () => {
     setIsMulliganPhase(false);
     setHasKeptHand(true);
     setSelectedToBottom(new Set());
-    logAction(t('playtest.keptHandLog', { count: OPENING_HAND_SIZE - mulligans }), { kind: 'hand' });
+    logAction(t('playtest.keptHandLog', { count: OPENING_HAND_SIZE - cardsToBottomCount }), { kind: 'hand' });
   };
 
   return {
     mulligans,
+    cardsToBottomCount,
+    isNextMulliganFree,
     isMulliganPhase,
     hasKeptHand,
     selectedToBottom,

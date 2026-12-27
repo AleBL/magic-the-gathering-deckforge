@@ -1266,6 +1266,7 @@ const pt = {
       movedFromPileLog: 'Moveu {{name}} de {{source}} para {{dest}}',
       movedToLibraryLog: 'Moveu {{name}} para o grimório',
       mulligan: 'Mulligan',
+      mulliganFree: 'Mulligan grátis',
       mulliganLog: 'Mulligan para {{cards}} cartas',
       mulliganPhaseBanner_one:
         'Mulligan {{mulligans}}: selecione {{count}} carta da sua mão para colocar no fundo do grimório.',
@@ -1290,6 +1291,8 @@ const pt = {
       discardGameMessage: 'A partida em andamento não fica salva.',
       discardGameAction: 'Fechar e descartar',
       mulliganConfirmTitle: 'Fazer mulligan agora?',
+      mulliganConfirmFree:
+        'A mesa volta ao início e você compra uma mão nova de sete. No Brawl, o primeiro mulligan não custa carta.',
       mulliganConfirmMessage: 'A mesa volta ao início e você compra uma mão nova de sete, ficando com uma a menos.',
       restartConfirmTitle: 'Recomeçar a partida?',
       restartConfirmMessage: 'A mesa, o cemitério e o turno voltam ao início, com uma mão nova.',

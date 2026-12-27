@@ -28,7 +28,7 @@ export interface TableGame {
 /** How many runs of life changes the table keeps. */
 export const HISTORY_LENGTH = 8;
 
-export const STARTING_LIFE_OPTIONS = [20, 30, 40] as const;
+export const STARTING_LIFE_OPTIONS = [20, 25, 30, 40] as const;
 export const PLAYER_COUNT_OPTIONS = [2, 3, 4] as const;
 
 /** The rules' loss thresholds, used to mark a player as out without removing them. */

@@ -157,6 +157,7 @@ export function PlaytestHand() {
     isMulliganPhase,
     isHandOffered,
     handleMulligan,
+    isNextMulliganFree,
     handleKeepHand,
     selectedToBottom,
     getCardImageUrl,
@@ -224,7 +225,7 @@ export function PlaytestHand() {
             </p>
             <div className="flex gap-2">
               <button type="button" className="secondary-button min-h-9 px-4 text-sm" onClick={handleMulligan}>
-                {t('playtest.mulligan')}
+                {t(isNextMulliganFree ? 'playtest.mulliganFree' : 'playtest.mulligan')}
               </button>
               <button type="button" className="primary-button min-h-9 px-4 text-sm" onClick={handleKeepHand}>
                 {t('playtest.keepHand')}

@@ -206,6 +206,15 @@ test('a planeswalker leads a Brawl deck, and not a Commander one', async ({ appP
   await appPage.getByRole('menuitem', { name: 'Set as commander' }).click();
   await expect(problems).toHaveCount(0);
 
+  await appPage.getByRole('button', { name: 'Playtest' }).first().click();
+  const simulator = appPage.getByRole('dialog', { name: 'Playtest' });
+  await simulator.getByRole('button', { name: 'Free mulligan' }).click();
+  await expect(simulator.getByRole('button', { name: 'Free mulligan' })).toHaveCount(0);
+  await simulator.getByRole('button', { name: 'Keep hand' }).click();
+  await expect(simulator.locator('.playtest-hand-card-size')).toHaveCount(7);
+  await simulator.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(simulator).toHaveCount(0);
+
   await format.selectOption('commander');
   await expect(problems).toContainText('Chandra');
 });

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../types/Card';
+import { DeckFormatType } from '../types/enums';
 import { dealOpeningHand, OPENING_HAND_SIZE, startingLifeTotal } from '../utils/playtestBoard';
 import { usePlaytestBattlefield } from './playtest/usePlaytestBattlefield';
 import { usePlaytestCardMoves } from './playtest/usePlaytestCardMoves';
@@ -28,7 +29,7 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
     setTurn: turnState.setTurn,
     logAction
   });
-  const mulligan = usePlaytestMulligan(deckCards, zones, logAction);
+  const mulligan = usePlaytestMulligan(deckCards, zones, logAction, deckFormat === DeckFormatType.BRAWL ? 1 : 0);
   const battlefieldActions = usePlaytestBattlefield(zones, logAction);
   const cardMoves = usePlaytestCardMoves(zones, logAction);
   const faceChoice = usePlaytestFaceChoice(zones, logAction);
@@ -106,6 +107,8 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
     lifeTotal: life.lifeTotal,
     setLifeTotal: life.setLifeTotal,
     mulligans: mulligan.mulligans,
+    cardsToBottomCount: mulligan.cardsToBottomCount,
+    isNextMulliganFree: mulligan.isNextMulliganFree,
     isMulliganPhase: mulligan.isMulliganPhase,
     isHandOffered,
     selectedToBottom: mulligan.selectedToBottom,

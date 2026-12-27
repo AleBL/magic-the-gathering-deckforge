@@ -27,6 +27,10 @@ test.describe('life counter', () => {
     // The old game's total is not a change to announce in the new one.
     await expect(counter.locator('.life-delta')).toHaveCount(0);
     // Nothing has moved in the new game yet, so this change applies straight away.
+    // Brawl's 25 counts no commander damage (rule 903.12h).
+    await counter.getByRole('combobox').nth(1).selectOption('25');
+    await expect(counter.getByRole('region', { name: 'Player 2' }).getByText('25', { exact: true })).toBeVisible();
+    await expect(counter.getByRole('button', { name: /commander damage/ })).toHaveCount(0);
     await counter.getByRole('combobox').nth(1).selectOption('40');
     await expect(counter.getByRole('region')).toHaveCount(4);
     await counter.getByRole('button', { name: 'Player 2 takes 1 commander damage from Player 1' }).click();
