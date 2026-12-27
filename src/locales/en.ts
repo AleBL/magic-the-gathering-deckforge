@@ -486,6 +486,7 @@ const en = {
       quickAddAdding: 'Adding…',
       quickAddHint:
         'Set code and collector number, as printed on the card. Add a count like 4 mh3 123; Shift+Enter for more lines.',
+      saveError: "Could not save to your collection. The device's storage may be full.",
       quickAddNothing: 'Type a set code and a collector number, like mh3 123',
       quickAddDone_one: 'Added {{count}} card',
       quickAddDone_other: 'Added {{count}} cards',

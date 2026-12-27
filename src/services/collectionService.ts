@@ -1,4 +1,6 @@
+import i18n from '../plugins/i18n';
 import { logger } from '../utils/logger';
+import { dispatchToast } from '../utils/toastHelper';
 import { db } from '../db/database';
 import { Card } from '../types/Card';
 import { CollectionEntry } from '../types/Collection';
@@ -43,10 +45,7 @@ const enrichPriceFallback = async (cardId: string): Promise<void> => {
     const response = await fetch(scryfallPrintingUrl(set, collectorNumber));
     const prices = response.ok ? (((await response.json()) as Card).prices ?? null) : null;
 
-    const fresh = await db.collection.get(cardId);
-    if (!fresh) return;
-    await db.collection.put({
-      ...fresh,
+    await db.collection.update(cardId, {
       fallbackPrices: prices ? { usd: prices.usd ?? null, eur: prices.eur ?? null } : null
     });
   } catch (error) {
@@ -54,36 +53,44 @@ const enrichPriceFallback = async (cardId: string): Promise<void> => {
   }
 };
 
-export const setOwnedQuantity = async (card: Card, quantity: number): Promise<void> => {
-  const existing = await db.collection.get(card.id);
-  const base = existing ?? buildEntry(card);
-  await persist({ ...base, card, name: card.name, quantity: Math.max(0, Math.floor(quantity)) });
-  void enrichPriceFallback(card.id);
+/**
+ * Changes one card's row and resolves to the copies it holds now, or to null, with a notice,
+ * when the row could not be written. Reading and writing share one transaction: taps faster
+ * than a write each used to read the same count, and only the last one was kept.
+ */
+const changeEntry = async (
+  card: Card,
+  change: (entry: CollectionEntry) => Partial<CollectionEntry>
+): Promise<number | null> => {
+  try {
+    const quantity = await db.transaction('rw', db.collection, async () => {
+      const base = (await db.collection.get(card.id)) ?? buildEntry(card);
+      const next = { ...base, card, name: card.name, ...change(base) };
+      next.quantity = Math.max(0, Math.floor(next.quantity));
+      await persist(next);
+      return next.quantity;
+    });
+    void enrichPriceFallback(card.id);
+    return quantity;
+  } catch (error) {
+    logger.error('Failed to save the collection:', error);
+    dispatchToast(i18n.t('collection.saveError'), 'error');
+    return null;
+  }
 };
 
-export const incrementOwned = async (card: Card, delta = 1): Promise<void> => {
-  const existing = await db.collection.get(card.id);
-  const current = existing?.quantity ?? 0;
-  await setOwnedQuantity(card, current + delta);
-};
+export const setOwnedQuantity = (card: Card, quantity: number) => changeEntry(card, () => ({ quantity }));
 
-export const decrementOwned = async (card: Card): Promise<void> => {
-  const existing = await db.collection.get(card.id);
-  await setOwnedQuantity(card, (existing?.quantity ?? 0) - 1);
-};
+export const incrementOwned = (card: Card, delta = 1) =>
+  changeEntry(card, (entry) => ({ quantity: entry.quantity + delta }));
 
-export const toggleWishlist = async (card: Card): Promise<void> => {
-  const existing = await db.collection.get(card.id);
-  const base = existing ?? buildEntry(card);
-  await persist({ ...base, card, name: card.name, wishlist: !base.wishlist });
-  void enrichPriceFallback(card.id);
-};
+export const decrementOwned = (card: Card) => incrementOwned(card, -1);
+
+export const toggleWishlist = (card: Card) => changeEntry(card, (entry) => ({ wishlist: !entry.wishlist }));
 
 /** A wished card arrived: one copy more, and off the wishlist. */
-export const acquireWished = async (card: Card, undo = false): Promise<void> => {
-  await (undo ? decrementOwned(card) : incrementOwned(card));
-  await toggleWishlist(card);
-};
+export const acquireWished = (card: Card, undo = false) =>
+  changeEntry(card, (entry) => ({ quantity: entry.quantity + (undo ? -1 : 1), wishlist: !entry.wishlist }));
 
 // Quantities are summed and wishlist flags OR-ed, so an import can never silently discard
 // copies the collection already had.

@@ -1,4 +1,4 @@
-import { expect, mockScryfall, test } from './fixtures';
+import { expect, mockScryfall, stubCard, test } from './fixtures';
 import { seedDecks } from './seed';
 import type { Page } from '@playwright/test';
 
@@ -116,5 +116,40 @@ test.describe('a deck open in two windows', () => {
     await appPage.getByRole('button', { name: 'My Decks' }).click();
     await appPage.waitForTimeout(1200);
     expect(await storedDeck(appPage, 'Burn')).toBe(1);
+  });
+});
+
+test.describe('the collection counts every tap', () => {
+  test.beforeEach(async ({ appPage }) => {
+    await mockScryfall(appPage, [stubCard()]);
+    await appPage.goto('/');
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+    await appPage.getByRole('button', { name: 'Lightning Bolt', exact: true }).first().click();
+  });
+
+  // Each tap read the count before the previous one had been written, so five counted as one.
+  test('five taps in a row add five copies', async ({ appPage }) => {
+    const sheet = appPage.getByRole('dialog').first();
+    await sheet.getByRole('button', { name: 'Add one copy' }).evaluate((button: HTMLElement) => {
+      for (let tap = 0; tap < 5; tap += 1) button.click();
+    });
+    await expect(
+      appPage
+        .getByRole('status')
+        .filter({ hasText: /5 copies/ })
+        .first()
+    ).toBeVisible();
+  });
+
+  test('a copy that could not be saved is not announced as added', async ({ appPage }) => {
+    await appPage.evaluate(() => {
+      IDBObjectStore.prototype.put = () => {
+        throw new DOMException('The storage is full', 'QuotaExceededError');
+      };
+    });
+    await appPage.getByRole('dialog').first().getByRole('button', { name: 'Add one copy' }).click();
+    await expect(appPage.getByText(/Could not save to your collection/)).toBeVisible();
+    await expect(appPage.getByText(/added to your collection/i)).toHaveCount(0);
   });
 });

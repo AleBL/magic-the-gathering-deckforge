@@ -490,6 +490,7 @@ const es = {
       quickAddAdding: 'Agregando…',
       quickAddHint:
         'Código del set y número de coleccionista, como en la carta. Agrega una cantidad como 4 mh3 123; Shift+Enter para más líneas.',
+      saveError: 'No se pudo guardar en tu colección. Puede que el almacenamiento esté lleno.',
       quickAddNothing: 'Escribe un código de set y un número, como mh3 123',
       quickAddDone_one: '{{count}} carta agregada',
       quickAddDone_other: '{{count}} cartas agregadas',

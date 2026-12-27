@@ -490,6 +490,7 @@ const pt = {
       quickAddAdding: 'Adicionando…',
       quickAddHint:
         'Código da edição e número da carta, como impresso na carta. Informe a quantidade como 4 mh3 123; Shift+Enter para mais linhas.',
+      saveError: 'Não foi possível salvar na sua coleção. O armazenamento pode estar cheio.',
       quickAddNothing: 'Digite o código da edição e um número, como mh3 123',
       quickAddDone_one: '{{count}} carta adicionada',
       quickAddDone_other: '{{count}} cartas adicionadas',

@@ -40,28 +40,30 @@ export function useCardCollection(card: Card) {
   const displayName = card.printed_name || card.name;
 
   const increment = useCallback(async () => {
-    await incrementOwned(card);
-    if (quantity === 0) {
+    const count = await incrementOwned(card);
+    if (count === null) return;
+    if (count === 1) {
       dispatchToast(t('collection.addedToCollection', { name: displayName }));
     } else {
-      dispatchToast(t('collection.copiesUpdated', { name: displayName, count: quantity + 1 }), 'info');
+      dispatchToast(t('collection.copiesUpdated', { name: displayName, count }), 'info');
     }
-  }, [card, quantity, displayName, t]);
+  }, [card, displayName, t]);
 
   const decrement = useCallback(async () => {
     if (quantity === 0) return;
-    await decrementOwned(card);
-    if (quantity === 1) {
+    const count = await decrementOwned(card);
+    if (count === null) return;
+    if (count === 0) {
       dispatchToast(t('collection.removedFromCollection', { name: displayName }), 'info');
     } else {
-      dispatchToast(t('collection.copiesUpdated', { name: displayName, count: quantity - 1 }), 'info');
+      dispatchToast(t('collection.copiesUpdated', { name: displayName, count }), 'info');
     }
   }, [card, quantity, displayName, t]);
 
   const setQuantity = useCallback((next: number) => setOwnedQuantity(card, next), [card]);
 
   const toggleWish = useCallback(async () => {
-    await toggleWishlist(card);
+    if ((await toggleWishlist(card)) === null) return;
     dispatchToast(
       wishlist
         ? t('collection.removedFromWishlist', { name: displayName })
@@ -71,7 +73,7 @@ export function useCardCollection(card: Card) {
   }, [card, wishlist, displayName, t]);
 
   const acquire = useCallback(async () => {
-    await acquireWished(card);
+    if ((await acquireWished(card)) === null) return;
     dispatchToast(t('collection.addedToCollection', { name: displayName }), 'success', {
       label: t('common.undo'),
       onClick: () => void acquireWished(card, true)
