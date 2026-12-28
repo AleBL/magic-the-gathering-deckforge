@@ -1926,18 +1926,37 @@ body {
   );
 }
 
-/* On a phone the opening hand is offered whole, on smaller cards: the board above it is empty. */
+/* On a phone the cards stand flat: the opening hand whole, in rows of four, then large cards side
+   by side on a strip that rests on a card. */
 @media (max-width: 639px) {
-  .playtest-hand-offered .playtest-hand-fan {
-    --hand-card-w: 5.25rem;
+  .playtest-hand-fan {
+    @apply mt-0 px-2 pt-4 pb-3;
+    --hand-card-w: 7rem;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.75rem;
+  }
+
+  .playtest-hand-fan > div {
+    @apply gap-2 px-0;
   }
 
   .playtest-hand-fan .playtest-fan-slot {
-    margin-inline: clamp(
-      calc(var(--hand-card-w) * -0.36),
-      calc((100cqi - 3.75rem - var(--hand-n, 1) * var(--hand-card-w)) / (2 * max(var(--hand-n, 1) - 1, 1))),
-      -10px
-    );
+    margin-inline: 0;
+    transform: none;
+    scroll-snap-align: start;
+  }
+
+  .playtest-hand-offered .playtest-hand-fan {
+    --hand-card-w: calc((100cqi - 1.5rem) / 4);
+  }
+
+  .playtest-hand-offered .playtest-hand-fan > div {
+    @apply flex-wrap justify-center gap-1.5;
+  }
+
+  /* The empty board gives the opening hand the height it needs, instead of being cut by it. */
+  :has(> .playtest-hand-offered) .battlefield {
+    min-height: 9.5rem;
   }
 }
 

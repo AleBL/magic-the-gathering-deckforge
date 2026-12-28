@@ -186,7 +186,7 @@ export function PlaytestHand() {
 
   return (
     <div
-      className={`shrink-0 rounded-2xl p-3 max-sm:overflow-y-auto transition-colors duration-150 ${
+      className={`playtest-hand shrink-0 rounded-2xl p-3 max-sm:overflow-y-auto transition-colors duration-150 ${
         // The question comes with the whole hand in view: the board above is still empty.
         isHandOffered ? 'playtest-hand-offered' : 'max-sm:max-h-[42%]'
       } ${
@@ -247,7 +247,7 @@ export function PlaytestHand() {
       </div>
 
       {/* Room above for the card that rises; the room below is the fan's own (components.css). */}
-      <div className="playtest-hand-fan flex items-start justify-start min-h-[140px] px-4 pt-5 overflow-x-auto">
+      <div className="playtest-hand-fan flex items-start justify-start min-h-[140px] -mt-3 px-4 pt-8 overflow-x-auto">
         {hand.length === 0 ? (
           <p className="text-sm text-fg-muted py-4">{t('playtest.handEmpty')}</p>
         ) : (
