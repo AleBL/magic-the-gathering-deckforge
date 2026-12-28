@@ -900,9 +900,9 @@ const pt = {
       suggestedDistribution: 'Distribuição sugerida'
     },
     deckCompare: {
-      noneHere: 'Nenhuma carta só aqui',
-      onlyHere_other: '{{count}} cartas só aqui',
-      onlyHere_one: '{{count}} carta só aqui',
+      noneIn: 'Nenhuma carta só no {{name}}',
+      onlyIn_other: 'Só no {{name}}: {{count}} cartas',
+      onlyIn_one: 'Só no {{name}}: {{count}} carta',
       cards: 'Cartas',
       price: 'Preço',
       creatures: 'Criaturas',

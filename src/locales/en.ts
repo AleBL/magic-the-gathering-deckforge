@@ -894,9 +894,9 @@ const en = {
       suggestedDistribution: 'Suggested distribution'
     },
     deckCompare: {
-      noneHere: 'No card only here',
-      onlyHere_other: '{{count}} cards only here',
-      onlyHere_one: '{{count}} card only here',
+      noneIn: 'No card only in {{name}}',
+      onlyIn_other: 'Only in {{name}}: {{count}} cards',
+      onlyIn_one: 'Only in {{name}}: {{count}} card',
       cards: 'Cards',
       price: 'Price',
       creatures: 'Creatures',

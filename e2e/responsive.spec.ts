@@ -550,3 +550,25 @@ test('the editor figures stay in the page at the largest text', async ({ appPage
   });
   expect(past).toBeLessThanOrEqual(0);
 });
+
+test('the editor format stays in the page on a narrow phone at the largest text', async ({ appPage }) => {
+  await appPage.addInitScript(() => {
+    window.localStorage.setItem('deckforge_language', 'pt');
+    window.localStorage.setItem('deckforge_text_size', 'xl');
+  });
+  await appPage.setViewportSize({ width: 320, height: 844 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'Meus Decks' }).click();
+  await seedDecks(appPage, ['Burn'], [stubCard()]);
+  await appPage.reload();
+  await appPage.getByRole('button', { name: /Burn/ }).first().click();
+  await appPage.getByRole('button', { name: 'Editar', exact: true }).first().click();
+  await appPage.getByRole('button', { name: 'Deck', exact: true }).click();
+  const { past, width } = await appPage.locator('.deck-edit-meta select').evaluate((select) => {
+    const edge = select.closest('.panel-header-editing')!.getBoundingClientRect().right;
+    const box = select.getBoundingClientRect();
+    return { past: box.right - edge, width: box.width };
+  });
+  expect(past).toBeLessThanOrEqual(0);
+  expect(width, 'room for the format, not only its arrow').toBeGreaterThan(130);
+});

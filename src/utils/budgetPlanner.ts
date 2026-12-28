@@ -26,8 +26,8 @@ export function planBudgetCuts(cards: BudgetCard[], total: number, target: numbe
   for (const card of sorted) {
     if (saved >= overBy) break;
     if (card.price <= 0) continue;
-    const last = cuts[cuts.length - 1];
-    if (last?.id === card.id) last.copies += 1;
+    const taken = cuts.find((cut) => cut.id === card.id);
+    if (taken) taken.copies += 1;
     else cuts.push({ ...card, copies: 1 });
     saved += card.price;
   }

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, stubCard, test } from './fixtures';
 import { seedDecks } from './seed';
 
 test.describe('deck comparison', () => {
@@ -21,6 +21,25 @@ test.describe('deck comparison', () => {
 
     await appPage.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
+  });
+
+  test('the sideboards are compared apart from the main decks', async ({ appPage }) => {
+    const main = stubCard();
+    const side = { ...stubCard({ id: 'side', name: 'Smash to Smithereens' }), zone: 'sideboard' };
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'My decks' }).click();
+    await seedDecks(appPage, ['Burn', 'Burn Budget'], [main]);
+    await seedDecks(appPage, ['Burn'], [main, side, side]);
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My decks' }).click();
+    await appPage.getByRole('button', { name: /^More actions Burn$/ }).click();
+    await appPage.getByRole('menuitem', { name: 'Compare with…' }).click();
+
+    const sideboards = appPage.getByRole('region', { name: 'Sideboard' });
+    await expect(sideboards.getByText('Only in Burn: 1 card')).toBeVisible();
+    await expect(sideboards.getByText('No card only in Burn Budget')).toBeVisible();
+    await expect(sideboards.getByText('Smash to Smithereens')).toBeVisible();
+    await expect(appPage.getByText('Smash to Smithereens')).toHaveCount(1);
   });
 });
 
