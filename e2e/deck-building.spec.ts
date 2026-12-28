@@ -96,6 +96,33 @@ test.describe('deck building', () => {
     expect(hidden).toBeLessThan(2);
   });
 
+  // The tabs wrap into two rows at this width, and the open one's shape covered both.
+  test('the open zone tab leaves the other tabs in sight in a narrow window', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 1100, height: 850 });
+    await appPage.getByRole('button', { name: /^Add .+ to / }).click();
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+
+    const zones = appPage.getByRole('region', { name: 'Current deck' }).getByRole('tablist', { name: 'Deck zones' });
+    for (const name of [/^Main deck/, /^Tokens/, /^Notes/]) {
+      await zones.getByRole('tab', { name }).click();
+      await expect
+        .poll(() =>
+          zones.evaluate((list) => {
+            const mark = list.querySelector('.zone-divider-mark')!.getBoundingClientRect();
+            return [...list.querySelectorAll('[role="tab"]')]
+              .filter((tab) => {
+                const box = tab.getBoundingClientRect();
+                const width = Math.min(mark.right, box.right) - Math.max(mark.left, box.left);
+                const height = Math.min(mark.bottom, box.bottom) - Math.max(mark.top, box.top);
+                return width > 2 && height > 2;
+              })
+              .map((tab) => tab.getAttribute('aria-selected'));
+          })
+        )
+        .toEqual(['true']);
+    }
+  });
+
   test('a deck stays in the library after the editor closes and the app reloads', async ({ appPage }) => {
     await appPage.getByRole('button', { name: /^Add .+ to / }).click();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
