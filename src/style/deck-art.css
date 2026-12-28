@@ -801,6 +801,27 @@
     align-self: end;
   }
 
+  /* Beside the cover those two lines are rows of the header, so the format reaches its edge. */
+  .panel-header-editing:not([data-stuck]) .deck-edit-cover {
+    grid-row: 1 / span 3;
+  }
+
+  .panel-header-editing:not([data-stuck]) .deck-edit-cover ~ .deck-edit-meta {
+    display: contents;
+  }
+
+  .deck-edit-cover ~ .deck-edit-meta > :first-child {
+    grid-area: 2 / 2 / auto / -1;
+  }
+
+  .deck-edit-cover ~ .deck-edit-meta > :last-child {
+    grid-area: 3 / 2;
+  }
+
+  .panel-header-editing:has(.deck-edit-cover) .panel-header-controls {
+    grid-area: 3 / 3;
+  }
+
   /* Pinned, it is the one line the zone tabs leave room for; the margin keeps the list where it
      was when the header folds. */
   .panel-header-editing[data-stuck] {

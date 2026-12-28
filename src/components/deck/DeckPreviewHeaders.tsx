@@ -155,7 +155,7 @@ function DeckFormatPicker() {
   const id = useId();
 
   return (
-    <span className="flex items-center gap-1.5">
+    <span className="flex min-w-0 items-center gap-1.5">
       <label htmlFor={id} className="sr-only">
         {t('validation.format')}
       </label>
