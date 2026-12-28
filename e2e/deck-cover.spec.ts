@@ -82,7 +82,7 @@ test('the image exported from the editor carries the chosen cover', async ({ app
   ]);
 
   const png = readFileSync(await download.path()).toString('base64');
-  const [art, artEdge, backdrop, typeChip] = await appPage.evaluate(async (data) => {
+  const [art, artEdge, paper] = await appPage.evaluate(async (data) => {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
     await image.decode();
@@ -91,17 +91,15 @@ test('the image exported from the editor carries the chosen cover', async ({ app
     canvas.height = image.height;
     const context = canvas.getContext('2d')!;
     context.drawImage(image, 0, 0);
-    // The file is drawn at twice its 1200 by 630: the art ends at 860.
+    // The page is drawn at twice its size: the art takes its right side and fades into the paper.
     return [
-      [200, 600],
-      [859, 600],
-      [864, 600],
-      [968, 974]
+      [1800, 200],
+      [944, 200],
+      [60, 200]
     ].map(([x, y]) => [...context.getImageData(x, y, 1, 1).data]);
   }, png);
   expect(art).toEqual([0, 255, 0, 255]);
-  artEdge.forEach((channel, index) => expect(Math.abs(channel - backdrop[index])).toBeLessThanOrEqual(3));
-  expect(typeChip[2], 'the type chip is tinted blue').toBeLessThanOrEqual(typeChip[0]);
+  artEdge.forEach((channel, index) => expect(Math.abs(channel - paper[index])).toBeLessThanOrEqual(6));
 });
 
 // The header is tall for the art, and only its last strip stays over the cards.

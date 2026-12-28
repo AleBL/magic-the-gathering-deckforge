@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { buildDecklistLines, buildManaCurve, buildColorCounts, buildTypeCounts, renderDeckImage } from '../deckImage';
 import { Card } from '../../types/Card';
+import { DeckZone } from '../../types/enums';
 
 const c = (name: string, extra: Partial<Card> = {}): Card => ({ name, ...extra }) as Card;
 
@@ -80,6 +81,7 @@ describe('renderDeckImage', () => {
       rect: vi.fn(),
       clip: vi.fn(),
       fill: vi.fn(),
+      stroke: vi.fn(),
       fillRect: vi.fn(() => {
         calls.fillRect += 1;
       }),
@@ -163,8 +165,21 @@ describe('renderDeckImage', () => {
 
     await renderDeckImage({ ...deckOf(cards), coverCardId: 'chosen', coverFocus: 100 });
 
-    // The stand-in art is 430 by 1290 in a panel 630 tall: framed at its foot, 660 hang above.
-    expect(drawImage).toHaveBeenCalledWith(expect.objectContaining({ url: 'chosen-art' }), 0, -660, 430, 1290);
+    // The stand-in art is 712 by 2136 in a band 278 tall: framed at its foot, the rest hangs above.
+    expect(drawImage).toHaveBeenCalledWith(expect.objectContaining({ url: 'chosen-art' }), 470, -1840, 712, 2136);
+  });
+
+  it('counts the main deck and lists the sideboard under its own heading', async () => {
+    stubCanvas();
+    stubImage('load');
+    const land = c('Forest', { type_line: 'Basic Land — Forest' });
+    const side = c('Negate', { type_line: 'Instant', zone: DeckZone.SIDEBOARD });
+
+    await renderDeckImage(deckOf([land, land, side, c('Maybe', { type_line: 'Instant', zone: DeckZone.MAYBEBOARD })]));
+
+    expect(calls.text.some((text) => text.includes(' · 2 '))).toBe(true);
+    expect(calls.text).toEqual(expect.arrayContaining(['Forest', 'Negate']));
+    expect(calls.text).not.toContain('Maybe');
   });
 
   it('still renders when the art fails to load', async () => {

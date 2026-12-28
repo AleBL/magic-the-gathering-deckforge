@@ -1,7 +1,13 @@
 import { Card } from '../types/Card';
 import { Deck } from '../types/Deck';
 import i18n from '../plugins/i18n';
+import { DeckZone, GroupCriteria, SortCriteria } from '../types/enums';
+import { formatLabelKey } from './formatLabel';
+import { frontTypeLine, localizedCardName } from './cardFaces';
 import { DEFAULT_COVER_FOCUS, resolveDeckCoverArt } from './deckCover';
+import { groupCards, translateGroupTitle } from './deckGrouping';
+import { inZone } from './deckText';
+import { getSymbolUrl } from './symbolHelper';
 
 export interface DecklistLine {
   count: number;
@@ -15,7 +21,7 @@ export function buildDecklistLines(cards: Card[]): DecklistLine[] {
   return Array.from(counts, ([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-const isLand = (card: Card): boolean => /\bland\b|terreno|tierra/i.test(card.type_line ?? '');
+const isLand = (card: Card): boolean => /\bland\b|terreno|tierra/.test(frontTypeLine(card));
 
 /** Copies per converted mana cost, bucketed 0..6 with index 7 meaning "7+". Lands excluded. */
 export function buildManaCurve(cards: Card[]): number[] {
@@ -64,13 +70,15 @@ export function buildTypeCounts(cards: Card[]): { key: string; count: number }[]
   return Array.from(counts, ([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count);
 }
 
-const COLOR_HEX: Record<DeckColor, string> = {
-  W: '#f8f3d8',
-  U: '#3b82f6',
-  B: '#6b7280',
-  R: '#ef4444',
-  G: '#22c55e'
-};
+const PAPER = '#fffbf2';
+const INK = '#1f160f';
+const SOFT_INK = '#4a3624';
+const GILT = '#6b4c0e';
+const RUBRIC = '#9c3416';
+const LINE = 'rgba(31,22,15,0.22)';
+const DISPLAY = "'Grimoire Figures', 'Cinzel Variable', Georgia, serif";
+const BOOK = "'Alegreya Variable', Georgia, serif";
+const SANS = "'Alegreya Sans', sans-serif";
 
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -92,14 +100,78 @@ function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: num
   ctx.closePath();
 }
 
+const W = 1200;
+const EDGE = 18;
+const COLUMNS = 3;
+const ROW = 31;
+const HEADING = 50;
+/** The page above the list: the name, the curve and the cover. */
+const HEAD_H = 296;
+
+interface ListRow {
+  /** Copies; none on a heading. */
+  count?: number;
+  text: string;
+  cost?: string[];
+}
+
+/** The deck as the app lists it: a heading for each type, then a line for each card. */
+function listRows(cards: Card[]): ListRow[] {
+  const t = i18n.t.bind(i18n) as (key: string) => string;
+  const linesOf = (group: Card[]): ListRow[] => {
+    const lines = new Map<string, ListRow>();
+    for (const card of group) {
+      const text = localizedCardName(card);
+      const line = lines.get(text) ?? { text, count: 0, cost: card.mana_cost?.split('//')[0].match(/{[^}]+}/g) ?? [] };
+      line.count = (line.count ?? 0) + 1;
+      lines.set(text, line);
+    }
+    return [...lines.values()];
+  };
+  const main = groupCards(inZone(cards, DeckZone.MAIN), GroupCriteria.TYPE, SortCriteria.CMC);
+  const groups = [
+    { title: t('cardDetails.commanderBadge'), cards: cards.filter((card) => card.isCommander) },
+    ...main.map((group) => ({ title: translateGroupTitle(group.title, t), cards: group.cards })),
+    { title: t('strategy.sideboard'), cards: inZone(cards, DeckZone.SIDEBOARD) }
+  ].filter((group) => group.cards.length > 0);
+  return groups.flatMap(({ title, cards: group }) => [{ text: `${title}  ${group.length}` }, ...linesOf(group)]);
+}
+
+const heightOf = (row: ListRow) => (row.count ? ROW : HEADING);
+
+/** Fills the columns evenly; a heading never stays alone at a column's foot. */
+function inColumns(rows: ListRow[]): ListRow[][] {
+  const target = rows.reduce((sum, row) => sum + heightOf(row), 0) / COLUMNS;
+  const columns: ListRow[][] = [[]];
+  let used = 0;
+  rows.forEach((row, index) => {
+    const isLoneHeading = !row.count && used + heightOf(row) + ROW > target;
+    if (columns.length < COLUMNS && columns.at(-1)?.length && (used >= target || isLoneHeading) && index > 0) {
+      columns.push([]);
+      used = 0;
+    }
+    columns.at(-1)?.push(row);
+    used += heightOf(row);
+  });
+  return columns;
+}
+
+function shorten(ctx: CanvasRenderingContext2D, text: string, room: number): string {
+  if (ctx.measureText(text).width <= room) return text;
+  let cut = text;
+  while (cut.length > 1 && ctx.measureText(`${cut}…`).width > room) cut = cut.slice(0, -1);
+  return `${cut.trimEnd()}…`;
+}
+
 /**
- * Renders a shareable 1200x630 deck card: cover art on the left, deck
- * identity plus mana curve, colours and type breakdown on the right. Uses the
- * Canvas API only — no rendering dependency.
+ * A page of the book to share: the cover fading into the paper, the deck's name, its curve and
+ * its whole list. Canvas API only, no rendering dependency.
  */
 export async function renderDeckImage(deck: Deck): Promise<Blob> {
-  const W = 1200;
-  const H = 630;
+  const played = [...deck.cards.filter((card) => card.isCommander), ...inZone(deck.cards, DeckZone.MAIN)];
+  const columns = inColumns(listRows(deck.cards));
+  const listH = Math.max(0, ...columns.map((rows) => rows.reduce((sum, row) => sum + heightOf(row), 0)));
+  const H = HEAD_H + listH + 74;
   const scale = 2;
 
   const canvas = document.createElement('canvas');
@@ -109,117 +181,135 @@ export async function renderDeckImage(deck: Deck): Promise<Blob> {
   if (!ctx) throw new Error('Canvas 2D context unavailable');
   ctx.scale(scale, scale);
 
-  // Backdrop
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#141312');
-  bg.addColorStop(1, '#1c1a18');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  // Hero art panel (left third), faded into the backdrop.
-  const artW = 430;
+  const colors = COLOR_ORDER.filter((color) => buildColorCounts(played)[color] > 0).map((color) => `{${color}}`);
+  const symbols = new Map<string, HTMLImageElement | null>();
+  const wanted = new Set([...colors, ...columns.flat().flatMap((row) => row.cost ?? [])]);
   const artUrl = resolveDeckCoverArt(deck);
-  if (artUrl) {
-    const img = await loadImage(artUrl);
-    if (img) {
-      const ratio = Math.max(artW / img.width, H / img.height);
-      const dw = img.width * ratio;
-      const dh = img.height * ratio;
-      const focus = (deck.coverFocus ?? DEFAULT_COVER_FOCUS) / 100;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, artW, H);
-      ctx.clip();
-      ctx.drawImage(img, (artW - dw) / 2, (H - dh) * focus, dw, dh);
-      const fade = ctx.createLinearGradient(artW - 160, 0, artW, 0);
-      // The backdrop's own color where the art ends.
-      fade.addColorStop(0, 'rgba(23,21,20,0)');
-      fade.addColorStop(1, 'rgba(23,21,20,1)');
-      ctx.fillStyle = fade;
-      ctx.fillRect(artW - 160, 0, 160, H);
-      ctx.restore();
-    }
-  }
+  const [art] = await Promise.all([
+    artUrl ? loadImage(artUrl) : null,
+    ...[...wanted].map(async (symbol) => symbols.set(symbol, await loadImage(getSymbolUrl(symbol)))),
+    ...[`600 20px ${DISPLAY}`, `500 20px ${BOOK}`, `400 20px ${SANS}`, `700 20px ${SANS}`].map((font) =>
+      document.fonts?.load(font)
+    )
+  ]);
+  const drawSymbols = (list: string[], right: number, y: number, size: number) =>
+    list.forEach((symbol, index) => {
+      const img = symbols.get(symbol);
+      if (img) ctx.drawImage(img, right - (list.length - index) * (size + 3), y, size, size);
+    });
 
-  const x = artUrl ? artW + 48 : 56;
-  const contentW = W - x - 56;
+  // The desk, then the page with its gilt line.
+  ctx.fillStyle = '#1e3a2f';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = PAPER;
+  roundedRect(ctx, EDGE, EDGE, W - EDGE * 2, H - EDGE * 2, 10);
+  ctx.fill();
 
-  // Title block
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 46px sans-serif';
-  const title = deck.name.length > 26 ? `${deck.name.slice(0, 25)}…` : deck.name;
-  ctx.fillText(title, x, 92);
-
-  ctx.fillStyle = '#a39b8e';
-  ctx.font = '20px sans-serif';
-  ctx.fillText(`${deck.format} · ${deck.cards.length} ${i18n.t('common.cards')}`, x, 126);
-
-  // Colour identity pips
-  const colors = buildColorCounts(deck.cards);
-  let pipX = x;
-  for (const color of COLOR_ORDER) {
-    if (colors[color] === 0) continue;
+  if (art) {
+    const artX = 470;
+    const artW = W - EDGE - artX;
+    const artH = HEAD_H - EDGE;
+    const ratio = Math.max(artW / art.width, artH / art.height);
+    const focus = (deck.coverFocus ?? DEFAULT_COVER_FOCUS) / 100;
+    ctx.save();
+    roundedRect(ctx, EDGE, EDGE, W - EDGE * 2, H - EDGE * 2, 10);
+    ctx.clip();
     ctx.beginPath();
-    ctx.arc(pipX + 11, 166, 11, 0, Math.PI * 2);
-    ctx.fillStyle = COLOR_HEX[color];
-    ctx.fill();
-    pipX += 30;
+    ctx.rect(artX, EDGE, artW, artH);
+    ctx.clip();
+    ctx.drawImage(
+      art,
+      artX + (artW - art.width * ratio) / 2,
+      EDGE + (artH - art.height * ratio) * focus,
+      art.width * ratio,
+      art.height * ratio
+    );
+    const side = ctx.createLinearGradient(artX, 0, artX + 260, 0);
+    side.addColorStop(0, 'rgba(255,251,242,1)');
+    side.addColorStop(1, 'rgba(255,251,242,0)');
+    ctx.fillStyle = side;
+    ctx.fillRect(artX, EDGE, 260, artH);
+    const foot = ctx.createLinearGradient(0, HEAD_H - 90, 0, HEAD_H);
+    foot.addColorStop(0, 'rgba(255,251,242,0)');
+    foot.addColorStop(1, 'rgba(255,251,242,1)');
+    ctx.fillStyle = foot;
+    ctx.fillRect(artX, HEAD_H - 90, artW, 90);
+    ctx.restore();
   }
+  ctx.strokeStyle = GILT;
+  ctx.lineWidth = 2;
+  roundedRect(ctx, EDGE + 7, EDGE + 7, W - EDGE * 2 - 14, H - EDGE * 2 - 14, 6);
+  ctx.stroke();
 
-  // Mana curve
-  const curve = buildManaCurve(deck.cards);
+  const x = 60;
+  ctx.fillStyle = INK;
+  // A long name gets smaller before it is cut, and stops where the art takes the page.
+  const titleRoom = 560;
+  for (let size = 50; size >= 34; size -= 4) {
+    ctx.font = `600 ${size}px ${DISPLAY}`;
+    if (ctx.measureText(deck.name).width <= titleRoom) break;
+  }
+  ctx.fillText(shorten(ctx, deck.name, titleRoom), x, 108);
+  drawSymbols(colors, x + colors.length * 37, 130, 34);
+  ctx.fillStyle = SOFT_INK;
+  ctx.font = `400 25px ${SANS}`;
+  const countLabel = `${i18n.t(formatLabelKey(deck.format))} · ${played.length} ${i18n.t('common.cards')}`;
+  ctx.fillText(countLabel, x + colors.length * 37 + (colors.length ? 10 : 0), 156);
+
+  const curve = buildManaCurve(played);
   const peak = Math.max(1, ...curve);
-  const chartY = 250;
-  const chartH = 150;
-  const barGap = 12;
-  const barW = (contentW - barGap * 7) / 8;
-
-  ctx.fillStyle = '#a39b8e';
-  ctx.font = 'bold 15px sans-serif';
-  ctx.fillText(i18n.t('stats.manaCurve'), x, chartY - 18);
-
+  const chart = { x, y: 184, w: 380, h: 84, bar: 34 };
+  const step = chart.w / 8;
   curve.forEach((count, cmc) => {
-    const bx = x + cmc * (barW + barGap);
-    const bh = Math.round((count / peak) * chartH);
-    ctx.fillStyle = 'rgba(239,233,222,0.12)';
-    roundedRect(ctx, bx, chartY, barW, chartH, 6);
-    ctx.fill();
-    if (bh > 0) {
-      ctx.fillStyle = '#d6ae62';
-      roundedRect(ctx, bx, chartY + chartH - bh, barW, bh, 6);
-      ctx.fill();
-    }
-    ctx.fillStyle = '#7d7468';
-    ctx.font = '13px sans-serif';
+    const bx = chart.x + cmc * step;
+    const plotH = chart.h - 44;
+    const bh = count ? Math.max(3, Math.round((count / peak) * plotH)) : 0;
+    const base = chart.y + chart.h - 22;
+    ctx.fillStyle = LINE;
+    ctx.fillRect(bx, base, chart.bar, 1.5);
+    ctx.fillStyle = GILT;
+    if (bh) ctx.fillRect(bx, base - bh, chart.bar, bh);
     ctx.textAlign = 'center';
-    ctx.fillText(cmc === 7 ? '7+' : String(cmc), bx + barW / 2, chartY + chartH + 22);
-    if (count > 0) {
-      ctx.fillStyle = '#cfc7b9';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText(String(count), bx + barW / 2, chartY + chartH - bh - 8);
+    ctx.fillStyle = SOFT_INK;
+    ctx.font = `400 17px ${SANS}`;
+    ctx.fillText(cmc === 7 ? '7+' : String(cmc), bx + chart.bar / 2, base + 19);
+    if (count) {
+      ctx.fillStyle = INK;
+      ctx.font = `700 17px ${SANS}`;
+      ctx.fillText(String(count), bx + chart.bar / 2, base - bh - 6);
     }
     ctx.textAlign = 'left';
   });
 
-  // Type breakdown
-  const types = buildTypeCounts(deck.cards).slice(0, 4);
-  let typeX = x;
-  types.forEach((entry) => {
-    const label = `${entry.count} ${entry.key}`;
-    ctx.font = 'bold 15px sans-serif';
-    const boxW = ctx.measureText(label).width + 26;
-    ctx.fillStyle = 'rgba(239,233,222,0.12)';
-    roundedRect(ctx, typeX, 470, boxW, 34, 17);
-    ctx.fill();
-    ctx.fillStyle = '#cfc7b9';
-    ctx.fillText(label, typeX + 13, 492);
-    typeX += boxW + 10;
+  const gap = 36;
+  const colW = (W - x * 2 - gap * (COLUMNS - 1)) / COLUMNS;
+  columns.forEach((rows, index) => {
+    const left = x + index * (colW + gap);
+    let y = HEAD_H;
+    for (const row of rows) {
+      y += heightOf(row);
+      if (!row.count) {
+        ctx.fillStyle = RUBRIC;
+        ctx.font = `600 21px ${DISPLAY}`;
+        ctx.fillText(row.text, left, y - 12);
+        ctx.fillStyle = LINE;
+        ctx.fillRect(left, y - 3, colW, 1.5);
+        continue;
+      }
+      const cost = row.cost ?? [];
+      ctx.fillStyle = GILT;
+      ctx.font = `700 21px ${BOOK}`;
+      ctx.fillText(String(row.count), left, y - 7);
+      ctx.fillStyle = INK;
+      ctx.font = `500 21px ${BOOK}`;
+      ctx.fillText(shorten(ctx, row.text, colW - 34 - cost.length * 22 - 8), left + 34, y - 7);
+      drawSymbols(cost, left + colW + 3, y - 24, 19);
+    }
   });
 
-  // Footer
-  ctx.fillStyle = '#5e564b';
-  ctx.font = '15px sans-serif';
-  ctx.fillText(`${i18n.t('common.generatedBy')} ${i18n.t('common.appTitle')}`, x, H - 40);
+  ctx.fillStyle = SOFT_INK;
+  ctx.font = `400 17px ${SANS}`;
+  ctx.fillText(`${i18n.t('common.generatedBy')} ${i18n.t('common.appTitle')}`, x, H - 44);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Failed to render deck image'))), 'image/png');
