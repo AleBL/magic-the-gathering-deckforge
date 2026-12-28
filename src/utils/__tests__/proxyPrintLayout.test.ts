@@ -9,6 +9,7 @@ import {
   chunkFaces,
   PrintableFace,
   realSizeColumns,
+  realSizeGapMm,
   realSizeRows,
   scaledRows,
   selectCardsForPrint
@@ -25,6 +26,17 @@ describe('realSizeColumns', () => {
 
   it('never reports fewer than one column, however narrow the page', () => {
     expect(realSizeColumns('a5', 'portrait')).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('realSizeGapMm', () => {
+  it('keeps the gap asked for where the paper has room', () => {
+    expect(realSizeGapMm('legal', 'landscape', 'small')).toBe(2.5);
+  });
+
+  it('narrows a wide gap to what is left on the paper, so the outer cards stay printable', () => {
+    expect(realSizeGapMm('a4', 'portrait', 'large')).toBe(5.5);
+    expect(realSizeGapMm('letter', 'portrait', 'large')).toBe(2.5);
   });
 });
 
