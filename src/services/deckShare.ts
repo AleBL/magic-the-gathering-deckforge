@@ -2,7 +2,7 @@ import { logger } from '../utils/logger';
 import { Card } from '../types/Card';
 import { Deck, DeckFormat } from '../types/Deck';
 import { DeckFormatType, DeckZone } from '../types/enums';
-import { ParseResult } from './deckImportService';
+import { MAX_LINE_COPIES, ParseResult } from './deckImportService';
 
 // Sharing without a backend: only each card's identity travels, base64url-encoded so it
 // survives a URL query param or a `.deck` file, and the importer resolves the names back
@@ -117,7 +117,7 @@ export function decodeShareString(encoded: string): DecodedShareDeck | null {
 
     const entries = parsed.c
       .filter((entry): entry is ShareEntry => !!entry && typeof entry.n === 'string')
-      .map((entry) => ({ ...entry, q: Math.max(1, Math.floor(Number(entry.q) || 1)) }));
+      .map((entry) => ({ ...entry, q: Math.min(MAX_LINE_COPIES, Math.max(1, Math.floor(Number(entry.q) || 1))) }));
 
     return {
       name: parsed.n || '',

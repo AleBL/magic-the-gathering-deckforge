@@ -78,6 +78,13 @@ describe('parseDeckJson', () => {
 });
 
 describe('parseDeckText', () => {
+  it('reads a number too large for a deck as part of the name', () => {
+    expect(parseDeckText('1996 World Champion\n1 1996 World Champion')).toEqual([
+      expect.objectContaining({ name: '1996 World Champion', quantity: 1 }),
+      expect.objectContaining({ name: '1996 World Champion', quantity: 1 })
+    ]);
+  });
+
   it('ignores Arena section headers instead of treating them as cards', () => {
     const text = ['Comandante', '1 Codie, Códice Vocífero (STX) 253', '', 'Deck', '1 Remorso Agonizante (STA) 24'].join(
       '\n'

@@ -98,6 +98,9 @@ const SECTION_HEADERS = new Map<string, Section | null>([
   ['about', null]
 ]);
 
+/** Above this a line's number is part of the card's name ("1996 World Champion"), or a slip. */
+export const MAX_LINE_COPIES = 999;
+
 const normalizeHeader = (value: string): string => plainText(value.replace(/:$/, ''));
 
 /** The format a list says by itself: one with a commander is a Commander deck. */
@@ -128,7 +131,8 @@ export const parseDeckText = (text: string): ParseResult[] => {
     const isSideboardLine = /^SB:\s*/i.test(line);
     line = line.replace(/^SB:\s*/i, '');
 
-    const match = line.match(/^(\d+)[xX]?\s+(.+)$/) || line.match(/^([xX]\d+)\s+(.+)$/);
+    const counted = line.match(/^(\d+)[xX]?\s+(.+)$/) || line.match(/^[xX](\d+)\s+(.+)$/);
+    const match = counted && Number(counted[1]) <= MAX_LINE_COPIES ? counted : null;
     let qty = 1;
     let cardName = line;
 
@@ -141,7 +145,7 @@ export const parseDeckText = (text: string): ParseResult[] => {
     if (section === null) continue;
 
     if (match) {
-      qty = parseInt(match[1].replace(/[xX]/g, ''), 10) || 1;
+      qty = Number(match[1]) || 1;
       cardName = match[2].trim();
     }
 
