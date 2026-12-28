@@ -12,7 +12,7 @@ import { CardPrintCaption } from './CardPrintCaption';
 import { EnglishPrices } from '../../services/printingPrices';
 
 /** Where the pointer rests on a card, for a preview beside it; `null` when it leaves. */
-export type CardHoverHandler = (hover: { card: Card; x: number; y: number } | null) => void;
+export type CardHoverHandler = (hover: { card: Card; x: number; y: number; over?: DOMRect } | null) => void;
 
 interface CardGridProps {
   cards: Card[];

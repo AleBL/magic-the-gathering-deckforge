@@ -236,11 +236,15 @@ export function PlaytestBattlefield() {
     handleReturnToHand,
     handleSendToGraveyard,
     handleSendToExile,
+    contextMenu,
     setContextMenu
   } = usePlaytestContext();
 
   const hoverZoomRef = useRef<CardHoverHandler | null>(null);
-  const zoom = useCallback<CardHoverHandler>((hover) => hoverZoomRef.current?.(hover), []);
+  const isMenuOpen = useRef(false);
+  isMenuOpen.current = contextMenu !== null;
+  const zoom = useCallback<CardHoverHandler>((hover) => hoverZoomRef.current?.(isMenuOpen.current ? null : hover), []);
+  // The large card opened over the menu it was called from.
 
   // As a player lays them: spells above, lands in a row of their own nearer the hand.
   const isLand = ({ card }: PlaytestCard) => /\bLand\b/.test((card.type_line ?? '').split('//')[0]);
@@ -259,6 +263,7 @@ export function PlaytestBattlefield() {
   const handleContextMenu = (e: React.MouseEvent, playtestId: string) => {
     e.preventDefault();
     e.stopPropagation();
+    zoom(null);
     const y = clampMenuYToViewport(e.clientY, 250, PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX);
     setContextMenu({ playtestId, x: e.clientX, y, zone: 'battlefield' });
   };

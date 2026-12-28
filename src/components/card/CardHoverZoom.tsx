@@ -38,5 +38,5 @@ export function CardHoverZoom({ handlerRef }: CardHoverZoomProps) {
   }, [cardId]);
 
   if (!hover || restedId !== hover.card.id) return null;
-  return <DeckFloatingPreview card={hover.card} mousePos={{ x: hover.x, y: hover.y }} />;
+  return <DeckFloatingPreview card={hover.card} mousePos={{ x: hover.x, y: hover.y }} over={hover.over} />;
 }

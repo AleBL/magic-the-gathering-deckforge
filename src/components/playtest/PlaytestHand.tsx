@@ -173,13 +173,16 @@ export function PlaytestHand() {
   // card's text cannot be read at its size, and reading it meant playing or opening it.
   const hoverZoomRef = useRef<CardHoverHandler | null>(null);
   const zoomOn = (card: Card) => (event: React.PointerEvent) => {
-    if (event.pointerType === 'mouse') hoverZoomRef.current?.({ card, x: event.clientX, y: event.clientY });
+    if (event.pointerType !== 'mouse') return;
+    const over = event.currentTarget.getBoundingClientRect();
+    hoverZoomRef.current?.({ card, x: event.clientX, y: event.clientY, over });
   };
   const zoomOff = () => hoverZoomRef.current?.(null);
 
   const handleContextMenu = (e: React.MouseEvent, playtestId: string) => {
     e.preventDefault();
     e.stopPropagation();
+    zoomOff();
     const y = clampMenuYToViewport(e.clientY, 220, PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX);
     setContextMenu({ playtestId, x: e.clientX, y, zone: 'hand' });
   };
