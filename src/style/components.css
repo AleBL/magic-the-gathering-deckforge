@@ -360,6 +360,11 @@
   @apply inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 text-fg-muted hover:text-fg p-1.5 rounded-lg hover:bg-surface-2 transition-colors;
 }
 
+/* Inside its edge: the corner of a window that scrolls cut the ring. */
+.modal-close-btn:focus-visible {
+  outline-offset: -2px;
+}
+
 .modal-body {
   @apply p-6 overflow-y-auto space-y-6 max-h-[70vh];
 }
@@ -1688,7 +1693,7 @@ body {
 }
 
 .panel-header[data-compact] .deck-header-id {
-  @apply flex flex-wrap items-center gap-x-4 gap-y-1;
+  @apply flex flex-wrap items-baseline gap-x-4 gap-y-1;
 }
 
 .panel-header[data-compact] .deck-title-line {
@@ -2276,7 +2281,7 @@ html[data-travel='leaf-previous']:has(.binder-leaf:only-child)::view-transition-
 .sample-hand {
   @apply grid gap-3.5;
   /* Two rows that fit the window under the deck's header, so the hand is judged at one look. */
-  --hand-card: clamp(8.5rem, (100dvh - 25rem) * 0.35, 16rem);
+  --hand-card: clamp(8.5rem, (100dvh - 26.5rem) * 0.35, 16rem);
   grid-template-columns: repeat(var(--hand-cols, 4), minmax(0, var(--hand-card)));
 }
 
