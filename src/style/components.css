@@ -1246,7 +1246,7 @@ body {
 }
 
 .deck-curve-strip-facts > div {
-  @apply flex items-baseline justify-between gap-2 whitespace-nowrap;
+  @apply flex items-baseline justify-between gap-2;
 }
 
 .deck-curve-strip-facts dt {
@@ -1255,7 +1255,7 @@ body {
 
 .deck-curve-strip-facts dd {
   /* The text face: at this size the display face's comma read as a point. */
-  @apply font-sans text-base leading-tight font-semibold text-gilt;
+  @apply font-sans text-base leading-tight font-semibold whitespace-nowrap text-gilt;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -1850,14 +1850,16 @@ body {
   @apply block min-h-[24rem] w-full max-w-[75ch] resize-y rounded-lg border border-line-strong bg-surface-1 px-5 py-4 font-book text-[length:calc(18px*var(--text-k,1))] leading-relaxed text-fg outline-none placeholder:text-fg-muted focus-visible:ring-2 focus-visible:ring-focus;
 }
 
-/* The playtest's piles on a phone: three buttons on one line, and the table gets their height. */
+/* The playtest's piles on a phone: three buttons on one line, and the table gets their height. No
+   button is narrower than its words: they wrap once the pictures have given way. */
 @media (max-width: 639px) {
   .playtest-piles {
-    @apply gap-2 border-0 p-0;
+    @apply flex-wrap gap-2 border-0 p-0 text-sm;
+    container-type: inline-size;
   }
 
   .playtest-pile {
-    @apply aspect-auto h-12 w-auto min-w-0 flex-auto flex-row gap-1 rounded-lg border border-solid border-line-strong bg-surface-1 px-1.5;
+    @apply aspect-auto h-12 w-auto min-w-max flex-auto flex-row gap-1 rounded-lg border border-solid border-line-strong bg-surface-1 px-1;
   }
 
   .playtest-pile-card {
@@ -1865,7 +1867,7 @@ body {
   }
 
   .playtest-pile-label {
-    @apply static min-w-0 flex-row gap-1.5 bg-transparent p-0 text-sm font-medium text-fg shadow-none backdrop-blur-none;
+    @apply static min-w-max flex-row gap-1.5 bg-transparent p-0 text-sm font-medium text-fg shadow-none backdrop-blur-none;
   }
 
   .playtest-pile span {
@@ -1885,6 +1887,13 @@ body {
     @apply static h-auto w-auto border-0 bg-transparent text-base text-gilt shadow-none;
     font-family: var(--font-display);
     font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* In em, so the reader's text size counts as much as the screen's width. */
+  @container (max-width: 20em) {
+    .playtest-pile > :is(svg, .playtest-pile-card) {
+      display: none;
+    }
   }
 }
 

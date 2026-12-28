@@ -486,3 +486,67 @@ test('the pinned phone editor header leaves the zone tabs in view, and names kee
   const tabs = (await appPage.getByRole('tab', { name: /^Main deck/ }).boundingBox())!;
   expect(headerBox.y + headerBox.height).toBeLessThanOrEqual(tabs.y + 1);
 });
+
+// Long words and the reader's larger text ran over the count beside them, or out of the page.
+for (const { width, text } of [
+  { width: 320, text: 'md' },
+  { width: 390, text: 'xl' }
+]) {
+  test(`the phone's piles and figures hold their words at ${width}px, text ${text}`, async ({ appPage }) => {
+    await appPage.addInitScript((size) => {
+      window.localStorage.setItem('deckforge_language', 'pt');
+      window.localStorage.setItem('deckforge_text_size', size);
+    }, text);
+    await appPage.setViewportSize({ width, height: 844 });
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'Meus Decks' }).click();
+    await seedDecks(
+      appPage,
+      ['Burn'],
+      Array.from({ length: 60 }, (_, index) => stubCard({ id: `bolt-${index}` }))
+    );
+    await appPage.reload();
+    await appPage.getByRole('button', { name: /Burn/ }).first().click();
+    await appPage.getByRole('button', { name: 'Playtest' }).first().click();
+    const table = appPage.getByRole('dialog', { name: /playtest/i });
+    await table.getByRole('button', { name: 'Ficar com a mão' }).click();
+    // An instant resolves into the graveyard, so that pile shows a count too.
+    await table.locator('.playtest-hand-card-size').first().click();
+    await expect(table.locator('.playtest-pile-count')).toHaveCount(2);
+
+    const crowded = await table.locator('.playtest-pile').evaluateAll((piles) =>
+      piles.flatMap((pile) => {
+        const words = [...pile.querySelectorAll('span')].at(-1)!;
+        const range = document.createRange();
+        range.selectNodeContents(words);
+        const end = range.getBoundingClientRect().right;
+        const next = pile.querySelector('.playtest-pile-count') ?? pile;
+        const limit = next === pile ? pile.getBoundingClientRect().right : next.getBoundingClientRect().left;
+        return end > limit ? [`${words.textContent}: ${Math.round(end - limit)}px`] : [];
+      })
+    );
+    expect(crowded, 'words over the count, or past their button').toEqual([]);
+  });
+}
+
+test('the editor figures stay in the page at the largest text', async ({ appPage }) => {
+  await appPage.addInitScript(() => {
+    window.localStorage.setItem('deckforge_language', 'pt');
+    window.localStorage.setItem('deckforge_text_size', 'xl');
+  });
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'Meus Decks' }).click();
+  await seedDecks(appPage, ['Burn'], [stubCard()]);
+  await appPage.reload();
+  await appPage.getByRole('button', { name: /Burn/ }).first().click();
+  await appPage.getByRole('button', { name: 'Editar', exact: true }).first().click();
+  await appPage.getByRole('button', { name: 'Deck', exact: true }).click();
+  const strip = appPage.locator('.deck-curve-strip');
+  await expect(strip).toBeVisible();
+  const past = await strip.evaluate((page) => {
+    const edge = page.getBoundingClientRect().right;
+    return Math.max(...[...page.querySelectorAll('dd')].map((figure) => figure.getBoundingClientRect().right - edge));
+  });
+  expect(past).toBeLessThanOrEqual(0);
+});
