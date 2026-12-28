@@ -79,3 +79,23 @@ test('a version saved with a name is listed by it, and an unchanged deck is not 
   await dialog.getByRole('button', { name: 'Save a version' }).click();
   await expect(dialog.getByRole('status')).toHaveText('No changes since the last version');
 });
+
+test('the notes buttons mark the words chosen, and undo takes the marks back', async ({ appPage }) => {
+  await editDeckWithNotes(appPage);
+  await appPage.getByRole('button', { name: 'Done' }).first().click();
+  await appPage.getByRole('tab', { name: 'Notes' }).click();
+  const page = appPage.locator('.deck-notes-page');
+  await page.evaluate((field: HTMLTextAreaElement) => {
+    field.focus();
+    field.setSelectionRange(5, 14);
+  });
+
+  await appPage.getByRole('button', { name: 'Bold' }).click();
+  await expect(page).toHaveValue('Keep **one-drops** against control');
+  await appPage.getByRole('button', { name: 'List', exact: true }).click();
+  await expect(page).toHaveValue('- Keep **one-drops** against control');
+
+  await appPage.keyboard.press('ControlOrMeta+z');
+  await appPage.keyboard.press('ControlOrMeta+z');
+  await expect(page).toHaveValue(NOTES);
+});

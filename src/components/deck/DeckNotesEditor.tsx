@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useRef, useState, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LuBold, LuHeading, LuItalic, LuList } from 'react-icons/lu';
 import { SegmentedControl } from '../ui/SegmentedControl';
+
+/** What each button writes: marks round the words chosen, or a sign at the start of their lines. */
+const MARKS = [
+  { id: 'bold', icon: LuBold, around: '**' },
+  { id: 'italic', icon: LuItalic, around: '*' },
+  { id: 'title', icon: LuHeading, before: '# ' },
+  { id: 'list', icon: LuList, before: '- ' }
+] as const;
+type Mark = (typeof MARKS)[number];
 
 interface DeckNotesEditorProps {
   initialNotes: string;
@@ -119,11 +129,55 @@ function DeckNotesEditor({ initialNotes, onSave, saveDelay = 0 }: DeckNotesEdito
     if (saveDelay === 0) flush();
   };
 
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const applyMark = (mark: Mark) => {
+    const field = fieldRef.current;
+    if (!field) return;
+    let start = field.selectionStart;
+    const end = field.selectionEnd;
+    let marked: string;
+    if ('before' in mark) {
+      start = field.value.lastIndexOf('\n', start - 1) + 1;
+      const lines = field.value.slice(start, end).split('\n');
+      const isMarked = lines.every((line) => line.startsWith(mark.before));
+      marked = lines.map((line) => (isMarked ? line.slice(mark.before.length) : mark.before + line)).join('\n');
+    } else {
+      marked = mark.around + field.value.slice(start, end) + mark.around;
+    }
+    field.focus();
+    field.setSelectionRange(start, end);
+    // Deprecated with no replacement: the only way to write in a field and keep its own undo.
+    document.execCommand('insertText', false, marked);
+    if ('around' in mark && start === end)
+      field.setSelectionRange(start + mark.around.length, start + mark.around.length);
+  };
+
   const showsText = isReading && notes.trim() !== '';
   return (
     <section className="deck-notes" aria-label={t('strategy.strategyGuide')}>
       <div className="deck-notes-bar">
-        <p>{t('strategy.notesHint')}</p>
+        {showsText ? (
+          <p>{t('strategy.notesSaved')}</p>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div role="toolbar" aria-label={t('strategy.notesFormat')} className="notes-toolbar">
+              {MARKS.map((mark) => (
+                <button
+                  key={mark.id}
+                  type="button"
+                  title={t(`strategy.notesMark.${mark.id}`)}
+                  aria-label={t(`strategy.notesMark.${mark.id}`)}
+                  // The press would take the focus from the field, and the words chosen with it.
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => applyMark(mark)}
+                >
+                  <mark.icon aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+            <p>{t('strategy.notesSaved')}</p>
+          </div>
+        )}
         {notes.trim() ? (
           <SegmentedControl
             ariaLabel={t('common.viewMode')}
@@ -140,6 +194,7 @@ function DeckNotesEditor({ initialNotes, onSave, saveDelay = 0 }: DeckNotesEdito
         <div className="deck-notes-page">{parseMarkdownToJSX(notes)}</div>
       ) : (
         <textarea
+          ref={fieldRef}
           value={notes}
           onChange={(event) => change(event.target.value)}
           // Before the click that moved the focus acts: Edit copies the notes into the editor.
