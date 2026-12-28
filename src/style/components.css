@@ -806,10 +806,15 @@ body {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* A search result's printing and price, between the card and its Add: set and rarity muted on
-   the left, the price in gilt on the right. */
+/* A search result's printing and price, between the card and its Add: the rarity's gem, the set
+   and the rarity on the left, the price in gilt on the right. */
 .card-print-caption {
-  @apply mt-1.5 flex items-baseline justify-between gap-2 px-0.5 text-[length:calc(14px*var(--text-k,1))] leading-tight;
+  @apply mt-1.5 flex items-baseline justify-between gap-1 px-0.5 text-[length:calc(14px*var(--text-k,1))] leading-tight;
+  container-type: inline-size;
+}
+
+.card-print-caption .rarity-gem {
+  @apply mr-1.5 inline-block size-2 align-[0.08em];
 }
 
 .card-print-caption-set {
@@ -3143,6 +3148,21 @@ html[data-visual-effects='off'] .life-starts {
 .rarity-gem {
   @apply h-3.5 w-3.5 shrink-0 rotate-45 rounded-[2px];
   background: var(--rarity);
+}
+
+/* In a narrow column the gem says the rarity alone, and "no price" gives the set's code its room. */
+@container (max-width: 9.5rem) {
+  .card-print-caption-rarity {
+    @apply sr-only;
+  }
+
+  .card-print-caption-price[data-none] {
+    @apply text-xs;
+  }
+
+  .card-print-caption .rarity-gem {
+    @apply mr-1;
+  }
 }
 
 .rarity-row-count {

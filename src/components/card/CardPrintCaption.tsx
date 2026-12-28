@@ -47,9 +47,13 @@ export function CardPrintCaption({ card, englishPrices, showLanguage = false }: 
           className="card-print-caption-set"
           title={`${card.set_name ?? card.set?.toUpperCase()} · ${t(`search.${card.rarity}`, { defaultValue: card.rarity })}`}
         >
+          <span className="rarity-gem" data-rarity={card.rarity} aria-hidden="true" />
           {card.set?.toUpperCase()}
-          {showLanguage && card.lang && card.lang !== 'en' ? ` ${card.lang.toUpperCase()}` : ''} ·{' '}
-          {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
+          {showLanguage && card.lang && card.lang !== 'en' ? ` ${card.lang.toUpperCase()}` : ''}
+          <span className="card-print-caption-rarity">
+            {' '}
+            {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
+          </span>
         </span>
         {price ? (
           <span className="card-print-caption-price" data-none={!raw || undefined} title={priceTitle}>
