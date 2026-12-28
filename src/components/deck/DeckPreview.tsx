@@ -60,7 +60,6 @@ interface DeckPreviewProps {
   onRemoveFromDeck: (card: Card) => void;
   onToggleCommander: (card: Card) => void;
   activeFormat?: DeckFormat;
-  showToast: (text: string) => void;
   onCardSizeChange?: (size: CardSize) => void;
   onSaveNotesDirectly?: (deckId: string, notes: string) => void;
   onApplySuggestedLands?: (landCounts: Record<string, number>) => void;
@@ -125,7 +124,6 @@ function DeckPreview({
   onRemoveFromDeck,
   onToggleCommander,
   activeFormat,
-  showToast,
   onCardSizeChange,
   onSaveNotesDirectly,
   onApplySuggestedLands,
@@ -390,7 +388,6 @@ function DeckPreview({
             />
             <DeckActionBar
               cards={activeCards}
-              showToast={showToast}
               onPlaytest={handleOpenPlaytest}
               onPrintProxies={handleOpenProxyPrint}
               onOpenHistory={onOpenHistory}

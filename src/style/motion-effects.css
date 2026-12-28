@@ -1078,3 +1078,8 @@ html[data-visual-effects='off'] .arrival-ring {
 html[data-visual-effects='off'] :is(.deck-ready p, .deck-ready-seal) {
   animation: none;
 }
+
+/* The seal on "Copied" in the export window. */
+html:not([data-visual-effects='off']) .export-action[data-copied] svg {
+  animation: sealPress 320ms var(--ease-out);
+}

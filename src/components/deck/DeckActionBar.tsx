@@ -1,11 +1,9 @@
 import { ReactNode, RefObject, useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuChevronLeft, LuChevronRight, LuEllipsis, LuLink, LuPlus } from 'react-icons/lu';
+import { LuChevronDown, LuChevronLeft, LuChevronRight, LuEllipsis, LuPlus } from 'react-icons/lu';
 import {
-  CopyIcon,
   CopyPlusIcon,
   D20Icon,
-  DownloadIcon,
   ExportIcon,
   GearIcon,
   PanelCloseIcon,
@@ -22,9 +20,6 @@ import {
 } from '../icons';
 import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
-import { DeckFormatType } from '../../types/enums';
-import { downloadAsJson } from '../../services/fileDownload';
-import { buildShareUrl } from '../../services/deckShare';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
@@ -49,7 +44,7 @@ interface DeckAction {
 interface DeckMoreMenuPanelProps {
   className: string;
   item: (onClick: () => void) => () => void;
-  exportItems: ReactNode;
+  exportItem: ReactNode;
   printItem: ReactNode;
   deckActions: DeckAction[];
   onOpenDisplaySettings: () => void;
@@ -60,13 +55,13 @@ interface DeckMoreMenuPanelProps {
 
 /**
  * The deck's More menu, in pages like the profile menu: the first holds what is used most
- * (the view, Export ›, print, the history, Manage ›, the contents page, Delete), and Export and
- * Manage open their own page with a way back. Seventeen items in one column had no order.
+ * (the view, export, print, the history, Manage ›, the contents page, Delete), and Manage opens its
+ * own page with a way back. Seventeen items in one column had no order.
  */
 function DeckMoreMenuPanel({
   className,
   item,
-  exportItems,
+  exportItem,
   printItem,
   deckActions,
   onOpenDisplaySettings,
@@ -75,7 +70,7 @@ function DeckMoreMenuPanel({
   isDeckListShown
 }: DeckMoreMenuPanelProps) {
   const { t } = useTranslation();
-  const [page, setPage] = useState<'main' | 'export' | 'manage'>('main');
+  const [page, setPage] = useState<'main' | 'manage'>('main');
   const panelRef = useRef<HTMLDivElement>(null);
 
   // A new page takes the focus to its first item, so the keyboard does not stay on a button
@@ -114,16 +109,6 @@ function DeckMoreMenuPanel({
     </button>
   );
 
-  if (page === 'export') {
-    return (
-      <div ref={panelRef} className={className} role="menu" aria-label={t('deck.export')}>
-        {back(t('deck.export'))}
-        <div className="my-1 h-px bg-line" role="separator" />
-        {exportItems}
-      </div>
-    );
-  }
-
   if (page === 'manage') {
     return (
       <div ref={panelRef} className={className} role="menu" aria-label={t('deck.manageDeck')}>
@@ -140,19 +125,7 @@ function DeckMoreMenuPanel({
         <SlidersIcon className="text-fg-muted shrink-0" />
         {t('common.viewMode')}
       </button>
-      {exportItems ? (
-        <button
-          type="button"
-          role="menuitem"
-          aria-haspopup="menu"
-          onClick={() => setPage('export')}
-          className={MENU_ITEM}
-        >
-          <ExportIcon className="text-fg-muted shrink-0" />
-          <span className="flex-1">{t('deck.export')}</span>
-          <LuChevronRight className="shrink-0 text-fg-muted" />
-        </button>
-      ) : null}
+      {exportItem}
       {printItem}
       {onOpenHistory ? (
         <button type="button" role="menuitem" onClick={item(onOpenHistory)} className={MENU_ITEM}>
@@ -213,7 +186,6 @@ function ActionTooltip({ label }: { label: string }) {
 interface DeckActionBarProps {
   cards: Card[];
   selectedDeck?: Deck | null;
-  showToast: (text: string) => void;
   onPlaytest: () => void;
   onPrintProxies?: () => void;
   /** Mostrado apenas quando há deck selecionado */
@@ -232,7 +204,6 @@ interface DeckActionBarProps {
 function DeckActionBar({
   cards,
   selectedDeck,
-  showToast,
   onPlaytest,
   onPrintProxies,
   onLoadDeckToEdit,
@@ -259,81 +230,6 @@ function DeckActionBar({
     };
   }, []);
 
-  const handleCopyDeckList = () => {
-    if (cards.length === 0) return;
-    const counts: Record<string, { count: number; card: Card }> = {};
-    cards.forEach((c) => {
-      const key = `${c.name}|${c.set}|${c.collector_number}`;
-      if (counts[key]) counts[key].count += 1;
-      else counts[key] = { count: 1, card: c };
-    });
-    const listStr = Object.values(counts)
-      .map(({ count, card }) => {
-        const setCode = card.set ? card.set.toUpperCase() : '';
-        const collNum = card.collector_number || '';
-        return `${count} ${card.name}${setCode ? ` (${setCode})` : ''}${collNum ? ` ${collNum}` : ''}`;
-      })
-      .join('\n');
-    navigator.clipboard.writeText(listStr).then(() => showToast(t('deck.listCopied')));
-  };
-
-  const handleCopyArenaFormat = () => {
-    if (cards.length === 0) return;
-    const counts: Record<string, { count: number; card: Card }> = {};
-    cards.forEach((c) => {
-      const key = `${c.name}|${c.set}|${c.collector_number}`;
-      if (counts[key]) counts[key].count += 1;
-      else counts[key] = { count: 1, card: c };
-    });
-    const arenaStr = Object.values(counts)
-      .map(({ count, card }) => {
-        const setCode = card.set ? card.set.toUpperCase() : 'SET';
-        const collNum = card.collector_number || '1';
-        return `${count} ${card.name} (${setCode}) ${collNum}`;
-      })
-      .join('\n');
-    navigator.clipboard.writeText(arenaStr).then(() => showToast(t('strategy.exportArenaCopied')));
-  };
-
-  const handleCopyShareLink = () => {
-    if (cards.length === 0) return;
-    const deck: Deck = selectedDeck ?? {
-      id: '',
-      name: t('deck.unnamedDeck'),
-      format: DeckFormatType.FREEFORM,
-      cards,
-      createdAt: new Date().toISOString()
-    };
-    navigator.clipboard.writeText(buildShareUrl(deck)).then(() => showToast(t('export.linkCopied')));
-  };
-
-  const handleDownloadDecFile = () => {
-    if (cards.length === 0) return;
-    const counts: Record<string, { count: number; card: Card }> = {};
-    cards.forEach((c) => {
-      const key = `${c.name}|${c.set}|${c.collector_number}`;
-      if (counts[key]) counts[key].count += 1;
-      else counts[key] = { count: 1, card: c };
-    });
-    const decContent = Object.values(counts)
-      .map(({ count, card }) => {
-        const setCode = card.set ? card.set.toUpperCase() : '';
-        const collNum = card.collector_number || '';
-        return `${count} ${card.name}${setCode ? ` (${setCode})` : ''}${collNum ? ` ${collNum}` : ''}`;
-      })
-      .join('\r\n');
-    const blob = new Blob([decContent], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${selectedDeck?.name || 'deck'}.dec`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    showToast(t('deck.deckExported'));
-  };
-
   const closeMenu = () => setShowExportMenu(false);
   const item = (onClick: () => void) => () => {
     closeMenu();
@@ -353,35 +249,16 @@ function DeckActionBar({
         { key: 'delete-selected-deck', icon: TrashIcon, label: t('deck.delete'), danger: true }
       ];
 
-  // The ways out of the app for this list.
-  const exportItems = (
-    <>
-      <button type="button" role="menuitem" onClick={item(handleCopyShareLink)} className={MENU_ITEM}>
-        <LuLink className="text-fg-muted shrink-0" />
-        {t('export.copyLink')}
-      </button>
-      <button type="button" role="menuitem" onClick={item(handleDownloadDecFile)} className={MENU_ITEM}>
-        <DownloadIcon className="text-fg-muted shrink-0" />
-        {t('strategy.downloadDec')}
-      </button>
-      <button
-        type="button"
-        role="menuitem"
-        onClick={item(() => downloadAsJson(selectedDeck || { cards }, `${selectedDeck?.name || 'deck'}.json`))}
-        className={MENU_ITEM}
-      >
-        <DownloadIcon className="text-fg-muted shrink-0" />
-        {t('export.downloadJson')}
-      </button>
-      <button type="button" role="menuitem" onClick={item(handleCopyArenaFormat)} className={MENU_ITEM}>
-        <ScrollIcon className="text-fg-muted shrink-0" />
-        {t('strategy.exportArena')}
-      </button>
-      <button type="button" role="menuitem" onClick={item(handleCopyDeckList)} className={MENU_ITEM}>
-        <CopyIcon className="text-fg-muted shrink-0" />
-        {t('deck.copyList')}
-      </button>
-    </>
+  const exportItem = (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={item(() => dispatchPendingAction('export-deck'))}
+      className={MENU_ITEM}
+    >
+      <ExportIcon className="text-fg-muted shrink-0" />
+      {t('deck.export')}
+    </button>
   );
 
   const printItem = onPrintProxies ? (
@@ -457,7 +334,7 @@ function DeckActionBar({
           <DeckMoreMenuPanel
             className={menuPanel}
             item={item}
-            exportItems={cards.length > 0 ? exportItems : null}
+            exportItem={cards.length > 0 ? exportItem : null}
             printItem={cards.length > 0 ? printItem : null}
             deckActions={deckActions}
             onOpenDisplaySettings={onOpenDisplaySettings}

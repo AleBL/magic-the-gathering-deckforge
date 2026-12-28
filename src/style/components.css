@@ -164,14 +164,101 @@
   @apply flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1 whitespace-nowrap;
 }
 
-/* ─── Export dialog option rows ────────────────────────────────── */
+/* ─── The export window ────────────────────────────────────────── */
 
-.export-option {
-  @apply flex w-full items-center gap-3 rounded-xl border border-line bg-surface-1 p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent-soft active:scale-[0.99];
+.modal-container.export-window {
+  @apply grid gap-x-5 gap-y-4 overflow-hidden;
+  max-width: 46rem;
+  max-height: 90dvh;
+  grid-template: auto minmax(0, 1fr) / 11.5rem minmax(0, 1fr);
 }
 
-.export-option-icon {
-  @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-base;
+.export-window-head {
+  @apply col-span-full flex items-center justify-between gap-3;
+}
+
+.export-tabs {
+  @apply flex flex-col gap-1 border-r border-line pr-4;
+}
+
+.export-tab {
+  @apply flex min-h-10 items-center gap-2.5 whitespace-nowrap rounded-lg border border-transparent px-3 text-left text-sm font-medium text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg;
+}
+
+.export-tab svg {
+  @apply shrink-0 text-gilt;
+}
+
+.export-tab[aria-selected='true'] {
+  @apply border-select bg-select-soft font-semibold text-fg;
+}
+
+.export-panel {
+  @apply flex min-h-0 min-w-0 flex-col gap-3;
+}
+
+.export-preview {
+  @apply block min-h-0 w-full flex-1 resize-none whitespace-pre rounded-lg border border-line-strong bg-surface-0 px-4 py-3 text-sm leading-relaxed text-fg outline-none focus-visible:ring-2 focus-visible:ring-focus;
+  font-variant-numeric: lining-nums tabular-nums;
+  height: 20rem;
+}
+
+.export-preview[data-wraps] {
+  @apply whitespace-pre-wrap break-all;
+}
+
+.export-preview-picture {
+  @apply flex items-center justify-center overflow-auto p-3;
+}
+
+.export-preview-picture img {
+  @apply max-h-full max-w-full rounded-md;
+}
+
+.export-file {
+  @apply flex flex-col items-center gap-3 break-all text-center text-base font-semibold text-fg;
+}
+
+.export-file svg {
+  @apply text-5xl text-gilt;
+}
+
+.export-foot {
+  @apply flex flex-wrap items-center justify-between gap-3;
+}
+
+.export-action {
+  @apply ml-auto min-w-44 justify-center transition-colors;
+}
+
+.export-action[data-copied] {
+  @apply bg-success text-on-primary;
+}
+
+@media (max-width: 639px) {
+  .modal-container.export-window {
+    grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .export-grabber {
+    @apply -mt-3.5 flex justify-center;
+  }
+
+  .export-tabs {
+    @apply -mx-1 flex-row flex-wrap gap-1.5 border-r-0 p-1;
+  }
+
+  .export-tab {
+    @apply min-h-11 flex-auto justify-center gap-1.5 border-line bg-surface-1 px-2.5;
+  }
+
+  .export-preview {
+    height: 14rem;
+  }
+
+  .export-action {
+    @apply w-full;
+  }
 }
 
 /* ─── Deck Box (Arena-style deck card) ─────────────────────────── */

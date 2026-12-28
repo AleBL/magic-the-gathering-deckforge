@@ -505,7 +505,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
       onRemoveFromDeck={handleRemoveFromDeckWithToast}
       onToggleCommander={handleToggleCommander}
       activeFormat={activeFormat}
-      showToast={showToast}
       onCardSizeChange={setCardSize}
       onSaveNotesDirectly={handleSaveDeckNotesDirectly}
       onApplySuggestedLands={handleApplySuggestedLands}

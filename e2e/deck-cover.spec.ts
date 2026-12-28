@@ -75,9 +75,10 @@ test('the image exported from the editor carries the chosen cover', async ({ app
 
   await appPage.getByRole('button', { name: 'Page actions' }).click();
   await appPage.getByRole('button', { name: 'Export', exact: true }).click();
+  await appPage.getByRole('tab', { name: 'Image' }).click();
   const [download] = await Promise.all([
     appPage.waitForEvent('download'),
-    appPage.getByRole('button', { name: /Image \(PNG\)/ }).click()
+    appPage.getByRole('button', { name: 'Download image' }).click()
   ]);
 
   const png = readFileSync(await download.path()).toString('base64');
