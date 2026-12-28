@@ -1,13 +1,14 @@
 import { Card } from '../types/Card';
-import { Deck } from '../types/Deck';
-import { DeckZone } from '../types/enums';
+import { Deck, DeckFormat } from '../types/Deck';
+import { DeckFormatType, DeckZone } from '../types/enums';
 import { ScryfallNotFoundIdentifier } from '../types/Scryfall';
-import { translateCards } from '../utils/translationHelper';
+import { localizePrintings, translateCards } from '../utils/translationHelper';
 import { newId } from '../utils/id';
 import { newDeckEntryId } from '../utils/deckEntry';
 import { readField, toCardList, toImportedDeck, toNotFoundIdentifiers } from '../utils/typeGuards';
 import { PacingOptions, RequestPacer, createPacer, fetchWithRateLimitRetry, pacedFetch } from './scryfallPacing';
 import { SCRYFALL_API, scryfallSearchUrl } from '../constants/urls';
+import { plainText } from '../utils/plainText';
 
 // Re-exported so the pacing primitives have one home while callers keep importing the
 // import service they already talk to.
@@ -66,65 +67,97 @@ export interface ParseResult {
   isCommander?: boolean;
 }
 
+type Section = Pick<ParseResult, 'zone' | 'isCommander'>;
+
 /**
- * Section labels emitted by MTG Arena / MTGO exports (any UI language). They
- * carry no quantity, so without this list they would be parsed as card names.
- * Entries must already be lowercase and accent-stripped — they are compared
- * against `normalizeHeader` output (e.g. "Compañero" arrives as "companero").
+ * Section labels emitted by MTG Arena / MTGO exports (any UI language), and where the cards
+ * under each go; null for the ones that list no cards. They carry no quantity, so without this
+ * list they would be parsed as card names. Entries must already be lowercase and accent-stripped:
+ * they are compared against `normalizeHeader` output (e.g. "Compañero" arrives as "companero").
  */
-const SECTION_HEADERS = new Set([
-  'deck',
-  'commander',
-  'comandante',
-  'mazo',
-  'sideboard',
-  'reserva',
-  'banquillo',
-  'companion',
-  'companheiro',
-  'companero',
-  'maybeboard',
-  'tokens',
-  'fichas',
-  'about'
+const MAIN_SECTION: Section = {};
+const COMMANDER_SECTION: Section = { isCommander: true };
+const SIDEBOARD_SECTION: Section = { zone: DeckZone.SIDEBOARD };
+// The companion starts the game in the sideboard, and Arena lists it there a second time.
+const COMPANION_SECTION: Section = { zone: DeckZone.SIDEBOARD };
+const SECTION_HEADERS = new Map<string, Section | null>([
+  ['deck', MAIN_SECTION],
+  ['mainboard', MAIN_SECTION],
+  ['mazo', MAIN_SECTION],
+  ['commander', COMMANDER_SECTION],
+  ['comandante', COMMANDER_SECTION],
+  ['sideboard', SIDEBOARD_SECTION],
+  ['reserva', SIDEBOARD_SECTION],
+  ['banquillo', SIDEBOARD_SECTION],
+  ['companion', COMPANION_SECTION],
+  ['companheiro', COMPANION_SECTION],
+  ['companero', COMPANION_SECTION],
+  ['maybeboard', { zone: DeckZone.MAYBEBOARD }],
+  ['tokens', null],
+  ['fichas', null],
+  ['about', null]
 ]);
 
-const normalizeHeader = (value: string): string =>
-  value
-    .replace(/:$/, '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase();
+/** Above this a line's number is part of the card's name ("1996 World Champion"), or a slip. */
+export const MAX_LINE_COPIES = 999;
+
+const normalizeHeader = (value: string): string => plainText(value.replace(/:$/, ''));
+
+/** The format a list says by itself: one with a commander is a Commander deck. */
+export const importedFormat = (cards: { isCommander?: boolean }[]): DeckFormat =>
+  cards.some((card) => card.isCommander) ? DeckFormatType.COMMANDER : DeckFormatType.FREEFORM;
+
+/**
+ * The format the deck keeps after the list is imported. A deck not saved yet starts as freeform,
+ * which is no choice of the user's: then the list decides.
+ */
+export const formatForImport = (
+  cards: { isCommander?: boolean }[],
+  deckId: string | null | undefined,
+  format: DeckFormat
+): DeckFormat => (deckId || format !== DeckFormatType.FREEFORM ? format : '') || importedFormat(cards);
 
 export const parseDeckText = (text: string): ParseResult[] => {
   const lines = text.split('\n');
   const parsedCards: ParseResult[] = [];
+  let section: Section | null = MAIN_SECTION;
+  let companion: ParseResult | undefined;
 
   for (let line of lines) {
     line = line.trim();
     if (!line || line.startsWith('//')) continue;
 
-    const match = line.match(/^(\d+)[xX]?\s+(.+)$/) || line.match(/^([xX]\d+)\s+(.+)$/);
+    // MTGO marks each sideboard line instead of heading a section.
+    const isSideboardLine = /^SB:\s*/i.test(line);
+    line = line.replace(/^SB:\s*/i, '');
+
+    const counted = line.match(/^(\d+)[xX]?\s+(.+)$/) || line.match(/^[xX](\d+)\s+(.+)$/);
+    const match = counted && Number(counted[1]) <= MAX_LINE_COPIES ? counted : null;
     let qty = 1;
     let cardName = line;
 
     // A line with no quantity that is a known section label is structure, not a card.
-    if (!match && SECTION_HEADERS.has(normalizeHeader(line))) continue;
+    const heading = match ? undefined : SECTION_HEADERS.get(normalizeHeader(line));
+    if (heading !== undefined) {
+      section = heading;
+      continue;
+    }
+    if (section === null) continue;
 
     if (match) {
-      qty = parseInt(match[1].replace(/[xX]/g, ''), 10) || 1;
+      qty = Number(match[1]) || 1;
       cardName = match[2].trim();
     }
 
-    // .dec exports tag copies with markers like *F* (foil) or *CM* (commander).
+    // Exports tag copies with markers like *F* (foil) or *CMDR* (commander).
+    const isMarkedCommander = /\*CM(?:DR)?\*\s*$/i.test(cardName);
     cardName = cardName.replace(/\s*\*[a-zA-Z0-9]+\*\s*$/, '').trim();
 
     let setCode: string | undefined;
     let collectorNumber: string | undefined;
 
-    // "(M10) 1", "[M10] 1" and "(PLST) WOC-166" are all in the wild.
-    const setMatch = cardName.match(/\s*[([]([A-Za-z0-9]{3,5})[)\]]\s*([A-Za-z0-9-]*)$/);
+    // "(M10) 1", "[M10] 1", "(PLST) WOC-166" and "(SLD) 1011★" are all in the wild.
+    const setMatch = cardName.match(/\s*[([]([A-Za-z0-9]{3,6})[)\]]\s*([A-Za-z0-9★†-]*)$/);
     if (setMatch) {
       setCode = setMatch[1].toLowerCase();
       if (setMatch[2]) collectorNumber = setMatch[2];
@@ -136,14 +169,25 @@ export const parseDeckText = (text: string): ParseResult[] => {
       }
     }
 
-    cardName = cardName.replace(/\s*[([][A-Za-z0-9]{3,5}[)\]]\s*[A-Za-z0-9-]*$/, '').trim();
+    cardName = cardName.replace(/\s*[([][A-Za-z0-9]{3,6}[)\]]\s*[A-Za-z0-9★†-]*$/, '').trim();
     cardName = cardName.replace(/\s+[A-Za-z0-9]{3,5}\s+\d+[a-zA-Z]?$/, '').trim();
 
     if (cardName) {
-      parsedCards.push({ name: cardName, quantity: qty, set: setCode, collector_number: collectorNumber });
+      parsedCards.push({
+        name: cardName,
+        quantity: qty,
+        set: setCode,
+        collector_number: collectorNumber,
+        ...(isSideboardLine ? SIDEBOARD_SECTION : isMarkedCommander ? COMMANDER_SECTION : section)
+      });
     }
+    if (cardName && section === COMPANION_SECTION) companion = parsedCards[parsedCards.length - 1];
   }
-  return parsedCards;
+
+  const isRepeated = parsedCards.some(
+    (entry) => entry !== companion && entry.zone === DeckZone.SIDEBOARD && entry.name === companion?.name
+  );
+  return isRepeated ? parsedCards.filter((entry) => entry !== companion) : parsedCards;
 };
 
 export interface ImportProgressData {
@@ -284,7 +328,8 @@ export const fetchCardsFromParsedList = async (
   // Whatever /cards/collection still could not resolve is usually a localized name.
   const resolvedNames = new Set<string>();
   for (const card of allResolvedCards) {
-    if (card.name) resolvedNames.add(card.name.toLowerCase());
+    // The front face too: most lists name a double-faced card by it alone.
+    if (card.name) resolvedNames.add(card.name.toLowerCase()).add(card.name.split(' // ')[0].toLowerCase());
     if (card.printed_name) resolvedNames.add(card.printed_name.toLowerCase());
   }
 
@@ -311,7 +356,14 @@ export const fetchCardsFromParsedList = async (
         message: t ? t('deck.translatingCards') : 'Traduzindo cartas...'
       });
     }
-    translatedCardsList = await translateCards(allResolvedCards, currentLang);
+    const asked = new Set(parsed.map((item) => `${item.set}|${item.collector_number}`.toLowerCase()));
+    const isAskedPrinting = (card: Card) => asked.has(`${card.set}|${card.collector_number}`.toLowerCase());
+    translatedCardsList = await localizePrintings(
+      allResolvedCards,
+      await translateCards(allResolvedCards, currentLang),
+      isAskedPrinting,
+      currentLang
+    );
   }
 
   const exactLookup = new Map<string, Card>();

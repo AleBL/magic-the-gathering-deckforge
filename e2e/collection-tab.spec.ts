@@ -1,4 +1,5 @@
 import { expect, test, stubCard, mockScryfall } from './fixtures';
+import { ownFromSheet, seedDecks } from './seed';
 
 /** The totals strip used to print the owned value on both tabs; these pin the two apart. */
 test.describe('collection tab', () => {
@@ -9,16 +10,13 @@ test.describe('collection tab', () => {
     ]);
     await appPage.goto('/');
     await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('a');
-    await appPage.getByRole('button', { name: 'Search', exact: true }).click();
+    await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
     await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
-    // Search only overlays the collection controls at the larger card sizes — at S/M
-    // they would swallow a card that is already hard to read.
-    await appPage.getByRole('radio', { name: 'Large', exact: true }).click();
   });
 
   test('reports owned value and wishlist value as different figures', async ({ appPage }) => {
     // One card owned, a different one wanted, so the two totals cannot coincide.
-    await appPage.getByRole('button', { name: 'Mark as owned' }).first().click();
+    await ownFromSheet(appPage, 'Lightning Bolt');
     await appPage.getByRole('button', { name: 'Wishlist' }).last().click();
 
     await appPage.getByRole('button', { name: 'My Collection' }).click();
@@ -32,8 +30,8 @@ test.describe('collection tab', () => {
   });
 
   test('narrows the collection by card name', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Mark as owned' }).first().click();
-    await appPage.getByRole('button', { name: 'Mark as owned' }).last().click();
+    await ownFromSheet(appPage, 'Lightning Bolt');
+    await ownFromSheet(appPage, 'Counterspell');
 
     await appPage.getByRole('button', { name: 'My Collection' }).click();
     await expect(appPage.getByRole('button', { name: 'Lightning Bolt', exact: true })).toBeVisible();
@@ -46,7 +44,7 @@ test.describe('collection tab', () => {
   });
 
   test('says nothing matched when the name filter excludes everything', async ({ appPage }) => {
-    await appPage.getByRole('button', { name: 'Mark as owned' }).first().click();
+    await ownFromSheet(appPage, 'Lightning Bolt');
     await appPage.getByRole('button', { name: 'My Collection' }).click();
 
     await appPage.getByPlaceholder(/card name/i).fill('zzzzz');
@@ -103,13 +101,82 @@ test.describe('collection tab', () => {
     await appPage.getByRole('button', { name: 'My Collection' }).click();
 
     // One row per printing, each labelled — and the language only when it is not English.
-    await expect(appPage.getByText('m10', { exact: true })).toBeVisible();
-    await expect(appPage.getByText('lea · pt', { exact: true })).toBeVisible();
+    await expect(appPage.getByText(/^M10\s*Common$/)).toBeVisible();
+    await expect(appPage.getByText(/^LEA PT\s*Common$/)).toBeVisible();
 
     // 15 copies across 2 printings, valued independently: 10 × $2 + 5 × $9.
     await expect(appPage.getByText('15')).toBeVisible();
     await expect(appPage.getByText('$65.00')).toBeVisible();
   });
+
+  // Scryfall names a double-faced card on its faces only: some views showed it in English, others not.
+  test('shows and finds a double-faced card by the name printed on it', async ({ appPage }) => {
+    await appPage.getByRole('button', { name: 'My Collection' }).click();
+    await appPage.evaluate(async () => {
+      const face = (name: string, printed_name: string) => ({ name, printed_name, type_line: 'Legendary Creature' });
+      const card = {
+        id: 'esika',
+        oracle_id: 'esika',
+        name: 'Esika, God of the Tree // The Prismatic Bridge',
+        lang: 'pt',
+        type_line: 'Legendary Creature // Legendary Enchantment',
+        rarity: 'mythic',
+        cmc: 3,
+        set: 'khm',
+        set_name: 'Kaldheim',
+        collector_number: '168',
+        card_faces: [
+          face('Esika, God of the Tree', 'Esika, Deusa da Árvore'),
+          face('The Prismatic Bridge', 'A Ponte Prismática')
+        ],
+        prices: { usd: '21.80' }
+      };
+      const database: IDBDatabase = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('MagicDecksDB');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const transaction = database.transaction('collection', 'readwrite');
+        transaction.objectStore('collection').put({
+          id: card.id,
+          oracleId: card.oracle_id,
+          name: card.name,
+          set: card.set,
+          rarity: card.rarity,
+          quantity: 1,
+          wishlist: false,
+          updatedAt: new Date().toISOString(),
+          card
+        });
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+      });
+    });
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My Collection' }).click();
+
+    const printed = 'Esika, Deusa da Árvore // A Ponte Prismática';
+    const grid = appPage.locator('[class*="card-grid-"]');
+    await expect(grid.getByText(printed).first()).toBeVisible();
+    // The band over the cards says what its shares are of.
+    await expect(appPage.getByText('Value:', { exact: true })).toBeVisible();
+
+    await appPage.getByPlaceholder(/card name/i).fill('ponte');
+    await expect(grid.getByText(printed).first()).toBeVisible();
+
+    // At this width the five views stand side by side, and the checklist's narrow columns cut names.
+    await appPage.setViewportSize({ width: 2560, height: 1080 });
+    await appPage.getByRole('radio', { name: 'List', exact: true }).click();
+    const row = appPage.getByRole('row').filter({ hasText: printed });
+    await expect(row.locator('[lang="en"]')).toHaveText('Esika, God of the Tree // The Prismatic Bridge');
+
+    await appPage.getByRole('radio', { name: 'Checklist' }).click();
+    const name = appPage.locator('.collection-row').getByRole('button', { name: printed, exact: true });
+    await expect(name).toBeVisible();
+    expect(await name.evaluate((el) => el.scrollWidth - el.clientWidth), 'the name is cut').toBeLessThanOrEqual(0);
+  });
+
   /**
    * A real collection file is thousands of rows against a deliberately paced endpoint, so the
    * import takes tens of seconds. It used to show nothing at all: one disabled button, no
@@ -186,4 +253,42 @@ test.describe('collection tab', () => {
     expect(requests).toBe(1);
     await expect(appPage.getByText('4', { exact: true })).toHaveCount(0);
   });
+});
+
+test('a wished card that arrived moves to the collection, and back with undo', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+  await appPage
+    .getByRole('button', { name: /^Wishlist/ })
+    .first()
+    .click();
+  await appPage.getByRole('button', { name: 'My Collection' }).click();
+  await appPage.getByRole('button', { name: /^Wishlist \d+$/ }).click();
+
+  const card = appPage.getByRole('button', { name: 'Lightning Bolt', exact: true });
+  await appPage.getByRole('button', { name: 'Got it' }).click();
+  await expect(card).toBeHidden();
+  await appPage.getByRole('button', { name: 'Undo' }).click();
+  await expect(card).toBeVisible();
+  await expect(appPage.getByRole('button', { name: 'Got it' })).toBeVisible();
+});
+
+test('a wished card says which deck it is for', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).fill('bolt');
+  await appPage.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
+  await appPage
+    .getByRole('button', { name: /^Wishlist/ })
+    .first()
+    .click();
+  await appPage.getByRole('button', { name: 'My Collection' }).click();
+  await appPage.getByRole('button', { name: /^Wishlist \d+$/ }).click();
+  await expect(appPage.locator('.collection-card-for')).toHaveText('No deck');
+
+  await seedDecks(appPage, ['Burn', 'Izzet'], [stubCard()]);
+  await appPage.reload();
+  await appPage.getByRole('button', { name: 'My Collection' }).click();
+  await appPage.getByRole('button', { name: /^Wishlist \d+$/ }).click();
+  await expect(appPage.locator('.collection-card-for')).toHaveText('For Burn, Izzet');
 });

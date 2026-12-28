@@ -14,7 +14,8 @@ export const SCRYFALL_API = {
   cardsSearch: `${SCRYFALL_API_BASE}/cards/search`,
   cardsCollection: `${SCRYFALL_API_BASE}/cards/collection`,
   cardsNamed: `${SCRYFALL_API_BASE}/cards/named`,
-  symbology: `${SCRYFALL_API_BASE}/symbology`
+  symbology: `${SCRYFALL_API_BASE}/symbology`,
+  sets: `${SCRYFALL_API_BASE}/sets`
 } as const;
 
 /** The printing identified by set and collector number, in one language. */

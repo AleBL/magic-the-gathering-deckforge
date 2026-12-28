@@ -8,6 +8,7 @@ import {
   resolveCollectionCsvRows,
   serializeCollectionCsv
 } from '../collectionCsv';
+import { searchLine } from '../scryfallPacing';
 
 const entry = (overrides: Partial<CollectionEntry> = {}): CollectionEntry => {
   const card = makeCard({ name: 'Sol Ring', set: 'c21', collector_number: '263', ...overrides.card });
@@ -214,7 +215,7 @@ describe('resolveCollectionCsvRows', () => {
 
   /** Pacing off: these cases are about resolution shape, not about the 150 ms spacing. */
   const resolve = (rows: CollectionCsvRow[], options: ResolveCollectionCsvOptions = {}) =>
-    resolveCollectionCsvRows(rows, { chunkDelayMs: 0, retryBaseMs: 0, ...options });
+    resolveCollectionCsvRows(rows, { retryBaseMs: 0, ...options });
 
   afterEach(() => vi.unstubAllGlobals());
 
@@ -401,13 +402,19 @@ describe('resolveCollectionCsvRows', () => {
     stubFetch(() => reply(200, { data: [] }));
 
     const rows = Array.from({ length: 151 }, (_, index) => row({ name: `Card ${index}` }));
+    // A fake clock: a real timer may end a fraction early, and two gaps of 20 ms measured 39.
+    vi.useFakeTimers();
     const startedAt = Date.now();
-    // 20 ms rather than the production 150 ms: what is under test is that it waits between
-    // chunks at all, not the constant.
-    await resolveCollectionCsvRows(rows, { chunkDelayMs: 20, retryBaseMs: 0 });
+    searchLine.gapMs = 20;
+    const resolved = resolveCollectionCsvRows(rows, { retryBaseMs: 0 });
+    await vi.runAllTimersAsync();
+    await resolved;
+    const elapsed = Date.now() - startedAt;
+    searchLine.gapMs = 0;
+    vi.useRealTimers();
 
     // Three chunks, so two gaps.
-    expect(Date.now() - startedAt).toBeGreaterThanOrEqual(40);
+    expect(elapsed).toBe(40);
   });
 
   it('carries the row quantity and wishlist flag onto the resolved entry', async () => {

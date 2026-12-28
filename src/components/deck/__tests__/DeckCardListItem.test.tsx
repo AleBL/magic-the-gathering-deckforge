@@ -51,11 +51,50 @@ describe('DeckCardListItem', () => {
   // The row stays a mouse target, without being a button around the others.
   it('opens the card from a click elsewhere on the row', async () => {
     const user = userEvent.setup();
-    const props = renderRow();
+    const props = renderRow({ isRemovable: false });
 
     await user.click(screen.getByText('4'));
 
     expect(props.onSelectCard).toHaveBeenCalledWith(props.card);
+  });
+
+  // The count sits between − and +: a tap that misses them is not a request to open the card.
+  it('leaves the card closed when the count in the stepper is clicked', async () => {
+    const user = userEvent.setup();
+    const props = renderRow();
+
+    await user.click(screen.getByText('4'));
+
+    expect(props.onSelectCard).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['commander', true],
+    ['brawl', true],
+    ['legacy', false]
+  ] as const)('offers a legendary card as the commander in %s: %s', async (activeFormat, offered) => {
+    const card = makeCard({ name: 'Teferi', printed_name: 'Teferi', type_line: 'Legendary Planeswalker — Teferi' });
+    renderRow({ card, activeFormat });
+
+    await userEvent.click(
+      screen.getByRole('button', { name: i18n.t('cardDetails.moreOptionsFor', { name: 'Teferi' }) })
+    );
+    expect(screen.queryAllByRole('menuitem', { name: i18n.t('cardDetails.setAsCommander') })).toHaveLength(
+      offered ? 1 : 0
+    );
+  });
+
+  it('removes every copy from the row menu', async () => {
+    const user = userEvent.setup();
+    const props = renderRow();
+
+    await user.click(
+      screen.getByRole('button', { name: i18n.t('cardDetails.moreOptionsFor', { name: 'Lightning Bolt' }) })
+    );
+    await user.click(screen.getByRole('menuitem', { name: i18n.t('cardDetails.deleteCard') }));
+
+    expect(props.onRemoveFromDeck).toHaveBeenCalledTimes(4);
+    expect(props.onSelectCard).not.toHaveBeenCalled();
   });
 
   it('opens the card from its name', async () => {

@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { adjust, adjustCommanderDamage, isGameInProgress, isOut, isTableGame, newGame } from '../lifeCounter';
+import {
+  adjust,
+  adjustCommanderDamage,
+  HISTORY_LENGTH,
+  isGameInProgress,
+  isOut,
+  isTableGame,
+  newGame,
+  renamePlayer,
+  withLifeHistory
+} from '../lifeCounter';
 
 const game = () => newGame(4, 40, (index) => `Player ${index + 1}`);
 
@@ -47,5 +57,35 @@ describe('lifeCounter', () => {
     expect(isGameInProgress(adjust(game(), 0, 'poison', 1))).toBe(true);
     expect(isGameInProgress(adjust(game(), 1, 'energy', 1))).toBe(true);
     expect(isGameInProgress(adjustCommanderDamage(game(), 0, 1, 1))).toBe(true);
+  });
+
+  it('renames a player, and keeps the name when the new one is empty', () => {
+    const renamed = renamePlayer(game(), 1, '  Ana ');
+    expect(renamed.players[1].name).toBe('Ana');
+    expect(renamePlayer(renamed, 1, '   ').players[1].name).toBe('Ana');
+  });
+
+  // Fifteen taps on −1 are one line of the history, and a run that returns to its start is none.
+  it('writes a run of one player’s life changes as one entry', () => {
+    let table = game();
+    const step = (playerId: number, delta: number) => {
+      table = withLifeHistory(table, adjust(table, playerId, 'life', delta));
+    };
+
+    step(0, -1);
+    step(0, -2);
+    expect(table.history).toEqual([{ playerId: 0, from: 40, to: 37 }]);
+
+    step(1, 5);
+    expect(table.history).toEqual([
+      { playerId: 0, from: 40, to: 37 },
+      { playerId: 1, from: 40, to: 45 }
+    ]);
+
+    step(1, -5);
+    expect(table.history).toEqual([{ playerId: 0, from: 40, to: 37 }]);
+
+    for (let turn = 0; turn < HISTORY_LENGTH + 3; turn += 1) step(turn % 2, -1);
+    expect(table.history).toHaveLength(HISTORY_LENGTH);
   });
 });

@@ -1,5 +1,5 @@
 import { AppTab } from '../types';
-import { ToastVariant } from '../types/Toast';
+import { ToastAction, ToastVariant } from '../types/Toast';
 
 /**
  * The app's own `window` events, with the shape of each one's payload.
@@ -13,14 +13,17 @@ export const APP_EVENTS = {
   toast: 'global-toast',
   escape: 'mtg-escape',
   navigateTab: 'mtg-navigate-tab',
-  openLifeCounter: 'mtg-open-life-counter'
+  openLifeCounter: 'mtg-open-life-counter',
+  cardAdded: 'mtg-card-added'
 } as const;
 
 export interface AppEventDetail {
-  [APP_EVENTS.toast]: { message: string; variant: ToastVariant };
+  [APP_EVENTS.toast]: { message: string; variant: ToastVariant; action?: ToastAction };
   [APP_EVENTS.escape]: undefined;
   [APP_EVENTS.navigateTab]: AppTab;
   [APP_EVENTS.openLifeCounter]: undefined;
+  /** A card went into the deck being edited: the editor points to it when it lands out of view. */
+  [APP_EVENTS.cardAdded]: { id: string; name: string };
 }
 
 type AppEventName = keyof AppEventDetail;

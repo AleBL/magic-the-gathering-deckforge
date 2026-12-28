@@ -37,7 +37,7 @@ interface DeckManagerModalsProps {
   readonly onCloseSuggestions: () => void;
 
   readonly deckForCover: Deck | null;
-  readonly onSelectCover: (cardId: string) => Promise<void>;
+  readonly onSelectCover: (cardId: string, focus: number) => Promise<void>;
   readonly onCloseCoverModal: () => void;
 
   readonly deckToExport: Deck | null;
@@ -140,13 +140,7 @@ export function DeckManagerModals({
       ) : null}
 
       {deckForCover ? (
-        <DeckCoverModal
-          deck={deckForCover}
-          onSelect={async (cardId) => {
-            await onSelectCover(cardId);
-          }}
-          onClose={onCloseCoverModal}
-        />
+        <DeckCoverModal deck={deckForCover} onSelect={onSelectCover} onClose={onCloseCoverModal} />
       ) : null}
 
       {deckToExport ? (

@@ -1,8 +1,9 @@
 import { ChangeEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuDatabase, LuDownload, LuLock, LuTriangleAlert, LuUpload } from 'react-icons/lu';
+import { ChestIcon, DownloadIcon, LockIcon, UploadIcon, WarningIcon } from '../icons';
 import { useProfileBackup } from '../../hooks/useProfileBackup';
 import { ProfileBackup } from '../../services/profileBackup';
+import { formatDay, formatNumber } from '../../utils/numberFormat';
 
 const formatBytes = (bytes: number): string => {
   if (bytes < 1024) return `${bytes} B`;
@@ -13,7 +14,7 @@ const formatBytes = (bytes: number): string => {
     value /= 1024;
     unit += 1;
   }
-  return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`;
+  return `${value < 10 ? formatNumber(value, 1) : Math.round(value)} ${units[unit]}`;
 };
 
 export default function BackupPanel() {
@@ -50,13 +51,13 @@ export default function BackupPanel() {
 
       <div className="rounded-xl border border-line p-3 flex flex-col gap-2">
         <div className="flex items-center gap-2 text-sm text-fg-secondary">
-          <LuDatabase className="text-accent shrink-0 text-xs" />
+          <ChestIcon className="text-accent shrink-0 text-xs" />
           <span className="font-semibold">{t('backup.storageUsed')}</span>
           <span className="ml-auto tabular-nums">{usage ?? t('backup.unavailable')}</span>
         </div>
 
         <div className="flex items-center gap-2 text-sm text-fg-secondary">
-          <LuLock className="text-accent shrink-0 text-xs" />
+          <LockIcon className="text-accent shrink-0 text-xs" />
           <span className="font-semibold">{t('backup.persistence')}</span>
           <span className="ml-auto">
             {status.persisted === null
@@ -73,7 +74,7 @@ export default function BackupPanel() {
             <button
               type="button"
               onClick={enablePersistence}
-              className="self-start px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-on-primary hover:opacity-90 transition-opacity"
+              className="self-start px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-1 text-fg border border-line-strong hover:bg-surface-2 transition-colors"
             >
               {t('backup.enablePersistence')}
             </button>
@@ -87,7 +88,7 @@ export default function BackupPanel() {
         disabled={isWorking}
         className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold bg-primary text-on-primary hover:opacity-90 transition-opacity disabled:opacity-50"
       >
-        <LuDownload className="text-xs shrink-0" />
+        <DownloadIcon className="text-xs shrink-0" />
         {t('backup.export')}
       </button>
 
@@ -97,7 +98,7 @@ export default function BackupPanel() {
         disabled={isWorking}
         className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 transition-colors disabled:opacity-50"
       >
-        <LuUpload className="text-xs shrink-0" />
+        <UploadIcon className="text-xs shrink-0" />
         {t('backup.chooseFile')}
       </button>
       <input
@@ -114,7 +115,7 @@ export default function BackupPanel() {
         <div className="rounded-xl border border-line p-3 flex flex-col gap-3">
           <p className="text-xs text-fg-secondary">
             {t('backup.fileSummary', {
-              date: new Date(pending.exportedAt).toLocaleDateString(),
+              date: formatDay(pending.exportedAt),
               decks: pending.decks.length,
               cards: pending.collection.length
             })}
@@ -138,7 +139,7 @@ export default function BackupPanel() {
               disabled={isWorking}
               className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold bg-danger text-on-danger hover:bg-danger transition-colors disabled:opacity-50"
             >
-              <LuTriangleAlert className="text-xs shrink-0" />
+              <WarningIcon className="text-xs shrink-0" />
               {t('backup.replaceConfirm')}
             </button>
           ) : (

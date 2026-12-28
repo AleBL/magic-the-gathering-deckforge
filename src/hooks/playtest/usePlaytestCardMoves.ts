@@ -14,7 +14,7 @@ export function usePlaytestCardMoves(zones: PlaytestZones, logAction: LogAction)
   const handleSendToGraveyard = useCallback(
     (playtestId: string) => {
       const moved = moveCard(playtestId, PlaytestZone.BATTLEFIELD, PlaytestZone.GRAVEYARD);
-      if (moved) logAction(t('playtest.graveyardCardLog', { name: playtestCardName(moved) }));
+      if (moved) logAction(t('playtest.graveyardCardLog', { name: playtestCardName(moved) }), { kind: 'grave' });
     },
     [moveCard, logAction, t]
   );
@@ -22,7 +22,7 @@ export function usePlaytestCardMoves(zones: PlaytestZones, logAction: LogAction)
   const handleSendToExile = useCallback(
     (playtestId: string, source: PlaytestZone = PlaytestZone.BATTLEFIELD) => {
       const moved = moveCard(playtestId, source, PlaytestZone.EXILE);
-      if (moved) logAction(t('playtest.sentToExileLog', { name: playtestCardName(moved) }));
+      if (moved) logAction(t('playtest.sentToExileLog', { name: playtestCardName(moved) }), { kind: 'grave' });
     },
     [moveCard, logAction, t]
   );
@@ -46,7 +46,7 @@ export function usePlaytestCardMoves(zones: PlaytestZones, logAction: LogAction)
   const handleDiscardFromHand = useCallback(
     (playtestId: string) => {
       const moved = moveCard(playtestId, PlaytestZone.HAND, PlaytestZone.GRAVEYARD);
-      if (moved) logAction(t('playtest.discardedCardLog', { name: playtestCardName(moved) }));
+      if (moved) logAction(t('playtest.discardedCardLog', { name: playtestCardName(moved) }), { kind: 'grave' });
     },
     [moveCard, logAction, t]
   );
@@ -65,7 +65,7 @@ export function usePlaytestCardMoves(zones: PlaytestZones, logAction: LogAction)
   const handleReturnToHand = useCallback(
     (playtestId: string, fromZone: PlaytestZone) => {
       const moved = moveCard(playtestId, fromZone, PlaytestZone.HAND);
-      if (moved) logAction(t('playtest.returnedHandLog', { name: playtestCardName(moved) }));
+      if (moved) logAction(t('playtest.returnedHandLog', { name: playtestCardName(moved) }), { kind: 'undo' });
     },
     [moveCard, logAction, t]
   );

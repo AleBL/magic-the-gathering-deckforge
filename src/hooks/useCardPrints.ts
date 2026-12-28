@@ -6,6 +6,7 @@ import { Card } from '../types/Card';
 import { dispatchToast } from '../utils/toastHelper';
 import { buildPrintsQuery, sortPrintsByRelevance, tokenIdentityKey, withGathererImage } from '../utils/cardPrints';
 import { isBrowserOffline } from '../utils/scryfallSearch';
+import { searchLine, takeTurn } from '../services/scryfallPacing';
 
 export function useCardPrints(cardOrName: Card | string | undefined, oracleId?: string, isToken?: boolean) {
   const [prints, setPrints] = useState<Card[]>([]);
@@ -40,46 +41,57 @@ export function useCardPrints(cardOrName: Card | string | undefined, oracleId?: 
     setError(null);
 
     const results: Card[] = [];
-    const emitter = Scry.Cards.search(buildPrintsQuery({ cardName, oracleId: targetOracleId, isToken }));
+    let hasLeft = false;
+    let emitter: ReturnType<typeof Scry.Cards.search> | undefined;
 
-    emitter.on('data', (card: Scry.Card) => {
-      results.push(withGathererImage(card as unknown as Card));
-    });
+    const listen = () => {
+      const search = Scry.Cards.search(buildPrintsQuery({ cardName, oracleId: targetOracleId, isToken }));
+      emitter = search;
 
-    emitter.on('done', () => {
-      const matching =
-        isToken && isCardObject ? results.filter((print) => tokenIdentityKey(print) === originalIdentity) : results;
-      const sorted = sortPrintsByRelevance(matching, i18n.language);
+      search.on('data', (card: Scry.Card) => {
+        results.push(withGathererImage(card as unknown as Card));
+      });
 
-      // Zero results with no error event is also what a single-printing card looks like,
-      // and the editions control simply disappeared. Say which one it was.
-      if (sorted.length === 0 && isBrowserOffline()) {
-        setError('offline');
-      }
+      search.on('done', () => {
+        const matching =
+          isToken && isCardObject ? results.filter((print) => tokenIdentityKey(print) === originalIdentity) : results;
+        const sorted = sortPrintsByRelevance(matching, i18n.language);
 
-      setPrints(sorted);
-      setIsLoading(false);
-    });
+        // Zero results with no error event is also what a single-printing card looks like,
+        // and the editions control simply disappeared. Say which one it was.
+        if (sorted.length === 0 && isBrowserOffline()) {
+          setError('offline');
+        }
 
-    emitter.on('not_found', () => {
-      setPrints([]);
-      setIsLoading(false);
-    });
+        setPrints(sorted);
+        setIsLoading(false);
+      });
 
-    emitter.on('error', (err: Error) => {
-      if (err.message?.includes('404') || err.message?.includes('not found')) {
+      search.on('not_found', () => {
         setPrints([]);
-      } else {
-        logger.error('Failed to fetch card prints:', err);
-        setError(err.message);
-        dispatchToast(t('common.printsLoadError'), 'error');
-      }
-      setIsLoading(false);
+        setIsLoading(false);
+      });
+
+      search.on('error', (err: Error) => {
+        if (err.message?.includes('404') || err.message?.includes('not found')) {
+          setPrints([]);
+        } else {
+          logger.error('Failed to fetch card prints:', err);
+          setError(err.message);
+          dispatchToast(t('common.printsLoadError'), 'error');
+        }
+        setIsLoading(false);
+      });
+    };
+
+    void takeTurn(searchLine, () => hasLeft).then((isOurTurn) => {
+      if (isOurTurn) listen();
     });
 
     return () => {
+      hasLeft = true;
       try {
-        emitter.cancel();
+        emitter?.cancel();
       } catch {
         // A cancelled emitter that already finished throws; there is nothing left to stop.
       }

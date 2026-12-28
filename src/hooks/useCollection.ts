@@ -30,9 +30,12 @@ const matchesFilters = (card: Card, filters: SearchFilters): boolean => {
 
   if (filters.rarity && card.rarity !== filters.rarity) return false;
 
-  if (filters.cmc.trim() !== '') {
-    const cmc = Number(filters.cmc);
-    if (Number.isFinite(cmc) && card.cmc !== cmc) return false;
+  const cmcFilter = filters.cmc.trim();
+  if (cmcFilter !== '') {
+    // "7+" is the panel's last mana value: that much or more.
+    const atLeast = cmcFilter.endsWith('+');
+    const cmc = Number(atLeast ? cmcFilter.slice(0, -1) : cmcFilter);
+    if (Number.isFinite(cmc) && (atLeast ? (card.cmc ?? 0) < cmc : card.cmc !== cmc)) return false;
   }
 
   return true;

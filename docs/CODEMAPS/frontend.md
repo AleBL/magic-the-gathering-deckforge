@@ -35,7 +35,6 @@ App.tsx (root)
 │   └── Tab: Deck
 │       ├── EditingDeckBanner (conditional)
 │       ├── DeckManager
-│       │   ├── DeckManagerToolbar
 │       │   ├── DeckManagerDeckListLayout
 │       │   ├── DeckManagerModals
 │       │   ├── DeckList
@@ -141,7 +140,7 @@ DeckStats Component
 | PileExplorerModal | Click pile stat in DeckStats | Deep-dive card grouping by type |
 | AppShortcutsOverlay | Press Cmd+? | Display keyboard shortcuts |
 | CommandPalette | Press Cmd+K | Quick actions, open a saved deck by name, search cards for the typed text |
-| DeckCoverModal | Deck box → cover picker | Choose which card's art represents the deck |
+| DeckCoverModal | Deck menus, or the cover in the editor | Pick the card whose art is the cover and its framing, with a preview |
 | DeckVersionHistoryModal | Deck actions → history | Restore or compare past snapshots |
 | DeckSuggestionsModal | Deck actions → suggestions | Cards that fit the deck being edited |
 | DeckStatsModal | Deck actions → stats | All analysis panels in a wide modal |
@@ -188,13 +187,13 @@ CardSearch Component
 
 ## Icon Library
 
-- **react-icons**: Lucide and FontAwesome icons
-- Used in: Header, buttons, status badges, playtest UI
+- **src/components/icons/**: the app's own drawings (`glyphs.ts` holds the paths, `engravings.ts` the large ones of the empty pages, `index.tsx` one component each, `Engraving` and `TypeEmblem`, `RollingDie.tsx` the D20 of the wait and of the draw for who starts, over the geometry in `dieFaces.ts`)
+- **react-icons**: Lucide for the plain strokes (close, arrows, plus, check)
 
 ## Styling
 
 - **Tailwind CSS v4** (utility-first)
-- **Dark mode**: Toggle via useDarkMode hook, persisted under `STORAGE_KEYS.darkMode`
+- **Dark mode**: Toggle via useDarkMode hook, persisted under `STORAGE_KEYS.darkMode`. `src/assets/icons/theme-boot.js` applies it, and the table colour, before the first paint: change its keys with theirs
   (`src/constants/storage.ts` — the single registry for every localStorage key)
 - **Custom CSS**: src/style/ for global variables and components
 - **Responsive**: Mobile-first breakpoints (sm, md, lg, xl)

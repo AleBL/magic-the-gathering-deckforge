@@ -5,14 +5,21 @@ import {
   BarChart,
   BarRectangleItem,
   Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip as RechartsTooltip,
   XAxis,
   YAxis
 } from 'recharts';
-import { LuReceipt } from 'react-icons/lu';
+import { Engraving } from '../icons';
 import { DeckStatistics, StatFilter } from '../../utils/deckStatistics';
-import { CHART_BAR_RADIUS_HORIZONTAL, CHART_SEQUENTIAL, CHART_TICK_STYLE } from './chartTheme';
+import {
+  CHART_BAR_RADIUS_HORIZONTAL,
+  CHART_SEQUENTIAL,
+  CHART_TICK_STYLE,
+  CHART_VALUE_STYLE,
+  useChartMotion
+} from './chartTheme';
 import { ChartFrame, ChartSkeleton, ChartTooltip, useChartReady } from './ChartPrimitives';
 import EmptyState from '../ui/EmptyState';
 
@@ -23,10 +30,20 @@ interface TypesBreakdownPanelProps {
 }
 
 /** Fixed type key order. */
-const TYPE_KEYS = ['creature', 'instant', 'sorcery', 'enchantment', 'artifact', 'planeswalker', 'land'] as const;
+const TYPE_KEYS = [
+  'creature',
+  'instant',
+  'sorcery',
+  'enchantment',
+  'artifact',
+  'planeswalker',
+  'battle',
+  'land'
+] as const;
 
 export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: TypesBreakdownPanelProps) {
   const { t } = useTranslation();
+  const motion = useChartMotion();
 
   const chartData = useMemo(
     () =>
@@ -45,16 +62,13 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
 
   return (
     <div className="space-y-4 min-w-0">
-      <h4 className="font-semibold text-sm text-fg-secondary flex items-center gap-2">
-        <LuReceipt className="text-fg-muted" />
-        {t('stats.typesBreakdown')}
-      </h4>
+      <h3 className="rule-heading font-display">{t('stats.typesBreakdown')}</h3>
 
       {!ready ? (
         <ChartSkeleton height="h-40" />
       ) : chartData.length === 0 ? (
         <ChartFrame height="h-32" className="flex items-center justify-center">
-          <EmptyState icon={<LuReceipt />} title={t('stats.noTypeData')} />
+          <EmptyState icon={<Engraving name="pile" />} title={t('stats.noTypeData')} />
         </ChartFrame>
       ) : (
         <ChartFrame style={{ height: rowHeight }}>
@@ -62,7 +76,7 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
             <BarChart
               data={chartData}
               layout="vertical"
-              margin={{ top: 4, right: 12, left: 4, bottom: 4 }}
+              margin={{ top: 4, right: 36, left: 4, bottom: 4 }}
               barCategoryGap="24%"
             >
               <XAxis type="number" hide allowDecimals={false} />
@@ -72,7 +86,7 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
                 tick={CHART_TICK_STYLE}
                 tickLine={false}
                 axisLine={false}
-                width={84}
+                width="auto"
               />
               <RechartsTooltip
                 cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
@@ -89,6 +103,7 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
                 }}
               />
               <Bar
+                {...motion}
                 dataKey="count"
                 radius={CHART_BAR_RADIUS_HORIZONTAL}
                 maxBarSize={20}
@@ -104,6 +119,7 @@ export function TypesBreakdownPanel({ stats, activeFilter, setActiveFilter }: Ty
                   const isOtherSelected = activeFilter?.type === 'type' && activeFilter.value !== entry.typeKey;
                   return <Cell key={entry.typeKey} fill={entry.color} fillOpacity={isOtherSelected ? 0.35 : 1} />;
                 })}
+                <LabelList dataKey="count" position="right" {...CHART_VALUE_STYLE} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

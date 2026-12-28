@@ -62,6 +62,12 @@ describe('deckShare serialization', () => {
     ]);
   });
 
+  it('caps the copies a link can ask for', () => {
+    const payload = { v: 1, n: 'Too many', f: DeckFormatType.MODERN, c: [{ q: 1e9, n: 'Forest' }] };
+    const decoded = decodeShareString(btoa(JSON.stringify(payload)).replace(/\+/g, '-').replace(/\//g, '_'));
+    expect(decoded?.entries[0].quantity).toBe(999);
+  });
+
   it('round-trips a deck through encode → decode identically', () => {
     const cards = [
       makeCard({ name: 'Atraxa, Praetors’ Voice', set: 'cmr', collector_number: '28', isCommander: true }),

@@ -213,7 +213,7 @@ describe('useProxyPrint layout', () => {
     });
 
     expect(result.current.cssGridGapValue).toBe('14px');
-    expect(result.current.printGridGapValue).toBe('6mm');
+    expect(result.current.printGridGapValue).toBe('5.5mm');
   });
 
   it('turns the cutting guide into the border the page draws', async () => {

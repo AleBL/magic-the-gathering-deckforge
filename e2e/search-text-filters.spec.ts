@@ -7,9 +7,14 @@ import type { Page } from '@playwright/test';
  * default query and returned unrelated cards — a filter that silently did nothing.
  */
 
-/** The query Scryfall was actually asked for, read off the request the app made. */
+/**
+ * The query Scryfall was actually asked for, read off the request the app made. Not the popular
+ * cards' of the start page: requests go out one at a time, so theirs can leave after the search.
+ */
 async function capturedQuery(page: Page, act: () => Promise<void>) {
-  const request = page.waitForRequest((req) => req.url().includes('/cards/search'));
+  const request = page.waitForRequest(
+    (req) => req.url().includes('/cards/search') && !decodeURIComponent(req.url()).includes('order:edhrec')
+  );
   await act();
   const url = new URL((await request).url());
   return url.searchParams.get('q') ?? '';
@@ -21,22 +26,22 @@ async function capturedQuery(page: Page, act: () => Promise<void>) {
  * attached yet. A controlled input swallows that keystroke silently and the search then goes
  * out with no filter at all — which is exactly how this used to fail under load.
  */
-const openAdvanced = async (page: Page, labels = { panel: 'Advanced Filters', section: 'Text & stats' }) => {
-  await page.getByRole('button', { name: labels.panel }).click();
-  // The section opens expanded, so clicking unconditionally would close it.
-  const disclosure = page.getByRole('button', { name: labels.section });
-  await expect(disclosure).toBeVisible();
-  if ((await disclosure.getAttribute('aria-expanded')) !== 'true') await disclosure.click();
-  await expect(disclosure).toHaveAttribute('aria-expanded', 'true');
+const openAdvanced = async (page: Page) => {
+  const trigger = page.getByRole('button', { name: 'Advanced Filters' });
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 };
 
 /** The open panel lays a backdrop over the page, so a user closes it before searching. */
 const closeAdvancedAndSearch = async (page: Page) => {
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Search cards...' }).press('Enter');
 };
 
 test.describe('text filters', () => {
+  // Under 1280px, where the filters fold into their panel (search-layout covers the open column).
+  test.use({ viewport: { width: 1024, height: 768 } });
+
   test.beforeEach(async ({ appPage }) => {
     await appPage.goto('/');
     await openAdvanced(appPage);
@@ -99,6 +104,21 @@ test.describe('text filters', () => {
     await appPage.getByRole('button', { name: 'Advanced Filters' }).click();
     await expect(appPage.getByLabel('Contains text')).toHaveValue('');
   });
+
+  // The panel hides most of what is set once it closes; the button says how many.
+  test('the button counts the filters that are set', async ({ appPage }) => {
+    await appPage.getByLabel('Contains text').fill('flying');
+    await appPage.getByRole('radiogroup', { name: 'Rarity' }).getByRole('radio', { name: 'Rare' }).click();
+    await appPage.keyboard.press('Escape');
+
+    const trigger = appPage.getByRole('button', { name: 'Advanced filters 2 active' });
+    await expect(trigger).toBeVisible();
+    await expect(trigger.locator('.filter-count')).toHaveText('2');
+
+    await trigger.click();
+    await appPage.getByRole('button', { name: 'Clear Filters' }).click();
+    await expect(appPage.locator('.filter-count')).toHaveCount(0);
+  });
 });
 
 test.describe('the filter sheet on a phone', () => {
@@ -150,15 +170,14 @@ test.describe('search language', () => {
   test('sends the browsing language alongside the text filter', async ({ appPage }) => {
     await appPage.addInitScript(() => window.localStorage.setItem('deckforge_language', 'pt'));
     await appPage.goto('/');
-    await openAdvanced(appPage, { panel: 'Filtros Avançados', section: 'Texto e atributos' });
 
     const query = await capturedQuery(appPage, async () => {
-      const field = appPage.getByLabel('Contém o texto');
+      // By role: once set, the filter's chip carries the same words in its own name.
+      const field = appPage.getByRole('textbox', { name: 'Contém o texto' });
       await field.fill('voar');
       // The field is controlled: if React reverts it, the search would go out unfiltered.
       await expect(field).toHaveValue('voar');
-      await appPage.keyboard.press('Escape');
-      await appPage.getByRole('button', { name: 'Buscar', exact: true }).click();
+      await appPage.getByRole('combobox', { name: 'Buscar cartas...' }).press('Enter');
     });
 
     expect(query).toContain('(o:voar or fo:voar)');

@@ -124,10 +124,24 @@ function createWindow() {
   }
 }
 
+// The profile's database opens for one process at a time: a second copy of the app found it
+// taken and showed no decks at all. Opening the app again brings the first window forward.
+// `yarn dev` keeps its decks under another origin, so it may run beside the installed app.
+const isOnlyInstance = !!process.env.VITE_DEV_SERVER_URL || app.requestSingleInstanceLock();
+if (!isOnlyInstance) app.quit();
+
+app.on('second-instance', () => {
+  const [window] = BrowserWindow.getAllWindows();
+  if (!window) return;
+  if (window.isMinimized()) window.restore();
+  window.focus();
+});
+
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
+  if (!isOnlyInstance) return;
   createWindow();
 
   app.on('activate', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchSummary, matchupTable } from '../matchStats';
+import { bySeats, matchSummary, matchupTable } from '../matchStats';
 import type { MatchRecord, MatchResult } from '../../types/Deck';
 
 let id = 0;
@@ -35,6 +35,24 @@ describe('matchStats', () => {
     expect(rows.map((row) => [row.opponent, row.games])).toEqual([
       ['Mono-red', 2],
       ['Control', 1]
+    ]);
+  });
+
+  it('counts a table once against each deck at it, and once against two of the same', () => {
+    const table = { ...game('win', 'Elves, Burn'), opponents: ['Elves', 'Burn'] };
+    const twins = { ...game('loss', 'Elves, elves'), opponents: ['Elves', 'elves'] };
+    expect(matchupTable([table, twins]).map(({ opponent, games, wins }) => [opponent, games, wins])).toEqual([
+      ['Elves', 2, 1],
+      ['Burn', 1, 1]
+    ]);
+  });
+
+  it('splits the record by table size, a game with nobody named being one on one', () => {
+    const table = { ...game('win', 'A, B, C'), opponents: ['A', 'B', 'C'] };
+    const rows = bySeats([table, { ...game('loss', ''), opponents: [] }, game('win', 'A')]);
+    expect(rows.map(({ seats, games, winRate }) => [seats, games, winRate])).toEqual([
+      [2, 2, 0.5],
+      [4, 1, 1]
     ]);
   });
 });

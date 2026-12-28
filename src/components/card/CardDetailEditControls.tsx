@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuMinus, LuPalette, LuPlus, LuRefreshCw } from 'react-icons/lu';
+import { LuMinus, LuPlus } from 'react-icons/lu';
+import { PaletteIcon, RefreshIcon } from '../icons';
 import { Card } from '../../types/Card';
 
 interface CardDetailEditControlsProps {
@@ -40,8 +41,8 @@ export function CardDetailEditControls({
 
   return (
     <div className="border-t border-line pt-4 mt-auto space-y-4">
-      <h3 className="font-semibold text-[11px] text-fg-muted flex items-center gap-2 select-none">
-        <LuPalette className="text-accent" />
+      <h3 className="font-semibold text-xs text-fg-muted flex items-center gap-2 select-none">
+        <PaletteIcon className="text-accent" />
         <span>{t('cardDetails.copiesAndArt')}</span>
       </h3>
 
@@ -72,7 +73,7 @@ export function CardDetailEditControls({
                 className="w-9 h-8 flex items-center justify-center text-fg-muted hover:text-fg-secondary hover:bg-surface-3 transition-colors"
                 title={t('cardDetails.removeCopy')}
               >
-                <LuMinus className="text-[11px]" />
+                <LuMinus className="text-xs" />
               </button>
               <div className="w-8 h-8 flex items-center justify-center font-semibold text-sm text-fg border-x border-line">
                 {copiesCount}
@@ -83,7 +84,7 @@ export function CardDetailEditControls({
                 className="w-9 h-8 flex items-center justify-center text-fg-muted hover:text-fg-secondary hover:bg-surface-3 transition-colors"
                 title={t('cardDetails.addCopy')}
               >
-                <LuPlus className="text-[11px]" />
+                <LuPlus className="text-xs" />
               </button>
             </div>
           )}
@@ -95,7 +96,7 @@ export function CardDetailEditControls({
               className="w-9 h-8 flex items-center justify-center text-fg-muted hover:text-fg-secondary bg-surface-2 border border-line rounded-lg hover:bg-surface-3 transition-colors ml-1"
               title={t('cardDetails.addCopy')}
             >
-              <LuPlus className="text-[11px]" />
+              <LuPlus className="text-xs" />
             </button>
           )}
         </div>
@@ -116,7 +117,7 @@ export function CardDetailEditControls({
                 showPrintsSidebar ? 'bg-accent-soft text-accent border-line-strong' : ''
               }`}
             >
-              <LuPalette className="text-xs shrink-0" />
+              <PaletteIcon className="text-xs shrink-0" />
               {t('cardDetails.showEditions')}
             </button>
           )}
@@ -127,7 +128,7 @@ export function CardDetailEditControls({
               onClick={handleConfirmArtChange}
               className="success-button text-xs py-2 px-3.5 flex-1 flex items-center justify-center gap-1.5 shadow-md transition"
             >
-              <LuRefreshCw className="text-xs shrink-0 animate-spin-slow" />
+              <RefreshIcon className="text-xs shrink-0 animate-spin-slow" />
               {t('cardDetails.updateArt')}
             </button>
           )}
@@ -143,7 +144,7 @@ export function CardDetailEditControls({
               showPrintsSidebar ? 'bg-accent-soft text-accent border-line-strong' : ''
             }`}
           >
-            <LuPalette className="text-xs shrink-0" />
+            <PaletteIcon className="text-xs shrink-0" />
             {t('cardDetails.changeArt')}
           </button>
 
@@ -153,7 +154,7 @@ export function CardDetailEditControls({
               onClick={handleConfirmArtChange}
               className="success-button text-xs py-2 px-3.5 flex-1 flex items-center justify-center gap-1.5 shadow-md transition"
             >
-              <LuRefreshCw className="text-xs shrink-0 animate-spin-slow" />
+              <RefreshIcon className="text-xs shrink-0 animate-spin-slow" />
               {t('cardDetails.updateArt')}
             </button>
           )}

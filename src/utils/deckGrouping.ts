@@ -1,8 +1,8 @@
 import { Card } from '../types/Card';
 import { GroupCriteria, SortCriteria } from '../types/enums';
 import locales from '../locales';
-import { scryfallNamedImageUrl } from '../constants/urls';
-import { localizedCardName } from './cardFaces';
+import { scryfallNamedImageUrl, scryfallPrintingUrl } from '../constants/urls';
+import { cardColors, frontTypeLine, localizedCardName } from './cardFaces';
 
 interface CardWithSelectedPrintImage extends Card {
   selectedPrintImageUri?: string;
@@ -42,7 +42,41 @@ export const sortCards = (cardsList: Card[], sortCriteria: SortCriteria): Card[]
 };
 
 /** A decklist's own order for type groups: spells first, lands last. */
-const TYPE_GROUP_ORDER = ['creature', 'planeswalker', 'instant', 'sorcery', 'artifact', 'enchantment', 'other', 'land'];
+const TYPE_GROUP_ORDER = [
+  'creature',
+  'planeswalker',
+  'instant',
+  'sorcery',
+  'artifact',
+  'enchantment',
+  'battle',
+  'other',
+  'land'
+];
+
+/** Group titles that are card types or colours, named through `search.<title>`. */
+const TRANSLATABLE_GROUP_TITLES = new Set([
+  ...TYPE_GROUP_ORDER,
+  'white',
+  'blue',
+  'black',
+  'red',
+  'green',
+  'colorless',
+  'multicolored'
+]);
+
+/** The i18n key that names a group, or null for a title shown as it is ("CMC 3"). */
+/**
+ * A group's title in the reader's language: types, colours and the lands group by their keys,
+ * a mana value group as "Mana value 3" ("CMC 3" was the jargon of a rules engine).
+ */
+export const translateGroupTitle = (title: string, t: (key: string, options?: Record<string, unknown>) => string) => {
+  if (TRANSLATABLE_GROUP_TITLES.has(title)) return t(`search.${title}`);
+  const manaValue = title.match(/^CMC (\d+\+?)$/);
+  if (manaValue) return t('search.manaValueGroup', { value: manaValue[1] });
+  return title;
+};
 
 export const groupCards = (
   cardsList: Card[],
@@ -59,7 +93,7 @@ export const groupCards = (
 
   if (groupCriteria === GroupCriteria.TYPE) {
     sorted.forEach((card) => {
-      const typeLine = card.type_line?.toLowerCase() || '';
+      const typeLine = frontTypeLine(card);
       let key = 'other';
       if (typeLine.includes('creature')) key = 'creature';
       else if (typeLine.includes('planeswalker')) key = 'planeswalker';
@@ -67,24 +101,28 @@ export const groupCards = (
       else if (typeLine.includes('sorcery')) key = 'sorcery';
       else if (typeLine.includes('enchantment')) key = 'enchantment';
       else if (typeLine.includes('artifact')) key = 'artifact';
+      else if (typeLine.includes('battle')) key = 'battle';
       else if (typeLine.includes('land')) key = 'land';
       groups[key] = groups[key] || [];
       groups[key].push(card);
     });
   } else if (groupCriteria === GroupCriteria.CMC) {
+    // Lands cost nothing to play but are not zero-drops: they get their own group, last, as a
+    // curve is laid out. They used to sit in "CMC 0" beside a Walking Ballista.
     sorted.forEach((card) => {
       const cmc = Math.floor(card.cmc || 0);
-      const key = cmc >= 7 ? 'CMC 7+' : `CMC ${cmc}`;
+      const isLand = frontTypeLine(card).includes('land');
+      const key = isLand ? 'land' : cmc >= 7 ? 'CMC 7+' : `CMC ${cmc}`;
       groups[key] = groups[key] || [];
       groups[key].push(card);
     });
   } else if (groupCriteria === GroupCriteria.COLOR) {
     sorted.forEach((card) => {
-      const colors = card.colors;
+      const colors = cardColors(card);
       let key = 'colorless';
-      if (colors && colors.length > 1) {
+      if (colors.length > 1) {
         key = 'multicolored';
-      } else if (colors && colors.length === 1) {
+      } else if (colors.length === 1) {
         const c = colors[0];
         if (c === 'W') key = 'white';
         else if (c === 'U') key = 'blue';
@@ -100,11 +138,8 @@ export const groupCards = (
   const orderedGroups = Object.entries(groups).map(([title, cards]) => ({ title, cards }));
 
   if (groupCriteria === GroupCriteria.CMC) {
-    return orderedGroups.sort((a, b) => {
-      const numA = parseInt(a.title.replace(/\D/g, '')) || 0;
-      const numB = parseInt(b.title.replace(/\D/g, '')) || 0;
-      return numA - numB;
-    });
+    const rank = (title: string) => (title === 'land' ? Infinity : parseInt(title.replace(/\D/g, '')) || 0);
+    return orderedGroups.sort((a, b) => rank(a.title) - rank(b.title));
   }
 
   // Type groups follow a decklist's own order (spells first, lands last), not the alphabet,
@@ -176,6 +211,13 @@ export const getCardImageUrl = (card: Card): string => {
   if (cardWithSelectedPrintImage.selectedPrintImageUri) return cardWithSelectedPrintImage.selectedPrintImageUri;
 
   if (card.image_uris?.gatherer) return card.image_uris.gatherer;
+
+  // A localized printing Scryfall has no scan for shows its "Localized image not available"
+  // stand-in; the English scan of the same printing pictures the card (as the grid does).
+  const isStandIn = card.image_status === 'placeholder' || card.image_status === 'missing';
+  if (isStandIn && card.lang && card.lang !== 'en' && card.set && card.collector_number) {
+    return `${scryfallPrintingUrl(card.set, card.collector_number, 'en')}?format=image&version=normal`;
+  }
 
   const imageUris = card.image_uris ?? card.card_faces?.[0]?.image_uris;
   const baseUrl = imageUris ? imageUris.normal || imageUris.large || '' : '';

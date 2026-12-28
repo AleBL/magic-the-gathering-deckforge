@@ -8,7 +8,7 @@ const THEME_MIN_SHARE = 0.25;
 /** In canonical WUBRG order, which is what Scryfall's `id<=` expects. */
 export function deckColorIdentity(cards: Card[]): string[] {
   const set = new Set<string>();
-  for (const card of cards) for (const c of card.color_identity ?? []) set.add(c);
+  for (const card of cards) for (const c of card.color_identity ?? card.colors ?? []) set.add(c);
   return WUBRG.filter((c) => set.has(c));
 }
 

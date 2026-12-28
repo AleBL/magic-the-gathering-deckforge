@@ -1,4 +1,5 @@
-import { LuCircleCheck, LuLoaderCircle, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import { SuccessIcon, WaitingIcon, WarningIcon } from '../icons';
 import { useTranslation } from 'react-i18next';
 import { ImportProgressData } from '../../services/deckImportService';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -68,13 +69,13 @@ export default function DeckImportProgressModal({
           </div>
         )}
         <div className="flex justify-between items-center mb-6">
-          <h2 id="deck-import-progress-title" className="text-xl font-semibold text-fg flex items-center gap-2">
+          <h2 id="deck-import-progress-title" className="modal-title">
             {progress.isImporting ? (
-              <LuLoaderCircle className="animate-spin text-accent" />
+              <WaitingIcon className="text-accent" />
             ) : errorMsg ? (
-              <LuTriangleAlert className="text-danger" />
+              <WarningIcon className="text-danger" />
             ) : (
-              <LuCircleCheck className="text-success" />
+              <SuccessIcon className="text-success" />
             )}
             {progress.isImporting
               ? t('deck.importingDeck')
@@ -117,7 +118,7 @@ export default function DeckImportProgressModal({
               <div className="mb-6 animate-fadeIn">
                 <div className="p-4 bg-warning-soft border border-warning/40 rounded-xl">
                   <h3 className="font-semibold text-warning flex items-center gap-2 mb-2">
-                    <LuTriangleAlert />
+                    <WarningIcon />
                     {t('deck.importMissingCards')}
                   </h3>
                   <div className="max-h-40 overflow-y-auto custom-scrollbar pr-2">

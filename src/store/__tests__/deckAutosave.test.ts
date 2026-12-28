@@ -8,6 +8,9 @@ const snapshots: Deck[] = [];
 
 vi.mock('../../db/database', () => ({
   db: {
+    transaction: vi.fn(async (_mode: string, _decks: unknown, _versions: unknown, scope: () => Promise<unknown>) =>
+      scope()
+    ),
     decks: {
       get: vi.fn(async (id: string) => stored.get(id)),
       put: vi.fn(async (deck: Deck) => {
@@ -32,8 +35,10 @@ import { db } from '../../db/database';
 import i18n from '../../plugins/i18n';
 import { makeCard } from '../../test/factories';
 import {
+  baseRevision,
   discardDeckWrite,
   flushDeckWrite,
+  hasUnsavedChanges,
   resetDeckAutosave,
   scheduleDeckWrite,
   snapshotDeck,
@@ -123,6 +128,33 @@ describe('deckAutosave', () => {
     expect(snapshots.at(-1)?.cards).toHaveLength(1);
 
     expect(await snapshotDeck('deck-1')).toBe(false);
+  });
+
+  it('keeps the version another window wrote in the history before writing over it', async () => {
+    scheduleDeckWrite(working());
+    await flushDeckWrite();
+    expect(snapshots).toHaveLength(0);
+
+    const theirs = [makeCard({ name: 'Lightning Bolt' }), makeCard({ name: 'Lava Spike' })];
+    stored.set('deck-1', { ...stored.get('deck-1')!, cards: theirs, revision: 'from-another-window' });
+    scheduleDeckWrite(working({ cards: [] }));
+    await flushDeckWrite();
+
+    expect(snapshots.map((deck) => deck.cards)).toEqual([theirs]);
+    expect(stored.get('deck-1')?.cards).toEqual([]);
+  });
+
+  it('holds the changes as unsaved until they land, and after a failed write', async () => {
+    scheduleDeckWrite(working());
+    expect(hasUnsavedChanges()).toBe(true);
+    await flushDeckWrite();
+    expect(hasUnsavedChanges()).toBe(false);
+    expect(baseRevision('deck-1')).toBe(stored.get('deck-1')?.revision);
+
+    vi.mocked(db.decks.put).mockRejectedValueOnce(new Error('quota exceeded'));
+    scheduleDeckWrite(working({ cards: [] }));
+    await flushDeckWrite();
+    expect(hasUnsavedChanges()).toBe(true);
   });
 
   it('says so when a write fails', async () => {

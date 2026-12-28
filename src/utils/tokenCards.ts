@@ -48,15 +48,21 @@ export function isTokenPart(part: { component?: string; type_line?: string }): b
 export const uniqueTokenId = (seed?: string): string =>
   `token-${seed || Math.random().toString(36).substring(2, 9)}-${Math.random().toString(36).substring(2, 9)}`;
 
-/** Whether the card's rules text, in any language the app reads, suggests it makes tokens. */
+/** Whether the card's rules text, on any face and in any language the app reads, suggests it makes tokens. */
 export function mentionsTokenCreation(card: Card): boolean {
-  const text = (card.oracle_text || (card as CardWithScryfallMetadata).printed_text || '').toLowerCase();
+  const text = [card, ...(card.card_faces ?? [])]
+    .map((side) => side.oracle_text || side.printed_text || '')
+    .join(' ')
+    .toLowerCase();
   return TOKEN_KEYWORDS.some((keyword) => text.includes(keyword));
 }
 
-/** The deck's token makers. Lands are excluded before the text check. */
+/** The deck's token makers: Scryfall's list of related cards says it, and the text decides for a card without one. */
 export function findTokenGenerators(cards: Card[]): Card[] {
-  return cards.filter((card) => !card.type_line?.toLowerCase().includes('land')).filter(mentionsTokenCreation);
+  return cards.filter((card) => {
+    const parts = (card as CardWithScryfallMetadata).all_parts;
+    return parts ? parts.some(isTokenPart) : mentionsTokenCreation(card);
+  });
 }
 
 /** The entries of `incoming` whose token is not already in `existing`, compared by card id. */

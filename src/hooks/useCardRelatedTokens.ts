@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as Scry from 'scryfall-sdk';
 import { Card } from '../types/Card';
+import { searchLine, takeTurn } from '../services/scryfallPacing';
 import { translateCards } from '../utils/translationHelper';
 import { dispatchToast } from '../utils/toastHelper';
 import { isCardLike, readField, ScryfallPartRef, toPartRefs } from '../utils/typeGuards';
@@ -36,6 +37,7 @@ export function useCardRelatedTokensForCard(card: Card | null) {
         if (!allParts) {
           try {
             // By English name: only the English card carries `all_parts`.
+            await takeTurn(searchLine);
             const fullCard = await Scry.Cards.byName(card.name);
             allParts = toPartRefs(readField(fullCard, 'all_parts'));
           } catch (fetchAllPartsError) {

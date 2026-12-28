@@ -1,13 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
+import { formatPrice } from '../../utils/numberFormat';
 
-const RARITY_STYLES: Record<string, string> = {
-  mythic: 'border-warning bg-warning-soft text-warning',
-  rare: 'border-warning/50 bg-surface-2 text-warning',
-  uncommon: 'border-line-strong bg-surface-2 text-fg',
-  common: 'border-line-strong bg-surface-2 text-fg-secondary'
-};
+const langOf = (print: Card) => print.lang ?? 'en';
+
+/** Scryfall's codes that are not the browser's; Phyrexian, on a few printings, has none. */
+const BROWSER_CODES: Record<string, string> = { zhs: 'zh-Hans', zht: 'zh-Hant' };
+
+function languageName(code: string, locale: string): string {
+  if (code === 'ph') return 'Phyrexian';
+  const name = new Intl.DisplayNames(locale, { type: 'language' }).of(BROWSER_CODES[code] ?? code) ?? code;
+  return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+}
 
 interface CardDetailPrintsSidebarProps {
   isLoading: boolean;
@@ -26,7 +31,8 @@ export function CardDetailPrintsSidebar({
   onSelectPrint,
   getCardFaceImageUrl
 }: CardDetailPrintsSidebarProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [chosenLanguage, setChosenLanguage] = useState(langOf(currentCard));
 
   const listRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<HTMLButtonElement>(null);
@@ -62,67 +68,118 @@ export function CardDetailPrintsSidebar({
 
   if (isLoading) {
     return (
-      <div
-        className="flex flex-row md:flex-col gap-1.5 max-w-full max-h-24 md:max-h-[400px] py-1 shrink-0 animate-pulse select-none"
-        aria-label={t('cardDetails.loadingEditions')}
-      >
-        {[1, 2, 3, 4].map((i) => (
-          <div
-            key={i}
-            className="rounded-xl border border-line bg-surface-2/50 w-[62px] h-[62px] flex items-center justify-center shrink-0"
-          >
-            <span className="w-6 h-2 bg-surface-3 rounded-md" />
-          </div>
-        ))}
+      <div className="card-detail-prints animate-pulse select-none" aria-label={t('cardDetails.loadingEditions')}>
+        <div className="card-detail-prints-list">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="card-detail-print rounded-md px-2.5 py-2 space-y-1.5">
+              <span className="block h-3 w-20 rounded bg-surface-3" />
+              <span className="block h-2.5 w-32 rounded bg-surface-2" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
 
   if (prints.length <= 1) return null;
 
+  // One line per printing (set and number), its price from the English printing, and one language
+  // for the whole list: a line per language made the Adult Gold Dragon 27 lines long.
+  const groups: Card[][] = [];
+  const byKey = new Map<string, Card[]>();
+  for (const print of prints) {
+    const key = `${print.set}#${print.collector_number}`;
+    const group = byKey.get(key);
+    if (group) group.push(print);
+    else {
+      const fresh = [print];
+      byKey.set(key, fresh);
+      groups.push(fresh);
+    }
+  }
+  const inLanguage = (group: Card[], code: string) => group.find((print) => langOf(print) === code);
+  const languages = [...new Set(prints.map(langOf))];
+  // Offline or from the cache the card's own language may not be among its printings.
+  const language = [chosenLanguage, 'en'].find((code) => languages.includes(code)) ?? languages[0];
+  const listed = groups.filter((group) => inLanguage(group, language));
+  const priceOf = (group: Card[]) =>
+    Number(inLanguage(group, 'en')?.prices?.usd ?? inLanguage(group, language)?.prices?.usd);
+  const lowest = Math.min(...listed.map(priceOf).filter((price) => price > 0));
+
+  // The open printing follows the language where it exists in it.
+  const changeLanguage = (code: string) => {
+    setChosenLanguage(code);
+    const open = groups.find((group) => group.some((print) => print.id === selectedPrintId));
+    const sameInLanguage = open && inLanguage(open, code);
+    if (sameInLanguage && sameInLanguage.id !== selectedPrintId) onSelectPrint(sameInLanguage);
+  };
+
+  // Where the list sits follows the sheet's width (`.card-detail-prints` in layout.css): last, as a
+  // strip, on a phone, so the card's name is not below the fold; under the art from md; a column
+  // beside it from xl.
   return (
-    <div
-      ref={listRef}
-      className="flex flex-row md:flex-col gap-1.5 overflow-x-auto md:overflow-y-auto max-w-full max-h-24 md:max-h-[400px] pr-1 pb-1 md:pb-0 select-none py-1 shrink-0 animate-fadeIn custom-scrollbar"
-      aria-label={t('cardDetails.cardEditions')}
-    >
-      {prints.map((printCard) => {
-        const isSelected = selectedPrintId === printCard.id;
-        const rarity = printCard.rarity?.toLowerCase() as keyof typeof RARITY_STYLES;
-        const rarityStyle = RARITY_STYLES[rarity] || RARITY_STYLES.common;
-
-        return (
-          <button
-            type="button"
-            key={printCard.id}
-            ref={isSelected ? selectedRef : undefined}
-            onMouseEnter={() => onHoverImageUrl(getCardFaceImageUrl(printCard))}
-            onMouseLeave={() => onHoverImageUrl(null)}
-            onClick={() => onSelectPrint(printCard)}
-            title={`${printCard.set_name} · ${printCard.set?.toUpperCase()} #${printCard.collector_number || ''}${printCard.lang ? ` · ${printCard.lang.toUpperCase()}` : ''}`}
-            aria-pressed={isSelected}
-            className={`group relative shrink-0 rounded-xl flex flex-col items-center justify-center border transition duration-200 px-2 py-2.5 min-w-[62px] md:w-16 cursor-pointer ${
-              isSelected
-                ? 'border-accent/50 bg-accent-soft text-accent ring-2 ring-focus shadow-md brightness-110'
-                : `${rarityStyle} hover:border-blue-400/60 hover:bg-blue-500/5 hover:brightness-110 hover:shadow-xs`
-            }`}
-          >
-            <span className="text-[11px] uppercase font-semibold tracking-tight leading-none">{printCard.set}</span>
-            <span className="text-[11px] font-semibold select-none mt-0.5 leading-none">
-              #{printCard.collector_number || ''}
-            </span>
-            {printCard.lang ? (
-              <span className="mt-0.5 rounded bg-black/10 dark:bg-white/10 px-1 text-[11px] font-semibold uppercase leading-none">
-                {printCard.lang}
-              </span>
-            ) : null}
-
-            {isSelected && (
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-surface-3 rounded-full border-2 border-line shadow-sm" />
-            )}
-          </button>
-        );
-      })}
-    </div>
+    <section className="card-detail-prints select-none animate-fadeIn" aria-label={t('cardDetails.cardEditions')}>
+      <p className="px-2.5 pb-1 text-xs text-fg-muted">
+        {prints.length > groups.length
+          ? t('cardDetails.printingsCount', { count: groups.length, languages: prints.length })
+          : t('cardDetails.printingsOnly', { count: groups.length })}
+      </p>
+      {languages.length > 1 ? (
+        <label className="print-language-pick">
+          {t('cardDetails.printLanguage')}
+          <select value={language} onChange={(event) => changeLanguage(event.target.value)}>
+            {languages.map((code) => (
+              <option key={code} value={code}>
+                {`${languageName(code, i18n.language)} (${groups.filter((group) => inLanguage(group, code)).length})`}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      <div ref={listRef} className="card-detail-prints-list custom-scrollbar">
+        {listed.map((group) => {
+          const shown = inLanguage(group, language) ?? group[0];
+          const isSelected = shown.id === selectedPrintId;
+          const priceValue = priceOf(group);
+          return (
+            <div
+              key={`${shown.set}#${shown.collector_number}`}
+              className={`card-detail-print rounded-md border px-2.5 py-1.5 transition-colors ${
+                isSelected ? 'border-select bg-select-soft' : 'border-transparent hover:bg-surface-2'
+              }`}
+            >
+              <button
+                type="button"
+                ref={isSelected ? selectedRef : undefined}
+                onMouseEnter={() => onHoverImageUrl(getCardFaceImageUrl(shown))}
+                onMouseLeave={() => onHoverImageUrl(null)}
+                onClick={() => onSelectPrint(shown)}
+                title={`${shown.set_name} · ${shown.set?.toUpperCase()} #${shown.collector_number || ''}`}
+                aria-pressed={isSelected}
+                className="w-full grid grid-cols-[1fr_auto] items-baseline gap-x-2 text-left cursor-pointer"
+              >
+                <span className="font-display text-sm tracking-[0.04em] text-fg truncate">
+                  {shown.set} #{shown.collector_number || ''}
+                </span>
+                {/* In the reader's number format, as every other price in the app. */}
+                {priceValue > 0 ? (
+                  <span className="text-sm text-gilt tabular-nums">{formatPrice(priceValue, 'usd')}</span>
+                ) : (
+                  <span />
+                )}
+                <span
+                  className={`text-xs text-fg-muted ${priceValue === lowest && listed.length > 1 ? '' : 'col-span-2 truncate'}`}
+                >
+                  {shown.set_name}
+                </span>
+                {priceValue === lowest && listed.length > 1 ? (
+                  <span className="print-cheapest">{t('cardDetails.cheapest')}</span>
+                ) : null}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

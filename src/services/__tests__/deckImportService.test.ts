@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseDeckJson, parseDeckText } from '../deckImportService';
+import { importedFormat, parseDeckJson, parseDeckText } from '../deckImportService';
 import { DeckFormatType } from '../../types/enums';
 import { makeCard } from '../../test/factories';
 
@@ -43,7 +43,7 @@ describe('parseDeckJson', () => {
 
   // A format string the app does not know would fail every legality check downstream.
   it('defaults an unknown format to freeform', () => {
-    const alien = { ...aDeck('Atraxa'), format: 'pioneer' };
+    const alien = { ...aDeck('Atraxa'), format: 'oathbreaker' };
     expect(parseDeckJson(JSON.stringify(alien))?.[0].format).toBe(DeckFormatType.FREEFORM);
   });
 
@@ -78,6 +78,13 @@ describe('parseDeckJson', () => {
 });
 
 describe('parseDeckText', () => {
+  it('reads a number too large for a deck as part of the name', () => {
+    expect(parseDeckText('1996 World Champion\n1 1996 World Champion')).toEqual([
+      expect.objectContaining({ name: '1996 World Champion', quantity: 1 }),
+      expect.objectContaining({ name: '1996 World Champion', quantity: 1 })
+    ]);
+  });
+
   it('ignores Arena section headers instead of treating them as cards', () => {
     const text = ['Comandante', '1 Codie, Códice Vocífero (STX) 253', '', 'Deck', '1 Remorso Agonizante (STA) 24'].join(
       '\n'
@@ -170,5 +177,65 @@ describe('parseDeckText', () => {
   // what distinguishes structure from content, so the header list must not win here.
   it('treats a section word with a quantity as a card, not a header', () => {
     expect(parseDeckText('1 Deck').map((card) => card.name)).toEqual(['Deck']);
+  });
+});
+
+describe('parseDeckText zones', () => {
+  const placed = (...lines: string[]) =>
+    parseDeckText(lines.join('\n')).map(({ name, zone, isCommander }) => [
+      name,
+      isCommander ? 'commander' : (zone ?? 'main')
+    ]);
+
+  it('puts the cards under a heading where the heading says', () => {
+    expect(
+      placed(
+        'About',
+        'Name My deck',
+        'Commander',
+        '1 Atraxa',
+        'Deck',
+        '1 Bolt',
+        'Sideboard',
+        '1 Duress',
+        'Maybeboard:',
+        '1 Opt'
+      )
+    ).toEqual([
+      ['Atraxa', 'commander'],
+      ['Bolt', 'main'],
+      ['Duress', 'sideboard'],
+      ['Opt', 'maybeboard']
+    ]);
+  });
+
+  it('reads the marks other programs put on the line itself', () => {
+    expect(placed('1 Bolt', 'SB: 2 Duress', '1 Atraxa (2XM) 190 *CMDR*')).toEqual([
+      ['Bolt', 'main'],
+      ['Duress', 'sideboard'],
+      ['Atraxa', 'commander']
+    ]);
+  });
+
+  it('counts once a companion listed again in the sideboard', () => {
+    expect(placed('Companion', '1 Lurrus', 'Deck', '1 Bolt', 'Sideboard', '1 Lurrus')).toEqual([
+      ['Bolt', 'main'],
+      ['Lurrus', 'sideboard']
+    ]);
+    expect(placed('Companion', '1 Lurrus', 'Deck', '1 Bolt')).toEqual([
+      ['Lurrus', 'sideboard'],
+      ['Bolt', 'main']
+    ]);
+  });
+
+  it('keeps the star of a promo number', () => {
+    expect(parseDeckText('1 Sol Ring (SLD) 1011★')).toMatchObject([
+      { name: 'Sol Ring', set: 'sld', collector_number: '1011★' }
+    ]);
+  });
+
+  it('makes a Commander deck of a list that names a commander', () => {
+    expect(importedFormat(parseDeckText('Commander\n1 Atraxa'))).toBe(DeckFormatType.COMMANDER);
+    expect(importedFormat(parseDeckText('1 Bolt'))).toBe(DeckFormatType.FREEFORM);
   });
 });

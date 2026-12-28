@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Card } from '../types/Card';
 import { Deck, DeckFormat, DeckRelatedToken } from '../types/Deck';
 import { groupCards, getCardImageUrl } from '../utils/deckGrouping';
+import { usesCommander } from '../utils/deckValidator';
 
 import { DeckZone, GroupCriteria, SortCriteria } from '../types/enums';
 
@@ -40,7 +41,7 @@ export function useDeckPreviewState({
 
   const isCommanderFormat = useMemo(() => {
     const fmt = selectedDeck ? selectedDeck.format : activeFormat;
-    return fmt === 'commander';
+    return usesCommander(fmt);
   }, [selectedDeck, activeFormat]);
 
   const commanders = useMemo(

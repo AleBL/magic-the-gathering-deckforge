@@ -30,6 +30,14 @@ export function newHand(deck: Card[], mulligans = 0, random: () => number = Math
   return { order: shuffled(libraryOf(deck), random), mulligans, drawn: 0 };
 }
 
+export type HandVerdict = 'keep' | 'few' | 'many';
+
+/** The usual first question about a hand: two lands at least, and two spells at least. */
+export function judgeHand(lands: number, size: number): HandVerdict {
+  if (lands < 2) return 'few';
+  return size - lands < 2 || lands > 5 ? 'many' : 'keep';
+}
+
 /** London mulligan, simplified for a glance: each mulligan shows one card fewer. */
 export function handSize(hand: SampleHand): number {
   return Math.max(0, OPENING_HAND_SIZE - hand.mulligans);

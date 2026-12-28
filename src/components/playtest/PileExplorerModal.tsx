@@ -1,7 +1,9 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlaytestCard } from '../../types/Playtest';
-import { LuSearch, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import { SearchIcon } from '../icons';
 
 import { PlaytestZone, LibraryPlacement } from '../../types/enums';
 import { useDismissTransition } from '../../hooks/useDismissTransition';
@@ -23,7 +25,7 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
 
   const filteredCards = cards.filter((c) => {
     if (!searchTerm) return true;
-    const name = (c.card.printed_name || c.card.name || '').toLowerCase();
+    const name = localizedCardName(c.card).toLowerCase();
     return name.includes(searchTerm.toLowerCase());
   });
 
@@ -72,12 +74,12 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
           <div className="w-10 h-1.5 rounded-full bg-surface-3" />
         </div>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
-          <h2 className="text-xl sm:text-2xl font-semibold text-fg flex items-center gap-3">
+          <h2 className="modal-title">
             {title} <span className="text-fg-secondary text-base sm:text-lg font-normal">({cards.length})</span>
           </h2>
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="relative flex-1 sm:flex-none">
-              <LuSearch className="w-4 h-4 text-fg-secondary absolute left-3 top-1/2 -translate-y-1/2" />
+              <SearchIcon className="w-4 h-4 text-fg-secondary absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder={t('common.searchCards')}
@@ -87,15 +89,19 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
               />
             </div>
             <button
+              type="button"
               onClick={requestClose}
-              className="p-2.5 text-fg-secondary hover:text-fg hover:bg-surface-2 rounded-lg transition-colors shrink-0"
+              aria-label={t('common.close')}
+              className="modal-close-btn shrink-0"
             >
               <LuX className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+        {/* Focusable, so the keyboard can scroll the pile. */}
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+        <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar" role="region" aria-label={title} tabIndex={0}>
           {filteredCards.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
               {filteredCards.map((item) => (
@@ -106,7 +112,7 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
                 >
                   <img
                     src={item.card.image_uris?.normal || item.card.card_faces?.[0]?.image_uris?.normal || ''}
-                    alt={item.card.name}
+                    alt={localizedCardName(item.card)}
                     loading="lazy"
                     decoding="async"
                     className="w-full rounded-xl shadow-md transition-transform"

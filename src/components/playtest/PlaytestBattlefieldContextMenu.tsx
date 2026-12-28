@@ -8,6 +8,7 @@ export function PlaytestBattlefieldContextMenu({ playtestId }: { readonly playte
   const { t } = useTranslation();
   const {
     setContextMenu,
+    setSelectedDetailCard,
     handleAddCounter,
     handleRemoveCounter,
     handleToggleFaceDown,
@@ -17,10 +18,22 @@ export function PlaytestBattlefieldContextMenu({ playtestId }: { readonly playte
     battlefield
   } = usePlaytestContext();
 
-  const isFaceDown = battlefield.find((card: PlaytestCard) => card.playtestId === playtestId)?.isFaceDown;
+  const entry = battlefield.find((card: PlaytestCard) => card.playtestId === playtestId);
+  const isFaceDown = entry?.isFaceDown;
 
   return (
     <>
+      <button
+        type="button"
+        className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
+        onClick={() => {
+          if (entry) setSelectedDetailCard(entry.card);
+          setContextMenu(null);
+        }}
+      >
+        {t('cardDetails.viewCardDetails')}
+      </button>
+      <div className="h-px bg-surface-2 my-1"></div>
       <button
         type="button"
         className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"

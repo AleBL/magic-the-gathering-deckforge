@@ -1,4 +1,6 @@
-import { existsSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
@@ -19,6 +21,9 @@ test.describe.configure({ mode: 'serial' });
 
 let app: ElectronApplication;
 let page: Page;
+/** A profile of its own: the app allows one window per profile, and the developer's may be open. */
+let profile: string;
+let launch: { args: string[]; cwd: string; env: Record<string, string> };
 
 /** What the document looked like at the first moment the loading overlay existed. */
 let overlayAtBoot: { background: string; dots: number; styleTags: number };
@@ -47,17 +52,20 @@ test.beforeAll(async () => {
   const env = { ...process.env } as Record<string, string>;
   delete env.ELECTRON_RUN_AS_NODE;
 
-  app = await electron.launch({
+  profile = mkdtempSync(join(tmpdir(), 'deckforge-e2e-'));
+  launch = {
     env,
     args: [
       '.',
+      `--user-data-dir=${profile}`,
       // Chromium refuses to start its sandbox as uid 0. Containers and WSL images that run
       // as root would otherwise fail at launch; this concerns the OS sandbox of the test
       // run, not `webPreferences.sandbox`, which stays on.
       ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])
     ],
     cwd: projectRoot
-  });
+  };
+  app = await electron.launch(launch);
 
   page = await app.firstWindow();
 
@@ -88,11 +96,12 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await app?.close();
+  if (profile) rmSync(profile, { recursive: true, force: true });
 });
 
 test('the preload paints the loading overlay before the app mounts', () => {
-  // #282c34, the wrapper background from src/style/loader.css.
-  expect(overlayAtBoot.background).toBe('rgb(40, 44, 52)');
+  // #1e3a2f, the wrapper background from src/style/loader.css.
+  expect(overlayAtBoot.background).toBe('rgb(30, 58, 47)');
   expect(overlayAtBoot.dots).toBe(6);
 });
 
@@ -114,4 +123,16 @@ test('the loading overlay is gone once the app mounts', async () => {
 
 test('booting the desktop app violates no CSP directive', () => {
   expect(cspViolations).toEqual([]);
+});
+
+// A second copy could not open the profile's database, and showed an app with no decks at all.
+test('opening the app again leaves one window, on the same profile', async () => {
+  const executable = await app.evaluate(() => process.execPath);
+  const second = spawn(executable, launch.args, { cwd: launch.cwd, env: launch.env, stdio: 'ignore' });
+  const code = await new Promise((resolve) => {
+    second.on('exit', resolve);
+  });
+
+  expect(code).toBe(0);
+  expect(app.windows()).toHaveLength(1);
 });

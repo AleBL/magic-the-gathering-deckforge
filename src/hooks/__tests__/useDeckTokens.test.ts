@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import i18n from '../../plugins/i18n';
 import { Card } from '../../types/Card';
-import { TokenPreset } from '../../components/playtest/PlaytestTokenModal';
+import { TokenPreset } from '../../constants/tokenPresets';
 
 /**
  * The offline halves of the tokens tab. Both used to end the same way a legitimately empty
@@ -162,7 +162,8 @@ describe('useDeckTokens', () => {
 
   describe('deck analysis', () => {
     it('reports the dropped connection instead of finishing quietly', async () => {
-      const { result } = renderHook(() => useDeckTokens({ cards: [generator] }));
+      const onTokensLoaded = vi.fn();
+      const { result } = renderHook(() => useDeckTokens({ cards: [generator], onTokensLoaded }));
 
       setOnline(false);
       fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
@@ -170,7 +171,9 @@ describe('useDeckTokens', () => {
         await result.current.handleAnalyzeDeck();
       });
 
-      expect(dispatchToast).toHaveBeenCalledWith(i18n.t('search.noConnection'), 'error');
+      expect(result.current.lookupFailure).toBe('offline');
+      // Recording an empty list here would turn "could not ask" into "this deck makes none".
+      expect(onTokensLoaded).not.toHaveBeenCalled();
     });
 
     it('reports a failed lookup while online as an analysis failure', async () => {
@@ -181,7 +184,8 @@ describe('useDeckTokens', () => {
         await result.current.handleAnalyzeDeck();
       });
 
-      expect(dispatchToast).toHaveBeenCalledWith(i18n.t('tokens.analysisError'), 'error');
+      expect(result.current.lookupFailure).toBe('error');
+      expect(result.current.hasLookedUp).toBe(false);
     });
 
     it('reports a Scryfall error status, since that is not an answer about the deck', async () => {
@@ -192,7 +196,21 @@ describe('useDeckTokens', () => {
         await result.current.handleAnalyzeDeck();
       });
 
+      expect(result.current.lookupFailure).toBe('error');
+    });
+
+    // The tab only has room to say it in place while it is empty.
+    it('says so in a toast when there are tokens on screen', async () => {
+      const cachedTokens = [{ tokenCard: { ...generator, id: 'goblin', name: 'Goblin' }, generatorCardName: 'Krenko' }];
+      const { result } = renderHook(() => useDeckTokens({ cards: [generator], cachedTokens }));
+
+      fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+      await act(async () => {
+        await result.current.handleAnalyzeDeck();
+      });
+
       expect(dispatchToast).toHaveBeenCalledWith(i18n.t('tokens.analysisError'), 'error');
+      expect(result.current.localTokens).toHaveLength(1);
     });
 
     // Scryfall not knowing the card *is* an answer: it makes no tokens. The collection

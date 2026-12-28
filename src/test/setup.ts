@@ -5,6 +5,10 @@ import { cleanup } from '@testing-library/react';
 // Initialize the shared i18next instance so components/hooks using useTranslation
 // and helpers reading i18n resources behave the same as in the running app.
 import '../plugins/i18n';
+import { searchLine } from '../services/scryfallPacing';
+
+// The half second between searches is paid only in the tests that are about it.
+searchLine.gapMs = 0;
 
 // Unmount React trees rendered by Testing Library between tests to avoid leakage.
 afterEach(() => {
@@ -22,7 +26,7 @@ afterEach(() => {
 //   - hooks: tokens/useTokenSearch and tokens/useDeckTokenAnalysis, the other open front
 //   - utils: cardTypePredicates, formatLabel
 //
-// Deliberately not on this list: contextMenuPosition and rippleEffect. Both are
-// geometry and visual effect whose failure mode is "looks wrong", which a unit test
-// asserting numbers does not catch and the E2E suite does. Adding tests there would
-// move the coverage number without making a regression more likely to be caught.
+// Deliberately not on this list: contextMenuPosition. It is geometry whose failure mode is
+// "looks wrong", which a unit test asserting numbers does not catch and the E2E suite does.
+// Adding tests there would move the coverage number without making a regression more likely
+// to be caught.

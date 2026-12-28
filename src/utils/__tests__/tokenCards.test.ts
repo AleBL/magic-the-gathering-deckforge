@@ -31,14 +31,14 @@ describe('findTokenGenerators', () => {
     expect(findTokenGenerators([card as Card])).toHaveLength(1);
   });
 
-  it('ignores lands even when their text mentions tokens', () => {
+  it('counts a land that makes tokens', () => {
     const land = makeCard({
       name: 'Castle Ardenvale',
       type_line: 'Land',
       oracle_text: 'Create a 1/1 white Human creature token.'
     });
 
-    expect(findTokenGenerators([land])).toHaveLength(0);
+    expect(findTokenGenerators([land])).toEqual([land]);
   });
 });
 
@@ -138,5 +138,21 @@ describe('isTokenPart', () => {
   it('drops combo pieces and meld halves, which are real cards', () => {
     expect(isTokenPart({ component: 'combo_piece', type_line: 'Creature — Elf Druid' })).toBe(false);
     expect(isTokenPart({ component: 'meld_part', type_line: 'Legendary Creature — Angel' })).toBe(false);
+  });
+});
+
+describe('findTokenGenerators on double-faced cards', () => {
+  it('reads the text of every face', () => {
+    const fable = makeCard({
+      oracle_text: undefined,
+      card_faces: [
+        {
+          name: 'Fable of the Mirror-Breaker',
+          type_line: 'Enchantment',
+          oracle_text: 'Create a 2/2 red Goblin Shaman creature token.'
+        }
+      ]
+    });
+    expect(findTokenGenerators([fable])).toEqual([fable]);
   });
 });

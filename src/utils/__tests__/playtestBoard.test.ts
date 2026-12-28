@@ -39,6 +39,10 @@ describe('startingLifeTotal', () => {
     expect(startingLifeTotal('commander')).toBe(40);
   });
 
+  it('starts Brawl games at 25', () => {
+    expect(startingLifeTotal('brawl')).toBe(25);
+  });
+
   it('starts every other format at 20', () => {
     expect(startingLifeTotal('modern')).toBe(20);
     expect(startingLifeTotal()).toBe(20);

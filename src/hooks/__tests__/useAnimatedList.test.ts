@@ -49,6 +49,23 @@ describe('useAnimatedList', () => {
     expect(result.current.every((entry) => !entry.isLeaving)).toBe(true);
   });
 
+  // Only a row added after the list opened animates in: a deck opening would otherwise slide
+  // every row at once.
+  it('marks a row added later as entering, and not the rows it opened with', () => {
+    const { result, rerender } = renderHook(({ items }: { items: Row[] }) => useAnimatedList(items, getKey), {
+      initialProps: { items: rows('a', 'b') }
+    });
+    expect(result.current.some((entry) => entry.isEntering)).toBe(false);
+
+    rerender({ items: rows('a', 'b', 'c') });
+    expect(result.current.find((entry) => entry.key === 'c')?.isEntering).toBe(true);
+    expect(result.current.find((entry) => entry.key === 'a')?.isEntering).toBe(false);
+
+    // Fresh objects for the same rows (a parent rebuilding them) keep each row's mark.
+    rerender({ items: rows('a', 'b', 'c') });
+    expect(result.current.map((entry) => entry.isEntering)).toEqual([false, false, true]);
+  });
+
   it('appends a new item without marking anything as leaving', () => {
     const { result, rerender } = renderHook(({ items }: { items: Row[] }) => useAnimatedList(items, getKey), {
       initialProps: { items: rows('a') }

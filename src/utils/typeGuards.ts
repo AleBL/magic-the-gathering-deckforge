@@ -101,6 +101,9 @@ export const toImportedDeck = (value: unknown): Omit<Deck, 'id'> | null => {
 
   if (isNonEmptyString(value.notes)) deck.notes = value.notes;
   if (isNonEmptyString(value.coverCardId)) deck.coverCardId = value.coverCardId;
+  if (typeof value.coverFocus === 'number' && value.coverFocus >= 0 && value.coverFocus <= 100) {
+    deck.coverFocus = value.coverFocus;
+  }
   if (Array.isArray(value.tags)) {
     const tags = normalizeTags(value.tags.filter((tag): tag is string => typeof tag === 'string'));
     if (tags.length > 0) deck.tags = tags;

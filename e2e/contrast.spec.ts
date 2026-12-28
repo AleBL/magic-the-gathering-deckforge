@@ -212,3 +212,16 @@ for (const theme of ['light', 'dark'] as const) {
     expect(failures, JSON.stringify(failures, null, 2)).toEqual([]);
   });
 }
+
+// The theme used to arrive with the app: a dark desk opened on a light page.
+test('the saved theme and desk are on before the app loads', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('deckforge_dark_mode', 'true');
+    window.localStorage.setItem('deckforge_desk_color', 'wine');
+  });
+  await page.route(/main\.tsx|assets\/index-[^/]*\.js/, (route) => route.abort());
+  await page.goto('/', { waitUntil: 'commit' });
+  const root = page.locator('html');
+  await expect(root).toHaveClass(/\bdark\b/);
+  await expect(root).toHaveAttribute('data-desk', 'wine');
+});

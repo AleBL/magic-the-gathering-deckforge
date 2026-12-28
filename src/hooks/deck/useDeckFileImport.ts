@@ -5,7 +5,13 @@ import { DeckFormatType } from '../../types/enums';
 import { db } from '../../db/database';
 import { dispatchToast } from '../../utils/toastHelper';
 import { newId } from '../../utils/id';
-import { fetchCardsFromParsedList, ParseResult, parseDeckJson, parseDeckText } from '../../services/deckImportService';
+import {
+  fetchCardsFromParsedList,
+  importedFormat,
+  ParseResult,
+  parseDeckJson,
+  parseDeckText
+} from '../../services/deckImportService';
 import { DecodedShareDeck, decodeShareString, parseDeckFileContent } from '../../services/deckShare';
 import { useImportProgressModal } from './useImportProgressModal';
 
@@ -111,7 +117,7 @@ export function useDeckFileImport() {
     await importParsedList({
       entries: parsed,
       name: fileName.replace(/\.(dec|txt)$/i, ''),
-      format: DeckFormatType.FREEFORM,
+      format: importedFormat(parsed),
       logLabel: 'Failed to import deck file (text list):'
     });
   };

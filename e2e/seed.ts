@@ -73,39 +73,52 @@ export async function seedCollection(page: Page, count: number) {
   }, count);
 }
 
-export async function seedDecks(page: Page, names: string[]) {
-  await page.evaluate(async (deckNames) => {
-    const database: IDBDatabase = await new Promise((resolve, reject) => {
-      const request = indexedDB.open('MagicDecksDB');
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-
-    await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction('decks', 'readwrite');
-      const store = transaction.objectStore('decks');
-      deckNames.forEach((name, index) => {
-        store.put({
-          id: `seed-deck-${index}`,
-          name,
-          format: 'freeform',
-          // One card carrying art, so the deck box renders its cover rather than the
-          // placeholder — the cover is what the responsive checks measure.
-          cards: [
-            {
-              id: `seed-deck-card-${index}`,
-              name: 'Lightning Bolt',
-              type_line: 'Instant',
-              image_uris: { art_crop: 'https://cards.scryfall.io/art_crop/stub.jpg' }
-            }
-          ],
-          createdAt: new Date(2026, 0, index + 1).toISOString()
-        });
+/** `cards` fills every seeded deck; without it each holds a single card with art. */
+export async function seedDecks(page: Page, names: string[], cards?: object[]) {
+  await page.evaluate(
+    async ({ deckNames, deckCards }) => {
+      const database: IDBDatabase = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('MagicDecksDB');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
       });
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error);
-    });
-  }, names);
+
+      await new Promise<void>((resolve, reject) => {
+        const transaction = database.transaction('decks', 'readwrite');
+        const store = transaction.objectStore('decks');
+        deckNames.forEach((name, index) => {
+          store.put({
+            id: `seed-deck-${index}`,
+            name,
+            format: 'freeform',
+            // One card carrying art, so the deck box renders its cover rather than the
+            // placeholder — the cover is what the responsive checks measure.
+            cards: deckCards ?? [
+              {
+                id: `seed-deck-card-${index}`,
+                name: 'Lightning Bolt',
+                type_line: 'Instant',
+                image_uris: { art_crop: 'https://cards.scryfall.io/art_crop/stub.jpg' }
+              }
+            ],
+            createdAt: new Date(2026, 0, index + 1).toISOString()
+          });
+        });
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+      });
+    },
+    { deckNames: names, deckCards: cards }
+  );
+}
+
+/** Records one copy of a search result in the collection, from its card sheet. */
+export async function ownFromSheet(page: Page, name: string) {
+  await page.getByRole('button', { name, exact: true }).first().click();
+  const sheet = page.getByRole('dialog').first();
+  await sheet.getByRole('button', { name: 'Add one copy' }).click();
+  await page.keyboard.press('Escape');
+  await sheet.waitFor({ state: 'hidden' });
 }
 
 /** CardGrid and VirtualizedCardGrid both render one wrapper per card under a `card-grid-*`. */

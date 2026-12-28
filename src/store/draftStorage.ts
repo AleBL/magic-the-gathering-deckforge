@@ -8,6 +8,9 @@ export interface StoredDeckIdentity {
   name: string;
   format: DeckFormat;
   notes?: string;
+  /** The stored revision the copy comes from, and whether that revision already holds all of it. */
+  revision?: string;
+  saved?: boolean;
 }
 
 /**

@@ -1,132 +1,70 @@
-.deck-stack-container {
-  @apply space-y-6 md:space-y-8 p-4 md:p-6 bg-surface-2 border border-line rounded-2xl select-none w-full max-w-full min-w-0 overflow-x-hidden;
+/* The table view: one pile per group, side by side, wrapping onto a new row when they run out of
+   width instead of scrolling sideways. The column is at least as wide as its heading needs. */
+.deck-stack-board {
+  @apply flex flex-wrap items-start gap-x-5 gap-y-7 pt-1 pb-6 select-none;
 }
 
-.deck-stack-zone-title {
-  @apply text-xs font-semibold flex items-center gap-1.5 pb-1.5 border-b select-none text-left;
+.deck-stack-column {
+  --pile-gutter: 1.75rem;
+  @apply flex flex-col gap-2;
+  width: max(calc(var(--stack-card-width) + var(--pile-gutter)), 9.5rem);
 }
 
-.deck-stack-zone-frontline {
-  @apply text-warning dark:text-warning border-warning/40;
+.deck-stack-column .section-label {
+  @apply text-[length:calc(16px*var(--text-k,1))];
 }
 
-.deck-stack-zone-frontline svg {
-  @apply text-warning;
+.deck-stack-column .section-count {
+  @apply text-[length:calc(17px*var(--text-k,1))];
 }
 
-.deck-stack-zone-backline {
-  @apply text-accent border-line-strong;
+.deck-stack-pile {
+  @apply flex flex-col;
+  padding-left: var(--pile-gutter);
 }
 
-.deck-stack-zone-backline svg {
-  @apply text-accent;
-}
-
-.deck-stack-zone-spells {
-  @apply text-accent border-line-strong;
-}
-
-.deck-stack-zone-spells svg {
-  @apply text-accent;
-}
-
-.deck-stack-zone-lands {
-  @apply text-success border-success/40;
-}
-
-.deck-stack-zone-lands svg {
-  @apply text-success;
-}
-
-.deck-stack-zone-count {
-  @apply text-[11px] px-2 py-0.5 rounded-full font-semibold border;
-}
-
-.deck-stack-zone-frontline .deck-stack-zone-count {
-  @apply bg-warning-soft border-warning/40 text-warning dark:text-warning;
-}
-
-.deck-stack-zone-backline .deck-stack-zone-count {
-  @apply bg-accent-soft border-line-strong text-accent;
-}
-
-.deck-stack-zone-spells .deck-stack-zone-count {
-  @apply bg-accent-soft border-line-strong text-accent;
-}
-
-.deck-stack-zone-lands .deck-stack-zone-count {
-  @apply bg-success-soft border-success/40 text-success;
-}
-
-.deck-stack-empty-zone {
-  @apply text-sm text-fg-muted py-4 text-left;
-}
-
-.deck-stack-cards-row {
-  @apply flex flex-row overflow-x-auto gap-5 py-2 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent;
-}
-
-.deck-stack-card-wrapper {
-  --stack-card-width: 112px;
-  --stack-card-height: 157px;
-  --stack-trim: 10px;
-  --stack-shadow-one-offset: 4px;
-  --stack-shadow-two-offset: 8px;
+/* Each card after the first overlaps the one above it, leaving that card's name strip showing
+   (about a sixth of a card). Pointing at a card, or tabbing into it, lifts it over the pile. */
+.deck-pile-card {
   @apply relative cursor-pointer shrink-0;
   width: var(--stack-card-width);
   height: var(--stack-card-height);
 }
 
-.deck-stack-card-wrapper[data-stack-depth='2'],
-.deck-stack-card-wrapper[data-stack-depth='3'] {
-  padding-right: var(--stack-trim);
-  padding-bottom: var(--stack-trim);
+.deck-pile-card + .deck-pile-card {
+  margin-top: calc(var(--stack-card-height) * -0.835);
 }
 
-.deck-stack-shadow {
-  width: calc(var(--stack-card-width) - var(--stack-trim));
-  height: calc(var(--stack-card-height) - var(--stack-trim));
-  @apply absolute rounded-lg shadow-sm pointer-events-none transition duration-300;
-}
-
-.deck-stack-shadow-level-one {
-  top: var(--stack-shadow-one-offset);
-  left: var(--stack-shadow-one-offset);
-  z-index: 1;
-}
-
-.group:hover .deck-stack-shadow-level-one {
-  transform: translate(0.375rem, 0.375rem);
-}
-
-.deck-stack-shadow-level-two {
-  top: var(--stack-shadow-two-offset);
-  left: var(--stack-shadow-two-offset);
-  z-index: 2;
-}
-
-.group:hover .deck-stack-shadow-level-two {
-  transform: translate(0.625rem, 0.625rem);
+.deck-pile-card:hover,
+.deck-pile-card:focus-within {
+  z-index: 20;
 }
 
 .deck-stack-main-card {
-  @apply absolute inset-y-0 left-0 rounded-lg overflow-hidden border bg-slate-900 shadow-md transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-xl;
+  @apply absolute inset-y-0 left-0 rounded-lg overflow-hidden border bg-slate-900 shadow-md transition duration-300 group-hover:-translate-y-1 group-hover:shadow-xl;
   width: var(--stack-card-width);
   height: var(--stack-card-height);
   z-index: 3;
 }
 
-.deck-stack-main-card[data-has-stack='true'] {
-  width: calc(var(--stack-card-width) - var(--stack-trim));
-  height: calc(var(--stack-card-height) - var(--stack-trim));
+/* The copies, in a gutter beside each name strip: over the strip they covered the name's first
+   letters. */
+.deck-pile-count {
+  @apply absolute top-[3.5%] w-5.5 text-right text-[length:calc(19px*var(--text-k,1))] font-semibold leading-none text-gilt select-none pointer-events-none;
+  left: calc(var(--pile-gutter) * -1);
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* The copies in a grid stack: a count, so gilt like every count in the book, not vermilion. */
 .deck-stack-count-badge {
-  @apply absolute bottom-1.5 right-1.5 bg-primary border border-accent/50 text-on-primary text-[11px] font-semibold px-1.5 py-0.5 rounded-full shadow-md z-10 select-none pointer-events-none;
+  @apply absolute bottom-1.5 right-1.5 bg-gilt text-surface-1 text-xs font-semibold px-1.5 py-0.5 rounded-full shadow-md z-10 select-none pointer-events-none;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .deck-stack-status-badge {
-  @apply absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-full text-[11px] font-semibold shadow-lg flex items-center gap-0.5 select-none pointer-events-none;
+  @apply absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-full text-xs font-semibold shadow-lg flex items-center gap-0.5 select-none pointer-events-none;
 }
 
 /* Ink comes from the fill's own on-* role: the status fills turn light in dark mode, where
