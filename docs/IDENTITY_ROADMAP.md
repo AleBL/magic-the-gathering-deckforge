@@ -209,6 +209,17 @@ there are more than two, with "Match system" as the first entry.
   that loses points for an urgent fix (13C, it changed the score of every saved deck), the single menu as a list (14A),
   two menus with different actions (14C) and the edition under the checklist's names (15B). Captures and the comparison
   page in `.impeccable/review/tweaks22/`.
+- **Phones and what leaves the app, round 28.** Built: the repairs from checking every function (undoing a mulligan,
+  zones mixed in exported lists, real-size proxies too near the edge, a cap on imported copies, a pinned phone header that
+  hid cards), 1 (one export window that shows what leaves), 2A (the exported image as a page with the whole list), 3A (whole
+  names in the phone editor, the art as a stamp), 4A (the phone's opening hand in rows, then a strip of large cards), 5A
+  (the hand's card enlarged over itself), 6A (the life counter's history beside larger totals), 7 (versions with a name), 8
+  (buttons for the notes' marks), 9A (the rarity's gem), 10 (a phone menu with only what can be done), E1A (the hand gathered
+  in a mulligan), E2 (a card that greys or burns as it leaves play) and E3A (the table untapped in a wave). Passed over: a
+  wide image with the cover alone (2B), the name over the stepper (3B), the phone's hand always in rows (4B), the enlarged
+  card held at the right (5B), larger totals with the history folded (6B), the price under the rarity (9B), a hand stacked
+  before it goes back (E1B) and the sample hand in one row, whose cards came out too small. Captures and the comparison page
+  in `.impeccable/review/tweaks23/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

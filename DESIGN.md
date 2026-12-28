@@ -736,7 +736,8 @@ before the name, and the cost on a **paper label** over it (page-coloured pill, 
 red symbol was lost on a red card). A mana symbol keeps a thin ink ring on any ground. A **⋯** menu with the rest (make commander,
 change printing, remove all copies in the danger role). The minus is the count's neighbour, never
 the bin's. On a phone the menu's actions are in the card's sheet. Token rows keep their own
-buttons. While editing on a phone the cost goes under the name and the art keeps to the last 38%.
+buttons. While editing on a phone the row grows with its card: the name has two whole lines, the cost and
+the marks go under it, and the art is a 68px stamp at the row's end (none below 375px).
 
 A stored deck's **commander** is a band, 124px between gilt rules: its art over the right 62%, the
 name (Cinzel 24px, 19px on a phone) and type at the left, the cost label at the art's corner. While
@@ -785,8 +786,8 @@ figures, lining), announced as "2 active"; it replaces the sea-green dot.
 - **Browse list:** under the chips, "Popular in Commander" as a section heading with its gilt
   rule, and the cards most played in Commander (`f:commander order:edhrec`), whatever the sort.
   While browsing the toolbar shows no count and no sort; both return with the first search.
-- **Printing caption:** the card's name (15px, one line), then a line between it and its Add: the set code and rarity in
-  14px muted ink on the left, the price in gilt Cinzel 14px (semibold, lining figures) on the
+- **Printing caption:** the card's name (15px, one line), then a line between it and its Add: a small gem in the
+  rarity's colour, the set code and the rarity in 14px muted ink on the left (in a narrow column the gem says the rarity alone), the price in gilt Cinzel 14px (semibold, lining figures) on the
   right, in the collection's currency. A printing with no price of its own (nearly every
   non-English one) shows the English printing's price, fetched in batches per page and marked
   as such in its tooltip; "no price" in muted ink when Scryfall has none.
@@ -870,9 +871,11 @@ the cards chosen in a mulligan take the sea-green edge, not an alert ring. No co
 floating particles, no wash over the table.
 
 The hand's card size follows the window's height from lg (up to 136px wide, 152px at xl), and
-the fan closes up to fit the hand in the width before it scrolls; on a phone the opening hand is whole, on
-84px cards. Below xl the log is a drawer.
-The card the mouse rests on opens large beside the pointer. **Every permanent is in sight**: up to
+the fan closes up to fit the hand in the width before it scrolls. On a phone the cards stand flat: the
+opening hand whole, in rows of four, and once kept a strip of 112px cards that rests on a card as it
+scrolls. Below xl the log is a drawer.
+The card of the hand the mouse rests on opens large over itself, clear of its neighbours and of the
+actions; one on the table opens beside the pointer, and steps aside while its menu is open. **Every permanent is in sight**: up to
 six share one row as large as the table holds (192px wide at most); a fuller table lays spells over
 lands, a lane taking another row every eight places (a tapped card counts one and a half), and the
 rows share the table's height, a land's row 65% of a spell's. Past the smallest size (64px) the
@@ -997,7 +1000,8 @@ match log of every deck at the table.
 A tap moves life by one, a press held half a second by five (a `useLongPress`, the same as the
 search's Add). A player's name is a button that renames in place (24 characters at most). Under
 the plaques, on the felt, a folded **History** keeps the latest eight runs ("Ana: 20 → 14 (−6)"),
-newest first, saved with the game.
+newest first, saved with the game. From 1100px it stands open in a column beside the plaques, and
+the totals and their signs grow with the plaque, to be read across a table.
 
 ### Open deck
 
@@ -1016,16 +1020,23 @@ verdict, the missing cards and, from 1400px, what they cost) stand in the header
 the cards begin higher; an opened note drops its list over the page, one at a time, closed by Escape
 or a press outside. From xl the three views (**List · Piles · Grid**) are a segmented control in the
 header; below, they are in More. Beside them only Playtest, Edit (the primary) and More, and Close
-as an icon. **More** is in pages, like the settings menu: View, Export ›, Print proxies, Version
+as an icon. **More** is in pages, like the settings menu: View, Export, Print proxies, Version
 history, Life counter, Manage › (duplicate, new from it, cover, tags, compare), the contents page,
-and Delete last in the danger role; Export and Manage open their own page with a way back. The
-export labels are plain ("Download .dec file", "Copy for MTG Arena", "Copy list").
+and Delete last in the danger role; Manage opens its own page with a way back.
+
+**Export** is one window: the seven ways out on one side (Arena, list, link, image, .dec, .deck, .json),
+what leaves on the other, shown before it is copied or saved, and one button that names what it does and
+turns into "Copied" under a seal. The sideboard goes under its own heading; the line at the foot counts
+the zones and says when the maybeboard is left out. The **image** is a page of the book: the cover
+fading into the paper, the deck's name, its curve and the whole list in three columns, with the
+card's own mana symbols and the words in the app's language.
 
 While a deck is edited, its header is two lines beside a small cover (86 × 64px, gilt edge) that
 opens Set cover when pressed: the name (26px from `lg`, the full name in its
 tooltip, the rename pencil beside it) with **Done** at its end, then the format, the size and the
 save state ("Saved") with Playtest and More, which holds the view, the export and the version
-history. The save state keeps its room while it saves, so the list never jumps. The verdict is its
+history. On a phone the format has a line of its own, and the pinned header is one 56px line, the
+height the zone tabs leave it. The save state keeps its room while it saves, so the list never jumps. The verdict is its
 first reason ("62 cards short of 100", "Banned: …", the rest behind its arrow); it and the missing cards share the
 next line, the curve and its figures the one after, so the list starts about 410px down at
 1440 × 900. From `sm` to `lg` Done is at the end of the row of tabs, and on a phone in the page
@@ -1086,7 +1097,8 @@ the Why?. Every bar carries its **value** at its end, for touch, where there is 
 ### Notes
 
 A deck's notes open as a page to write on, in Alegreya 18px, and save by themselves; **Read** shows
-the same page set, with its headings and lists.
+the same page set, with its headings and lists. Four buttons (bold, italics, heading, list) write the
+marks round the words chosen, and undo takes them back.
 
 ### New deck
 
@@ -1107,7 +1119,8 @@ when it names one, so a sideboard read as the main deck is seen before it is imp
 creatures, price), each with a bar from the middle, the larger in full gilt, then the cards whose counts differ and the ones only one of them runs, each on a line
 with its art. **Suggestions** are whole cards with their price and "I own", filtered to all, owned or
 cheap; a search that failed says so and offers to try again. **Version history** says what each version
-changed ("+1 Lightning Bolt") before it is opened. **Tags** are chips: a comma or Enter makes one, a press
+changed ("+1 Lightning Bolt") before it is opened, and a version can be kept with a name ("before
+the tournament"), its date beside it. **Tags** are chips: a comma or Enter makes one, a press
 takes it off, and the ones other decks use are offered below.
 
 ### Empty and failed pages
@@ -1177,7 +1190,11 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
   between the hand, the table and the piles; without browser support it is simply there.
 - **Turn:** a new turn's name crosses the table on a parchment ribbon between gilt rules (1.3s). It
   takes no press.
-- **Opening hand:** the playtest's hand comes from the library card by card (340ms each, 60ms apart).
+- **Opening hand:** the playtest's hand comes from the library card by card (340ms each, 60ms apart). In a
+  mulligan the old one turns over and goes back to it first (300ms each, 38ms apart).
+- **Leaving play:** a card turns grey as it falls to the graveyard, and burns into light as it goes to
+  exile (620ms).
+- **Untap:** the table stands up from left to right (55ms a card), each card catching the light.
 - **Search pictures:** a result settles 14px into its place as its picture arrives (320ms); one that
   fails shows its name at once.
 - **Opening a book:** under the pointer a deck's board turns 26° on its spine over the page's edge
