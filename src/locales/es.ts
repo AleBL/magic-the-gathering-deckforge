@@ -903,9 +903,9 @@ const es = {
       suggestedDistribution: 'Distribución sugerida'
     },
     deckCompare: {
-      noneHere: 'Ninguna carta solo aquí',
-      onlyHere_other: '{{count}} cartas solo aquí',
-      onlyHere_one: '{{count}} carta solo aquí',
+      noneIn: 'Ninguna carta solo en {{name}}',
+      onlyIn_other: 'Solo en {{name}}: {{count}} cartas',
+      onlyIn_one: 'Solo en {{name}}: {{count}} carta',
       cards: 'Cartas',
       price: 'Precio',
       creatures: 'Criaturas',

@@ -2,9 +2,10 @@ import { ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuX } from 'react-icons/lu';
 import { ScalesIcon } from '../icons';
+import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
 import { DeckZone } from '../../types/enums';
-import { compareDecks } from '../../utils/deckCompare';
+import { compareDecks, DeckComparison } from '../../utils/deckCompare';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
 import { computeDeckStatistics, DeckStatistics } from '../../utils/deckStatistics';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
@@ -91,6 +92,71 @@ function CompareFacts({ left, right }: { readonly left: Deck; readonly right: De
   );
 }
 
+/** The sideboards are compared only when one of the decks has one. */
+const compareZones = (left: Deck, right: Deck) => ({
+  main: compareDecks(left.cards, right.cards),
+  side: [...left.cards, ...right.cards].some((card) => card.zone === DeckZone.SIDEBOARD)
+    ? compareDecks(left.cards, right.cards, DeckZone.SIDEBOARD)
+    : null
+});
+
+interface CompareListsProps {
+  /** The decks' names, left then right. */
+  readonly names: readonly [string, string];
+  readonly comparison: DeckComparison;
+  readonly cardOf: (name: string) => Card | undefined;
+  readonly heading: 'h4' | 'h5';
+}
+
+/** One zone of both decks: the counts that differ, what each runs alone and how much they share. */
+function CompareLists({ names, comparison, cardOf, heading: Heading }: CompareListsProps) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {comparison.different.length > 0 ? (
+        <section className="mt-6">
+          <Heading className="rule-heading font-display mb-2">{t('deckCompare.differentCounts')}</Heading>
+          <ul className="value-rows">
+            {comparison.different.map((entry) => (
+              <ArtRow
+                key={entry.name}
+                card={cardOf(entry.name)}
+                name={entry.name}
+                lead={<b className="compare-count">{entry.left}</b>}
+                end={<b className="compare-count">{entry.right}</b>}
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <div className="compare-columns">
+        {[comparison.onlyLeft, comparison.onlyRight].map((entries, index) => (
+          <section key={index} className="min-w-0">
+            <Heading className="mb-2 font-semibold break-words text-fg">
+              {entries.length === 0
+                ? t('deckCompare.noneIn', { name: names[index] })
+                : t('deckCompare.onlyIn', { name: names[index], count: entries.length })}
+            </Heading>
+            {entries.length === 0 ? null : (
+              <ul className="value-rows">
+                {entries.map((entry) => (
+                  <ArtRow
+                    key={entry.name}
+                    card={cardOf(entry.name)}
+                    name={entry.name}
+                    lead={<b className="compare-count">{entry.count}</b>}
+                  />
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+      <p className="mt-5 text-sm text-fg-secondary">{t('deckCompare.shared', { count: comparison.shared })}</p>
+    </>
+  );
+}
+
 /** Two decks side by side by card name: what each runs alone and where the counts differ. */
 function DeckCompareModal({ baseDeck, decks, onClose }: DeckCompareModalProps) {
   const { t } = useTranslation();
@@ -100,10 +166,7 @@ function DeckCompareModal({ baseDeck, decks, onClose }: DeckCompareModalProps) {
   const others = useMemo(() => decks.filter((deck) => deck.id !== baseDeck?.id), [decks, baseDeck]);
   const [otherId, setOtherId] = useState<string | null>(null);
   const other = others.find((deck) => deck.id === otherId) ?? others[0] ?? null;
-  const comparison = useMemo(
-    () => (baseDeck && other ? compareDecks(baseDeck.cards, other.cards) : null),
-    [baseDeck, other]
-  );
+  const comparison = useMemo(() => (baseDeck && other ? compareZones(baseDeck, other) : null), [baseDeck, other]);
 
   const cardOf = useMemo(() => {
     const byName = new Map([...(other?.cards ?? []), ...(baseDeck?.cards ?? [])].map((card) => [card.name, card]));
@@ -111,6 +174,7 @@ function DeckCompareModal({ baseDeck, decks, onClose }: DeckCompareModalProps) {
   }, [baseDeck, other]);
 
   if (!baseDeck) return null;
+  const names = [baseDeck.name, other?.name ?? ''] as const;
 
   return (
     <div className="modal-overlay animate-fadeIn" role="presentation">
@@ -156,46 +220,15 @@ function DeckCompareModal({ baseDeck, decks, onClose }: DeckCompareModalProps) {
             </div>
             <CompareFacts left={baseDeck} right={other} />
 
-            {comparison.different.length > 0 ? (
-              <section className="mt-6">
-                <h4 className="rule-heading font-display mb-2">{t('deckCompare.differentCounts')}</h4>
-                <ul className="value-rows">
-                  {comparison.different.map((entry) => (
-                    <ArtRow
-                      key={entry.name}
-                      card={cardOf(entry.name)}
-                      name={entry.name}
-                      lead={<b className="compare-count">{entry.left}</b>}
-                      end={<b className="compare-count">{entry.right}</b>}
-                    />
-                  ))}
-                </ul>
+            <CompareLists names={names} comparison={comparison.main} cardOf={cardOf} heading="h4" />
+            {comparison.side ? (
+              <section className="mt-8" aria-labelledby="deck-compare-side">
+                <h4 id="deck-compare-side" className="font-display text-xl text-fg">
+                  {t('deck.printFilters.sideboard')}
+                </h4>
+                <CompareLists names={names} comparison={comparison.side} cardOf={cardOf} heading="h5" />
               </section>
             ) : null}
-            <div className="compare-columns">
-              {[comparison.onlyLeft, comparison.onlyRight].map((entries, index) => (
-                <section key={index} className="min-w-0">
-                  <h4 className="mb-2 font-semibold text-fg">
-                    {entries.length === 0
-                      ? t('deckCompare.noneHere')
-                      : t('deckCompare.onlyHere', { count: entries.length })}
-                  </h4>
-                  {entries.length === 0 ? null : (
-                    <ul className="value-rows">
-                      {entries.map((entry) => (
-                        <ArtRow
-                          key={entry.name}
-                          card={cardOf(entry.name)}
-                          name={entry.name}
-                          lead={<b className="compare-count">{entry.count}</b>}
-                        />
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              ))}
-            </div>
-            <p className="mt-5 text-sm text-fg-secondary">{t('deckCompare.shared', { count: comparison.shared })}</p>
           </>
         )}
       </div>

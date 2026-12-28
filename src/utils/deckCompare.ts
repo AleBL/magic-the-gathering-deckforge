@@ -21,18 +21,18 @@ export interface DeckComparison {
   shared: number;
 }
 
-const mainDeck = (cards: Card[]) => cards.filter((card) => (card.zone ?? DeckZone.MAIN) === DeckZone.MAIN);
+const inZone = (cards: Card[], zone: DeckZone) => cards.filter((card) => (card.zone ?? DeckZone.MAIN) === zone);
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 
 /**
- * Compares two main decks by card name, built on the version diff: what one deck runs that the
+ * Compares one zone of two decks by card name, built on the version diff: what one deck runs that the
  * other does not, and where both run a card at different counts.
  */
-export function compareDecks(left: Card[], right: Card[]): DeckComparison {
-  const leftMain = mainDeck(left);
-  const rightMain = mainDeck(right);
-  const changes = diffDeckVersions({ name: '', cards: leftMain }, { name: '', cards: rightMain });
+export function compareDecks(left: Card[], right: Card[], zone: DeckZone = DeckZone.MAIN): DeckComparison {
+  const leftCards = inZone(left, zone);
+  const rightCards = inZone(right, zone);
+  const changes = diffDeckVersions({ name: '', cards: leftCards }, { name: '', cards: rightCards });
 
   const onlyLeft: CompareEntry[] = [];
   const onlyRight: CompareEntry[] = [];
@@ -44,8 +44,8 @@ export function compareDecks(left: Card[], right: Card[]): DeckComparison {
       different.push({ name: change.name, left: Number(change.from), right: Number(change.to) });
   }
 
-  const leftNames = new Set(leftMain.map((card) => card.name));
-  const rightNames = new Set(rightMain.map((card) => card.name));
+  const leftNames = new Set(leftCards.map((card) => card.name));
+  const rightNames = new Set(rightCards.map((card) => card.name));
   const differentNames = new Set(different.map((entry) => entry.name));
   const shared = [...leftNames].filter((name) => rightNames.has(name) && !differentNames.has(name)).length;
 

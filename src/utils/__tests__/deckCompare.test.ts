@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { compareDecks } from '../deckCompare';
 import type { Card } from '../../types/Card';
+import { DeckZone } from '../../types/enums';
 
 const copies = (name: string, count: number, extra: Partial<Card> = {}) =>
   Array.from({ length: count }, (_, index) => ({ id: `${name}-${index}`, name, ...extra }) as Card);
@@ -17,10 +18,11 @@ describe('compareDecks', () => {
     expect(result.shared).toBe(1);
   });
 
-  it('compares main decks only', () => {
-    const left = [...copies('Skullcrack', 3, { zone: 'sideboard' })];
-    const right: Card[] = [];
-    expect(compareDecks(left, right).onlyLeft).toEqual([]);
+  it('keeps the main deck and the sideboard apart', () => {
+    const left = [...copies('Skullcrack', 1), ...copies('Skullcrack', 3, { zone: 'sideboard' })];
+    const right = copies('Skullcrack', 1);
+    expect(compareDecks(left, right)).toEqual({ onlyLeft: [], onlyRight: [], different: [], shared: 1 });
+    expect(compareDecks(left, right, DeckZone.SIDEBOARD).onlyLeft).toEqual([{ name: 'Skullcrack', count: 3 }]);
   });
 
   it('reports identical decks as fully shared', () => {
