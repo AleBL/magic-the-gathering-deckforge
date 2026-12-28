@@ -2284,6 +2284,57 @@ html[data-travel='leaf-previous']:has(.binder-leaf:only-child)::view-transition-
   }
 }
 
+/* On a wide window the totals fill their plaques, and the history stands open beside them. */
+@media (min-width: 1100px) {
+  .life-counter {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 17rem;
+  }
+
+  /* With the result or the question of a new game over the plaques. */
+  .life-counter:has(> .life-grid:nth-child(3)) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .life-counter > * {
+    grid-column: 1 / -1;
+  }
+
+  .life-counter > .life-grid {
+    grid-column: 1;
+  }
+
+  .life-counter > .life-history {
+    @apply min-h-0 overflow-y-auto rounded-md border border-on-chrome/25 px-4 py-3;
+    grid-column: 2;
+  }
+
+  .life-history > summary {
+    pointer-events: none;
+  }
+
+  .life-history .life-history-mark {
+    display: none;
+  }
+
+  .life-history ol {
+    gap: 0.5rem;
+  }
+
+  .life-player {
+    container-type: size;
+  }
+
+  .life-total {
+    font-size: clamp(3.5rem, min(58cqh, 44cqw), 28rem);
+  }
+
+  .life-sign {
+    width: clamp(3.25rem, 13cqh, 7rem);
+    height: clamp(3.25rem, 13cqh, 7rem);
+  }
+}
+
 /* A page still loading (PageSkeleton): its title and ruled lines on the parchment, shown only
    after 200ms so a quick load draws nothing. */
 .page-skeleton {

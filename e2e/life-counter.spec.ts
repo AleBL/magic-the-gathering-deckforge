@@ -67,7 +67,6 @@ test.describe('life counter', () => {
     await expect(ana.getByText('15', { exact: true })).toBeVisible();
 
     await lose.click();
-    await counter.getByText('History', { exact: true }).click();
     await expect(counter.getByText('Ana: 20 → 14 (−6)')).toBeVisible();
   });
 

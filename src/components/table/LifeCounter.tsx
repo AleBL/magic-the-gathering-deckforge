@@ -10,6 +10,7 @@ import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCove
 import { STORAGE_KEYS } from '../../constants/storage';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { GameResultBar } from './GameResultBar';
 import { LifeDrama } from './LifeDrama';
@@ -326,9 +327,11 @@ function LifeHistory({ game }: { game: TableGame }) {
   const { t } = useTranslation();
   const entries = [...(game.history ?? [])].reverse();
   const nameOf = (id: number) => game.players.find((player) => player.id === id)?.name ?? '';
+  const isBeside = useMediaQuery('(min-width: 1100px)');
   return (
-    <details className="life-history">
-      <summary>
+    // Beside the plaques it stays open: there is room, and it settles who lost what.
+    <details className="life-history" key={String(isBeside)} open={isBeside || undefined}>
+      <summary tabIndex={isBeside ? -1 : undefined}>
         <LuChevronRight aria-hidden="true" className="life-history-mark" />
         {t('lifeCounter.history')}
       </summary>
