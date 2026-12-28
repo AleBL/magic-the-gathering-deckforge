@@ -3651,9 +3651,11 @@ h2 > .english-name {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
 }
 
-.checklist-name:has(+ .checklist-set) {
-  flex: 0 0 auto;
-  max-width: 72%;
+@media (width >= 40rem) {
+  .checklist-name:has(+ .checklist-set) {
+    flex: 0 0 auto;
+    max-width: 72%;
+  }
 }
 
 .checklist-set {

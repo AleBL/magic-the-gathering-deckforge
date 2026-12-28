@@ -105,7 +105,7 @@ export function CollectionListView({ entries, currency, onSelectCard, scrollRef 
     // Wide on purpose: the table scrolls inside itself rather than pushing the page sideways.
     <div className="overflow-x-auto rounded-xl border border-line">
       {/* Fixed columns: sized by the rows on screen, they would shift while the list scrolls. */}
-      <table className="w-full min-w-[320px] table-fixed text-sm" aria-rowcount={sorted.length + 1}>
+      <table className="w-full table-fixed text-sm" aria-rowcount={sorted.length + 1}>
         <thead className="bg-surface-2 border-b border-line">
           <tr>
             {header('name', t('collection.cardName'), 'text-left')}
@@ -133,7 +133,7 @@ export function CollectionListView({ entries, currency, onSelectCard, scrollRef 
                 <span className="hidden md:inline">{t('collection.quantity')}</span>
                 <span className="md:hidden">{t('collection.quantityShort')}</span>
               </>,
-              'text-right w-25 md:w-30 lg:w-36'
+              'text-right w-34 sm:w-25 md:w-30 lg:w-36'
             )}
             {header('price', t('collection.value'), 'text-right hidden sm:table-cell w-24 lg:w-28')}
           </tr>

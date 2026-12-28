@@ -7,6 +7,7 @@ import type { BinderLayout } from './CollectionBinderView';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useMenuPosition } from '../../hooks/useMenuPosition';
 
 export type CollectionViewMode = 'grid' | 'list' | 'binder' | 'checklist' | 'bySet';
 
@@ -42,8 +43,8 @@ export function CollectionViewOptions({
 }: CollectionViewOptionsProps) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const canUseBinder = useMediaQuery(BINDER_MIN_WIDTH);
   const showsAllViews = useMediaQuery(ALL_VIEWS_MIN_WIDTH);
   useEscapeKey(() => setIsOpen(false), isOpen);
@@ -54,20 +55,7 @@ export function CollectionViewOptions({
   }, [canUseBinder, viewMode, setViewMode]);
 
   // Portalled, so the dropdown is not clipped by the filter panel it sits inside.
-  useLayoutEffect(() => {
-    if (!isOpen) return;
-    const update = () => {
-      const rect = buttonRef.current?.getBoundingClientRect();
-      if (rect) setAnchor({ top: rect.bottom + 8, right: window.innerWidth - rect.right });
-    };
-    update();
-    window.addEventListener('resize', update);
-    window.addEventListener('scroll', update, true);
-    return () => {
-      window.removeEventListener('resize', update);
-      window.removeEventListener('scroll', update, true);
-    };
-  }, [isOpen]);
+  const menuStyle = useMenuPosition(buttonRef, menuRef, isOpen);
 
   const modes = (
     [
@@ -130,7 +118,7 @@ export function CollectionViewOptions({
         />
       </button>
 
-      {isOpen && anchor
+      {isOpen
         ? createPortal(
             <>
               {/* Backdrop click is a mouse-only convenience; Escape covers the keyboard. */}
@@ -140,8 +128,9 @@ export function CollectionViewOptions({
                 aria-hidden="true"
               />
               <div
+                ref={menuRef}
                 className="display-settings-dropdown"
-                style={{ position: 'fixed', top: anchor.top, right: anchor.right, marginTop: 0 }}
+                style={{ ...menuStyle, right: 'auto', marginTop: 0 }}
               >
                 <div className="space-y-2">
                   <span className="display-settings-section-label">{t('common.viewMode')}</span>
