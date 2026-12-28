@@ -6,7 +6,7 @@ import { newId } from '../utils/id';
 
 const MAX_VERSIONS_PER_DECK = 20;
 
-export async function saveDeckSnapshot(deck: Deck): Promise<DeckVersion> {
+export async function saveDeckSnapshot(deck: Deck, label?: string): Promise<DeckVersion> {
   const version: DeckVersion = {
     id: newId(),
     deckId: deck.id,
@@ -14,12 +14,16 @@ export async function saveDeckSnapshot(deck: Deck): Promise<DeckVersion> {
     format: deck.format,
     cards: deck.cards,
     relatedTokens: deck.relatedTokens,
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
+    ...(label ? { label } : {})
   };
   await db.deckVersions.add(version);
 
   const all = await db.deckVersions.where('deckId').equals(deck.id).toArray();
-  const { remove } = pruneVersions(all, MAX_VERSIONS_PER_DECK);
+  const { remove } = pruneVersions(
+    all.filter((stored) => !stored.label),
+    MAX_VERSIONS_PER_DECK
+  );
   if (remove.length > 0) await db.deckVersions.bulkDelete(remove.map((v) => v.id));
 
   return version;
@@ -39,4 +43,19 @@ export async function saveDeckSnapshotIfChanged(deck: Deck): Promise<DeckVersion
   const [latest] = await listDeckVersions(deck.id);
   if (latest && diffDeckVersions(latest, deck).length === 0) return null;
   return saveDeckSnapshot(deck);
+}
+
+/**
+ * A version the user asks for by name. With nothing changed since the last one, that one takes the
+ * name: two equal versions in a row would tell nobody anything. False when there was nothing to do.
+ */
+export async function saveNamedVersion(deck: Deck, label: string): Promise<boolean> {
+  const [latest] = await listDeckVersions(deck.id);
+  if (!latest || diffDeckVersions(latest, deck).length > 0) {
+    await saveDeckSnapshot(deck, label);
+    return true;
+  }
+  if (!label) return false;
+  await db.deckVersions.update(latest.id, { label });
+  return true;
 }

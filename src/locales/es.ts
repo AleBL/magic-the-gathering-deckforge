@@ -435,7 +435,10 @@ const es = {
       versionRestored: 'Versión restaurada. La lista que tenías quedó guardada en el historial.',
       autosaveSaved: 'Guardado',
       autosaveError: 'Aún sin guardar. Tus cambios se conservan en esta ventana',
-      versionAutoHint: 'Se guarda una versión al abrir o cerrar el mazo y cada vez que eliges Guardar una versión.',
+      versionLabel: 'Nombre de esta versión',
+      versionLabelExample: 'ej. antes del torneo',
+      versionNamedHint:
+        'El nombre es opcional. Una versión con nombre nunca se borra sola; la app también guarda una al abrir o cerrar el mazo.',
       versionChanges: 'Cambios',
       versionFirst: 'Primera versión - nada que comparar',
       versionNoChanges: 'Sin cambios respecto a la versión anterior',

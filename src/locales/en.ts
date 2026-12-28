@@ -431,7 +431,10 @@ const en = {
       versionRestored: 'Version restored. The list you had is saved in the history.',
       autosaveSaved: 'Saved',
       autosaveError: 'Not saved yet. Your changes are kept in this window',
-      versionAutoHint: 'A version is saved when you open or close the deck, and whenever you choose Save a version.',
+      versionLabel: 'Name this version',
+      versionLabelExample: 'e.g. before the tournament',
+      versionNamedHint:
+        'A name is optional. A named version is never deleted by itself; the app also saves one when you open or close the deck.',
       versionChanges: 'Changes',
       versionFirst: 'First version - nothing to compare',
       versionNoChanges: 'No changes from the previous version',

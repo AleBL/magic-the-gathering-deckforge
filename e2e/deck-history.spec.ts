@@ -66,3 +66,16 @@ test('a version says what it changed before it is opened', async ({ appPage }) =
   await appPage.getByRole('menuitem', { name: 'Version history' }).click();
   await expect(appPage.getByRole('dialog').locator('.version-summary').first()).toHaveText('+1 Lightning Bolt');
 });
+
+test('a version saved with a name is listed by it, and an unchanged deck is not saved twice', async ({ appPage }) => {
+  await editDeckWithNotes(appPage);
+  await appPage.getByRole('button', { name: 'More actions' }).first().click();
+  await appPage.getByRole('menuitem', { name: 'Version history' }).click();
+  const dialog = appPage.getByRole('dialog');
+  await dialog.getByLabel('Name this version').fill('before the tournament');
+  await dialog.getByRole('button', { name: 'Save a version' }).click();
+  await expect(dialog.getByText('before the tournament', { exact: true })).toBeVisible();
+
+  await dialog.getByRole('button', { name: 'Save a version' }).click();
+  await expect(dialog.getByRole('status')).toHaveText('No changes since the last version');
+});

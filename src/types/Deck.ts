@@ -49,6 +49,8 @@ export interface DeckVersion {
   id: string;
   deckId: string;
   name: string;
+  /** What the user called this version. A named one is never pruned. */
+  label?: string;
   format: DeckFormat;
   cards: Card[];
   relatedTokens?: DeckRelatedToken[];

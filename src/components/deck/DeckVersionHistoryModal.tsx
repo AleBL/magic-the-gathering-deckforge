@@ -1,12 +1,12 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { LuChevronDown, LuX } from 'react-icons/lu';
-import { ScrollIcon, TrashIcon, UndoIcon } from '../icons';
+import { SaveIcon, ScrollIcon, TrashIcon, UndoIcon } from '../icons';
 import { Deck, DeckVersion } from '../../types/Deck';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
-import { listDeckVersions, deleteDeckVersion } from '../../services/deckVersionService';
+import { deleteDeckVersion, listDeckVersions, saveNamedVersion } from '../../services/deckVersionService';
 import { diffDeckVersions, DeckVersionChange, DeckVersionChangeType } from '../../utils/deckVersionDiff';
 import { formatMoment } from '../../utils/numberFormat';
 import { formatLabelKey } from '../../utils/formatLabel';
@@ -137,6 +137,16 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
     return map;
   }, [versions]);
 
+  const [label, setLabel] = useState('');
+  const [isUnchanged, setIsUnchanged] = useState(false);
+  const handleSave = async (event: FormEvent) => {
+    event.preventDefault();
+    const isSaved = await saveNamedVersion(deck, label.trim());
+    setIsUnchanged(!isSaved);
+    if (isSaved) setLabel('');
+    refresh();
+  };
+
   const handleDelete = async (id: string) => {
     await deleteDeckVersion(id);
     refresh();
@@ -167,7 +177,26 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
             <LuX />
           </button>
         </div>
-        <p className="text-xs text-fg-muted mb-4">{t('deck.versionAutoHint')}</p>
+        <form className="version-form" onSubmit={handleSave}>
+          <label htmlFor="version-label">{t('deck.versionLabel')}</label>
+          <div className="version-form-row">
+            <input
+              id="version-label"
+              value={label}
+              maxLength={60}
+              onChange={(event) => {
+                setLabel(event.target.value);
+                setIsUnchanged(false);
+              }}
+              placeholder={t('deck.versionLabelExample')}
+            />
+            <button type="submit" className="primary-button shrink-0">
+              <SaveIcon aria-hidden="true" />
+              {t('deck.saveVersion')}
+            </button>
+          </div>
+          <p role="status">{t(isUnchanged ? 'deck.versionUnchanged' : 'deck.versionNamedHint')}</p>
+        </form>
 
         {versions.length === 0 ? (
           <p className="text-sm text-fg-muted text-center py-6">{t('deck.noVersions')}</p>
@@ -182,9 +211,10 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                   <div className="flex items-center justify-between gap-2 p-2.5">
                     <div className="min-w-0">
                       <span className="block text-base font-semibold text-fg truncate">
-                        {formatMoment(version.createdAt)}
+                        {version.label ?? formatMoment(version.createdAt)}
                       </span>
                       <span className="block text-sm text-fg-muted">
+                        {version.label ? `${formatMoment(version.createdAt)} · ` : ''}
                         {t('deck.versionCards', { n: version.cards.length })}
                       </span>
                       <VersionSummary changes={changes} />

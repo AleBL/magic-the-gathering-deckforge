@@ -435,7 +435,10 @@ const pt = {
       versionRestored: 'Versão restaurada. A lista que você tinha ficou salva no histórico.',
       autosaveSaved: 'Salvo',
       autosaveError: 'Ainda não salvo. Suas alterações ficam nesta janela',
-      versionAutoHint: 'Uma versão é salva quando você abre ou fecha o deck e sempre que escolhe Salvar uma versão.',
+      versionLabel: 'Nome desta versão',
+      versionLabelExample: 'ex. antes do torneio',
+      versionNamedHint:
+        'O nome é opcional. Uma versão com nome nunca é apagada sozinha; o app também salva uma ao abrir ou fechar o deck.',
       versionChanges: 'Alterações',
       versionFirst: 'Primeira versão - nada a comparar',
       versionNoChanges: 'Sem alterações em relação a versão anterior',
