@@ -147,32 +147,38 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
             }
           ] satisfies PageMenuItem[])
         : ([
-            { key: 'new-deck', label: t('deck.newDeck'), icon: <LuPlus />, action: 'new-deck', group: 'deck' }
+            { key: 'new-deck', label: t('deck.newDeck'), icon: <LuPlus />, action: 'new-deck', group: 'library' }
           ] satisfies PageMenuItem[])),
-      {
-        key: 'playtest',
-        label: t('playtest.playtest'),
-        icon: <D20Icon />,
-        action: 'playtest-deck',
-        group: 'use',
-        disabled: !hasDeckCards
-      },
-      {
-        key: 'print',
-        label: t('print.printProxies'),
-        icon: <PrinterIcon />,
-        action: 'print-proxies',
-        group: 'use',
-        disabled: !hasDeckCards
-      },
-      {
-        key: 'export',
-        label: t('deck.export'),
-        icon: <ExportIcon />,
-        action: 'export-deck',
-        group: 'use',
-        disabled: !hasDeckCards
-      },
+      // Cards gathered with no deck open can be played, printed and exported; with none, the three
+      // buttons did nothing and said "this deck" over no deck.
+      ...(hasDeckCards || isEditing
+        ? ([
+            {
+              key: 'playtest',
+              label: t('playtest.playtest'),
+              icon: <D20Icon />,
+              action: 'playtest-deck',
+              group: 'use',
+              disabled: !hasDeckCards
+            },
+            {
+              key: 'print',
+              label: t('print.printProxies'),
+              icon: <PrinterIcon />,
+              action: 'print-proxies',
+              group: 'use',
+              disabled: !hasDeckCards
+            },
+            {
+              key: 'export',
+              label: t('deck.export'),
+              icon: <ExportIcon />,
+              action: 'export-deck',
+              group: 'use',
+              disabled: !hasDeckCards
+            }
+          ] satisfies PageMenuItem[])
+        : []),
       {
         key: 'saved',
         label: t('deck.savedDecks'),
@@ -187,16 +193,9 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
         : ([
             {
               key: 'import-text',
-              label: t('deck.importTextList'),
+              label: t('deck.importTextListTitle'),
               icon: <ImportIcon />,
               action: 'import-deck-text',
-              group: 'library'
-            },
-            {
-              key: 'import-file',
-              label: t('deck.importDeck'),
-              icon: <ImportIcon />,
-              action: 'import-deck-file',
               group: 'library'
             },
             {
@@ -255,7 +254,7 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
           {t('common.pageMenu')}: {t('common.decksTab')}
         </h3>
         <div className="flex flex-col gap-3 pb-2">
-          {GROUPS.map((group) => {
+          {(selectedDeckSummary || isEditing ? GROUPS : [...GROUPS].reverse()).map((group) => {
             const groupItems = items.filter((item) => item.group === group.id);
             if (groupItems.length === 0) return null;
             const headingId = `page-menu-${group.id}`;

@@ -432,6 +432,23 @@ test('the phone editor has its three pages on one row', async ({ appPage }) => {
   await expect(appPage.getByRole('combobox', { name: 'Search cards...' })).toBeVisible();
 });
 
+// With no deck open, "Playtest", "Print" and "Export" did nothing.
+test('the phone page menu offers a deck its actions only when there is one', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await appPage.getByRole('button', { name: 'Page actions' }).click();
+  const menu = appPage.getByRole('dialog');
+  await expect(menu.getByRole('button', { name: 'Import deck from text' })).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'Export', exact: true })).toHaveCount(0);
+  await seedDecks(appPage, ['Burn'], [stubCard()]);
+  await appPage.reload();
+  await appPage.getByRole('button', { name: /Burn/ }).first().click();
+  await appPage.getByRole('button', { name: 'Edit', exact: true }).first().click();
+  await appPage.getByRole('button', { name: 'Page actions' }).click();
+  await expect(menu.getByRole('button', { name: 'Export', exact: true })).toBeVisible();
+});
+
 // Pinned, the header stood 105px tall over tabs that wait at 56px, and it hid the first cards.
 test('the pinned phone editor header leaves the zone tabs in view, and names keep their words', async ({ appPage }) => {
   await appPage.setViewportSize({ width: 390, height: 844 });
