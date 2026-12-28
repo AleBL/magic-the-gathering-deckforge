@@ -21,15 +21,17 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
   const zones = usePlaytestZones();
   const life = usePlaytestLife(log.logLife);
   const turnState = usePlaytestTurn(zones, logAction);
+  const mulligan = usePlaytestMulligan(deckCards, zones, logAction, deckFormat === DeckFormatType.BRAWL ? 1 : 0);
   const history = usePlaytestHistory({
     zones,
     lifeTotal: life.lifeTotal,
     restoreLifeTotal: life.restoreLifeTotal,
     turn: turnState.turn,
     setTurn: turnState.setTurn,
+    mulliganStage: mulligan.stage,
+    restoreMulliganStage: mulligan.restoreStage,
     logAction
   });
-  const mulligan = usePlaytestMulligan(deckCards, zones, logAction, deckFormat === DeckFormatType.BRAWL ? 1 : 0);
   const battlefieldActions = usePlaytestBattlefield(zones, logAction);
   const cardMoves = usePlaytestCardMoves(zones, logAction);
   const faceChoice = usePlaytestFaceChoice(zones, logAction);

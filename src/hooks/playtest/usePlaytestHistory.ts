@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { PlaytestCard } from '../../types/Playtest';
 import { LogAction } from './usePlaytestLog';
 import { PlaytestZones } from './usePlaytestZones';
+import type { MulliganStage } from './usePlaytestMulligan';
 
 /** A restorable snapshot of the board for undo/redo. */
 interface GameSnapshot {
@@ -13,9 +14,15 @@ interface GameSnapshot {
   exile: PlaytestCard[];
   lifeTotal: number;
   turn: number;
+  mulliganStage: MulliganStage;
 }
 
 const MAX_HISTORY = 60;
+
+const isSameBoard = (a: GameSnapshot, b: GameSnapshot) =>
+  (['library', 'hand', 'battlefield', 'graveyard', 'exile', 'lifeTotal', 'turn'] as const).every(
+    (part) => a[part] === b[part]
+  );
 
 interface PlaytestHistoryArgs {
   zones: PlaytestZones;
@@ -23,6 +30,8 @@ interface PlaytestHistoryArgs {
   restoreLifeTotal: (value: number) => void;
   turn: number;
   setTurn: Dispatch<SetStateAction<number>>;
+  mulliganStage: MulliganStage;
+  restoreMulliganStage: (stage: MulliganStage) => void;
   logAction: LogAction;
 }
 
@@ -32,6 +41,8 @@ export function usePlaytestHistory({
   restoreLifeTotal,
   turn,
   setTurn,
+  mulliganStage,
+  restoreMulliganStage,
   logAction
 }: PlaytestHistoryArgs) {
   const { t } = useTranslation();
@@ -57,14 +68,29 @@ export function usePlaytestHistory({
       skipCaptureRef.current = false;
       return;
     }
-    const snapshot: GameSnapshot = { library, hand, battlefield, graveyard, exile, lifeTotal, turn };
+    const snapshot: GameSnapshot = {
+      library,
+      hand,
+      battlefield,
+      graveyard,
+      exile,
+      lifeTotal,
+      turn,
+      mulliganStage
+    };
+    // Keeping the hand moves no card: it belongs to the move before it, not to one of its own.
+    const current = historyRef.current[historyIndexRef.current];
+    if (current && isSameBoard(current, snapshot)) {
+      historyRef.current[historyIndexRef.current] = snapshot;
+      return;
+    }
     const nextHistory = historyRef.current.slice(0, historyIndexRef.current + 1);
     nextHistory.push(snapshot);
     if (nextHistory.length > MAX_HISTORY) nextHistory.shift();
     historyRef.current = nextHistory;
     historyIndexRef.current = nextHistory.length - 1;
     refreshUndoState();
-  }, [library, hand, battlefield, graveyard, exile, lifeTotal, turn, refreshUndoState]);
+  }, [library, hand, battlefield, graveyard, exile, lifeTotal, turn, mulliganStage, refreshUndoState]);
 
   const restoreSnapshot = useCallback(
     (snapshot: GameSnapshot) => {
@@ -76,8 +102,9 @@ export function usePlaytestHistory({
       setExile(snapshot.exile);
       restoreLifeTotal(snapshot.lifeTotal);
       setTurn(snapshot.turn);
+      restoreMulliganStage(snapshot.mulliganStage);
     },
-    [setLibrary, setHand, setBattlefield, setGraveyard, setExile, restoreLifeTotal, setTurn]
+    [setLibrary, setHand, setBattlefield, setGraveyard, setExile, restoreLifeTotal, setTurn, restoreMulliganStage]
   );
 
   const handleUndo = useCallback(() => {

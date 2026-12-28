@@ -503,6 +503,44 @@ describe('usePlaytestSimulator — the London mulligan', () => {
     expect(result.current.selectedToBottom.size).toBe(0);
   });
 
+  it('goes back to the first seven, still to be decided on, when a mulligan is undone', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(20)));
+    act(() => result.current.startSimulation());
+    const first = result.current.hand;
+    act(() => result.current.handleMulligan());
+    act(() => result.current.handleUndo());
+
+    expect(result.current.hand).toEqual(first);
+    expect(result.current.mulligans).toBe(0);
+    expect(result.current.isMulliganPhase).toBe(false);
+
+    act(() => result.current.handleRedo());
+    expect(result.current.isMulliganPhase).toBe(true);
+  });
+
+  it('asks again for the card to put back when a confirmed mulligan is undone', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(20)));
+    act(() => result.current.startSimulation());
+    act(() => result.current.handleMulligan());
+    act(() => result.current.handleToggleCardSelection(result.current.hand[0].playtestId));
+    act(() => result.current.handleConfirmMulligan());
+    act(() => result.current.handleUndo());
+
+    expect(result.current.hand).toHaveLength(7);
+    expect(result.current.isMulliganPhase).toBe(true);
+  });
+
+  it('does not ask about the hand again when the first play after keeping it is undone', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(20)));
+    act(() => result.current.startSimulation());
+    act(() => result.current.handleKeepHand());
+    expect(result.current.canUndo).toBe(false);
+    act(() => result.current.handlePlayCard(result.current.hand[0].playtestId));
+    act(() => result.current.handleUndo());
+
+    expect(result.current.isHandOffered).toBe(false);
+  });
+
   it('ignores card selection once the mulligan has been confirmed', () => {
     const result = afterOneMulligan();
     const doomed = result.current.hand[0].playtestId;

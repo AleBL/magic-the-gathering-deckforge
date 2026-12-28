@@ -1,10 +1,19 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
 import { PlaytestCard } from '../../types/Playtest';
 import { dealOpeningHand, OPENING_HAND_SIZE } from '../../utils/playtestBoard';
 import { LogAction } from './usePlaytestLog';
 import { PlaytestZones } from './usePlaytestZones';
+
+/** Where the opening hand's decision stands. The undo history keeps it with the board. */
+export interface MulliganStage {
+  mulligans: number;
+  isMulliganPhase: boolean;
+  hasKeptHand: boolean;
+}
+
+const FIRST_STAGE: MulliganStage = { mulligans: 0, isMulliganPhase: false, hasKeptHand: false };
 
 /** `freeMulligans` cost no card: Brawl gives one (rule 903.12g). */
 export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, logAction: LogAction, freeMulligans = 0) {
@@ -19,12 +28,17 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
   const cardsToBottomCount = costOf(mulligans);
   const isNextMulliganFree = mulligans < freeMulligans;
 
-  const resetMulligan = useCallback(() => {
-    setMulligans(0);
-    setIsMulliganPhase(false);
-    setHasKeptHand(false);
+  const stage: MulliganStage = useMemo(
+    () => ({ mulligans, isMulliganPhase, hasKeptHand }),
+    [mulligans, isMulliganPhase, hasKeptHand]
+  );
+  const restoreStage = useCallback((to: MulliganStage) => {
+    setMulligans(to.mulligans);
+    setIsMulliganPhase(to.isMulliganPhase);
+    setHasKeptHand(to.hasKeptHand);
     setSelectedToBottom(new Set());
   }, []);
+  const resetMulligan = useCallback(() => restoreStage(FIRST_STAGE), [restoreStage]);
 
   const handleMulligan = () => {
     resetZones(dealOpeningHand(deckCards));
@@ -94,6 +108,8 @@ export function usePlaytestMulligan(deckCards: Card[], zones: PlaytestZones, log
     handleToggleCardSelection,
     handleConfirmMulligan,
     handleKeepHand,
-    resetMulligan
+    resetMulligan,
+    stage,
+    restoreStage
   };
 }
