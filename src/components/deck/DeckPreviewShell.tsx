@@ -35,11 +35,15 @@ export function DeckPreviewShell({
   // scrolls under the header. On a phone the pinned header then keeps the name on one line and
   // drops the format line (components.css), so the list is not read through a 140px strip.
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel || typeof IntersectionObserver === 'undefined') return undefined;
     const observer = new IntersectionObserver(([entry]) => {
+      // The height before it folds, so the list under it can keep its place.
+      const header = headerRef.current;
+      if (header && !header.dataset.stuck) header.style.setProperty('--header-h', `${header.offsetHeight}px`);
       // Out of view above, not below (the section can start under the fold).
       setStuck(!entry.isIntersecting && entry.boundingClientRect.top < window.innerHeight / 2);
     });
@@ -57,6 +61,7 @@ export function DeckPreviewShell({
         aria-hidden="true"
       />
       <div
+        ref={headerRef}
         data-stuck={stuck || undefined}
         data-compact={compact || undefined}
         className={`panel-header panel-header-inline panel-header-sticky relative ${

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, stubCard, test } from './fixtures';
 import { seedDecks } from './seed';
 
 /**
@@ -430,4 +430,42 @@ test('the phone editor has its three pages on one row', async ({ appPage }) => {
   await expect(appPage.getByRole('combobox', { name: 'Parts of the analysis' })).toBeVisible();
   await pages.nth(0).click();
   await expect(appPage.getByRole('combobox', { name: 'Search cards...' })).toBeVisible();
+});
+
+// Pinned, the header stood 105px tall over tabs that wait at 56px, and it hid the first cards.
+test('the pinned phone editor header leaves the zone tabs in view, and names keep their words', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await seedDecks(
+    appPage,
+    ['Long names'],
+    Array.from({ length: 14 }, (_, index) => ({
+      ...stubCard({ id: `long-${index}`, name: `Fable of the Mirror-Breaker, Part ${index + 1}` }),
+      mana_cost: '{2}{R}'
+    }))
+  );
+  await appPage.reload();
+  await appPage
+    .getByRole('button', { name: /Long names/ })
+    .first()
+    .click();
+  await appPage.getByRole('button', { name: 'Edit', exact: true }).first().click();
+  await appPage.getByRole('button', { name: 'Deck', exact: true }).click();
+
+  const names = appPage.locator('.deck-row[data-editing] .deck-card-name');
+  await expect(names.first()).toBeVisible();
+  // The letters reach a little past their tight lines: only a whole line more is a name cut.
+  const cut = await names.evaluateAll(
+    (all) =>
+      all.filter((name) => name.scrollWidth > name.clientWidth + 1 || name.scrollHeight > name.clientHeight + 10).length
+  );
+  expect(cut, 'names cut in the editor').toBe(0);
+
+  await names.last().scrollIntoViewIfNeeded();
+  const header = appPage.locator('.panel-header-editing[data-stuck]');
+  await expect(header).toBeVisible();
+  const headerBox = (await header.boundingBox())!;
+  const tabs = (await appPage.getByRole('tab', { name: /^Main deck/ }).boundingBox())!;
+  expect(headerBox.y + headerBox.height).toBeLessThanOrEqual(tabs.y + 1);
 });
