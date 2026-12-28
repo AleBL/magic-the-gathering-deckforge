@@ -87,13 +87,14 @@ test.describe('deck building', () => {
       .getByRole('region', { name: 'Current deck' })
       .getByRole('heading', { name: '01 · Burn (Modern legal)' });
     await expect(name).toBeVisible();
-    // The text's own line boxes: a clamped name still lays out its hidden lines.
+    // The text's own line boxes: a clamped name still lays out its hidden lines, 26px each. The
+    // font's height alone passes the box by up to 3px, depending on the browser.
     const hidden = await name.evaluate((element) => {
       const range = document.createRange();
       range.selectNodeContents(element);
       return range.getBoundingClientRect().bottom - element.getBoundingClientRect().bottom;
     });
-    expect(hidden).toBeLessThan(2);
+    expect(hidden).toBeLessThan(10);
   });
 
   // The tabs wrap into two rows at this width, and the open one's shape covered both.

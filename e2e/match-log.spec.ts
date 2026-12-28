@@ -26,6 +26,8 @@ test.describe('match log', () => {
     // One press logs a game, so one press takes back a slip.
     await appPage.getByRole('button', { name: 'We drew' }).click();
     await expect(appPage.locator('.match-seal')).toHaveCount(3);
+    // The seal can arrive before its notice, and the last Undo would be the game before.
+    await expect(appPage.getByText('Game logged: Draw')).toBeVisible();
     await appPage.getByRole('button', { name: 'Undo' }).last().click();
     await expect(appPage.locator('.match-seal')).toHaveCount(2);
 
@@ -35,6 +37,7 @@ test.describe('match log', () => {
       .first()
       .click();
     await expect(row).not.toContainText('50%');
+    await expect(appPage.getByText('Game deleted')).toBeVisible();
     await appPage.getByRole('button', { name: 'Undo' }).last().click();
     await expect(row).toContainText('50%');
 

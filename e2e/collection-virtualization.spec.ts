@@ -48,16 +48,16 @@ test.describe('the collection at size', () => {
   test('scrolling reaches entries far past the first screen', async ({ appPage }) => {
     const first = await appPage.locator(CARD_SELECTOR).first().innerText();
 
-    await appPage.locator('.workspace-body').evaluate((element) => {
-      element.scrollTop = element.scrollHeight;
-    });
-    await expect
-      .poll(async () => appPage.locator(CARD_SELECTOR).first().innerText(), { timeout: 15_000 })
-      .not.toBe(first);
-
     // The last seeded card is only reachable if the whole list is scrollable. Card names
-    // are exposed as accessible names, not visible text.
-    await expect(appPage.getByLabel('Seeded Card 01499').first()).toBeVisible();
+    // are exposed as accessible names, not visible text. Scrolled again on each try: the first
+    // cards show before the list has its full height.
+    await expect(async () => {
+      await appPage.locator('.workspace-body').evaluate((element) => {
+        element.scrollTop = element.scrollHeight;
+      });
+      await expect(appPage.getByLabel('Seeded Card 01499').first()).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
+    expect(await appPage.locator(CARD_SELECTOR).first().innerText()).not.toBe(first);
   });
 
   // Both drew every row: 5,000 cards held the page for seconds each time they were opened.
