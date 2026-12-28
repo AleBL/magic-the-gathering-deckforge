@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
-import { DeckFormatType } from '../../types/enums';
-import { deckExportFileName, deckToArenaText, deckToDecText } from '../deckText';
+import { DeckFormatType, DeckZone } from '../../types/enums';
+import { parseDeckText } from '../../services/deckImportService';
+import { deckExportFileName, deckToArenaText, deckToDecText, deckToListText } from '../deckText';
 
 function card(overrides: Partial<Card>): Card {
   return { id: Math.random().toString(36).slice(2), name: 'Card', ...overrides } as Card;
@@ -31,6 +32,36 @@ describe('deckToArenaText', () => {
   });
 });
 
+const zoned = [
+  card({ name: 'Atraxa', isCommander: true }),
+  card({ name: 'Island' }),
+  card({ name: 'Negate', zone: DeckZone.SIDEBOARD }),
+  card({ name: 'Negate', zone: DeckZone.SIDEBOARD }),
+  card({ name: 'Opt', zone: DeckZone.MAYBEBOARD }),
+  card({ name: 'Goblin', zone: DeckZone.TOKENS })
+];
+
+describe('the zones in a deck text', () => {
+  it('go to Arena under its own headings, with no maybeboard or tokens', () => {
+    expect(deckToArenaText(zoned)).toBe('Commander\n1 Atraxa\n\nDeck\n1 Island\n\nSideboard\n2 Negate');
+  });
+
+  it('are all in the list to read, but for the tokens', () => {
+    expect(deckToListText(zoned)).toBe(`${deckToArenaText(zoned)}\n\nMaybeboard\n1 Opt`);
+  });
+
+  it('come back as they were when the list is imported', () => {
+    expect(
+      parseDeckText(deckToListText(zoned)).map(({ name, zone, isCommander }) => [name, zone, isCommander])
+    ).toEqual([
+      ['Atraxa', undefined, true],
+      ['Island', undefined, undefined],
+      ['Negate', DeckZone.SIDEBOARD, undefined],
+      ['Opt', DeckZone.MAYBEBOARD, undefined]
+    ]);
+  });
+});
+
 describe('deckToDecText', () => {
   const deckOf = (cards: Card[]): Deck => ({
     id: 'deck-1',
@@ -38,6 +69,10 @@ describe('deckToDecText', () => {
     format: DeckFormatType.MODERN,
     cards,
     createdAt: '2026-08-17T00:00:00.000Z'
+  });
+
+  it('marks the sideboard lines and leaves the maybeboard out', () => {
+    expect(deckToDecText(deckOf(zoned)).split('\n').slice(3)).toEqual(['1 Atraxa', '1 Island', 'SB: 2 Negate', '']);
   });
 
   it('writes the name and format header above the card list', () => {
@@ -50,10 +85,10 @@ describe('deckToDecText', () => {
     expect(text).toBe('// Burn\n// Format: modern\n\n2 Lightning Bolt (LEA) 161\n');
   });
 
-  it('drops the set when the printing has no collector number, unlike the Arena text', () => {
+  it('drops the set when the printing has no collector number, which would make the line invalid', () => {
     const cards = [card({ name: 'Forest', set: 'lea' })];
     expect(deckToDecText(deckOf(cards))).toContain('1 Forest\n');
-    expect(deckToArenaText(cards)).toBe('1 Forest (LEA)');
+    expect(deckToArenaText(cards)).toBe('1 Forest');
   });
 
   it('keeps different printings of the same card on separate lines', () => {
