@@ -2,7 +2,7 @@ import React, { createContext, useContext, ReactNode, useMemo, useState } from '
 import { usePlaytestSimulator } from '../../hooks/usePlaytestSimulator';
 import { Card } from '../../types/Card';
 import { PlaytestDragZone, PlaytestMenuZone, PlaytestPileZone, ScrySurveilType } from '../../types/Playtest';
-import { travel, travelDraw } from '../../utils/travel';
+import { gatherHand, travel, travelAway, travelDraw, untapWave } from '../../utils/travel';
 
 type PlaytestState = ReturnType<typeof usePlaytestSimulator>;
 
@@ -91,14 +91,15 @@ export function PlaytestProvider({ children, deckCards, deckFormat, matArt, isOp
   };
 
   const { handlePlayCard, handleDrawCard, handleReturnToHand, handleSendToGraveyard, handleSendToExile } = baseState;
+  const { handleMulligan, handleUntapAll } = baseState;
   // Kept between renders: the cards on the table are memoized on these.
   const travellingMoves = useMemo(
     () => ({
       handlePlayCard: travel(handlePlayCard),
       handleDrawCard: travelDraw(handleDrawCard),
       handleReturnToHand: travel(handleReturnToHand),
-      handleSendToGraveyard: travel(handleSendToGraveyard),
-      handleSendToExile: travel(handleSendToExile)
+      handleSendToGraveyard: travelAway('graveyard', handleSendToGraveyard),
+      handleSendToExile: travelAway('exile', handleSendToExile)
     }),
     [handlePlayCard, handleDrawCard, handleReturnToHand, handleSendToGraveyard, handleSendToExile]
   );
@@ -106,6 +107,8 @@ export function PlaytestProvider({ children, deckCards, deckFormat, matArt, isOp
   const value: ExtendedPlaytestState = {
     ...baseState,
     ...travellingMoves,
+    handleMulligan: gatherHand(handleMulligan),
+    handleUntapAll: untapWave(handleUntapAll),
     matArt,
     isLogOpen,
     setIsLogOpen,

@@ -1,5 +1,6 @@
 import { flushSync } from 'react-dom';
 import { shuffleShow } from './shuffleShow';
+import cardBack from '../assets/card-back.svg';
 
 /** The name that ties a playtest card to itself in two areas of the table. */
 export const travelName = (playtestId: string) => `pt-${playtestId.replace(/[^\w-]/g, '_')}`;
@@ -176,5 +177,101 @@ export function travelDraw<A extends unknown[]>(move: (...args: A) => void) {
       },
       () => undefined
     );
+  };
+}
+
+const LEAVE_MS = 620;
+
+/** A card leaves play: to the graveyard it goes grey as it falls, to exile it burns into light. */
+export function travelAway<A extends [string, ...unknown[]]>(to: 'graveyard' | 'exile', move: (...args: A) => void) {
+  return (...args: A) => {
+    const transition = transitionTo(to, () => move(...args));
+    if (!transition) return;
+    const isExile = to === 'exile';
+    const steps: Keyframe[] = isExile
+      ? [
+          { filter: 'brightness(1) saturate(1) blur(0)', opacity: 1 },
+          { filter: 'brightness(2.4) saturate(0.5) blur(1px)', opacity: 1, offset: 0.45 },
+          { filter: 'brightness(3.6) saturate(0) blur(7px)', opacity: 0, offset: 0.86 },
+          { filter: 'brightness(1) saturate(1) blur(0)', opacity: 1 }
+        ]
+      : [
+          { filter: 'grayscale(0) brightness(1)' },
+          { filter: 'grayscale(1) brightness(0.55)', offset: 0.55 },
+          { filter: 'grayscale(1) brightness(0.55)', offset: 0.85 },
+          { filter: 'grayscale(0) brightness(1)' }
+        ];
+    void transition.ready.then(
+      () =>
+        document.documentElement.animate(steps, {
+          duration: LEAVE_MS,
+          easing: 'ease-in-out',
+          pseudoElement: `::view-transition-image-pair(${travelName(args[0])})`
+        }),
+      () => undefined
+    );
+  };
+}
+
+const GATHER_MS = 300;
+const GATHER_STEP_MS = 38;
+
+/** A mulligan: the hand turns over and goes back to the library before the new one is dealt. */
+export function gatherHand<A extends unknown[]>(move: (...args: A) => void) {
+  return (...args: A) => {
+    const pile = document.querySelector<HTMLElement>('.playtest-library');
+    const table = pile?.closest<HTMLElement>('.modal-overlay');
+    const held = [...document.querySelectorAll<HTMLElement>('.playtest-fan-slot [role="button"]')];
+    if (isStill() || !pile || !table || held.length === 0) return move(...args);
+    const to = pile.getBoundingClientRect();
+    const moves = held.map((card, index) => {
+      const from = card.getBoundingClientRect();
+      const ghost = document.createElement('div');
+      ghost.className = 'gathered-card';
+      ghost.style.cssText = `left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px`;
+      const face = card.querySelector('img')?.cloneNode() as HTMLImageElement | undefined;
+      const back = new Image();
+      back.src = cardBack;
+      ghost.append(...(face ? [face, back] : [back]));
+      table.append(ghost);
+      const x = to.left + to.width / 2 - from.left - from.width / 2;
+      const y = to.top + to.height / 2 - from.top - from.height / 2;
+      const end = `translate(${x}px, ${y}px) rotateY(180deg) scale(${to.width / from.width})`;
+      const flight = ghost.animate([{ transform: 'none' }, { transform: end }], {
+        duration: GATHER_MS,
+        delay: index * GATHER_STEP_MS,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        fill: 'both'
+      });
+      return flight.finished.finally(() => ghost.remove());
+    });
+    const wait = (held.length - 1) * GATHER_STEP_MS + GATHER_MS * 0.6;
+    table.style.setProperty('--deal-wait', `${wait}ms`);
+    void Promise.allSettled(moves).then(() => setTimeout(() => table.style.removeProperty('--deal-wait'), 900));
+    move(...args);
+  };
+}
+
+/** Untaps the table from one side to the other, each card catching the light as it stands. */
+export function untapWave(move: () => void) {
+  return () => {
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-tapped]')];
+    if (!isStill()) {
+      cards
+        .map((card) => ({ card, left: card.getBoundingClientRect().left }))
+        .sort((a, b) => a.left - b.left)
+        .forEach(({ card }, index) => {
+          card.style.setProperty('--untap-wait', `${index * 55}ms`);
+          card.dataset.untapping = '';
+          setTimeout(
+            () => {
+              card.style.removeProperty('--untap-wait');
+              delete card.dataset.untapping;
+            },
+            900 + index * 55
+          );
+        });
+    }
+    move();
   };
 }

@@ -432,7 +432,7 @@ body:has(.toast-stack > *) .deck-added-pill-slot {
 
 /* The opening hand is dealt from the library, card by card. */
 .playtest-hand-offered .playtest-fan-slot > * {
-  animation: dealToHand 340ms var(--ease-out) calc(var(--deal, 0) * 60ms) both;
+  animation: dealToHand 340ms var(--ease-out) calc(var(--deal-wait, 0ms) + var(--deal, 0) * 60ms) both;
 }
 
 @keyframes dealToHand {
@@ -1077,6 +1077,46 @@ html[data-visual-effects='off'] .arrival-ring {
 
 html[data-visual-effects='off'] :is(.deck-ready p, .deck-ready-seal) {
   animation: none;
+}
+
+/* ─── A mulligan gathered into the library; the table untapped in a wave ─── */
+
+.gathered-card {
+  @apply pointer-events-none fixed z-[60];
+  transform-style: preserve-3d;
+}
+
+.gathered-card img {
+  @apply absolute inset-0 h-full w-full rounded-[4.75%/3.4%] object-cover;
+  backface-visibility: hidden;
+}
+
+.gathered-card img:last-child {
+  transform: rotateY(180deg);
+}
+
+.gathered-card img:only-child {
+  transform: none;
+  backface-visibility: visible;
+}
+
+[data-untapping],
+[data-untapping] [class*='duration-300'] {
+  transition-delay: var(--untap-wait, 0ms);
+}
+
+[data-untapping] {
+  animation: untapGleam 460ms var(--ease-out) calc(var(--untap-wait, 0ms) + 120ms) both;
+}
+
+@keyframes untapGleam {
+  0%,
+  100% {
+    filter: none;
+  }
+  35% {
+    filter: brightness(1.35) drop-shadow(0 0 10px rgb(255 226 150 / 0.75));
+  }
 }
 
 /* The seal on "Copied" in the export window. */
