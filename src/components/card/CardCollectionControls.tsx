@@ -79,7 +79,7 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
             >
               <LuMinus className="text-xs" />
             </button>
-            <span className="min-w-[2ch] text-center font-display text-[length:calc(16px*var(--text-k,1))] leading-none text-gilt">
+            <span className="min-w-[2ch] text-center font-display text-[length:calc(1rem*var(--text-k))] leading-none text-gilt">
               {quantity}
             </span>
             <button

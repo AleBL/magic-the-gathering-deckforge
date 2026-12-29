@@ -36,6 +36,8 @@ const en = {
       theme: 'Theme',
       settings: 'Settings',
       textSize: 'Text size',
+      textSizeSmaller: 'Smaller',
+      textSizeLargest: 'Largest',
       textSizeNormal: 'Normal',
       textSizeLarge: 'Large',
       textSizeLarger: 'Larger',

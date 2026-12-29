@@ -36,6 +36,8 @@ const pt = {
       theme: 'Tema',
       settings: 'Configurações',
       textSize: 'Tamanho do texto',
+      textSizeSmaller: 'Menor',
+      textSizeLargest: 'Máximo',
       textSizeNormal: 'Normal',
       textSizeLarge: 'Grande',
       textSizeLarger: 'Maior',

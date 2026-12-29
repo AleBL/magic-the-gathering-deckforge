@@ -64,7 +64,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-2.5">
-            <span className="font-display text-[length:calc(16px*var(--text-k,1))] tracking-[0.05em] text-fg-secondary max-sm:sr-only">
+            <span className="font-display text-[length:calc(1rem*var(--text-k))] tracking-[0.05em] text-fg-secondary max-sm:sr-only">
               {t('playtest.life')}
             </span>
             <button
@@ -78,7 +78,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             </button>
             {/* Critical life turns the figure crimson: a colour on the number, where the eye already
                 is, instead of a red wash over the table (DESIGN: no radial washes). */}
-            <LifeFigure life={lifeTotal} className="text-[32px] min-w-[2ch] select-none" />
+            <LifeFigure life={lifeTotal} className="text-[length:calc(2rem*var(--text-k))] min-w-[2ch] select-none" />
             <button
               type="button"
               onClick={() => setLifeTotal((prev: number) => prev + 1)}

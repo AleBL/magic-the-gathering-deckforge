@@ -45,6 +45,26 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* A larger window is read from farther away: the page's measure grows with it, text, controls and
+     spacing together. In percent, so the browser's own font size still counts. */
+  @media (min-width: 1536px) {
+    html {
+      font-size: 106.25%;
+    }
+  }
+
+  @media (min-width: 1800px) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+
+  @media (min-width: 2300px) {
+    html {
+      font-size: 125%;
+    }
+  }
+
   body {
     font-family: var(--font-sans);
     transition:

@@ -301,7 +301,7 @@ export function PlaytestBattlefield() {
             <span>{t('playtest.turnLabel', { turn })}</span>
           </div>
         ) : null}
-        <div className="font-display text-[length:calc(16px*var(--text-k,1))] tracking-[0.05em] text-accent mb-3 flex items-center justify-between select-none">
+        <div className="font-display text-[length:calc(1rem*var(--text-k))] tracking-[0.05em] text-accent mb-3 flex items-center justify-between select-none">
           <div className="playmat-label">{t('playtest.battlefield')}</div>
         </div>
 

@@ -237,7 +237,7 @@
 }
 
 .deck-box-cover .deck-box-title-compact {
-  @apply w-full text-center text-[length:calc(17px*var(--text-k,1))] leading-[1.2];
+  @apply w-full text-center text-[length:calc(1.0625rem*var(--text-k))] leading-[1.2];
   color: var(--color-on-chrome);
   font-family: var(--font-display);
 }
@@ -396,14 +396,14 @@
   }
 
   .deck-box-cover .deck-box-title-compact {
-    @apply text-[length:calc(14px*var(--text-k,1))];
+    @apply text-[length:calc(0.875rem*var(--text-k))];
   }
 
   /* A cover is 100px wide on the narrowest phone: the tag takes its margins, and the letters the
      size at which "Commander" is whole there. */
   .deck-box-cover .format-chip {
     @apply -mx-2 max-w-[calc(100%+1rem)] pr-px tracking-normal;
-    font-size: min(calc(12px * var(--text-k, 1)), 3.5vw);
+    font-size: min(calc(0.75rem * var(--text-k)), 3.5vw);
   }
 
   .deck-box-cover .format-chip > span {
@@ -440,8 +440,8 @@
 /* The header keeps its height as the cards scroll: only its last strip (--pin) stays, so nothing
    jumps when it pins. The sentinel reports the pin when that strip is all that is left. */
 .deck-preview-section:has(.deck-header-art) {
-  --head-h: 252px;
-  --pin: 66px;
+  --head-h: calc(5.75rem + 10rem * var(--text-k));
+  --pin: 4.125rem;
 
   > .deck-header-sentinel {
     top: calc(var(--head-h) - var(--pin));
@@ -461,7 +461,7 @@
   /* The art soaks into the page: at full strength in the corner, gone before the words. */
   .deck-header-art {
     inset: -16px -20px 0 auto;
-    width: min(64%, 640px);
+    width: min(64%, 40rem);
     --rise: linear-gradient(to top, transparent var(--rise-from, 0%), #000 var(--rise-to, 26%));
     mask-image: var(--art-fade), var(--rise);
     mask-composite: intersect;
@@ -472,12 +472,12 @@
   }
 
   .deck-header-id {
-    max-width: 460px;
+    max-width: 28.75rem;
   }
 
   .deck-title-line {
     -webkit-line-clamp: 2;
-    font-size: calc(36px * var(--text-k, 1));
+    font-size: min(2.25rem * var(--text-k), 2.625rem);
     text-shadow:
       0 0 6px var(--color-surface-1),
       0 0 12px var(--color-surface-1);
@@ -532,8 +532,8 @@
   /* On a phone the picture is across the top and the words are under it. */
   @media (max-width: 639px) {
     & {
-      --head-h: 236px;
-      --pin: 56px;
+      --head-h: 14.75rem;
+      --pin: 3.5rem;
     }
 
     > .panel-header-sticky {
@@ -605,7 +605,7 @@
 }
 
 .commander-band-name {
-  @apply cursor-pointer text-left text-[length:calc(24px*var(--text-k,1))] leading-[1.15] text-fg outline-none;
+  @apply cursor-pointer text-left text-[length:calc(1.5rem*var(--text-k))] leading-[1.15] text-fg outline-none;
 }
 
 /* The button is the whole band: reaching past the text, the band clips it. */
@@ -621,7 +621,7 @@
 }
 
 .commander-band-type {
-  @apply text-[length:calc(16px*var(--text-k,1))] text-fg-secondary;
+  @apply text-[length:calc(1rem*var(--text-k))] text-fg-secondary;
 }
 
 .commander-band-cost {
@@ -638,11 +638,11 @@
   }
 
   .commander-band-name {
-    @apply text-[length:calc(19px*var(--text-k,1))];
+    @apply text-[length:calc(1.1875rem*var(--text-k))];
   }
 
   .commander-band-type {
-    @apply text-[length:calc(14px*var(--text-k,1))];
+    @apply text-[length:calc(0.875rem*var(--text-k))];
   }
 
   .commander-band-cost img {
@@ -659,11 +659,11 @@
 
 @media (min-width: 640px) {
   .deck-preview-section:has(.deck-header-art) {
-    --head-h: 262px;
+    --head-h: calc(5.75rem + 10.625rem * var(--text-k));
 
     /* The way back to the decks stands over the title. */
     @media (min-width: 1024px) {
-      --head-h: 286px;
+      --head-h: calc(5.75rem + 12.125rem * var(--text-k));
     }
 
     .deck-header-id .deck-notices {
@@ -865,7 +865,7 @@
 }
 
 .cover-chooser-option {
-  @apply cursor-pointer self-start rounded-md text-left text-[length:calc(15px*var(--text-k,1))] leading-tight font-semibold outline-none focus-visible:ring-2 focus-visible:ring-focus;
+  @apply cursor-pointer self-start rounded-md text-left text-[length:calc(0.9375rem*var(--text-k))] leading-tight font-semibold outline-none focus-visible:ring-2 focus-visible:ring-focus;
 }
 
 .cover-chooser-option img {
@@ -896,7 +896,7 @@
 }
 
 .cover-chooser-header .deck-title {
-  @apply line-clamp-2 max-w-[60%] text-[length:calc(20px*var(--text-k,1))];
+  @apply line-clamp-2 max-w-[60%] text-[length:calc(1.25rem*var(--text-k))];
 }
 
 .cover-chooser-pair {
@@ -1104,6 +1104,13 @@ html[data-visual-effects='off'] .deck-box-art-image {
   }
 }
 
+/* The larger texts leave the plate two figures before it meets the actions. */
+@media (max-width: 1699px) {
+  html:is([data-text='xl'], [data-text='2xl']) :is(.deck-facts-curve, .deck-facts dl > :nth-child(n + 3)) {
+    display: none;
+  }
+}
+
 /* A narrow header is all picture and name: the plate would cover the face. */
 @media (max-width: 767px) {
   .deck-facts {
@@ -1116,6 +1123,7 @@ html[data-visual-effects='off'] .deck-box-art-image {
 
   .deck-header-meta .deck-header-count:has(.deck-facts-line) {
     @apply block w-full text-sm;
+    white-space: normal;
   }
 }
 
@@ -1304,7 +1312,7 @@ html[data-visual-effects='off'] .deck-box-art-image {
 @media (min-width: 1280px) {
   [data-open-deck] > div > button,
   [data-open-deck] > div > div > button {
-    @apply h-10 px-3.5 text-[length:calc(15px*var(--text-k,1))];
+    @apply h-10 px-3.5 text-[length:calc(0.9375rem*var(--text-k))];
   }
 
   [data-open-deck] > div > button svg,
@@ -1313,7 +1321,7 @@ html[data-visual-effects='off'] .deck-box-art-image {
   }
 
   .panel-header-controls .segmented-option {
-    @apply text-[length:calc(15px*var(--text-k,1))];
+    @apply text-[length:calc(0.9375rem*var(--text-k))];
   }
 }
 

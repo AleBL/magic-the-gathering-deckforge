@@ -490,7 +490,7 @@ test('the pinned phone editor header leaves the zone tabs in view, and names kee
 // Long words and the reader's larger text ran over the count beside them, or out of the page.
 for (const { width, text } of [
   { width: 320, text: 'md' },
-  { width: 390, text: 'xl' }
+  { width: 390, text: '2xl' }
 ]) {
   test(`the phone's piles and figures hold their words at ${width}px, text ${text}`, async ({ appPage }) => {
     await appPage.addInitScript((size) => {
@@ -532,7 +532,7 @@ for (const { width, text } of [
 test('the editor figures stay in the page at the largest text', async ({ appPage }) => {
   await appPage.addInitScript(() => {
     window.localStorage.setItem('deckforge_language', 'pt');
-    window.localStorage.setItem('deckforge_text_size', 'xl');
+    window.localStorage.setItem('deckforge_text_size', '2xl');
   });
   await appPage.setViewportSize({ width: 390, height: 844 });
   await appPage.goto('/');
@@ -554,7 +554,7 @@ test('the editor figures stay in the page at the largest text', async ({ appPage
 test('the editor format stays in the page on a narrow phone at the largest text', async ({ appPage }) => {
   await appPage.addInitScript(() => {
     window.localStorage.setItem('deckforge_language', 'pt');
-    window.localStorage.setItem('deckforge_text_size', 'xl');
+    window.localStorage.setItem('deckforge_text_size', '2xl');
   });
   await appPage.setViewportSize({ width: 320, height: 844 });
   await appPage.goto('/');

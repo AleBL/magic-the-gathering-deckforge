@@ -36,6 +36,8 @@ const es = {
       theme: 'Tema',
       settings: 'Configuración',
       textSize: 'Tamaño del texto',
+      textSizeSmaller: 'Menor',
+      textSizeLargest: 'Máximo',
       textSizeNormal: 'Normal',
       textSizeLarge: 'Grande',
       textSizeLarger: 'Mayor',

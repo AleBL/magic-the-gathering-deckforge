@@ -246,7 +246,9 @@ function ScoreGauge({ score, isUrgent }: { score: ConsistencyScore; isUrgent: bo
       </ResponsiveContainer>
       {/* The line beside the ring says the grade in words. */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
-        <span className="font-decor text-[36px] leading-none text-gilt">{score.total}</span>
+        <span className="font-decor text-[length:calc(2.25rem*var(--text-k))] leading-none text-gilt">
+          {score.total}
+        </span>
       </div>
     </div>
   );
