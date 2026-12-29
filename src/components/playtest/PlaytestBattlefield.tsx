@@ -156,7 +156,7 @@ const PlaytestBattlefieldCard = memo(
               onTap(playtestId);
             }}
             title={t('playtest.tapUntap')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-warning border border-line-strong hover:bg-warning hover:text-on-warning transition text-xs cursor-pointer"
+            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-warning border border-line-strong hover:bg-warning-fill hover:text-on-warning transition text-xs cursor-pointer"
           >
             <TappedIcon />
           </button>
@@ -178,7 +178,7 @@ const PlaytestBattlefieldCard = memo(
               onSendToGraveyard(playtestId);
             }}
             title={t('playtest.sendToGraveyard')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-danger border border-line-strong hover:bg-danger hover:text-on-danger transition text-xs cursor-pointer"
+            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-danger border border-line-strong hover:bg-danger-fill hover:text-on-danger transition text-xs cursor-pointer"
           >
             <SkullIcon />
           </button>
@@ -275,7 +275,7 @@ export function PlaytestBattlefield() {
         className={`battlefield playmat relative flex-1 rounded-2xl p-3 sm:p-4 min-h-[200px] sm:min-h-[240px] lg:min-h-0 lg:overflow-y-auto flex flex-col transition duration-300 ${
           dragOverZone === 'battlefield'
             ? 'border-2 border-dashed border-accent outline-2 outline-focus'
-            : 'border-2 border-gilt'
+            : 'border-2 border-gilt-line'
         }`}
         onDragOver={(event) => {
           event.preventDefault();

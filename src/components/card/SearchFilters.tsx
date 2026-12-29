@@ -344,7 +344,7 @@ function SearchFilters({
         className={`flex items-center gap-2 px-4 py-2 rounded-xl transition duration-300 font-semibold text-sm cursor-pointer border-[1.5px] shadow-sm active:scale-95 ${
           isExpanded || hasActiveFilters
             ? 'bg-select-soft text-fg border-select '
-            : 'bg-surface-1 text-fg border-gilt hover:bg-surface-2'
+            : 'bg-surface-1 text-fg border-gilt-line hover:bg-surface-2'
         }`}
         title={t('search.advancedFilters')}
       >

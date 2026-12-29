@@ -136,7 +136,7 @@ export function DeckStackPlaymatCard({
                   e.stopPropagation();
                   onAddToDeck(card);
                 }}
-                className="w-6 h-6 rounded-full bg-success/90 text-on-success flex items-center justify-center text-xs font-semibold hover:bg-success transition pointer-events-auto"
+                className="w-6 h-6 rounded-full bg-success-fill text-on-success flex items-center justify-center text-xs font-semibold hover:bg-success-fill transition pointer-events-auto"
                 title={t('cardDetails.addCopy')}
               >
                 <LuPlus className="text-xs" />
@@ -147,7 +147,7 @@ export function DeckStackPlaymatCard({
                   e.stopPropagation();
                   onRemoveFromDeck(card);
                 }}
-                className="w-6 h-6 rounded-full bg-danger/90 text-on-danger flex items-center justify-center text-xs font-semibold hover:bg-danger transition pointer-events-auto"
+                className="w-6 h-6 rounded-full bg-danger-fill text-on-danger flex items-center justify-center text-xs font-semibold hover:bg-danger-fill transition pointer-events-auto"
                 title={t('cardDetails.removeCopy')}
               >
                 <LuMinus className="text-xs" />
@@ -194,8 +194,8 @@ export function DeckStackPlaymatCard({
                   }}
                   className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-semibold transition ${
                     card.zone === DeckZone.MAYBEBOARD
-                      ? 'bg-warning text-on-warning ring-1 ring-white/50'
-                      : 'bg-slate-700/80 text-gray-300 hover:bg-warning hover:text-on-warning'
+                      ? 'bg-warning-fill text-on-warning ring-1 ring-white/50'
+                      : 'bg-slate-700/80 text-gray-300 hover:bg-warning-fill hover:text-on-warning'
                   }`}
                   title={t('deck.printFilters.maybeboard')}
                 >

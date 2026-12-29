@@ -70,6 +70,11 @@
 
   /* Gilt: the book's tooling. Frames, rules, counts and the ornaments. */
   --color-gilt: #6b4c0e;
+  /* Its quieter half: frames, rules and outlines (gilt-line), and the ground of a count (gilt-fill).
+     The same as gilt on paper; at night bright gold everywhere left nothing standing out. */
+  --color-gilt-line: #6b4c0e;
+  --color-gilt-fill: #6b4c0e;
+  --color-on-gilt: #fffbf2;
 
   /* Font families
      Tailwind v4's font namespace is --font-*, NOT --font-family-*; these keys generate the
@@ -138,6 +143,14 @@
   --color-success-hover: #255617;
   --color-success-soft: rgb(47 107 31 / 0.12);
   --color-on-success: #ffffff;
+  /* The ground of a solid button or badge. The role itself turns light at night, to be read as
+     text; a button filled with it was the brightest thing on the page. */
+  --color-success-fill: #2f6b1f;
+  --color-success-fill-hover: #255617;
+  --color-danger-fill: #a3231b;
+  --color-danger-fill-hover: #861c16;
+  --color-warning-fill: #7a4a08;
+  --color-warning-fill-hover: #643d07;
   --color-danger: #a3231b;
   --color-danger-hover: #861c16;
   --color-on-danger: #ffffff;
@@ -229,24 +242,26 @@
 
 /* Dark values for the semantic roles. Utilities read var(--color-*), so the
    swap re-themes every role-based class without a `dark:` pair. */
-/* Night slate: the pages take a dark grey-green from the felt's own family, so the book and
-   the table belong together and nothing reads as brown or amber. The ink stays parchment. Each
-   surface step reads about 1.1-1.15:1 against the next, and the text roles hold AA with room on
-   the most raised surface. */
+/* Night slate: neutral grey pages, so the book stands apart from the green table around it and
+   nothing on them is lit but the ink. The ink stays parchment. Each surface step reads about
+   1.12-1.27:1 against the next, and the text roles hold AA on the most raised surface. */
 html.dark {
-  --color-surface-0: #17211e;
-  --color-surface-1: #1e2a26;
-  --color-surface-2: #26332e;
-  --color-surface-3: #2f3d37;
-  --color-fg: #f2ead6;
-  --color-fg-secondary: #e0d6c0;
-  --color-fg-muted: #cbc0a8;
-  --color-line: rgb(242 234 214 / 0.15);
-  --color-line-strong: rgb(242 234 214 / 0.27);
+  --color-surface-0: #15171a;
+  --color-surface-1: #1f2226;
+  --color-surface-2: #2c3036;
+  --color-surface-3: #3b4048;
+  --color-fg: #f1ece0;
+  --color-fg-secondary: #dcd6c8;
+  --color-fg-muted: #bdb8ab;
+  --color-line: rgb(241 236 224 / 0.13);
+  --color-line-strong: rgb(241 236 224 / 0.3);
 
   --color-chrome: #18302a;
-  --glyph-gilt: #f2c75c;
-  --color-gilt: #f2c75c;
+  --glyph-gilt: #e8c56d;
+  --color-gilt: #e8c56d;
+  --color-gilt-line: #7f7045;
+  --color-gilt-fill: #6d5519;
+  --color-on-gilt: #fff1cc;
 
   --color-primary: #c8441f;
   --color-primary-hover: #d9552f;
@@ -259,14 +274,20 @@ html.dark {
   --color-success: #a6dc8f;
   --color-success-hover: #bce5aa;
   --color-success-soft: rgb(166 220 143 / 0.13);
-  --color-on-success: #231d1a;
+  --color-on-success: #f7fbef;
+  --color-success-fill: #3a6d31;
+  --color-success-fill-hover: #467f3b;
   --color-danger: #ffab9a;
   --color-danger-hover: #ffc2b5;
-  --color-on-danger: #231d1a;
+  --color-on-danger: #fff4ef;
+  --color-danger-fill: #a33a2b;
+  --color-danger-fill-hover: #b84737;
   --color-danger-soft: rgb(255 171 154 / 0.14);
   --color-warning: #efbf6c;
   --color-warning-hover: #f3cc8a;
-  --color-on-warning: #231d1a;
+  --color-on-warning: #fff6e2;
+  --color-warning-fill: #85570f;
+  --color-warning-fill-hover: #976618;
   --color-warning-soft: rgb(239 191 108 / 0.13);
 
   --color-switch-on: #8f6b3a;

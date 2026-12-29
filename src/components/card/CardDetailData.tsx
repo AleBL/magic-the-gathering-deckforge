@@ -109,7 +109,7 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
       {source.power && source.toughness && (
         <p className={`flex justify-end ${hasText(source) ? 'relative -mt-[22px] mr-3' : ''}`}>
           <span
-            className="font-display text-[length:calc(17px*var(--text-k,1))] px-3 py-0.5 rounded-md border-[1.5px] border-gilt bg-surface-1 text-fg"
+            className="font-display text-[length:calc(1.0625rem*var(--text-k))] px-3 py-0.5 rounded-md border-[1.5px] border-gilt-line bg-surface-1 text-fg"
             aria-label={t('cardDetails.powerToughnessLabel')}
           >
             {source.power}/{source.toughness}

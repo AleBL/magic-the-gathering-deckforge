@@ -143,8 +143,8 @@ export function CollectionChecklistView({
                 aria-label={`${t('collection.owned')}: ${name}`}
                 className={`shrink-0 w-8 h-8 max-sm:size-11 flex items-center justify-center rounded-lg border transition-colors ${
                   row.quantity > 0
-                    ? 'bg-gilt border-gilt text-surface-1'
-                    : 'bg-surface-1 border-line-strong text-transparent hover:border-gilt'
+                    ? 'bg-gilt-fill border-gilt-line text-on-gilt'
+                    : 'bg-surface-1 border-line-strong text-transparent hover:border-gilt-line'
                 }`}
               >
                 <LuCheck className="text-sm" aria-hidden="true" />

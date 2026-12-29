@@ -170,7 +170,7 @@ function PlaytestSimulatorContent({
                 <button
                   type="button"
                   onClick={() => handleConfirmMulligan()}
-                  className="bg-warning hover:bg-warning-hover text-on-warning text-xs font-medium px-4 py-1.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                  className="bg-warning-fill hover:bg-warning-fill-hover text-on-warning text-xs font-medium px-4 py-1.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   <LuCheck />
                   {t('playtest.confirmMulligan')}

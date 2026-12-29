@@ -99,7 +99,7 @@
 
 /* The cost on a paper label: it reads the same over any picture. */
 .deck-row-cost {
-  @apply mr-1.5 flex shrink-0 items-center gap-[3px] rounded-full border border-gilt bg-surface-1 px-[7px] py-1 text-fg;
+  @apply mr-1.5 flex shrink-0 items-center gap-[3px] rounded-full border border-gilt-line bg-surface-1 px-[7px] py-1 text-fg;
 }
 
 .deck-row-cost img {
@@ -320,7 +320,7 @@
 
 .deck-list-grid .deck-list-pinned {
   @apply lg:-mx-4 lg:px-4;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-gilt) 55%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-gilt-line) 55%, transparent);
   margin-bottom: 18px;
 }
 
@@ -337,7 +337,7 @@
 }
 
 .deck-box-entry .deck-box-art {
-  @apply -my-2 h-auto w-auto self-stretch rounded-none border-l-2 border-gilt;
+  @apply -my-2 h-auto w-auto self-stretch rounded-none border-l-2 border-gilt-line;
   grid-area: 1 / 2;
 }
 
@@ -589,7 +589,7 @@
 
 .commander-band {
   --row-paper: var(--color-surface-1);
-  @apply relative flex h-31 cursor-pointer items-center overflow-hidden border-y border-gilt;
+  @apply relative flex h-31 cursor-pointer items-center overflow-hidden border-y border-gilt-line;
 }
 
 .commander-band-art {
@@ -751,7 +751,7 @@
 .deck-edit-cover {
   @apply h-16 w-[86px] cursor-pointer self-center overflow-hidden rounded outline-none focus-visible:ring-2 focus-visible:ring-focus;
   grid-area: 1 / 1 / span 2;
-  border: 1px solid var(--color-gilt);
+  border: 1px solid var(--color-gilt-line);
 }
 
 .deck-edit-cover img {
@@ -1061,11 +1061,11 @@ html[data-visual-effects='off'] .deck-box-art-image {
 /* ─── The open deck's plate, over its cover (DeckFacts) ─── */
 
 .deck-facts {
-  @apply absolute right-4 bottom-4 flex items-end gap-4 rounded-md border border-gilt bg-surface-1 px-3.5 py-2.5;
+  @apply absolute right-4 bottom-4 flex items-end gap-4 rounded-md border border-gilt-line bg-surface-1 px-3.5 py-2.5;
 }
 
 .deck-facts-curve {
-  @apply flex h-10 items-end gap-[3px] border-b border-gilt;
+  @apply flex h-10 items-end gap-[3px] border-b border-gilt-line;
 }
 
 .deck-facts-curve > span {

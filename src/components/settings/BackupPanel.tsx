@@ -137,7 +137,7 @@ export default function BackupPanel() {
               type="button"
               onClick={() => run('replace')}
               disabled={isWorking}
-              className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold bg-danger text-on-danger hover:bg-danger transition-colors disabled:opacity-50"
+              className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold bg-danger-fill text-on-danger hover:bg-danger-fill transition-colors disabled:opacity-50"
             >
               <WarningIcon className="text-xs shrink-0" />
               {t('backup.replaceConfirm')}

@@ -37,7 +37,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
   } = usePlaytestContext();
 
   return (
-    <div className="relative bg-surface-1 border-b-4 border-double border-gilt p-2 sm:p-4 shrink-0 z-50">
+    <div className="relative bg-surface-1 border-b-4 border-double border-gilt-line p-2 sm:p-4 shrink-0 z-50">
       <div className="flex justify-between items-center max-w-7xl mx-auto w-full pr-8">
         <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
           {/* Untap all and Next turn live in the bottom bar (and on U and T); having them in

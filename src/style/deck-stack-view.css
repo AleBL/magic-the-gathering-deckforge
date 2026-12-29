@@ -58,7 +58,7 @@
 
 /* The copies in a grid stack: a count, so gilt like every count in the book, not vermilion. */
 .deck-stack-count-badge {
-  @apply absolute bottom-1.5 right-1.5 bg-gilt text-surface-1 text-xs font-semibold px-1.5 py-0.5 rounded-full shadow-md z-10 select-none pointer-events-none;
+  @apply absolute bottom-1.5 right-1.5 bg-gilt-fill text-on-gilt text-xs font-semibold px-1.5 py-0.5 rounded-full shadow-md z-10 select-none pointer-events-none;
   font-family: var(--font-display);
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -70,11 +70,11 @@
 /* Ink comes from the fill's own on-* role: the status fills turn light in dark mode, where
    white text on them drops below AA. */
 .deck-stack-status-badge-banned {
-  @apply bg-danger text-on-danger border border-danger;
+  @apply bg-danger-fill text-on-danger border border-danger;
 }
 
 .deck-stack-status-badge-restricted {
-  @apply bg-warning dark:bg-warning/90 text-on-warning border border-warning;
+  @apply bg-warning-fill dark:bg-warning-fill text-on-warning border border-warning;
 }
 
 .card-grid-stack-wrapper {

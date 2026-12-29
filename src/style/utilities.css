@@ -15,7 +15,7 @@
 
 /* A count is information, not an alert: ink on paper, no pulse. Widens for two digits. */
 .count-badge {
-  @apply absolute -top-1.5 -right-1.5 bg-gilt text-surface-1 text-xs leading-none font-medium rounded-full min-w-4.5 h-4.5 px-1 flex items-center justify-center;
+  @apply absolute -top-1.5 -right-1.5 bg-gilt-fill text-on-gilt text-xs leading-none font-medium rounded-full min-w-4.5 h-4.5 px-1 flex items-center justify-center;
 }
 
 /* Alerts and Banners */

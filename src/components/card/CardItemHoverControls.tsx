@@ -46,7 +46,7 @@ export function CardItemHoverControls({
             e.stopPropagation();
             onRemoveFromDeck(card);
           }}
-          className="w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-danger/90 text-on-danger flex items-center justify-center text-xs sm:text-xs font-semibold shadow-md hover:bg-danger transition pointer-events-auto"
+          className="w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-danger-fill text-on-danger flex items-center justify-center text-xs sm:text-xs font-semibold shadow-md hover:bg-danger-fill transition pointer-events-auto"
           title={t('cardDetails.remove')}
         >
           <LuMinus />
@@ -94,8 +94,8 @@ export function CardItemHoverControls({
             }}
             className={`zone-menu-item w-10 h-10 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs sm:text-xs font-semibold transition ${
               card.zone === DeckZone.MAYBEBOARD
-                ? 'bg-warning text-on-warning ring-2 ring-white/50'
-                : 'bg-slate-700/80 text-gray-300 hover:bg-warning hover:text-on-warning'
+                ? 'bg-warning-fill text-on-warning ring-2 ring-white/50'
+                : 'bg-slate-700/80 text-gray-300 hover:bg-warning-fill hover:text-on-warning'
             }`}
             title={t('deck.printFilters.maybeboard')}
             aria-label={t('deck.printFilters.maybeboard')}
