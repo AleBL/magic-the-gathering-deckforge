@@ -51,6 +51,8 @@ function PlaytestSimulatorContent({
     handleDrawCard,
     handleShuffleLibrary,
     handleNextTurn,
+    handleUntapAll,
+    setIsTokenModalOpen,
     handleUndo,
     handleRedo,
     setIsShortcutsOpen,
@@ -132,6 +134,16 @@ function PlaytestSimulatorContent({
       if (key === 't') {
         e.preventDefault();
         handleNextTurn();
+        return true;
+      }
+      if (key === 'u') {
+        e.preventDefault();
+        handleUntapAll();
+        return true;
+      }
+      if (key === 'f') {
+        e.preventDefault();
+        setIsTokenModalOpen(true);
         return true;
       }
       return false;

@@ -150,7 +150,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             type="button"
             onClick={() => handleDrawCard()}
             disabled={library.length === 0 || isMulliganPhase}
-            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 xl:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title={`${t('playtest.drawCard')} (D)`}
           >
             <PileIcon className="text-sm text-gilt" />
@@ -167,7 +167,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             type="button"
             onClick={() => handleShuffleLibrary()}
             disabled={library.length === 0 || isMulliganPhase}
-            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 xl:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title={`${t('playtest.shuffle')} (S)`}
           >
             <ShuffleIcon className="text-sm text-gilt" />
@@ -184,20 +184,32 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
             type="button"
             onClick={() => handleUntapAll()}
             disabled={battlefield.length === 0 || isMulliganPhase}
-            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 xl:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             <UntapIcon className="text-sm text-gilt" />
             <span className="max-sm:sr-only">{t('playtest.untapAll')}</span>
+            <kbd
+              aria-hidden="true"
+              className="hidden sm:inline-flex sm:max-xl:hidden pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-line-strong bg-surface-2 text-xs font-medium leading-none text-fg-muted"
+            >
+              U
+            </kbd>
           </button>
 
           <button
             type="button"
             onClick={() => setIsTokenModalOpen(true)}
             disabled={isMulliganPhase}
-            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 xl:px-4 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="relative focus-visible:z-10 min-h-11 min-w-11 justify-center px-3 bg-surface-1 hover:bg-surface-2 border border-line-strong text-fg font-medium text-sm flex items-center gap-1.5 rounded-xl sm:rounded-none sm:-ml-px sm:first:ml-0 sm:first:rounded-l-lg sm:last:rounded-r-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             <LuPlus className="text-sm text-gilt" />
             <span className="max-sm:sr-only">{t('tokens.summonToken')}</span>
+            <kbd
+              aria-hidden="true"
+              className="hidden sm:inline-flex sm:max-xl:hidden pointer-coarse:hidden items-center justify-center min-w-5 h-5 px-1 rounded border border-line-strong bg-surface-2 text-xs font-medium leading-none text-fg-muted"
+            >
+              F
+            </kbd>
           </button>
         </div>
       </div>
@@ -207,7 +219,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
           type="button"
           onClick={() => requestMulligan()}
           disabled={deckCards.length === 0 || isMulliganPhase}
-          className="min-h-11 min-w-11 justify-center px-3 xl:px-4 rounded-xl text-sm font-medium text-fg-secondary hover:bg-surface-3 hover:text-fg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="min-h-11 min-w-11 justify-center px-3 rounded-xl text-sm font-medium text-fg-secondary hover:bg-surface-3 hover:text-fg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <RefreshIcon className="text-sm" />
           <span className="max-sm:sr-only">{t('playtest.mulligan')}</span>
@@ -215,7 +227,7 @@ export function PlaytestControlBarBottom({ deckCards }: { deckCards: Card[] }) {
         <button
           type="button"
           onClick={() => requestRestart()}
-          className="min-h-11 min-w-11 justify-center px-3 xl:px-4 rounded-xl text-sm font-medium text-fg-secondary hover:bg-surface-3 hover:text-fg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="min-h-11 min-w-11 justify-center px-3 rounded-xl text-sm font-medium text-fg-secondary hover:bg-surface-3 hover:text-fg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <RestartIcon className="text-sm" />
           <span className="max-sm:sr-only">{t('playtest.resetSimulator')}</span>
