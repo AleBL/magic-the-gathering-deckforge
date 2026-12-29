@@ -153,15 +153,16 @@ function DeckList({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t('deck.searchDecks')}
-                className="h-9 w-full rounded-lg border border-line-strong bg-surface-1 pl-8 pr-2 text-sm text-fg placeholder:text-fg-muted"
+                className="h-10 w-full rounded-lg border border-line-strong bg-surface-1 pl-8 pr-2 text-sm text-fg placeholder:text-fg-muted"
               />
             </label>
             <label className={`shrink-0 ${layout === 'column' ? 'lg:flex-1' : ''}`}>
               <span className="sr-only">{t('deck.sortDecks')}</span>
               <select
+                data-pick="sort"
                 value={sort}
                 onChange={(event) => setSort(event.target.value as DeckSort)}
-                className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg cursor-pointer lg:w-full"
+                className="lg:w-full"
               >
                 <option value="recent">{t('deck.sortRecent')}</option>
                 <option value="name">{t('deck.sortName')}</option>

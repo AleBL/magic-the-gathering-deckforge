@@ -55,7 +55,7 @@ there are more than two, with "Match system" as the first entry.
 | Theme                          | Desk and pages                                                           | Who it is for                                                                       |
 | ------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | **Parchment** (current light)  | Green felt desk, cream pages, gilt, vermilion and sea green              | Daylight, the default for light systems.                                            |
-| **Night slate** (current dark) | Green felt desk, grey-green slate pages, bright gilt                     | Evening sessions, the default for dark systems.                                     |
+| **Night slate** (current dark) | Green felt desk, neutral slate pages, quiet gilt                         | Evening sessions, the default for dark systems.                                     |
 | **Candlelight**                | Green felt desk, candle-lit brown pages (the dark theme before round 10) | Those who liked the warm parchment at night.                                        |
 | **Graphite / Night**           | Near-neutral graphite or near-black pages (round 10, options E1 and E4)  | Players who want the darkest, most neutral dark mode.                               |
 | **Leather desk**               | The dark leather desk and the hanging ribbons of round 7                 | Those who preferred the round-7 Grimório before the felt and the tabs.              |
@@ -220,6 +220,15 @@ there are more than two, with "Match system" as the first entry.
   card held at the right (5B), larger totals with the history folded (6B), the price under the rarity (9B), a hand stacked
   before it goes back (E1B) and the sample hand in one row, whose cards came out too small. Captures and the comparison page
   in `.impeccable/review/tweaks23/`.
+- **Reading, wide screens and controls, rounds 29 and 30.** Built: a larger text on larger windows with more sizes, a
+  calmer dark theme, the app's own dropdowns, editions with their art, split cards read on their side in the app's
+  language, a wider editor; then one look for every control: the closed dropdown with its arrow in a cell (1A), the
+  square close button (3A), the count on a plate (4A), one size of button (5), the app's radio, slider and toggle (6) and
+  the plate of tools over a card (7). In the wide header (2A) only the commanders stand, larger, and not the two spells of
+  the proposal. Passed over: the fan of five cards in that header, the English picture in place of a blurred one, the
+  dropdown with a double frame (1B) or as a line (1C), the header as a table of contents (2B), low (2C) or with the art at
+  the left (2D), the round close button (3B) or with its word (3C) and the count between coins (4B). Captures and the
+  comparison pages in `.impeccable/review/tweaks24/` and `tweaks25/`.
 - **Editions as art thumbnails** (round 9, option D2). The card sheet's editions as small crops
   of each printing's art with the set code under them, to choose an edition by its art. Passed
   over for the list with set names and prices.

@@ -81,17 +81,13 @@ test.describe('cards with two faces', () => {
       }).toPass();
 
       const art = dialog.getByRole('img', { name: 'Expansion // Explosion' });
-      // Measured while the dialog still grew, the upright card came out up to 14px narrower.
-      await dialog.evaluate(() => Promise.allSettled(document.getAnimations().map((animation) => animation.finished)));
-      const upright = (await art.boundingBox())!;
       const turn = dialog.getByRole('button', { name: 'Rotate card' });
-      await turn.click();
-      await expect
-        .poll(async () => {
-          const box = (await art.boundingBox())!;
-          return Math.round((box.width / box.height) * 10) / 10;
-        })
-        .toBe(1.4);
+      const ratio = async () => {
+        const box = (await art.boundingBox())!;
+        return Math.round((box.width / box.height) * 10) / 10;
+      };
+      // Printed lying down, it opens that way.
+      await expect.poll(ratio).toBe(1.4);
       // The ratio rounds to that a few degrees before the end of the turn.
       await dialog.evaluate(() => Promise.allSettled(document.getAnimations().map((animation) => animation.finished)));
 
@@ -108,12 +104,44 @@ test.describe('cards with two faces', () => {
       });
       expect(cut, 'part of the turned card is cut off').toBeLessThanOrEqual(1);
       expect(covered, 'the rotate button covers the turned card').toBe(false);
-      expect(width, 'a turned card should not be narrower than it was upright').toBeGreaterThan(upright.width);
 
       await turn.click();
-      await expect.poll(async () => Math.abs((await art.boundingBox())!.width - upright.width)).toBeLessThan(3);
+      await expect.poll(ratio).toBe(0.7);
+      const upright = (await art.boundingBox())!;
+      expect(width, 'a turned card should not be narrower than it is upright').toBeGreaterThan(upright.width);
     });
   }
+
+  // The turned picture took the sheet and left the two halves a column cut at the right.
+  test('a split card leaves its text a readable column beside it', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 1440, height: 900 });
+    await searchFor(appPage, SPLIT, 'expansion');
+    await appPage.getByRole('button', { name: 'Expansion // Explosion', exact: true }).first().click();
+    const dialog = appPage.getByRole('dialog');
+    const art = dialog.getByRole('img', { name: 'Expansion // Explosion' });
+    await dialog.evaluate(() => Promise.allSettled(document.getAnimations().map((animation) => animation.finished)));
+    const [picture, text] = [(await art.boundingBox())!, (await dialog.locator('.card-faces').boundingBox())!];
+    expect(picture.width).toBeGreaterThan(480);
+    expect(text.x).toBeGreaterThan(picture.x + picture.width);
+    expect(text.width).toBeGreaterThan(300);
+  });
+
+  test('a translated split card lies down with its own picture, in the largest size it has', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 1440, height: 900 });
+    const portuguese = {
+      ...SPLIT,
+      id: 'expansion-pt',
+      lang: 'pt',
+      printed_name: 'Expansão // Explosão',
+      image_status: 'lowres',
+      image_uris: images('portuguese')
+    };
+    await searchFor(appPage, portuguese, 'expansion');
+    await mockScryfall(appPage, [portuguese, { ...SPLIT, image_status: 'highres_scan' }]);
+    await appPage.getByRole('button', { name: 'Expansão // Explosão', exact: true }).first().click();
+    const art = appPage.getByRole('dialog').locator('.card-detail-image');
+    await expect(art).toHaveAttribute('src', /\/large\/portuguese\.jpg/);
+  });
 });
 
 // A result waits unseen for its picture; one that arrives, or fails, must not leave the card blank.

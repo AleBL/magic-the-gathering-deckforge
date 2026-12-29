@@ -17,7 +17,7 @@ import { ProfileMenuLanguageOption } from './profileMenuLanguages';
 import { BrandMark } from './BrandMark';
 import { useBackupRecord } from '../../store/useBackupRecord';
 import { formatDay } from '../../utils/numberFormat';
-import { applyTextSize, readTextSize } from '../../utils/textSize';
+import { applyTextSize, readTextSize, TEXT_SIZES, TextSize } from '../../utils/textSize';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { DeskColorChoice } from './DeskColorChoice';
 
@@ -35,6 +35,14 @@ interface ProfileMenuMainSectionProps {
   readonly onOpenHelp: () => void;
   readonly onOpenLifeCounter: () => void;
 }
+
+const TEXT_SIZE_NAMES: Record<TextSize, string> = {
+  sm: 'common.textSizeSmaller',
+  md: 'common.textSizeNormal',
+  lg: 'common.textSizeLarge',
+  xl: 'common.textSizeLarger',
+  '2xl': 'common.textSizeLargest'
+};
 
 /**
  * The menu's landing page: the app's mark and name at the top, then three named groups —
@@ -79,7 +87,7 @@ export function ProfileMenuMainSection({
             <BrandMark className="w-7 h-7" />
           </div>
           <div>
-            <p className="font-display text-[length:calc(17px*var(--text-k,1))] text-fg">{APP_NAME}</p>
+            <p className="font-display text-[length:calc(1.0625rem*var(--text-k))] text-fg">{APP_NAME}</p>
             <p className="text-xs text-fg-muted">
               {t('strategy.version')} {APP_VERSION}
             </p>
@@ -145,7 +153,10 @@ export function ProfileMenuMainSection({
       <DeskColorChoice />
 
       <div className="profile-menu-row profile-menu-row-stacked">
-        <span className="text-sm font-medium text-fg-secondary">{t('common.textSize')}</span>
+        <span className="flex justify-between gap-3 text-sm font-medium text-fg-secondary">
+          {t('common.textSize')}
+          <span className="font-normal text-fg-muted">{t(TEXT_SIZE_NAMES[textSize])}</span>
+        </span>
         <SegmentedControl
           ariaLabel={t('common.textSize')}
           value={textSize}
@@ -153,11 +164,20 @@ export function ProfileMenuMainSection({
             setTextSize(size);
             applyTextSize(size);
           }}
-          options={[
-            { value: 'md', label: t('common.textSizeNormal') },
-            { value: 'lg', label: t('common.textSizeLarge') },
-            { value: 'xl', label: t('common.textSizeLarger') }
-          ]}
+          options={TEXT_SIZES.map((size, index) => ({
+            value: size,
+            label: (
+              <span
+                aria-hidden="true"
+                className="font-book leading-none"
+                style={{ fontSize: `${0.875 + index * 0.1875}rem` }}
+              >
+                A
+              </span>
+            ),
+            ariaLabel: t(TEXT_SIZE_NAMES[size]),
+            title: t(TEXT_SIZE_NAMES[size])
+          }))}
           className="w-full"
           optionClassName="flex-1"
         />

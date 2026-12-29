@@ -85,12 +85,7 @@ function DeckProxyPrint({
               <PrinterIcon className="text-gilt" />
               {t('print.printProxies')}
             </h3>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t('common.close')}
-              className="text-fg-muted hover:text-fg-secondary p-1.5 rounded-lg hover:bg-surface-2 transition cursor-pointer"
-            >
+            <button type="button" onClick={onClose} aria-label={t('common.close')} className="close-button">
               <LuX />
             </button>
           </div>

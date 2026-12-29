@@ -129,44 +129,40 @@ export function DeckStackPlaymatCard({
 
         {isRemovable ? (
           <div className="absolute top-1.5 right-1.5 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity z-20 items-end">
-            <div className="flex gap-1.5 bg-black/65 p-1 rounded-full border border-white/10 shadow-lg">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onAddToDeck(card);
-                }}
-                className="w-6 h-6 rounded-full bg-success/90 text-on-success flex items-center justify-center text-xs font-semibold hover:bg-success transition pointer-events-auto"
-                title={t('cardDetails.addCopy')}
-              >
-                <LuPlus className="text-xs" />
-              </button>
+            <div className="card-tools card-tools-small">
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onRemoveFromDeck(card);
                 }}
-                className="w-6 h-6 rounded-full bg-danger/90 text-on-danger flex items-center justify-center text-xs font-semibold hover:bg-danger transition pointer-events-auto"
+
                 title={t('cardDetails.removeCopy')}
               >
                 <LuMinus className="text-xs" />
               </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAddToDeck(card);
+                }}
+
+                title={t('cardDetails.addCopy')}
+              >
+                <LuPlus className="text-xs" />
+              </button>
             </div>
 
             {onUpdateCardZone && card.zone ? (
-              <div className="flex gap-1 bg-black/65 p-1 rounded-full border border-white/10 shadow-lg pointer-events-auto mt-1 flex-col items-center">
+              <div className="card-tools card-tools-small card-tools-column">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onUpdateCardZone(card.id, DeckZone.MAIN);
                   }}
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-semibold transition ${
-                    card.zone === DeckZone.MAIN
-                      ? 'bg-primary text-on-primary ring-1 ring-white/50'
-                      : 'bg-slate-700/80 text-gray-300 hover:bg-surface-3 hover:text-white'
-                  }`}
+                  aria-pressed={card.zone === DeckZone.MAIN}
                   title={t('deck.printFilters.main')}
                 >
                   M
@@ -177,11 +173,7 @@ export function DeckStackPlaymatCard({
                     e.stopPropagation();
                     onUpdateCardZone(card.id, DeckZone.SIDEBOARD);
                   }}
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-semibold transition ${
-                    card.zone === DeckZone.SIDEBOARD
-                      ? 'bg-surface-3 text-fg ring-1 ring-white/50'
-                      : 'bg-slate-700/80 text-gray-300 hover:bg-surface-3 hover:text-white'
-                  }`}
+                  aria-pressed={card.zone === DeckZone.SIDEBOARD}
                   title={t('deck.printFilters.sideboard')}
                 >
                   S
@@ -192,11 +184,7 @@ export function DeckStackPlaymatCard({
                     e.stopPropagation();
                     onUpdateCardZone(card.id, DeckZone.MAYBEBOARD);
                   }}
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-semibold transition ${
-                    card.zone === DeckZone.MAYBEBOARD
-                      ? 'bg-warning text-on-warning ring-1 ring-white/50'
-                      : 'bg-slate-700/80 text-gray-300 hover:bg-warning hover:text-on-warning'
-                  }`}
+                  aria-pressed={card.zone === DeckZone.MAYBEBOARD}
                   title={t('deck.printFilters.maybeboard')}
                 >
                   ?

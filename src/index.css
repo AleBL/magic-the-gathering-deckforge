@@ -4,11 +4,13 @@
 @import './style/layout.css';
 @import './style/buttons.css';
 @import './style/forms.css';
+@import './style/select.css';
 @import './style/utilities.css';
 @import './style/components.css';
 @import './style/deck-art.css';
 @import './style/deck-stack-view.css';
 @import './style/motion-effects.css';
+@import './style/controls.css';
 
 /* The digits for the Cinzel faces. Cinzel Decorative draws old-style figures, where "01" reads
    as "OI", and Cinzel's own 1 has no flag, so "Turn 1" and a count of 1 read as a capital I.
@@ -43,6 +45,26 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+
+  /* A larger window is read from farther away: the page's measure grows with it, text, controls and
+     spacing together. In percent, so the browser's own font size still counts. */
+  @media (min-width: 1536px) {
+    html {
+      font-size: 106.25%;
+    }
+  }
+
+  @media (min-width: 1800px) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+
+  @media (min-width: 2300px) {
+    html {
+      font-size: 125%;
+    }
   }
 
   body {

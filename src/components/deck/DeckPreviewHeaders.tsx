@@ -9,9 +9,9 @@ import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { AutosaveIndicator } from './AutosaveIndicator';
 import { FinishEditingButton } from './FinishEditingButton';
 import { FormatChip } from './FormatChip';
-import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
-import { CoverAir } from './CoverAir';
+import { coverStyle, resolveDeckCoverArt } from '../../utils/deckCover';
 import { DeckFacts, DeckFactsLine } from './DeckFacts';
+import { DeckHeaderArt } from './DeckHeaderArt';
 import { requiredDeckSize } from '../../utils/deckValidator';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
@@ -42,18 +42,13 @@ interface SavedDeckHeaderProps {
  */
 export function SavedDeckHeader({ deck, isValid, compact = false, notices, onClose }: SavedDeckHeaderProps) {
   const { t } = useTranslation();
-  const cover = compact ? undefined : resolveDeckCoverArt(deck);
+  const hasArt = !compact && Boolean(resolveDeckCoverArt(deck));
   const size = requiredDeckSize(deck.format);
   const mainCount = deck.cards.filter((card) => (card.zone ?? DeckZone.MAIN) === DeckZone.MAIN).length;
 
   return (
     <>
-      {cover ? (
-        <div className="deck-header-art" aria-hidden="true">
-          <img src={cover} alt="" style={coverStyle(deck)} />
-          <CoverAir cloth={deckCloth(deck.cards)} />
-        </div>
-      ) : null}
+      {hasArt ? <DeckHeaderArt deck={deck} /> : null}
       {!compact && deck.cards.length > 0 ? <DeckFacts cards={deck.cards} /> : null}
       <div className="deck-header-id">
         {onClose ? (
@@ -147,6 +142,11 @@ function EditableDeckName({ name }: { name: string }) {
   );
 }
 
+/** The formats under the size of deck they ask for: 60 cards, 100, or none. */
+const FORMAT_GROUPS = [60, 100, 0].map(
+  (size) => [size, DECK_FORMAT_OPTIONS.filter(({ value }) => requiredDeckSize(value) === size)] as const
+);
+
 /** The open deck's format, changed in place beside its name, where the rest of it is edited. */
 function DeckFormatPicker() {
   const { t } = useTranslation();
@@ -160,15 +160,19 @@ function DeckFormatPicker() {
         {t('validation.format')}
       </label>
       <select
+        data-pick="format"
         id={id}
         value={format || DeckFormatType.FREEFORM}
         onChange={(event) => updateDeckFormat(event.target.value as DeckFormat)}
-        className="cursor-pointer rounded-md border border-line-strong bg-surface-1 py-0.5 pl-2 pr-1 text-sm font-semibold text-fg hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
-        {DECK_FORMAT_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {t(option.labelKey)}
-          </option>
+        {FORMAT_GROUPS.map(([size, options]) => (
+          <optgroup key={size} label={size ? t('deck.formatSize', { size }) : t('deck.formatNoRules')}>
+            {options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.labelKey)}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
     </span>

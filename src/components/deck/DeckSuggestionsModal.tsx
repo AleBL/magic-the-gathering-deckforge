@@ -130,7 +130,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
             <WandIcon aria-hidden="true" />
             {t('deck.suggestionsTitle')}
           </h3>
-          <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>
+          <button type="button" onClick={onClose} className="close-button" aria-label={t('common.close')}>
             <LuX />
           </button>
         </div>

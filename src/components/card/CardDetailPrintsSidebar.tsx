@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
+import { artView, cardArtCrop } from '../../utils/deckCover';
 import { formatPrice } from '../../utils/numberFormat';
 
 const langOf = (print: Card) => print.lang ?? 'en';
@@ -127,7 +128,7 @@ export function CardDetailPrintsSidebar({
       {languages.length > 1 ? (
         <label className="print-language-pick">
           {t('cardDetails.printLanguage')}
-          <select value={language} onChange={(event) => changeLanguage(event.target.value)}>
+          <select data-pick="language" value={language} onChange={(event) => changeLanguage(event.target.value)}>
             {languages.map((code) => (
               <option key={code} value={code}>
                 {`${languageName(code, i18n.language)} (${groups.filter((group) => inLanguage(group, code)).length})`}
@@ -156,22 +157,23 @@ export function CardDetailPrintsSidebar({
                 onClick={() => onSelectPrint(shown)}
                 title={`${shown.set_name} · ${shown.set?.toUpperCase()} #${shown.collector_number || ''}`}
                 aria-pressed={isSelected}
-                className="w-full grid grid-cols-[1fr_auto] items-baseline gap-x-2 text-left cursor-pointer"
+                className="print-row"
               >
-                <span className="font-display text-sm tracking-[0.04em] text-fg truncate">
-                  {shown.set} #{shown.collector_number || ''}
+                <span className="print-art" aria-hidden="true">
+                  {cardArtCrop(shown) ? (
+                    <img src={cardArtCrop(shown)} alt="" loading="lazy" style={artView(shown)} />
+                  ) : null}
+                </span>
+                <span className="col-span-2 line-clamp-2 font-book text-sm leading-tight font-semibold text-fg">
+                  {shown.set_name}
+                </span>
+                <span className="truncate text-xs text-fg-muted">
+                  {shown.set?.toUpperCase()} #{shown.collector_number || ''}
                 </span>
                 {/* In the reader's number format, as every other price in the app. */}
                 {priceValue > 0 ? (
                   <span className="text-sm text-gilt tabular-nums">{formatPrice(priceValue, 'usd')}</span>
-                ) : (
-                  <span />
-                )}
-                <span
-                  className={`text-xs text-fg-muted ${priceValue === lowest && listed.length > 1 ? '' : 'col-span-2 truncate'}`}
-                >
-                  {shown.set_name}
-                </span>
+                ) : null}
                 {priceValue === lowest && listed.length > 1 ? (
                   <span className="print-cheapest">{t('cardDetails.cheapest')}</span>
                 ) : null}

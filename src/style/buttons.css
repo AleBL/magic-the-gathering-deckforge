@@ -33,12 +33,12 @@
   }
 
   .danger-button {
-    @apply bg-danger text-on-danger hover:bg-danger-hover disabled:bg-surface-3 disabled:text-fg-muted;
+    @apply bg-danger-fill text-on-danger hover:bg-danger-fill-hover disabled:bg-surface-3 disabled:text-fg-muted;
   }
 
   /* Kept for confirmations that read as "done"; same shape as primary. */
   .success-button {
-    @apply bg-success text-on-success hover:bg-success-hover disabled:bg-surface-3 disabled:text-fg-muted;
+    @apply bg-success-fill text-on-success hover:bg-success-fill-hover disabled:bg-surface-3 disabled:text-fg-muted;
   }
 
   /* Add, under a search result: a screen holds a dozen, so at rest it is a quiet page button with
@@ -58,7 +58,7 @@
   /* The editor's Done: leaving is not the screen's action (the search's Search is), so it is a
      page button edged in gilt, like a ribbon marking the page. */
   .finish-editing-button {
-    @apply border-[1.5px] border-gilt;
+    @apply border-[1.5px] border-gilt-line;
   }
 
   /* Modifiers using class composition */
@@ -94,12 +94,12 @@
 }
 
 .tab-button {
-  @apply mb-2 px-3 md:px-[18px] whitespace-nowrap py-[9px] min-h-[44px] sm:min-h-0 rounded-t-lg border border-b-0 border-chrome-accent/35 bg-on-chrome/7 text-on-chrome-muted font-medium text-[length:calc(15px*var(--text-k,1))] transition-colors duration-150 hover:bg-on-chrome/13 hover:text-on-chrome cursor-pointer relative flex items-center justify-center gap-2 select-none;
+  @apply mb-2 px-3 md:px-[18px] whitespace-nowrap py-[9px] min-h-[44px] sm:min-h-0 rounded-t-lg border border-b-0 border-chrome-accent/35 bg-on-chrome/7 text-on-chrome-muted font-medium text-[length:calc(0.9375rem*var(--text-k))] transition-colors duration-150 hover:bg-on-chrome/13 hover:text-on-chrome cursor-pointer relative flex items-center justify-center gap-2 select-none;
 }
 
 .tab-button-active {
   @apply mb-0 pt-2 pb-3.5 px-5 bg-surface-0 text-fg font-semibold hover:bg-surface-0 hover:text-fg;
-  border: 4px double var(--color-gilt);
+  border: 4px double var(--color-gilt-line);
   border-bottom: 0;
 }
 

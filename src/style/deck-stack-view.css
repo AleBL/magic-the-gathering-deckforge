@@ -7,15 +7,15 @@
 .deck-stack-column {
   --pile-gutter: 1.75rem;
   @apply flex flex-col gap-2;
-  width: max(calc(var(--stack-card-width) + var(--pile-gutter)), 9.5rem);
+  width: max(calc(var(--stack-card-width) + var(--pile-gutter)), 12.25rem);
 }
 
 .deck-stack-column .section-label {
-  @apply text-[length:calc(16px*var(--text-k,1))];
+  @apply text-[length:calc(1rem*var(--text-k))];
 }
 
 .deck-stack-column .section-count {
-  @apply text-[length:calc(17px*var(--text-k,1))];
+  @apply text-[length:calc(1.0625rem*var(--text-k))];
 }
 
 .deck-stack-pile {
@@ -50,7 +50,7 @@
 /* The copies, in a gutter beside each name strip: over the strip they covered the name's first
    letters. */
 .deck-pile-count {
-  @apply absolute top-[3.5%] w-5.5 text-right text-[length:calc(19px*var(--text-k,1))] font-semibold leading-none text-gilt select-none pointer-events-none;
+  @apply absolute top-[3.5%] w-5.5 text-right text-[length:calc(1.1875rem*var(--text-k))] font-semibold leading-none text-gilt select-none pointer-events-none;
   left: calc(var(--pile-gutter) * -1);
   font-family: var(--font-display);
   font-variant-numeric: lining-nums tabular-nums;
@@ -58,7 +58,7 @@
 
 /* The copies in a grid stack: a count, so gilt like every count in the book, not vermilion. */
 .deck-stack-count-badge {
-  @apply absolute bottom-1.5 right-1.5 bg-gilt text-surface-1 text-xs font-semibold px-1.5 py-0.5 rounded-full shadow-md z-10 select-none pointer-events-none;
+  @apply absolute bottom-1.5 right-1.5 bg-gilt-fill text-on-gilt text-xs font-semibold px-1.5 py-0.5 rounded-full shadow-md z-10 select-none pointer-events-none;
   font-family: var(--font-display);
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -70,11 +70,11 @@
 /* Ink comes from the fill's own on-* role: the status fills turn light in dark mode, where
    white text on them drops below AA. */
 .deck-stack-status-badge-banned {
-  @apply bg-danger text-on-danger border border-danger;
+  @apply bg-danger-fill text-on-danger border border-danger;
 }
 
 .deck-stack-status-badge-restricted {
-  @apply bg-warning dark:bg-warning/90 text-on-warning border border-warning;
+  @apply bg-warning-fill dark:bg-warning-fill text-on-warning border border-warning;
 }
 
 .card-grid-stack-wrapper {

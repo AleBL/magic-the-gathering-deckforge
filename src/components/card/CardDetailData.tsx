@@ -73,7 +73,10 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
     <div key={key} className="space-y-2">
       <div className={`flex items-start justify-between gap-3 ${isTitle ? 'md:pr-8' : ''}`}>
         {isTitle ? (
-          <h2 id="modal-card-title" className="font-book text-[30px] font-semibold leading-tight text-fg lining-nums">
+          <h2
+            id="modal-card-title"
+            className="font-book text-[length:calc(1.875rem*var(--text-k))] font-semibold leading-tight text-fg lining-nums"
+          >
             {localizedCardName(source)}
             {englishCardName(source) ? (
               <small className="english-name" lang="en">
@@ -93,20 +96,20 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
           </span>
         )}
       </div>
-      <p className="font-book italic text-[length:calc(17px*var(--text-k,1))] text-fg-secondary lining-nums">
+      <p className="font-book italic text-[length:calc(1.0625rem*var(--text-k))] text-fg-secondary lining-nums">
         {source.printed_type_line || source.type_line}
       </p>
       {/* The rules text in its own box, as on the printed card, with the P/T stamped on its
           corner. */}
       {hasText(source) && (
-        <p className="font-book text-[length:calc(17px*var(--text-k,1))] leading-relaxed text-fg whitespace-pre-line px-3.5 pt-3 pb-4 bg-surface-2 border border-line-strong rounded-lg lining-nums">
+        <p className="font-book text-[length:calc(1.0625rem*var(--text-k))] leading-relaxed text-fg whitespace-pre-line px-3.5 pt-3 pb-4 bg-surface-2 border border-line-strong rounded-lg lining-nums">
           {parseTextWithSymbols(source.printed_text || source.oracle_text)}
         </p>
       )}
       {source.power && source.toughness && (
         <p className={`flex justify-end ${hasText(source) ? 'relative -mt-[22px] mr-3' : ''}`}>
           <span
-            className="font-display text-[length:calc(17px*var(--text-k,1))] px-3 py-0.5 rounded-md border-[1.5px] border-gilt bg-surface-1 text-fg"
+            className="font-display text-[length:calc(1.0625rem*var(--text-k))] px-3 py-0.5 rounded-md border-[1.5px] border-gilt-line bg-surface-1 text-fg"
             aria-label={t('cardDetails.powerToughnessLabel')}
           >
             {source.power}/{source.toughness}
@@ -147,8 +150,11 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
       )}
 
       {showAllFaces ? (
-        <div className="flex flex-col gap-3 divide-y divide-line [&>*+*]:pt-3">
-          <h2 id="modal-card-title" className="font-book text-[30px] font-semibold leading-tight text-fg lining-nums">
+        <div className="card-faces flex flex-col gap-3 divide-y divide-line [&>*+*]:pt-3">
+          <h2
+            id="modal-card-title"
+            className="font-book text-[length:calc(1.875rem*var(--text-k))] font-semibold leading-tight text-fg lining-nums"
+          >
             {localizedCardName(card)}
           </h2>
           {allFaces!.map((face, index) => renderFace({ ...face, ...facePrintedText(face, index) }, false, index))}

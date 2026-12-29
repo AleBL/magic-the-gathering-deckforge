@@ -9,13 +9,13 @@ colors:
   gall-ink: '#1f160f'
   gall-ink-secondary: '#3b2a18'
   gall-ink-muted: '#4a3624'
-  slate-ground: '#17211e'
-  slate-page: '#1e2a26'
-  slate-raised: '#26332e'
-  slate-pressed: '#2f3d37'
-  slate-ink: '#f2ead6'
-  slate-ink-secondary: '#e0d6c0'
-  slate-ink-muted: '#cbc0a8'
+  slate-ground: '#15171a'
+  slate-page: '#1f2226'
+  slate-raised: '#2c3036'
+  slate-pressed: '#3b4048'
+  slate-ink: '#f1ece0'
+  slate-ink-secondary: '#dcd6c8'
+  slate-ink-muted: '#bdb8ab'
   felt-desk: '#1e3a2f'
   felt-desk-dark: '#18302a'
   felt-edge: '#0e1f18'
@@ -23,6 +23,8 @@ colors:
   on-desk-muted: '#dbc9a8'
   bright-gilt: '#f2c75c'
   gilt: '#6b4c0e'
+  slate-gilt: '#e8c56d'
+  slate-gilt-line: '#7f7045'
   vermilion: '#c8441f'
   vermilion-deep: '#a83818'
   vermilion-lit: '#d9552f'
@@ -353,8 +355,8 @@ from its bottom edge, the current one cut from the page itself. From `sm` up the
 parchment page framed in a double gilt rule, lying on the desk with a deep shadow. In the deck
 manager the two panes become facing pages, the contents of your decks on the darker left page
 and the open deck on the right, with a gilt spine between them. Light mode is cream
-parchment; dark mode is night slate, a dark grey-green from the felt's own family, so the book
-and the table belong together and nothing reads as brown.
+parchment; dark mode is night slate, a neutral dark grey, so the book stands apart from the green
+table and only what matters on it is lit.
 
 The world answers the user's round-5 request for more colour, more game atmosphere and a
 different organisation: the screens are reorganised as a book with tabs, while controls,
@@ -393,6 +395,8 @@ catalog challengers), code-led.
 - Alegreya and Alegreya Sans have short lowercase letters, so the body sets
   `font-size-adjust: 0.5`: their x-height becomes half the font size and small text reads at
   its size. Cinzel's capitals opt out (`font-size-adjust: none`).
+- The whole measure grows with the window (see The Growing Page Rule), and the reader has five text
+  sizes on top of it.
 - Two colours, two jobs: vermilion for actions (the primary button, adding a card), sea green
   for what is selected (a pressed filter, the open view, the chosen currency). Rubric
   red-orange for section names and links; gilt for frames, rules, counts and focus.
@@ -426,12 +430,15 @@ green, gilt); every other hue belongs to mana or to status.
   chosen rarity or mana value, the deck list's tag filter, a card on the wishlist, the chosen
   edition in the card sheet, the open game log and the open deck's cover on the all-decks shelf. The fill is `select-soft` (15-18%), the edge
   or ring the full colour.
-- **Gilt** (`gilt` light, `bright-gilt` dark): the book's tooling. The double frame round the
+- **Gilt** (`gilt` light, `slate-gilt` dark): the book's tooling. The double frame round the
   book and the current tab, the spine, the rule after each section name, section counts, card
   quantities, the collection's totals, every count badge (the advanced filters' count among
   them), the format tag's border, the frame of
   a legal format's stamp, prices in the card sheet, the playtest's life and pile counts, the
-  advanced filters' outline and the keyboard focus ring.
+  advanced filters' outline and the keyboard focus ring. In the dark theme bright gold on every
+  frame left nothing standing out, so it has three strengths: figures and icons take the full one, frames,
+  rules and outlines a quiet `slate-gilt-line` (`gilt-line`), and a count's ground a deep one with light
+  figures (`gilt-fill`, `on-gilt`). On paper the three are the same ink.
 - **Bright Gilt** (`bright-gilt`): also the desk's own accent in both themes: the ribbon in the
   brand mark, the faint edge of the inactive tabs and the current tab of the phone's bottom
   bar.
@@ -450,10 +457,10 @@ green, gilt); every other hue belongs to mana or to status.
 - **Parchment** (`parchment-ground` page and left page, `parchment-page` panel, modal and right
   page, `parchment-raised` input, hover and inactive bookmark, `parchment-pressed` selected):
   the light theme.
-- **Night slate** (`slate-ground`, `-page`, `-raised`, `-pressed`): the dark theme, a dark
-  grey-green from the felt's family; it replaced a candle-lit brown parchment the user found too
-  amber.
-  Each step reads about 1.14-1.17:1 against the next.
+- **Night slate** (`slate-ground`, `-page`, `-raised`, `-pressed`): the dark theme, a neutral dark
+  grey. It replaced a candle-lit brown the user found too amber, then a grey-green so close to the
+  felt that the page and the table ran together (round 29).
+  Each step reads about 1.12-1.27:1 against the next.
 - **Oak-gall ink / Slate ink** (`gall-ink-*` light, `slate-ink-*` dark, parchment): primary, secondary
   and muted text. Secondary and muted sit close to the primary on purpose: small text keeps
   its contrast. Lines are the primary text at 15-22% and 27-40% alpha.
@@ -464,6 +471,8 @@ green, gilt); every other hue belongs to mana or to status.
 - **Pass green, fail crimson, warning umber** (dark and bright pairs): valid and invalid
   decks, errors, unsaved edits and missing cards. Each always travels with a label or an icon.
   The danger role is a crimson distinct from vermilion, and carries its own icon and words.
+  As ink on a dark page they are bright; as a button's ground they are deep in both themes
+  (`success-fill`, `danger-fill`, `warning-fill`) under light words, so no button glows at night.
 
 ### Named Rules
 
@@ -540,6 +549,12 @@ flag, so "Turn 1" and a section count of 1 read as a capital I.
 **The 14px Floor Rule.** The smallest interface text is `text-xs` (14px; 13px until round 15,
 which was still small over a long session). A new `text-[13px]` or smaller needs a decision here.
 
+**The Growing Page Rule.** A larger window is read from farther away: the root size is 100% up to
+1535px, 106.25% from 1536px, 112.5% from 1800px and 125% from 2300px, so text, controls and spacing grow
+together (a card's name reads at 16, 17, 18 and 20px). It is a percentage, so the browser's own font size
+still counts. Every size is written in `rem`, times `--text-k` where the reader's own choice applies: a
+size in px stays behind both. The sizes in this document are the ones at 100%.
+
 ## Layout
 
 The desk is the page container (`chrome` in both themes). The header lies on it, 56px minimum,
@@ -551,7 +566,7 @@ corners, no top padding of its own. Below `sm` the page fills the screen and the
 the bottom tab bar on the desk.
 
 My decks is a two-page spread from `lg` (1024px): a contents page of 360px (400px from
-`xl`, 440px from 1600px: `--contents-page`) on the left in the ground colour, a 2px gilt spine, and the open deck on the right in the panel
+`xl`, 25rem from 1600px: `--contents-page`) on the left in the ground colour, a 2px gilt spine, and the open deck on the right in the panel
 colour, with no gap or card frames between them. Below `lg` the panes stack as panels. The
 rail's name, search and tag filter stay pinned at the top of the contents page while the decks
 scroll under them.
@@ -618,7 +633,13 @@ gilt border, like a stamped label, not a pill.
 
 ### Buttons
 
-- **Shape:** gently rounded (8px), 44px minimum height on phones.
+- **Shape:** gently rounded (8px), 40px tall, 36px in a tight row, 44px on phones. The edge is
+  `--color-control`, seen in both themes (about 3:1).
+- **Close and other signs:** one square with the same edge (`.close-button`, `.icon-button`), 36px,
+  44px on a phone, in every window.
+- **Fewer and more:** one plate, "− N +", minus always on the left (`.stepper`).
+- **Tools over a card:** a parchment plate with a gilt edge, never coloured coins (`.card-tools`).
+- **Radio, slider, toggle:** drawn by the app in sea green (`controls.css`).
 - **Primary:** vermilion with parchment-white text in both themes. One per screen; the deck's
   Edit button is the main example. Disabled, it stays vermilion at 55% opacity.
 - **Add (search results):** the card's width, 36px: a quiet page button (ink label, strong
@@ -821,9 +842,9 @@ in Modern"). The panel's button counts only its own filters, not the colour and 
 ### Card sheet
 
 The card's detail dialog, read like an entry in the book. Its editions are a list beside the art
-(224px, a hairline after it; the dialog widens to 72rem to hold it): code and number in Cinzel,
-the price in gilt, the set's name under them in 14px; the chosen edition takes the sea-green
-tint and edge. The title is the card's name in Alegreya 30px, the type line in Alegreya italic;
+(15rem, a hairline after it; the dialog widens to 72rem to hold it): a strip of its art, the set's name
+(16px, two lines at most), its code and number under it and the price in gilt, with "lowest price" under the
+cheapest; the chosen edition takes the sea-green tint and edge. The title is the card's name in Alegreya 30px, the type line in Alegreya italic;
 the rules text sits in a raised parchment box in Alegreya 17px, with the power and toughness in
 a gilt-framed Cinzel stamp on its lower right corner, as on the printed card. Rarity, set,
 artist and prices are ruled entries on dotted lines, the prices in gilt. Legality is a row of
@@ -842,6 +863,11 @@ shows the English printing's, marked "~" and explained.
 **Previous and next** walk the list the sheet was opened from (a search, a deck, the collection),
 by two 36px buttons and "2 of 28" in the footer's middle, by the arrow keys, and on a phone by a
 round 44px button at each side of the art.
+
+A **split card** opens lying down, as it is printed to be read, in a wider window: the picture is up to 38rem
+across from 1180px, with the text of both halves beside it; between 640 and 1179px the picture is over the
+text, its halves side by side. "Rotate card" stands it up again. The picture is the one of the
+printing's own language, in its largest size.
 
 ### Playtest table
 
@@ -964,8 +990,8 @@ boot cover stays green.
 
 The settings menu hangs from a gear on the desk (the app has no account, so no person icon).
 It opens on the app's mark on a square of felt with the name in Cinzel and the version, then
-three groups under minor headings at 14px: Appearance (theme, **text size** in three steps, Normal,
-Large and Larger, effects with a line on what they are, language, install), Your data and the table (backup, life counter), About and help (about,
+three groups under minor headings at 14px: Appearance (theme, **text size** in five steps, an A
+that grows from Smaller to Largest with the chosen one named beside the label, effects with a line on what they are, language, install), Your data and the table (backup, life counter), About and help (about,
 keyboard help, GitHub). It never runs past the window (it scrolls inside) and closes with Escape. The About page shows the same mark. The life counter is also in the
 deck's More menu and the phone's page menu. Offline, a small seal ("You're offline", the icon
 alone on a phone) sits on the felt beside the gear; there is no band across the app.
@@ -1015,7 +1041,9 @@ curve in small gilt bars, lands, average cost, creatures and price; it drops to 
 count the main deck only. In the **grid** a card type takes the width of its own cards, so small types
 share a row. The header keeps its height as the cards scroll and only its last strip stays pinned (66px,
 56px on a phone) with the name and the actions, so nothing jumps. Over the analysis and the notes,
-and for a deck without art, it is a plain line with no picture. From `sm` the deck's **notes** (its
+and for a deck without art, it is a plain line with no picture. From 1800px the header is taller (437px at 1920) and the picture runs from the name to the page's edge: the **commander alone**, or both
+side by side with a slanted cut, whatever the chosen cover; the cover itself, larger, for a deck without
+one. Each picture opens its card, shows its name under the pointer and, of two, takes more room. From `sm` the deck's **notes** (its
 verdict, the missing cards and, from 1400px, what they cost) stand in the header under the name, so
 the cards begin higher; an opened note drops its list over the page, one at a time, closed by Escape
 or a press outside. From xl the three views (**List · Piles · Grid**) are a segmented control in the
@@ -1108,6 +1136,14 @@ The new deck window lists the formats as one ruled radio list, each with its own
 
 ### Windows
 
+Every **dropdown** is the app's own, closed and open. Closed it is one box everywhere: 40px (44px on a phone),
+a quiet gilt edge, a gilt sign of what it chooses and the arrow in a cell of its own, which flips while the list is
+open. The list is a page with 36px options (44px on a
+phone), the chosen one in the sea-green tint with its check, group names in rubric Cinzel. The formats are
+grouped by the size of deck they ask for. It is the browser's `select` drawn with `appearance: base-select`
+(`select.css`), so the keyboard, the screen reader and the phone work as always; a browser that does not
+have it yet (Firefox) keeps its own open list.
+
 Every window has the same title (Cinzel 20px, its icon in gilt), the same close button, a hairline
 under the title and over the buttons, and the dimmed page behind it. **Import a list** counts what it
 has read as it is typed ("28 cards · 4 lines read"), opens a file, offers a sample while empty, and
@@ -1152,6 +1188,8 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
   its edge the same colour and a band with the run's sum in words (1.8s); a player who is out loses the art's
   colour under a sash (420ms). In the playtest the figure nudges 3px the way life went, and the run's sum ("−3", crimson; "+2",
   success green) stands beside it for 1.5s.
+- **Dropdown:** the list unrolls from its box (220ms).
+- **Split card:** it turns from upright to lying as its sheet opens (620ms).
 - **Sliding selection:** one mark slides to the new choice (200 to 220ms, `useSlidingMark`): the
   segmented controls, the content tabs, the zones and the collection's two shelves.
 - **Validity stamp:** when a deck turns legal while shown, the check is pressed on like a seal

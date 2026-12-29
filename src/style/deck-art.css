@@ -99,7 +99,7 @@
 
 /* The cost on a paper label: it reads the same over any picture. */
 .deck-row-cost {
-  @apply mr-1.5 flex shrink-0 items-center gap-[3px] rounded-full border border-gilt bg-surface-1 px-[7px] py-1 text-fg;
+  @apply mr-1.5 flex shrink-0 items-center gap-[3px] rounded-full border border-gilt-line bg-surface-1 px-[7px] py-1 text-fg;
 }
 
 .deck-row-cost img {
@@ -237,7 +237,7 @@
 }
 
 .deck-box-cover .deck-box-title-compact {
-  @apply w-full text-center text-[length:calc(17px*var(--text-k,1))] leading-[1.2];
+  @apply w-full text-center text-[length:calc(1.0625rem*var(--text-k))] leading-[1.2];
   color: var(--color-on-chrome);
   font-family: var(--font-display);
 }
@@ -320,7 +320,7 @@
 
 .deck-list-grid .deck-list-pinned {
   @apply lg:-mx-4 lg:px-4;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-gilt) 55%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-gilt-line) 55%, transparent);
   margin-bottom: 18px;
 }
 
@@ -337,7 +337,7 @@
 }
 
 .deck-box-entry .deck-box-art {
-  @apply -my-2 h-auto w-auto self-stretch rounded-none border-l-2 border-gilt;
+  @apply -my-2 h-auto w-auto self-stretch rounded-none border-l-2 border-gilt-line;
   grid-area: 1 / 2;
 }
 
@@ -396,14 +396,14 @@
   }
 
   .deck-box-cover .deck-box-title-compact {
-    @apply text-[length:calc(14px*var(--text-k,1))];
+    @apply text-[length:calc(0.875rem*var(--text-k))];
   }
 
   /* A cover is 100px wide on the narrowest phone: the tag takes its margins, and the letters the
      size at which "Commander" is whole there. */
   .deck-box-cover .format-chip {
     @apply -mx-2 max-w-[calc(100%+1rem)] pr-px tracking-normal;
-    font-size: min(calc(12px * var(--text-k, 1)), 3.5vw);
+    font-size: min(calc(0.75rem * var(--text-k)), 3.5vw);
   }
 
   .deck-box-cover .format-chip > span {
@@ -440,8 +440,8 @@
 /* The header keeps its height as the cards scroll: only its last strip (--pin) stays, so nothing
    jumps when it pins. The sentinel reports the pin when that strip is all that is left. */
 .deck-preview-section:has(.deck-header-art) {
-  --head-h: 252px;
-  --pin: 66px;
+  --head-h: calc(5.75rem + 10rem * var(--text-k));
+  --pin: 4.125rem;
 
   > .deck-header-sentinel {
     top: calc(var(--head-h) - var(--pin));
@@ -461,7 +461,7 @@
   /* The art soaks into the page: at full strength in the corner, gone before the words. */
   .deck-header-art {
     inset: -16px -20px 0 auto;
-    width: min(64%, 640px);
+    width: min(64%, 40rem);
     --rise: linear-gradient(to top, transparent var(--rise-from, 0%), #000 var(--rise-to, 26%));
     mask-image: var(--art-fade), var(--rise);
     mask-composite: intersect;
@@ -472,12 +472,12 @@
   }
 
   .deck-header-id {
-    max-width: 460px;
+    max-width: 28.75rem;
   }
 
   .deck-title-line {
     -webkit-line-clamp: 2;
-    font-size: calc(36px * var(--text-k, 1));
+    font-size: min(2.25rem * var(--text-k), 2.625rem);
     text-shadow:
       0 0 6px var(--color-surface-1),
       0 0 12px var(--color-surface-1);
@@ -532,8 +532,8 @@
   /* On a phone the picture is across the top and the words are under it. */
   @media (max-width: 639px) {
     & {
-      --head-h: 236px;
-      --pin: 56px;
+      --head-h: 14.75rem;
+      --pin: 3.5rem;
     }
 
     > .panel-header-sticky {
@@ -589,7 +589,7 @@
 
 .commander-band {
   --row-paper: var(--color-surface-1);
-  @apply relative flex h-31 cursor-pointer items-center overflow-hidden border-y border-gilt;
+  @apply relative flex h-31 cursor-pointer items-center overflow-hidden border-y border-gilt-line;
 }
 
 .commander-band-art {
@@ -605,7 +605,7 @@
 }
 
 .commander-band-name {
-  @apply cursor-pointer text-left text-[length:calc(24px*var(--text-k,1))] leading-[1.15] text-fg outline-none;
+  @apply cursor-pointer text-left text-[length:calc(1.5rem*var(--text-k))] leading-[1.15] text-fg outline-none;
 }
 
 /* The button is the whole band: reaching past the text, the band clips it. */
@@ -621,7 +621,7 @@
 }
 
 .commander-band-type {
-  @apply text-[length:calc(16px*var(--text-k,1))] text-fg-secondary;
+  @apply text-[length:calc(1rem*var(--text-k))] text-fg-secondary;
 }
 
 .commander-band-cost {
@@ -638,11 +638,11 @@
   }
 
   .commander-band-name {
-    @apply text-[length:calc(19px*var(--text-k,1))];
+    @apply text-[length:calc(1.1875rem*var(--text-k))];
   }
 
   .commander-band-type {
-    @apply text-[length:calc(14px*var(--text-k,1))];
+    @apply text-[length:calc(0.875rem*var(--text-k))];
   }
 
   .commander-band-cost img {
@@ -659,11 +659,11 @@
 
 @media (min-width: 640px) {
   .deck-preview-section:has(.deck-header-art) {
-    --head-h: 262px;
+    --head-h: calc(5.75rem + 10.625rem * var(--text-k));
 
     /* The way back to the decks stands over the title. */
     @media (min-width: 1024px) {
-      --head-h: 286px;
+      --head-h: calc(5.75rem + 12.125rem * var(--text-k));
     }
 
     .deck-header-id .deck-notices {
@@ -751,7 +751,7 @@
 .deck-edit-cover {
   @apply h-16 w-[86px] cursor-pointer self-center overflow-hidden rounded outline-none focus-visible:ring-2 focus-visible:ring-focus;
   grid-area: 1 / 1 / span 2;
-  border: 1px solid var(--color-gilt);
+  border: 1px solid var(--color-gilt-line);
 }
 
 .deck-edit-cover img {
@@ -786,15 +786,6 @@
 
   .panel-header-editing .deck-edit-meta > :last-child {
     @apply flex min-h-11 items-center;
-  }
-
-  .panel-header-editing .deck-edit-meta > :last-child > [aria-hidden] {
-    display: none;
-  }
-
-  .panel-header-editing .deck-edit-meta select {
-    max-width: 100%;
-    text-overflow: ellipsis;
   }
 
   .panel-header-editing .panel-header-controls {
@@ -865,7 +856,7 @@
 }
 
 .cover-chooser-option {
-  @apply cursor-pointer self-start rounded-md text-left text-[length:calc(15px*var(--text-k,1))] leading-tight font-semibold outline-none focus-visible:ring-2 focus-visible:ring-focus;
+  @apply cursor-pointer self-start rounded-md text-left text-[length:calc(0.9375rem*var(--text-k))] leading-tight font-semibold outline-none focus-visible:ring-2 focus-visible:ring-focus;
 }
 
 .cover-chooser-option img {
@@ -896,7 +887,7 @@
 }
 
 .cover-chooser-header .deck-title {
-  @apply line-clamp-2 max-w-[60%] text-[length:calc(20px*var(--text-k,1))];
+  @apply line-clamp-2 max-w-[60%] text-[length:calc(1.25rem*var(--text-k))];
 }
 
 .cover-chooser-pair {
@@ -1034,7 +1025,7 @@ html[data-visual-effects='off'] .deck-box-art-image {
 }
 
 .compare-select {
-  @apply h-9 max-w-full cursor-pointer rounded-md border border-line-strong bg-surface-1 px-2 font-semibold text-fg max-sm:h-11;
+  @apply max-w-full;
 }
 
 .compare-facts {
@@ -1051,7 +1042,18 @@ html[data-visual-effects='off'] .deck-box-art-image {
 }
 
 .compare-facts th {
-  @apply text-sm font-normal whitespace-nowrap text-fg-secondary;
+  @apply text-sm font-normal text-fg-secondary;
+}
+
+/* A dear deck's price has no place to break: on a phone the figures follow the window. */
+@media (max-width: 479px) {
+  .compare-facts td {
+    font-size: clamp(0.875rem, 4.6vw, 1.125rem);
+  }
+
+  .compare-facts th {
+    @apply text-xs;
+  }
 }
 
 .compare-columns {
@@ -1061,11 +1063,11 @@ html[data-visual-effects='off'] .deck-box-art-image {
 /* ─── The open deck's plate, over its cover (DeckFacts) ─── */
 
 .deck-facts {
-  @apply absolute right-4 bottom-4 flex items-end gap-4 rounded-md border border-gilt bg-surface-1 px-3.5 py-2.5;
+  @apply absolute right-4 bottom-4 flex items-end gap-4 rounded-md border border-gilt-line bg-surface-1 px-3.5 py-2.5;
 }
 
 .deck-facts-curve {
-  @apply flex h-10 items-end gap-[3px] border-b border-gilt;
+  @apply flex h-10 items-end gap-[3px] border-b border-gilt-line;
 }
 
 .deck-facts-curve > span {
@@ -1090,6 +1092,63 @@ html[data-visual-effects='off'] .deck-box-art-image {
   display: none;
 }
 
+/* A wide page: the commander, or both, from the name to the edge; the cover when there is none
+   (DeckHeaderArt). The header grows for them, and is back to its strip as the cards scroll. */
+@media (min-width: 1800px) {
+  .deck-preview-section:has(.deck-header-panels) {
+    --head-h: calc(5.75rem + 18.5rem * var(--text-k));
+
+    .deck-header-panels {
+      @apply pointer-events-auto flex;
+      width: 58%;
+    }
+
+    /* The words lie over the pictures' faded edge, and only they take the pointer. */
+    .panel-header-sticky:not([data-stuck]) .panel-header-identity {
+      width: 100%;
+      pointer-events: none;
+
+      > * {
+        pointer-events: auto;
+      }
+    }
+
+    .deck-header-id {
+      max-width: 44%;
+    }
+  }
+}
+
+.deck-header-panels > button {
+  @apply relative min-w-0 flex-1 cursor-pointer overflow-hidden transition-[flex-grow] duration-300;
+}
+
+.deck-header-panels > button:has(+ button) {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 3rem) 100%, 0 100%);
+}
+
+.deck-header-panels > button + button {
+  clip-path: polygon(3rem 0, 100% 0, 100% 100%, 0 100%);
+  margin-left: -2.75rem;
+}
+
+.deck-header-panels > button:is(:hover, :focus-visible) {
+  flex-grow: 1.5;
+}
+
+.deck-header-panels > button > span {
+  @apply absolute top-6 left-[62%] -translate-x-1/2 rounded-md bg-surface-1 px-2 py-0.5 text-sm font-semibold whitespace-nowrap text-fg opacity-0 transition-opacity;
+}
+
+.deck-header-panels > button:is(:hover, :focus-visible) > span {
+  opacity: 1;
+}
+
+/* The picture covers an outline of the button's own: the name wears it. */
+.deck-header-panels > button:focus-visible > span {
+  @apply outline-2 outline-focus;
+}
+
 /* The row of actions ends short of the plate. */
 @media (max-width: 1599px) {
   .deck-facts dl > :nth-child(3) {
@@ -1100,6 +1159,13 @@ html[data-visual-effects='off'] .deck-box-art-image {
 @media (max-width: 1360px) {
   .deck-facts-curve,
   .deck-facts dl > :nth-child(4) {
+    display: none;
+  }
+}
+
+/* The larger texts leave the plate two figures before it meets the actions. */
+@media (max-width: 1699px) {
+  html:is([data-text='xl'], [data-text='2xl']) :is(.deck-facts-curve, .deck-facts dl > :nth-child(n + 3)) {
     display: none;
   }
 }
@@ -1116,6 +1182,7 @@ html[data-visual-effects='off'] .deck-box-art-image {
 
   .deck-header-meta .deck-header-count:has(.deck-facts-line) {
     @apply block w-full text-sm;
+    white-space: normal;
   }
 }
 
@@ -1176,7 +1243,7 @@ html[data-visual-effects='off'] .deck-box-art-image {
 /* ─── The air over an open deck's cover (CoverAir) ─── */
 
 .cover-air {
-  @apply absolute inset-0 overflow-hidden;
+  @apply pointer-events-none absolute inset-0 overflow-hidden;
   --air: #ffe3a3;
 }
 
@@ -1304,7 +1371,7 @@ html[data-visual-effects='off'] .deck-box-art-image {
 @media (min-width: 1280px) {
   [data-open-deck] > div > button,
   [data-open-deck] > div > div > button {
-    @apply h-10 px-3.5 text-[length:calc(15px*var(--text-k,1))];
+    @apply h-10 px-3.5 text-[length:calc(0.9375rem*var(--text-k))];
   }
 
   [data-open-deck] > div > button svg,
@@ -1313,7 +1380,7 @@ html[data-visual-effects='off'] .deck-box-art-image {
   }
 
   .panel-header-controls .segmented-option {
-    @apply text-[length:calc(15px*var(--text-k,1))];
+    @apply text-[length:calc(0.9375rem*var(--text-k))];
   }
 }
 
@@ -1325,8 +1392,10 @@ html[data-visual-effects='off'] .deck-box-art-image {
   @apply mt-0 mb-0 mr-2;
 }
 
-[data-stuck] .deck-header-id:has(.deck-back) {
-  @apply flex items-center;
+@media (min-width: 1024px) {
+  [data-stuck] .deck-header-id:has(.deck-back) {
+    @apply flex items-center;
+  }
 }
 
 /* The figures under the title keep to one line: wrapped, they pushed the buttons over the tabs. */

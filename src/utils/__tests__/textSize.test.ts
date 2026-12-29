@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { STORAGE_KEYS } from '../../constants/storage';
-import { applyTextSize, readTextSize } from '../textSize';
+import { applyTextSize, readTextSize, TEXT_SIZES } from '../textSize';
 
 describe('text size', () => {
   beforeEach(() => localStorage.clear());
 
-  it('keeps the choice and puts it on the page', () => {
-    applyTextSize('lg');
-    expect(document.documentElement.dataset.text).toBe('lg');
-    expect(readTextSize()).toBe('lg');
+  it.each(TEXT_SIZES)('keeps the choice of %s and puts it on the page', (size) => {
+    applyTextSize(size);
+    expect(document.documentElement.dataset.text).toBe(size);
+    expect(readTextSize()).toBe(size);
   });
 
   it('reads anything it does not know as the normal size', () => {

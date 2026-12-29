@@ -124,7 +124,17 @@ for (const viewport of [
     await appPage.locator('.deck-row').last().scrollIntoViewIfNeeded();
     await expect(header).toHaveAttribute('data-stuck', 'true');
     await expect(appPage.locator('.deck-header-art')).toBeHidden();
-    await expect(appPage.getByRole('heading', { name: 'Long' }).last()).toBeInViewport();
+    const name = appPage.getByRole('heading', { name: 'Long' }).last();
+    await expect(name).toBeInViewport();
+    // In view is not enough: on a phone the app's own bar stood over the name.
+    await expect
+      .poll(() =>
+        name.evaluate((el) => {
+          const { x, y, height } = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(x + 8, y + height / 2));
+        })
+      )
+      .toBe(true);
 
     const strip = await header.evaluate((el) => {
       const scroller = document.querySelector('.deck-preview-section')!.closest('.lg\\:overflow-y-auto')!;
@@ -220,4 +230,44 @@ test('the playtest lays its mat with the cover chosen for the deck', async ({ ap
     'background-image',
     `url("${artOf('guide')}")`
   );
+});
+
+// A wide page left the middle of the header empty: the commander, or both, fill it, and nothing else does.
+test('a wide header shows the commanders alone, each opening its card, and the cover without one', async ({
+  appPage
+}) => {
+  const commander = (id: string, name: string) => ({ ...card(id, name), isCommander: true });
+  await appPage.setViewportSize({ width: 1920, height: 1080 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await seedDecks(
+    appPage,
+    ['Partners'],
+    [card('bolt', 'Lightning Bolt'), commander('tymna', 'Tymna the Weaver'), commander('kraum', "Ludevic's Opus")]
+  );
+  await appPage.reload();
+  await appPage
+    .getByRole('button', { name: /Partners/ })
+    .first()
+    .click();
+
+  const panels = appPage.locator('.deck-header-panels > button');
+  await expect(panels).toHaveCount(2);
+  await expect(panels.locator('img').first()).toHaveAttribute('src', artOf('tymna'));
+  await expect(panels.locator('img').last()).toHaveAttribute('src', artOf('kraum'));
+
+  // Near the top, where the row of words stands before the pictures.
+  await panels.first().click({ position: { x: 300, y: 60 } });
+  const details = appPage.getByRole('dialog', { name: /Tymna the Weaver/ });
+  await expect(details).toBeVisible();
+  await appPage.keyboard.press('Escape');
+  await expect(details).toBeHidden();
+
+  await openBurn(appPage);
+  await expect(panels).toHaveCount(1);
+  await expect(panels.locator('img')).toHaveAttribute('src', artOf('bolt'));
+
+  await appPage.setViewportSize({ width: 1440, height: 900 });
+  await expect(panels).toHaveCount(0);
+  await expect(appPage.locator(HEADER)).toHaveAttribute('src', artOf('bolt'));
 });

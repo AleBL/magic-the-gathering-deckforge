@@ -1,5 +1,5 @@
 import { localizedCardName } from '../../utils/cardFaces';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck, LuX } from 'react-icons/lu';
 import { PortraitIcon } from '../icons';
@@ -62,7 +62,7 @@ export default function DeckCoverModal({ deck, onSelect, onClose }: DeckCoverMod
             <PortraitIcon aria-hidden="true" />
             {t('deck.setCover')}
           </h3>
-          <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>
+          <button type="button" onClick={onClose} className="close-button" aria-label={t('common.close')}>
             <LuX />
           </button>
         </div>
@@ -114,6 +114,7 @@ export default function DeckCoverModal({ deck, onSelect, onClose }: DeckCoverMod
                   min={0}
                   max={100}
                   value={focus}
+                  style={{ '--at': `${focus}%` } as CSSProperties}
                   onChange={(e) => setFocus(Number(e.target.value))}
                 />
               </label>

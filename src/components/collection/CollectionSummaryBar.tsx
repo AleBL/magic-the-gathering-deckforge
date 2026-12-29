@@ -69,8 +69,8 @@ export function CollectionSummaryBar({
 
   const stat = (label: string, value: string) => (
     <div className="collection-stat flex items-baseline gap-1 lg:gap-1.5">
-      <span className="font-decor text-[length:calc(22px*var(--text-k,1))] leading-none text-gilt">{value}</span>
-      <span className={label === valueLabel ? 'sr-only' : 'text-[length:calc(16px*var(--text-k,1))] text-fg-secondary'}>
+      <span className="font-decor text-[length:calc(1.375rem*var(--text-k))] leading-none text-gilt">{value}</span>
+      <span className={label === valueLabel ? 'sr-only' : 'text-[length:calc(1rem*var(--text-k))] text-fg-secondary'}>
         {label}
       </span>
     </div>

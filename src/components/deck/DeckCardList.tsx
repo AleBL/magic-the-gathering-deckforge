@@ -246,12 +246,12 @@ const DeckCardList = memo(function DeckCardList({
     );
   }
 
-  // List view. Two columns, like a printed decklist, once the pane is 56rem wide: a container
+  // List view. Two columns, like a printed decklist, once the pane is 52rem wide: a container
   // query, so the narrow editor pane keeps one column at any window size.
   return (
     <div className="space-y-6 @container">
       {!isTokenZone && commandersHeader}
-      <div className="space-y-6 @4xl:space-y-0 @4xl:columns-2 @4xl:gap-x-10 @[84rem]:columns-3">
+      <div className="space-y-6 @[52rem]:space-y-0 @[52rem]:columns-2 @[52rem]:gap-x-10 @[74rem]:columns-3 @[74rem]:gap-x-7 @[112rem]:columns-4">
         {groups.map((group) => {
           const title = translateGroupTitle(group.title, t);
 

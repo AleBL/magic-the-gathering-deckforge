@@ -98,7 +98,7 @@ const PlaytestHandCard = memo(
               className={`absolute inset-0 flex items-center justify-center transition ${isSelected ? 'bg-warning-soft' : 'bg-black/10 hover:bg-black/0'}`}
             >
               <div
-                className={`w-5 h-5 rounded-full flex items-center justify-center font-semibold text-xs border ${isSelected ? 'bg-warning border-warning text-on-warning' : 'bg-surface-1/80 border-line-strong text-fg-secondary'}`}
+                className={`w-5 h-5 rounded-full flex items-center justify-center font-semibold text-xs border ${isSelected ? 'bg-warning-fill border-warning text-on-warning' : 'bg-surface-1/80 border-line-strong text-fg-secondary'}`}
               >
                 {isSelected ? '✓' : ''}
               </div>
@@ -195,7 +195,7 @@ export function PlaytestHand() {
       } ${
         dragOverZone === 'hand'
           ? 'border-2 border-dashed border-success bg-success-soft shadow-lg ring-2 ring-success/40'
-          : 'border-[1.5px] border-dashed border-gilt/60'
+          : 'border-[1.5px] border-dashed border-gilt-line/60'
       }`}
       onDragOver={(event) => {
         event.preventDefault();
@@ -215,7 +215,7 @@ export function PlaytestHand() {
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 select-none">
-        <span className="font-display text-[length:calc(16px*var(--text-k,1))] tracking-[0.05em] text-accent">
+        <span className="font-display text-[length:calc(1rem*var(--text-k))] tracking-[0.05em] text-accent">
           {t('playtest.hand')} ({hand.length})
         </span>
         {isHandOffered ? (

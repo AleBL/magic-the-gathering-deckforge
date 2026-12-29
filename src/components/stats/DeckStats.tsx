@@ -93,9 +93,10 @@ function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredC
       <label className="analysis-chapter-select sm:hidden">
         <span className="font-display text-sm text-accent">{t('stats.chapters')}</span>
         <select
+          data-pick="deck"
           value={chapter}
           onChange={(event) => setChapter(event.target.value as AnalysisChapter)}
-          className="h-11 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg"
+          className="min-w-0 flex-1"
         >
           {chapterItems.map(({ id, label }) => (
             <option key={id} value={id}>

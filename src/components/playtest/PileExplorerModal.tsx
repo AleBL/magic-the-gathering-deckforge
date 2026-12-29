@@ -92,9 +92,9 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
               type="button"
               onClick={requestClose}
               aria-label={t('common.close')}
-              className="modal-close-btn shrink-0"
+              className="close-button shrink-0"
             >
-              <LuX className="w-5 h-5" />
+              <LuX />
             </button>
           </div>
         </div>

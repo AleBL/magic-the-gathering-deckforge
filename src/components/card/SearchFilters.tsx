@@ -40,7 +40,7 @@ interface SearchFiltersProps {
 const MOBILE_QUERY = '(max-width: 639px)';
 
 const FIELD_CLASS =
-  'w-full px-3 py-2.5 bg-surface-2 border border-line rounded-xl text-sm font-semibold text-fg-secondary focus:ring-2 focus:ring-focus focus:border-accent/50 transition placeholder:font-normal placeholder:text-fg-muted shadow-inner dark:shadow-none hover:bg-surface-2';
+  'w-full h-11 px-3 bg-surface-1 border border-line-strong rounded-lg text-sm font-medium text-fg focus:ring-2 focus:ring-focus focus:border-accent/50 transition placeholder:font-normal placeholder:text-fg-muted';
 
 /** Mana values offered as one-click choices; the last one means "this much or more". */
 const CMC_CHOICES = ['0', '1', '2', '3', '4', '5', '6', '7+'];
@@ -312,7 +312,7 @@ function SearchFilters({
             }}
             disabled={!hasActiveFilters}
             // With nothing to clear it is quiet text, not a grey slab beside "Show cards".
-            className="flex-1 min-h-11 flex items-center justify-center gap-2 px-4 bg-surface-2 hover:bg-danger-soft text-fg-secondary hover:text-danger border border-transparent hover:border-danger/40 text-sm font-semibold rounded-xl transition-colors duration-300 disabled:bg-transparent disabled:text-fg-muted disabled:hover:border-transparent disabled:cursor-not-allowed"
+            className="flex-1 min-h-11 flex items-center justify-center gap-2 px-4 bg-surface-2 hover:bg-danger-soft text-fg-secondary hover:text-danger border border-transparent hover:border-danger/40 text-sm font-semibold rounded-lg transition-colors duration-300 disabled:bg-transparent disabled:text-fg-muted disabled:hover:border-transparent disabled:cursor-not-allowed"
           >
             <UndoIcon className={hasActiveFilters ? 'animate-spin-slow once' : ''} />
             {t('search.clearFilters')}
@@ -341,10 +341,10 @@ function SearchFilters({
         aria-expanded={isExpanded}
         // A tool, not a tag: gilt outline and icon at rest, the selection's sea green while open
         // or while any filter is set.
-        className={`flex items-center gap-2 px-4 py-2 rounded-xl transition duration-300 font-semibold text-sm cursor-pointer border-[1.5px] shadow-sm active:scale-95 ${
+        className={`flex items-center gap-2 px-4 h-10 max-sm:h-11 rounded-lg transition duration-300 font-semibold text-sm cursor-pointer border-[1.5px] shadow-sm active:scale-95 ${
           isExpanded || hasActiveFilters
             ? 'bg-select-soft text-fg border-select '
-            : 'bg-surface-1 text-fg border-gilt hover:bg-surface-2'
+            : 'bg-surface-1 text-fg border-gilt-line hover:bg-surface-2'
         }`}
         title={t('search.advancedFilters')}
       >
@@ -374,14 +374,10 @@ function SearchFilters({
               a fixed 34rem ran past the pane's edge. */}
           <div className="absolute left-0 mt-2 w-[34rem] @4xl:w-[54rem] max-w-[100cqw] max-h-[max(18rem,calc(100dvh-20rem))] overflow-y-auto overscroll-contain rounded-2xl shadow-2xl bg-surface-1/98 backdrop-blur-xl border border-line px-5 pt-5 z-40 space-y-5 animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-200">
             <div className="flex items-center justify-between">
-              <span className="font-display text-[length:calc(17px*var(--text-k,1))] font-semibold text-fg block">
+              <span className="font-display text-[length:calc(1.0625rem*var(--text-k))] font-semibold text-fg block">
                 {t('search.advancedFilters')}
               </span>
-              <button
-                onClick={() => setIsExpanded(false)}
-                className="relative touch-hitarea text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer"
-                aria-label={t('common.close')}
-              >
+              <button onClick={() => setIsExpanded(false)} className="close-button" aria-label={t('common.close')}>
                 <LuX />
               </button>
             </div>
@@ -401,7 +397,7 @@ function SearchFilters({
         <div className="flex items-center justify-between">
           <span
             id="search-filters-sheet-title"
-            className="font-display text-[length:calc(17px*var(--text-k,1))] font-semibold text-fg block"
+            className="font-display text-[length:calc(1.0625rem*var(--text-k))] font-semibold text-fg block"
           >
             {t('search.advancedFilters')}
           </span>
@@ -410,7 +406,7 @@ function SearchFilters({
             // `-mr-2` is deliberately absent: it pushed the button 8px past the sheet's right
             // edge, which is the horizontal scroll. The other three keep the 44px tap target
             // from changing the row's layout.
-            className="text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer p-2 -my-2 -ml-2"
+            className="close-button -my-2"
             aria-label={t('common.close')}
           >
             <LuX />

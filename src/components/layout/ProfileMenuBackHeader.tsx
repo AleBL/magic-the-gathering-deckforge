@@ -17,13 +17,8 @@ export function ProfileMenuBackHeader({ title, onBack, onClose }: ProfileMenuBac
         <LuChevronDown className="rotate-90 text-xs" />
         <span className="text-sm font-semibold text-fg">{title}</span>
       </button>
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label={t('common.close')}
-        className="text-fg-muted hover:text-fg-secondary p-1 rounded"
-      >
-        <LuX className="text-xs" />
+      <button type="button" onClick={onClose} aria-label={t('common.close')} className="close-button -my-2">
+        <LuX />
       </button>
     </div>
   );

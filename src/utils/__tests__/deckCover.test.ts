@@ -4,6 +4,7 @@ import {
   cardArtCrop,
   coverStyle,
   deckCloth,
+  headerCards,
   pickHeroCard,
   resolveDeckCoverCard,
   resolveDeckCoverArt
@@ -65,6 +66,23 @@ describe('resolveDeckCoverArt', () => {
 
   it('returns undefined when nothing carries art', () => {
     expect(resolveDeckCoverArt({ cards: [c('a')] })).toBeUndefined();
+  });
+});
+
+describe('headerCards', () => {
+  const bolt = withArt('bolt', 'b');
+  const lead = (id: string) => withArt(id, id, { isCommander: true });
+
+  it('shows the commander, or both, whatever the cover', () => {
+    const [tymna, kraum] = [lead('tymna'), lead('kraum')];
+    expect(headerCards({ cards: [bolt, tymna], coverCardId: 'bolt' })).toEqual([tymna]);
+    expect(headerCards({ cards: [bolt, tymna, kraum] })).toEqual([tymna, kraum]);
+    expect(headerCards({ cards: [tymna, kraum, lead('extra')] })).toEqual([tymna, kraum]);
+  });
+
+  it('shows the cover alone without a commander, and nothing without art', () => {
+    expect(headerCards({ cards: [withArt('guide', 'g'), bolt], coverCardId: 'bolt' })).toEqual([bolt]);
+    expect(headerCards({ cards: [] })).toEqual([]);
   });
 });
 

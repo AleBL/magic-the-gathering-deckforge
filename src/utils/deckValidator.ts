@@ -36,7 +36,7 @@ export const CHECK_LIST_KEYS = {
 type CheckListKey = (typeof CHECK_LIST_KEYS)[keyof typeof CHECK_LIST_KEYS];
 
 const MAX_COPIES_PER_CARD = 4;
-const MAX_COMMANDERS = 2;
+export const MAX_COMMANDERS = 2;
 const MAX_SIDEBOARD = 15;
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];

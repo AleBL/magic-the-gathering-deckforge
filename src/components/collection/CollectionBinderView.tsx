@@ -188,7 +188,7 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
           }}
           disabled={spread === 0}
           aria-label={t('collection.binderPrevious', { count: pagesPerSpread })}
-          className="w-9 h-9 flex items-center justify-center rounded-lg border border-line text-fg-secondary disabled:opacity-40 hover:bg-surface-2 transition-colors"
+          className="icon-button"
         >
           <LuChevronLeft className="text-xs" />
         </button>
@@ -208,7 +208,7 @@ export function CollectionBinderView({ entries, onSelectCard, layout }: Collecti
           }}
           disabled={spread >= spreadCount - 1}
           aria-label={t('collection.binderNext', { count: pagesPerSpread })}
-          className="w-9 h-9 flex items-center justify-center rounded-lg border border-line text-fg-secondary disabled:opacity-40 hover:bg-surface-2 transition-colors"
+          className="icon-button"
         >
           <LuChevronRight className="text-xs" />
         </button>

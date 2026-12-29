@@ -190,7 +190,7 @@ function DeckCompareModal({ baseDeck, decks, onClose }: DeckCompareModalProps) {
             <ScalesIcon className="text-fg-muted" aria-hidden="true" />
             {t('deckCompare.title')}
           </h3>
-          <button type="button" onClick={onClose} className="ghost-button px-2" aria-label={t('common.close')}>
+          <button type="button" onClick={onClose} className="close-button" aria-label={t('common.close')}>
             <LuX aria-hidden="true" />
           </button>
         </div>
@@ -205,6 +205,7 @@ function DeckCompareModal({ baseDeck, decks, onClose }: DeckCompareModalProps) {
                 <label className="min-w-0">
                   <span className="sr-only">{t('deckCompare.compareWith')}</span>
                   <select
+                    data-pick="deck"
                     value={other.id}
                     onChange={(event) => setOtherId(event.target.value)}
                     className="compare-select"

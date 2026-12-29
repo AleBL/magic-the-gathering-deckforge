@@ -27,7 +27,7 @@ export function CardExternalLinks({ card, className = '' }: { card: Card; classN
         href={card.scryfall_uri}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-1.5 px-3 py-1.5 max-sm:min-h-11 rounded-lg text-xs font-medium bg-accent-soft text-accent hover:bg-accent-soft transition-colors border border-line-strong"
+        className="external-link"
         title={t('export.scryfall')}
       >
         <img
@@ -44,7 +44,7 @@ export function CardExternalLinks({ card, className = '' }: { card: Card; classN
           href={card.related_uris.gatherer}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 px-3 py-1.5 max-sm:min-h-11 rounded-lg text-xs font-medium bg-surface-2 text-fg-secondary hover:bg-surface-2 transition-colors border border-line"
+          className="external-link"
           title={t('export.gatherer')}
         >
           <img

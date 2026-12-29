@@ -71,23 +71,14 @@ export default function BackupPanel() {
         {status.persisted === false ? (
           <>
             <p className="text-xs text-warning leading-relaxed">{t('backup.persistenceHint')}</p>
-            <button
-              type="button"
-              onClick={enablePersistence}
-              className="self-start px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-1 text-fg border border-line-strong hover:bg-surface-2 transition-colors"
-            >
+            <button type="button" onClick={enablePersistence} className="secondary-button self-start">
               {t('backup.enablePersistence')}
             </button>
           </>
         ) : null}
       </div>
 
-      <button
-        type="button"
-        onClick={exportBackup}
-        disabled={isWorking}
-        className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold bg-primary text-on-primary hover:opacity-90 transition-opacity disabled:opacity-50"
-      >
+      <button type="button" onClick={exportBackup} disabled={isWorking} className="primary-button">
         <DownloadIcon className="text-xs shrink-0" />
         {t('backup.export')}
       </button>
@@ -96,7 +87,7 @@ export default function BackupPanel() {
         type="button"
         onClick={() => fileInputRef.current?.click()}
         disabled={isWorking}
-        className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 transition-colors disabled:opacity-50"
+        className="secondary-button"
       >
         <UploadIcon className="text-xs shrink-0" />
         {t('backup.chooseFile')}
@@ -121,24 +112,14 @@ export default function BackupPanel() {
             })}
           </p>
 
-          <button
-            type="button"
-            onClick={() => run('merge')}
-            disabled={isWorking}
-            className="px-3 py-2 rounded-lg text-sm font-semibold bg-primary text-on-primary hover:opacity-90 transition-opacity disabled:opacity-50"
-          >
+          <button type="button" onClick={() => run('merge')} disabled={isWorking} className="primary-button">
             {t('backup.merge')}
           </button>
           <p className="text-xs text-fg-muted -mt-1">{t('backup.mergeHint')}</p>
 
           {/* Two steps on purpose: replace is the only action here that can destroy data. */}
           {confirmingReplace ? (
-            <button
-              type="button"
-              onClick={() => run('replace')}
-              disabled={isWorking}
-              className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold bg-danger text-on-danger hover:bg-danger transition-colors disabled:opacity-50"
-            >
+            <button type="button" onClick={() => run('replace')} disabled={isWorking} className="danger-button">
               <WarningIcon className="text-xs shrink-0" />
               {t('backup.replaceConfirm')}
             </button>

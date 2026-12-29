@@ -184,9 +184,9 @@ function CardSearch({
         <label className="flex items-center gap-2 text-sm text-fg-secondary">
           <span className="whitespace-nowrap">{t('search.sortBy')}</span>
           <select
+            data-pick="sort"
             value={sortOrder}
             onChange={(event) => setSortOrder(event.target.value as SearchSortOrder)}
-            className="h-9 px-2.5 rounded-lg bg-surface-1 border border-line-strong text-sm text-fg cursor-pointer"
           >
             {SEARCH_SORT_ORDERS.map((order) => (
               <option key={order} value={order}>

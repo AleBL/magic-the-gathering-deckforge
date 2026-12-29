@@ -79,13 +79,13 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
           <h2 id="scry-surveil-title" className="modal-title">
             {title}
           </h2>
-          <button onClick={onClose} aria-label={t('common.close')} className="modal-close-btn">
-            <LuX className="w-5 h-5" />
+          <button onClick={onClose} aria-label={t('common.close')} className="close-button">
+            <LuX />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto space-y-8 custom-scrollbar pr-2 pb-4">
-          <div className="border-t border-gilt pt-4">
+          <div className="border-t border-gilt-line pt-4">
             <h3 className="mb-3 font-display text-lg text-accent">
               {t('playtest.topOfLibrary')}{' '}
               <span className="text-sm font-sans font-normal tracking-normal text-fg-muted">
@@ -133,7 +133,7 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
             </div>
           </div>
 
-          <div className="border-t border-gilt pt-4">
+          <div className="border-t border-gilt-line pt-4">
             <h3 className="mb-3 font-display text-lg text-accent">
               {otherZoneName}{' '}
               <span className="text-sm font-sans font-normal tracking-normal text-fg-muted">

@@ -25,21 +25,21 @@ export function CardItemStatusBadges({
   return (
     <>
       {isCommander && (
-        <div className="absolute top-[12%] left-2 z-10 bg-warning text-on-warning px-2 py-0.5 rounded-full text-xs font-semibold shadow-md border border-warning flex items-center gap-1 select-none">
+        <div className="absolute top-[12%] left-2 z-10 bg-warning-fill text-on-warning px-2 py-0.5 rounded-full text-xs font-semibold shadow-md border border-warning flex items-center gap-1 select-none">
           <CrownIcon className="shrink-0" aria-hidden="true" />
           {t('cardDetails.commanderBadge')}
         </div>
       )}
 
       {isBanned && (
-        <div className="absolute top-[12%] right-2 z-10 bg-danger text-on-danger px-2 py-0.5 rounded-full text-xs font-semibold shadow-md border border-danger flex items-center gap-1 select-none">
+        <div className="absolute top-[12%] right-2 z-10 bg-danger-fill text-on-danger px-2 py-0.5 rounded-full text-xs font-semibold shadow-md border border-danger flex items-center gap-1 select-none">
           <BanIcon className="shrink-0" aria-hidden="true" />
           {t('cardDetails.banned')}
         </div>
       )}
 
       {isRestricted && (
-        <div className="absolute top-[12%] right-2 z-10 bg-warning text-on-warning px-2 py-0.5 rounded-full text-xs font-semibold shadow-md border border-warning flex items-center gap-1 select-none">
+        <div className="absolute top-[12%] right-2 z-10 bg-warning-fill text-on-warning px-2 py-0.5 rounded-full text-xs font-semibold shadow-md border border-warning flex items-center gap-1 select-none">
           <WarningIcon className="shrink-0" aria-hidden="true" />
           {t('cardDetails.restricted')}
         </div>

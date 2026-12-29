@@ -173,7 +173,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
             <ScrollIcon aria-hidden="true" />
             {t('deck.versionHistory')}
           </h3>
-          <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>
+          <button type="button" onClick={onClose} className="close-button" aria-label={t('common.close')}>
             <LuX />
           </button>
         </div>
@@ -208,8 +208,8 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
 
               return (
                 <li key={version.id} className="rounded-lg bg-surface-1 border border-line">
-                  <div className="flex items-center justify-between gap-2 p-2.5">
-                    <div className="min-w-0">
+                  <div className="flex items-center justify-between gap-2 p-2.5 max-sm:flex-wrap">
+                    <div className="min-w-0 max-sm:w-full">
                       <span className="block text-base font-semibold text-fg truncate">
                         {version.label ?? formatMoment(version.createdAt)}
                       </span>
@@ -232,7 +232,7 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
                       <button
                         type="button"
                         onClick={() => onRestore(version)}
-                        className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-accent-soft hover:bg-accent-soft text-accent text-xs font-semibold transition cursor-pointer"
+                        className="secondary-button button-compact"
                       >
                         <UndoIcon className="text-xs" />
                         {t('deck.restoreVersion')}

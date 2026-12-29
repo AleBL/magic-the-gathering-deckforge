@@ -1,6 +1,6 @@
 import { STORAGE_KEYS } from '../constants/storage';
 
-const TEXT_SIZES = ['md', 'lg', 'xl'] as const;
+export const TEXT_SIZES = ['sm', 'md', 'lg', 'xl', '2xl'] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
 export function readTextSize(): TextSize {

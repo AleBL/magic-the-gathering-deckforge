@@ -152,7 +152,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
                 onClick={() => toggleColor(color.code)}
                 aria-pressed={isActive}
                 title={color.name}
-                className={`flex items-center gap-1.5 w-full min-w-0 min-h-11 px-2 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer border ${
+                className={`flex items-center gap-1.5 w-full min-w-0 min-h-11 px-2 py-2 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer border ${
                   isActive
                     ? 'bg-select-soft text-fg border-select'
                     : 'bg-surface-1 text-fg-secondary border-line hover:bg-surface-2'
@@ -174,7 +174,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
                 type="button"
                 onClick={() => toggleType(type.code)}
                 aria-pressed={isActive}
-                className={`flex items-center min-h-11 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer border ${
+                className={`flex items-center min-h-11 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer border ${
                   isActive
                     ? 'bg-select-soft text-fg border-select'
                     : 'bg-surface-1 text-fg-secondary border-line hover:bg-surface-2'

@@ -137,7 +137,7 @@ const PlaytestBattlefieldCard = memo(
         </button>
 
         {/* Mouse: the full toolbar on hover, and on keyboard focus too. */}
-        <div className="absolute -top-4 left-1/2 -translate-x-1/2 pointer-coarse:hidden opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition duration-200 flex items-center gap-1.5 z-30 bg-surface-1/95 border border-line-strong/80 rounded-full px-2 py-1 shadow-2xl backdrop-blur-sm no-active-scale">
+        <div className="absolute -top-4 left-1/2 -translate-x-1/2 pointer-coarse:hidden opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition duration-200 z-30 card-tools card-tools-small">
           <button
             type="button"
             onClick={(event) => {
@@ -145,7 +145,6 @@ const PlaytestBattlefieldCard = memo(
               onShowDetails(card);
             }}
             title={t('cardDetails.viewCardDetails')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-accent border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
             <InfoIcon />
           </button>
@@ -156,7 +155,6 @@ const PlaytestBattlefieldCard = memo(
               onTap(playtestId);
             }}
             title={t('playtest.tapUntap')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-warning border border-line-strong hover:bg-warning hover:text-on-warning transition text-xs cursor-pointer"
           >
             <TappedIcon />
           </button>
@@ -167,7 +165,6 @@ const PlaytestBattlefieldCard = memo(
               onReturnToHand(playtestId, 'battlefield');
             }}
             title={t('playtest.returnToHand')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-accent border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
             <PileIcon />
           </button>
@@ -178,7 +175,6 @@ const PlaytestBattlefieldCard = memo(
               onSendToGraveyard(playtestId);
             }}
             title={t('playtest.sendToGraveyard')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-danger border border-line-strong hover:bg-danger hover:text-on-danger transition text-xs cursor-pointer"
           >
             <SkullIcon />
           </button>
@@ -189,7 +185,6 @@ const PlaytestBattlefieldCard = memo(
               onSendToExile(playtestId);
             }}
             title={t('playtest.moveToExile')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-fg-secondary border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
             <BanIcon />
           </button>
@@ -200,7 +195,6 @@ const PlaytestBattlefieldCard = memo(
               onContextMenu(event, playtestId);
             }}
             title={t('common.moreActions')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-fg-secondary border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
             <LuEllipsis />
           </button>
@@ -275,7 +269,7 @@ export function PlaytestBattlefield() {
         className={`battlefield playmat relative flex-1 rounded-2xl p-3 sm:p-4 min-h-[200px] sm:min-h-[240px] lg:min-h-0 lg:overflow-y-auto flex flex-col transition duration-300 ${
           dragOverZone === 'battlefield'
             ? 'border-2 border-dashed border-accent outline-2 outline-focus'
-            : 'border-2 border-gilt'
+            : 'border-2 border-gilt-line'
         }`}
         onDragOver={(event) => {
           event.preventDefault();
@@ -301,7 +295,7 @@ export function PlaytestBattlefield() {
             <span>{t('playtest.turnLabel', { turn })}</span>
           </div>
         ) : null}
-        <div className="font-display text-[length:calc(16px*var(--text-k,1))] tracking-[0.05em] text-accent mb-3 flex items-center justify-between select-none">
+        <div className="font-display text-[length:calc(1rem*var(--text-k))] tracking-[0.05em] text-accent mb-3 flex items-center justify-between select-none">
           <div className="playmat-label">{t('playtest.battlefield')}</div>
         </div>
 

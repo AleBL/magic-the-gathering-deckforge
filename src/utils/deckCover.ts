@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Card } from '../types/Card';
 import { Deck } from '../types/Deck';
 import { deckColorIdentity } from './deckSuggestions';
+import { MAX_COMMANDERS } from './deckValidator';
 
 export function cardArtCrop(card?: Card): string | undefined {
   return card?.image_uris?.art_crop ?? card?.card_faces?.[0]?.image_uris?.art_crop;
@@ -23,6 +24,13 @@ export function resolveDeckCoverCard(deck: Pick<Deck, 'cards' | 'coverCardId'>):
 
 export function resolveDeckCoverArt(deck: Pick<Deck, 'cards' | 'coverCardId'>): string | undefined {
   return cardArtCrop(resolveDeckCoverCard(deck));
+}
+
+/** The pictures of a wide deck header: the commander or both, else the cover. */
+export function headerCards(deck: Pick<Deck, 'cards' | 'coverCardId'>): Card[] {
+  const commanders = deck.cards.filter((card) => card.isCommander && cardArtCrop(card)).slice(0, MAX_COMMANDERS);
+  const cover = resolveDeckCoverCard(deck);
+  return commanders.length || !cover ? commanders : [cover];
 }
 
 /** Where every cover is cropped until its deck says otherwise: high enough to keep a face. */

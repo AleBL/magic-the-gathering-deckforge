@@ -37,7 +37,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
   } = usePlaytestContext();
 
   return (
-    <div className="relative bg-surface-1 border-b-4 border-double border-gilt p-2 sm:p-4 shrink-0 z-50">
+    <div className="relative bg-surface-1 border-b-4 border-double border-gilt-line p-2 sm:p-4 shrink-0 z-50">
       <div className="flex justify-between items-center max-w-7xl mx-auto w-full pr-8">
         <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
           {/* Untap all and Next turn live in the bottom bar (and on U and T); having them in
@@ -48,7 +48,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
               onClick={handleUndo}
               disabled={!canUndo}
               title={`${t('playtest.undo')} (Ctrl+Z)`}
-              className="w-11 h-11 sm:w-7 sm:h-7 rounded-lg bg-surface-2 border border-line text-fg-secondary flex items-center justify-center hover:bg-surface-3 transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer text-xs"
+              className="icon-button"
             >
               <UndoIcon />
             </button>
@@ -57,14 +57,14 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
               onClick={handleRedo}
               disabled={!canRedo}
               title={`${t('playtest.redo')} (Ctrl+Y)`}
-              className="w-11 h-11 sm:w-7 sm:h-7 rounded-lg bg-surface-2 border border-line text-fg-secondary flex items-center justify-center hover:bg-surface-3 transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer text-xs"
+              className="icon-button"
             >
               <RedoIcon />
             </button>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-2.5">
-            <span className="font-display text-[length:calc(16px*var(--text-k,1))] tracking-[0.05em] text-fg-secondary max-sm:sr-only">
+            <span className="font-display text-[length:calc(1rem*var(--text-k))] tracking-[0.05em] text-fg-secondary max-sm:sr-only">
               {t('playtest.life')}
             </span>
             <button
@@ -72,19 +72,19 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
               onClick={() => setLifeTotal((prev: number) => prev - 1)}
               aria-label={t('playtest.loseLife')}
               title={t('playtest.loseLife')}
-              className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-surface-1 text-fg-secondary border border-line-strong flex items-center justify-center hover:bg-surface-2 hover:text-fg transition text-xs cursor-pointer"
+              className="step-coin"
             >
               <LuMinus className="text-sm" />
             </button>
             {/* Critical life turns the figure crimson: a colour on the number, where the eye already
                 is, instead of a red wash over the table (DESIGN: no radial washes). */}
-            <LifeFigure life={lifeTotal} className="text-[32px] min-w-[2ch] select-none" />
+            <LifeFigure life={lifeTotal} className="text-[length:calc(2rem*var(--text-k))] min-w-[2ch] select-none" />
             <button
               type="button"
               onClick={() => setLifeTotal((prev: number) => prev + 1)}
               aria-label={t('playtest.gainLife')}
               title={t('playtest.gainLife')}
-              className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-surface-1 text-fg-secondary border border-line-strong flex items-center justify-center hover:bg-surface-2 hover:text-fg transition text-xs cursor-pointer"
+              className="step-coin"
             >
               <LuPlus className="text-sm" />
             </button>
@@ -199,7 +199,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
         onClick={onClose}
         aria-label={t('common.close')}
         title={t('common.close')}
-        className="absolute top-3 right-3 text-fg-muted hover:text-fg-secondary p-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-lg hover:bg-surface-2 transition cursor-pointer z-50 bg-surface-1/80 backdrop-blur shadow"
+        className="close-button absolute top-3 right-3"
       >
         <LuX />
       </button>
