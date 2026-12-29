@@ -34,21 +34,22 @@ the remap only keeps any leftover raw grey inside the palette.
 
 ## Color — surface and text roles
 
-Light is cream parchment with oak-gall ink; dark is night slate, a dark grey-green from the felt's
-own family with parchment ink. The light pages are a pale, only slightly yellow
+Light is cream parchment with oak-gall ink; dark is night slate, a neutral dark grey
+with parchment ink. The light pages are a pale, only slightly yellow
 cream; secondary and muted ink sit close to the primary, so small text keeps its contrast.
 
-| Token                  | Utilities                               | Light     | Dark      | Usage                                                  |
-| ---------------------- | --------------------------------------- | --------- | --------- | ------------------------------------------------------ |
-| `--color-surface-0`    | `bg-surface-0`                          | `#f3ead6` | `#17211e` | The book's page, the spread's left (contents) page     |
-| `--color-surface-1`    | `bg-surface-1`                          | `#fffbf2` | `#1e2a26` | Panels, modals, the spread's right page, open bookmark |
-| `--color-surface-2`    | `bg-surface-2`                          | `#eae0c9` | `#26332e` | Raised: inputs, hover, inactive bookmark               |
-| `--color-surface-3`    | `bg-surface-3`                          | `#ddd0b4` | `#2f3d37` | Pressed, inactive zone counts                          |
-| `--color-fg`           | `text-fg`                               | `#1f160f` | `#f2ead6` | Primary text                                           |
-| `--color-fg-secondary` | `text-fg-secondary`                     | `#3b2a18` | `#e0d6c0` | Secondary text, field labels, inactive bookmarks       |
-| `--color-fg-muted`     | `text-fg-muted`                         | `#4a3624` | `#cbc0a8` | Meta, captions, icons (AA on every surface)            |
-| `--color-line`         | `border-line` `divide-line` `ring-line` | fg at 22% | fg at 15% | Hairlines                                              |
-| `--color-line-strong`  | `border-line-strong`                    | fg at 40% | fg at 27% | Control borders, the zone row, dotted contents entries |
+| Token                  | Utilities                               | Light     | Dark      | Usage                                                       |
+| ---------------------- | --------------------------------------- | --------- | --------- | ----------------------------------------------------------- |
+| `--color-surface-0`    | `bg-surface-0`                          | `#f3ead6` | `#15171a` | The book's page, the spread's left (contents) page          |
+| `--color-surface-1`    | `bg-surface-1`                          | `#fffbf2` | `#1f2226` | Panels, modals, the spread's right page, open bookmark      |
+| `--color-surface-2`    | `bg-surface-2`                          | `#eae0c9` | `#2c3036` | Raised: inputs, hover, inactive bookmark                    |
+| `--color-surface-3`    | `bg-surface-3`                          | `#ddd0b4` | `#3b4048` | Pressed, inactive zone counts                               |
+| `--color-fg`           | `text-fg`                               | `#1f160f` | `#f1ece0` | Primary text                                                |
+| `--color-fg-secondary` | `text-fg-secondary`                     | `#3b2a18` | `#dcd6c8` | Secondary text, field labels, inactive bookmarks            |
+| `--color-fg-muted`     | `text-fg-muted`                         | `#4a3624` | `#bdb8ab` | Meta, captions, icons (AA on every surface)                 |
+| `--color-line`         | `border-line` `divide-line` `ring-line` | fg at 22% | fg at 13% | Hairlines                                                   |
+| `--color-line-strong`  | `border-line-strong`                    | fg at 40% | fg at 30% | Rules inside a page, the zone row, dotted contents entries  |
+| `--color-control`      | `border-control`                        | fg at 52% | fg at 42% | The edge of a button or a field, about 3:1 on every surface |
 
 ## Color — the felt desk
 
@@ -85,11 +86,13 @@ printed on them. Not utilities: `deck-art.css` reads the one in use as `--cloth`
 
 ## Color — gilt and selection
 
-| Token                 | Utility                                     | Light            | Dark             | Usage                                                                                                                                                                                    |
-| --------------------- | ------------------------------------------- | ---------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--color-gilt`        | `text-gilt` `bg-gilt` `border-gilt`         | `#6b4c0e`        | `#f2c75c`        | The book's tooling: double frame (book and current tab), spine, section rules and counts, card quantities, collection totals, count badges, format-tag border, advanced filters' outline |
-| `--color-select`      | `border-select` `ring-select` `text-select` | `#2a7a72`        | `#6cc4b8`        | Sea green: the edge or ring of what is selected (filters, open zone and collection view, currency, tag filter, the open deck on the all-decks shelf)                                     |
-| `--color-select-soft` | `bg-select-soft`                            | sea green at 15% | sea green at 18% | The fill of what is selected                                                                                                                                                             |
+| Token                                   | Utility                                     | Light                 | Dark                  | Usage                                                                                                                                                |
+| --------------------------------------- | ------------------------------------------- | --------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--color-gilt`                          | `text-gilt` `bg-gilt` `border-gilt`         | `#6b4c0e`             | `#e8c56d`             | The book's tooling as ink: counts, card quantities, collection totals, icons                                                                         |
+| `--color-gilt-line`                     | `border-gilt-line`                          | `#6b4c0e`             | `#7f7045`             | Frames, rules and outlines: the double frame (book and current tab), the spine, section rules, the format tag's border                               |
+| `--color-gilt-fill` / `--color-on-gilt` | `bg-gilt-fill` `text-on-gilt`               | `#6b4c0e` / `#fffbf2` | `#6d5519` / `#fff1cc` | A count badge's ground and its figures                                                                                                               |
+| `--color-select`                        | `border-select` `ring-select` `text-select` | `#2a7a72`             | `#6cc4b8`             | Sea green: the edge or ring of what is selected (filters, open zone and collection view, currency, tag filter, the open deck on the all-decks shelf) |
+| `--color-select-soft`                   | `bg-select-soft`                            | sea green at 15%      | sea green at 18%      | The fill of what is selected                                                                                                                         |
 
 ## Color — action and state roles
 
@@ -106,8 +109,17 @@ printed on them. Not utilities: `deck-art.css` reads the one in use as `--cloth`
 | `--color-danger` / `-hover` / `-soft`  | `#a3231b` / `#861c16` | `#ffab9a` / `#ffc2b5` | Invalid (format tag cross), errors, destructive confirmation                     |
 | `--color-warning` / `-hover` / `-soft` | `#7a4a08` / `#643d07` | `#efbf6c` / `#f3cc8a` | Editing, unsaved, missing cards, commander tags                                  |
 
-`--color-on-success`, `--color-on-danger` and `--color-on-warning` are `#ffffff` in light and
-`#231d1a` in dark (a dark ink, not the desk).
+As a solid ground (a button, a badge) a status takes its `-fill` (and `-fill-hover`), deep in both themes,
+never the role itself, which is bright ink in dark:
+
+| Token                             | Light                 | Dark                  | Text on it           |
+| --------------------------------- | --------------------- | --------------------- | -------------------- |
+| `--color-success-fill` / `-hover` | `#2f6b1f` / `#255617` | `#3a6d31` / `#467f3b` | `--color-on-success` |
+| `--color-danger-fill` / `-hover`  | `#a3231b` / `#861c16` | `#a33a2b` / `#b84737` | `--color-on-danger`  |
+| `--color-warning-fill` / `-hover` | `#7a4a08` / `#643d07` | `#85570f` / `#976618` | `--color-on-warning` |
+
+`--color-on-success`, `--color-on-danger` and `--color-on-warning` are `#ffffff` in light and near-white
+tints of their own colour in dark.
 
 Blue, red, green, yellow and purple already mean mana, so the chrome never uses them as
 brand colour; vermilion sits near red, so it only ever fills chrome (the primary button, the
@@ -152,9 +164,13 @@ line-height and letter-spacing. They **add to** (never replace) the built-in
 | `--text-body`    | `text-body`    | `1rem`     | `1.6`   | —         | Long-form body copy         |
 | `--text-caption` | `text-caption` | `0.875rem` | `1.4`   | `0.02em`  | Meta, labels, captions      |
 
-**Text size** (settings menu, `utils/textSize.ts`) sets `html[data-text='lg' | 'xl']`: the steps
-above times 1.125 or 1.25. A size written in px multiplies by the same factor,
-`text-[length:calc(18px*var(--text-k,1))]`; a bare `text-[18px]` would stay behind.
+**Window size.** The root font size is 100%, 106.25% from 1536px, 112.5% from 1800px and 125% from 2300px
+(`src/index.css`), so everything in `rem` grows with the window.
+
+**Text size** (settings menu, `utils/textSize.ts`) sets `html[data-text]` and with it `--text-k`: `sm` 0.9,
+`md` 1, `lg` 1.125, `xl` 1.25, `2xl` 1.4 (1.3 on a phone, 1.25 below 360px). The steps above are multiplied by
+it. A size of your own is written `text-[length:calc(1.125rem*var(--text-k))]`; a bare `text-[18px]`
+would stay behind both.
 
 Alegreya Sans is used at 400 and 500 for text. The display faces are set at 700 by one rule in
 `components.css` (the "Grimório" section), the only weight above 600 in the app
@@ -227,6 +243,13 @@ The world's components are classes in [`components.css`](../src/style/components
 | `.deck-curve-strip`                                                        | The editor's mana curve in gilt bars and its counts, above the list                                                                                             |
 | `.deck-edit-left-row`                                                      | The editor's left page switch (Search cards or Analysis) with Suggestions at its end                                                                            |
 | `.analysis-chapters` / `.analysis-chapter` / `-select`                     | The analysis's chapters as a segmented row, the open one in the sea-green tint; a chooser on a phone                                                            |
+| `select` (`select.css`)                                                    | Every dropdown, closed and open (`::picker(select)`); `data-pick` (sort, language, format, edition, deck) draws what it chooses before the name                 |
+| `.close-button` / `.icon-button` (`controls.css`)                          | The way out of a window, and any button that is only a sign: 36px, 44px on a phone                                                                              |
+| `.stepper` (`-large`, `-wide`), `.step-coin`                               | Fewer, the count, more: one plate, minus on the left                                                                                                            |
+| `.card-tools` (`-small`, `-column`)                                        | The tools over a card under the pointer, on one plate                                                                                                           |
+| `.deck-header-panels` (`DeckHeaderArt`)                                    | The commanders, or the cover, across a header from 1800px                                                                                                       |
+| `.card-detail-lying` / `.card-detail-turned`                               | A split card's sheet, wider, with the picture lying beside the text; the picture's own column                                                                   |
+| `.print-row` / `.print-art`                                                | One printing in the card sheet's list: art, set, code and price                                                                                                 |
 | `.segmented` / `-mark` / `-option`                                         | One choice of a few (card size, deck view, editor left page, currency); one sea-green mark slides to the chosen option                                          |
 | `.card-add-button` / `.card-add-plus`                                      | A search result's Add: a quiet page button with a vermilion plus, vermilion on hover                                                                            |
 | `.finish-editing-button`                                                   | The editor's Done: a page button edged in 1.5px gilt                                                                                                            |
