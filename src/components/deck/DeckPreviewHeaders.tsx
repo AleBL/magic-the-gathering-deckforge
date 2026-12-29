@@ -147,6 +147,11 @@ function EditableDeckName({ name }: { name: string }) {
   );
 }
 
+/** The formats under the size of deck they ask for: 60 cards, 100, or none. */
+const FORMAT_GROUPS = [60, 100, 0].map(
+  (size) => [size, DECK_FORMAT_OPTIONS.filter(({ value }) => requiredDeckSize(value) === size)] as const
+);
+
 /** The open deck's format, changed in place beside its name, where the rest of it is edited. */
 function DeckFormatPicker() {
   const { t } = useTranslation();
@@ -163,12 +168,16 @@ function DeckFormatPicker() {
         id={id}
         value={format || DeckFormatType.FREEFORM}
         onChange={(event) => updateDeckFormat(event.target.value as DeckFormat)}
-        className="cursor-pointer rounded-md border border-line-strong bg-surface-1 py-0.5 pl-2 pr-1 text-sm font-semibold text-fg hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        className="cursor-pointer rounded-md border border-line-strong max-w-full bg-surface-1 py-0.5 pl-2 text-sm font-semibold text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
-        {DECK_FORMAT_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {t(option.labelKey)}
-          </option>
+        {FORMAT_GROUPS.map(([size, options]) => (
+          <optgroup key={size} label={size ? t('deck.formatSize', { size }) : t('deck.formatNoRules')}>
+            {options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.labelKey)}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
     </span>

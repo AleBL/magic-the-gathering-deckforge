@@ -274,6 +274,8 @@ const pt = {
       factCreatures: 'Criaturas',
       factAverage: 'Custo médio',
       factLands: 'Terrenos',
+      formatSize: 'Deck de {{size}} cartas',
+      formatNoRules: 'Sem regras',
       factsLabel: 'Resumo do deck',
       versionSummaryMore: 'e mais {{count}}',
       suggestionsError: 'Não foi possível falar com o Scryfall. Suas cartas estão intactas.',

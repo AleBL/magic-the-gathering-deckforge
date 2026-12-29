@@ -3391,6 +3391,7 @@ html[data-visual-effects='off'] .life-starts {
 }
 
 .result-bar-first select {
+  --select-fill: var(--color-surface-0);
   @apply h-10 rounded-lg border border-line-strong bg-surface-0 px-2 text-sm;
 }
 

@@ -271,6 +271,8 @@ const en = {
       factCreatures: 'Creatures',
       factAverage: 'Average cost',
       factLands: 'Lands',
+      formatSize: '{{size}} card decks',
+      formatNoRules: 'No rules',
       factsLabel: 'Deck summary',
       versionSummaryMore: 'and {{count}} more',
       suggestionsError: 'Scryfall did not answer. Your cards are untouched.',

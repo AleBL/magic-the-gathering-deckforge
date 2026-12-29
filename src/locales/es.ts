@@ -274,6 +274,8 @@ const es = {
       factCreatures: 'Criaturas',
       factAverage: 'Coste medio',
       factLands: 'Tierras',
+      formatSize: 'Mazo de {{size}} cartas',
+      formatNoRules: 'Sin reglas',
       factsLabel: 'Resumen del mazo',
       versionSummaryMore: 'y {{count}} más',
       suggestionsError: 'No se pudo contactar con Scryfall. Tus cartas están intactas.',
