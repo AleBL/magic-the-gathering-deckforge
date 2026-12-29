@@ -18,7 +18,7 @@ export function AutosaveIndicator() {
     ) : status === 'saving' ? (
       <LuCircleDashed aria-hidden="true" />
     ) : (
-      <LuCheck aria-hidden="true" />
+      <LuCheck className="check-drawn" aria-hidden="true" />
     );
 
   return (

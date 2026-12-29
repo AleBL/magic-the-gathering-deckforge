@@ -99,7 +99,7 @@ export function MenuButton({
           aria-label={label}
           tabIndex={-1}
           onKeyDown={moveFocus}
-          className="absolute right-0 z-[var(--z-dropdown)] mt-1 min-w-52 rounded-xl border border-line bg-surface-1 p-1 shadow-lg"
+          className="app-menu absolute right-0 z-[var(--z-dropdown)] mt-1 min-w-52 rounded-xl border border-line bg-surface-1 p-1 shadow-lg"
         >
           {items.map((item) => (
             <button
