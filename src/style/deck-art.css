@@ -1392,8 +1392,10 @@ html[data-visual-effects='off'] .deck-box-art-image {
   @apply mt-0 mb-0 mr-2;
 }
 
-[data-stuck] .deck-header-id:has(.deck-back) {
-  @apply flex items-center;
+@media (min-width: 1024px) {
+  [data-stuck] .deck-header-id:has(.deck-back) {
+    @apply flex items-center;
+  }
 }
 
 /* The figures under the title keep to one line: wrapped, they pushed the buttons over the tabs. */

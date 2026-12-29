@@ -124,7 +124,17 @@ for (const viewport of [
     await appPage.locator('.deck-row').last().scrollIntoViewIfNeeded();
     await expect(header).toHaveAttribute('data-stuck', 'true');
     await expect(appPage.locator('.deck-header-art')).toBeHidden();
-    await expect(appPage.getByRole('heading', { name: 'Long' }).last()).toBeInViewport();
+    const name = appPage.getByRole('heading', { name: 'Long' }).last();
+    await expect(name).toBeInViewport();
+    // In view is not enough: on a phone the app's own bar stood over the name.
+    await expect
+      .poll(() =>
+        name.evaluate((el) => {
+          const { x, y, height } = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(x + 8, y + height / 2));
+        })
+      )
+      .toBe(true);
 
     const strip = await header.evaluate((el) => {
       const scroller = document.querySelector('.deck-preview-section')!.closest('.lg\\:overflow-y-auto')!;
