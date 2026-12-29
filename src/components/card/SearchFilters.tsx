@@ -4,7 +4,7 @@ import { LuX } from 'react-icons/lu';
 import { FilterIcon, UndoIcon } from '../icons';
 import { SearchFilters as SearchFiltersType } from '../../types';
 import { KEYWORD_OPTIONS, ORACLE_TAG_OPTIONS, toLabelKey } from '../../constants/searchOptions';
-import { countActiveFilters } from '../../utils/searchQuery';
+import { countActiveFilters, countAllFilters } from '../../utils/searchQuery';
 import { useSearchFilters } from '../../hooks/useSearchFilters';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -78,6 +78,7 @@ function SearchFilters({
   // Derived from the query builder, so a field added there cannot be forgotten here.
   const activeFilterCount = countActiveFilters(filters);
   const hasActiveFilters = activeFilterCount > 0;
+  const clearable = countAllFilters(filters);
 
   const fieldLabel = (htmlFor: string, label: string) => (
     <label htmlFor={htmlFor} className="form-label">
@@ -195,8 +196,10 @@ function SearchFilters({
                     role="radio"
                     aria-checked={filters.rarity === rarity.value}
                     onClick={() => setRarity(rarity.value)}
-                    className={choiceClass(filters.rarity === rarity.value)}
+                    data-rarity={rarity.value || undefined}
+                    className={`${choiceClass(filters.rarity === rarity.value)} inline-flex items-center gap-2`}
                   >
+                    {rarity.value ? <span className="rarity-gem" aria-hidden="true" /> : null}
                     {rarity.label}
                   </button>
                 ))}
@@ -310,12 +313,12 @@ function SearchFilters({
               clearFilters();
               setIsExpanded(false);
             }}
-            disabled={!hasActiveFilters}
+            disabled={clearable === 0}
             // With nothing to clear it is quiet text, not a grey slab beside "Show cards".
             className="flex-1 min-h-11 flex items-center justify-center gap-2 px-4 bg-surface-2 hover:bg-danger-soft text-fg-secondary hover:text-danger border border-transparent hover:border-danger/40 text-sm font-semibold rounded-lg transition-colors duration-300 disabled:bg-transparent disabled:text-fg-muted disabled:hover:border-transparent disabled:cursor-not-allowed"
           >
-            <UndoIcon className={hasActiveFilters ? 'animate-spin-slow once' : ''} />
-            {t('search.clearFilters')}
+            <UndoIcon className={clearable > 0 ? 'animate-spin-slow once' : ''} />
+            {clearable > 0 ? t('search.clearFiltersCount', { count: clearable }) : t('search.clearFilters')}
           </button>
           {inline ? null : (
             <button
@@ -355,7 +358,7 @@ function SearchFilters({
         {/* How many are set, not just that some are: the panel hides most of them. */}
         {hasActiveFilters ? (
           <>
-            <span className="filter-count" aria-hidden="true">
+            <span key={activeFilterCount} className="filter-count count-roll" aria-hidden="true">
               {activeFilterCount}
             </span>
             <span className="sr-only">{t('search.activeFilterCount', { count: activeFilterCount })}</span>

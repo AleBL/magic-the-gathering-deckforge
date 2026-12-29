@@ -282,8 +282,12 @@ html[data-visual-effects='off'] .deck-group-heading .section-count {
   }
 }
 
-.count-roll {
+/* No weight of its own: a count drawn as a badge keeps the box that centres its digits. */
+:where(.count-roll) {
   display: inline-block;
+}
+
+.count-roll {
   animation: countRoll 200ms var(--ease-out) backwards;
 }
 

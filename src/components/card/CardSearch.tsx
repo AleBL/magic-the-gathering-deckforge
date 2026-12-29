@@ -11,6 +11,8 @@ import { useEnglishPrices } from '../../hooks/search/useEnglishPrices';
 import CardSizeSelector from './CardSizeSelector';
 import CollectionFilterSelector from './CollectionFilterSelector';
 import SearchFilters from './SearchFilters';
+import { countAllFilters } from '../../utils/searchQuery';
+import { EMPTY_SEARCH_FILTERS } from '../../constants';
 import CardFilterBar from './CardFilterBar';
 import { ActiveFilterChips } from './ActiveFilterChips';
 import CardSkeleton from './CardSkeleton';
@@ -266,11 +268,20 @@ function CardSearch({
               <button
                 type="button"
                 onClick={() => dispatchPendingAction('open-search-filters')}
-                className="sm:hidden shrink-0 w-14 flex items-center justify-center rounded-2xl bg-surface-2 border border-line text-fg-secondary active:scale-95 transition"
+                className="relative sm:hidden shrink-0 w-14 flex items-center justify-center rounded-2xl bg-surface-2 border border-line text-fg-secondary active:scale-95 transition"
                 aria-label={t('search.advancedFilters')}
                 title={t('search.advancedFilters')}
               >
                 <FilterIcon />
+                {countAllFilters(filters) > 0 ? (
+                  <span
+                    key={countAllFilters(filters)}
+                    className="filter-count count-roll absolute -right-1.5 -top-1.5"
+                    aria-hidden="true"
+                  >
+                    {countAllFilters(filters)}
+                  </span>
+                ) : null}
               </button>
             </div>
 
@@ -303,6 +314,9 @@ function CardSearch({
               </div>
             )}
 
+            {/* The filter row is hidden on a phone; how many cards came and their order are not. */}
+            {filtersOpen ? null : <div className="search-result-phone sm:hidden">{resultLine}</div>}
+
             {/* What the advanced panel is filtering by, at every width: on a phone the panel lives
                 in a sheet, so this is the only place the active filters show. */}
             <ActiveFilterChips
@@ -327,34 +341,27 @@ function CardSearch({
             {!isLoadingInitial && !error && visibleCards.length === 0 && (
               <EmptyState
                 icon={<Engraving name="search" />}
-                title={t('search.noResults')}
+                title={
+                  searchQuery.trim() ? t('search.noResultsFor', { query: searchQuery.trim() }) : t('search.noResults')
+                }
                 description={t('search.tryAdjustingFilters')}
+                action={
+                  countAllFilters(filters) > 0
+                    ? { label: t('search.withoutFilters'), onClick: () => setFilters(EMPTY_SEARCH_FILTERS) }
+                    : undefined
+                }
                 suggestions={[
-                  {
-                    label: 't:dragon',
-                    onClick: () => {
-                      setSearchQuery('t:dragon');
-                      loadFirstPage(buildQuery('t:dragon'));
-                      searchInputRef.current?.focus();
-                    }
-                  },
-                  {
-                    label: 'c:red cmc=3',
-                    onClick: () => {
-                      setSearchQuery('c:red cmc=3');
-                      loadFirstPage(buildQuery('c:red cmc=3'));
-                      searchInputRef.current?.focus();
-                    }
-                  },
-                  {
-                    label: 'o:"draw a card"',
-                    onClick: () => {
-                      setSearchQuery('o:"draw a card"');
-                      loadFirstPage(buildQuery('o:"draw a card"'));
-                      searchInputRef.current?.focus();
-                    }
+                  [t('search.tryDragons'), 't:dragon'],
+                  [t('search.tryRedThree'), 'c:red cmc=3'],
+                  [t('search.tryDraw'), 'o:"draw a card"']
+                ].map(([label, query]) => ({
+                  label,
+                  onClick: () => {
+                    setSearchQuery(query);
+                    loadFirstPage(buildQuery(query));
+                    searchInputRef.current?.focus();
                   }
-                ]}
+                }))}
               />
             )}
 

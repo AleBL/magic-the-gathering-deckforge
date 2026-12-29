@@ -343,3 +343,12 @@ button:is(.border-line, .border-line-strong) {
 .card-size-mark[data-size='xlarge'] {
   --card-h: 2rem;
 }
+
+/* The search field's own way to empty it, and the line under it on a phone. */
+.field-clear {
+  @apply absolute inset-y-0 right-1 my-auto flex size-9 cursor-pointer items-center justify-center rounded-md text-fg-muted hover:bg-surface-2 hover:text-fg max-sm:right-0 max-sm:size-11;
+}
+
+.search-result-phone .search-result-line {
+  @apply flex w-full items-center justify-between gap-2;
+}

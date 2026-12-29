@@ -96,7 +96,7 @@ test.describe('text filters', () => {
   test('a text-only filter marks the panel active, so it can be cleared', async ({ appPage }) => {
     await appPage.getByLabel('Contains text').fill('flying');
 
-    const clear = appPage.getByRole('button', { name: 'Clear Filters' });
+    const clear = appPage.getByRole('button', { name: /^Clear .*filters?$/i });
     await expect(clear).toBeEnabled();
     await clear.click();
 
@@ -116,7 +116,7 @@ test.describe('text filters', () => {
     await expect(trigger.locator('.filter-count')).toHaveText('2');
 
     await trigger.click();
-    await appPage.getByRole('button', { name: 'Clear Filters' }).click();
+    await appPage.getByRole('button', { name: /^Clear .*filters?$/i }).click();
     await expect(appPage.locator('.filter-count')).toHaveCount(0);
   });
 });

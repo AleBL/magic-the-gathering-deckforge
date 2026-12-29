@@ -79,3 +79,7 @@ export const hasActiveFilters = (filters: SearchFilters): boolean => buildFilter
  */
 export const countActiveFilters = (filters: SearchFilters): number =>
   buildFilterTerms({ ...filters, colors: [], types: [] }).length;
+
+/** Every choice that "clear" undoes, the colors and types beside the search included. */
+export const countAllFilters = (filters: SearchFilters): number =>
+  countActiveFilters(filters) + filters.colors.length + filters.types.length;
