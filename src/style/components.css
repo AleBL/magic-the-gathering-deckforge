@@ -3029,7 +3029,6 @@ html[data-visual-effects='off'] .life-starts {
   .primary-button,
   .ghost-button,
   .modal-close-btn,
-  .profile-toggle,
   .deck-list-pinned :is(input, select, button),
   .collection-list-stepper button,
   .search-add-target-deck,
@@ -4051,6 +4050,22 @@ h2 > .english-name {
   html:is([data-text='xl'], [data-text='2xl']) .deck-content-tab > svg {
     display: none;
   }
+}
+
+/* A card without a price keeps its row as tall as the priced ones beside it: a strut in their letter. */
+.card-print-caption-price[data-none]::before {
+  @apply text-sm;
+  content: '\200b';
+  font-family: var(--font-display);
+}
+
+/* A wished card says what for in one line, so the controls under a row of cards line up. */
+.collection-card-for {
+  @apply flex min-w-0 items-center gap-1.5 text-fg-secondary;
+}
+
+.collection-card-for > svg {
+  @apply shrink-0 text-gilt;
 }
 
 /* Holding moves five. */

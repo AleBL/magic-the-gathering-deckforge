@@ -53,6 +53,10 @@
   }
 }
 
+.modal-sheet-panel .close-button {
+  margin-block: 0;
+}
+
 /* ── Fewer, the count, more ── */
 .stepper.stepper {
   --step: 2rem;

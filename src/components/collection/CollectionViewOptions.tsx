@@ -87,9 +87,10 @@ export function CollectionViewOptions({
           onChange={setViewMode}
           options={modes.map(({ mode, label, icon: Icon }) => ({
             value: mode,
+            ariaLabel: label,
             label: (
               <>
-                <Icon aria-hidden="true" className="text-gilt max-2xl:hidden" /> {label}
+                <Icon aria-hidden="true" className="text-gilt" /> {label}
               </>
             )
           }))}
