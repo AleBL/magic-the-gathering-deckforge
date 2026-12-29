@@ -272,3 +272,39 @@ button:is(.border-line, .border-line-strong) {
     @apply min-w-6 px-0.5;
   }
 }
+
+/* Every name of a control, drawn by the app (ui/Tooltips). */
+.tip {
+  @apply pointer-events-none fixed inset-auto m-0 w-max max-w-72 overflow-visible rounded-md border border-gilt-line bg-surface-3 px-2.5 py-1.5 text-sm leading-snug font-medium text-fg shadow-lg;
+}
+
+.tip::after {
+  @apply absolute size-2 rotate-45 border-gilt-line bg-surface-3;
+  content: '';
+  left: calc(var(--tip-at, 50%) - 4px);
+  bottom: -5px;
+  border-width: 0 1px 1px 0;
+}
+
+.tip[data-below='true']::after {
+  top: -5px;
+  bottom: auto;
+  border-width: 1px 0 0 1px;
+}
+
+.tip kbd {
+  @apply ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded border border-line-strong bg-surface-1 px-1 text-xs;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-visual-effects='off']) .tip {
+    animation: tip-in 140ms var(--ease-out);
+  }
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scaleY(0.9);
+  }
+}
