@@ -67,14 +67,9 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
           {t('collection.deckOwnedOf', { owned: gap.totalOwned, total: gap.totalNeeded })}
         </span>
         {!complete && missingRows.length > 0 ? (
-          <button
-            type="button"
-            onClick={toggle}
-            aria-expanded={expanded}
-            className="ml-auto relative touch-hitarea flex shrink-0 items-center gap-1 text-xs font-semibold text-warning hover:underline max-sm:min-h-11 max-sm:pl-2"
-          >
+          <button type="button" onClick={toggle} aria-expanded={expanded} className="notice-action">
             <span className="deck-gap-list max-sm:hidden">{t('collection.deckShoppingList')}</span>
-            <span className="sr-only sm:hidden">{t('collection.deckShoppingListShort')}</span>
+            <span className="sm:hidden">{t('collection.deckShoppingListShort')}</span>
             <LuChevronDown className={`text-xs transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </button>
         ) : null}
@@ -84,9 +79,9 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
           onClick={() => setShowDeckGap(false)}
           title={t('collection.deckGapHide')}
           aria-label={t('collection.deckGapHide')}
-          className={`${complete || missingRows.length === 0 ? 'ml-auto' : 'ml-1'} max-sm:hidden relative touch-hitarea flex shrink-0 items-center justify-center p-1.5 rounded text-fg-muted hover:text-fg-secondary hover:bg-surface-2 transition-colors`}
+          className="notice-dismiss max-sm:hidden"
         >
-          <LuX className="text-xs" />
+          <LuX aria-hidden="true" />
         </button>
       </div>
 

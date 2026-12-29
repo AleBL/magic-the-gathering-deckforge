@@ -402,3 +402,18 @@ button:is(.border-line, .border-line-strong) {
   right: 0;
   left: auto;
 }
+
+/* What the deck lacks: a button that says so. */
+.notice-action {
+  @apply inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-control bg-surface-1 px-3.5 text-sm font-semibold text-fg transition-colors hover:border-gilt hover:bg-surface-2 max-sm:min-h-11;
+}
+
+.notice-dismiss {
+  @apply flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-fg-muted hover:bg-surface-2 hover:text-fg;
+}
+
+@media (max-width: 639px) {
+  .notice-dismiss {
+    display: none;
+  }
+}

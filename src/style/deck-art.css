@@ -697,7 +697,7 @@
     }
 
     .deck-header-id .deck-notices {
-      @apply mt-2 mb-0 flex-col gap-0 border-b-0 pb-0;
+      @apply mt-2.5 mb-0 flex-col gap-2 border-b-0 pb-0;
       container-type: normal;
     }
 
@@ -706,9 +706,12 @@
       @apply relative flex-none self-start border-0 p-0;
     }
 
-    .deck-notices .validation-badge-header,
+    .deck-notices .validation-badge-header {
+      @apply mb-0;
+    }
+
     .deck-notices .deck-collection-summary > :first-child {
-      @apply mb-0 min-h-7 gap-1.5 px-0 py-0;
+      @apply mb-0 min-h-9 gap-2.5 px-0 py-0;
     }
 
     .deck-notices :is(.deck-gap-long, .deck-gap-owned) {
@@ -729,7 +732,7 @@
       }
     }
 
-    .deck-notices button[aria-expanded] {
+    .deck-notices .notice-action {
       @apply ml-1;
     }
 

@@ -1004,6 +1004,11 @@ body {
 
 .deck-notices .validation-badge-header {
   justify-content: flex-start;
+  @apply min-h-9 w-auto max-w-full gap-2 rounded-lg border border-control bg-surface-1 px-3.5 py-0 text-sm hover:border-gilt max-sm:min-h-11;
+}
+
+.deck-notices .validation-badge-header .font-medium {
+  font-style: normal;
 }
 
 /* In the editor both notes and the deck's figures keep to one line each where they fit and wrap
@@ -1042,18 +1047,14 @@ body {
   }
 }
 
-/* A phone keeps both notes on one line, in few words, and an open one takes the whole width. */
+/* On a phone each note takes its own line, in few words. */
 @media (max-width: 639px) {
   .deck-notices {
-    @apply mb-1 flex-nowrap justify-between gap-x-3 gap-y-0 border-b border-line;
-  }
-
-  .deck-notices:has([aria-expanded='true']) {
-    @apply flex-wrap;
+    @apply mb-1 flex-wrap justify-between gap-x-3 gap-y-0 border-b border-line;
   }
 
   .deck-notices > :not(:has([aria-expanded='true'])) {
-    flex: 0 1 auto;
+    flex: 1 1 100%;
   }
 
   .deck-preview-section .deck-notices :is(.alert-banner, .deck-collection-summary) {
