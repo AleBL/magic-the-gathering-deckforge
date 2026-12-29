@@ -24,14 +24,17 @@ export function AutosaveIndicator() {
   return (
     <span
       role="status"
-      title={status === 'saved' ? t('deck.autosaveSaved') : undefined}
+      title={status === 'saved' ? t('deck.autosaveHint') : undefined}
       aria-live="polite"
       className={`inline-flex items-center gap-1.5 whitespace-nowrap ${status === 'error' ? 'text-danger' : 'text-fg-muted'}`}
     >
       {icon}
-      {/* A mark beside the name says it is stored; only a failure needs words. */}
-      <span className={status === 'error' ? undefined : 'sr-only'}>
-        {status === 'error' ? t('deck.autosaveError') : status === 'saving' ? '' : t('deck.autosaveSaved')}
+      <span className={status === 'error' ? undefined : 'text-sm max-sm:sr-only'}>
+        {status === 'error'
+          ? t('deck.autosaveError')
+          : status === 'saving'
+            ? t('deck.autosaveSaving')
+            : t('deck.autosaveSaved')}
       </span>
     </span>
   );

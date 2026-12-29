@@ -4053,6 +4053,16 @@ h2 > .english-name {
   }
 }
 
+/* Holding moves five. */
+.life-hold {
+  /* The figure's box runs a quarter of its height below the digits. */
+  @apply absolute left-1/2 top-[calc(74%+0.5rem)] -translate-x-1/2 whitespace-nowrap text-sm text-fg-secondary;
+}
+
+.life-grid[data-many] .life-hold {
+  display: none;
+}
+
 /* The command zone, beside the library. */
 .playtest-command {
   @apply flex flex-col gap-2;
