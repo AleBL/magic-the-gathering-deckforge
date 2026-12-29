@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Card } from '../types/Card';
 import { DeckFormatType } from '../types/enums';
 import { dealOpeningHand, OPENING_HAND_SIZE, startingLifeTotal } from '../utils/playtestBoard';
+import { mainDeckOf } from '../utils/sampleHand';
 import { usePlaytestBattlefield } from './playtest/usePlaytestBattlefield';
 import { usePlaytestCardMoves } from './playtest/usePlaytestCardMoves';
 import { usePlaytestFaceChoice } from './playtest/usePlaytestFaceChoice';
@@ -37,6 +38,7 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
   const faceChoice = usePlaytestFaceChoice(zones, logAction);
   const libraryActions = usePlaytestLibrary(zones, logAction);
 
+  const commanderCount = mainDeckOf(deckCards).filter((card) => card.isCommander).length;
   const { resetZones } = zones;
   const { resetLife, logLifeChange } = life;
   const { resetLog } = log;
@@ -92,6 +94,7 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
   // Untouched since the deal: the table asks whether the player keeps the hand. A card played or
   // drawn answers it.
   const isHandOffered =
+    zones.command.length === commanderCount &&
     !mulligan.hasKeptHand &&
     !mulligan.isMulliganPhase &&
     turnState.turn === 1 &&
@@ -106,6 +109,7 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
     battlefield: zones.battlefield,
     graveyard: zones.graveyard,
     exile: zones.exile,
+    command: zones.command,
     lifeTotal: life.lifeTotal,
     setLifeTotal: life.setLifeTotal,
     mulligans: mulligan.mulligans,
@@ -142,6 +146,7 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
     handleDiscardFromHand: cardMoves.handleDiscardFromHand,
     handleSendToLibraryPosition: cardMoves.handleSendToLibraryPosition,
     handleReturnToHand: cardMoves.handleReturnToHand,
+    handleReturnToCommand: cardMoves.handleReturnToCommand,
     handleUntapAll: battlefieldActions.handleUntapAll,
     handleSummonToken: battlefieldActions.handleSummonToken,
     handleNextTurn: turnState.handleNextTurn,

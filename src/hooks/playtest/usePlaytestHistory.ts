@@ -12,6 +12,7 @@ interface GameSnapshot {
   battlefield: PlaytestCard[];
   graveyard: PlaytestCard[];
   exile: PlaytestCard[];
+  command: PlaytestCard[];
   lifeTotal: number;
   turn: number;
   mulliganStage: MulliganStage;
@@ -20,7 +21,7 @@ interface GameSnapshot {
 const MAX_HISTORY = 60;
 
 const isSameBoard = (a: GameSnapshot, b: GameSnapshot) =>
-  (['library', 'hand', 'battlefield', 'graveyard', 'exile', 'lifeTotal', 'turn'] as const).every(
+  (['library', 'hand', 'battlefield', 'graveyard', 'exile', 'command', 'lifeTotal', 'turn'] as const).every(
     (part) => a[part] === b[part]
   );
 
@@ -46,8 +47,8 @@ export function usePlaytestHistory({
   logAction
 }: PlaytestHistoryArgs) {
   const { t } = useTranslation();
-  const { library, hand, battlefield, graveyard, exile } = zones;
-  const { setLibrary, setHand, setBattlefield, setGraveyard, setExile } = zones;
+  const { library, hand, battlefield, graveyard, exile, command } = zones;
+  const { setLibrary, setHand, setBattlefield, setGraveyard, setExile, setCommand } = zones;
 
   const historyRef = useRef<GameSnapshot[]>([]);
   const historyIndexRef = useRef(-1);
@@ -74,6 +75,7 @@ export function usePlaytestHistory({
       battlefield,
       graveyard,
       exile,
+      command,
       lifeTotal,
       turn,
       mulliganStage
@@ -90,7 +92,7 @@ export function usePlaytestHistory({
     historyRef.current = nextHistory;
     historyIndexRef.current = nextHistory.length - 1;
     refreshUndoState();
-  }, [library, hand, battlefield, graveyard, exile, lifeTotal, turn, mulliganStage, refreshUndoState]);
+  }, [library, hand, battlefield, graveyard, exile, command, lifeTotal, turn, mulliganStage, refreshUndoState]);
 
   const restoreSnapshot = useCallback(
     (snapshot: GameSnapshot) => {
@@ -100,11 +102,22 @@ export function usePlaytestHistory({
       setBattlefield(snapshot.battlefield);
       setGraveyard(snapshot.graveyard);
       setExile(snapshot.exile);
+      setCommand(snapshot.command);
       restoreLifeTotal(snapshot.lifeTotal);
       setTurn(snapshot.turn);
       restoreMulliganStage(snapshot.mulliganStage);
     },
-    [setLibrary, setHand, setBattlefield, setGraveyard, setExile, restoreLifeTotal, setTurn, restoreMulliganStage]
+    [
+      setLibrary,
+      setHand,
+      setBattlefield,
+      setGraveyard,
+      setExile,
+      setCommand,
+      restoreLifeTotal,
+      setTurn,
+      restoreMulliganStage
+    ]
   );
 
   const handleUndo = useCallback(() => {

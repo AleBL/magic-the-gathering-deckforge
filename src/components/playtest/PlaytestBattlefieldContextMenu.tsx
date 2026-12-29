@@ -13,6 +13,7 @@ export function PlaytestBattlefieldContextMenu({ playtestId }: { readonly playte
     handleRemoveCounter,
     handleToggleFaceDown,
     handleReturnToHand,
+    handleReturnToCommand,
     handleSendToGraveyard,
     handleSendToExile,
     battlefield
@@ -20,6 +21,7 @@ export function PlaytestBattlefieldContextMenu({ playtestId }: { readonly playte
 
   const entry = battlefield.find((card: PlaytestCard) => card.playtestId === playtestId);
   const isFaceDown = entry?.isFaceDown;
+  const isCommander = (entry?.baseCard ?? entry?.card)?.isCommander;
 
   return (
     <>
@@ -76,6 +78,18 @@ export function PlaytestBattlefieldContextMenu({ playtestId }: { readonly playte
       >
         {t('playtest.returnToHand')}
       </button>
+      {isCommander ? (
+        <button
+          type="button"
+          className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"
+          onClick={() => {
+            handleReturnToCommand(playtestId);
+            setContextMenu(null);
+          }}
+        >
+          {t('playtest.toCommandZone')}
+        </button>
+      ) : null}
       <button
         type="button"
         className="w-full text-left px-4 py-2 hover:bg-surface-2 text-sm text-fg font-medium transition-colors cursor-pointer"

@@ -4047,3 +4047,26 @@ h2 > .english-name {
     display: none;
   }
 }
+
+/* The command zone, beside the library. */
+.playtest-command {
+  @apply flex flex-col gap-2;
+}
+
+.playtest-command > button {
+  @apply cursor-pointer overflow-hidden rounded-xl border-2 border-gilt-line transition-transform hover:-translate-y-0.5 hover:border-gilt;
+}
+
+.playtest-command-label {
+  @apply absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-surface-1/92 py-1 text-xs font-semibold text-fg;
+}
+
+.playtest-command-empty {
+  @apply flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gilt-line/55 text-center text-xs font-semibold text-fg-muted;
+}
+
+@media (min-width: 1024px) {
+  .playtest-piles:has(.playtest-command) {
+    @apply grid w-48 auto-rows-min grid-cols-2 justify-items-center;
+  }
+}

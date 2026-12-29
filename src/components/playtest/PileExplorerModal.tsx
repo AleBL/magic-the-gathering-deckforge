@@ -31,7 +31,7 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
 
   const handleContextMenu = (e: React.MouseEvent, playtestId: string) => {
     e.preventDefault();
-    const menuHeight = 220;
+    const menuHeight = 256;
     let y = e.clientY;
     if (window.innerHeight - y < menuHeight) {
       y -= menuHeight;
@@ -190,6 +190,17 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
             >
               {t('playtest.moveToExile')}
             </button>
+            {cards.some((item) => item.playtestId === contextMenu.playtestId && item.card.isCommander) ? (
+              <button
+                className="w-full text-left px-4 py-2 hover:bg-surface-3 text-sm text-fg transition-colors"
+                onClick={() => {
+                  onMoveCard(contextMenu.playtestId, PlaytestZone.COMMAND);
+                  setContextMenu(null);
+                }}
+              >
+                {t('playtest.toCommandZone')}
+              </button>
+            ) : null}
           </div>
         )}
       </div>
