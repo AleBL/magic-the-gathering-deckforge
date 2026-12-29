@@ -640,6 +640,12 @@ gilt border, like a stamped label, not a pill.
 - **Fewer and more:** one plate, "− N +", minus always on the left (`.stepper`).
 - **Tools over a card:** a parchment plate with a gilt edge, never coloured coins (`.card-tools`).
 - **Radio, slider, toggle:** drawn by the app in sea green (`controls.css`).
+- **A button's name:** every `title` is drawn by the app (`ui/Tooltips`), after 350ms under the mouse and at once
+  under the keyboard's focus, with its shortcut as a keycap. The browser's own box never shows.
+- **A note that asks for something** (missing cards, an invalid deck) is a 36px button with an edge and 14px
+  of room at its sides, not underlined words.
+- **A count on a button:** a gilt disc 1.6 times its letter, the digits in its middle (`.filter-count`).
+- **The format's limit reached:** the count turns gilt and "+" steps back to 45%, still pressable.
 - **Primary:** vermilion with parchment-white text in both themes. One per screen; the deck's
   Edit button is the main example. Disabled, it stays vermilion at 55% opacity.
 - **Add (search results):** the card's width, 36px: a quiet page button (ink label, strong
@@ -659,7 +665,7 @@ gilt border, like a stamped label, not a pill.
   the stepper's plus out of the row.
 - **Wishlist:** always a bookmark, never a heart: a heart read as "like". In the grid, the card
   sheet, the checklist and the collection's wishlist tab.
-- **Hover / Press:** a colour step, a 0.98 press scale on every button. Not on a button
+- **Hover / Press:** a colour step, a press scale on every button (see Motion). Not on a button
   stretched over its row with `::after` (a deck entry's name): a transform makes it the
   `::after`'s containing block, so the press shrank the target and the tap opened nothing. No
   lift, tilt or glow.
@@ -743,6 +749,9 @@ board). The search and sort stay pinned on one row at the top of the dialog, on 
 over a gilt rule. A deck short of its format's size says how short ("36 of 60") here and in the
 contents.
 
+In the contents, a deck's picture takes 42% of an entry at least 132px tall. With the mouse, and always on the
+open deck, **Edit · Playtest · ⋯** stand on its lower corner, over less than a quarter of it.
+
 ### Section heading (signature)
 
 A deck section's name in rubric Cinzel capitals, a gilt hairline (55% opacity) running to the
@@ -819,8 +828,11 @@ figures, lining), announced as "2 active"; it replaces the sea-green dot.
   the editor's search pane) the colours are pips and the types fold into one **Type ▾** chip that names what it holds ("Type: Creature", "Types: 2"),
   takes the sea-green tint while any is set, and opens a two-column list of checks that stays
   open while several are ticked.
-- **Card size:** a segmented control (P M G GG) whose chosen option is one sea-green mark that
-  slides to the next choice (see Motion).
+- **Card size:** under its name, a segmented control of four cards (frame, picture, text box) that stand on
+  one line and grow from 16 to 32px, never letters: "P M G GG" read as a shirt's. The same in the
+  search, the collection and the deck's view options. The chosen one takes the sea-green mark (see Motion).
+- **Nothing found:** the title says what was searched ("No results found for “…”"), and with filters set
+  the one button searches without them. **Clear** counts every filter, colours and types included.
 - **No answer from Scryfall:** one line says why (too many searches, or no connection) and counts
   down to the next try, over the cards with that name in this device's decks and collection.
 - **Keyboard:** a skip link leads to the cards; the arrows walk them, Enter opens one, + and −
@@ -888,7 +900,10 @@ played or drawn answers it too. Once the game runs, the hand's line counts the *
 12px out of the fan, edged in gilt, and say so to a screen reader. The table does not tap lands by
 itself, so the count follows the reader's own tapping. The bottom bar: Next turn as a 44px primary; Draw, Shuffle, Untap all and Summon token joined
 into one group from `sm` (separate buttons on a phone); Mulligan and Restart quiet on the right.
-Draw, Shuffle and Next turn show their keys (D, S, T) as small keycaps from `sm`, never on touch.
+Draw, Shuffle, Untap all, Summon token and Next turn show their keys (D, S, U, F, T) as small keycaps
+from `sm` (U and F from `xl`), never on touch.
+A **commander** waits in the command zone, beside the library: a press casts it, and it comes back by its menu from the
+table, the graveyard or exile, or dropped there. The sideboard is never dealt.
 The game log is a page **by turn**, the latest first and marked "now": each entry in Alegreya 16px behind
 the icon of what it did, its time (24h) in the tooltip and in the copied log; a run of life changes is one entry ("Life 20 → 5 (−15)"), and a run that
 comes back to where it began leaves none. Life is a **life figure** (see Motion): gilt, crimson at
@@ -1047,10 +1062,10 @@ one. Each picture opens its card, shows its name under the pointer and, of two, 
 verdict, the missing cards and, from 1400px, what they cost) stand in the header under the name, so
 the cards begin higher; an opened note drops its list over the page, one at a time, closed by Escape
 or a press outside. From xl the three views (**List · Piles · Grid**) are a segmented control in the
-header; below, they are in More. Beside them only Playtest, Edit (the primary) and More, and Close
-as an icon. **More** is in pages, like the settings menu: View, Export, Print proxies, Version
-history, Life counter, Manage › (duplicate, new from it, cover, tags, compare), the contents page,
-and Delete last in the danger role; Manage opens its own page with a way back.
+header, by name while the row stays clear of the plate and by icon after that; below, they are in More. Beside
+them only Playtest, Edit (the primary) and More, and Close as an icon. **More** shows every action at once in
+named groups, Delete last in the danger role under a rule; the arrows walk it and it never leaves the window.
+The plate's figures are buttons: each opens its chapter of the analysis.
 
 **Export** is one window: the seven ways out on one side (Arena, list, link, image, .dec, .deck, .json),
 what leaves on the other, shown before it is copied or saved, and one button that names what it does and
@@ -1188,7 +1203,10 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
   its edge the same colour and a band with the run's sum in words (1.8s); a player who is out loses the art's
   colour under a sash (420ms). In the playtest the figure nudges 3px the way life went, and the run's sum ("−3", crimson; "+2",
   success green) stands beside it for 1.5s.
-- **Dropdown:** the list unrolls from its box (220ms).
+- **Dropdown:** the list unrolls from its box (220ms); a menu from its button (180ms).
+- **Saved:** the check beside the save state is drawn, not swapped in (320ms).
+- **Press:** a button gives under the finger (0.965, 60ms).
+- **Rarity:** the gem of the chosen rarity turns once (420ms).
 - **Split card:** it turns from upright to lying as its sheet opens (620ms).
 - **Sliding selection:** one mark slides to the new choice (200 to 220ms, `useSlidingMark`): the
   segmented controls, the content tabs, the zones and the collection's two shelves.
@@ -1245,7 +1263,7 @@ One curve (`--ease-out`), 200–400ms, transform and opacity (and a bar's height
 
 All of it stops with the OS's reduced motion and with the Visual effects switch
 (`html[data-visual-effects='off']`). Out of the world, and gone: the Material ripple, the
-playtest's confetti and floating particles (the embers of a deck's cover are the exception), the card tilt and white glare, the 0.96 press, the
+playtest's confetti and floating particles (the embers of a deck's cover are the exception), the card tilt and white glare, the
 rainbow foil.
 
 ### Brand mark

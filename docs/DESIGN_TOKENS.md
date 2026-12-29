@@ -362,6 +362,10 @@ noted, each off under `html[data-visual-effects='off']` and with reduced motion:
 | `.life-nudge-up` / `-down` / `.life-delta`           | Life nudges 3px; the run's sum shows for 1.5s                            |
 | `.segmented-mark` (`components.css`)                 | The selection slides (200ms)                                             |
 | `.deck-content-tab-mark` / `.zone-divider-mark`      | The same slide for tabs and zones (220ms, `useSlidingMark`)              |
+| `menuUnroll` (`.app-menu`, `.deck-menu`)             | A menu unrolls from its button (180ms)                                   |
+| `checkDraw` (`.check-drawn`)                         | The check beside "Saved" is drawn (320ms)                                |
+| `gemTurn` (`.rarity-gem`)                            | The gem of the chosen rarity turns once (420ms)                          |
+| `tip-in` (`.tip`)                                    | A button's name comes up from it (140ms)                                 |
 | `.validity-stamp`                                    | A deck turning legal: the check pressed on (380ms)                       |
 | `leafLift` / `leafLand` (`data-travel="leaf-*"`)     | A binder leaf lifts and lands on the rings (220ms + 220ms)               |
 | `::view-transition-group(card-sheet)`                | The clicked card grows into its sheet (300ms)                            |
