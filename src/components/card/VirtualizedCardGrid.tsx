@@ -1,6 +1,7 @@
 import { RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import CardItem from './CardItem';
+import { RibbonIcon } from '../icons';
 import { CardCollectionControls } from './CardCollectionControls';
 import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
@@ -177,7 +178,8 @@ export default function VirtualizedCardGrid({
                     <CardPrintCaption card={card} englishPrices={englishPrices.get(card.id) ?? null} showLanguage />
                     {noteOf ? (
                       <p className="collection-card-for" title={noteOf(card)}>
-                        {noteOf(card)}
+                        <RibbonIcon aria-hidden="true" />
+                        <span className="truncate">{noteOf(card)}</span>
                       </p>
                     ) : null}
                   </div>

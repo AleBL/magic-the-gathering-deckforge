@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildComparison, buildFilterTerms, countActiveFilters, hasActiveFilters } from '../searchQuery';
+import {
+  buildComparison,
+  buildFilterTerms,
+  countActiveFilters,
+  countAllFilters,
+  hasActiveFilters
+} from '../searchQuery';
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
 import { SearchFilters } from '../../types';
 import { KEYWORD_OPTIONS, ORACLE_TAG_OPTIONS } from '../../constants/searchOptions';
@@ -137,5 +143,13 @@ describe('the closed option lists', () => {
   it('has no duplicates', () => {
     expect(new Set(ORACLE_TAG_OPTIONS).size).toBe(ORACLE_TAG_OPTIONS.length);
     expect(new Set(KEYWORD_OPTIONS).size).toBe(KEYWORD_OPTIONS.length);
+  });
+});
+
+describe('countAllFilters', () => {
+  it('counts the colors and types beside the search, which the advanced count leaves out', () => {
+    const filters = withFilters({ colors: ['R'], types: ['Creature', 'Instant'], rarity: 'rare' });
+    expect(countAllFilters(filters)).toBe(countActiveFilters(filters) + 3);
+    expect(countAllFilters(EMPTY_SEARCH_FILTERS)).toBe(0);
   });
 });

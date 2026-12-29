@@ -70,7 +70,16 @@ export function usePlaytestCardMoves(zones: PlaytestZones, logAction: LogAction)
     [moveCard, logAction, t]
   );
 
+  const handleReturnToCommand = useCallback(
+    (playtestId: string, fromZone: PlaytestZone = PlaytestZone.BATTLEFIELD) => {
+      const moved = moveCard(playtestId, fromZone, PlaytestZone.COMMAND);
+      if (moved) logAction(t('playtest.returnedCommandLog', { name: playtestCardName(moved) }), { kind: 'undo' });
+    },
+    [moveCard, logAction, t]
+  );
+
   return {
+    handleReturnToCommand,
     handleSendToGraveyard,
     handleSendToExile,
     handleLibraryToGraveyard,

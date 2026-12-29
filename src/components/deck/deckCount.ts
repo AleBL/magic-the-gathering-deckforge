@@ -7,5 +7,5 @@ import { requiredDeckSize } from '../../utils/deckValidator';
 export function deckCount(deck: Deck, t: TFunction): string {
   const size = requiredDeckSize(deck.format);
   const main = deck.cards.filter((card) => (card.zone ?? DeckZone.MAIN) === DeckZone.MAIN).length;
-  return main < size ? t('deck.countOf', { count: main, size }) : String(deck.cards.length);
+  return main < size ? t('deck.countOf', { count: main, size }) : String(main);
 }

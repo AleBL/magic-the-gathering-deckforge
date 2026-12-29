@@ -742,3 +742,20 @@ html.dark .panel-header-sticky {
 .main-content:focus {
   outline: none;
 }
+
+/* The way to anything, beside the settings. */
+.header-actions {
+  @apply gap-2;
+}
+
+.header-goto {
+  @apply hidden h-10 cursor-pointer items-center gap-2 rounded-lg border border-on-chrome/25 bg-on-chrome/8 px-3 text-sm font-medium text-on-chrome transition-colors hover:bg-on-chrome/15 lg:inline-flex;
+}
+
+.header-goto kbd {
+  @apply ml-3 rounded border border-on-chrome/30 px-1.5 py-0.5 text-xs text-on-chrome-muted max-xl:hidden;
+}
+
+.page-menu-button {
+  @apply inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-on-chrome/25 bg-on-chrome/8 px-3 text-sm font-semibold text-on-chrome sm:hidden;
+}

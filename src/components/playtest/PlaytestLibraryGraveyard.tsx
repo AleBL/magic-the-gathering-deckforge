@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { BanIcon, SkullIcon } from '../icons';
 import cardBack from '../../assets/card-back.svg';
+import { PlaytestCommandZone } from './PlaytestCommandZone';
 import { usePlaytestContext } from './PlaytestContext';
 import { PlaytestDragData } from '../../types/Playtest';
 import { PLAYTEST_PILE_SIZE_CLASSES } from '../../constants';
@@ -27,6 +28,7 @@ export function PlaytestLibraryGraveyard() {
 
   return (
     <div className="playtest-piles flex flex-row lg:flex-col gap-3 items-center justify-center lg:justify-start p-3 border-[1.5px] border-dashed border-gilt-line/60 rounded-2xl w-full lg:w-28 xl:w-32 shrink-0 lg:min-h-0 lg:overflow-y-auto">
+      <PlaytestCommandZone />
       {/* Library Pile */}
       <div
         role="button"

@@ -282,8 +282,12 @@ html[data-visual-effects='off'] .deck-group-heading .section-count {
   }
 }
 
-.count-roll {
+/* No weight of its own: a count drawn as a badge keeps the box that centres its digits. */
+:where(.count-roll) {
   display: inline-block;
+}
+
+.count-roll {
   animation: countRoll 200ms var(--ease-out) backwards;
 }
 
@@ -1122,4 +1126,74 @@ html[data-visual-effects='off'] :is(.deck-ready p, .deck-ready-seal) {
 /* The seal on "Copied" in the export window. */
 html:not([data-visual-effects='off']) .export-action[data-copied] svg {
   animation: sealPress 320ms var(--ease-out);
+}
+
+/* A menu unrolls from the button that opened it. */
+.app-menu,
+.deck-menu {
+  animation: menuUnroll 180ms var(--ease-out) backwards;
+}
+
+@keyframes menuUnroll {
+  from {
+    opacity: 0;
+    clip-path: inset(0 -1.5rem 85% -1.5rem);
+  }
+  to {
+    clip-path: inset(-0.5rem -1.5rem -2rem -1.5rem);
+  }
+}
+
+/* The check that says "saved" is drawn, not swapped in. */
+.check-drawn path {
+  stroke-dasharray: 24;
+  animation: checkDraw 320ms var(--ease-out) backwards;
+}
+
+@keyframes checkDraw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+/* A button gives under the finger. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-visual-effects='off'])
+    :is(
+      .primary-button,
+      .secondary-button,
+      .icon-button,
+      .close-button,
+      .notice-action,
+      .stepper > button,
+      .deck-box-quick > button
+    ):active:not(:disabled) {
+    scale: 0.965;
+    transition: scale 60ms var(--ease-out);
+  }
+}
+
+/* The gem of a chosen rarity turns once. */
+[aria-checked='true'] > .rarity-gem {
+  animation: gemTurn 420ms var(--ease-out);
+}
+
+@keyframes gemTurn {
+  from {
+    rotate: -180deg;
+    scale: 0.6;
+  }
+}
+
+html[data-visual-effects='off'] :is(.app-menu, .deck-menu, .check-drawn path, .rarity-gem) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-menu,
+  .deck-menu,
+  .check-drawn path,
+  [aria-checked='true'] > .rarity-gem {
+    animation: none;
+  }
 }

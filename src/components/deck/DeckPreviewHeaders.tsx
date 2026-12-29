@@ -4,7 +4,7 @@ import { LuChevronLeft } from 'react-icons/lu';
 import { PencilIcon } from '../icons';
 import { useDeckStore } from '../../store/useDeckStore';
 import { Deck, DeckFormat } from '../../types/Deck';
-import { DeckFormatType, DeckZone } from '../../types/enums';
+import { DeckFormatType } from '../../types/enums';
 import { DECK_FORMAT_OPTIONS } from '../../constants/deckFormats';
 import { AutosaveIndicator } from './AutosaveIndicator';
 import { FinishEditingButton } from './FinishEditingButton';
@@ -13,9 +13,11 @@ import { coverStyle, resolveDeckCoverArt } from '../../utils/deckCover';
 import { DeckFacts, DeckFactsLine } from './DeckFacts';
 import { DeckHeaderArt } from './DeckHeaderArt';
 import { requiredDeckSize } from '../../utils/deckValidator';
+import { mainDeckOf } from '../../utils/sampleHand';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { ColorPips } from './ColorPips';
+import type { AnalysisChapter } from '../stats/analysisChapters';
 
 /**
  * The two deck-preview headers. They stay separate on purpose: beyond sitting in the same slot
@@ -32,6 +34,7 @@ interface SavedDeckHeaderProps {
   /** What is wrong with the deck and what is missing from the collection, beside the art. */
   notices?: ReactNode;
   onClose?: () => void;
+  onOpenChapter?: (chapter: AnalysisChapter) => void;
 }
 
 /**
@@ -40,16 +43,23 @@ interface SavedDeckHeaderProps {
  * cards all change in the editor behind the one Edit button. A pencil that opened a name/format
  * dialog sat beside that button, two ways to "edit" one deck.
  */
-export function SavedDeckHeader({ deck, isValid, compact = false, notices, onClose }: SavedDeckHeaderProps) {
+export function SavedDeckHeader({
+  deck,
+  isValid,
+  compact = false,
+  notices,
+  onClose,
+  onOpenChapter
+}: SavedDeckHeaderProps) {
   const { t } = useTranslation();
   const hasArt = !compact && Boolean(resolveDeckCoverArt(deck));
   const size = requiredDeckSize(deck.format);
-  const mainCount = deck.cards.filter((card) => (card.zone ?? DeckZone.MAIN) === DeckZone.MAIN).length;
+  const mainCount = mainDeckOf(deck.cards).length;
 
   return (
     <>
       {hasArt ? <DeckHeaderArt deck={deck} /> : null}
-      {!compact && deck.cards.length > 0 ? <DeckFacts cards={deck.cards} /> : null}
+      {!compact && deck.cards.length > 0 ? <DeckFacts cards={deck.cards} onOpenChapter={onOpenChapter} /> : null}
       <div className="deck-header-id">
         {onClose ? (
           <button type="button" className="deck-back max-lg:hidden!" onClick={onClose}>
@@ -66,7 +76,13 @@ export function SavedDeckHeader({ deck, isValid, compact = false, notices, onClo
           <span className="deck-header-count text-sm text-fg-muted">
             {mainCount < size
               ? t('deck.cardCountOf', { count: mainCount, size })
-              : t('deck.cardCount', { count: deck.cards.length })}
+              : t('deck.cardCount', { count: mainCount })}
+            {deck.cards.length > mainCount ? (
+              <span className="deck-header-extra">
+                {' '}
+                {t('deck.cardsBeside', { count: deck.cards.length - mainCount })}
+              </span>
+            ) : null}
             <DeckFactsLine cards={deck.cards} />
           </span>
         </div>
@@ -182,6 +198,7 @@ function DeckFormatPicker() {
 interface WorkingDeckHeaderProps {
   /** Set while a saved deck is open for editing; drives the "editing" wording. */
   isEditing: boolean;
+  /** The main deck's size; the zone tabs below count the rest. */
   cardCount: number;
   /** The open deck's name; the header shows it instead of a bare card count. */
   deckName?: string;

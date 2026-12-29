@@ -73,7 +73,7 @@ test('the image exported from the editor carries the chosen cover', async ({ app
   await appPage.getByRole('button', { name: 'Set cover' }).click();
   await chooseGoblinGuide(appPage);
 
-  await appPage.getByRole('button', { name: 'Page actions' }).click();
+  await appPage.getByRole('button', { name: 'Actions', exact: true }).click();
   await appPage.getByRole('button', { name: 'Export', exact: true }).click();
   await appPage.getByRole('tab', { name: 'Image' }).click();
   const [download] = await Promise.all([

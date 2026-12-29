@@ -22,14 +22,22 @@ interface DeckStatsProps {
   currentDeck: Card[];
   /** A saved deck's id; the match log only exists for saved decks. */
   deckId?: string;
+  /** The chapter to open at: a figure in the deck's header leads to its own. */
+  firstChapter?: AnalysisChapter;
   onApplySuggestedLands?: (landCounts: Record<string, number>) => void;
   renderFilteredCards?: (cards: Card[]) => React.ReactNode;
 }
 
-function DeckStats({ currentDeck, deckId, onApplySuggestedLands, renderFilteredCards }: DeckStatsProps) {
+function DeckStats({
+  currentDeck,
+  deckId,
+  firstChapter = 'doctor',
+  onApplySuggestedLands,
+  renderFilteredCards
+}: DeckStatsProps) {
   const { t } = useTranslation();
   const [activeFilter, setActiveFilter] = useState<StatFilter | null>(null);
-  const [chapter, setChapter] = useState<AnalysisChapter>('doctor');
+  const [chapter, setChapter] = useState<AnalysisChapter>(firstChapter);
   const colorLabels = useColorLabels();
 
   const filteredCards = useMemo(() => filterCardsByStat(currentDeck, activeFilter), [currentDeck, activeFilter]);

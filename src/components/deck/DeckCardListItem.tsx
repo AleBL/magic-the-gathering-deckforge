@@ -6,6 +6,7 @@ import { Card } from '../../types/Card';
 import { DeckFormat } from '../../types/Deck';
 import { getCardArtCropUrl } from '../../utils/deckGrouping';
 import { artView } from '../../utils/deckCover';
+import { copyLimit } from '../../utils/deckValidator';
 import { localizedCardName } from '../../utils/cardFaces';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
 import { cardFormatStatus, usesCommander } from '../../utils/deckValidator';
@@ -73,6 +74,8 @@ export const DeckCardListItem = memo(function DeckCardListItem({
   );
 
   const hasStepper = isRemovable && !isTokenZone;
+  const limit = copyLimit(card, activeFormat);
+  const isFull = count >= limit;
 
   return (
     <div
@@ -125,7 +128,11 @@ export const DeckCardListItem = memo(function DeckCardListItem({
             {hasStepper ? (
               // A miss between the two buttons lands on the count, and must not open the card.
               // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-              <span className="stepper deck-row-stepper" onClick={(e) => e.stopPropagation()}>
+              <span
+                className="stepper deck-row-stepper"
+                data-full={isFull || undefined}
+                onClick={(e) => e.stopPropagation()}
+              >
                 <button
                   type="button"
                   onClick={() => onRemoveFromDeck(card)}
@@ -140,7 +147,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
                 <button
                   type="button"
                   onClick={() => onAddToDeck(card)}
-                  title={t('cardDetails.addCopy')}
+                  title={isFull ? t('cardDetails.copyLimit', { count: limit }) : t('cardDetails.addCopy')}
                   aria-label={t('cardDetails.addCopyOf', { name: displayName })}
                 >
                   <LuPlus aria-hidden="true" />

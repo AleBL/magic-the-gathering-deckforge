@@ -58,7 +58,7 @@ test('an open modal does not overflow the narrowest phone', async ({ appPage }) 
 
   // Below `sm` the on-screen toolbars are replaced entirely by the navbar's page menu, so
   // this is the only route to the version history on a phone.
-  await appPage.getByRole('button', { name: 'Page actions' }).click();
+  await appPage.getByRole('button', { name: 'Actions', exact: true }).click();
   await appPage
     .getByRole('button', { name: /version history/i })
     .first()
@@ -257,8 +257,10 @@ test.describe('an open deck on a phone', () => {
     await seedDecks(appPage, ['Only Deck']);
     await appPage.reload();
     await appPage.getByRole('button', { name: 'My Decks' }).click();
-    const top = appPage.getByRole('button', { name: 'Page actions' });
-    await expect(top).toBeVisible();
+    // New and Import stand on the page, so the bar repeats neither.
+    const top = appPage.getByRole('button', { name: 'Actions', exact: true });
+    await expect(top).toBeHidden();
+    await expect(appPage.getByRole('button', { name: 'Import / Export' })).toBeVisible();
 
     await appPage.locator('.deck-box').first().click();
     await expect(top).toBeHidden();
@@ -275,7 +277,7 @@ test.describe('an open deck on a phone', () => {
 
     await appPage.keyboard.press('Escape');
     await appPage.locator('.deck-back-link').click();
-    await expect(top).toBeVisible();
+    await expect(appPage.getByRole('button', { name: 'Import / Export' })).toBeVisible();
   });
 });
 
@@ -345,7 +347,10 @@ test('the phone page menu shows the whole focus ring beside a large icon', async
   await appPage.setViewportSize({ width: 390, height: 844 });
   await appPage.goto('/');
   await appPage.getByRole('button', { name: 'My Decks' }).click();
-  await appPage.getByRole('button', { name: 'Page actions' }).click();
+  await seedDecks(appPage, ['Burn'], [stubCard()]);
+  await appPage.reload();
+  await appPage.getByRole('button', { name: /Burn/ }).first().click();
+  await appPage.locator('.deck-phone-actions').getByRole('button', { name: 'More' }).click();
   const action = appPage.getByRole('dialog').getByRole('group').getByRole('button', { disabled: false }).first();
   await expect(action).toBeVisible();
   await appPage.keyboard.press('Tab'); // a key press, so the focus shows its ring
@@ -437,15 +442,13 @@ test('the phone page menu offers a deck its actions only when there is one', asy
   await appPage.setViewportSize({ width: 390, height: 844 });
   await appPage.goto('/');
   await appPage.getByRole('button', { name: 'My Decks' }).click();
-  await appPage.getByRole('button', { name: 'Page actions' }).click();
+  await expect(appPage.getByRole('button', { name: 'Actions', exact: true })).toHaveCount(0);
   const menu = appPage.getByRole('dialog');
-  await expect(menu.getByRole('button', { name: 'Import deck from text' })).toBeVisible();
-  await expect(menu.getByRole('button', { name: 'Export', exact: true })).toHaveCount(0);
   await seedDecks(appPage, ['Burn'], [stubCard()]);
   await appPage.reload();
   await appPage.getByRole('button', { name: /Burn/ }).first().click();
   await appPage.getByRole('button', { name: 'Edit', exact: true }).first().click();
-  await appPage.getByRole('button', { name: 'Page actions' }).click();
+  await appPage.getByRole('button', { name: 'Actions', exact: true }).click();
   await expect(menu.getByRole('button', { name: 'Export', exact: true })).toBeVisible();
 });
 

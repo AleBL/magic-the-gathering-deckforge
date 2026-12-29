@@ -380,3 +380,9 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
     errors
   };
 }
+
+/** How many copies of a card a deck of this format takes; Infinity where nothing limits it. */
+export function copyLimit(card: Card, format?: string): number {
+  if (!format || format === DeckFormatType.FREEFORM || isBasicLand(card)) return Infinity;
+  return maxCopies(card, usesCommander(format) ? 1 : MAX_COPIES_PER_CARD);
+}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuMenu, LuPlus } from 'react-icons/lu';
+import { LuCheck, LuEllipsis, LuPlus } from 'react-icons/lu';
 import {
   CopyIcon,
   CopyPlusIcon,
@@ -233,6 +233,8 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
   // the search field, and the collection keeps its own toolbar; a second filters button
   // in the header only duplicated the first.
   if (activeTab !== 'deck') return null;
+  // The deck list has New and Import on the page: the menu only repeated them.
+  if (!selectedDeckSummary && !isEditing && !hasDeckCards) return null;
 
   return (
     <>
@@ -240,12 +242,12 @@ function MobilePageMenu({ activeTab }: MobilePageMenuProps) {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="sm:hidden flex items-center justify-center w-11 h-11 rounded-lg text-on-chrome hover:bg-on-chrome/10 active:scale-[0.98] transition-colors duration-150 cursor-pointer"
-          aria-label={t('common.pageMenu')}
+          className="page-menu-button sm:hidden"
           aria-haspopup="dialog"
           aria-expanded={isOpen}
         >
-          <LuMenu className="text-base" />
+          <LuEllipsis aria-hidden="true" />
+          {t('common.pageMenuShort')}
         </button>
       )}
 

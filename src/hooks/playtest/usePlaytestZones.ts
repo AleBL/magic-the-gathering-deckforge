@@ -9,6 +9,7 @@ export function usePlaytestZones() {
   const [battlefield, setBattlefield] = useState<PlaytestCard[]>([]);
   const [graveyard, setGraveyard] = useState<PlaytestCard[]>([]);
   const [exile, setExile] = useState<PlaytestCard[]>([]);
+  const [command, setCommand] = useState<PlaytestCard[]>([]);
 
   // The zones as last rendered. A move can wait a frame for its slide (utils/travel.ts), and a
   // second press in that frame would find the card where it no longer is and copy it.
@@ -18,7 +19,8 @@ export function usePlaytestZones() {
     [PlaytestZone.HAND]: hand,
     [PlaytestZone.BATTLEFIELD]: battlefield,
     [PlaytestZone.GRAVEYARD]: graveyard,
-    [PlaytestZone.EXILE]: exile
+    [PlaytestZone.EXILE]: exile,
+    [PlaytestZone.COMMAND]: command
   };
 
   // Single source of truth for moving one card between zones. Every named handler
@@ -35,7 +37,8 @@ export function usePlaytestZones() {
         [PlaytestZone.HAND]: setHand,
         [PlaytestZone.BATTLEFIELD]: setBattlefield,
         [PlaytestZone.GRAVEYARD]: setGraveyard,
-        [PlaytestZone.EXILE]: setExile
+        [PlaytestZone.EXILE]: setExile,
+        [PlaytestZone.COMMAND]: setCommand
       };
 
       const found = zones.current[from].find((item) => item.playtestId === playtestId);
@@ -59,6 +62,7 @@ export function usePlaytestZones() {
     setBattlefield([]);
     setGraveyard([]);
     setExile([]);
+    setCommand(deal.command);
   }, []);
 
   return {
@@ -72,6 +76,8 @@ export function usePlaytestZones() {
     setGraveyard,
     exile,
     setExile,
+    command,
+    setCommand,
     moveCard,
     resetZones
   };

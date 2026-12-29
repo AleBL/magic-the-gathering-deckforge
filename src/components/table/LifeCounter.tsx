@@ -61,7 +61,6 @@ const HELD_STEP = 5;
  * round sign is what shows; the whole half takes the tap.
  */
 function LifeHalf({ sign, label, onStep }: { sign: 1 | -1; label: string; onStep: (delta: number) => void }) {
-  const { t } = useTranslation();
   const longPress = useLongPress(() => onStep(sign * HELD_STEP));
   const Icon = sign < 0 ? LuMinus : LuPlus;
   return (
@@ -73,7 +72,6 @@ function LifeHalf({ sign, label, onStep }: { sign: 1 | -1; label: string; onStep
         onStep(sign);
       }}
       aria-label={label}
-      title={t('lifeCounter.holdHint')}
       className={`life-half group/half absolute inset-y-0 flex w-1/2 items-center justify-center ${
         sign < 0 ? 'left-0 pr-[18%]' : 'right-0 pl-[18%]'
       }`}
@@ -249,7 +247,10 @@ function PlayerPanel({
           label={t('lifeCounter.loseLife', { name: player.name })}
           onStep={(delta) => onChange(adjust(game, player.id, 'life', delta))}
         />
-        <LifeFigure life={player.life} className="life-total pointer-events-none relative z-10 select-none" />
+        <div className="life-middle pointer-events-none relative z-10 select-none">
+          <LifeFigure life={player.life} className="life-total" />
+          <span className="life-hold">{t('lifeCounter.hold', { count: HELD_STEP })}</span>
+        </div>
         <LifeHalf
           sign={1}
           label={t('lifeCounter.gainLife', { name: player.name })}

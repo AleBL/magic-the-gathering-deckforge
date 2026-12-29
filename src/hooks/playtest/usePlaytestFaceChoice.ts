@@ -11,14 +11,15 @@ import { PlaytestZones } from './usePlaytestZones';
 /** Playing a card from hand, including the face prompt a double-faced card has to answer first. */
 export function usePlaytestFaceChoice(zones: PlaytestZones, logAction: LogAction) {
   const { t } = useTranslation();
-  const { hand, setHand, setBattlefield, moveCard } = zones;
+  const { hand, command, setHand, setCommand, setBattlefield, moveCard } = zones;
   const [pendingFaceChoice, setPendingFaceChoice] = useState<PlaytestCard | null>(null);
 
   const handlePlayCard = useCallback(
     (playtestId: string) => {
       // Genuinely double-faced cards (transform/MDFC) must declare which face
       // is being played — hold the card in hand and ask first.
-      const inHand = hand.find((item) => item.playtestId === playtestId);
+      const inHand = [...hand, ...command].find((item) => item.playtestId === playtestId);
+      const from = command.includes(inHand!) ? PlaytestZone.COMMAND : PlaytestZone.HAND;
       if (inHand && isDoubleFaced(inHand.card)) {
         setPendingFaceChoice(inHand);
         return;
@@ -29,10 +30,10 @@ export function usePlaytestFaceChoice(zones: PlaytestZones, logAction: LogAction
         if (cast) logAction(t('playtest.castSpellLog', { name: playtestCardName(cast) }), { kind: 'cast' });
         return;
       }
-      const moved = moveCard(playtestId, PlaytestZone.HAND, PlaytestZone.BATTLEFIELD);
+      const moved = moveCard(playtestId, from, PlaytestZone.BATTLEFIELD);
       if (moved) logAction(t('playtest.playedCardLog', { name: playtestCardName(moved) }), { kind: 'play' });
     },
-    [hand, moveCard, logAction, t]
+    [hand, command, moveCard, logAction, t]
   );
 
   const handleChooseFace = useCallback(
@@ -42,7 +43,7 @@ export function usePlaytestFaceChoice(zones: PlaytestZones, logAction: LogAction
       setPendingFaceChoice(null);
 
       // The card may have left the hand meanwhile (e.g. undo); bail out safely.
-      const stillInHand = hand.some((item) => item.playtestId === pending.playtestId);
+      const stillInHand = [...hand, ...command].some((item) => item.playtestId === pending.playtestId);
       if (!stillInHand) return;
 
       const playedCard = cardWithFace(pending.card, faceIndex);
@@ -58,11 +59,13 @@ export function usePlaytestFaceChoice(zones: PlaytestZones, logAction: LogAction
         { ...pending, card: playedCard, baseCard: pending.card },
         PlaytestZone.BATTLEFIELD
       );
-      setHand((previousHand) => previousHand.filter((item) => item.playtestId !== pending.playtestId));
+      const without = (zone: PlaytestCard[]) => zone.filter((item) => item.playtestId !== pending.playtestId);
+      setHand(without);
+      setCommand(without);
       setBattlefield((previousBattlefield) => [...previousBattlefield, entering]);
       logAction(t('playtest.playedCardLog', { name: localizedCardName(playedCard) }), { kind: 'play' });
     },
-    [pendingFaceChoice, hand, setHand, setBattlefield, moveCard, logAction, t]
+    [pendingFaceChoice, hand, command, setHand, setCommand, setBattlefield, moveCard, logAction, t]
   );
 
   const handleCancelFaceChoice = useCallback(() => {

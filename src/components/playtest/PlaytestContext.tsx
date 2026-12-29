@@ -91,17 +91,25 @@ export function PlaytestProvider({ children, deckCards, deckFormat, matArt, isOp
   };
 
   const { handlePlayCard, handleDrawCard, handleReturnToHand, handleSendToGraveyard, handleSendToExile } = baseState;
-  const { handleMulligan, handleUntapAll } = baseState;
+  const { handleMulligan, handleUntapAll, handleReturnToCommand } = baseState;
   // Kept between renders: the cards on the table are memoized on these.
   const travellingMoves = useMemo(
     () => ({
       handlePlayCard: travel(handlePlayCard),
       handleDrawCard: travelDraw(handleDrawCard),
       handleReturnToHand: travel(handleReturnToHand),
+      handleReturnToCommand: travel(handleReturnToCommand),
       handleSendToGraveyard: travelAway('graveyard', handleSendToGraveyard),
       handleSendToExile: travelAway('exile', handleSendToExile)
     }),
-    [handlePlayCard, handleDrawCard, handleReturnToHand, handleSendToGraveyard, handleSendToExile]
+    [
+      handlePlayCard,
+      handleDrawCard,
+      handleReturnToHand,
+      handleReturnToCommand,
+      handleSendToGraveyard,
+      handleSendToExile
+    ]
   );
 
   const value: ExtendedPlaytestState = {

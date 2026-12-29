@@ -442,7 +442,7 @@ function CollectionManager() {
                 {/* Card size only means anything where cards are drawn at a chosen size. */}
                 {viewMode === 'grid' ? (
                   <div className="hidden sm:order-4 sm:block">
-                    <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
+                    <CardSizeSelector hasLabel selectedSize={cardSize} onSizeChange={setCardSize} />
                   </div>
                 ) : null}
                 <div className="sm:order-5 sm:ml-auto">

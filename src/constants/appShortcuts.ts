@@ -24,6 +24,8 @@ export const PLAYTEST_SHORTCUTS: readonly AppShortcut[] = [
   { keys: ['D'], labelKey: 'playtest.drawCard' },
   { keys: ['S'], labelKey: 'playtest.shuffle' },
   { keys: ['T'], labelKey: 'playtest.nextTurn' },
+  { keys: ['U'], labelKey: 'playtest.untapAll' },
+  { keys: ['F'], labelKey: 'tokens.summonToken' },
   { keys: ['Ctrl', 'Z'], labelKey: 'playtest.undo' },
   { keys: ['Ctrl', 'Y'], labelKey: 'playtest.redo' }
 ];

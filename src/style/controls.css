@@ -53,6 +53,10 @@
   }
 }
 
+.modal-sheet-panel .close-button {
+  margin-block: 0;
+}
+
 /* ── Fewer, the count, more ── */
 .stepper.stepper {
   --step: 2rem;
@@ -271,4 +275,158 @@ button:is(.border-line, .border-line-strong) {
   .stepper.deck-row-stepper > span {
     @apply min-w-6 px-0.5;
   }
+}
+
+/* Every name of a control, drawn by the app (ui/Tooltips). */
+.tip {
+  @apply pointer-events-none fixed inset-auto m-0 w-max max-w-72 overflow-visible rounded-md border border-gilt-line bg-surface-3 px-2.5 py-1.5 text-sm leading-snug font-medium text-fg shadow-lg;
+}
+
+.tip::after {
+  @apply absolute size-2 rotate-45 border-gilt-line bg-surface-3;
+  content: '';
+  left: calc(var(--tip-at, 50%) - 4px);
+  bottom: -5px;
+  border-width: 0 1px 1px 0;
+}
+
+.tip[data-below='true']::after {
+  top: -5px;
+  bottom: auto;
+  border-width: 1px 0 0 1px;
+}
+
+.tip kbd {
+  @apply ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded border border-line-strong bg-surface-1 px-1 text-xs;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-visual-effects='off']) .tip {
+    animation: tip-in 140ms var(--ease-out);
+  }
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scaleY(0.9);
+  }
+}
+
+/* Card sizes, drawn as the cards they give: they stand on one line and grow. */
+.card-size-mark {
+  @apply block shrink-0 self-end;
+  height: var(--card-h);
+  aspect-ratio: 5 / 7;
+  fill: color-mix(in srgb, currentColor 50%, transparent);
+}
+
+.card-size-mark > rect {
+  fill: var(--color-surface-1);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.card-size-mark > .card-size-art {
+  fill: var(--color-gilt);
+}
+
+.card-size-mark[data-size='small'] {
+  --card-h: 1rem;
+}
+
+.card-size-mark[data-size='medium'] {
+  --card-h: 1.25rem;
+}
+
+.card-size-mark[data-size='large'] {
+  --card-h: 1.625rem;
+}
+
+.card-size-mark[data-size='xlarge'] {
+  --card-h: 2rem;
+}
+
+/* The search field's own way to empty it, and the line under it on a phone. */
+.field-clear {
+  @apply absolute inset-y-0 right-1 my-auto flex size-9 cursor-pointer items-center justify-center rounded-md text-fg-muted hover:bg-surface-2 hover:text-fg max-sm:right-0 max-sm:size-11;
+}
+
+.search-result-phone .search-result-line {
+  @apply flex w-full items-center justify-between gap-2;
+}
+
+/* The deck's More menu, two columns under their names. */
+.deck-menu {
+  @apply absolute top-full right-0 z-50 mt-2 rounded-xl border border-gilt-line bg-surface-1 p-3 shadow-xl;
+  width: min(34rem, calc(100vw - 2rem));
+}
+
+.deck-menu-groups {
+  @apply grid grid-cols-2 gap-x-3 gap-y-3;
+}
+
+.deck-menu-groups > :first-child {
+  grid-row: span 2;
+}
+
+.deck-menu h4 {
+  @apply px-2 pb-1 text-sm font-semibold text-accent;
+}
+
+.deck-menu-item {
+  @apply flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-md px-2 text-left text-sm font-medium text-fg hover:bg-surface-2 focus-visible:bg-surface-2;
+}
+
+.deck-menu-item > svg {
+  @apply shrink-0 text-base text-gilt;
+}
+
+.deck-menu-danger {
+  @apply mt-2 border-t border-line pt-2;
+}
+
+.deck-menu-danger .deck-menu-item,
+.deck-menu-danger .deck-menu-item > svg {
+  @apply text-danger;
+}
+
+.deck-menu-danger .deck-menu-item:is(:hover, :focus-visible) {
+  @apply bg-danger-soft;
+}
+
+[data-open-deck] .deck-menu {
+  right: auto;
+  left: 0;
+}
+
+/* Pinned as the cards scroll, the actions stand at the right edge: the menu hangs from there. */
+[data-stuck] .deck-menu {
+  right: 0;
+  left: auto;
+}
+
+/* What the deck lacks: a button that says so. */
+.notice-action {
+  @apply inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-control bg-surface-1 px-3.5 text-sm font-semibold text-fg transition-colors hover:border-gilt hover:bg-surface-2 max-sm:min-h-11;
+}
+
+.notice-dismiss {
+  @apply flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-fg-muted hover:bg-surface-2 hover:text-fg;
+}
+
+@media (max-width: 639px) {
+  .notice-dismiss {
+    display: none;
+  }
+}
+
+/* The format's limit reached: the count says so, and "+" steps back. */
+.stepper[data-full] > span {
+  @apply text-gilt;
+}
+
+.stepper[data-full] > button:last-child:not(:hover) {
+  opacity: 0.45;
 }

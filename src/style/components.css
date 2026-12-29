@@ -809,7 +809,7 @@ body {
 
 /* How many filters are set, on the advanced filters button: a count, so in gilt. */
 .filter-count {
-  @apply inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-gilt-fill px-1.5 text-[length:calc(0.875rem*var(--text-k))] font-semibold leading-none text-on-gilt;
+  @apply inline-flex h-[1.625em] min-w-[1.625em] items-center justify-center rounded-full bg-gilt-fill px-[0.45em] text-[length:calc(1rem*var(--text-k))] font-semibold leading-none text-on-gilt;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -1004,6 +1004,11 @@ body {
 
 .deck-notices .validation-badge-header {
   justify-content: flex-start;
+  @apply min-h-9 w-auto max-w-full gap-2 rounded-lg border border-control bg-surface-1 px-3.5 py-0 text-sm hover:border-gilt max-sm:min-h-11;
+}
+
+.deck-notices .validation-badge-header .font-medium {
+  font-style: normal;
 }
 
 /* In the editor both notes and the deck's figures keep to one line each where they fit and wrap
@@ -1042,18 +1047,14 @@ body {
   }
 }
 
-/* A phone keeps both notes on one line, in few words, and an open one takes the whole width. */
+/* On a phone each note takes its own line, in few words. */
 @media (max-width: 639px) {
   .deck-notices {
-    @apply mb-1 flex-nowrap justify-between gap-x-3 gap-y-0 border-b border-line;
-  }
-
-  .deck-notices:has([aria-expanded='true']) {
-    @apply flex-wrap;
+    @apply mb-1 flex-wrap justify-between gap-x-3 gap-y-0 border-b border-line;
   }
 
   .deck-notices > :not(:has([aria-expanded='true'])) {
-    flex: 0 1 auto;
+    flex: 1 1 100%;
   }
 
   .deck-preview-section .deck-notices :is(.alert-banner, .deck-collection-summary) {
@@ -1314,6 +1315,10 @@ body {
 
   .analysis-chapter-select > select {
     flex-basis: 9.5rem;
+
+    @media (max-width: 639px) {
+      flex: 1 1 100%;
+    }
   }
 }
 
@@ -3024,7 +3029,6 @@ html[data-visual-effects='off'] .life-starts {
   .primary-button,
   .ghost-button,
   .modal-close-btn,
-  .profile-toggle,
   .deck-list-pinned :is(input, select, button),
   .collection-list-stepper button,
   .search-add-target-deck,
@@ -4045,5 +4049,54 @@ h2 > .english-name {
 @media (max-width: 639px) {
   html:is([data-text='xl'], [data-text='2xl']) .deck-content-tab > svg {
     display: none;
+  }
+}
+
+/* A card without a price keeps its row as tall as the priced ones beside it: a strut in their letter. */
+.card-print-caption-price[data-none]::before {
+  @apply text-sm;
+  content: '\200b';
+  font-family: var(--font-display);
+}
+
+/* A wished card says what for in one line, so the controls under a row of cards line up. */
+.collection-card-for {
+  @apply flex min-w-0 items-center gap-1.5 text-fg-secondary;
+}
+
+.collection-card-for > svg {
+  @apply shrink-0 text-gilt;
+}
+
+/* Holding moves five. */
+.life-hold {
+  /* The figure's box runs a quarter of its height below the digits. */
+  @apply absolute left-1/2 top-[calc(74%+0.5rem)] -translate-x-1/2 whitespace-nowrap text-sm text-fg-secondary;
+}
+
+.life-grid[data-many] .life-hold {
+  display: none;
+}
+
+/* The command zone, beside the library. */
+.playtest-command {
+  @apply flex flex-col gap-2;
+}
+
+.playtest-command > button {
+  @apply cursor-pointer overflow-hidden rounded-xl border-2 border-gilt-line transition-transform hover:-translate-y-0.5 hover:border-gilt;
+}
+
+.playtest-command-label {
+  @apply absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-surface-1/92 py-1 text-xs font-semibold text-fg;
+}
+
+.playtest-command-empty {
+  @apply flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gilt-line/55 text-center text-xs font-semibold text-fg-muted;
+}
+
+@media (min-width: 1024px) {
+  .playtest-piles:has(.playtest-command) {
+    @apply grid w-48 auto-rows-min grid-cols-2 justify-items-center;
   }
 }

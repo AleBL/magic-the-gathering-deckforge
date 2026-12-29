@@ -4,7 +4,7 @@ import i18n from '../../plugins/i18n';
 import { usePlaytestSimulator } from '../usePlaytestSimulator';
 import { makeCard } from '../../test/factories';
 import { Card } from '../../types/Card';
-import { PlaytestZone } from '../../types/enums';
+import { DeckZone, PlaytestZone } from '../../types/enums';
 
 const deckOf = (n: number): Card[] =>
   Array.from({ length: n }, (_, i) => makeCard({ id: `deck-${i}`, name: `Card ${i}` }));
@@ -40,6 +40,35 @@ describe('usePlaytestSimulator', () => {
     expect(result.current.library).toHaveLength(2);
     expect(result.current.hand).toHaveLength(8);
     expect(result.current.hand.some((c) => c.playtestId === topCardId)).toBe(true);
+  });
+
+  it('keeps the commander outside the library and the sideboard out of the game', () => {
+    const commander = makeCard({ id: 'boss', name: 'Boss', isCommander: true });
+    const side = makeCard({ id: 'side', name: 'Side', zone: DeckZone.SIDEBOARD });
+    const { result } = renderHook(() => usePlaytestSimulator([...deckOf(10), commander, side]));
+    act(() => result.current.startSimulation());
+
+    expect(result.current.command.map((item) => item.card.name)).toEqual(['Boss']);
+    expect(result.current.hand.length + result.current.library.length).toBe(10);
+  });
+
+  it('casts the commander, takes it back from the graveyard and undoes it', () => {
+    const commander = makeCard({ id: 'boss', name: 'Boss', isCommander: true });
+    const { result } = renderHook(() => usePlaytestSimulator([...deckOf(10), commander]));
+    act(() => result.current.startSimulation());
+    act(() => result.current.handleKeepHand());
+    const id = result.current.command[0].playtestId;
+
+    act(() => result.current.handlePlayCard(id));
+    expect(result.current.command).toHaveLength(0);
+    expect(result.current.battlefield.map((item) => item.playtestId)).toEqual([id]);
+
+    act(() => void result.current.moveCard(id, PlaytestZone.BATTLEFIELD, PlaytestZone.GRAVEYARD));
+    act(() => void result.current.moveCard(id, PlaytestZone.GRAVEYARD, PlaytestZone.COMMAND));
+    expect(result.current.command.map((item) => item.playtestId)).toEqual([id]);
+
+    act(() => result.current.handleUndo());
+    expect(result.current.command).toHaveLength(0);
   });
 
   it('shuffling reorders the library without losing or duplicating a card', () => {

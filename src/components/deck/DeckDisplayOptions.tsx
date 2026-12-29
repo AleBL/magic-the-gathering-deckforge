@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { LuChevronDown } from 'react-icons/lu';
 import { GridIcon, GrimoireIcon, ListIcon, SlidersIcon } from '../icons';
 import { CardSize } from '../../types';
+import CardSizeSelector from '../card/CardSizeSelector';
 import { GroupCriteria, SortCriteria } from '../../types/enums';
 import { ViewMode } from '../../hooks/useDeckPreviewState';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -176,27 +177,7 @@ export function DeckDisplayOptions({
                 {viewMode !== 'list' && onCardSizeChange ? (
                   <div className="space-y-2">
                     <span className="display-settings-section-label">{t('search.cardSize')}</span>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {(
-                        [
-                          { key: 'small', label: t('search.smallInitial') },
-                          { key: 'medium', label: t('search.mediumInitial') },
-                          { key: 'large', label: t('search.largeInitial') },
-                          { key: 'xlarge', label: t('search.xlargeInitial') }
-                        ] as const
-                      ).map(({ key, label }) => (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => onCardSizeChange(key)}
-                          aria-pressed={cardSize === key}
-                          className={`option-toggle-btn-compact ${cardSize === key ? 'option-toggle-btn-compact-active' : ''}`}
-                          title={t(`search.${key}`)}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
+                    <CardSizeSelector selectedSize={cardSize} onSizeChange={onCardSizeChange} />
                   </div>
                 ) : null}
 

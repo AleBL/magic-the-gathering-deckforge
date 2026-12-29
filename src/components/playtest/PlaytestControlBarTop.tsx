@@ -162,6 +162,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={() => setScrySurveilPrompt({ type: 'scry' })}
+              title={t('playtest.scryHint')}
               className="min-h-[44px] sm:min-h-0 sm:h-9 min-w-[44px] px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer bg-surface-1 border-line-strong text-fg hover:bg-surface-2"
             >
               <OrbIcon className="text-sm shrink-0 text-gilt" />
@@ -170,6 +171,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={() => setScrySurveilPrompt({ type: 'surveil' })}
+              title={t('playtest.surveilHint')}
               className="min-h-[44px] sm:min-h-0 sm:h-9 min-w-[44px] px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer bg-surface-1 border-line-strong text-fg hover:bg-surface-2"
             >
               <EyeIcon className="text-sm shrink-0 text-gilt" />

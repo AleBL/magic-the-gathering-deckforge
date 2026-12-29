@@ -6,6 +6,7 @@ import { GrimoireIcon, SearchIcon, ShelfIcon } from '../icons';
 import { AppTab } from '../../types';
 import Header from './Header';
 import ToastStack from '../ui/Toast';
+import { Tooltips } from '../ui/Tooltips';
 import CustomDialog from '../ui/CustomDialog';
 import CommandPalette from '../ui/CommandPalette';
 import AppShortcutsOverlay from '../ui/AppShortcutsOverlay';
@@ -76,6 +77,7 @@ export default function RootLayout({
         isOnline={isOnline}
         isDarkMode={isDarkMode}
         setIsDarkMode={setIsDarkMode}
+        onOpenCommands={() => setIsCommandOpen(true)}
       />
 
       <main id="main-content" tabIndex={-1} className="main-content">
@@ -115,6 +117,7 @@ export default function RootLayout({
         </button>
       </nav>
 
+      <Tooltips />
       <ToastStack toasts={toasts} onDismiss={onDismissToast} />
       <CustomDialog
         isOpen={dialogState.isOpen}

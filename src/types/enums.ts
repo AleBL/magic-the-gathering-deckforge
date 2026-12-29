@@ -71,7 +71,8 @@ export const PlaytestZone = {
   HAND: 'hand',
   BATTLEFIELD: 'battlefield',
   GRAVEYARD: 'graveyard',
-  EXILE: 'exile'
+  EXILE: 'exile',
+  COMMAND: 'command'
 } as const;
 
 export type PlaytestZone = (typeof PlaytestZone)[keyof typeof PlaytestZone];

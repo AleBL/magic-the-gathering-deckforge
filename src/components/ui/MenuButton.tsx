@@ -1,5 +1,6 @@
 import { KeyboardEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import { LuChevronDown } from 'react-icons/lu';
+import { keepOnScreen } from '../../utils/keepOnScreen';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 export interface MenuButtonItem {
@@ -14,6 +15,8 @@ export interface MenuButtonItem {
 
 interface MenuButtonProps {
   label: string;
+  /** Fewer words on the button than its accessible name, which must contain them. */
+  shownLabel?: string;
   icon?: ReactNode;
   items: MenuButtonItem[];
   /** The trigger's own classes, so it matches the toolbar it sits in. */
@@ -33,6 +36,7 @@ interface MenuButtonProps {
  */
 export function MenuButton({
   label,
+  shownLabel = label,
   icon,
   items,
   buttonClassName,
@@ -52,7 +56,9 @@ export function MenuButton({
 
   useEffect(() => {
     if (!open) return undefined;
-    menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
+    const menu = menuRef.current;
+    menu?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
+    if (menu) keepOnScreen(menu);
     const onPointerDown = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
@@ -83,7 +89,7 @@ export function MenuButton({
         className={buttonClassName}
       >
         {icon}
-        <span className={labelClassName}>{label}</span>
+        <span className={labelClassName}>{shownLabel}</span>
         {chevron ? <LuChevronDown className="text-xs shrink-0" aria-hidden="true" /> : null}
       </button>
       {open ? (
@@ -93,7 +99,7 @@ export function MenuButton({
           aria-label={label}
           tabIndex={-1}
           onKeyDown={moveFocus}
-          className="absolute right-0 z-[var(--z-dropdown)] mt-1 min-w-52 rounded-xl border border-line bg-surface-1 p-1 shadow-lg"
+          className="app-menu absolute right-0 z-[var(--z-dropdown)] mt-1 min-w-52 rounded-xl border border-line bg-surface-1 p-1 shadow-lg"
         >
           {items.map((item) => (
             <button

@@ -33,7 +33,7 @@ test.describe('the search page on a wide window', () => {
     const card = await appPage.locator(CARD_SELECTOR).first().boundingBox();
     expect(card!.x).toBeGreaterThan(filters!.x + filters!.width);
     // The column scrolls inside the page, so its foot is always at hand.
-    await expect(appPage.getByRole('button', { name: 'Clear filters' })).toBeInViewport();
+    await expect(appPage.getByRole('button', { name: /^Clear .*filters?$/i })).toBeInViewport();
   });
 
   test('names the open deck once, on one line above the results', async ({ appPage }) => {
