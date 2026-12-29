@@ -12,9 +12,10 @@ interface HeaderProps {
   isOnline: boolean;
   isDarkMode: boolean;
   setIsDarkMode: (val: boolean) => void;
+  onOpenCommands: () => void;
 }
 
-function Header({ activeTab, setActiveTab, isOnline, isDarkMode, setIsDarkMode }: HeaderProps) {
+function Header({ activeTab, setActiveTab, isOnline, isDarkMode, setIsDarkMode, onOpenCommands }: HeaderProps) {
   const { t } = useTranslation();
 
   return (
@@ -58,6 +59,11 @@ function Header({ activeTab, setActiveTab, isOnline, isDarkMode, setIsDarkMode }
         </nav>
         <div className="header-actions">
           {isOnline ? null : <OfflineIndicator />}
+          <button type="button" className="header-goto" onClick={onOpenCommands} title={t('commandPalette.openHint')}>
+            <SearchIcon aria-hidden="true" />
+            <span>{t('commandPalette.open')}</span>
+            <kbd aria-hidden="true">Ctrl K</kbd>
+          </button>
           <MobilePageMenu activeTab={activeTab} />
           <ProfileMenu isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
         </div>

@@ -77,6 +77,7 @@ export default function RootLayout({
         isOnline={isOnline}
         isDarkMode={isDarkMode}
         setIsDarkMode={setIsDarkMode}
+        onOpenCommands={() => setIsCommandOpen(true)}
       />
 
       <main id="main-content" tabIndex={-1} className="main-content">
