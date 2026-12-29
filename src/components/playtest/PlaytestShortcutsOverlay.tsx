@@ -41,7 +41,7 @@ export function PlaytestShortcutsOverlay() {
             type="button"
             onClick={() => setIsShortcutsOpen(false)}
             aria-label={t('common.close')}
-            className="text-fg-secondary hover:text-fg p-1.5 rounded-lg hover:bg-surface-2 transition cursor-pointer"
+            className="close-button"
           >
             <LuX />
           </button>

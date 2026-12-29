@@ -57,7 +57,7 @@ function DeckTextImportModal({
             <ImportIcon aria-hidden="true" />
             {t('deck.importTextListTitle')}
           </h3>
-          <button type="button" onClick={onClose} aria-label={t('common.close')} className="modal-close-btn">
+          <button type="button" onClick={onClose} aria-label={t('common.close')} className="close-button">
             <LuX />
           </button>
         </div>

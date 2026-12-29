@@ -47,12 +47,7 @@ function readStoredGame(): TableGame | null {
 
 function StepButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className="flex h-9 w-9 items-center justify-center rounded-md border border-line-strong bg-surface-1 text-fg-secondary hover:bg-surface-2 active:scale-[0.97] transition-colors"
-    >
+    <button type="button" onClick={onClick} aria-label={label}>
       {children}
     </button>
   );
@@ -273,14 +268,14 @@ function PlayerPanel({
       </button>
       <div className="life-counters flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         {(['poison', 'energy'] as const).map((counter) => (
-          <div key={counter} className="flex items-center gap-1.5">
+          <div key={counter} className="stepper stepper-wide">
             <StepButton
               label={t(`lifeCounter.remove.${counter}`, { name: player.name })}
               onClick={() => onChange(adjust(game, player.id, counter, -1))}
             >
               <LuMinus aria-hidden="true" />
             </StepButton>
-            <span className="min-w-14 text-center text-fg-secondary">
+            <span>
               {t(`lifeCounter.${counter}`)} {player[counter]}
             </span>
             <StepButton
@@ -296,22 +291,20 @@ function PlayerPanel({
       {showCommander ? (
         <div className="life-counters mt-2 flex flex-wrap gap-2 text-xs">
           {opponents.map((opponent) => (
-            <div key={opponent.id} className="flex items-center rounded-md border border-line pl-2">
-              <span className="text-fg-muted">{t('lifeCounter.commanderFrom', { name: opponent.name })}</span>
+            <div key={opponent.id} className="stepper">
+              <span className="stepper-label">{t('lifeCounter.commanderFrom', { name: opponent.name })}</span>
               <button
                 type="button"
                 onClick={() => onChange(adjustCommanderDamage(game, player.id, opponent.id, -1))}
                 aria-label={t('lifeCounter.removeCommanderDamage', { name: player.name, source: opponent.name })}
-                className="commander-step"
               >
                 <LuMinus aria-hidden="true" />
               </button>
-              <span className="min-w-5 text-center text-fg">{player.commanderDamage[opponent.id] ?? 0}</span>
+              <span>{player.commanderDamage[opponent.id] ?? 0}</span>
               <button
                 type="button"
                 onClick={() => onChange(adjustCommanderDamage(game, player.id, opponent.id, 1))}
                 aria-label={t('lifeCounter.addCommanderDamage', { name: player.name, source: opponent.name })}
-                className="commander-step"
               >
                 <LuPlus aria-hidden="true" />
               </button>
@@ -428,7 +421,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
           </h2>
           {/* On a phone the close sits beside the title; from sm up it ends the controls row. */}
           <div className="sm:hidden">
-            <button type="button" className="life-counter-close" onClick={onClose} aria-label={t('common.close')}>
+            <button type="button" className="close-button" onClick={onClose} aria-label={t('common.close')}>
               <LuX aria-hidden="true" />
             </button>
           </div>
@@ -469,7 +462,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             {starter ? t('lifeCounter.starterIs', { name: starter.name }) : ''}
           </span>
           <div className="hidden sm:block">
-            <button type="button" className="life-counter-close" onClick={onClose} aria-label={t('common.close')}>
+            <button type="button" className="close-button" onClick={onClose} aria-label={t('common.close')}>
               <LuX aria-hidden="true" />
             </button>
           </div>

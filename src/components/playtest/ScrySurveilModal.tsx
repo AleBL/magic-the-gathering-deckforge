@@ -79,8 +79,8 @@ export default function ScrySurveilModal({ type, amount, initialCards, onComplet
           <h2 id="scry-surveil-title" className="modal-title">
             {title}
           </h2>
-          <button onClick={onClose} aria-label={t('common.close')} className="modal-close-btn">
-            <LuX className="w-5 h-5" />
+          <button onClick={onClose} aria-label={t('common.close')} className="close-button">
+            <LuX />
           </button>
         </div>
 

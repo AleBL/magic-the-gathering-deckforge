@@ -39,7 +39,7 @@ function PlaytestActionsSheet({ actions, onClose }: { actions: PlaytestAction[];
           <h2 id="playtest-actions-title" className="section-label">
             {t('playtest.actions')}
           </h2>
-          <button type="button" className="playtest-actions-close" onClick={onClose} aria-label={t('common.close')}>
+          <button type="button" className="close-button" onClick={onClose} aria-label={t('common.close')}>
             <LuX aria-hidden="true" />
           </button>
         </div>

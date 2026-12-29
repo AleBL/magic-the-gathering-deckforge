@@ -148,7 +148,7 @@ export function PlaytestTokenModal({
             <LuPlus aria-hidden="true" />
             {t('tokens.tokenPool')}
           </h3>
-          <button onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>
+          <button onClick={onClose} className="close-button" aria-label={t('common.close')}>
             <LuX />
           </button>
         </div>

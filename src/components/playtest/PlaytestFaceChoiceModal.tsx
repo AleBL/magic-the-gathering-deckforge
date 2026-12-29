@@ -87,7 +87,7 @@ export function PlaytestFaceChoiceModal() {
         <button
           type="button"
           onClick={handleCancelFaceChoice}
-          className="mt-5 w-full min-h-11 py-2.5 rounded-xl bg-surface-2 hover:bg-surface-3 text-sm font-semibold text-fg-secondary transition-colors duration-200 cursor-pointer"
+          className="mt-5 w-full min-h-11 py-2.5 rounded-lg bg-surface-2 hover:bg-surface-3 text-sm font-semibold text-fg-secondary transition-colors duration-200 cursor-pointer"
         >
           {t('common.cancel')}
         </button>

@@ -75,7 +75,7 @@ export function TokenSearchModal({
             <PaletteIcon aria-hidden="true" />
             {t('tokens.searchTokensTitle')}
           </h3>
-          <button type="button" onClick={onClose} aria-label={t('common.close')} className="modal-close-btn">
+          <button type="button" onClick={onClose} aria-label={t('common.close')} className="close-button">
             <LuX />
           </button>
         </div>
@@ -90,7 +90,7 @@ export function TokenSearchModal({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={t('tokens.searchTokenPlaceholder')}
-                className="w-full text-sm py-2 px-3 pl-9 bg-surface-2 text-fg border border-line-strong rounded-xl focus:ring-2 focus:ring-focus focus:border-transparent outline-none transition"
+                className="w-full text-sm py-2 px-3 pl-9 bg-surface-2 text-fg border border-line-strong rounded-lg focus:ring-2 focus:ring-focus focus:border-transparent outline-none transition"
               />
               <SearchIcon className="absolute left-3 top-3 text-xs text-fg-muted" />
             </div>

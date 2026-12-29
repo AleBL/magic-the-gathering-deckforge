@@ -159,7 +159,7 @@ export function DeckExportDialog({ deck, onExportJson, onExportDec, onCancel, sh
               {t('deck.export')} {deck.name}
             </span>
           </h3>
-          <button type="button" className="modal-close-btn" onClick={onCancel} aria-label={t('common.close')}>
+          <button type="button" className="close-button" onClick={onCancel} aria-label={t('common.close')}>
             <LuX aria-hidden="true" />
           </button>
         </div>

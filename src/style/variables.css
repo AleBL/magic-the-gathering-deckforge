@@ -45,6 +45,7 @@
   --color-fg-muted: #4a3624;
   --color-line: rgb(31 22 15 / 0.22);
   --color-line-strong: rgb(31 22 15 / 0.4);
+  --color-control: rgb(31 22 15 / 0.52);
 
   /* The desk: the green felt of a card table around the book in both themes, and the header
      that sits on it. Text on it is parchment; its own accent is the bright gilt, whatever the
@@ -255,6 +256,7 @@ html.dark {
   --color-fg-muted: #bdb8ab;
   --color-line: rgb(241 236 224 / 0.13);
   --color-line-strong: rgb(241 236 224 / 0.3);
+  --color-control: rgb(241 236 224 / 0.42);
 
   --color-chrome: #18302a;
   --glyph-gilt: #e8c56d;

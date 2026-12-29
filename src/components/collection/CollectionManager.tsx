@@ -248,7 +248,7 @@ function CollectionManager() {
               <MenuButton
                 label={t('collection.moreActions')}
                 icon={<LuEllipsis className="text-xs shrink-0" aria-hidden="true" />}
-                buttonClassName="w-full flex items-center justify-center gap-2 px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 transition-colors"
+                buttonClassName="secondary-button w-full px-3"
                 labelClassName="truncate"
                 items={[
                   {
@@ -289,7 +289,7 @@ function CollectionManager() {
                 aria-controls="collection-tools"
                 aria-label={areToolsOpen ? t('collection.hideTools') : t('collection.showTools')}
                 title={areToolsOpen ? t('collection.hideTools') : t('collection.showTools')}
-                className="flex lg:hidden items-center justify-center gap-2 px-2 md:px-3 py-2 rounded-xl text-xs md:text-sm font-semibold bg-surface-1 text-fg-secondary border border-line hover:bg-surface-2 transition-colors"
+                className="secondary-button lg:hidden px-3"
               >
                 <LuChevronUp
                   className={`text-xs shrink-0 transition-transform duration-200 ${areToolsOpen ? '' : 'rotate-180'}`}
@@ -314,7 +314,7 @@ function CollectionManager() {
               <button
                 type="button"
                 onClick={() => setIsQuickAddOpen(false)}
-                className="text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer p-2 -my-2"
+                className="close-button -my-2"
                 aria-label={t('common.close')}
               >
                 <LuX />
@@ -397,7 +397,7 @@ function CollectionManager() {
                   value={nameQuery}
                   onChange={(event) => setNameQuery(event.target.value)}
                   placeholder={t('collection.searchPlaceholder')}
-                  className="w-full pl-11 pr-4 py-2.5 bg-surface-1 border border-line-strong rounded-xl text-base text-fg placeholder:text-fg-muted focus:outline-none focus:border-fg-muted focus-visible:outline-2 focus-visible:outline-focus transition-colors duration-150"
+                  className="w-full pl-11 pr-4 py-2.5 bg-surface-1 border border-line-strong rounded-lg text-base text-fg placeholder:text-fg-muted focus:outline-none focus:border-fg-muted focus-visible:outline-2 focus-visible:outline-focus transition-colors duration-150"
                 />
               </label>
               <div className="contents">

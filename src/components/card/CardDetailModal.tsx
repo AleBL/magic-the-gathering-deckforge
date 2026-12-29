@@ -292,10 +292,10 @@ function CardDetailModal({
           <button
             type="button"
             onClick={requestClose}
-            className="absolute top-3 right-3 z-10 hidden sm:block text-fg-muted hover:text-fg-secondary transition-colors p-1.5 rounded-lg hover:bg-surface-2"
+            className="close-button absolute top-3 right-3 z-10 max-sm:hidden"
             aria-label={t('common.close')}
           >
-            <LuX className="text-base" />
+            <LuX aria-hidden="true" />
           </button>
           {/* One scroller on phones, two lanes from md up: reading a long rules text used to
               scroll the card art and the edition list along with it. Each side gets its own

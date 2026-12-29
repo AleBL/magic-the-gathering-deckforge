@@ -84,13 +84,8 @@ export default function DeckImportProgressModal({
                 : t('deck.importComplete')}
           </h2>
           {!progress.isImporting && (
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-fg-muted hover:text-fg transition-colors"
-              aria-label={t('common.close')}
-            >
-              <LuX size={20} aria-hidden="true" />
+            <button type="button" onClick={onClose} className="close-button" aria-label={t('common.close')}>
+              <LuX aria-hidden="true" />
             </button>
           )}
         </div>

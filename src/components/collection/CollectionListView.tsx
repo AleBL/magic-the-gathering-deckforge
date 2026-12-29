@@ -184,7 +184,7 @@ export function CollectionListView({ entries, currency, onSelectCard, scrollRef 
               </td>
               {/* The count is changed in place: opening the card to add a copy was a detour. */}
               <td className="px-2 py-1.5 text-right">
-                <span className="collection-list-stepper">
+                <span className="stepper collection-list-stepper">
                   <button
                     type="button"
                     aria-label={`${t('collection.decrement')}: ${localizedCardName(entry.card)}`}
@@ -195,7 +195,7 @@ export function CollectionListView({ entries, currency, onSelectCard, scrollRef 
                   >
                     <LuMinus aria-hidden="true" />
                   </button>
-                  <span className="min-w-[2ch] text-center font-semibold tabular-nums text-fg">{entry.quantity}</span>
+                  <span>{entry.quantity}</span>
                   <button
                     type="button"
                     aria-label={`${t('collection.increment')}: ${localizedCardName(entry.card)}`}

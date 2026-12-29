@@ -79,10 +79,10 @@ function CustomDialog({
         <button
           type="button"
           onClick={onCancel}
-          className="modal-close-btn absolute top-3 right-3"
+          className="close-button absolute top-3 right-3"
           aria-label={t('common.close')}
         >
-          <LuX className="text-base" />
+          <LuX />
         </button>
 
         <div className="flex gap-4 pr-6">

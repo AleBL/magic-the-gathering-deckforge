@@ -137,7 +137,7 @@ const PlaytestBattlefieldCard = memo(
         </button>
 
         {/* Mouse: the full toolbar on hover, and on keyboard focus too. */}
-        <div className="absolute -top-4 left-1/2 -translate-x-1/2 pointer-coarse:hidden opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition duration-200 flex items-center gap-1.5 z-30 bg-surface-1/95 border border-line-strong/80 rounded-full px-2 py-1 shadow-2xl backdrop-blur-sm no-active-scale">
+        <div className="absolute -top-4 left-1/2 -translate-x-1/2 pointer-coarse:hidden opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition duration-200 z-30 card-tools card-tools-small">
           <button
             type="button"
             onClick={(event) => {
@@ -145,7 +145,6 @@ const PlaytestBattlefieldCard = memo(
               onShowDetails(card);
             }}
             title={t('cardDetails.viewCardDetails')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-accent border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
             <InfoIcon />
           </button>
@@ -156,7 +155,6 @@ const PlaytestBattlefieldCard = memo(
               onTap(playtestId);
             }}
             title={t('playtest.tapUntap')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-warning border border-line-strong hover:bg-warning-fill hover:text-on-warning transition text-xs cursor-pointer"
           >
             <TappedIcon />
           </button>
@@ -167,7 +165,6 @@ const PlaytestBattlefieldCard = memo(
               onReturnToHand(playtestId, 'battlefield');
             }}
             title={t('playtest.returnToHand')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-accent border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
             <PileIcon />
           </button>
@@ -178,7 +175,6 @@ const PlaytestBattlefieldCard = memo(
               onSendToGraveyard(playtestId);
             }}
             title={t('playtest.sendToGraveyard')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-danger border border-line-strong hover:bg-danger-fill hover:text-on-danger transition text-xs cursor-pointer"
           >
             <SkullIcon />
           </button>
@@ -189,7 +185,6 @@ const PlaytestBattlefieldCard = memo(
               onSendToExile(playtestId);
             }}
             title={t('playtest.moveToExile')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-fg-secondary border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
             <BanIcon />
           </button>
@@ -200,7 +195,6 @@ const PlaytestBattlefieldCard = memo(
               onContextMenu(event, playtestId);
             }}
             title={t('common.moreActions')}
-            className="relative w-6 h-6 rounded-full flex items-center justify-center bg-surface-2 text-fg-secondary border border-line-strong hover:bg-surface-3 hover:text-fg transition text-xs cursor-pointer"
           >
             <LuEllipsis />
           </button>

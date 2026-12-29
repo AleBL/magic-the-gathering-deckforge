@@ -66,30 +66,24 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
       // the stepper's "+", so it shows from G up, as the small size never showed it.
       <div className="@container hidden sm:flex items-center gap-1.5 mt-1.5 min-w-0">
         {quantity > 0 ? (
-          <div className="flex items-center gap-0.5 h-8 pl-1 @[11rem]:pl-2.5 pr-[3px] rounded-lg border border-line-strong bg-surface-1">
-            <span className="hidden @[14.5rem]:inline mr-1 text-sm font-medium text-fg-secondary">
-              {t('collection.owned')}
-            </span>
+          <div className="stepper">
+            <span className="stepper-label hidden @[14.5rem]:inline">{t('collection.owned')}</span>
             <button
               type="button"
               onClick={decrement}
               title={t('collection.decrement')}
               aria-label={t('collection.decrement')}
-              className="w-[26px] h-[26px] rounded-md flex items-center justify-center text-fg-secondary hover:bg-surface-2 transition-colors"
             >
-              <LuMinus className="text-xs" />
+              <LuMinus aria-hidden="true" />
             </button>
-            <span className="min-w-[2ch] text-center font-display text-[length:calc(1rem*var(--text-k))] leading-none text-gilt">
-              {quantity}
-            </span>
+            <span>{quantity}</span>
             <button
               type="button"
               onClick={increment}
               title={t('collection.increment')}
               aria-label={t('collection.increment')}
-              className="w-[26px] h-[26px] rounded-md flex items-center justify-center text-fg-secondary hover:bg-surface-2 transition-colors"
             >
-              <LuPlus className="text-xs" />
+              <LuPlus aria-hidden="true" />
             </button>
           </div>
         ) : wishlist ? (
@@ -137,24 +131,13 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
             {t('collection.owned')}
             {ownsOtherPrintings ? <span className="block text-xs text-fg-muted">{otherPrintingsNote}</span> : null}
           </span>
-          <div className="flex items-center gap-1 p-[3px] rounded-[10px] border border-line-strong bg-surface-1">
-            <button
-              type="button"
-              onClick={decrement}
-              disabled={quantity === 0}
-              aria-label={t('collection.decrement')}
-              className="w-11 h-11 sm:w-[34px] sm:h-[34px] rounded-md flex items-center justify-center text-fg-secondary hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-            >
-              <LuMinus className="text-xs" />
+          <div className="stepper stepper-large">
+            <button type="button" onClick={decrement} disabled={quantity === 0} aria-label={t('collection.decrement')}>
+              <LuMinus aria-hidden="true" />
             </button>
-            <span className="min-w-[2.2ch] text-center font-display text-lg leading-none text-gilt">{quantity}</span>
-            <button
-              type="button"
-              onClick={increment}
-              aria-label={t('collection.increment')}
-              className="w-11 h-11 sm:w-[34px] sm:h-[34px] rounded-md flex items-center justify-center text-fg-secondary hover:bg-surface-2 transition-colors"
-            >
-              <LuPlus className="text-xs" />
+            <span>{quantity}</span>
+            <button type="button" onClick={increment} aria-label={t('collection.increment')}>
+              <LuPlus aria-hidden="true" />
             </button>
           </div>
         </div>

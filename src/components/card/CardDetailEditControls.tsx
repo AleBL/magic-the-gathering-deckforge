@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LuMinus, LuPlus } from 'react-icons/lu';
-import { PaletteIcon, RefreshIcon } from '../icons';
+import { PaletteIcon, RefreshIcon, TrashIcon } from '../icons';
 import { Card } from '../../types/Card';
 
 interface CardDetailEditControlsProps {
@@ -57,48 +57,25 @@ export function CardDetailEditControls({
         </div>
 
         <div className="flex items-center gap-2">
-          {copiesCount === 1 ? (
+          <div className="stepper stepper-large">
             <button
               type="button"
               onClick={handleDecrementCopies}
-              className="px-3 py-1.5 flex items-center gap-1.5 text-xs font-medium text-danger dark:text-danger bg-danger-soft hover:bg-danger-soft rounded-lg transition-colors border border-danger/40"
+              title={copiesCount === 1 ? t('cardDetails.remove') : t('cardDetails.removeCopy')}
+              aria-label={copiesCount === 1 ? t('cardDetails.remove') : t('cardDetails.removeCopy')}
             >
-              {t('cardDetails.remove')}
+              {copiesCount === 1 ? <TrashIcon aria-hidden="true" /> : <LuMinus aria-hidden="true" />}
             </button>
-          ) : (
-            <div className="flex items-center bg-surface-2 border border-line rounded-lg overflow-hidden shrink-0">
-              <button
-                type="button"
-                onClick={handleDecrementCopies}
-                className="w-9 h-8 flex items-center justify-center text-fg-muted hover:text-fg-secondary hover:bg-surface-3 transition-colors"
-                title={t('cardDetails.removeCopy')}
-              >
-                <LuMinus className="text-xs" />
-              </button>
-              <div className="w-8 h-8 flex items-center justify-center font-semibold text-sm text-fg border-x border-line">
-                {copiesCount}
-              </div>
-              <button
-                type="button"
-                onClick={handleIncrementCopies}
-                className="w-9 h-8 flex items-center justify-center text-fg-muted hover:text-fg-secondary hover:bg-surface-3 transition-colors"
-                title={t('cardDetails.addCopy')}
-              >
-                <LuPlus className="text-xs" />
-              </button>
-            </div>
-          )}
-
-          {copiesCount === 1 && (
+            <span>{copiesCount}</span>
             <button
               type="button"
               onClick={handleIncrementCopies}
-              className="w-9 h-8 flex items-center justify-center text-fg-muted hover:text-fg-secondary bg-surface-2 border border-line rounded-lg hover:bg-surface-3 transition-colors ml-1"
               title={t('cardDetails.addCopy')}
+              aria-label={t('cardDetails.addCopy')}
             >
-              <LuPlus className="text-xs" />
+              <LuPlus aria-hidden="true" />
             </button>
-          )}
+          </div>
         </div>
       </div>
 

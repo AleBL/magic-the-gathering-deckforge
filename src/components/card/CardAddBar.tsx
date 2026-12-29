@@ -78,7 +78,7 @@ export function CardAddBar({ card, onAdd, inDeckCount, targetName }: CardAddBarP
   if (isInDeck) {
     const name = localizedCardName(card);
     return (
-      <div className="card-add-stepper">
+      <div className="stepper card-add-stepper">
         <button type="button" data-remove onClick={removeOne} aria-label={t('cardDetails.removeCopyOf', { name })}>
           <LuMinus aria-hidden="true" />
         </button>

@@ -38,7 +38,7 @@ function SavedDecksPanel({ savedDeckCount, ...deckListProps }: SavedDecksPanelPr
           <button
             type="button"
             onClick={() => setIsAllDecksOpen(true)}
-            className="view-all-decks mt-3 w-full min-h-11 flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-1 border border-line text-xs font-semibold text-fg-secondary hover:bg-surface-2 transition-colors"
+            className="view-all-decks mt-3 w-full min-h-11 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-surface-1 border border-line text-xs font-semibold text-fg-secondary hover:bg-surface-2 transition-colors"
           >
             <GridIcon className="text-xs shrink-0" />
             {t('deck.viewAllDecks')}

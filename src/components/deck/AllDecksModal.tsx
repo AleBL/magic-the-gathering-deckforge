@@ -41,7 +41,7 @@ function AllDecksModal({ onClose, ...deckListProps }: AllDecksModalProps) {
             <GrimoireIcon aria-hidden="true" />
             {t('deck.savedDecks')} ({deckListProps.decks.length})
           </h3>
-          <button type="button" onClick={onClose} className="modal-close-btn" aria-label={t('common.close')}>
+          <button type="button" onClick={onClose} className="close-button" aria-label={t('common.close')}>
             <LuX />
           </button>
         </div>

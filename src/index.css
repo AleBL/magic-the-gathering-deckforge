@@ -10,6 +10,7 @@
 @import './style/deck-art.css';
 @import './style/deck-stack-view.css';
 @import './style/motion-effects.css';
+@import './style/controls.css';
 
 /* The digits for the Cinzel faces. Cinzel Decorative draws old-style figures, where "01" reads
    as "OI", and Cinzel's own 1 has no flag, so "Turn 1" and a count of 1 read as a capital I.

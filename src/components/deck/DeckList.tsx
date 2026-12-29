@@ -153,7 +153,7 @@ function DeckList({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t('deck.searchDecks')}
-                className="h-9 w-full rounded-lg border border-line-strong bg-surface-1 pl-8 pr-2 text-sm text-fg placeholder:text-fg-muted"
+                className="h-10 w-full rounded-lg border border-line-strong bg-surface-1 pl-8 pr-2 text-sm text-fg placeholder:text-fg-muted"
               />
             </label>
             <label className={`shrink-0 ${layout === 'column' ? 'lg:flex-1' : ''}`}>

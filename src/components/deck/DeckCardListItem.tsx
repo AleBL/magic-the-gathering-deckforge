@@ -125,7 +125,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
             {hasStepper ? (
               // A miss between the two buttons lands on the count, and must not open the card.
               // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-              <span className="deck-row-stepper" onClick={(e) => e.stopPropagation()}>
+              <span className="stepper deck-row-stepper" onClick={(e) => e.stopPropagation()}>
                 <button
                   type="button"
                   onClick={() => onRemoveFromDeck(card)}
