@@ -92,10 +92,6 @@ const en = {
     search: {
       bonus: 'Bonus',
       special: 'Special',
-      smallInitial: 'S',
-      mediumInitial: 'M',
-      largeInitial: 'L',
-      xlargeInitial: 'XL',
       advancedFilters: 'Advanced filters',
       activeFilterCount_one: '{{count}} active',
       activeFilterCount_other: '{{count}} active',
@@ -113,6 +109,7 @@ const en = {
       black: 'Black',
       blue: 'Blue',
       cardSize: 'Card size',
+      cardSizeIs: 'Card size: {{size}}',
       resultCount_one: '{{count}} card',
       resultCount_other: '{{count}} cards',
       resultCountMore: '{{count}}+ cards',

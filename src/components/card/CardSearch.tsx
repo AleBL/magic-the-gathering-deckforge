@@ -195,7 +195,10 @@ function CardSearch({
             ))}
           </select>
         </label>
-        <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
+        {/* A phone has it in the filters sheet. */}
+        <div className="max-sm:hidden">
+          <CardSizeSelector hasLabel selectedSize={cardSize} onSizeChange={setCardSize} />
+        </div>
       </div>
     </div>
   );
@@ -368,7 +371,7 @@ function CardSearch({
                   </h2>
                   {/* A phone has it in the filters sheet. */}
                   <div className="max-sm:hidden">
-                    <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
+                    <CardSizeSelector hasLabel selectedSize={cardSize} onSizeChange={setCardSize} />
                   </div>
                 </div>
               </>

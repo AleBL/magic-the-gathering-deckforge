@@ -308,3 +308,38 @@ button:is(.border-line, .border-line-strong) {
     transform: translateY(3px) scaleY(0.9);
   }
 }
+
+/* Card sizes, drawn as the cards they give: they stand on one line and grow. */
+.card-size-mark {
+  @apply block shrink-0 self-end;
+  height: var(--card-h);
+  aspect-ratio: 5 / 7;
+  fill: color-mix(in srgb, currentColor 50%, transparent);
+}
+
+.card-size-mark > rect {
+  fill: var(--color-surface-1);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.card-size-mark > .card-size-art {
+  fill: var(--color-gilt);
+}
+
+.card-size-mark[data-size='small'] {
+  --card-h: 1rem;
+}
+
+.card-size-mark[data-size='medium'] {
+  --card-h: 1.25rem;
+}
+
+.card-size-mark[data-size='large'] {
+  --card-h: 1.625rem;
+}
+
+.card-size-mark[data-size='xlarge'] {
+  --card-h: 2rem;
+}

@@ -92,10 +92,6 @@ const es = {
     search: {
       bonus: 'Extra',
       special: 'Especial',
-      smallInitial: 'P',
-      mediumInitial: 'M',
-      largeInitial: 'G',
-      xlargeInitial: 'EG',
       advancedFilters: 'Filtros avanzados',
       activeFilterCount_one: '{{count}} activo',
       activeFilterCount_other: '{{count}} activos',
@@ -113,6 +109,7 @@ const es = {
       black: 'Negro',
       blue: 'Azul',
       cardSize: 'Tamaño de cartas',
+      cardSizeIs: 'Tamaño de las cartas: {{size}}',
       resultCount_one: '{{count}} carta',
       resultCount_other: '{{count}} cartas',
       resultCountMore: '{{count}}+ cartas',
