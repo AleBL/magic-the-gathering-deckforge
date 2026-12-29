@@ -1076,16 +1076,21 @@ html[data-visual-effects='off'] .deck-box-art-image {
   background: var(--color-gilt);
 }
 
-.deck-facts dl {
-  @apply flex gap-4;
+/* The figures of an open deck lead to their chapter. */
+.deck-facts-figures {
+  @apply -my-1 -mr-2 flex;
 }
 
-.deck-facts dt {
-  @apply text-sm text-fg-secondary;
+.deck-facts-figures > button {
+  @apply cursor-pointer rounded-md px-2 py-1 text-left transition-colors hover:bg-surface-3;
 }
 
-.deck-facts dd {
-  @apply text-lg leading-tight font-semibold text-fg tabular-nums;
+.deck-facts-figures span {
+  @apply block text-sm text-fg-secondary underline decoration-gilt-line decoration-dotted underline-offset-4;
+}
+
+.deck-facts-figures b {
+  @apply block text-lg leading-tight font-semibold text-fg tabular-nums;
 }
 
 [data-stuck] .deck-facts {
@@ -1151,21 +1156,67 @@ html[data-visual-effects='off'] .deck-box-art-image {
 
 /* The row of actions ends short of the plate. */
 @media (max-width: 1599px) {
-  .deck-facts dl > :nth-child(3) {
+  .deck-facts-figures > :nth-child(3) {
     display: none;
   }
 }
 
 @media (max-width: 1360px) {
   .deck-facts-curve,
-  .deck-facts dl > :nth-child(4) {
+  .deck-facts-figures > :nth-child(4) {
     display: none;
   }
 }
 
-/* The larger texts leave the plate two figures before it meets the actions. */
+/* The larger texts leave the plate fewer figures before it meets the actions. */
+@media (max-width: 1819px) {
+  html[data-text='2xl'] .deck-facts-figures > :nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (max-width: 1439px) {
+  html[data-text='lg'] .deck-facts-figures > :nth-child(4) {
+    display: none;
+  }
+}
+
 @media (max-width: 1699px) {
-  html:is([data-text='xl'], [data-text='2xl']) :is(.deck-facts-curve, .deck-facts dl > :nth-child(n + 3)) {
+  html:is([data-text='xl'], [data-text='2xl']) :is(.deck-facts-curve, .deck-facts-figures > :nth-child(n + 3)) {
+    display: none;
+  }
+}
+
+.panel-header-controls > .segmented {
+  @apply ml-2;
+}
+
+/* The views keep their names while the row stays clear of the figures' plate, then their icons;
+   at the largest text on a narrow page they are left to More › View. */
+@media (max-width: 1679px) {
+  .panel-header-controls .segmented-option > span {
+    @apply sr-only;
+  }
+
+  .panel-header-controls .segmented-option {
+    @apply px-3;
+  }
+}
+
+@media (max-width: 1819px) {
+  html[data-text='lg'] .panel-header-controls .segmented-option > span {
+    @apply sr-only;
+  }
+}
+
+@media (max-width: 2099px) {
+  html:is([data-text='xl'], [data-text='2xl']) .panel-header-controls .segmented-option > span {
+    @apply sr-only;
+  }
+}
+
+@media (max-width: 1399px) {
+  html[data-text='2xl'] .panel-header-controls > .segmented {
     display: none;
   }
 }

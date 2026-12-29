@@ -369,6 +369,7 @@ const en = {
       menuPlayShare: 'Play and share',
       menuLibrary: 'Library',
       menuScreen: 'On screen',
+      factOpens: 'See {{chapter}}',
       cardsBeside: '+ {{count}} beside it',
       searchDecks: 'Search decks',
       sortDecks: 'Sort decks',

@@ -17,6 +17,7 @@ import { mainDeckOf } from '../../utils/sampleHand';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { ColorPips } from './ColorPips';
+import type { AnalysisChapter } from '../stats/analysisChapters';
 
 /**
  * The two deck-preview headers. They stay separate on purpose: beyond sitting in the same slot
@@ -33,6 +34,7 @@ interface SavedDeckHeaderProps {
   /** What is wrong with the deck and what is missing from the collection, beside the art. */
   notices?: ReactNode;
   onClose?: () => void;
+  onOpenChapter?: (chapter: AnalysisChapter) => void;
 }
 
 /**
@@ -41,7 +43,14 @@ interface SavedDeckHeaderProps {
  * cards all change in the editor behind the one Edit button. A pencil that opened a name/format
  * dialog sat beside that button, two ways to "edit" one deck.
  */
-export function SavedDeckHeader({ deck, isValid, compact = false, notices, onClose }: SavedDeckHeaderProps) {
+export function SavedDeckHeader({
+  deck,
+  isValid,
+  compact = false,
+  notices,
+  onClose,
+  onOpenChapter
+}: SavedDeckHeaderProps) {
   const { t } = useTranslation();
   const hasArt = !compact && Boolean(resolveDeckCoverArt(deck));
   const size = requiredDeckSize(deck.format);
@@ -50,7 +59,7 @@ export function SavedDeckHeader({ deck, isValid, compact = false, notices, onClo
   return (
     <>
       {hasArt ? <DeckHeaderArt deck={deck} /> : null}
-      {!compact && deck.cards.length > 0 ? <DeckFacts cards={deck.cards} /> : null}
+      {!compact && deck.cards.length > 0 ? <DeckFacts cards={deck.cards} onOpenChapter={onOpenChapter} /> : null}
       <div className="deck-header-id">
         {onClose ? (
           <button type="button" className="deck-back max-lg:hidden!" onClick={onClose}>

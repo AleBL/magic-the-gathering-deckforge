@@ -5,6 +5,7 @@ import { Engraving } from '../icons';
 import { Card } from '../../types/Card';
 import { Deck, DeckFormat, DeckRelatedToken } from '../../types/Deck';
 import { CardSize } from '../../types';
+import type { AnalysisChapter } from '../stats/analysisChapters';
 import { mainDeckOf } from '../../utils/sampleHand';
 import { validateDeck } from '../../utils/deckValidator';
 import { useDeckPreviewState } from '../../hooks/useDeckPreviewState';
@@ -303,6 +304,7 @@ function DeckPreview({
   const shownNoteTab = analysisInPane && activeNoteTab === 'stats' ? 'cards' : activeNoteTab;
   // Over its analysis and its notes a saved deck keeps one line of header: the page is for them.
   const isFolded = selectedDeck !== null && shownNoteTab !== 'cards';
+  const [firstChapter, setFirstChapter] = useState<AnalysisChapter>('doctor');
   const noteTabsId = useId();
   // Playtest (and a saved deck's Edit) stay in view and everything else is in one More menu, the
   // view options included: their panel hangs from that menu's button.
@@ -336,6 +338,10 @@ function DeckPreview({
     />
   );
 
+  // A saved deck's views, in reach from xl; below, in More › View.
+  const views = (
+    <DeckViewSwitch viewMode={viewMode} setViewMode={setViewMode} isShown={selectedDeck !== null && !isFolded} />
+  );
   const notices = {
     isShown: showSummary && !isFolded,
     deck: selectedDeck,
@@ -356,6 +362,10 @@ function DeckPreview({
             compact={isFolded}
             notices={<DeckNotices slot="header" {...notices} />}
             onClose={onDeselectDeck}
+            onOpenChapter={(chapter) => {
+              setFirstChapter(chapter);
+              setActiveNoteTab('stats');
+            }}
           />
         ) : (
           <WorkingDeckHeader
@@ -370,12 +380,6 @@ function DeckPreview({
         // An empty deck in the editor still has its history to go back to.
         showSummary || editingDeckId ? (
           <>
-            {/* A saved deck's views, in reach in its header from xl; below, in More › View. */}
-            <DeckViewSwitch
-              viewMode={viewMode}
-              setViewMode={setViewMode}
-              isShown={selectedDeck !== null && !isFolded}
-            />
             <DeckDisplayOptions
               viewMode={viewMode}
               setViewMode={setViewMode}
@@ -405,6 +409,7 @@ function DeckPreview({
                   }
                 : {})}
             />
+            {views}
           </>
         ) : null
       }
@@ -432,7 +437,10 @@ function DeckPreview({
             idPrefix={noteTabsId}
             panelId={notePanelId}
             onSelectCardsTab={() => setActiveNoteTab('cards')}
-            onSelectStatsTab={() => setActiveNoteTab('stats')}
+            onSelectStatsTab={() => {
+              setFirstChapter('doctor');
+              setActiveNoteTab('stats');
+            }}
             onSelectNotesTab={() => setActiveNoteTab('notes')}
             zoneSlotRef={setZoneSlot}
           />
@@ -454,6 +462,7 @@ function DeckPreview({
                 <DeckStats
                   currentDeck={mainCards}
                   deckId={selectedDeck?.id}
+                  firstChapter={firstChapter}
                   renderFilteredCards={renderStatsFilteredCards}
                 />
               </Suspense>

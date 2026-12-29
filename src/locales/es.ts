@@ -372,6 +372,7 @@ const es = {
       menuPlayShare: 'Jugar y compartir',
       menuLibrary: 'Biblioteca',
       menuScreen: 'En pantalla',
+      factOpens: 'Ver {{chapter}}',
       cardsBeside: '+ {{count}} aparte',
       searchDecks: 'Buscar mazos',
       sortDecks: 'Ordenar mazos',

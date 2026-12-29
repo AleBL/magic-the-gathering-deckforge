@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { GridIcon, ListIcon, PileIcon } from '../icons';
 import { ViewMode } from '../../hooks/useDeckPreviewState';
 import { SegmentedControl } from '../ui/SegmentedControl';
 
@@ -21,13 +22,24 @@ export function DeckViewSwitch({ viewMode, setViewMode, isShown }: DeckViewSwitc
       ariaLabel={t('common.viewMode')}
       value={viewMode}
       onChange={setViewMode}
-      options={[
-        { value: 'list', label: t('common.listView') },
-        { value: 'stack', label: t('strategy.stackView') },
-        { value: 'grid', label: t('common.gridView') }
-      ]}
+      options={(
+        [
+          ['list', ListIcon, t('common.listView')],
+          ['stack', PileIcon, t('strategy.stackView')],
+          ['grid', GridIcon, t('common.gridView')]
+        ] as const
+      ).map(([value, Icon, name]) => ({
+        value,
+        ariaLabel: name,
+        title: name,
+        label: (
+          <>
+            <Icon aria-hidden="true" className="text-gilt" /> <span>{name}</span>
+          </>
+        )
+      }))}
       className="max-xl:hidden!"
-      optionClassName="min-h-8 px-3"
+      optionClassName="min-h-8 gap-1.5 px-3"
     />
   );
 }

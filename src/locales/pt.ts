@@ -372,6 +372,7 @@ const pt = {
       menuPlayShare: 'Jogar e compartilhar',
       menuLibrary: 'Biblioteca',
       menuScreen: 'Na tela',
+      factOpens: 'Ver {{chapter}}',
       cardsBeside: '+ {{count}} à parte',
       searchDecks: 'Buscar decks',
       sortDecks: 'Ordenar decks',
