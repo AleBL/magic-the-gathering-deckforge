@@ -1092,6 +1092,63 @@ html[data-visual-effects='off'] .deck-box-art-image {
   display: none;
 }
 
+/* A wide page: the commander, or both, from the name to the edge; the cover when there is none
+   (DeckHeaderArt). The header grows for them, and is back to its strip as the cards scroll. */
+@media (min-width: 1800px) {
+  .deck-preview-section:has(.deck-header-panels) {
+    --head-h: calc(5.75rem + 18.5rem * var(--text-k));
+
+    .deck-header-panels {
+      @apply pointer-events-auto flex;
+      width: 58%;
+    }
+
+    /* The words lie over the pictures' faded edge, and only they take the pointer. */
+    .panel-header-sticky:not([data-stuck]) .panel-header-identity {
+      width: 100%;
+      pointer-events: none;
+
+      > * {
+        pointer-events: auto;
+      }
+    }
+
+    .deck-header-id {
+      max-width: 44%;
+    }
+  }
+}
+
+.deck-header-panels > button {
+  @apply relative min-w-0 flex-1 cursor-pointer overflow-hidden transition-[flex-grow] duration-300;
+}
+
+.deck-header-panels > button:has(+ button) {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 3rem) 100%, 0 100%);
+}
+
+.deck-header-panels > button + button {
+  clip-path: polygon(3rem 0, 100% 0, 100% 100%, 0 100%);
+  margin-left: -2.75rem;
+}
+
+.deck-header-panels > button:is(:hover, :focus-visible) {
+  flex-grow: 1.5;
+}
+
+.deck-header-panels > button > span {
+  @apply absolute top-6 left-[62%] -translate-x-1/2 rounded-md bg-surface-1 px-2 py-0.5 text-sm font-semibold whitespace-nowrap text-fg opacity-0 transition-opacity;
+}
+
+.deck-header-panels > button:is(:hover, :focus-visible) > span {
+  opacity: 1;
+}
+
+/* The picture covers an outline of the button's own: the name wears it. */
+.deck-header-panels > button:focus-visible > span {
+  @apply outline-2 outline-focus;
+}
+
 /* The row of actions ends short of the plate. */
 @media (max-width: 1599px) {
   .deck-facts dl > :nth-child(3) {
@@ -1186,7 +1243,7 @@ html[data-visual-effects='off'] .deck-box-art-image {
 /* ─── The air over an open deck's cover (CoverAir) ─── */
 
 .cover-air {
-  @apply absolute inset-0 overflow-hidden;
+  @apply pointer-events-none absolute inset-0 overflow-hidden;
   --air: #ffe3a3;
 }
 
