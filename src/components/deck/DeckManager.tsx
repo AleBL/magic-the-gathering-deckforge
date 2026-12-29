@@ -350,8 +350,8 @@ function DeckManager({ showToast }: DeckManagerProps) {
     setNewDeckDraft(null);
   }, [newDeckDraft, setSelectedDeck, onLoadDeckToEdit, t]);
 
-  // Below lg the contents and an open deck are each a page: opening a deck, or going back to the
-  // contents, starts the new page at its top.
+  // Opening a deck, or going back to the contents, starts the page at its top. Below lg the page is
+  // the whole window; from lg up it is the book's right page, which scrolls beside the contents.
   const handleSelectDeck = useCallback(
     (deck: Deck | null) => {
       const show = () => {
@@ -359,7 +359,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
         if (window.matchMedia('(max-width: 1023px)').matches) {
           document.querySelector('.workspace-body')?.scrollTo({ top: 0 });
           window.scrollTo({ top: 0 });
-        }
+        } else document.querySelector('.book-spread > :last-child')?.scrollTo({ top: 0 });
       };
       if (deck) growCover(deck.id, show);
       else show();

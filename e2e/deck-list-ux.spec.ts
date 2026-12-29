@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, stubCard, test } from './fixtures';
 import { seedDecks } from './seed';
 import type { Page } from '@playwright/test';
 
@@ -170,6 +170,28 @@ test.describe('deck page scrolling', () => {
       `the shared wrapper scrolls by ${layout.sharedOverflow}px, dragging both lanes together`
     ).toBeLessThan(40);
     expect(layout.paneScrolls, 'no pane has its own scrollbar').toBe(true);
+  });
+
+  // The page kept its place, so another deck opened in the middle of its cards.
+  test('another deck opens at its top', async ({ appPage }) => {
+    await appPage.setViewportSize({ width: 1440, height: 900 });
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'My Decks' }).click();
+    await seedDecks(
+      appPage,
+      ['Burn', 'Elves'],
+      Array.from({ length: 90 }, (_, index) => stubCard({ id: `card-${index}`, name: `Card ${index}` }))
+    );
+    await appPage.reload();
+    await appPage.getByRole('button', { name: /Burn/ }).first().click();
+    await expect(appPage.locator('.deck-row')).toHaveCount(90);
+    const page = appPage.locator('.book-spread > :last-child');
+    await page.evaluate((pane) => pane.scrollTo({ top: 600 }));
+    await expect.poll(() => page.evaluate((pane) => pane.scrollTop)).toBeGreaterThan(300);
+
+    await appPage.getByRole('button', { name: /Elves/ }).first().click();
+    await expect(appPage.getByRole('heading', { name: 'Elves' }).first()).toBeVisible();
+    await expect.poll(() => page.evaluate((pane) => pane.scrollTop)).toBe(0);
   });
 
   // The fix is scoped to lg+; below it the page must stay one ordinary scrolling column.
