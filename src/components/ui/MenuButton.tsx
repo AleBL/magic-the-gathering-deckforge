@@ -15,6 +15,8 @@ export interface MenuButtonItem {
 
 interface MenuButtonProps {
   label: string;
+  /** Fewer words on the button than its accessible name, which must contain them. */
+  shownLabel?: string;
   icon?: ReactNode;
   items: MenuButtonItem[];
   /** The trigger's own classes, so it matches the toolbar it sits in. */
@@ -34,6 +36,7 @@ interface MenuButtonProps {
  */
 export function MenuButton({
   label,
+  shownLabel = label,
   icon,
   items,
   buttonClassName,
@@ -86,7 +89,7 @@ export function MenuButton({
         className={buttonClassName}
       >
         {icon}
-        <span className={labelClassName}>{label}</span>
+        <span className={labelClassName}>{shownLabel}</span>
         {chevron ? <LuChevronDown className="text-xs shrink-0" aria-hidden="true" /> : null}
       </button>
       {open ? (

@@ -411,6 +411,7 @@ const en = {
       importDeckFile: 'Import a file (.json, .dec)',
       importError: 'Error importing some cards. Please check the names.',
       importExport: 'Import / Export',
+      importShort: 'Import',
       importTextList: 'Import text list',
       importTextListTitle: 'Import deck from text',
       importedDeckName: 'Imported deck',

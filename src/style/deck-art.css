@@ -332,8 +332,8 @@
 
 .deck-box-entry {
   @apply grid items-center gap-0 py-2 pr-0 pl-2.5;
-  grid-template-columns: minmax(0, 1fr) 38%;
-  min-height: 100px;
+  grid-template-columns: minmax(0, 1fr) 42%;
+  min-height: 132px;
 }
 
 .deck-box-entry .deck-box-art {
@@ -368,6 +368,36 @@
 
   .deck-box-entry:is(:hover, :focus-within, :has([aria-expanded='true'])) .deck-box-menu {
     opacity: 1;
+  }
+}
+
+/* A saved deck's two likely next steps, on its row. */
+.deck-box-menu {
+  @apply flex items-center;
+}
+
+.deck-box-quick {
+  @apply flex;
+}
+
+.deck-box-quick > button,
+.deck-box-entry .deck-box-menu > button {
+  @apply flex size-9 cursor-pointer items-center justify-center rounded-md border border-control bg-surface-1 text-sm text-fg hover:bg-gilt-fill hover:text-on-gilt max-sm:size-11;
+}
+
+.deck-box-quick > button {
+  @apply -mr-px;
+}
+
+@media (hover: hover) {
+  .deck-box-entry:not(:hover, :focus-within, .deck-box-active) .deck-box-quick {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .deck-box-quick {
+    display: none;
   }
 }
 

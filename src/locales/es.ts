@@ -414,6 +414,7 @@ const es = {
       importDeckFile: 'Importar un archivo (.json, .dec)',
       importError: 'Error al importar algunas cartas. Verifique los nombres.',
       importExport: 'Importar / Exportar',
+      importShort: 'Importar',
       importTextList: 'Importar lista de texto',
       importTextListTitle: 'Importar una lista',
       importedDeckName: 'Mazo importado',

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { LuEllipsis, LuPlus } from 'react-icons/lu';
 import {
   CopyPlusIcon,
+  D20Icon,
   ExportIcon,
   GrimoireIcon,
   PencilIcon,
@@ -154,6 +155,9 @@ export const DeckListItem = memo(function DeckListItem({
   const coverArt = resolveDeckCoverArt(deck);
   const colors = useMemo(() => deckColorIdentity(deck.cards), [deck.cards]);
 
+  const editDeck = () =>
+    onEdit(deck.id, deck.name, deck.format || DeckFormatType.FREEFORM, deck.cards, deck.notes, deck.relatedTokens);
+
   const runFromMenu = (action: () => void) => (event: ReactMouseEvent) => {
     event.stopPropagation();
     setShowExportMenu(false);
@@ -214,6 +218,29 @@ export const DeckListItem = memo(function DeckListItem({
       </div>
 
       <div className="deck-box-menu relative shrink-0 pointer-events-auto" ref={exportMenuRef}>
+        {isCover ? null : (
+          <span className="deck-box-quick max-sm:hidden!">
+            <button
+              type="button"
+              onClick={editDeck}
+              title={t('common.edit')}
+              aria-label={`${t('common.edit')} ${deck.name}`}
+            >
+              <PencilIcon aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onSelect(deck);
+                dispatchPendingAction('playtest-deck');
+              }}
+              title={t('playtest.playtest')}
+              aria-label={`${t('playtest.playtest')} ${deck.name}`}
+            >
+              <D20Icon aria-hidden="true" />
+            </button>
+          </span>
+        )}
         <button
           ref={menuTriggerRef}
           type="button"
@@ -249,21 +276,7 @@ export const DeckListItem = memo(function DeckListItem({
                 }}
                 className="z-(--z-dialog) w-64 overflow-y-auto overscroll-contain rounded-xl border border-line-strong bg-surface-1 py-1.5 shadow-xl animate-fadeIn"
               >
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={runFromMenu(() =>
-                    onEdit(
-                      deck.id,
-                      deck.name,
-                      deck.format || DeckFormatType.FREEFORM,
-                      deck.cards,
-                      deck.notes,
-                      deck.relatedTokens
-                    )
-                  )}
-                  className={MENU_ITEM}
-                >
+                <button type="button" role="menuitem" onClick={runFromMenu(editDeck)} className={MENU_ITEM}>
                   <PencilIcon className="shrink-0" />
                   {t('common.edit')}
                 </button>

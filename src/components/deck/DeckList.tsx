@@ -75,9 +75,9 @@ function DeckList({
   const importMenu = (
     <MenuButton
       label={t('deck.importExport')}
+      shownLabel={t('deck.importShort')}
       icon={<ImportIcon aria-hidden="true" />}
-      labelClassName="sr-only"
-      buttonClassName="secondary-button h-9 px-2.5 text-sm"
+      buttonClassName="secondary-button h-9 px-3 text-sm whitespace-nowrap"
       items={[
         {
           key: 'text',
@@ -145,7 +145,9 @@ function DeckList({
           // On the contents page (lg+) the search takes its own line and the sort and the import
           // share the next: beside them it was cut to "Buscar de". Elsewhere they wrap as needed.
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <label className={`relative min-w-[10rem] flex-1 ${layout === 'column' ? 'lg:basis-full' : ''}`}>
+            <label
+              className={`relative min-w-[10rem] flex-1 ${layout === 'column' ? 'max-sm:basis-full lg:basis-full' : ''}`}
+            >
               <span className="sr-only">{t('deck.searchDecks')}</span>
               <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-muted" />
               <input
@@ -156,20 +158,20 @@ function DeckList({
                 className="h-10 w-full rounded-lg border border-line-strong bg-surface-1 pl-8 pr-2 text-sm text-fg placeholder:text-fg-muted"
               />
             </label>
-            <label className={`shrink-0 ${layout === 'column' ? 'lg:flex-1' : ''}`}>
+            <label className={`shrink-0 ${layout === 'column' ? 'max-sm:min-w-[9rem] max-sm:flex-1 lg:flex-1' : ''}`}>
               <span className="sr-only">{t('deck.sortDecks')}</span>
               <select
                 data-pick="sort"
                 value={sort}
                 onChange={(event) => setSort(event.target.value as DeckSort)}
-                className="lg:w-full"
+                className="w-full"
               >
                 <option value="recent">{t('deck.sortRecent')}</option>
                 <option value="name">{t('deck.sortName')}</option>
                 <option value="format">{t('deck.sortFormat')}</option>
               </select>
             </label>
-            {hideHeading ? null : <div className="hidden lg:block">{importMenu}</div>}
+            {hideHeading ? null : <div>{importMenu}</div>}
           </div>
         )}
         {libraryTags.length > 0 && (
