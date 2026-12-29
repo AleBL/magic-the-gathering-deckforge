@@ -325,7 +325,6 @@ const es = {
       cardCount_other: '{{count}} cartas',
       noDeckOpen: 'Ningún mazo abierto',
       showAddedCard: 'Mostrar la carta añadida',
-      manageDeck: 'Gestionar',
       printFilters: {
         main: 'Mazo principal',
         sideboard: 'Banquillo',
@@ -372,6 +371,7 @@ const es = {
       menuThisDeck: 'Este mazo',
       menuPlayShare: 'Jugar y compartir',
       menuLibrary: 'Biblioteca',
+      menuScreen: 'En pantalla',
       cardsBeside: '+ {{count}} aparte',
       searchDecks: 'Buscar mazos',
       sortDecks: 'Ordenar mazos',

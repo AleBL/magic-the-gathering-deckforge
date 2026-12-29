@@ -1,11 +1,10 @@
-import { ReactNode, RefObject, useState, useRef, useEffect } from 'react';
+import { RefObject, useId, useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuChevronLeft, LuChevronRight, LuEllipsis, LuPlus } from 'react-icons/lu';
+import { LuChevronDown, LuEllipsis, LuPlus } from 'react-icons/lu';
 import {
   CopyPlusIcon,
   D20Icon,
   ExportIcon,
-  GearIcon,
   PanelCloseIcon,
   PanelIcon,
   PencilIcon,
@@ -25,160 +24,85 @@ import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import type { PendingAction } from '../../store/useDeckStore';
 import type { IconType } from 'react-icons';
+import { keepOnScreen } from '../../utils/keepOnScreen';
+import { moveMenuFocus } from '../../utils/menuFocus';
 
 /** One shape for every action in the bar; only Edit, on a saved deck, is primary. */
 const BAR_BUTTON =
   'flex items-center justify-center gap-1.5 w-11 h-11 sm:w-8 sm:h-8 md:w-auto md:px-3 rounded-lg text-xs font-medium transition-colors duration-150 active:scale-[0.98]';
 const BAR_PRIMARY = 'bg-primary text-on-primary hover:bg-primary-hover';
 const BAR_SECONDARY = 'bg-surface-1 border border-line-strong text-fg hover:bg-surface-2';
-const MENU_ITEM =
-  'w-full text-left px-4 py-2 text-sm text-fg-secondary hover:bg-surface-2 hover:text-fg flex items-center gap-2 cursor-pointer';
 
 interface DeckAction {
-  key: PendingAction;
+  key: string;
   icon: IconType;
   label: string;
-  danger?: boolean;
+  run: () => void;
 }
 
-interface DeckMoreMenuPanelProps {
-  className: string;
-  item: (onClick: () => void) => () => void;
-  exportItem: ReactNode;
-  printItem: ReactNode;
-  deckActions: DeckAction[];
-  onOpenDisplaySettings: () => void;
-  onOpenHistory?: () => void;
-  onToggleDeckList?: () => void;
-  isDeckListShown: boolean;
+interface DeckMenuGroup {
+  labelKey: string;
+  actions: DeckAction[];
 }
 
-/**
- * The deck's More menu, in pages like the profile menu: the first holds what is used most
- * (the view, export, print, the history, Manage ›, the contents page, Delete), and Manage opens its
- * own page with a way back. Seventeen items in one column had no order.
- */
+/** The deck's More menu, every action in sight under what it is about; Delete stands apart. */
 function DeckMoreMenuPanel({
-  className,
-  item,
-  exportItem,
-  printItem,
-  deckActions,
-  onOpenDisplaySettings,
-  onOpenHistory,
-  onToggleDeckList,
-  isDeckListShown
-}: DeckMoreMenuPanelProps) {
+  groups,
+  danger,
+  onClose
+}: {
+  groups: DeckMenuGroup[];
+  danger?: DeckAction;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
-  const [page, setPage] = useState<'main' | 'manage'>('main');
+  const headingId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-
-  // A new page takes the focus to its first item, so the keyboard does not stay on a button
-  // that has gone.
   useEffect(() => {
-    panelRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
-  }, [page]);
+    const panel = panelRef.current;
+    if (!panel) return;
+    keepOnScreen(panel);
+    panel.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus({ preventScroll: true });
+    // The header moves its actions as it pins itself, and the open menu with them.
+    const follow = () => keepOnScreen(panel);
+    window.addEventListener('scroll', follow, { capture: true, passive: true });
+    return () => window.removeEventListener('scroll', follow, { capture: true });
+  }, []);
 
-  const manageActions = deckActions.filter((action) => !action.danger);
-  const dangerActions = deckActions.filter((action) => action.danger);
-  const back = (title: string) => (
-    <button
-      type="button"
-      role="menuitem"
-      onClick={() => setPage('main')}
-      className={`${MENU_ITEM} font-semibold text-fg`}
-    >
-      <LuChevronLeft className="shrink-0 text-fg-muted" />
-      {title}
-    </button>
-  );
-  const actionButton = ({ key, icon: Icon, label, danger }: DeckAction) => (
+  const button = ({ key, icon: Icon, label, run }: DeckAction, className: string) => (
     <button
       key={key}
       type="button"
       role="menuitem"
-      onClick={item(() => dispatchPendingAction(key))}
-      className={
-        danger
-          ? 'w-full text-left px-4 py-2 text-sm flex items-center gap-2 cursor-pointer text-danger hover:bg-danger-soft'
-          : MENU_ITEM
-      }
+      onClick={() => {
+        onClose();
+        run();
+      }}
+      className={className}
     >
-      <Icon className={`shrink-0 ${danger ? '' : 'text-fg-muted'}`} />
-      {label}
+      <Icon aria-hidden="true" />
+      <span>{label}</span>
     </button>
   );
 
-  if (page === 'manage') {
-    return (
-      <div ref={panelRef} className={className} role="menu" aria-label={t('deck.manageDeck')}>
-        {back(t('deck.manageDeck'))}
-        <div className="my-1 h-px bg-line" role="separator" />
-        {manageActions.map(actionButton)}
+  return (
+    <div
+      ref={panelRef}
+      className="deck-menu"
+      role="menu"
+      tabIndex={-1}
+      aria-label={t('common.moreActions')}
+      onKeyDown={moveMenuFocus}
+    >
+      <div className="deck-menu-groups">
+        {groups.map(({ labelKey, actions }) => (
+          <div key={labelKey} role="group" aria-labelledby={`${headingId}-${labelKey}`}>
+            <h4 id={`${headingId}-${labelKey}`}>{t(labelKey)}</h4>
+            <div className="deck-menu-items">{actions.map((action) => button(action, 'deck-menu-item'))}</div>
+          </div>
+        ))}
       </div>
-    );
-  }
-
-  return (
-    <div ref={panelRef} className={className} role="menu" aria-label={t('common.moreActions')}>
-      <button type="button" role="menuitem" onClick={item(onOpenDisplaySettings)} className={MENU_ITEM}>
-        <SlidersIcon className="text-fg-muted shrink-0" />
-        {t('common.viewMode')}
-      </button>
-      {exportItem}
-      {printItem}
-      {onOpenHistory ? (
-        <button type="button" role="menuitem" onClick={item(onOpenHistory)} className={MENU_ITEM}>
-          <ScrollIcon className="text-fg-muted shrink-0" />
-          {t('deck.versionHistory')}
-        </button>
-      ) : null}
-      <button
-        type="button"
-        role="menuitem"
-        onClick={item(() => emitAppEvent(APP_EVENTS.openLifeCounter))}
-        className={MENU_ITEM}
-      >
-        <SwordsIcon className="text-fg-muted shrink-0" />
-        {t('lifeCounter.title')}
-      </button>
-      {manageActions.length > 0 ? (
-        <button
-          type="button"
-          role="menuitem"
-          aria-haspopup="menu"
-          onClick={() => setPage('manage')}
-          className={MENU_ITEM}
-        >
-          <GearIcon className="text-fg-muted shrink-0" />
-          <span className="flex-1">{t('deck.manageDeck')}</span>
-          <LuChevronRight className="shrink-0 text-fg-muted" />
-        </button>
-      ) : null}
-      {onToggleDeckList ? (
-        <button type="button" role="menuitem" onClick={item(onToggleDeckList)} className={MENU_ITEM}>
-          {isDeckListShown ? (
-            <PanelCloseIcon className="text-fg-muted shrink-0" />
-          ) : (
-            <PanelIcon className="text-fg-muted shrink-0" />
-          )}
-          {isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList')}
-        </button>
-      ) : null}
-      {dangerActions.length > 0 ? <div className="my-1 h-px bg-line" role="separator" /> : null}
-      {dangerActions.map(actionButton)}
-    </div>
-  );
-}
-
-/**
- * Hover tooltip for the icon-only action buttons. Hidden at lg and up, where
- * each button shows its text label inline instead.
- */
-function ActionTooltip({ label }: { label: string }) {
-  return (
-    <div className="lg:hidden absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max p-2 bg-slate-900 dark:bg-slate-950 text-white text-xs text-center rounded-lg shadow-xl border border-slate-700 dark:border-slate-800 opacity-0 pointer-events-none group-hover/tooltip:opacity-100 transition duration-300 z-50 transform translate-y-1 group-hover/tooltip:translate-y-0 whitespace-nowrap">
-      <p className="font-medium leading-none">{label}</p>
+      {danger ? <div className="deck-menu-danger">{button(danger, 'deck-menu-item')}</div> : null}
     </div>
   );
 }
@@ -230,52 +154,85 @@ function DeckActionBar({
     };
   }, []);
 
-  const closeMenu = () => setShowExportMenu(false);
-  const item = (onClick: () => void) => () => {
-    closeMenu();
-    onClick();
-  };
-
-  // What the deck's entry in the contents offers, here too: looking for "Duplicate" with the
-  // deck open found nothing. Delete is last, in the danger role.
-  const deckActions: DeckAction[] = !selectedDeck
-    ? []
-    : [
-        { key: 'duplicate-selected-deck', icon: CopyPlusIcon, label: t('deck.duplicateDeck') },
-        { key: 'new-from-selected-deck', icon: LuPlus, label: t('deck.newDeckFromThis') },
-        { key: 'cover-selected-deck', icon: PortraitIcon, label: t('deck.setCover') },
-        { key: 'tag-selected-deck', icon: TagIcon, label: t('deckTags.edit') },
-        { key: 'compare-selected-deck', icon: ScalesIcon, label: t('deckCompare.compareWith') },
-        { key: 'delete-selected-deck', icon: TrashIcon, label: t('deck.delete'), danger: true }
-      ];
-
-  const exportItem = (
-    <button
-      type="button"
-      role="menuitem"
-      onClick={item(() => dispatchPendingAction('export-deck'))}
-      className={MENU_ITEM}
-    >
-      <ExportIcon className="text-fg-muted shrink-0" />
-      {t('deck.export')}
-    </button>
-  );
-
-  const printItem = onPrintProxies ? (
-    <button type="button" role="menuitem" onClick={item(onPrintProxies)} className={MENU_ITEM}>
-      <PrinterIcon className="text-fg-muted shrink-0" />
-      {t('print.printProxies')}
-    </button>
-  ) : null;
-
-  const menuPanel =
-    'absolute top-full right-0 mt-2 w-60 rounded-lg shadow-lg bg-surface-1 border border-line z-50 py-1.5 animate-in fade-in slide-in-from-top-2 duration-200 origin-top-right';
+  const ask = (key: PendingAction, icon: IconType, label: string): DeckAction => ({
+    key,
+    icon,
+    label,
+    run: () => dispatchPendingAction(key)
+  });
+  const hasCards = cards.length > 0;
+  // What the deck's entry in the contents offers is here too: looking for "Duplicate" with the deck
+  // open found nothing.
+  const groups: DeckMenuGroup[] = [
+    {
+      labelKey: 'deck.menuThisDeck',
+      actions: [
+        ...(selectedDeck
+          ? [
+              ask('cover-selected-deck', PortraitIcon, t('deck.setCover')),
+              ask('tag-selected-deck', TagIcon, t('deckTags.edit')),
+              ask('duplicate-selected-deck', CopyPlusIcon, t('deck.duplicateDeck')),
+              ask('new-from-selected-deck', LuPlus, t('deck.newDeckFromThis')),
+              ask('compare-selected-deck', ScalesIcon, t('deckCompare.compareWith'))
+            ]
+          : []),
+        ...(onOpenHistory
+          ? [{ key: 'history', icon: ScrollIcon, label: t('deck.versionHistory'), run: onOpenHistory }]
+          : [])
+      ]
+    },
+    {
+      labelKey: 'deck.menuPlayShare',
+      actions: [
+        ...(hasCards ? [ask('export-deck', ExportIcon, t('deck.export'))] : []),
+        ...(hasCards && onPrintProxies
+          ? [{ key: 'print', icon: PrinterIcon, label: t('print.printProxies'), run: onPrintProxies }]
+          : []),
+        {
+          key: 'life',
+          icon: SwordsIcon,
+          label: t('lifeCounter.title'),
+          run: () => emitAppEvent(APP_EVENTS.openLifeCounter)
+        }
+      ]
+    },
+    {
+      labelKey: 'deck.menuScreen',
+      actions: [
+        { key: 'view', icon: SlidersIcon, label: t('common.viewMode'), run: onOpenDisplaySettings },
+        ...(onToggleDeckList
+          ? [
+              {
+                key: 'list',
+                icon: isDeckListShown ? PanelCloseIcon : PanelIcon,
+                label: isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList'),
+                run: onToggleDeckList
+              }
+            ]
+          : [])
+      ]
+    }
+  ].filter(({ actions }) => actions.length > 0);
 
   return (
     // Hidden below `sm`: the navbar's MobilePageMenu (visible at the same
     // breakpoint) owns every action here — playtest/print/export plus
     // edit/back-to-decks when a saved deck is selected.
     <div className="hidden sm:flex flex-wrap gap-2 items-center" data-open-deck={selectedDeck ? '' : undefined}>
+      {selectedDeck && onLoadDeckToEdit ? (
+        <div className="relative group/tooltip inline-flex items-center">
+          <button
+            type="button"
+            onClick={onLoadDeckToEdit}
+            className={`${BAR_BUTTON} ${BAR_PRIMARY}`}
+            aria-label={t('common.edit')}
+          >
+            <PencilIcon className="text-sm shrink-0" />
+            <span className="hidden md:inline">{t('common.edit')}</span>
+          </button>
+        </div>
+      ) : null}
+
       {/* Playtest button — hidden below sm: the multi-zone simulator isn't
           usable on phone-width screens, so we don't expose an entry point there. */}
       {cards.length > 0 ? (
@@ -292,22 +249,6 @@ function DeckActionBar({
             <D20Icon className="text-sm shrink-0" />
             <span className="hidden md:inline">{t('playtest.playtest')}</span>
           </button>
-          <ActionTooltip label={t('playtest.playtest')} />
-        </div>
-      ) : null}
-
-      {selectedDeck && onLoadDeckToEdit ? (
-        <div className="relative group/tooltip inline-flex items-center">
-          <button
-            type="button"
-            onClick={onLoadDeckToEdit}
-            className={`${BAR_BUTTON} ${BAR_PRIMARY}`}
-            aria-label={t('common.edit')}
-          >
-            <PencilIcon className="text-sm shrink-0" />
-            <span className="hidden md:inline">{t('common.edit')}</span>
-          </button>
-          <ActionTooltip label={t('common.edit')} />
         </div>
       ) : null}
 
@@ -328,19 +269,12 @@ function DeckActionBar({
               className={`text-xs transition-transform duration-200 ${showExportMenu ? 'rotate-180' : ''}`}
             />
           </button>
-          {!showExportMenu && <ActionTooltip label={t('common.moreActions')} />}
         </div>
         {showExportMenu ? (
           <DeckMoreMenuPanel
-            className={menuPanel}
-            item={item}
-            exportItem={cards.length > 0 ? exportItem : null}
-            printItem={cards.length > 0 ? printItem : null}
-            deckActions={deckActions}
-            onOpenDisplaySettings={onOpenDisplaySettings}
-            onOpenHistory={onOpenHistory}
-            onToggleDeckList={onToggleDeckList}
-            isDeckListShown={isDeckListShown}
+            groups={groups}
+            danger={selectedDeck ? ask('delete-selected-deck', TrashIcon, t('deck.delete')) : undefined}
+            onClose={() => setShowExportMenu(false)}
           />
         ) : null}
       </div>

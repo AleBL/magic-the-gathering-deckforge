@@ -352,3 +352,53 @@ button:is(.border-line, .border-line-strong) {
 .search-result-phone .search-result-line {
   @apply flex w-full items-center justify-between gap-2;
 }
+
+/* The deck's More menu, two columns under their names. */
+.deck-menu {
+  @apply absolute top-full right-0 z-50 mt-2 rounded-xl border border-gilt-line bg-surface-1 p-3 shadow-xl;
+  width: min(34rem, calc(100vw - 2rem));
+}
+
+.deck-menu-groups {
+  @apply grid grid-cols-2 gap-x-3 gap-y-3;
+}
+
+.deck-menu-groups > :first-child {
+  grid-row: span 2;
+}
+
+.deck-menu h4 {
+  @apply px-2 pb-1 text-sm font-semibold text-accent;
+}
+
+.deck-menu-item {
+  @apply flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-md px-2 text-left text-sm font-medium text-fg hover:bg-surface-2 focus-visible:bg-surface-2;
+}
+
+.deck-menu-item > svg {
+  @apply shrink-0 text-base text-gilt;
+}
+
+.deck-menu-danger {
+  @apply mt-2 border-t border-line pt-2;
+}
+
+.deck-menu-danger .deck-menu-item,
+.deck-menu-danger .deck-menu-item > svg {
+  @apply text-danger;
+}
+
+.deck-menu-danger .deck-menu-item:is(:hover, :focus-visible) {
+  @apply bg-danger-soft;
+}
+
+[data-open-deck] .deck-menu {
+  right: auto;
+  left: 0;
+}
+
+/* Pinned as the cards scroll, the actions stand at the right edge: the menu hangs from there. */
+[data-stuck] .deck-menu {
+  right: 0;
+  left: auto;
+}

@@ -325,7 +325,6 @@ const pt = {
       cardCount_other: '{{count}} cartas',
       noDeckOpen: 'Nenhum deck aberto',
       showAddedCard: 'Mostrar a carta adicionada',
-      manageDeck: 'Gerenciar',
       printFilters: {
         main: 'Deck principal',
         sideboard: 'Sideboard',
@@ -372,6 +371,7 @@ const pt = {
       menuThisDeck: 'Este deck',
       menuPlayShare: 'Jogar e compartilhar',
       menuLibrary: 'Biblioteca',
+      menuScreen: 'Na tela',
       cardsBeside: '+ {{count}} à parte',
       searchDecks: 'Buscar decks',
       sortDecks: 'Ordenar decks',

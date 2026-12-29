@@ -1,12 +1,4 @@
-import {
-  memo,
-  useState,
-  useRef,
-  useEffect,
-  useMemo,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent as ReactMouseEvent
-} from 'react';
+import { memo, useState, useRef, useEffect, useMemo, type MouseEvent as ReactMouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useMenuPosition } from '../../hooks/useMenuPosition';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -31,6 +23,7 @@ import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { ColorPips } from './ColorPips';
 import { deckCount } from './deckCount';
 import { FormatChip } from './FormatChip';
+import { moveMenuFocus } from '../../utils/menuFocus';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 
 /** The nearest ancestor that scrolls vertically, or null when only the page does. */
@@ -46,21 +39,6 @@ const MENU_ITEM_BASE =
   'w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left focus-visible:outline-none [&>svg]:text-base';
 const MENU_ITEM = `${MENU_ITEM_BASE} text-fg hover:bg-surface-2 focus-visible:bg-surface-2 [&>svg]:text-fg-muted`;
 const MENU_ITEM_DANGER = `${MENU_ITEM_BASE} text-danger hover:bg-danger-soft focus-visible:bg-danger-soft`;
-
-/** Arrow keys, Home and End move between the items of an open menu, which loops. */
-function moveMenuFocus(event: ReactKeyboardEvent<HTMLElement>) {
-  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'));
-  if (items.length === 0) return;
-  const current = items.indexOf(document.activeElement as HTMLElement);
-  let next: number | null = null;
-  if (event.key === 'ArrowDown') next = (current + 1) % items.length;
-  else if (event.key === 'ArrowUp') next = (current - 1 + items.length) % items.length;
-  else if (event.key === 'Home') next = 0;
-  else if (event.key === 'End') next = items.length - 1;
-  if (next === null) return;
-  event.preventDefault();
-  items[next].focus();
-}
 
 interface DeckListItemProps {
   deck: Deck;

@@ -322,7 +322,6 @@ const en = {
       cardCount_other: '{{count}} cards',
       noDeckOpen: 'No deck open',
       showAddedCard: 'Show the card just added',
-      manageDeck: 'Manage',
       printFilters: {
         main: 'Main deck',
         sideboard: 'Sideboard',
@@ -369,6 +368,7 @@ const en = {
       menuThisDeck: 'This deck',
       menuPlayShare: 'Play and share',
       menuLibrary: 'Library',
+      menuScreen: 'On screen',
       cardsBeside: '+ {{count}} beside it',
       searchDecks: 'Search decks',
       sortDecks: 'Sort decks',

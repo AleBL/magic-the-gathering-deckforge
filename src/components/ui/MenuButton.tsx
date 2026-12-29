@@ -1,5 +1,6 @@
 import { KeyboardEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import { LuChevronDown } from 'react-icons/lu';
+import { keepOnScreen } from '../../utils/keepOnScreen';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 export interface MenuButtonItem {
@@ -52,7 +53,9 @@ export function MenuButton({
 
   useEffect(() => {
     if (!open) return undefined;
-    menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
+    const menu = menuRef.current;
+    menu?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
+    if (menu) keepOnScreen(menu);
     const onPointerDown = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
