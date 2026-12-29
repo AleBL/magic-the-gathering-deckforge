@@ -349,6 +349,13 @@
   @apply grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] xl:grid-cols-[minmax(0,1fr)_minmax(440px,600px)];
 }
 
+/* A wide window has width to spare for the deck: its names in one line and its format whole. */
+@media (min-width: 1800px) {
+  .deck-edit-panes {
+    grid-template-columns: minmax(0, 1fr) clamp(33rem, 31%, 46rem);
+  }
+}
+
 /* Holds the (h-full) card search: clip its sticky header to the rounded pane. */
 .deck-edit-pane-search {
   @apply min-h-0 min-w-0 overflow-hidden rounded-xl border border-line shadow-sm;
@@ -870,7 +877,7 @@ body {
 
   @media (min-width: 1600px) {
     .book-spread {
-      --contents-page: 440px;
+      --contents-page: 25rem;
     }
   }
 
