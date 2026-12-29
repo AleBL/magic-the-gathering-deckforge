@@ -217,6 +217,7 @@ function PlayerPanel({
         <PlayerName name={player.name} onRename={(name) => onChange(renamePlayer(game, player.id, name))} />
         {decks.length > 0 ? (
           <select
+            data-pick="deck"
             className="life-deck"
             value={deck?.id ?? ''}
             onChange={(event) => chooseDeck(event.target.value)}
@@ -435,11 +436,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
         <div className="flex flex-wrap items-center gap-2">
           <label className="text-sm text-fg-secondary">
             <span className="sr-only">{t('lifeCounter.players')}</span>
-            <select
-              value={game.players.length}
-              onChange={(event) => requestRestart(Number(event.target.value))}
-              className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg"
-            >
+            <select value={game.players.length} onChange={(event) => requestRestart(Number(event.target.value))}>
               {PLAYER_COUNT_OPTIONS.map((count) => (
                 <option key={count} value={count}>
                   {t('lifeCounter.playerCount', { count })}
@@ -452,7 +449,6 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             <select
               value={game.startingLife}
               onChange={(event) => requestRestart(game.players.length, Number(event.target.value))}
-              className="h-9 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm text-fg"
             >
               {STARTING_LIFE_OPTIONS.map((life) => (
                 <option key={life} value={life}>

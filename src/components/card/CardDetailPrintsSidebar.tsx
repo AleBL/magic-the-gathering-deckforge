@@ -128,7 +128,7 @@ export function CardDetailPrintsSidebar({
       {languages.length > 1 ? (
         <label className="print-language-pick">
           {t('cardDetails.printLanguage')}
-          <select value={language} onChange={(event) => changeLanguage(event.target.value)}>
+          <select data-pick="language" value={language} onChange={(event) => changeLanguage(event.target.value)}>
             {languages.map((code) => (
               <option key={code} value={code}>
                 {`${languageName(code, i18n.language)} (${groups.filter((group) => inLanguage(group, code)).length})`}

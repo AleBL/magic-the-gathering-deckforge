@@ -205,6 +205,7 @@ function DeckCompareModal({ baseDeck, decks, onClose }: DeckCompareModalProps) {
                 <label className="min-w-0">
                   <span className="sr-only">{t('deckCompare.compareWith')}</span>
                   <select
+                    data-pick="deck"
                     value={other.id}
                     onChange={(event) => setOtherId(event.target.value)}
                     className="compare-select"

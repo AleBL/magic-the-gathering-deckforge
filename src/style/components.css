@@ -1508,7 +1508,7 @@ body {
 }
 
 .print-language-pick select {
-  @apply min-h-9 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface-1 px-2 text-sm font-semibold text-fg;
+  @apply min-w-0 flex-1;
 }
 
 /* A new deck's format, each with its own rule beside it. */
@@ -2211,7 +2211,7 @@ html[data-travel='leaf-previous']:has(.binder-leaf:only-child)::view-transition-
 }
 
 .life-deck {
-  @apply order-3 ml-auto min-h-9 max-w-[55%] cursor-pointer truncate rounded-md border border-line-strong bg-surface-1 px-2 text-sm text-fg;
+  @apply order-3 ml-auto max-w-[55%];
 }
 
 /* The figures' height is trimmed to the figures, so they stand level with the signs. */
@@ -3408,11 +3408,6 @@ html[data-visual-effects='off'] .life-starts {
 
 .result-bar-first {
   @apply flex items-center gap-2 text-sm;
-}
-
-.result-bar-first select {
-  --select-fill: var(--color-surface-0);
-  @apply h-10 rounded-lg border border-line-strong bg-surface-0 px-2 text-sm;
 }
 
 .result-bar-actions {

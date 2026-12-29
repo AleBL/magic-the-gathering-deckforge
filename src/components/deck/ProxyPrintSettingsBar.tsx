@@ -76,12 +76,7 @@ export function ProxyPrintSettingsBar({
         <label htmlFor="proxy-zone" className="proxy-setting-label">
           {t('print.cards')}
         </label>
-        <select
-          id="proxy-zone"
-          value={zoneFilter}
-          onChange={(e) => setZoneFilter(e.target.value as PrintZoneFilter)}
-          className="proxy-select"
-        >
+        <select id="proxy-zone" value={zoneFilter} onChange={(e) => setZoneFilter(e.target.value as PrintZoneFilter)}>
           <optgroup label={t('print.printGroupSingle')}>
             <option value={PrintZoneFilter.ALL}>{t('print.printZoneAll')}</option>
             <option
@@ -145,12 +140,7 @@ export function ProxyPrintSettingsBar({
         <label htmlFor="proxy-paper" className="proxy-setting-label">
           {t('print.paperSize')}
         </label>
-        <select
-          id="proxy-paper"
-          value={pageSize}
-          onChange={(e) => setPageSize(e.target.value as PageSizeOption)}
-          className="proxy-select"
-        >
+        <select id="proxy-paper" value={pageSize} onChange={(e) => setPageSize(e.target.value as PageSizeOption)}>
           <option value="a4">{t('print.paperSizeA4')}</option>
           <option value="a5">{t('print.paperSizeA5')}</option>
           <option value="letter">{t('print.paperSizeLetter')}</option>

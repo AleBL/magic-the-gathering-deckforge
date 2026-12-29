@@ -674,10 +674,6 @@ html.dark .panel-header-sticky {
   @apply text-sm text-fg-secondary whitespace-nowrap;
 }
 
-.proxy-select {
-  @apply h-10 cursor-pointer rounded-lg border border-line-strong bg-surface-1 px-2.5 text-sm text-fg;
-}
-
 .proxy-option-btn {
   @apply px-2.5 py-1 text-xs font-semibold rounded-lg border border-line bg-surface-1 text-fg-secondary hover:bg-surface-2 transition cursor-pointer;
 }

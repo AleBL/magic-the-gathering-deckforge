@@ -788,15 +788,6 @@
     @apply flex min-h-11 items-center;
   }
 
-  .panel-header-editing .deck-edit-meta > :last-child > [aria-hidden] {
-    display: none;
-  }
-
-  .panel-header-editing .deck-edit-meta select {
-    max-width: 100%;
-    text-overflow: ellipsis;
-  }
-
   .panel-header-editing .panel-header-controls {
     align-self: end;
   }
@@ -1034,7 +1025,7 @@ html[data-visual-effects='off'] .deck-box-art-image {
 }
 
 .compare-select {
-  @apply h-9 max-w-full cursor-pointer rounded-md border border-line-strong bg-surface-1 px-2 font-semibold text-fg max-sm:h-11;
+  @apply max-w-full;
 }
 
 .compare-facts {

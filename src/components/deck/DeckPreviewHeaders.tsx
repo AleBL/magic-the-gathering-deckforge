@@ -165,10 +165,10 @@ function DeckFormatPicker() {
         {t('validation.format')}
       </label>
       <select
+        data-pick="format"
         id={id}
         value={format || DeckFormatType.FREEFORM}
         onChange={(event) => updateDeckFormat(event.target.value as DeckFormat)}
-        className="cursor-pointer rounded-md border border-line-strong max-w-full bg-surface-1 py-0.5 pl-2 text-sm font-semibold text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         {FORMAT_GROUPS.map(([size, options]) => (
           <optgroup key={size} label={size ? t('deck.formatSize', { size }) : t('deck.formatNoRules')}>

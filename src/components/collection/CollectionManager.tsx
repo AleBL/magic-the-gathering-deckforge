@@ -426,9 +426,10 @@ function CollectionManager() {
                 <label className="sm:order-3 flex items-center justify-between sm:justify-start gap-2 text-sm font-medium text-fg-secondary">
                   {t('collection.set')}
                   <select
+                    data-pick="edition"
                     value={setFilter}
                     onChange={(e) => setSetFilter(e.target.value)}
-                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-[190px] rounded-lg border border-line-strong bg-surface-1 px-2.5 py-2 text-sm font-medium text-fg"
+                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-[190px]"
                   >
                     <option value="">{t('search.all')}</option>
                     {availableSets.map((set) => (
