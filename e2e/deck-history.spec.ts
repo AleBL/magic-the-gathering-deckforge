@@ -99,3 +99,17 @@ test('the notes buttons mark the words chosen, and undo takes the marks back', a
   await appPage.keyboard.press('ControlOrMeta+z');
   await expect(page).toHaveValue(NOTES);
 });
+
+// Beside its buttons the summary kept a column one word wide, with a button over it.
+test('a version is read across the whole row on a phone', async ({ appPage }) => {
+  await editDeckWithNotes(appPage);
+  await appPage.getByRole('button', { name: 'Done' }).first().click();
+  await appPage.setViewportSize({ width: 390, height: 844 });
+  await appPage.getByRole('button', { name: 'More', exact: true }).click();
+  await appPage.getByRole('button', { name: 'Version history' }).click();
+  const row = appPage.getByRole('dialog').getByRole('listitem').first();
+  const summary = (await row.locator('.version-summary').boundingBox())!;
+  const restore = (await row.getByRole('button', { name: 'Restore' }).boundingBox())!;
+  expect(summary.width).toBeGreaterThan(250);
+  expect(restore.y).toBeGreaterThanOrEqual(summary.y + summary.height - 1);
+});

@@ -572,3 +572,30 @@ test('the editor format stays in the page on a narrow phone at the largest text'
   expect(past).toBeLessThanOrEqual(0);
   expect(width, 'room for the format, not only its arrow').toBeGreaterThan(130);
 });
+
+// The table of figures kept each label on one line and pushed the window 21px past its edge.
+test('the deck comparison stays in its window on a narrow phone at the largest text', async ({ appPage }) => {
+  await appPage.addInitScript(() => {
+    window.localStorage.setItem('deckforge_language', 'pt');
+    window.localStorage.setItem('deckforge_text_size', '2xl');
+  });
+  await appPage.setViewportSize({ width: 320, height: 844 });
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'Meus Decks' }).click();
+  await seedDecks(
+    appPage,
+    ['Burn', 'Elfos'],
+    Array.from({ length: 60 }, (_, index) => ({ ...stubCard({ id: `lotus-${index}` }), prices: { usd: '1234.50' } }))
+  );
+  await appPage.reload();
+  await appPage.getByRole('button', { name: /^Mais ações Burn$/ }).click();
+  await appPage.getByRole('menuitem', { name: 'Comparar com…' }).click();
+  const dialog = appPage.getByRole('dialog', { name: 'Comparar decks' });
+  await expect(dialog.locator('.compare-facts')).toBeVisible();
+  await dialog.evaluate(() => Promise.allSettled(document.getAnimations().map((animation) => animation.finished)));
+  const past = await dialog.evaluate((window) => {
+    const edge = window.getBoundingClientRect().right;
+    return Math.max(...[...window.querySelectorAll('td, th')].map((cell) => cell.getBoundingClientRect().right - edge));
+  });
+  expect(past).toBeLessThanOrEqual(0);
+});

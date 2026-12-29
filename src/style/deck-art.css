@@ -1051,7 +1051,18 @@ html[data-visual-effects='off'] .deck-box-art-image {
 }
 
 .compare-facts th {
-  @apply text-sm font-normal whitespace-nowrap text-fg-secondary;
+  @apply text-sm font-normal text-fg-secondary;
+}
+
+/* A dear deck's price has no place to break: on a phone the figures follow the window. */
+@media (max-width: 479px) {
+  .compare-facts td {
+    font-size: clamp(0.875rem, 4.6vw, 1.125rem);
+  }
+
+  .compare-facts th {
+    @apply text-xs;
+  }
 }
 
 .compare-columns {

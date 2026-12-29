@@ -208,8 +208,8 @@ export default function DeckVersionHistoryModal({ deck, onRestore, onClose }: De
 
               return (
                 <li key={version.id} className="rounded-lg bg-surface-1 border border-line">
-                  <div className="flex items-center justify-between gap-2 p-2.5">
-                    <div className="min-w-0">
+                  <div className="flex items-center justify-between gap-2 p-2.5 max-sm:flex-wrap">
+                    <div className="min-w-0 max-sm:w-full">
                       <span className="block text-base font-semibold text-fg truncate">
                         {version.label ?? formatMoment(version.createdAt)}
                       </span>
