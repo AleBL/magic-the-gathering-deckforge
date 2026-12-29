@@ -20,6 +20,6 @@ describe('deckCount', () => {
   });
 
   it('gives a complete deck its whole count', () => {
-    expect(deckCount(deck(60, 15), t)).toBe('75');
+    expect(deckCount(deck(60, 15), t)).toBe('60');
   });
 });

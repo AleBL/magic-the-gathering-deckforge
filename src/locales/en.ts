@@ -364,6 +364,7 @@ const en = {
       menuThisDeck: 'This deck',
       menuPlayShare: 'Play and share',
       menuLibrary: 'Library',
+      cardsBeside: '+ {{count}} beside it',
       searchDecks: 'Search decks',
       sortDecks: 'Sort decks',
       sortRecent: 'Recent',

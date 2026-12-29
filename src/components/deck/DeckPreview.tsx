@@ -5,6 +5,7 @@ import { Engraving } from '../icons';
 import { Card } from '../../types/Card';
 import { Deck, DeckFormat, DeckRelatedToken } from '../../types/Deck';
 import { CardSize } from '../../types';
+import { mainDeckOf } from '../../utils/sampleHand';
 import { validateDeck } from '../../utils/deckValidator';
 import { useDeckPreviewState } from '../../hooks/useDeckPreviewState';
 import { DeckFormatType, DeckZone } from '../../types/enums';
@@ -173,6 +174,8 @@ function DeckPreview({
   // Passed to two memoised CardGrids. Built inline it was a fresh array on every
   // render, which fails memo's shallow compare and re-rendered both grids — and every
   // memoised CardItem inside them — on any unrelated DeckPreview state change.
+  // What a hand is drawn from and a curve is about: the sideboard and the maybes are not.
+  const mainCards = useMemo(() => mainDeckOf(activeCards), [activeCards]);
   const activeTokenCards = useMemo(() => activeTokens.map((token) => token.tokenCard), [activeTokens]);
 
   const { handleDeleteTokenCard, handleAddTokenCardCopy, handleUpdateTokenCard } = useTokenHandlers({
@@ -357,7 +360,7 @@ function DeckPreview({
         ) : (
           <WorkingDeckHeader
             isEditing={Boolean(editingDeckId)}
-            cardCount={activeCards.length}
+            cardCount={mainDeckOf(activeCards).length}
             deckName={editingDeckName}
             cover={{ ...editingCover, cards: activeCards }}
           />
@@ -410,7 +413,7 @@ function DeckPreview({
       <DeckReady key={editingDeckId} isBuilding={!selectedDeck} isValid={validation.isValid} format={activeFormat} />
 
       {/* While building, the curve and the counts stay above the list. */}
-      {analysisInPane && activeCards.length > 0 ? <DeckCurveStrip cards={activeCards} /> : null}
+      {analysisInPane && activeCards.length > 0 ? <DeckCurveStrip cards={mainCards} /> : null}
 
       {analysisInPane ? (
         // One row of tabs while building: the zones, and the notes after them.
@@ -449,7 +452,7 @@ function DeckPreview({
             ) : shownNoteTab === 'stats' ? (
               <Suspense fallback={<PageSkeleton />}>
                 <DeckStats
-                  currentDeck={activeCards}
+                  currentDeck={mainCards}
                   deckId={selectedDeck?.id}
                   renderFilteredCards={renderStatsFilteredCards}
                 />
@@ -465,7 +468,7 @@ function DeckPreview({
       )}
       {analysisInPane ? (
         <EditorPaneAnalysis
-          cards={activeCards}
+          cards={mainCards}
           onApplySuggestedLands={onApplySuggestedLands}
           renderFilteredCards={renderStatsFilteredCards}
         />

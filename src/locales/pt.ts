@@ -367,6 +367,7 @@ const pt = {
       menuThisDeck: 'Este deck',
       menuPlayShare: 'Jogar e compartilhar',
       menuLibrary: 'Biblioteca',
+      cardsBeside: '+ {{count}} à parte',
       searchDecks: 'Buscar decks',
       sortDecks: 'Ordenar decks',
       sortRecent: 'Recentes',

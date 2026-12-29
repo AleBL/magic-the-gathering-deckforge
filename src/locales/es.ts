@@ -367,6 +367,7 @@ const es = {
       menuThisDeck: 'Este mazo',
       menuPlayShare: 'Jugar y compartir',
       menuLibrary: 'Biblioteca',
+      cardsBeside: '+ {{count}} aparte',
       searchDecks: 'Buscar mazos',
       sortDecks: 'Ordenar mazos',
       sortRecent: 'Recientes',
