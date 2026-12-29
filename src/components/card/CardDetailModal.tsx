@@ -74,7 +74,8 @@ function CardDetailModal({
   const { motionEnabled } = useVisualEffects();
   const [card, setCard] = useState<Card>(initialCard);
   const [currentImageUrl, setCurrentImageUrl] = useState<string>(imageUrl);
-  const [isRotated, setIsRotated] = useState(false);
+  // A split card is printed lying down: its sheet opens on it that way.
+  const [isRotated, setIsRotated] = useState(initialCard.layout === 'split');
   const { prints, isLoading: isPrintsLoading, error: printsError } = useCardPrints(card, undefined, isToken);
   const [hoveredImageUrl, setHoveredImageUrl] = useState<string | null>(null);
   const [showPrintsSidebar, setShowPrintsSidebar] = useState(
@@ -88,7 +89,7 @@ function CardDetailModal({
   useEffect(() => {
     setCard(initialCard);
     setCurrentImageUrl(imageUrl);
-    setIsRotated(false);
+    setIsRotated(initialCard.layout === 'split');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialCard.id, imageUrl]);
 
@@ -165,14 +166,16 @@ function CardDetailModal({
     return !!deckRelatedTokens?.some((t) => t.tokenCard.name === selectedToken.name);
   }, [selectedToken, deckRelatedTokens]);
 
+  const isLying = canRotate && isRotated;
   const displayImageUrl = useMemo(() => {
     if (hoveredImageUrl) return hoveredImageUrl;
+    if (isLying) return card.image_uris?.large ?? currentImageUrl;
     if (hasMultipleFaces) {
       const face = card.card_faces?.[showBackFace ? 1 : 0];
       return face?.image_uris?.normal || face?.image_uris?.large || currentImageUrl;
     }
     return currentImageUrl;
-  }, [card, showBackFace, hasMultipleFaces, currentImageUrl, hoveredImageUrl]);
+  }, [card, showBackFace, hasMultipleFaces, currentImageUrl, hoveredImageUrl, isLying]);
 
   const [visibleImageUrl, setVisibleImageUrl] = useState<string>(displayImageUrl);
   const [isPreloading, setIsPreloading] = useState(false);
@@ -271,7 +274,7 @@ function CardDetailModal({
       >
         <div
           ref={dialogRef}
-          className={`modal-container modal-container-large modal-sheet-panel relative flex flex-col overflow-hidden ${showPrintsSidebar && !hidePrintsSidebar ? 'card-detail-wide' : ''} ${isClosing ? 'motion-dialog-closing' : 'animate-dialogEnter'}`}
+          className={`modal-container modal-container-large modal-sheet-panel relative flex flex-col overflow-hidden ${showPrintsSidebar && !hidePrintsSidebar ? 'card-detail-wide' : ''} ${isLying ? 'card-detail-lying' : ''} ${isClosing ? 'motion-dialog-closing' : 'animate-dialogEnter'}`}
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-card-title"
@@ -297,7 +300,7 @@ function CardDetailModal({
           {/* One scroller on phones, two lanes from md up: reading a long rules text used to
               scroll the card art and the edition list along with it. Each side gets its own
               scroller so the image stays put while the text moves. */}
-          <div className="flex flex-col md:flex-row gap-6 relative flex-1 min-h-0 overflow-y-auto md:overflow-hidden custom-scrollbar pr-2 pb-2">
+          <div className="card-detail-body flex flex-col md:flex-row gap-6 relative flex-1 min-h-0 overflow-y-auto md:overflow-hidden custom-scrollbar pr-2 pb-2">
             <CardDetailSteps {...steps} className="card-steps-sides" />
             <CardDetailImagePanel
               showPrintsSidebar={showPrintsSidebar}

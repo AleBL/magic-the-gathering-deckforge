@@ -150,8 +150,11 @@ export function CardDetailData({ card, currentFace, hidePriceAndLegality, isToke
       )}
 
       {showAllFaces ? (
-        <div className="flex flex-col gap-3 divide-y divide-line [&>*+*]:pt-3">
-          <h2 id="modal-card-title" className="font-book text-[30px] font-semibold leading-tight text-fg lining-nums">
+        <div className="card-faces flex flex-col gap-3 divide-y divide-line [&>*+*]:pt-3">
+          <h2
+            id="modal-card-title"
+            className="font-book text-[length:calc(1.875rem*var(--text-k))] font-semibold leading-tight text-fg lining-nums"
+          >
             {localizedCardName(card)}
           </h2>
           {allFaces!.map((face, index) => renderFace({ ...face, ...facePrintedText(face, index) }, false, index))}
