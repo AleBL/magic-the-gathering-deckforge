@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHECK_LIST_KEYS, cardFormatStatus, validateDeck } from '../deckValidator';
+import { CHECK_LIST_KEYS, cardFormatStatus, copyLimit, validateDeck } from '../deckValidator';
 import { DeckFormatType, DeckZone } from '../../types/enums';
 import { makeCard } from '../../test/factories';
 import { Card } from '../../types/Card';
@@ -614,5 +614,19 @@ describe('validateDeck in Brawl', () => {
   it('keeps the basic lands of a colored commander inside its colors', () => {
     const deck = [planeswalker, ...uniqueCards(98), basic('Forest', 'G')];
     expect(errorKeys(deck, DeckFormatType.BRAWL)).toEqual(['validationCommanderColorIdentity']);
+  });
+});
+
+describe('copyLimit', () => {
+  it('is four in a sixty-card format and one beside a commander', () => {
+    expect(copyLimit(makeCard({ name: 'Lightning Bolt' }), DeckFormatType.MODERN)).toBe(4);
+    expect(copyLimit(makeCard({ name: 'Sol Ring' }), DeckFormatType.COMMANDER)).toBe(1);
+  });
+
+  it('is none for a basic land, for a freeform deck and for a deck without a format', () => {
+    const mountain = makeCard({ name: 'Mountain', type_line: 'Basic Land — Mountain' });
+    expect(copyLimit(mountain, DeckFormatType.COMMANDER)).toBe(Infinity);
+    expect(copyLimit(makeCard({ name: 'Lightning Bolt' }), DeckFormatType.FREEFORM)).toBe(Infinity);
+    expect(copyLimit(makeCard({ name: 'Lightning Bolt' }))).toBe(Infinity);
   });
 });

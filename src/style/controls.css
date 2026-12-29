@@ -417,3 +417,12 @@ button:is(.border-line, .border-line-strong) {
     display: none;
   }
 }
+
+/* The format's limit reached: the count says so, and "+" steps back. */
+.stepper[data-full] > span {
+  @apply text-gilt;
+}
+
+.stepper[data-full] > button:last-child:not(:hover) {
+  opacity: 0.45;
+}

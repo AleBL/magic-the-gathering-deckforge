@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuMinus, LuPlus } from 'react-icons/lu';
 import { useDeckStore } from '../../store/useDeckStore';
+import { copyLimit } from '../../utils/deckValidator';
 import { localizedCardName } from '../../utils/cardFaces';
 import { Card } from '../../types/Card';
 import { flyToDeck } from '../../utils/flyToDeck';
@@ -34,6 +35,9 @@ export function CardAddBar({ card, onAdd, inDeckCount, targetName }: CardAddBarP
   const [shownWithCount] = useState(inDeckCount);
   const removeCard = useDeckStore((state) => state.removeCard);
   const isInDeck = inDeckCount > 0;
+  const format = useDeckStore((state) => state.editingDeck.deckFormat);
+  const limit = copyLimit(card, format);
+  const isFull = inDeckCount >= limit;
 
   // The first copy swaps Add for the stepper, and the last one back: the focus goes along, or a
   // keyboard would be thrown to the top of the page. The grid's + and − press these with the
@@ -68,7 +72,11 @@ export function CardAddBar({ card, onAdd, inDeckCount, targetName }: CardAddBarP
     ...longPress.handlers,
     ref: addRef,
     'data-add': true,
-    title: isCoarse ? t('cardDetails.addPlaysetTouchHint') : t('cardDetails.addPlaysetHint'),
+    title: isFull
+      ? t('cardDetails.copyLimit', { count: limit })
+      : isCoarse
+        ? t('cardDetails.addPlaysetTouchHint')
+        : t('cardDetails.addPlaysetHint'),
     onClick: (event: React.MouseEvent) => {
       if (longPress.consumeLongPress()) return;
       add(event.shiftKey ? PLAYSET : 1);
@@ -78,7 +86,7 @@ export function CardAddBar({ card, onAdd, inDeckCount, targetName }: CardAddBarP
   if (isInDeck) {
     const name = localizedCardName(card);
     return (
-      <div className="stepper card-add-stepper">
+      <div className="stepper card-add-stepper" data-full={isFull || undefined}>
         <button type="button" data-remove onClick={removeOne} aria-label={t('cardDetails.removeCopyOf', { name })}>
           <LuMinus aria-hidden="true" />
         </button>
@@ -86,7 +94,9 @@ export function CardAddBar({ card, onAdd, inDeckCount, targetName }: CardAddBarP
           <b key={inDeckCount} className={inDeckCount === shownWithCount ? undefined : 'count-roll'}>
             {inDeckCount}
           </b>{' '}
-          <span className="in-deck-word">{t('cardDetails.inDeckShort')}</span>
+          <span className="in-deck-word">
+            {isFull ? t('cardDetails.ofLimit', { count: limit }) : t('cardDetails.inDeckShort')}
+          </span>
         </span>
         <button type="button" {...addProps} aria-label={t('cardDetails.addCopyOf', { name })}>
           <LuPlus aria-hidden="true" />
