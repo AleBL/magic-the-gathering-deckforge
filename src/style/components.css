@@ -1482,6 +1482,19 @@ body {
   @apply min-h-9 cursor-pointer rounded-lg px-2 text-sm font-medium text-fg-secondary underline underline-offset-4 outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-focus;
 }
 
+/* One printing in the list: its art tells it apart before its code does. */
+.print-row {
+  @apply grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-baseline gap-x-2.5 text-left;
+}
+
+.print-art {
+  @apply row-span-2 h-11 w-14 self-center overflow-hidden rounded bg-surface-3;
+}
+
+.print-art img {
+  @apply h-full w-full object-cover;
+}
+
 /* The one language the list of a card's printings is in. */
 .print-language-pick {
   @apply mb-2 flex items-center gap-2 px-2.5 text-sm text-fg-secondary;
@@ -2953,7 +2966,7 @@ html[data-visual-effects='off'] .life-starts {
 
 /* The cheapest of a card's printings, in its sheet. */
 .print-cheapest {
-  @apply text-right text-xs font-semibold text-success;
+  @apply col-span-2 col-start-2 text-xs font-semibold text-success;
 }
 
 /* Whether the sample hand is one to keep, judged by its lands. */
