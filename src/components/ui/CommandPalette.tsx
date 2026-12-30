@@ -22,6 +22,7 @@ import {
 } from '../icons';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
+import { plainText } from '../../utils/plainText';
 import { db } from '../../db/database';
 import { useDeckStore } from '../../store/useDeckStore';
 import { SUPPORTED_LANGUAGES } from '../../constants';
@@ -253,13 +254,13 @@ export default function CommandPalette({
   // search, so it is one place to go for all three instead of only for commands.
   const filtered = useMemo(() => {
     const raw = query.trim();
-    const q = raw.toLowerCase();
+    const q = plainText(raw);
     if (!q) return [...deckCommands, ...recentDecks, ...commands];
     const matchingCommands = [...deckCommands, ...commands].filter((c) =>
-      `${c.label} ${c.keywords}`.toLowerCase().includes(q)
+      plainText(`${c.label} ${c.keywords}`).includes(q)
     );
     const matchingDecks: Command[] = (deckNames ?? [])
-      .filter((deck) => deck.name.toLowerCase().includes(q))
+      .filter((deck) => plainText(deck.name).includes(q))
       .slice(0, 6)
       .map((deck) => ({
         id: `deck-${deck.id}`,

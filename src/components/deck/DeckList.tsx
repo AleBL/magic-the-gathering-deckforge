@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { hasTag, tagsInUse } from '../../utils/deckTags';
+import { plainText } from '../../utils/plainText';
 import { useTranslation } from 'react-i18next';
 import { LuPlus } from 'react-icons/lu';
 import { ExportIcon, GrimoireIcon, ImportIcon, SearchIcon } from '../icons';
@@ -103,13 +104,13 @@ function DeckList({
   );
 
   const visibleDecks = useMemo(() => {
-    const needle = query.trim().toLowerCase();
+    const needle = plainText(query);
     const matching = decks.filter(
       (deck) =>
         (!activeTag || hasTag(deck, activeTag)) &&
         (!needle ||
-          deck.name.toLowerCase().includes(needle) ||
-          (deck.tags ?? []).some((tag) => tag.toLowerCase().includes(needle)))
+          plainText(deck.name).includes(needle) ||
+          (deck.tags ?? []).some((tag) => plainText(tag).includes(needle)))
     );
     return sortDecks(matching, sort);
   }, [decks, query, sort, activeTag]);

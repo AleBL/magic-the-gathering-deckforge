@@ -1,4 +1,5 @@
 import { localizedCardName } from '../../utils/cardFaces';
+import { plainText } from '../../utils/plainText';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlaytestCard } from '../../types/Playtest';
@@ -23,11 +24,8 @@ export default function PileExplorerModal({ title, cards, onClose, onMoveCard }:
   const [searchTerm, setSearchTerm] = React.useState('');
   const [contextMenu, setContextMenu] = React.useState<{ playtestId: string; x: number; y: number } | null>(null);
 
-  const filteredCards = cards.filter((c) => {
-    if (!searchTerm) return true;
-    const name = localizedCardName(c.card).toLowerCase();
-    return name.includes(searchTerm.toLowerCase());
-  });
+  const term = plainText(searchTerm);
+  const filteredCards = cards.filter((c) => plainText(localizedCardName(c.card)).includes(term));
 
   const handleContextMenu = (e: React.MouseEvent, playtestId: string) => {
     e.preventDefault();

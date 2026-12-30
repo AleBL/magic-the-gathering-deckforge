@@ -158,4 +158,14 @@ describe('what the filter panel can ask for', () => {
     const flyer = bolt({ oracle_text: 'Flying', printed_text: 'Voar' });
     expect(matchesFilters(flyer, withFilters({ text: 'voar' }))).toBe(true);
   });
+
+  it('reads the rules text with or without accents', () => {
+    const cleric = bolt({ oracle_text: 'Lifelink', printed_text: 'Vínculo com a vida' });
+    expect(matchesFilters(cleric, withFilters({ text: 'vinculo' }))).toBe(true);
+    expect(matchesFilters(cleric, withFilters({ excludeText: 'vinculo' }))).toBe(false);
+  });
+
+  it('excludes nothing while the text to exclude is only spaces', () => {
+    expect(matchesFilters(bolt(), withFilters({ excludeText: ' ' }))).toBe(true);
+  });
 });

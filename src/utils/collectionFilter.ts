@@ -1,5 +1,6 @@
 import { Card } from '../types/Card';
 import { SearchFilters } from '../types';
+import { plainText } from './plainText';
 
 // The search tab sends these filters to Scryfall; the collection works offline against
 // IndexedDB and has to reimplement them. A filter with no local equivalent is left out of the
@@ -43,8 +44,7 @@ const textOf = (card: Card): string =>
   [card, ...(card.card_faces ?? [])]
     .flatMap((side) => [side.oracle_text, side.printed_text])
     .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
+    .join(' ');
 
 const typeLineOf = (card: Card): string =>
   [card.type_line, ...(card.card_faces ?? []).map((face) => face.type_line)].filter(Boolean).join(' ').toLowerCase();
@@ -80,10 +80,12 @@ export function matchesFilters(card: Card, filters: SearchFilters): boolean {
     if (wanted && !compare(Math.floor(card.cmc ?? 0), wanted.op, wanted.value)) return false;
   }
 
-  const text = textOf(card);
-  if (filters.text && !text.includes(filters.text.trim().toLowerCase())) return false;
-  if (filters.excludeText && text.includes(filters.excludeText.trim().toLowerCase())) return false;
-  if (filters.keyword && !text.includes(filters.keyword.trim().toLowerCase())) return false;
+  const [wanted, unwanted, keyword] = [filters.text, filters.excludeText, filters.keyword].map(plainText);
+  if (wanted || unwanted || keyword) {
+    const text = plainText(textOf(card));
+    if (!text.includes(wanted) || !text.includes(keyword)) return false;
+    if (unwanted && text.includes(unwanted)) return false;
+  }
 
   if (filters.power && !matchesStat(filters.power, card.power)) return false;
   if (filters.toughness && !matchesStat(filters.toughness, card.toughness)) return false;
