@@ -109,6 +109,10 @@ publishes. Every one of them runs `yarn clean` first, so a desktop package and a
 coexist there, and building one discards the other's output rather than half-overwriting it.
 See [Electron Builder CLI docs](https://www.electron.build/cli.html) for additional options.
 
+Add packages with `yarn add -D`. Vite already bundles everything the interface imports, and Electron
+Builder copies whatever is in `dependencies` into the installer a second time: that list is only for
+a package the main process (`electron/`) loads at run time, and today there is none.
+
 The script is `pack:app`, not `pack`, because `yarn pack` is Yarn's own tarball command: it shadows
 any script of that name and would silently produce a source tarball instead of the app.
 
