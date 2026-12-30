@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { EMPTY_SEARCH_FILTERS } from '../../constants';
 import { CollectionEntry } from '../../types/Collection';
 import { makeCard } from '../../test/factories';
 
@@ -15,7 +14,7 @@ const { useCollection } = await import('../useCollection');
 const entry = (name: string, quantity = 1, wishlist = false): CollectionEntry =>
   ({ id: name, name, quantity, wishlist, card: makeCard({ name }) }) as unknown as CollectionEntry;
 
-const render = () => renderHook(() => useCollection('owned', EMPTY_SEARCH_FILTERS));
+const render = () => renderHook(() => useCollection('owned'));
 
 describe('useCollection', () => {
   beforeEach(() => {

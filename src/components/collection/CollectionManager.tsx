@@ -91,7 +91,7 @@ function CollectionManager() {
   // the selection for them.
   const [detailCard, setDetailCard] = useState<Card | null>(null);
 
-  const { entries, visibleEntries, summary, isLoading } = useCollection(view, filters);
+  const { entries, visibleEntries, summary, isLoading } = useCollection(view);
   // Nothing owned yet: totals, filters and views of nothing only stood before the way to start.
   const isFirstVisit = view === 'owned' && !isLoading && summary.uniquePrintings === 0;
   const currency = useCollectionSettings((state) => state.currency);

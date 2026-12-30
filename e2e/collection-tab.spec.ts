@@ -110,10 +110,15 @@ test.describe('collection tab', () => {
   });
 
   // Scryfall names a double-faced card on its faces only: some views showed it in English, others not.
-  test('shows and finds a double-faced card by the name printed on it', async ({ appPage }) => {
+  test('shows and finds a double-faced card by the name and the colors printed on it', async ({ appPage }) => {
     await appPage.getByRole('button', { name: 'My Collection' }).click();
     await appPage.evaluate(async () => {
-      const face = (name: string, printed_name: string) => ({ name, printed_name, type_line: 'Legendary Creature' });
+      const face = (name: string, printed_name: string, colors: string[]) => ({
+        name,
+        printed_name,
+        colors,
+        type_line: 'Legendary Creature'
+      });
       const card = {
         id: 'esika',
         oracle_id: 'esika',
@@ -126,8 +131,8 @@ test.describe('collection tab', () => {
         set_name: 'Kaldheim',
         collector_number: '168',
         card_faces: [
-          face('Esika, God of the Tree', 'Esika, Deusa da Árvore'),
-          face('The Prismatic Bridge', 'A Ponte Prismática')
+          face('Esika, God of the Tree', 'Esika, Deusa da Árvore', ['G']),
+          face('The Prismatic Bridge', 'A Ponte Prismática', ['W', 'U', 'B', 'R', 'G'])
         ],
         prices: { usd: '21.80' }
       };
@@ -164,6 +169,16 @@ test.describe('collection tab', () => {
 
     await appPage.getByPlaceholder(/card name/i).fill('ponte');
     await expect(grid.getByText(printed).first()).toBeVisible();
+
+    // Scryfall gives the colors of these cards on the faces only, never on the card.
+    await appPage
+      .getByRole('button', { name: /filters/i })
+      .first()
+      .click();
+    await appPage.getByRole('button', { name: 'Green', exact: true }).first().click();
+    await expect(grid.getByText(printed).first()).toBeVisible();
+    // The open panel would cover the views.
+    await appPage.keyboard.press('Escape');
 
     // At this width the five views stand side by side, and the checklist's narrow columns cut names.
     await appPage.setViewportSize({ width: 2560, height: 1080 });
