@@ -318,6 +318,11 @@ migrating them means reading the legacy key as a fallback, not editing a literal
 - Needs macOS 13 or later (Electron 44 dropped macOS 12)
 - `dependencies` in `package.json` stays empty: Vite bundles the renderer, and `electron-builder`
   would copy every package listed there into `app.asar` again
+- `electronFuses` locks the packaged binary: it does not run as plain Node, ignores `NODE_OPTIONS`
+  and `--inspect`, and loads only an `app.asar` that passes the integrity check (Windows and macOS).
+  Changing fuses breaks the macOS signature, and builds are not signed after it, so
+  `resetAdHocDarwinSignature` signs the app again; without it Apple Silicon refuses to open it
+- `grantFileProtocolExtraPrivileges` must stay on while the window loads `dist-vite` from `file://`
 
 ### **Web (Browser)**
 - Single-page app (SPA) served by Vite
