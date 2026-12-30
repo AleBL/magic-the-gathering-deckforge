@@ -128,6 +128,9 @@
       "onlyLoadAppFromAsar": true,
       "resetAdHocDarwinSignature": true
     },
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
     "directories": {
       "output": "dist",
       "buildResources": "resources"
