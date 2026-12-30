@@ -167,7 +167,8 @@ test.describe('collection tab', () => {
     // The band over the cards says what its shares are of.
     await expect(appPage.getByText('Value:', { exact: true })).toBeVisible();
 
-    await appPage.getByPlaceholder(/card name/i).fill('ponte');
+    // Typed without the accent, as people do.
+    await appPage.getByPlaceholder(/card name/i).fill('prismatica');
     await expect(grid.getByText(printed).first()).toBeVisible();
 
     // Scryfall gives the colors of these cards on the faces only, never on the card.

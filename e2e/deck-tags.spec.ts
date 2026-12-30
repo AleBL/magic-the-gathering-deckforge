@@ -44,4 +44,18 @@ test.describe('deck tags', () => {
     await appPage.getByRole('button', { name: 'My decks' }).click();
     await expect(appPage.getByText('Budget, aggro')).toBeVisible();
   });
+
+  test('the deck search finds a name typed without its accents', async ({ appPage }) => {
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'My decks' }).click();
+    await seedDecks(appPage, ['Dragões', 'Control', 'Ramp', 'Burn', 'Elves', 'Mill']);
+    await appPage.reload();
+    await appPage.getByRole('button', { name: 'My decks' }).click();
+
+    await appPage.getByPlaceholder('Search decks').first().fill('dragoes');
+
+    const list = appPage.locator('.deck-list-section');
+    await expect(list.getByText('Dragões', { exact: true })).toBeVisible();
+    await expect(list.getByText('Control', { exact: true })).toBeHidden();
+  });
 });

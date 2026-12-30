@@ -12,6 +12,7 @@ import { useCollectionImportExport } from '../../hooks/useCollectionImportExport
 import { useCollectionSettings } from '../../store/useCollectionSettings';
 import { localizedCardName } from '../../utils/cardFaces';
 import { matchesFilters } from '../../utils/collectionFilter';
+import { plainText } from '../../utils/plainText';
 import { clearCollection } from '../../services/collectionService';
 import { MenuButton } from '../ui/MenuButton';
 import CardFilterBar from '../card/CardFilterBar';
@@ -117,8 +118,8 @@ function CollectionManager() {
       // hand, so the same predicates are applied locally and the tab keeps working offline.
       if (!matchesFilters(card, filters)) return false;
       // Printed name too, so a localised collection is searched by what is on the card.
-      const term = nameQuery.trim().toLowerCase();
-      return [card.name, localizedCardName(card)].some((name) => name.toLowerCase().includes(term));
+      const term = plainText(nameQuery);
+      return !term || [card.name, localizedCardName(card)].some((name) => plainText(name).includes(term));
     },
     [filters, nameQuery]
   );
