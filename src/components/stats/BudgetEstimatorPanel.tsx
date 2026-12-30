@@ -5,7 +5,7 @@ import { Card } from '../../types/Card';
 import { DeckStatistics } from '../../utils/deckStatistics';
 import { planBudgetCuts } from '../../utils/budgetPlanner';
 import { STORAGE_KEYS } from '../../constants/storage';
-import { getCardArtCropUrl } from '../../utils/deckGrouping';
+import { getCardArtCropUrl } from '../../utils/cardImage';
 import { artView } from '../../utils/deckCover';
 import { localizedCardName } from '../../utils/cardFaces';
 import { formatNumber, formatPrice } from '../../utils/numberFormat';

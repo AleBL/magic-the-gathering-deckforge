@@ -4,7 +4,7 @@ import { LuPlus } from 'react-icons/lu';
 import { RefreshIcon, SuccessIcon, UndoIcon, WarningIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { isLandCard } from '../../utils/cardTypePredicates';
-import { getCardItemImageUrl } from '../card/cardItemImage';
+import { getCardItemImageUrl } from '../../utils/cardImage';
 import { localizedCardName } from '../../utils/cardFaces';
 import {
   canDraw,
