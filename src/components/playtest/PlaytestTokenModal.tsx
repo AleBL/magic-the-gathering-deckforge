@@ -1,16 +1,15 @@
 import { localizedCardName } from '../../utils/cardFaces';
 import { ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPlus, LuX } from 'react-icons/lu';
+import { LuPlus } from 'react-icons/lu';
 import { PaletteIcon, SearchIcon, WaitingIcon } from '../icons';
-import { getCardImageUrl } from '../../utils/deckGrouping';
+import { getCardImageUrl } from '../../utils/cardImage';
 import { Card } from '../../types/Card';
 import { RelatedToken } from '../../hooks/useCardRelatedTokens';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { buildPresetTokenCard } from '../../hooks/tokens/presetTokenCard';
 import { useTokenPresets } from '../../hooks/tokens/useTokenPresets';
 import { useTokenSearch } from '../../hooks/tokens/useTokenSearch';
+import { CloseButton, Dialog } from '../ui/Dialog';
 
 interface PlaytestTokenModalProps {
   isOpen: boolean;
@@ -103,8 +102,6 @@ export function PlaytestTokenModal({
   deckRelatedTokens = []
 }: PlaytestTokenModalProps) {
   const { t } = useTranslation();
-  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
-  useEscapeKey(onClose, isOpen);
 
   const uniqueDeckTokens = useMemo(() => {
     const seen = new Set<string>();
@@ -127,49 +124,32 @@ export function PlaytestTokenModal({
   if (!isOpen) return null;
 
   return (
-    // Backdrop click is a mouse-only convenience; Escape and the close button provide the keyboard-equivalent action.
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-    <div
-      className="modal-overlay"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="playtest-token-modal-title"
-        className="modal-content"
-      >
-        {/* Header */}
-        <div className="modal-header">
-          <h3 id="playtest-token-modal-title" className="modal-title">
-            <LuPlus aria-hidden="true" />
-            {t('tokens.tokenPool')}
-          </h3>
-          <button onClick={onClose} className="close-button" aria-label={t('common.close')}>
-            <LuX />
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="modal-body">
-          {uniqueDeckTokens.length > 0 ? (
-            <TokenSection title={t('tokens.deckRelatedTokens')}>
-              {uniqueDeckTokens.map(({ tokenCard, generatorCardName }) => (
-                <TokenTile
-                  key={tokenCard.id}
-                  token={tokenCard}
-                  note={`${t('common.generatedBy')}: ${generatorCardName}`}
-                  onSelect={onSelectToken}
-                />
-              ))}
-            </TokenSection>
-          ) : null}
-          <CommonTokens onSelectToken={onSelectToken} />
-        </div>
+    <Dialog onClose={onClose} aria-labelledby="playtest-token-modal-title" className="modal-content">
+      {/* Header */}
+      <div className="modal-header">
+        <h3 id="playtest-token-modal-title" className="modal-title">
+          <LuPlus aria-hidden="true" />
+          {t('tokens.tokenPool')}
+        </h3>
+        <CloseButton onClick={onClose} />
       </div>
-    </div>
+
+      {/* Body */}
+      <div className="modal-body">
+        {uniqueDeckTokens.length > 0 ? (
+          <TokenSection title={t('tokens.deckRelatedTokens')}>
+            {uniqueDeckTokens.map(({ tokenCard, generatorCardName }) => (
+              <TokenTile
+                key={tokenCard.id}
+                token={tokenCard}
+                note={`${t('common.generatedBy')}: ${generatorCardName}`}
+                onSelect={onSelectToken}
+              />
+            ))}
+          </TokenSection>
+        ) : null}
+        <CommonTokens onSelectToken={onSelectToken} />
+      </div>
+    </Dialog>
   );
 }

@@ -1,15 +1,17 @@
-import { localizedCardName } from '../../utils/cardFaces';
-import React, { memo, useRef } from 'react';
+import { memo, useCallback, useRef, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuEllipsis } from 'react-icons/lu';
 import { InfoIcon } from '../icons';
+import { PlaytestCardFace } from './PlaytestCardFace';
 import { usePlaytestContext } from './PlaytestContext';
+import { dragSource, usePlaytestDrop } from './usePlaytestDrop';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { Card } from '../../types/Card';
-import { PlaytestCard, PlaytestDragData } from '../../types/Playtest';
-import { PLAYTEST_HAND_CARD_SIZE_CLASSES, PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX } from '../../constants';
+import { PlaytestCard } from '../../types/Playtest';
+import { PLAYTEST_HAND_CARD_SIZE_CLASSES } from '../../constants';
+import { localizedCardName } from '../../utils/cardFaces';
+import { pressable } from '../../utils/pressable';
 import { isLandCard } from '../../utils/deckStatistics';
-import { clampMenuYToViewport } from '../../utils/contextMenuPosition';
 import { CardHoverZoom } from '../card/CardHoverZoom';
 import type { CardHoverHandler } from '../card/CardGrid';
 import { travelName } from '../../utils/travel';
@@ -19,79 +21,36 @@ import { getSymbolUrl } from '../../utils/symbolHelper';
 const PlaytestHandCard = memo(
   ({
     playtestCard,
-    imageUrl,
     isCastable,
     isSelected,
     isMulliganPhase,
-    onPlayCard,
-    onToggleSelection,
-    onContextMenu,
+    onPress,
+    onOpenMenu,
     onShowDetails
   }: {
     playtestCard: PlaytestCard;
-    imageUrl: string;
     isCastable: boolean;
     isSelected: boolean;
     isMulliganPhase: boolean;
-    onPlayCard: (id: string) => void;
-    onToggleSelection: (id: string) => void;
-    onContextMenu: (e: React.MouseEvent, id: string) => void;
+    onPress: (id: string) => void;
+    onOpenMenu: (event: MouseEvent, id: string) => void;
     onShowDetails: (card: Card) => void;
   }) => {
     const { t } = useTranslation();
     const { playtestId, card } = playtestCard;
+    const name = localizedCardName(card);
 
     return (
       <div className="group relative" style={{ viewTransitionName: travelName(playtestId) }}>
         <div
-          role="button"
-          tabIndex={0}
-          aria-label={`${localizedCardName(card)}${isCastable ? `, ${t('playtest.castable')}` : ''}`}
-          onClick={() => {
-            if (isMulliganPhase) {
-              onToggleSelection(playtestId);
-            } else {
-              onPlayCard(playtestId);
-            }
-          }}
-          onKeyDown={(e) => {
-            if (e.key !== 'Enter' && e.key !== ' ') return;
-            e.preventDefault();
-            if (isMulliganPhase) {
-              onToggleSelection(playtestId);
-            } else {
-              onPlayCard(playtestId);
-            }
-          }}
+          {...pressable(() => onPress(playtestId))}
+          {...dragSource({ id: playtestId, source: 'hand' })}
+          aria-label={isCastable ? `${name}, ${t('playtest.castable')}` : name}
           draggable={!isMulliganPhase}
-          onDragStart={(event) => {
-            event.dataTransfer.setData('text/plain', JSON.stringify({ id: playtestId, source: 'hand' }));
-            event.dataTransfer.effectAllowed = 'move';
-            (event.currentTarget as HTMLElement).style.opacity = '0.4';
-          }}
-          onDragEnd={(event) => {
-            (event.currentTarget as HTMLElement).style.opacity = '1';
-          }}
-          onContextMenu={(event) => onContextMenu(event, playtestId)}
+          onContextMenu={(event) => onOpenMenu(event, playtestId)}
           className={`relative ${PLAYTEST_HAND_CARD_SIZE_CLASSES} rounded-xl overflow-hidden shadow-lg border bg-slate-900 transition-[transform,border-color] duration-150 select-none cursor-pointer ${isMulliganPhase ? 'hover:border-select' : 'hover:-translate-y-0.5 hover:border-accent'} ${isSelected ? 'border-select ring-2 ring-select/50 scale-95 opacity-80' : 'border-line-strong '}`}
         >
-          {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={localizedCardName(card)}
-              className="w-full h-full object-cover pointer-events-none"
-              loading="lazy"
-            />
-          ) : (
-            <div className="w-full h-full p-2 flex flex-col justify-between text-left bg-surface-2">
-              <span className="text-xs font-semibold text-white bg-black/50 p-1 rounded leading-tight line-clamp-3 shadow-md">
-                {localizedCardName(card)}
-              </span>
-              <span className="text-xs font-semibold text-fg-secondary capitalize">
-                {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
-              </span>
-            </div>
-          )}
+          <PlaytestCardFace card={card} />
 
           {isMulliganPhase ? (
             <div
@@ -110,25 +69,19 @@ const PlaytestHandCard = memo(
           <>
             <button
               type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                onShowDetails(card);
-              }}
+              onClick={() => onShowDetails(card)}
               title={t('cardDetails.viewCardDetails')}
               // Seven hands of "View details" and "More actions" told a screen reader nothing.
-              aria-label={`${t('cardDetails.viewCardDetails')}: ${localizedCardName(card)}`}
+              aria-label={`${t('cardDetails.viewCardDetails')}: ${name}`}
               className="touch-hitarea absolute -top-3 -left-2.5 sm:-top-2.5 sm:-left-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex pointer-coarse:hidden items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-accent hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity z-20 text-xs cursor-pointer"
             >
               <InfoIcon />
             </button>
             <button
               type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                onContextMenu(event, playtestId);
-              }}
+              onClick={(event) => onOpenMenu(event, playtestId)}
               title={t('common.moreActions')}
-              aria-label={`${t('common.moreActions')}: ${localizedCardName(card)}`}
+              aria-label={`${t('common.moreActions')}: ${name}`}
               className="playtest-hand-more touch-hitarea absolute -top-3 -right-2.5 sm:-top-2.5 sm:-right-2 w-7 h-7 sm:w-5.5 sm:h-5.5 rounded-full flex items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary hover:text-fg hover:border-line-strong opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity z-20 text-xs cursor-pointer"
             >
               <LuEllipsis />
@@ -148,21 +101,21 @@ export function PlaytestHand() {
   const {
     hand,
     battlefield,
-    dragOverZone,
-    setDragOverZone,
     handleReturnToHand,
     handlePlayCard,
     handleToggleCardSelection,
-    setContextMenu,
+    openCardMenu,
     isMulliganPhase,
     isHandOffered,
     handleMulligan,
     isNextMulliganFree,
     handleKeepHand,
     selectedToBottom,
-    getCardImageUrl,
     setSelectedDetailCard
   } = usePlaytestContext();
+  const { isOver, dropProps } = usePlaytestDrop('hand', ({ id, source }) => {
+    if (source === 'battlefield') handleReturnToHand(id, source);
+  });
   const mana = availableMana(battlefield);
   const manaColors = ['W', 'U', 'B', 'R', 'G', 'C'].filter((color) => mana.some((colors) => colors.includes(color)));
   const isPlaying = !isMulliganPhase && !isHandOffered;
@@ -172,20 +125,20 @@ export function PlaytestHand() {
   // The card the mouse rests on opens large beside the pointer, as in the search: a hand
   // card's text cannot be read at its size, and reading it meant playing or opening it.
   const hoverZoomRef = useRef<CardHoverHandler | null>(null);
-  const zoomOn = (card: Card) => (event: React.PointerEvent) => {
+  const zoomOn = (card: Card) => (event: PointerEvent) => {
     if (event.pointerType !== 'mouse') return;
     const over = event.currentTarget.getBoundingClientRect();
     hoverZoomRef.current?.({ card, x: event.clientX, y: event.clientY, over });
   };
   const zoomOff = () => hoverZoomRef.current?.(null);
 
-  const handleContextMenu = (e: React.MouseEvent, playtestId: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    zoomOff();
-    const y = clampMenuYToViewport(e.clientY, 220, PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX);
-    setContextMenu({ playtestId, x: e.clientX, y, zone: 'hand' });
-  };
+  const handleOpenMenu = useCallback(
+    (event: MouseEvent, playtestId: string) => {
+      hoverZoomRef.current?.(null);
+      openCardMenu(event, playtestId, 'hand');
+    },
+    [openCardMenu]
+  );
 
   return (
     <div
@@ -193,26 +146,11 @@ export function PlaytestHand() {
         // The question comes with the whole hand in view: the board above is still empty.
         isHandOffered ? 'playtest-hand-offered' : 'max-sm:max-h-[42%]'
       } ${
-        dragOverZone === 'hand'
+        isOver
           ? 'border-2 border-dashed border-success bg-success-soft shadow-lg ring-2 ring-success/40'
           : 'border-[1.5px] border-dashed border-gilt-line/60'
       }`}
-      onDragOver={(event) => {
-        event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
-        if (dragOverZone !== 'hand') setDragOverZone('hand');
-      }}
-      onDragLeave={() => setDragOverZone(null)}
-      onDrop={(event) => {
-        event.preventDefault();
-        setDragOverZone(null);
-        try {
-          const data = JSON.parse(event.dataTransfer.getData('text/plain')) as PlaytestDragData;
-          if (data.source === 'battlefield') handleReturnToHand(data.id, 'battlefield');
-        } catch {
-          // ignoring format errors
-        }
-      }}
+      {...dropProps}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 select-none">
         <span className="font-display text-[length:calc(1rem*var(--text-k))] tracking-[0.05em] text-accent">
@@ -258,14 +196,14 @@ export function PlaytestHand() {
           // once it does not.
           <div
             className="flex flex-nowrap items-start mx-auto px-2.5"
-            style={{ '--hand-n': hand.length } as React.CSSProperties}
+            style={{ '--hand-n': hand.length } as CSSProperties}
           >
             {hand.map((playtestCard, index) => (
               <div
                 key={playtestCard.playtestId}
                 className="playtest-fan-slot"
                 data-castable={castable.has(playtestCard) || undefined}
-                style={{ '--fan-offset': index - (hand.length - 1) / 2, '--deal': index } as React.CSSProperties}
+                style={{ '--fan-offset': index - (hand.length - 1) / 2, '--deal': index } as CSSProperties}
                 onPointerEnter={zoomOn(playtestCard.card)}
                 onPointerMove={zoomOn(playtestCard.card)}
                 onPointerLeave={zoomOff}
@@ -273,13 +211,11 @@ export function PlaytestHand() {
               >
                 <PlaytestHandCard
                   playtestCard={playtestCard}
-                  imageUrl={getCardImageUrl(playtestCard.card)}
                   isCastable={castable.has(playtestCard)}
                   isSelected={selectedToBottom.has(playtestCard.playtestId)}
                   isMulliganPhase={isMulliganPhase}
-                  onPlayCard={handlePlayCard}
-                  onToggleSelection={handleToggleCardSelection}
-                  onContextMenu={handleContextMenu}
+                  onPress={isMulliganPhase ? handleToggleCardSelection : handlePlayCard}
+                  onOpenMenu={handleOpenMenu}
                   onShowDetails={setSelectedDetailCard}
                 />
               </div>

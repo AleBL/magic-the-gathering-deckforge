@@ -1,5 +1,8 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuMinus, LuPlus, LuX } from 'react-icons/lu';
+import type { IconType } from 'react-icons';
+import { LuMinus, LuPlus } from 'react-icons/lu';
+import { CloseButton } from '../ui/Dialog';
 import {
   EyeIcon,
   HandIcon,
@@ -14,6 +17,31 @@ import {
 import { usePlaytestContext } from './PlaytestContext';
 import { LifeFigure } from '../ui/LifeFigure';
 
+interface BarButtonProps {
+  icon: IconType;
+  title: string;
+  onClick: () => void;
+  isPressed?: boolean;
+  children: ReactNode;
+}
+
+function BarButton({ icon: Icon, title, onClick, isPressed, children }: BarButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      aria-pressed={isPressed}
+      className={`max-sm:hidden h-9 min-w-[44px] px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer text-fg ${
+        isPressed ? 'bg-select-soft border-select' : 'bg-surface-1 border-line-strong hover:bg-surface-2'
+      }`}
+    >
+      <Icon className={`text-sm shrink-0 ${isPressed ? 'text-select' : 'text-gilt'}`} />
+      {children}
+    </button>
+  );
+}
+
 export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const {
@@ -26,7 +54,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
     isMulliganPhase,
     turn,
     mulligans,
-    setPileExplorerConfig,
+    setOpenPile,
     setIsShortcutsOpen,
     library,
     hand,
@@ -69,7 +97,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             </span>
             <button
               type="button"
-              onClick={() => setLifeTotal((prev: number) => prev - 1)}
+              onClick={() => setLifeTotal((life) => life - 1)}
               aria-label={t('playtest.loseLife')}
               title={t('playtest.loseLife')}
               className="step-coin"
@@ -81,7 +109,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             <LifeFigure life={lifeTotal} className="text-[length:calc(2rem*var(--text-k))] min-w-[2ch] select-none" />
             <button
               type="button"
-              onClick={() => setLifeTotal((prev: number) => prev + 1)}
+              onClick={() => setLifeTotal((life) => life + 1)}
               aria-label={t('playtest.gainLife')}
               title={t('playtest.gainLife')}
               className="step-coin"
@@ -103,7 +131,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
           <div className="hidden xl:flex items-center gap-5 text-sm font-medium text-fg-secondary">
             <button
               type="button"
-              onClick={() => setPileExplorerConfig({ title: t('playtest.library'), pile: 'library' })}
+              onClick={() => setOpenPile('library')}
               className="flex items-center gap-1.5 hover:text-accent transition-colors cursor-pointer"
               title={t('playtest.viewLibrary')}
             >
@@ -117,7 +145,7 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             </span>
             <button
               type="button"
-              onClick={() => setPileExplorerConfig({ title: t('playtest.graveyard'), pile: 'graveyard' })}
+              onClick={() => setOpenPile('graveyard')}
               className="flex items-center gap-1.5 hover:text-accent transition-colors cursor-pointer"
               title={t('playtest.viewGraveyard')}
             >
@@ -132,79 +160,47 @@ export function PlaytestControlBarTop({ onClose }: { onClose: () => void }) {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsLogOpen((prev: boolean) => !prev)}
+          {/* On a phone the log, the shortcuts, scry and surveil are in the Actions sheet. */}
+          <BarButton
+            icon={ScrollIcon}
             title={t('playtest.toggleLogPanel')}
-            aria-pressed={isLogOpen}
-            className={`max-sm:hidden min-h-[44px] sm:min-h-0 sm:h-9 px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer min-w-[44px] ${
-              isLogOpen
-                ? 'bg-select-soft border-select text-fg'
-                : 'bg-surface-1 border-line-strong text-fg hover:bg-surface-2'
-            }`}
+            onClick={() => setIsLogOpen((isOpen) => !isOpen)}
+            isPressed={isLogOpen}
           >
-            <ScrollIcon className={`text-sm shrink-0 ${isLogOpen ? 'text-select' : 'text-gilt'}`} />
             <span className="hidden md:inline font-semibold">{t('playtest.playtestLog')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsShortcutsOpen((prev: boolean) => !prev)}
+          </BarButton>
+          <BarButton
+            icon={KeyboardIcon}
             title={`${t('playtest.shortcuts')} (?)`}
-            className="max-sm:hidden min-h-[44px] sm:min-h-0 sm:h-9 px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer min-w-[44px] bg-surface-1 border-line-strong text-fg hover:bg-surface-2"
+            onClick={() => setIsShortcutsOpen((isOpen) => !isOpen)}
           >
-            <KeyboardIcon className="text-sm shrink-0 text-gilt" />
             <span className="hidden md:inline">{t('playtest.shortcuts')}</span>
-          </button>
-
-          {/* On a phone scry, surveil, the log and the shortcuts are in the Actions sheet. */}
+          </BarButton>
           <div className="flex gap-2 max-sm:hidden">
-            <button
-              type="button"
-              onClick={() => setScrySurveilPrompt({ type: 'scry' })}
-              title={t('playtest.scryHint')}
-              className="min-h-[44px] sm:min-h-0 sm:h-9 min-w-[44px] px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer bg-surface-1 border-line-strong text-fg hover:bg-surface-2"
-            >
-              <OrbIcon className="text-sm shrink-0 text-gilt" />
-              <span className="max-sm:sr-only">{t('playtest.scry')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setScrySurveilPrompt({ type: 'surveil' })}
-              title={t('playtest.surveilHint')}
-              className="min-h-[44px] sm:min-h-0 sm:h-9 min-w-[44px] px-3 rounded-lg border flex items-center justify-center gap-1.5 text-sm font-medium transition-colors cursor-pointer bg-surface-1 border-line-strong text-fg hover:bg-surface-2"
-            >
-              <EyeIcon className="text-sm shrink-0 text-gilt" />
-              <span className="max-sm:sr-only">{t('playtest.surveil')}</span>
-            </button>
+            <BarButton icon={OrbIcon} title={t('playtest.scryHint')} onClick={() => setScrySurveilPrompt('scry')}>
+              {t('playtest.scry')}
+            </BarButton>
+            <BarButton icon={EyeIcon} title={t('playtest.surveilHint')} onClick={() => setScrySurveilPrompt('surveil')}>
+              {t('playtest.surveil')}
+            </BarButton>
           </div>
         </div>
       </div>
       {/* On a phone the counts the wide bar spreads out, in one line under it. */}
       <p className="sm:hidden mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm text-fg-secondary">
-        <span>
-          {t('playtest.turnLabel', { turn: '' }).trim()} <strong className="playtest-count">{turn}</strong>
-        </span>
-        <span>
-          {t('playtest.library')} <strong className="playtest-count">{library.length}</strong>
-        </span>
-        <span>
-          {t('playtest.hand')} <strong className="playtest-count">{hand.length}</strong>
-        </span>
-        <span>
-          {t('playtest.graveyard')} <strong className="playtest-count">{graveyard.length}</strong>
-        </span>
+        {[
+          [t('playtest.turnLabel', { turn: '' }).trim(), turn],
+          [t('playtest.library'), library.length],
+          [t('playtest.hand'), hand.length],
+          [t('playtest.graveyard'), graveyard.length]
+        ].map(([label, count]) => (
+          <span key={label}>
+            {label} <strong className="playtest-count">{count}</strong>
+          </span>
+        ))}
       </p>
 
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label={t('common.close')}
-        title={t('common.close')}
-        className="close-button absolute top-3 right-3"
-      >
-        <LuX />
-      </button>
+      <CloseButton onClick={onClose} title={t('common.close')} className="absolute top-3 right-3" />
     </div>
   );
 }

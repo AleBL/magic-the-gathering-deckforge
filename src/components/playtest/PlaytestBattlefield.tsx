@@ -1,16 +1,18 @@
-import React, { memo, useCallback, useRef } from 'react';
+import { memo, useCallback, useRef, type CSSProperties, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { IconType } from 'react-icons';
 import { LuEllipsis } from 'react-icons/lu';
 import { BanIcon, InfoIcon, PileIcon, SkullIcon, TappedIcon } from '../icons';
 import cardBack from '../../assets/card-back.svg';
+import { PlaytestCardFace } from './PlaytestCardFace';
 import { usePlaytestContext } from './PlaytestContext';
+import { dragSource, usePlaytestDrop } from './usePlaytestDrop';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { Card } from '../../types/Card';
 import type { CardHoverHandler } from '../card/CardGrid';
 import { CardHoverZoom } from '../card/CardHoverZoom';
-import { PlaytestCard, PlaytestDragData } from '../../types/Playtest';
-import { PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX } from '../../constants';
-import { clampMenuYToViewport } from '../../utils/contextMenuPosition';
+import { PlaytestCard } from '../../types/Playtest';
+import { pressable } from '../../utils/pressable';
 import { travelName } from '../../utils/travel';
 import { cardColors, localizedCardName } from '../../utils/cardFaces';
 
@@ -29,9 +31,8 @@ function Arrival({ card }: { readonly card: Card }) {
 const PlaytestBattlefieldCard = memo(
   ({
     playtestCard,
-    imageUrl,
     onTap,
-    onContextMenu,
+    onOpenMenu,
     onShowDetails,
     onReturnToHand,
     onSendToGraveyard,
@@ -39,9 +40,8 @@ const PlaytestBattlefieldCard = memo(
     onZoom
   }: {
     playtestCard: PlaytestCard;
-    imageUrl: string;
     onTap: (id: string) => void;
-    onContextMenu: (e: React.MouseEvent, id: string) => void;
+    onOpenMenu: (event: MouseEvent, id: string) => void;
     onShowDetails: (card: Card) => void;
     onReturnToHand: (id: string, from: 'battlefield' | 'graveyard') => void;
     onSendToGraveyard: (id: string) => void;
@@ -50,6 +50,15 @@ const PlaytestBattlefieldCard = memo(
   }) => {
     const { t } = useTranslation();
     const { playtestId, card, isTapped, isFaceDown, counters } = playtestCard;
+    const drag = dragSource({ id: playtestId, source: 'battlefield' });
+    const tools: [IconType, string, (event: MouseEvent) => void][] = [
+      [InfoIcon, t('cardDetails.viewCardDetails'), () => onShowDetails(card)],
+      [TappedIcon, t('playtest.tapUntap'), () => onTap(playtestId)],
+      [PileIcon, t('playtest.returnToHand'), () => onReturnToHand(playtestId, 'battlefield')],
+      [SkullIcon, t('playtest.sendToGraveyard'), () => onSendToGraveyard(playtestId)],
+      [BanIcon, t('playtest.moveToExile'), () => onSendToExile(playtestId)],
+      [LuEllipsis, t('common.moreActions'), (event) => onOpenMenu(event, playtestId)]
+    ];
 
     return (
       <div
@@ -57,30 +66,18 @@ const PlaytestBattlefieldCard = memo(
         data-tapped={isTapped || undefined}
         style={{ viewTransitionName: travelName(playtestId) }}
         draggable
+        {...drag}
         onDragStart={(event) => {
           onZoom(null);
-          event.dataTransfer.setData('text/plain', JSON.stringify({ id: playtestId, source: 'battlefield' }));
-          event.dataTransfer.effectAllowed = 'move';
-          (event.currentTarget as HTMLElement).style.opacity = '0.4';
-        }}
-        onDragEnd={(event) => {
-          (event.currentTarget as HTMLElement).style.opacity = '1';
+          drag.onDragStart(event);
         }}
       >
         <div className="battlefield-card relative flex items-center justify-center">
           <Arrival card={card} />
           <div
-            role="button"
-            tabIndex={0}
+            {...pressable(() => onTap(playtestId))}
             aria-label={localizedCardName(card)}
-            onClick={() => onTap(playtestId)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onTap(playtestId);
-              }
-            }}
-            onContextMenu={(event) => onContextMenu(event, playtestId)}
+            onContextMenu={(event) => onOpenMenu(event, playtestId)}
             onPointerMove={(event) => {
               if (event.pointerType === 'mouse') onZoom({ card, x: event.clientX, y: event.clientY });
             }}
@@ -89,22 +86,8 @@ const PlaytestBattlefieldCard = memo(
           >
             {isFaceDown ? (
               <img src={cardBack} alt="Card Back" className="w-full h-full object-cover pointer-events-none" />
-            ) : imageUrl ? (
-              <img
-                src={imageUrl}
-                alt={localizedCardName(card)}
-                className="w-full h-full object-cover pointer-events-none"
-                loading="lazy"
-              />
             ) : (
-              <div className="w-full h-full p-2 flex flex-col justify-between text-left bg-surface-2">
-                <span className="text-xs font-semibold text-white bg-black/50 p-1 rounded leading-tight line-clamp-3 shadow-md">
-                  {localizedCardName(card)}
-                </span>
-                <span className="text-xs font-semibold text-fg-secondary capitalize">
-                  {t(`search.${card.rarity}`, { defaultValue: card.rarity })}
-                </span>
-              </div>
+              <PlaytestCardFace card={card} />
             )}
 
             {isTapped && (
@@ -125,10 +108,7 @@ const PlaytestBattlefieldCard = memo(
             hand; tapping the card still taps it. */}
         <button
           type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onContextMenu(event, playtestId);
-          }}
+          onClick={(event) => onOpenMenu(event, playtestId)}
           title={t('common.moreActions')}
           aria-label={`${t('common.moreActions')}: ${localizedCardName(card)}`}
           className="touch-hitarea absolute -top-3 -right-2.5 z-30 hidden pointer-coarse:flex w-7 h-7 rounded-full items-center justify-center bg-surface-1 border border-line shadow-lg text-fg-secondary text-xs cursor-pointer"
@@ -138,66 +118,11 @@ const PlaytestBattlefieldCard = memo(
 
         {/* Mouse: the full toolbar on hover, and on keyboard focus too. */}
         <div className="absolute -top-4 left-1/2 -translate-x-1/2 pointer-coarse:hidden opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition duration-200 z-30 card-tools card-tools-small">
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onShowDetails(card);
-            }}
-            title={t('cardDetails.viewCardDetails')}
-          >
-            <InfoIcon />
-          </button>
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onTap(playtestId);
-            }}
-            title={t('playtest.tapUntap')}
-          >
-            <TappedIcon />
-          </button>
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onReturnToHand(playtestId, 'battlefield');
-            }}
-            title={t('playtest.returnToHand')}
-          >
-            <PileIcon />
-          </button>
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onSendToGraveyard(playtestId);
-            }}
-            title={t('playtest.sendToGraveyard')}
-          >
-            <SkullIcon />
-          </button>
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onSendToExile(playtestId);
-            }}
-            title={t('playtest.moveToExile')}
-          >
-            <BanIcon />
-          </button>
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onContextMenu(event, playtestId);
-            }}
-            title={t('common.moreActions')}
-          >
-            <LuEllipsis />
-          </button>
+          {tools.map(([Icon, title, run]) => (
+            <button key={title} type="button" onClick={run} title={title}>
+              <Icon />
+            </button>
+          ))}
         </div>
       </div>
     );
@@ -221,24 +146,24 @@ export function PlaytestBattlefield() {
     matArt,
     battlefield,
     turn,
-    dragOverZone,
-    setDragOverZone,
     handlePlayCard,
     handleToggleTapCard,
-    getCardImageUrl,
     setSelectedDetailCard,
     handleReturnToHand,
     handleSendToGraveyard,
     handleSendToExile,
     contextMenu,
-    setContextMenu
+    openCardMenu
   } = usePlaytestContext();
+  const { isOver, dropProps } = usePlaytestDrop('battlefield', ({ id, source }) => {
+    if (source === 'hand') handlePlayCard(id);
+  });
 
   const hoverZoomRef = useRef<CardHoverHandler | null>(null);
+  // Read when the mouse moves: without it the large card opened over the menu it was called from.
   const isMenuOpen = useRef(false);
   isMenuOpen.current = contextMenu !== null;
   const zoom = useCallback<CardHoverHandler>((hover) => hoverZoomRef.current?.(isMenuOpen.current ? null : hover), []);
-  // The large card opened over the menu it was called from.
 
   // As a player lays them: spells above, lands in a row of their own nearer the hand.
   const isLand = ({ card }: PlaytestCard) => /\bLand\b/.test((card.type_line ?? '').split('//')[0]);
@@ -254,40 +179,22 @@ export function PlaytestBattlefield() {
   const places = placesOf(battlefield);
   const rowsIn = (key: string) => lanes.find((lane) => lane.key === key)?.rows ?? 0;
 
-  const handleContextMenu = (e: React.MouseEvent, playtestId: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    zoom(null);
-    const y = clampMenuYToViewport(e.clientY, 250, PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX);
-    setContextMenu({ playtestId, x: e.clientX, y, zone: 'battlefield' });
-  };
+  const handleOpenMenu = useCallback(
+    (event: MouseEvent, playtestId: string) => {
+      zoom(null);
+      openCardMenu(event, playtestId, 'battlefield');
+    },
+    [zoom, openCardMenu]
+  );
 
   return (
     <>
       <div
-        style={{ '--mat-art': matArt ? `url(${matArt})` : undefined } as React.CSSProperties}
+        style={{ '--mat-art': matArt ? `url(${matArt})` : undefined } as CSSProperties}
         className={`battlefield playmat relative flex-1 rounded-2xl p-3 sm:p-4 min-h-[200px] sm:min-h-[240px] lg:min-h-0 lg:overflow-y-auto flex flex-col transition duration-300 ${
-          dragOverZone === 'battlefield'
-            ? 'border-2 border-dashed border-accent outline-2 outline-focus'
-            : 'border-2 border-gilt-line'
+          isOver ? 'border-2 border-dashed border-accent outline-2 outline-focus' : 'border-2 border-gilt-line'
         }`}
-        onDragOver={(event) => {
-          event.preventDefault();
-          event.dataTransfer.dropEffect = 'move';
-          if (dragOverZone !== 'battlefield') setDragOverZone('battlefield');
-        }}
-        onDragLeave={() => setDragOverZone(null)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setDragOverZone(null);
-          try {
-            const data = JSON.parse(event.dataTransfer.getData('text/plain')) as PlaytestDragData;
-            if (data.source === 'hand') handlePlayCard(data.id);
-          } catch {
-            const playtestId = event.dataTransfer.getData('text/plain');
-            if (playtestId) handlePlayCard(playtestId);
-          }
-        }}
+        {...dropProps}
       >
         {/* Each new turn crosses the table on a ribbon; the bar above keeps its number. */}
         {turn > 1 ? (
@@ -318,7 +225,7 @@ export function PlaytestBattlefield() {
                 '--places': places,
                 '--rows': rowsIn('spells') + rowsIn('lands') * LAND_ROW_SHARE,
                 '--row-gaps': rowsIn('spells') + rowsIn('lands') - lanes.length
-              } as React.CSSProperties
+              } as CSSProperties
             }
           >
             {lanes.map((lane) => (
@@ -331,16 +238,15 @@ export function PlaytestBattlefield() {
                   {
                     '--n': Math.min(lane.key === 'lands' ? 5 : 4, Math.max(3, lane.cards.length)),
                     '--across': Math.ceil(lane.places / lane.rows)
-                  } as React.CSSProperties
+                  } as CSSProperties
                 }
               >
                 {lane.cards.map((playtestCard) => (
                   <PlaytestBattlefieldCard
                     key={playtestCard.playtestId}
                     playtestCard={playtestCard}
-                    imageUrl={getCardImageUrl(playtestCard.card)}
                     onTap={handleToggleTapCard}
-                    onContextMenu={handleContextMenu}
+                    onOpenMenu={handleOpenMenu}
                     onShowDetails={setSelectedDetailCard}
                     onReturnToHand={handleReturnToHand}
                     onSendToGraveyard={handleSendToGraveyard}

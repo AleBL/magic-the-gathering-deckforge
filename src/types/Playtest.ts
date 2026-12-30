@@ -26,7 +26,7 @@ export type LogKind = 'draw' | 'play' | 'cast' | 'shuffle' | 'grave' | 'tap' | '
 
 // Zone subsets derived from the canonical PlaytestZone so they never drift apart.
 export type PlaytestDragZone = PlaytestZone;
-export type PlaytestMenuZone = Exclude<PlaytestZone, typeof PlaytestZone.LIBRARY>;
+export type PlaytestMenuZone = Extract<PlaytestZone, 'hand' | 'battlefield'>;
 export type PlaytestPileZone = Extract<PlaytestZone, 'library' | 'graveyard' | 'exile'>;
 export type ScrySurveilType = 'scry' | 'surveil';
 
