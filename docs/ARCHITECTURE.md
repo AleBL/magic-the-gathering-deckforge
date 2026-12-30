@@ -85,8 +85,7 @@ Current owners: `CardSearch` (`focus-search`), `SearchFilters` (`open-search-fil
 - `removeCard(cardId)` → Remove and auto-cleanup related tokens
 - `updateCard(updatedCard)` → Swap printing, foiling, etc.
 - `toggleCommander(cardId)` → Mark/unmark commander (enforces 1 or 2 max)
-- `loadDeckToEdit(id, name, format, cards, notes, tokens)` → Populate edit state
-- `clearDeck()` → Reset all state
+- `loadDeckToEdit(deck)` → Populate edit state
 
 **Why Zustand?**:
 - Minimal boilerplate, no providers needed in most cases
