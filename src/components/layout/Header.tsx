@@ -1,25 +1,21 @@
 import { useTranslation } from 'react-i18next';
-import { LuLayers, LuPackageOpen, LuSearch } from 'react-icons/lu';
+import { GrimoireIcon, SearchIcon, ShelfIcon } from '../icons';
 import { BrandMark } from './BrandMark';
 import ProfileMenu from './ProfileMenu';
 import MobilePageMenu from './MobilePageMenu';
-import EditingDeckBanner from '../deck/EditingDeckBanner';
+import OfflineIndicator from '../ui/OfflineIndicator';
 import { AppTab } from '../../types';
 
 interface HeaderProps {
   activeTab: AppTab;
   setActiveTab: (tab: AppTab) => void;
-  editingDeck: {
-    deckId: string | null;
-    deckName: string;
-    deckFormat: string;
-  };
-  onCancelEdit: () => void;
+  isOnline: boolean;
   isDarkMode: boolean;
   setIsDarkMode: (val: boolean) => void;
+  onOpenCommands: () => void;
 }
 
-function Header({ activeTab, setActiveTab, editingDeck, onCancelEdit, isDarkMode, setIsDarkMode }: HeaderProps) {
+function Header({ activeTab, setActiveTab, isOnline, isDarkMode, setIsDarkMode, onOpenCommands }: HeaderProps) {
   const { t } = useTranslation();
 
   return (
@@ -39,7 +35,7 @@ function Header({ activeTab, setActiveTab, editingDeck, onCancelEdit, isDarkMode
             aria-current={activeTab === 'search' ? 'page' : undefined}
             aria-label={t('common.searchTab')}
           >
-            <LuSearch className="tab-button-icon" />
+            <SearchIcon className="tab-button-icon" />
             <span>{t('common.searchTab')}</span>
           </button>
           <button
@@ -48,7 +44,7 @@ function Header({ activeTab, setActiveTab, editingDeck, onCancelEdit, isDarkMode
             aria-current={activeTab === 'deck' ? 'page' : undefined}
             aria-label={t('common.decksTab')}
           >
-            <LuLayers className="tab-button-icon" />
+            <GrimoireIcon className="tab-button-icon" />
             <span>{t('common.decksTab')}</span>
           </button>
           <button
@@ -57,25 +53,21 @@ function Header({ activeTab, setActiveTab, editingDeck, onCancelEdit, isDarkMode
             aria-current={activeTab === 'collection' ? 'page' : undefined}
             aria-label={t('collection.title')}
           >
-            <LuPackageOpen className="tab-button-icon" />
+            <ShelfIcon className="tab-button-icon" />
             <span>{t('collection.tab')}</span>
           </button>
         </nav>
         <div className="header-actions">
+          {isOnline ? null : <OfflineIndicator />}
+          <button type="button" className="header-goto" onClick={onOpenCommands} title={t('commandPalette.openHint')}>
+            <SearchIcon aria-hidden="true" />
+            <span>{t('commandPalette.open')}</span>
+            <kbd aria-hidden="true">Ctrl K</kbd>
+          </button>
           <MobilePageMenu activeTab={activeTab} />
           <ProfileMenu isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
         </div>
       </div>
-
-      {/* Only a reminder for when you're away from the deck editor — on the
-          deck and collection tabs the editor UI already makes it obvious. */}
-      {editingDeck.deckId && activeTab === 'search' && (
-        <EditingDeckBanner
-          deckName={editingDeck.deckName}
-          deckFormat={editingDeck.deckFormat}
-          onCancelEdit={onCancelEdit}
-        />
-      )}
     </header>
   );
 }

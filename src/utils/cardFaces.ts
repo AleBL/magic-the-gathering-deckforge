@@ -26,29 +26,46 @@ export function isDoubleFaced(card: Card): boolean {
   return getCardFaceImages(card) !== null;
 }
 
+/** Split cards in other languages carry the whole card's name and type on each half. */
+export function facePrintedText(
+  face: NonNullable<Card['card_faces']>[number],
+  faceIndex: number
+): { printed_name?: string; printed_type_line?: string } {
+  const half = (text?: string) => text?.split(' // ')[faceIndex] ?? text;
+  return { printed_name: half(face.printed_name), printed_type_line: half(face.printed_type_line) };
+}
+
+/** What naming takes: a card, or one of its faces. */
+type NamedCard = Pick<Card, 'name' | 'card_faces'> & { printed_name?: string };
+
 // Multi-face cards usually have no top-level `printed_name`, so the localized name has to be
 // rebuilt from the faces ("Expansão // Explosão") or the card shows up in English.
-export function localizedCardName(card: Card): string {
+export function localizedCardName(card: NamedCard): string {
   if (card.printed_name) return card.printed_name;
   const faces = card.card_faces;
   if (faces && faces.length > 1) {
-    const names = faces.map((face) => face.printed_name || face.name);
+    const names = faces.map((face, index) => facePrintedText(face, index).printed_name || face.name);
     if (names.every(Boolean)) return names.join(' // ');
   }
   return card.name;
 }
+
+/** The English name, for a card shown in another language; null when it is the one on screen. */
+export const englishCardName = (card: NamedCard): string | null =>
+  localizedCardName(card) === card.name ? null : card.name;
 
 /** Printed attributes come from the face, identity (ids, set, prices) from the physical card. */
 export function cardWithFace(card: Card, faceIndex: number): Card {
   const face = card.card_faces?.[faceIndex];
   if (!face) return card;
 
+  const printed = facePrintedText(face, faceIndex);
   return {
     ...card,
     name: face.name,
-    printed_name: face.printed_name || face.name,
+    printed_name: printed.printed_name || face.name,
     type_line: face.type_line,
-    printed_type_line: face.printed_type_line,
+    printed_type_line: printed.printed_type_line,
     oracle_text: face.oracle_text,
     printed_text: face.printed_text,
     mana_cost: face.mana_cost,
@@ -60,3 +77,13 @@ export function cardWithFace(card: Card, faceIndex: number): Card {
     selectedPrintImageUri: faceIndex === 0 ? card.selectedPrintImageUri : undefined
   };
 }
+
+/** The colors a card has in a deck. Scryfall leaves the top level empty on a double-faced card: its front says it. */
+export const cardColors = (card: Card): string[] => card.colors ?? card.card_faces?.[0]?.colors ?? [];
+
+/** The type line of the face a card is cast as: "Creature — Dragon // Land" is a creature. */
+export const frontTypeLine = (card: Card): string => (card.type_line ?? '').split('//')[0].toLowerCase();
+
+/** The rules text of every face. */
+export const oracleTextOf = (card: Card): string =>
+  card.oracle_text ?? (card.card_faces ?? []).map((face) => face.oracle_text ?? '').join('\n');

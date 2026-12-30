@@ -4,7 +4,12 @@ interface ShortcutOptions {
   onSearchFocus?: () => void;
   onEscape?: () => void;
   onSaveDeck?: () => void;
-  onPlaytest?: () => void;
+}
+
+/** A key typed into a field is text, not a shortcut. */
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
 }
 
 /** Read at dispatch time: the platform check has to see the event that just fired. */
@@ -18,7 +23,7 @@ function isModifierKeyPressed(event: KeyboardEvent): boolean {
  * The app-wide bindings, on the registry's bottom layer: a modal or the playtest above
  * them takes the key first, and only what neither of them claimed lands here.
  */
-export function useShortcuts({ onSearchFocus, onEscape, onSaveDeck, onPlaytest }: ShortcutOptions) {
+export function useShortcuts({ onSearchFocus, onEscape, onSaveDeck }: ShortcutOptions) {
   useShortcutHandler(
     (event) => {
       const hasModifierKey = isModifierKeyPressed(event);
@@ -30,7 +35,9 @@ export function useShortcuts({ onSearchFocus, onEscape, onSaveDeck, onPlaytest }
         return true;
       }
 
-      if (hasModifierKey && pressedKey === 'f' && onSearchFocus) {
+      // "/" goes to the search, as on most sites. Ctrl+F used to, and took the browser's own
+      // find away; Ctrl+P (playtest) took printing. Both are the browser's again.
+      if (event.key === '/' && !hasModifierKey && !isTypingTarget(event.target) && onSearchFocus) {
         event.preventDefault();
         onSearchFocus();
         return true;
@@ -39,12 +46,6 @@ export function useShortcuts({ onSearchFocus, onEscape, onSaveDeck, onPlaytest }
       if (hasModifierKey && pressedKey === 's' && onSaveDeck) {
         event.preventDefault();
         onSaveDeck();
-        return true;
-      }
-
-      if (hasModifierKey && pressedKey === 'p' && onPlaytest) {
-        event.preventDefault();
-        onPlaytest();
         return true;
       }
 

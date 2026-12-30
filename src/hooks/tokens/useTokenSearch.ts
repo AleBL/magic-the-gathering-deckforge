@@ -1,4 +1,5 @@
 import { logger } from '../../utils/logger';
+import { pacedFetch, searchLine } from '../../services/scryfallPacing';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
@@ -43,7 +44,7 @@ export function useTokenSearch(addTokens: (tokens: RelatedToken[]) => void) {
 
     try {
       const query = `t:token lang:any ${searchTerm.trim()}`;
-      const response = await fetch(scryfallSearchUrl(query));
+      const response = await pacedFetch(searchLine, scryfallSearchUrl(query));
 
       if (!response.ok) {
         // 404 is Scryfall's answer for "no card matches", which is an empty result and not a failure.

@@ -120,7 +120,8 @@ the same card can be found in one query — that index is what lets a card's bad
 - Full offline support: once a deck is saved, it's available without internet
 - Auto-migrations handled by Dexie version bumps; unlisted stores survive an upgrade untouched
 - `profileBackup.ts` exports/imports all three tables as one envelope, restoring inside a
-  single `rw` transaction so a failed merge leaves nothing half-written
+  single `rw` transaction so a failed merge leaves nothing half-written. Preferences come back only
+  when the file replaces the profile, after the transaction; the ones with no room are reported
 
 ### Autosave
 
@@ -139,6 +140,19 @@ The deck open in the editor *is* the stored deck; there is no Save button and no
 - `draftStorage` keeps the session (which deck is open, and its working copy) in localStorage,
   written synchronously on `pagehide`, so a reload or a crash reopens the same deck.
 - Deleting a deck calls `discardDeckWrite` first, so a write still waiting cannot bring it back.
+- Every write stamps the deck with a new `revision`. The editor follows the stored deck
+  (`liveQuery`) and takes in what another window or a restored backup wrote. If this window has
+  changes of its own, they are saved and the version they replace goes to `deckVersions`.
+
+### Saved card data
+
+**File**: `src/services/savedCardRefresh.ts`
+
+Decks and the collection keep a copy of each card, so its prices and legalities age. Once a day,
+a few seconds after the app opens online, `refreshSavedCards` asks Scryfall for the saved
+printings (75 per request, through the shared request queue) and updates only `prices`,
+`legalities` and `fallbackPrices`. The date is kept in localStorage and shown on the collection's
+value. Restoring a backup clears it, so restored cards are refreshed on the next start.
 
 **Why Dexie?**:
 - Thin wrapper over IndexedDB API
@@ -273,8 +287,8 @@ the tab switch and the heavy modals.
 | `PlaytestSimulator` | `DeckPreviewOverlays` | Full-screen mode most sessions never enter |
 | `DeckProxyPrint` | `DeckPreviewOverlays` | Print-only view |
 
-`@tanstack/react-virtual` (~4 kB gzip) is imported only by `VirtualizedCardGrid`, which only
-the collection uses — so it lands in the lazy collection chunk rather than the entry bundle.
+`@tanstack/react-virtual` (~4 kB gzip) is imported only by `VirtualizedCardGrid` and by
+`useWindowedRows` (the collection's List and Checklist), which only the collection uses — so it lands in the lazy collection chunk rather than the entry bundle.
 Search and deck keep the plain `CardGrid`: Scryfall pages search at 175 results and decks top
 out near 100, so neither has the problem nor pays for the fix.
 
@@ -323,6 +337,7 @@ store.addCard(card);           // Instant UI update
 
 ### **Error Boundaries**
 `src/components/ui/ErrorBoundary.tsx` catches render errors and displays user-friendly fallback UI.
+When a page's code did not arrive it offers a reload, since rendering again would reuse the failed import.
 
 ### **Hooks for Reuse**
 Custom hooks encapsulate complex logic (Scryfall API, deck validation, playtest rules). Components remain simple and declarative.

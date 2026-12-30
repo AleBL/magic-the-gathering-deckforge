@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { cardArtCrop, resolveDeckCoverCard, resolveDeckCoverArt } from '../deckCover';
+import {
+  artView,
+  cardArtCrop,
+  coverStyle,
+  deckCloth,
+  headerCards,
+  pickHeroCard,
+  resolveDeckCoverCard,
+  resolveDeckCoverArt
+} from '../deckCover';
 import { Card } from '../../types/Card';
 
 const c = (id: string, extra: Partial<Card> = {}): Card => ({ id, name: id, ...extra }) as Card;
@@ -18,6 +27,18 @@ describe('cardArtCrop', () => {
 
   it('returns undefined for a card with no art', () => {
     expect(cardArtCrop(c('x'))).toBeUndefined();
+  });
+});
+
+describe('pickHeroCard', () => {
+  it('prefers the commander', () => {
+    const commander = c('Codie', { isCommander: true });
+    expect(pickHeroCard([c('Bolt'), commander])).toBe(commander);
+  });
+
+  it('falls back to a card with key art', () => {
+    const bolt = withArt('Bolt', 'x');
+    expect(pickHeroCard([c('Plains'), bolt])).toBe(bolt);
   });
 });
 
@@ -45,5 +66,42 @@ describe('resolveDeckCoverArt', () => {
 
   it('returns undefined when nothing carries art', () => {
     expect(resolveDeckCoverArt({ cards: [c('a')] })).toBeUndefined();
+  });
+});
+
+describe('headerCards', () => {
+  const bolt = withArt('bolt', 'b');
+  const lead = (id: string) => withArt(id, id, { isCommander: true });
+
+  it('shows the commander, or both, whatever the cover', () => {
+    const [tymna, kraum] = [lead('tymna'), lead('kraum')];
+    expect(headerCards({ cards: [bolt, tymna], coverCardId: 'bolt' })).toEqual([tymna]);
+    expect(headerCards({ cards: [bolt, tymna, kraum] })).toEqual([tymna, kraum]);
+    expect(headerCards({ cards: [tymna, kraum, lead('extra')] })).toEqual([tymna, kraum]);
+  });
+
+  it('shows the cover alone without a commander, and nothing without art', () => {
+    expect(headerCards({ cards: [withArt('guide', 'g'), bolt], coverCardId: 'bolt' })).toEqual([bolt]);
+    expect(headerCards({ cards: [] })).toEqual([]);
+  });
+});
+
+describe('deckCloth', () => {
+  it('binds a deck in its color, in gold for several and in grey for none', () => {
+    expect(deckCloth([c('a', { color_identity: ['R'] }), c('b', { color_identity: ['R'] })])).toBe('R');
+    expect(deckCloth([c('a', { color_identity: ['R'] }), c('b', { color_identity: ['W'] })])).toBe('M');
+    expect(deckCloth([c('a', { color_identity: [] })])).toBe('C');
+    expect(deckCloth([c('a', { colors: ['G'] })])).toBe('G');
+  });
+});
+
+describe('coverStyle', () => {
+  it('shows one half of a split card and keeps the chosen height', () => {
+    const split = withArt('fire', 'fire.jpg', { layout: 'split' });
+    expect(artView(split)).toHaveProperty('objectViewBox');
+    expect(artView(withArt('bear', 'bear.jpg'))).toEqual({});
+    const framed = coverStyle({ cards: [split], coverCardId: 'fire', coverFocus: 80 });
+    expect(framed).toHaveProperty('objectViewBox');
+    expect(framed.objectPosition).toContain('80%');
   });
 });

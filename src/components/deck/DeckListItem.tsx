@@ -1,56 +1,45 @@
-import {
-  memo,
-  useState,
-  useRef,
-  useEffect,
-  useMemo,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent as ReactMouseEvent
-} from 'react';
+import { memo, useState, useRef, useEffect, useMemo, type MouseEvent as ReactMouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useMenuPosition } from '../../hooks/useMenuPosition';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useTranslation } from 'react-i18next';
+import { LuEllipsis, LuPlus } from 'react-icons/lu';
 import {
-  LuCopyPlus,
-  LuDownload,
-  LuEllipsis,
-  LuGitCompareArrows,
-  LuImage,
-  LuLayers,
-  LuPlus,
-  LuSquarePen,
-  LuTag,
-  LuTrash2
-} from 'react-icons/lu';
+  CopyPlusIcon,
+  D20Icon,
+  ExportIcon,
+  GrimoireIcon,
+  PencilIcon,
+  PortraitIcon,
+  ScalesIcon,
+  ScrollIcon,
+  TagIcon,
+  TrashIcon
+} from '../icons';
 import { Deck, DeckFormat } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { validateDeck } from '../../utils/deckValidator';
-import { formatLabelKey } from '../../utils/formatLabel';
-import { resolveDeckCoverArt } from '../../utils/deckCover';
-import { getSymbolUrl } from '../../utils/symbolHelper';
-import DeckValidationBadge from './DeckValidationBadge';
+import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
+import { deckColorIdentity } from '../../utils/deckSuggestions';
+import { ColorPips } from './ColorPips';
+import { deckCount } from './deckCount';
+import { FormatChip } from './FormatChip';
+import { moveMenuFocus } from '../../utils/menuFocus';
+import { dispatchPendingAction } from '../../hooks/usePendingAction';
 
-const COLOR_ORDER = ['W', 'U', 'B', 'R', 'G'];
+/** The nearest ancestor that scrolls vertically, or null when only the page does. */
+function scrollParentOf(node: HTMLElement): HTMLElement | null {
+  for (let el = node.parentElement; el; el = el.parentElement) {
+    const { overflowY } = getComputedStyle(el);
+    if (overflowY === 'auto' || overflowY === 'scroll') return el;
+  }
+  return null;
+}
+
 const MENU_ITEM_BASE =
   'w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left focus-visible:outline-none [&>svg]:text-base';
 const MENU_ITEM = `${MENU_ITEM_BASE} text-fg hover:bg-surface-2 focus-visible:bg-surface-2 [&>svg]:text-fg-muted`;
 const MENU_ITEM_DANGER = `${MENU_ITEM_BASE} text-danger hover:bg-danger-soft focus-visible:bg-danger-soft`;
-
-/** Arrow keys, Home and End move between the items of an open menu, which loops. */
-function moveMenuFocus(event: ReactKeyboardEvent<HTMLElement>) {
-  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'));
-  if (items.length === 0) return;
-  const current = items.indexOf(document.activeElement as HTMLElement);
-  let next: number | null = null;
-  if (event.key === 'ArrowDown') next = (current + 1) % items.length;
-  else if (event.key === 'ArrowUp') next = (current - 1 + items.length) % items.length;
-  else if (event.key === 'Home') next = 0;
-  else if (event.key === 'End') next = items.length - 1;
-  if (next === null) return;
-  event.preventDefault();
-  items[next].focus();
-}
 
 interface DeckListItemProps {
   deck: Deck;
@@ -74,6 +63,12 @@ interface DeckListItemProps {
   onChangeCover: (deck: Deck) => void;
   onCompare?: (deck: Deck) => void;
   onEditTags?: (deck: Deck) => void;
+  /**
+   * `entry` for the contents page beside the open deck: the cover takes the right of the row.
+   * `cover` for the all-decks shelf: a book bound in the deck's color, its cover art set into
+   * the board over the name and format.
+   */
+  variant?: 'entry' | 'cover';
 }
 
 export const DeckListItem = memo(function DeckListItem({
@@ -89,7 +84,8 @@ export const DeckListItem = memo(function DeckListItem({
   onDelete,
   onChangeCover,
   onCompare,
-  onEditTags
+  onEditTags,
+  variant = 'entry'
 }: DeckListItemProps) {
   const { t } = useTranslation();
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -125,15 +121,21 @@ export const DeckListItem = memo(function DeckListItem({
   // Only when it is actually out of view: scrolling something already on screen is motion for
   // nothing, and a smooth scroll keeps the whole layout moving — enough to make a click land
   // on a shifting target.
+  // "In view" means inside the rail's own scroller as well as the window: from lg up the list
+  // scrolls on its own, and a row past its edge is hidden however high the window is.
   useEffect(() => {
     const node = boxRef.current;
     if (!isSelected || !node) return;
 
     const rect = node.getBoundingClientRect();
-    const fullyVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
+    const scroller = scrollParentOf(node);
+    const bounds = scroller?.getBoundingClientRect();
+    const top = Math.max(0, bounds?.top ?? 0);
+    const bottom = Math.min(window.innerHeight, bounds?.bottom ?? window.innerHeight);
+    const fullyVisible = rect.top >= top && rect.bottom <= bottom;
     if (fullyVisible) return;
 
-    node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [isSelected]);
 
   useEffect(() => {
@@ -148,15 +150,13 @@ export const DeckListItem = memo(function DeckListItem({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showExportMenu]);
 
+  const isCover = variant === 'cover';
   const validation = validateDeck(deck.cards, deck.format || DeckFormatType.FREEFORM);
   const coverArt = resolveDeckCoverArt(deck);
-  const identity = useMemo(
-    () =>
-      COLOR_ORDER.filter((color) =>
-        deck.cards.some((card) => (card.color_identity ?? card.colors ?? []).includes(color))
-      ),
-    [deck.cards]
-  );
+  const colors = useMemo(() => deckColorIdentity(deck.cards), [deck.cards]);
+
+  const editDeck = () =>
+    onEdit(deck.id, deck.name, deck.format || DeckFormatType.FREEFORM, deck.cards, deck.notes, deck.relatedTokens);
 
   const runFromMenu = (action: () => void) => (event: ReactMouseEvent) => {
     event.stopPropagation();
@@ -165,64 +165,82 @@ export const DeckListItem = memo(function DeckListItem({
   };
 
   return (
+    // The entry is not itself a button: the deck's name is, stretched over the whole entry
+    // (.deck-box-open), so the more-actions button sits beside it instead of inside a button.
     <div
       ref={boxRef}
-      role="button"
-      tabIndex={0}
-      onClick={() => onSelect(deck)}
-      onDoubleClick={() => onActivate?.(deck)}
-      onKeyDown={(e) => {
-        // Only the row's own keys: Enter on the menu button inside used to select the deck
-        // instead of opening the menu.
-        if (e.target !== e.currentTarget) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          // Enter is the keyboard equivalent of the double-click shortcut; Space just selects.
-          if (e.key === 'Enter' && onActivate) onActivate(deck);
-          else onSelect(deck);
-        }
-      }}
-      className={`deck-box cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-focus ${isSelected ? 'deck-box-active' : 'deck-box-inactive'}`}
+      data-deck={deck.id}
+      data-cloth={deckCloth(deck.cards)}
+      className={`deck-box ${isCover ? 'deck-box-cover' : 'deck-box-entry'} cursor-pointer ${isSelected ? 'deck-box-active' : 'deck-box-inactive'}`}
     >
-      {/* A small crop of the cover keeps each deck recognisable while the whole library fits
-          on screen; below lg the row drops it and stays text only. */}
-      <div className="deck-box-art hidden lg:block">
-        {coverArt ? (
-          <img src={coverArt} alt="" loading="lazy" className="deck-box-art-image" />
-        ) : (
-          <div className="deck-box-art-placeholder">
-            <LuLayers />
-          </div>
-        )}
-      </div>
+      {coverArt || isCover ? (
+        <div className="deck-box-art">
+          {coverArt ? (
+            <img src={coverArt} alt="" loading="lazy" className="deck-box-art-image" style={coverStyle(deck)} />
+          ) : (
+            <div className="deck-box-art-placeholder">
+              <GrimoireIcon />
+            </div>
+          )}
+        </div>
+      ) : null}
 
-      <div className="min-w-0 flex-1">
+      <div className="deck-box-body min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="deck-box-title-compact">{deck.name}</p>
+          <button
+            type="button"
+            className="deck-box-open deck-box-title-compact text-left"
+            aria-current={isSelected ? 'true' : undefined}
+            onClick={() => onSelect(deck)}
+            onDoubleClick={() => onActivate?.(deck)}
+            onKeyDown={(e) => {
+              // Enter is the keyboard equivalent of the double-click shortcut; Space just selects.
+              if (e.key === 'Enter' && onActivate) {
+                e.preventDefault();
+                onActivate(deck);
+              }
+            }}
+          >
+            {deck.name}
+          </button>
           {isEditing && <span className="deck-list-item-editing-badge" title={t('deck.editingDeck')} />}
         </div>
         <div className="deck-list-item-meta pointer-events-none">
-          {identity.length > 0 && (
-            <span className="flex shrink-0 items-center gap-0.5" aria-label={identity.join('')}>
-              {identity.map((color) => (
-                <img key={color} src={getSymbolUrl(`{${color}}`)} alt="" className="w-3.5 h-3.5" />
-              ))}
-            </span>
-          )}
-          <span className="min-w-0 truncate text-xs text-fg-secondary">{t(formatLabelKey(deck.format))}</span>
-          <span className="shrink-0 text-xs text-fg-muted">{deck.cards.length}</span>
-          <DeckValidationBadge
-            validation={validation}
-            formatKey={deck.format || DeckFormatType.FREEFORM}
-            variant="compact"
-          />
+          <ColorPips colors={colors} />
+          {/* The count beside the colours, then the format: last, the count wrapped to a line
+              of its own under a wide format tag. */}
+          <span className="deck-box-count">{deckCount(deck, t)}</span>
+          <FormatChip format={deck.format || DeckFormatType.FREEFORM} isValid={validation.isValid} />
           {deck.tags?.length ? (
             <span className="min-w-0 truncate text-xs text-fg-muted">{deck.tags.join(', ')}</span>
           ) : null}
         </div>
       </div>
 
-      <div className="relative shrink-0 pointer-events-auto" ref={exportMenuRef}>
+      <div className="deck-box-menu relative shrink-0 pointer-events-auto" ref={exportMenuRef}>
+        {isCover ? null : (
+          <span className="deck-box-quick max-sm:hidden!">
+            <button
+              type="button"
+              onClick={editDeck}
+              title={t('common.edit')}
+              aria-label={`${t('common.edit')} ${deck.name}`}
+            >
+              <PencilIcon aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onSelect(deck);
+                dispatchPendingAction('playtest-deck');
+              }}
+              title={t('playtest.playtest')}
+              aria-label={`${t('playtest.playtest')} ${deck.name}`}
+            >
+              <D20Icon aria-hidden="true" />
+            </button>
+          </span>
+        )}
         <button
           ref={menuTriggerRef}
           type="button"
@@ -258,27 +276,26 @@ export const DeckListItem = memo(function DeckListItem({
                 }}
                 className="z-(--z-dialog) w-64 overflow-y-auto overscroll-contain rounded-xl border border-line-strong bg-surface-1 py-1.5 shadow-xl animate-fadeIn"
               >
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={runFromMenu(() =>
-                    onEdit(
-                      deck.id,
-                      deck.name,
-                      deck.format || DeckFormatType.FREEFORM,
-                      deck.cards,
-                      deck.notes,
-                      deck.relatedTokens
-                    )
-                  )}
-                  className={MENU_ITEM}
-                >
-                  <LuSquarePen className="shrink-0" />
+                <button type="button" role="menuitem" onClick={runFromMenu(editDeck)} className={MENU_ITEM}>
+                  <PencilIcon className="shrink-0" />
                   {t('common.edit')}
                 </button>
                 <button type="button" role="menuitem" onClick={runFromMenu(() => onExport(deck))} className={MENU_ITEM}>
-                  <LuDownload className="shrink-0" />
+                  <ExportIcon className="shrink-0" />
                   {t('deck.export')}
+                </button>
+                {/* The version history, as in the open deck's More menu: open the deck, then it. */}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={runFromMenu(() => {
+                    onSelect(deck);
+                    dispatchPendingAction('open-history');
+                  })}
+                  className={MENU_ITEM}
+                >
+                  <ScrollIcon className="shrink-0" />
+                  {t('deck.versionHistory')}
                 </button>
                 <button
                   type="button"
@@ -286,7 +303,7 @@ export const DeckListItem = memo(function DeckListItem({
                   onClick={runFromMenu(() => onDuplicate(deck))}
                   className={MENU_ITEM}
                 >
-                  <LuCopyPlus className="shrink-0" />
+                  <CopyPlusIcon className="shrink-0" />
                   {t('deck.duplicateDeck')}
                 </button>
                 <button
@@ -304,7 +321,7 @@ export const DeckListItem = memo(function DeckListItem({
                   onClick={runFromMenu(() => onChangeCover(deck))}
                   className={MENU_ITEM}
                 >
-                  <LuImage className="shrink-0" />
+                  <PortraitIcon className="shrink-0" />
                   {t('deck.setCover')}
                 </button>
                 {onEditTags ? (
@@ -314,7 +331,7 @@ export const DeckListItem = memo(function DeckListItem({
                     onClick={runFromMenu(() => onEditTags(deck))}
                     className={MENU_ITEM}
                   >
-                    <LuTag className="shrink-0" />
+                    <TagIcon className="shrink-0" />
                     {t('deckTags.edit')}
                   </button>
                 ) : null}
@@ -325,7 +342,7 @@ export const DeckListItem = memo(function DeckListItem({
                     onClick={runFromMenu(() => onCompare(deck))}
                     className={MENU_ITEM}
                   >
-                    <LuGitCompareArrows className="shrink-0" />
+                    <ScalesIcon className="shrink-0" />
                     {t('deckCompare.compareWith')}
                   </button>
                 ) : null}
@@ -337,7 +354,7 @@ export const DeckListItem = memo(function DeckListItem({
                   onClick={runFromMenu(() => onDelete(deck))}
                   className={MENU_ITEM_DANGER}
                 >
-                  <LuTrash2 className="shrink-0" />
+                  <TrashIcon className="shrink-0" />
                   {t('deck.delete')}
                 </button>
               </div>,

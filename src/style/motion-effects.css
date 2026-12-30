@@ -1,9 +1,9 @@
 /* ──────────────────────────────────────────────────────────
-   Advanced motion effects (opt-in "Visual Effects" layer)
-   Every effect here animates only transform / opacity, and is
-   neutralised by the global prefers-reduced-motion rule in
-   index.css. Components additionally gate rendering on the
-   `motionEnabled` flag from useVisualEffects.
+   Motion effects (the "Visual effects" switch)
+   Transform and opacity only, neutralised by the global
+   prefers-reduced-motion rule in index.css and switched off by
+   html[data-visual-effects='off'] (useVisualEffects). Components
+   that render an effect also gate it on `motionEnabled`.
    ────────────────────────────────────────────────────────── */
 
 /* ── 3D double-face flip ──────────────────────────────────── */
@@ -56,7 +56,6 @@
 .flip-toggle-btn {
   transition:
     transform 200ms var(--ease-out),
-    opacity 200ms var(--ease-out),
     background-color 200ms var(--ease-out);
 }
 
@@ -68,7 +67,10 @@
   transform: rotateY(180deg);
 }
 
-/* ── Holographic / foil sheen (rare & mythic) ─────────────── */
+/* ── Foil sheen (rare & mythic, CardDetailModal) ──────────
+   No colour: a band of parchment-white light that follows the pointer across the card, as on
+   a sleeved card under a lamp. A rainbow over the art broke the No Glow rule and tinted the
+   card's own colours. */
 .holo-foil {
   position: absolute;
   inset: 0;
@@ -77,65 +79,1121 @@
   opacity: var(--holo-opacity, 0);
   transition: opacity 220ms var(--ease-out);
   background:
-    radial-gradient(
-      circle at var(--holo-x, 50%) var(--holo-y, 50%),
-      rgba(255, 255, 255, 0.55),
-      rgba(255, 255, 255, 0) 42%
+    linear-gradient(
+      115deg,
+      rgb(255 247 228 / 0) calc(var(--holo-x, 50%) - 18%),
+      rgb(255 247 228 / 0.95) var(--holo-x, 50%),
+      rgb(255 247 228 / 0) calc(var(--holo-x, 50%) + 18%)
     ),
-    conic-gradient(
-      from 90deg at var(--holo-x, 50%) var(--holo-y, 50%),
-      rgba(255, 0, 128, 0.35),
-      rgba(255, 214, 0, 0.35),
-      rgba(0, 255, 153, 0.35),
-      rgba(0, 179, 255, 0.35),
-      rgba(163, 0, 255, 0.35),
-      rgba(255, 0, 128, 0.35)
-    );
-  mix-blend-mode: color-dodge;
+    radial-gradient(circle at var(--holo-x, 50%) var(--holo-y, 50%), rgb(255 247 228 / 0.5), rgb(255 247 228 / 0) 40%);
+  mix-blend-mode: overlay;
 }
 
-/* ── View (tab) crossfade ─────────────────────────────────── */
-.view-fade {
-  /* fill-mode must NOT be `both`/`forwards`: retaining the end-state
-     transform (even identity translateY(0)) makes this wrapper a
-     containing block for position:fixed descendants, so full-screen
-     overlays (e.g. the proxy-print modal) get anchored to it and
-     clipped instead of covering the viewport. The `to` keyframe equals
-     the natural style, so dropping the fill is visually seamless. */
-  animation: viewFade 320ms var(--ease-out) backwards;
+/* ── Turning to another tab (App) ─────────────────────────
+   The new page comes in 12px from the side of its tab, as a leaf turned forward or back.
+   Fill-mode must NOT be `both`/`forwards`: retaining the end-state transform (even identity
+   translateX(0)) makes this wrapper a containing block for position:fixed descendants, so
+   full-screen overlays (e.g. the proxy-print modal) get anchored to it and clipped instead of
+   covering the viewport. The `to` state is the natural style, so dropping the fill is seamless. */
+.view-turn-forward {
+  animation: viewTurnForward 240ms var(--ease-out) backwards;
 }
 
-@keyframes viewFade {
+.view-turn-back {
+  animation: viewTurnBack 240ms var(--ease-out) backwards;
+}
+
+@keyframes viewTurnForward {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateX(12px);
   }
-  to {
+}
+
+@keyframes viewTurnBack {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+/* The tab turned to rises into the page. */
+.tab-button-active {
+  animation: tabRise 220ms var(--ease-out) backwards;
+}
+
+@keyframes tabRise {
+  from {
+    transform: translateY(5px);
+  }
+}
+
+html[data-visual-effects='off'] .tab-button-active {
+  animation: none;
+}
+
+/* ── Life changing (LifeFigure) ───────────────────────────
+   The figure nudges 3px the way the life went and the run's sum ("−3") stands beside it for a
+   moment, so the table reads the change and not only the total. */
+.life-figure {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  font-family: var(--font-decor);
+  line-height: 1;
+}
+
+.life-figure > [aria-live] {
+  transition: color 200ms var(--ease-out);
+}
+
+.life-nudge-down,
+.life-nudge-up {
+  display: inline-block;
+  animation: lifeNudgeDown 220ms var(--ease-out);
+}
+
+.life-nudge-up {
+  animation-name: lifeNudgeUp;
+}
+
+@keyframes lifeNudgeDown {
+  40% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes lifeNudgeUp {
+  40% {
+    transform: translateY(-3px);
+  }
+}
+
+.life-delta {
+  position: absolute;
+  left: 100%;
+  top: -0.1em;
+  margin-left: 0.2em;
+  font-family: var(--font-display);
+  font-size: max(0.4em, 13px);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: lifeDelta 1500ms var(--ease-out) both;
+}
+
+.life-delta-down {
+  color: var(--color-danger);
+}
+
+.life-delta-up {
+  color: var(--color-success);
+}
+
+@keyframes lifeDelta {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  12%,
+  78% {
     opacity: 1;
     transform: translateY(0);
   }
+  100% {
+    opacity: 0;
+  }
 }
 
-/* ── Playtest event particle burst ────────────────────────── */
-.particle-burst {
-  position: absolute;
-  left: var(--bx);
-  top: var(--by);
-  width: var(--bs);
-  height: var(--bs);
-  border-radius: 9999px;
-  pointer-events: none;
-  will-change: transform, opacity;
-  animation: particleBurst var(--bd, 1100ms) var(--ease-out) forwards;
+html[data-visual-effects='off'] .life-nudge-down,
+html[data-visual-effects='off'] .life-nudge-up {
+  animation: none;
 }
 
-@keyframes particleBurst {
+html[data-visual-effects='off'] .life-delta {
+  animation: none;
+}
+
+/* ── Gilt rules drawing in ─────────────────────────────────
+   A section's rule runs out from its name (320ms) as the section appears, and its count lands
+   at the end of the rule. */
+.deck-group-heading::after,
+.rule-heading::after {
+  transform-origin: left center;
+  animation: ruleDraw 320ms var(--ease-out) backwards;
+}
+
+.deck-group-heading .section-count {
+  animation: countLand 200ms var(--ease-out) 240ms backwards;
+}
+
+@keyframes ruleDraw {
   from {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.9;
+    transform: scaleX(0);
+  }
+}
+
+@keyframes countLand {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+html[data-visual-effects='off'] .deck-group-heading::after,
+html[data-visual-effects='off'] .rule-heading::after,
+html[data-visual-effects='off'] .deck-group-heading .section-count {
+  animation: none;
+}
+
+/* ── A card entering the deck ──────────────────────────────
+   The new row opens (200ms) under a sea-green tint that fades, so the eye finds what was added;
+   a count that changes rolls to its number; the search's "In deck" check bumps. The rows the
+   deck opened with do not move: the rules drawing in are that moment. */
+.motion-row-entering {
+  position: relative;
+  animation: rowEnter 200ms var(--ease-out) backwards;
+}
+
+.motion-row-entering::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: var(--color-select-soft);
+  border-bottom: 1px solid var(--color-select);
+  animation: rowTint 1400ms var(--ease-out) forwards;
+}
+
+@keyframes rowEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes rowTint {
+  from {
+    opacity: 1;
   }
   to {
-    transform: translate3d(var(--btx), var(--bty), 0) scale(0.2);
     opacity: 0;
+  }
+}
+
+/* No weight of its own: a count drawn as a badge keeps the box that centres its digits. */
+:where(.count-roll) {
+  display: inline-block;
+}
+
+.count-roll {
+  animation: countRoll 200ms var(--ease-out) backwards;
+}
+
+@keyframes countRoll {
+  from {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+}
+
+html[data-visual-effects='off'] .motion-row-entering,
+html[data-visual-effects='off'] .count-roll {
+  animation: none;
+}
+
+html[data-visual-effects='off'] .motion-row-entering::after {
+  display: none;
+}
+
+/* ── A deck turning legal ──────────────────────────────────
+   The check is stamped on: it lands from a little above the page, slightly turned, and settles,
+   the way a seal is pressed. Only when the verdict changes while shown. */
+.validity-stamp {
+  transform-origin: center;
+  animation: validityStamp 380ms var(--ease-out) backwards;
+}
+
+@keyframes validityStamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.9) rotate(0deg);
+  }
+}
+
+html[data-visual-effects='off'] .validity-stamp {
+  animation: none;
+}
+
+/* ── A card added out of view (DeckAddedPill) ──────────────
+   The pill sits at the foot of the deck's page; pressed, the row comes into view and is lit
+   again with the entering tint. */
+.deck-added-pill-slot {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  animation: countLand 200ms var(--ease-out) backwards;
+}
+
+.deck-added-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  max-width: 80%;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-select);
+  background: var(--color-surface-1);
+  padding: 0 1rem;
+  font-family: var(--font-book);
+  font-size: calc(1rem * var(--text-k));
+  color: var(--color-fg);
+  box-shadow: 0 6px 16px -6px rgb(39 28 21 / 0.35);
+}
+
+.deck-added-pill:hover {
+  background: var(--color-select-soft);
+}
+
+.deck-row-found {
+  position: relative;
+}
+
+.deck-row-found::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: var(--color-select-soft);
+  border-bottom: 1px solid var(--color-select);
+  animation: rowTint 1400ms var(--ease-out) forwards;
+}
+
+html[data-visual-effects='off'] .deck-added-pill-slot {
+  animation: none;
+}
+
+/* While a toast stands in the corner (the add's own "Added… Undo"), the pill rises above it. */
+body:has(.toast-stack > *) .deck-added-pill-slot {
+  bottom: 6rem;
+}
+
+/* The playtest's cards slide between the hand, the table and the piles (utils/travel.ts). The rest
+   of the page does not fade, and the table takes a click while they move. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* A turn begins: its name crosses the table on a ribbon. */
+.turn-ribbon {
+  @apply pointer-events-none absolute inset-x-0 top-1/2 z-20 flex justify-center border-y-4 border-double border-gilt-line bg-surface-1 py-2;
+  animation: turnRibbon 1300ms var(--ease-out) both;
+}
+
+.turn-ribbon span {
+  @apply text-4xl tracking-[0.05em] text-accent;
+  font-family: var(--font-display);
+}
+
+@keyframes turnRibbon {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scaleX(0.2);
+  }
+
+  22%,
+  70% {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-50%);
+    visibility: hidden;
+  }
+}
+
+/* The opening hand is dealt from the library, card by card. */
+.playtest-hand-offered .playtest-fan-slot > * {
+  animation: dealToHand 340ms var(--ease-out) calc(var(--deal-wait, 0ms) + var(--deal, 0) * 60ms) both;
+}
+
+@keyframes dealToHand {
+  from {
+    opacity: 0;
+    transform: translate(-9rem, -7rem) rotate(-16deg);
+  }
+}
+
+/* A result settles on its place as its picture arrives, instead of popping in. */
+html:not([data-visual-effects='off']) .card-arrives img[data-settles][data-loaded] {
+  animation: cardArrives 320ms var(--ease-out) backwards;
+}
+
+/* Unseen until then, so it never shows for a frame before it settles. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-visual-effects='off']) .card-arrives img[data-settles]:not([data-loaded]) {
+    opacity: 0;
+  }
+}
+
+@keyframes cardArrives {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* A book opens a little under the pointer: the board turns on its spine over the pages. The hover
+   is the book's place on the shelf, which does not move. */
+.deck-book {
+  @apply relative;
+  perspective: 2200px;
+}
+
+.deck-book::before {
+  content: '';
+  position: absolute;
+  inset: 5px 4px 5px 8px;
+  border-radius: 2px 5px 5px 2px;
+  border: 1px solid var(--color-gilt-line);
+  background: var(--color-surface-1);
+}
+
+.deck-book > .deck-box-cover {
+  transform-origin: left center;
+  transition: transform 380ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .deck-book:is(:hover, :focus-within) > .deck-box-cover {
+    transform: rotateY(-26deg);
+  }
+}
+
+/* The cover's art drifts behind the page as it scrolls. */
+@supports (animation-timeline: scroll()) {
+  .deck-header-art img {
+    animation: artDrift linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 220px;
+  }
+}
+
+@keyframes artDrift {
+  to {
+    transform: scale(1.05) translateY(44px);
+  }
+}
+
+/* How much of a set is here, drawn as the page opens. */
+.set-entry-text .set-completion > span {
+  transform-origin: left;
+  animation: setFill 620ms var(--ease-out) backwards;
+}
+
+@keyframes setFill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+html[data-visual-effects='off']
+  :is(.turn-ribbon, .playtest-fan-slot > *, .deck-header-art img, .set-completion > span) {
+  animation: none;
+}
+
+html[data-visual-effects='off'] .turn-ribbon {
+  display: none;
+}
+
+html[data-visual-effects='off'] .deck-book > .deck-box-cover {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-ribbon {
+    display: none;
+  }
+
+  .deck-header-art img {
+    animation: none;
+  }
+
+  .deck-book:is(:hover, :focus-within) > .deck-box-cover {
+    transform: none;
+  }
+}
+
+/* The library is shuffled in the middle of the table (utils/shuffleShow.ts). */
+.shuffle-show {
+  @apply pointer-events-none fixed z-50;
+}
+
+.shuffle-show > img {
+  @apply absolute top-0 left-0 max-w-none rounded-lg object-cover;
+  box-shadow: 0 2px 7px rgb(0 0 0 / 0.45);
+}
+
+.playtest-library[data-away] > * {
+  opacity: 0.25;
+}
+
+/* A panel takes the blow. */
+.life-wash {
+  @apply pointer-events-none absolute inset-0 z-0 rounded-[5px];
+  background: var(--color-success);
+  animation: lifeWash 520ms var(--ease-out) both;
+}
+
+.life-wash[data-way='hit'] {
+  background: var(--color-danger);
+}
+
+@keyframes lifeWash {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.life-drama {
+  @apply pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[5px];
+  --hit: #b3261e;
+  --heal: #2c7a43;
+}
+
+/* The band says it at length. */
+.life-player .life-delta {
+  display: none;
+}
+
+.drama-change {
+  @apply absolute inset-0;
+  animation: dramaHold 1800ms var(--ease-out) both;
+}
+
+.drama-change[data-way='hit'] {
+  box-shadow: inset 0 0 0 6px var(--hit);
+}
+
+.drama-change[data-way='heal'] {
+  box-shadow: inset 0 0 0 6px var(--heal);
+}
+
+.drama-words {
+  @apply absolute inset-x-0 flex items-center justify-center gap-2 py-1.5 font-display text-2xl font-semibold text-white;
+  top: 22%;
+  animation: dramaBand 260ms var(--ease-out) both;
+}
+
+.drama-change[data-way='hit'] .drama-words {
+  background: var(--hit);
+}
+
+.drama-change[data-way='heal'] .drama-words {
+  background: var(--heal);
+}
+
+@keyframes dramaHold {
+  0%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes dramaBand {
+  from {
+    transform: scaleX(0.3);
+    opacity: 0;
+  }
+}
+
+/* Out of the game: the words stay at full colour, only the art goes grey. */
+.life-player[data-out] .life-art img {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.drama-out,
+.drama-win {
+  @apply absolute inset-0;
+}
+
+.drama-out {
+  background: rgb(20 14 9 / 0.5);
+  animation: dramaFade 400ms var(--ease-out);
+}
+
+.drama-verdict {
+  @apply absolute inset-x-[-10%] flex flex-col items-center justify-center py-2 text-center text-white;
+  top: 15%;
+  background: var(--hit);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.5);
+  transform: rotate(-5deg);
+  animation: dramaSash 420ms var(--ease-out) both;
+}
+
+.drama-win .drama-verdict {
+  @apply flex-row flex-wrap gap-x-3;
+  background: #e3bd62;
+  color: #2a1c08;
+}
+
+.drama-verdict strong {
+  @apply font-display leading-tight font-semibold;
+  font-size: clamp(1.25rem, 3.4vw, 2.25rem);
+}
+
+.drama-verdict span {
+  @apply text-sm leading-snug;
+}
+
+.drama-verdict svg {
+  font-size: clamp(1.5rem, 3.4vw, 2.5rem);
+}
+
+@keyframes dramaSash {
+  from {
+    transform: rotate(-5deg) translateX(-105%);
+  }
+}
+
+@keyframes dramaFade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Three or four plaques share the height: the words go to the foot, clear of the total. */
+.life-grid[data-many] {
+  .drama-words {
+    top: auto;
+    bottom: 0;
+  }
+
+  .drama-verdict {
+    @apply flex-row flex-wrap gap-x-3 py-1.5;
+    top: auto;
+    bottom: 7%;
+  }
+
+  @media (max-width: 639px) {
+    .drama-words {
+      @apply text-base;
+    }
+
+    .drama-verdict strong {
+      @apply text-lg;
+    }
+
+    .drama-win span {
+      display: none;
+    }
+  }
+}
+
+html[data-visual-effects='off'] .life-drama * {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .life-drama * {
+    animation: none;
+  }
+}
+
+/* The seal of the game just logged is pressed onto the page. */
+.match-seal[data-new] {
+  animation: sealPress 420ms var(--ease-out) both;
+}
+
+@keyframes sealPress {
+  from {
+    opacity: 0;
+    transform: scale(2.1) rotate(-18deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.93) rotate(2deg);
+  }
+}
+
+html[data-visual-effects='off'] :is(.cover-air, .life-wash) {
+  display: none;
+}
+
+html[data-visual-effects='off'] .deck-opening-start {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-air,
+  .life-wash {
+    display: none;
+  }
+}
+
+/* The page is photographed with its paper. */
+html[data-travel='shelve'] div:has(> .deck-preview-section) {
+  background: var(--color-surface-1);
+}
+
+/* The open page closes into the book on the shelf. */
+html[data-travel='shelve']::view-transition-group(deck-cover) {
+  animation-duration: 720ms;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+html[data-travel='shelve']::view-transition-image-pair(deck-cover) {
+  overflow: visible;
+  transform-origin: left center;
+  animation: bookClose 720ms ease-in-out both;
+}
+
+html[data-travel='shelve']::view-transition-old(deck-cover) {
+  object-fit: cover;
+  object-position: top;
+  animation: pageGone 720ms linear both;
+}
+
+html[data-travel='shelve']::view-transition-new(deck-cover) {
+  animation: coverSeen 720ms linear both;
+}
+
+@keyframes bookClose {
+  50% {
+    transform: perspective(1400px) rotateY(-84deg);
+  }
+}
+
+@keyframes pageGone {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes coverSeen {
+  0%,
+  49% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+html[data-travel='shelve']::view-transition-old(root) {
+  animation-duration: 160ms;
+}
+
+html[data-travel='shelve']::view-transition-new(root) {
+  animation-duration: 260ms;
+}
+
+/* The drawn card turns over on its way to the hand. */
+html[data-travel='draw']::view-transition-group(*) {
+  animation-duration: 640ms;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+/* ── The drawn icons move when their button is pointed at ─── */
+@media (hover: hover) {
+  html[data-visual-effects='on'] :is(button, a):is(:hover, :focus-visible) .glyph {
+    animation: 620ms cubic-bezier(0.2, 0.8, 0.2, 1) glyph-nod;
+  }
+
+  html[data-visual-effects='on'] :is(button, a):is(:hover, :focus-visible) .glyph[data-glyph='d20'] {
+    animation: 760ms cubic-bezier(0.2, 0.7, 0.2, 1) glyph-roll;
+  }
+
+  html[data-visual-effects='on'] :is(button, a):is(:hover, :focus-visible) .glyph[data-glyph='swords'] {
+    animation: 420ms ease-out glyph-clash;
+  }
+
+  html[data-visual-effects='on']
+    :is(button, a):is(:hover, :focus-visible)
+    .glyph:is([data-glyph='grimoire'], [data-glyph='openBook']) {
+    transform-origin: 20% 50%;
+    animation: 560ms ease-in-out glyph-open;
+  }
+
+  html[data-visual-effects='on'] :is(button, a):is(:hover, :focus-visible) .glyph[data-glyph='quill'] {
+    animation: 700ms ease-in-out glyph-write;
+  }
+
+  html[data-visual-effects='on']
+    :is(button, a):is(:hover, :focus-visible)
+    .glyph:is([data-glyph='scales'], [data-glyph='flask']) {
+    transform-origin: 50% 90%;
+    animation: 760ms ease-in-out glyph-tip;
+  }
+
+  html[data-visual-effects='on']
+    :is(button, a):is(:hover, :focus-visible)
+    .glyph:is([data-glyph='wand'], [data-glyph='search']) {
+    transform-origin: 20% 90%;
+    animation: 560ms ease-in-out glyph-wave;
+  }
+}
+
+@keyframes glyph-nod {
+  40% {
+    transform: translateY(-2.5px) scale(1.08);
+  }
+}
+
+@keyframes glyph-roll {
+  0% {
+    transform: rotate(0);
+  }
+  60% {
+    transform: translateY(-3px) rotate(300deg) scale(1.12);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes glyph-clash {
+  30% {
+    transform: scale(0.8) rotate(-14deg);
+  }
+  60% {
+    transform: scale(1.2) rotate(6deg);
+  }
+}
+
+@keyframes glyph-open {
+  45% {
+    transform: perspective(60px) rotateY(-48deg) scale(1.08);
+  }
+}
+
+@keyframes glyph-write {
+  20% {
+    transform: translate(-2px, 1px) rotate(-10deg);
+  }
+  40% {
+    transform: translate(1px, 0) rotate(4deg);
+  }
+  60% {
+    transform: translate(-1px, 1px) rotate(-8deg);
+  }
+  80% {
+    transform: translate(2px, 0) rotate(3deg);
+  }
+}
+
+@keyframes glyph-tip {
+  25% {
+    transform: rotate(-16deg);
+  }
+  55% {
+    transform: rotate(12deg);
+  }
+  80% {
+    transform: rotate(-5deg);
+  }
+}
+
+@keyframes glyph-wave {
+  35% {
+    transform: rotate(-22deg);
+  }
+  70% {
+    transform: rotate(10deg);
+  }
+}
+
+/* ── A card reaches the table: a glow in its own colors ───── */
+.arrival-ring {
+  position: absolute;
+  inset: -10px;
+  z-index: -1;
+  display: flex;
+  overflow: hidden;
+  border-radius: 1rem;
+  filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  animation: arrival-ring 1100ms 220ms ease-out;
+}
+
+.arrival-ring > span {
+  flex: 1;
+  background: #cda34a;
+}
+
+.arrival-ring > [data-color='W'] {
+  background: #e9d48a;
+}
+
+.arrival-ring > [data-color='U'] {
+  background: #3d8fc4;
+}
+
+.arrival-ring > [data-color='B'] {
+  background: #7b6a86;
+}
+
+.arrival-ring > [data-color='R'] {
+  background: #d8502c;
+}
+
+.arrival-ring > [data-color='G'] {
+  background: #4f9a4e;
+}
+
+@keyframes arrival-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+/* ── A deck becomes legal: the wax seal (DeckReady) ───────── */
+.deck-ready {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.deck-ready p {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid var(--color-gilt-line);
+  border-radius: 0.6rem;
+  background: var(--color-surface-1);
+  box-shadow: 0 10px 34px rgb(0 0 0 / 0.3);
+  text-align: center;
+  color: var(--color-fg);
+  animation: ready-note 2500ms ease both;
+}
+
+.deck-ready b {
+  font-family: var(--font-display);
+  font-size: calc(1.35rem * var(--text-k));
+}
+
+.deck-ready-seal {
+  display: grid;
+  place-items: center;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 47% 53% 51% 49% / 52% 47% 53% 48%;
+  background: #a32c17;
+  box-shadow:
+    inset 0 0 0 9px #b8391f,
+    inset 0 0 0 11px rgb(60 10 4 / 0.45),
+    inset 0 6px 14px rgb(255 190 160 / 0.4),
+    0 12px 30px rgb(0 0 0 / 0.4);
+  font-size: 4.4rem;
+  color: #fbe3cd;
+  animation: ready-seal 2500ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes ready-seal {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-18deg);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(0.9) rotate(-6deg);
+  }
+  20%,
+  80% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+@keyframes ready-note {
+  0%,
+  14% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  26%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Without effects the note still says the deck is ready. */
+html[data-visual-effects='off'] .arrival-ring {
+  display: none;
+}
+
+html[data-visual-effects='off'] :is(.deck-ready p, .deck-ready-seal) {
+  animation: none;
+}
+
+/* ─── A mulligan gathered into the library; the table untapped in a wave ─── */
+
+.gathered-card {
+  @apply pointer-events-none fixed z-[60];
+  transform-style: preserve-3d;
+}
+
+.gathered-card img {
+  @apply absolute inset-0 h-full w-full rounded-[4.75%/3.4%] object-cover;
+  backface-visibility: hidden;
+}
+
+.gathered-card img:last-child {
+  transform: rotateY(180deg);
+}
+
+.gathered-card img:only-child {
+  transform: none;
+  backface-visibility: visible;
+}
+
+[data-untapping],
+[data-untapping] [class*='duration-300'] {
+  transition-delay: var(--untap-wait, 0ms);
+}
+
+[data-untapping] {
+  animation: untapGleam 460ms var(--ease-out) calc(var(--untap-wait, 0ms) + 120ms) both;
+}
+
+@keyframes untapGleam {
+  0%,
+  100% {
+    filter: none;
+  }
+  35% {
+    filter: brightness(1.35) drop-shadow(0 0 10px rgb(255 226 150 / 0.75));
+  }
+}
+
+/* The seal on "Copied" in the export window. */
+html:not([data-visual-effects='off']) .export-action[data-copied] svg {
+  animation: sealPress 320ms var(--ease-out);
+}
+
+/* A menu unrolls from the button that opened it. */
+.app-menu,
+.deck-menu {
+  animation: menuUnroll 180ms var(--ease-out) backwards;
+}
+
+@keyframes menuUnroll {
+  from {
+    opacity: 0;
+    clip-path: inset(0 -1.5rem 85% -1.5rem);
+  }
+  to {
+    clip-path: inset(-0.5rem -1.5rem -2rem -1.5rem);
+  }
+}
+
+/* The check that says "saved" is drawn, not swapped in. */
+.check-drawn path {
+  stroke-dasharray: 24;
+  animation: checkDraw 320ms var(--ease-out) backwards;
+}
+
+@keyframes checkDraw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+/* A button gives under the finger. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-visual-effects='off'])
+    :is(
+      .primary-button,
+      .secondary-button,
+      .icon-button,
+      .close-button,
+      .notice-action,
+      .stepper > button,
+      .deck-box-quick > button
+    ):active:not(:disabled) {
+    scale: 0.965;
+    transition: scale 60ms var(--ease-out);
+  }
+}
+
+/* The gem of a chosen rarity turns once. */
+[aria-checked='true'] > .rarity-gem {
+  animation: gemTurn 420ms var(--ease-out);
+}
+
+@keyframes gemTurn {
+  from {
+    rotate: -180deg;
+    scale: 0.6;
+  }
+}
+
+html[data-visual-effects='off'] :is(.app-menu, .deck-menu, .check-drawn path, .rarity-gem) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-menu,
+  .deck-menu,
+  .check-drawn path,
+  [aria-checked='true'] > .rarity-gem {
+    animation: none;
   }
 }

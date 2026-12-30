@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuCircleAlert, LuCircleDashed } from 'react-icons/lu';
+import { LuCheck, LuCircleDashed } from 'react-icons/lu';
+import { AlertIcon } from '../icons';
 import { useAutosaveStatus } from '../../store/deckAutosave';
 
 /**
@@ -13,27 +14,28 @@ export function AutosaveIndicator() {
 
   const icon =
     status === 'error' ? (
-      <LuCircleAlert aria-hidden="true" />
+      <AlertIcon aria-hidden="true" />
     ) : status === 'saving' ? (
       <LuCircleDashed aria-hidden="true" />
     ) : (
-      <LuCheck aria-hidden="true" />
+      <LuCheck className="check-drawn" aria-hidden="true" />
     );
-  const label =
-    status === 'error'
-      ? t('deck.autosaveError')
-      : status === 'saving'
-        ? t('deck.autosaveSaving')
-        : t('deck.autosaveSaved');
 
   return (
     <span
       role="status"
+      title={status === 'saved' ? t('deck.autosaveHint') : undefined}
       aria-live="polite"
-      className={`inline-flex items-center gap-1.5 text-xs ${status === 'error' ? 'text-danger' : 'text-fg-muted'}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap ${status === 'error' ? 'text-danger' : 'text-fg-muted'}`}
     >
       {icon}
-      {label}
+      <span className={status === 'error' ? undefined : 'text-sm max-sm:sr-only'}>
+        {status === 'error'
+          ? t('deck.autosaveError')
+          : status === 'saving'
+            ? t('deck.autosaveSaving')
+            : t('deck.autosaveSaved')}
+      </span>
     </span>
   );
 }

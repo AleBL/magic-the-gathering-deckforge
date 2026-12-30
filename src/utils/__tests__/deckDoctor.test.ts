@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  analyzeDeck,
-  buildRecommendations,
-  computeConsistencyScore,
-  diagnoseColorSources,
-  mulberry32,
-  simulateOpeningHands
-} from '../deckDoctor';
+import { analyzeDeck, buildRecommendations, computeConsistencyScore, diagnoseColorSources } from '../deckDoctor';
 import { computeDeckStatistics } from '../deckStatistics';
 import { makeCard } from '../../test/factories';
 import { Card } from '../../types/Card';
@@ -31,52 +24,8 @@ const basicLand = (name: string, n = 1): Card[] =>
     })
   );
 
-/** A tuned mono-red 60: 36 one-drops + 24 Mountains. */
-const monoRed60 = (): Card[] => [...spells(36, '{R}'), ...basicLand('Mountain', 24)];
-
-describe('simulateOpeningHands', () => {
-  it('is deterministic for a fixed seed', () => {
-    const deck = monoRed60();
-    const a = simulateOpeningHands(deck, { iterations: 500, rng: mulberry32(42) });
-    const b = simulateOpeningHands(deck, { iterations: 500, rng: mulberry32(42) });
-    expect(a).toEqual(b);
-  });
-
-  it('converges to the hypergeometric expected land count', () => {
-    // 60-card / 24-land deck ⇒ expected lands in opener = 7 * 24 / 60 = 2.8.
-    const result = simulateOpeningHands(monoRed60(), { iterations: 20000, rng: mulberry32(7) });
-    expect(result.avgLandsInHand).toBeGreaterThan(2.65);
-    expect(result.avgLandsInHand).toBeLessThan(2.95);
-  });
-
-  it('reports playable/screw/flood rates as complementary fractions', () => {
-    const result = simulateOpeningHands(monoRed60(), { iterations: 5000, rng: mulberry32(1) });
-    expect(result.playableRate).toBeGreaterThan(0.7); // 2–5 lands dominates
-    expect(result.screwRate).toBeGreaterThan(0);
-    expect(result.floodRate).toBeGreaterThanOrEqual(0);
-    expect(result.playableRate).toBeLessThanOrEqual(1);
-  });
-
-  it('averages the curve over drawn non-land cards only', () => {
-    // Every spell is a 3-drop, so the average curve of drawn spells must be 3.
-    const deck = [...spells(36, '{R}', { cmc: 3 }), ...basicLand('Mountain', 24)];
-    const result = simulateOpeningHands(deck, { iterations: 1000, rng: mulberry32(9) });
-    expect(result.avgCurve).toBeCloseTo(3, 5);
-  });
-
-  it('returns an empty result when there are fewer cards than a hand', () => {
-    const result = simulateOpeningHands(spells(4, '{R}'), { iterations: 100 });
-    expect(result.iterations).toBe(0);
-    expect(result.avgLandsInHand).toBe(0);
-  });
-
-  it('excludes commanders from the shuffled library', () => {
-    const deck = [...spells(20, '{R}'), makeCard({ name: 'Cmdr', isCommander: true })];
-    const result = simulateOpeningHands(deck, { iterations: 200, rng: mulberry32(3) });
-    // No lands anywhere ⇒ every hand is a no-lander regardless of the commander.
-    expect(result.noLandRate).toBe(1);
-  });
-});
+/** A tuned mono-red 60: 38 one-drops + 22 Mountains. */
+const monoRed60 = (): Card[] => [...spells(38, '{R}'), ...basicLand('Mountain', 22)];
 
 describe('diagnoseColorSources', () => {
   it('only reports colors the deck actually demands', () => {
@@ -97,7 +46,7 @@ describe('diagnoseColorSources', () => {
   });
 
   it('shows no deficit when sources comfortably cover the pips', () => {
-    const stats = computeDeckStatistics([...spells(12, '{R}'), ...basicLand('Mountain', 20)]);
+    const stats = computeDeckStatistics([...spells(12, '{R}'), ...basicLand('Mountain', 22)]);
     const red = diagnoseColorSources(stats).find((d) => d.color === 'R');
     expect(red?.deficit).toBe(0);
     expect(red?.openingHandProb).toBeGreaterThan(0.9);
@@ -199,15 +148,8 @@ describe('analyzeDeck', () => {
     expect(analyzeDeck(spells(3, '{R}')).hasData).toBe(false);
   });
 
-  it('produces a deterministic report for a fixed seed', () => {
-    const deck = monoRed60();
-    const a = analyzeDeck(deck, { iterations: 300, rng: mulberry32(11) });
-    const b = analyzeDeck(deck, { iterations: 300, rng: mulberry32(11) });
-    expect(a).toEqual(b);
-  });
-
   it('ties the pieces together for a real deck', () => {
-    const report = analyzeDeck(monoRed60(), { iterations: 500, rng: mulberry32(5) });
+    const report = analyzeDeck(monoRed60());
     expect(report.hasData).toBe(true);
     expect(report.score.total).toBeGreaterThan(0);
     expect(report.landOdds.keepableProb).toBeGreaterThan(0);

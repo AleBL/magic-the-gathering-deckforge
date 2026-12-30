@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuInfo, LuLoaderCircle, LuPrinter, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import { InfoIcon, PrinterIcon, WaitingIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckRelatedToken } from '../../types/Deck';
 import { DeckZone } from '../../types/enums';
@@ -8,6 +9,7 @@ import { useProxyPrint, resolveFaceImageUrl } from '../../hooks/useProxyPrint';
 import { ProxyPrintSettingsBar } from '../deck/ProxyPrintSettingsBar';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { localizedCardName } from '../../utils/cardFaces';
 
 interface DeckProxyPrintProps {
   isOpen: boolean;
@@ -66,6 +68,7 @@ function DeckProxyPrint({
   useEscapeKey(onClose, isOpen);
 
   if (!isOpen) return null;
+  const backs = facesToPrint.filter(({ faceIndex }) => faceIndex > 0).length;
 
   return (
     <>
@@ -78,16 +81,11 @@ function DeckProxyPrint({
           className="proxy-modal-container"
         >
           <div className="modal-header-container">
-            <h3 id="proxy-print-title" className="text-fg text-lg font-semibold flex items-center gap-2">
-              <LuPrinter className="text-accent" />
-              {t('print.printProxiesTitle')}
+            <h3 id="proxy-print-title" className="modal-title">
+              <PrinterIcon className="text-gilt" />
+              {t('print.printProxies')}
             </h3>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t('common.close')}
-              className="text-fg-muted hover:text-fg-secondary p-1.5 rounded-lg hover:bg-surface-2 transition cursor-pointer"
-            >
+            <button type="button" onClick={onClose} aria-label={t('common.close')} className="close-button">
               <LuX />
             </button>
           </div>
@@ -113,39 +111,22 @@ function DeckProxyPrint({
             tokenCount={tokenCards.length}
           />
 
-          {useRealSize ? (
-            <div className="mx-6 my-2 p-3 bg-accent-soft border border-line-strong rounded-lg flex flex-col sm:flex-row gap-3 items-start sm:items-center text-xs animate-fadeIn">
-              <LuInfo className="text-accent shrink-0 text-lg" />
-              <div className="flex-1 text-fg-secondary">
-                <strong>{t('print.realSizeGuaranteed')} (63x88mm):</strong> {t('print.printInstructionsText')}{' '}
-                <strong className="text-fg underline">{t('print.scaleOption')}</strong>{' '}
-                {t('print.printInstructionsTextSuffix')}
-              </div>
-              <div className="text-accent font-medium whitespace-nowrap bg-accent-soft px-2 py-1 rounded">
-                {cardsPerPage} {t('print.cardsPerPageTextSuffix')}
-              </div>
-            </div>
-          ) : (
-            <div className="mx-6 my-2 p-3 bg-warning-soft border border-warning/40 rounded-lg flex flex-col sm:flex-row gap-3 items-start sm:items-center text-xs animate-fadeIn">
-              <LuTriangleAlert className="text-warning shrink-0 text-lg" />
-              <div className="flex-1 text-fg-secondary">
-                <strong>{t('print.customSizeLabel')}</strong> {t('print.customSizeWarning')}
-              </div>
-              <div className="text-warning font-medium whitespace-nowrap bg-warning-soft px-2 py-1 rounded">
-                {cardsPerPage} {t('print.cardsPerPageSimple')}
-              </div>
-            </div>
-          )}
+          <p className="flex items-start gap-2 px-5 pt-3 text-sm text-fg-secondary">
+            <InfoIcon className="mt-1 shrink-0 text-gilt" aria-hidden="true" />
+            {useRealSize ? t('print.sizeRealNote') : t('print.sizeFitNote')}
+          </p>
 
-          <div className="proxy-preview-scroll">
-            <div className="flex flex-col items-center gap-8 py-6 bg-surface-2 rounded-xl p-4">
+          {/* Focusable, so the keyboard can scroll the sheets. */}
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+          <div className="proxy-preview-scroll" role="region" tabIndex={0} aria-label={t('print.preview')}>
+            <div className="flex flex-col items-center gap-12 bg-surface-2 rounded-xl px-4 pt-11 pb-6">
               {chunkedCards.length === 0 ? (
                 <div className="text-fg-muted py-12">{t('search.noResults')}</div>
               ) : (
                 chunkedCards.map((pageCards, pageIndex) => (
                   <div
                     key={pageIndex}
-                    className="bg-white text-slate-950 shadow-2xl border border-line-strong relative flex flex-col shrink-0 select-none rounded-lg p-6 transition duration-300 transform hover:scale-[1.01]"
+                    className="bg-white text-slate-950 shadow-2xl border border-line-strong relative flex flex-col shrink-0 select-none rounded-lg p-6"
                     style={{
                       width: orientation === 'portrait' ? '170mm' : '240mm',
                       aspectRatio: orientation === 'portrait' ? '210/297' : '297/210',
@@ -153,8 +134,8 @@ function DeckProxyPrint({
                       boxSizing: 'border-box'
                     }}
                   >
-                    <span className="absolute -top-3 -left-3 bg-primary text-on-primary font-semibold text-[11px] px-2.5 py-1 rounded-lg shadow-md z-10 select-none">
-                      PÁG. {pageIndex + 1} / {estimatedPages}
+                    <span className="absolute -top-7 left-0 text-sm text-fg-secondary select-none">
+                      {t('print.pageOf', { page: pageIndex + 1, total: estimatedPages })}
                     </span>
 
                     <div
@@ -182,11 +163,11 @@ function DeckProxyPrint({
                             }}
                           >
                             {cardImageUrl ? (
-                              <img src={cardImageUrl} alt={card.name} className="proxy-card-image" />
+                              <img src={cardImageUrl} alt={localizedCardName(card)} className="proxy-card-image" />
                             ) : (
                               <div className="proxy-card-placeholder">
-                                <span className="text-[11px] text-fg-muted text-center px-1 font-semibold">
-                                  {card.name}
+                                <span className="text-xs text-fg-muted text-center px-1 font-semibold">
+                                  {localizedCardName(card)}
                                 </span>
                               </div>
                             )}
@@ -202,29 +183,22 @@ function DeckProxyPrint({
 
           {/* Footer */}
           <div className="modal-footer-container">
-            <span className="text-xs text-fg-muted flex-1 text-left">
-              {t('deck.cardCount', { count: facesToPrint.length })} &bull; {t('print.estimatedPages')}{' '}
-              <span className="font-semibold text-fg-secondary">{estimatedPages}</span>
+            <span className="flex-1 text-left text-sm text-fg-secondary">
+              <b className="font-semibold text-fg">{t('print.sheets', { count: estimatedPages })}</b>{' '}
+              {t('print.perSheet', { count: cardsPerPage })}{' '}
+              {t('deck.cardCount', { count: facesToPrint.length - backs })}
+              {backs > 0 ? ` ${t('print.plusBacks', { count: backs })}` : ''}.
             </span>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isPrinting}
-              className="secondary-button text-xs py-2 px-4"
-            >
+            <button type="button" onClick={onClose} disabled={isPrinting} className="secondary-button text-sm px-4">
               {t('common.cancel')}
             </button>
             <button
               type="button"
               onClick={handlePrint}
               disabled={isPrinting}
-              className="primary-button text-xs py-2 px-4 flex items-center gap-2"
+              className="primary-button text-sm px-4 flex items-center gap-2"
             >
-              {isPrinting ? (
-                <LuLoaderCircle className="text-xs shrink-0 animate-spin" />
-              ) : (
-                <LuPrinter className="text-xs shrink-0" />
-              )}
+              {isPrinting ? <WaitingIcon className="text-xs shrink-0" /> : <PrinterIcon className="text-xs shrink-0" />}
               {isPrinting ? t('print.preparing') : t('print.printAll')}
             </button>
           </div>
@@ -300,7 +274,7 @@ function DeckProxyPrint({
                     {cardImageUrl ? (
                       <img
                         src={cardImageUrl}
-                        alt={card.name}
+                        alt={localizedCardName(card)}
                         loading="eager"
                         decoding="sync"
                         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -315,7 +289,7 @@ function DeckProxyPrint({
                           fontFamily: 'system-ui, sans-serif'
                         }}
                       >
-                        {card.name}
+                        {localizedCardName(card)}
                       </span>
                     )}
                   </div>

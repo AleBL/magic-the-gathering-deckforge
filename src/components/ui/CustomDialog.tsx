@@ -1,7 +1,8 @@
 import { ReactNode, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuCircleCheck, LuInfo, LuTriangleAlert, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import { InfoIcon, SuccessIcon, WarningIcon } from '../icons';
 import { AlertVariant } from '../../types';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -16,6 +17,8 @@ interface CustomDialogProps {
   variant?: AlertVariant;
   /** The confirm button's verb; falls back to "Confirm". */
   confirmLabel?: string;
+  /** Asked from inside the fullscreen playtest, which sits above every other layer. */
+  overPlaytest?: boolean;
 }
 
 function CustomDialog({
@@ -26,7 +29,8 @@ function CustomDialog({
   onConfirm,
   onCancel,
   variant = AlertVariant.INFO,
-  confirmLabel
+  confirmLabel,
+  overPlaytest = false
 }: CustomDialogProps) {
   const { t } = useTranslation();
 
@@ -49,10 +53,10 @@ function CustomDialog({
   if (!isOpen) return null;
 
   const iconMap = {
-    [AlertVariant.DANGER]: <LuTriangleAlert className="text-danger text-3xl shrink-0" />,
-    [AlertVariant.WARNING]: <LuTriangleAlert className="text-warning text-3xl shrink-0" />,
-    [AlertVariant.SUCCESS]: <LuCircleCheck className="text-success text-3xl shrink-0" />,
-    [AlertVariant.INFO]: <LuInfo className="text-accent text-3xl shrink-0" />
+    [AlertVariant.DANGER]: <WarningIcon className="text-danger text-3xl shrink-0" />,
+    [AlertVariant.WARNING]: <WarningIcon className="text-warning text-3xl shrink-0" />,
+    [AlertVariant.SUCCESS]: <SuccessIcon className="text-success text-3xl shrink-0" />,
+    [AlertVariant.INFO]: <InfoIcon className="text-accent text-3xl shrink-0" />
   };
 
   return createPortal(
@@ -60,6 +64,7 @@ function CustomDialog({
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
     <div
       className="modal-overlay animate-fadeIn"
+      style={overPlaytest ? { zIndex: 'calc(var(--z-playtest) + 1)' } : undefined}
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
@@ -71,32 +76,19 @@ function CustomDialog({
         aria-modal="true"
         aria-labelledby="dialog-title"
       >
-        {/* Top Accent Line */}
-        <div
-          className={`absolute top-0 left-0 right-0 h-1.5 ${
-            variant === AlertVariant.DANGER
-              ? 'bg-danger'
-              : variant === AlertVariant.WARNING
-                ? 'bg-warning'
-                : variant === AlertVariant.SUCCESS
-                  ? 'bg-success'
-                  : 'bg-surface-3'
-          }`}
-        />
-
         <button
           type="button"
           onClick={onCancel}
-          className="absolute top-4 right-4 text-fg-muted hover:text-fg-secondary transition-colors"
+          className="close-button absolute top-3 right-3"
           aria-label={t('common.close')}
         >
-          <LuX className="text-base" />
+          <LuX />
         </button>
 
-        <div className="flex gap-4 pt-2">
+        <div className="flex gap-4 pr-6">
           {iconMap[variant]}
           <div className="flex-1 space-y-2">
-            <h3 id="dialog-title" className="text-lg font-semibold text-fg transition-colors duration-300">
+            <h3 id="dialog-title" className="modal-title">
               {title}
             </h3>
             <p className="text-sm text-fg-secondary transition-colors duration-300 whitespace-pre-line leading-relaxed">

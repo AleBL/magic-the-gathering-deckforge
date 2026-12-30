@@ -163,9 +163,10 @@ const ROLE_PAIRS: { fg: string; bg: string; required: number }[] = [
   { fg: '--color-accent', bg: '--color-surface-0', required: 4.5 },
   { fg: '--color-accent', bg: '--color-surface-1', required: 4.5 },
   { fg: '--color-on-primary', bg: '--color-primary', required: 4.5 },
-  { fg: '--color-on-danger', bg: '--color-danger', required: 4.5 },
-  { fg: '--color-on-success', bg: '--color-success', required: 4.5 },
-  { fg: '--color-on-warning', bg: '--color-warning', required: 4.5 },
+  { fg: '--color-on-danger', bg: '--color-danger-fill', required: 4.5 },
+  { fg: '--color-on-success', bg: '--color-success-fill', required: 4.5 },
+  { fg: '--color-on-warning', bg: '--color-warning-fill', required: 4.5 },
+  { fg: '--color-on-gilt', bg: '--color-gilt-fill', required: 4.5 },
   { fg: '--color-danger', bg: '--color-surface-1', required: 4.5 },
   { fg: '--color-success', bg: '--color-surface-1', required: 4.5 },
   { fg: '--color-warning', bg: '--color-surface-1', required: 4.5 },
@@ -212,3 +213,16 @@ for (const theme of ['light', 'dark'] as const) {
     expect(failures, JSON.stringify(failures, null, 2)).toEqual([]);
   });
 }
+
+// The theme used to arrive with the app: a dark desk opened on a light page.
+test('the saved theme and desk are on before the app loads', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('deckforge_dark_mode', 'true');
+    window.localStorage.setItem('deckforge_desk_color', 'wine');
+  });
+  await page.route(/main\.tsx|assets\/index-[^/]*\.js/, (route) => route.abort());
+  await page.goto('/', { waitUntil: 'commit' });
+  const root = page.locator('html');
+  await expect(root).toHaveClass(/\bdark\b/);
+  await expect(root).toHaveAttribute('data-desk', 'wine');
+});

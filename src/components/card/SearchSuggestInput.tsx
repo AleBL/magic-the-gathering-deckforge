@@ -1,6 +1,7 @@
 import { RefObject, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuClock, LuSearch } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import { ClockIcon, SearchIcon } from '../icons';
 import { useNameSuggestions } from '../../hooks/search/useNameSuggestions';
 import { clearRecentSearches, readRecentSearches, rememberSearch } from '../../utils/recentSearches';
 
@@ -46,7 +47,7 @@ export function SearchSuggestInput({ value, onChange, onSubmit, inputRef }: Sear
   return (
     <div className="relative flex-1 group">
       <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-fg-muted group-focus-within:text-fg-secondary transition-colors">
-        <LuSearch className="text-lg" />
+        <SearchIcon className="text-lg" />
       </div>
       <input
         ref={inputRef}
@@ -84,8 +85,23 @@ export function SearchSuggestInput({ value, onChange, onSubmit, inputRef }: Sear
           }
         }}
         placeholder={t('search.searchPlaceholder')}
-        className="w-full pl-11 pr-4 py-3.5 bg-surface-1 border border-line-strong rounded-xl text-base text-fg placeholder:text-fg-muted focus:outline-none focus:border-fg-muted focus-visible:outline-2 focus-visible:outline-focus transition-colors duration-150"
+        className="w-full pl-11 pr-11 py-2.5 bg-surface-1 border border-line-strong rounded-lg text-base text-fg placeholder:text-fg-muted focus:outline-none focus:border-fg-muted focus-visible:outline-2 focus-visible:outline-focus transition-colors duration-150"
       />
+      {value ? (
+        <button
+          type="button"
+          className="field-clear"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            submit('');
+            inputRef.current?.focus();
+          }}
+          title={t('search.clearSearch')}
+          aria-label={t('search.clearSearch')}
+        >
+          <LuX aria-hidden="true" />
+        </button>
+      ) : null}
       {expanded ? (
         <div className="absolute left-0 right-0 top-full z-[var(--z-dropdown)] mt-1 overflow-hidden rounded-lg border border-line bg-surface-1 shadow-lg">
           {showingRecent ? (
@@ -121,7 +137,7 @@ export function SearchSuggestInput({ value, onChange, onSubmit, inputRef }: Sear
                   index === activeIndex ? 'bg-surface-2 text-fg' : 'text-fg-secondary hover:bg-surface-2'
                 }`}
               >
-                {showingRecent ? <LuClock className="shrink-0 text-fg-muted" aria-hidden="true" /> : null}
+                {showingRecent ? <ClockIcon className="shrink-0 text-fg-muted" aria-hidden="true" /> : null}
                 <span className="truncate">{option}</span>
               </li>
             ))}

@@ -66,14 +66,14 @@ test.describe('a collection of many decks', () => {
 
   test('shows more decks per row in the modal than the sidebar can', async ({ appPage }) => {
     const sidebarColumns = await appPage.locator('#saved-decks-panel').evaluate((element) => {
-      const cards = Array.from(element.querySelectorAll('div[role="button"]'));
+      const cards = Array.from(element.querySelectorAll('.deck-box'));
       return new Set(cards.map((card) => Math.round(card.getBoundingClientRect().left))).size;
     });
 
     await appPage.getByRole('button', { name: /view all decks/i }).click();
     const dialog = appPage.getByRole('dialog', { name: /saved decks/i });
     const modalColumns = await dialog.evaluate((element) => {
-      const cards = Array.from(element.querySelectorAll('div[role="button"]'));
+      const cards = Array.from(element.querySelectorAll('.deck-box'));
       return new Set(cards.map((card) => Math.round(card.getBoundingClientRect().left))).size;
     });
 

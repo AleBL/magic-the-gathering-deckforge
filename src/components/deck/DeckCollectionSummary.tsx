@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { LuChevronDown, LuCircleCheck, LuPackageOpen, LuX } from 'react-icons/lu';
+import { LuChevronDown, LuX } from 'react-icons/lu';
+import { ShelfIcon, SuccessIcon } from '../icons';
 import { db } from '../../db/database';
 import { Card } from '../../types/Card';
 import { CollectionEntry } from '../../types/Collection';
 import { computeDeckCollectionGap, formatCurrency } from '../../utils/collectionMath';
+import { useNoteList } from '../../hooks/useNoteList';
 import { useCollectionSettings } from '../../store/useCollectionSettings';
 
 interface DeckCollectionSummaryProps {
@@ -25,7 +27,7 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
   const showDeckGap = useCollectionSettings((state) => state.showDeckGap);
   const setShowDeckGap = useCollectionSettings((state) => state.setShowDeckGap);
   const entries = useLiveQuery(() => db.collection.toArray(), []) ?? NO_ENTRIES;
-  const [expanded, setExpanded] = useState(false);
+  const { noteRef, isOpen: expanded, toggle, listTabIndex } = useNoteList<HTMLDivElement>();
 
   const gap = useMemo(() => computeDeckCollectionGap(cards, entries, currency), [cards, entries, currency]);
 
@@ -38,53 +40,53 @@ export function DeckCollectionSummary({ cards }: DeckCollectionSummaryProps) {
   const missingRows = gap.rows.filter((row) => row.missing > 0);
 
   return (
-    <div
-      className={`rounded-xl border p-3 ${
-        complete ? 'bg-success-soft border-success/40 ' : 'bg-warning-soft border-warning/40 '
-      }`}
-    >
-      <div className="flex items-center gap-2 flex-wrap">
-        {complete ? (
-          <LuCircleCheck className="text-success shrink-0" />
-        ) : (
-          <LuPackageOpen className="text-warning shrink-0" />
-        )}
+    <div ref={noteRef} className="deck-collection-summary">
+      <div className="flex items-center gap-2 max-sm:flex-wrap">
+        {complete ? <SuccessIcon className="text-success shrink-0" /> : <ShelfIcon className="text-warning shrink-0" />}
         <span className="text-sm font-semibold text-fg">
-          {complete
-            ? t('collection.deckComplete')
-            : t('collection.deckMissing', {
-                count: gap.missingCopies,
-                value: formatCurrency(gap.missingValue, currency)
-              })}
+          {complete ? (
+            t('collection.deckComplete')
+          ) : (
+            <>
+              <span className="deck-gap-long max-sm:hidden">
+                {t('collection.deckMissing', {
+                  count: gap.missingCopies,
+                  value: formatCurrency(gap.missingValue, currency)
+                })}
+              </span>
+              <span className="deck-gap-short sm:hidden">
+                {t('collection.deckMissingShort', { count: gap.missingCopies })}
+              </span>
+              <span className="deck-gap-value">~{formatCurrency(gap.missingValue, currency)}</span>
+            </>
+          )}
         </span>
         {/* fg-muted drops under 4.5:1 on the dark warning tint; secondary holds on both. */}
-        <span className="text-xs text-fg-secondary">
+        {/* On a phone the line keeps to the count and the shopping list. */}
+        <span className="deck-gap-owned text-xs text-fg-secondary max-sm:hidden">
           {t('collection.deckOwnedOf', { owned: gap.totalOwned, total: gap.totalNeeded })}
         </span>
         {!complete && missingRows.length > 0 ? (
-          <button
-            type="button"
-            onClick={() => setExpanded((prev) => !prev)}
-            aria-expanded={expanded}
-            className="ml-auto flex items-center gap-1 text-xs font-semibold text-warning hover:underline"
-          >
-            {t('collection.deckShoppingList')}
-            <LuChevronDown className={`text-[11px] transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          <button type="button" onClick={toggle} aria-expanded={expanded} className="notice-action">
+            <span className="deck-gap-list max-sm:hidden">{t('collection.deckShoppingList')}</span>
+            <span className="sm:hidden">{t('collection.deckShoppingListShort')}</span>
+            <LuChevronDown className={`text-xs transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </button>
         ) : null}
+        {/* No × on a phone, where the line has no room for it: the view options hide the note. */}
         <button
           type="button"
           onClick={() => setShowDeckGap(false)}
           title={t('collection.deckGapHide')}
           aria-label={t('collection.deckGapHide')}
-          className={`${complete || missingRows.length === 0 ? 'ml-auto' : 'ml-1'} shrink-0 p-1 rounded text-gray-400 hover:text-fg-secondary hover:bg-black/5 dark:hover:bg-white/10 transition-colors`}
+          className="notice-dismiss max-sm:hidden"
         >
-          <LuX className="text-[11px]" />
+          <LuX aria-hidden="true" />
         </button>
       </div>
 
       {expanded && !complete ? (
-        <ul className="mt-2 pt-2 border-t border-warning/40 flex flex-col gap-1">
+        <ul tabIndex={listTabIndex} className="mt-2 pt-2 border-t border-line flex flex-col gap-1">
           {missingRows.map((row) => (
             <li key={row.name} className="flex items-center justify-between text-xs text-fg-secondary">
               <span className="truncate">

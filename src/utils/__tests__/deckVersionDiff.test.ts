@@ -50,3 +50,18 @@ describe('diffDeckVersions', () => {
     );
   });
 });
+
+describe('changes that move no card in or out', () => {
+  it('sees a copy moved to the sideboard', () => {
+    const before = version('D', [card('Bolt'), card('Bolt')]);
+    const after = version('D', [card('Bolt'), card('Bolt', { zone: 'sideboard' })]);
+    expect(diffDeckVersions(before, after)).toEqual([{ type: 'moved', name: 'Bolt', from: 'main', to: 'sideboard' }]);
+  });
+
+  it('sees a new format', () => {
+    const cards = [card('Bolt')];
+    expect(diffDeckVersions({ name: 'D', format: 'modern', cards }, { name: 'D', format: 'pauper', cards })).toEqual([
+      { type: 'format', name: 'D', from: 'modern', to: 'pauper' }
+    ]);
+  });
+});

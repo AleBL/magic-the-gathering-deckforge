@@ -90,6 +90,8 @@ export default ({ command }: ConfigEnv): UserConfig => {
   return {
     root: srcRoot,
     base: isServe ? '/' : './',
+    // As on the web build: src/index.html loads theme-boot.js from it.
+    publicDir: join(srcRoot, 'assets/icons'),
     plugins: plugins(isServe),
     resolve: {
       alias: {

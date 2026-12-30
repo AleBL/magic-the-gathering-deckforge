@@ -1,14 +1,76 @@
-import { useEffect, useRef } from 'react';
+import { ReactElement, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCopy, LuFileText, LuX } from 'react-icons/lu';
+import { LuX } from 'react-icons/lu';
+import {
+  CopyIcon,
+  D20Icon,
+  HandIcon,
+  HeartIcon,
+  PlayIcon,
+  ShuffleIcon,
+  SkullIcon,
+  SparkleIcon,
+  TappedIcon,
+  ToBottomIcon,
+  UndoIcon
+} from '../icons';
+import { LogEntry, LogKind } from '../../types/Playtest';
 import { usePlaytestContext } from './PlaytestContext';
 import { dispatchToast } from '../../utils/toastHelper';
 import { useMountTransition } from '../../hooks/useMountTransition';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
+const KIND_ICON: Record<LogKind, ReactElement> = {
+  draw: <ToBottomIcon />,
+  play: <PlayIcon />,
+  cast: <SparkleIcon />,
+  shuffle: <ShuffleIcon />,
+  grave: <SkullIcon />,
+  tap: <TappedIcon />,
+  undo: <UndoIcon />,
+  hand: <HandIcon />
+};
+const iconOf = ({ life, kind }: LogEntry) => (life ? <HeartIcon /> : kind ? KIND_ICON[kind] : <D20Icon />);
+
+/** The entries under the turn they happened in, the latest first. A cleared log starts mid-game. */
+function byTurn(log: LogEntry[], currentTurn: number) {
+  const next = log.find((entry) => entry.turn)?.turn;
+  const turns = [{ turn: next ? next - 1 : currentTurn, entries: [] as LogEntry[] }];
+  for (const entry of log) {
+    if (entry.turn) turns.push({ turn: entry.turn, entries: [] });
+    else turns[turns.length - 1].entries.push(entry);
+  }
+  return turns
+    .filter(({ entries }, index) => index > 0 || entries.length > 0)
+    .reverse()
+    .map(({ turn, entries }) => ({ turn, entries: entries.reverse() }));
+}
+
+function LogTurns({ log, turn: currentTurn }: { readonly log: LogEntry[]; readonly turn: number }) {
+  const { t } = useTranslation();
+  const turns = byTurn(log, currentTurn);
+  return turns.map(({ turn, entries }, index) => (
+    // Counted from the first turn: an undone turn is played again under the same number.
+    <section key={turns.length - index} className="log-turn">
+      <h5>
+        {t('playtest.turnLabel', { turn })}
+        {index === 0 ? <small>{t('playtest.logNow')}</small> : null}
+      </h5>
+      <ol>
+        {entries.map((entry) => (
+          <li key={entry.id} title={entry.timestamp}>
+            <span aria-hidden="true">{iconOf(entry)}</span>
+            {entry.text}
+          </li>
+        ))}
+      </ol>
+    </section>
+  ));
+}
+
 export function PlaytestLog() {
   const { t } = useTranslation();
-  const { isLogOpen, gameLog, setGameLog, setIsLogOpen } = usePlaytestContext();
+  const { isLogOpen, gameLog, setGameLog, setIsLogOpen, turn } = usePlaytestContext();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleCopyLog = () => {
@@ -38,30 +100,27 @@ export function PlaytestLog() {
         type="button"
         aria-label={t('playtest.toggleLogPanel')}
         onClick={() => setIsLogOpen(false)}
-        className={`lg:hidden fixed inset-0 z-[var(--z-playtest-dialog)] bg-slate-950/50 backdrop-blur-sm cursor-default ${isClosing ? 'motion-overlay-closing' : 'animate-fadeIn'}`}
+        className={`xl:hidden fixed inset-0 z-[var(--z-playtest-dialog)] bg-slate-950/50 backdrop-blur-sm cursor-default ${isClosing ? 'motion-overlay-closing' : 'animate-fadeIn'}`}
       />
       <div
-        className={`fixed inset-y-0 right-0 z-[var(--z-playtest-dialog)] w-80 max-w-[85vw] bg-surface-1 shadow-2xl lg:static lg:inset-auto lg:z-auto lg:w-72 lg:max-w-none lg:shadow-none lg:bg-surface-2 border-l border-line flex flex-col h-full shrink-0 no-active-scale ${isClosing ? 'motion-drawer-closing' : 'animate-drawerEnter'}`}
+        className={`fixed inset-y-0 right-0 z-[var(--z-playtest-dialog)] w-80 max-w-[85vw] bg-surface-1 shadow-2xl xl:static xl:inset-auto xl:z-auto xl:w-72 xl:max-w-none xl:shadow-none border-l border-line flex flex-col h-full shrink-0 no-active-scale ${isClosing ? 'motion-drawer-closing' : 'animate-drawerEnter'}`}
       >
-        <div className="p-3 border-b border-line flex justify-between items-center bg-surface-1">
-          <h4 className="font-semibold text-[11px] text-fg-muted flex items-center gap-1.5 select-none">
-            <LuFileText className="text-accent text-xs" />
-            {t('playtest.playtestLog')}
-          </h4>
+        <div className="px-3.5 pt-4 pb-2 flex justify-between items-center gap-3">
+          <h4 className="rule-heading font-display flex-1 select-none">{t('playtest.playtestLog')}</h4>
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={handleCopyLog}
               title={t('playtest.copyLog')}
               aria-label={t('playtest.copyLog')}
-              className="text-fg-muted hover:text-accent transition-colors cursor-pointer"
+              className="relative touch-hitarea -m-1.5 p-1.5 rounded-md text-fg-muted hover:text-accent hover:bg-surface-2 transition-colors cursor-pointer"
             >
-              <LuCopy className="text-[11px]" />
+              <CopyIcon className="text-xs" />
             </button>
             <button
               type="button"
               onClick={() => setGameLog([])}
-              className="text-[11px] text-fg-muted hover:text-danger transition-colors font-semibold cursor-pointer"
+              className="relative touch-hitarea text-xs text-fg-muted hover:text-danger transition-colors font-semibold cursor-pointer"
             >
               {t('playtest.clearLog')}
             </button>
@@ -69,25 +128,17 @@ export function PlaytestLog() {
               type="button"
               onClick={() => setIsLogOpen(false)}
               aria-label={t('playtest.toggleLogPanel')}
-              className="lg:hidden text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer"
+              className="relative touch-hitarea xl:hidden text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer"
             >
               <LuX className="text-xs" />
             </button>
           </div>
         </div>
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-2 text-xs tabular-nums select-text">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto px-3.5 pb-3.5 pt-0.5 select-text">
           {gameLog.length === 0 ? (
             <p className="text-fg-muted text-center py-8 select-none">{t('playtest.playtestLogEmpty')}</p>
           ) : (
-            [...gameLog].reverse().map((log) => (
-              <div
-                key={log.id}
-                className="flex items-start gap-1.5 hover:bg-surface-3/50 p-1 rounded transition-colors border-b border-line"
-              >
-                <span className="text-fg-muted shrink-0 select-none">[{log.timestamp}]</span>
-                <span className="text-fg-secondary break-words leading-tight">{log.text}</span>
-              </div>
-            ))
+            <LogTurns log={gameLog} turn={turn} />
           )}
         </div>
       </div>

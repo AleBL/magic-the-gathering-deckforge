@@ -18,9 +18,11 @@ const widthForViewport = (): number => {
 interface DeckFloatingPreviewProps {
   card: Card;
   mousePos: { x: number; y: number };
+  /** A card held in the hand: its preview stands over it, clear of its neighbours and the actions. */
+  over?: DOMRect;
 }
 
-function DeckFloatingPreview({ card, mousePos }: DeckFloatingPreviewProps) {
+function DeckFloatingPreview({ card, mousePos, over }: DeckFloatingPreviewProps) {
   const [width, setWidth] = useState(widthForViewport);
 
   useEffect(() => {
@@ -41,6 +43,10 @@ function DeckFloatingPreview({ card, mousePos }: DeckFloatingPreviewProps) {
   if (left < 0) left = 10;
   if (top + height > window.innerHeight) top = window.innerHeight - height - 20;
   if (top < 10) top = 10;
+  if (over) {
+    left = Math.max(10, Math.min(over.left + over.width / 2 - width / 2, window.innerWidth - width - 10));
+    top = Math.max(10, over.top - height - 10);
+  }
 
   return (
     <div className="floating-card-preview" style={{ left: `${left}px`, top: `${top}px`, width: `${width}px` }}>

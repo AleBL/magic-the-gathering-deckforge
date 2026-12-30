@@ -1,14 +1,16 @@
 import { logger } from '../../utils/logger';
-import { ReactNode, useMemo } from 'react';
+import { KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCopy, LuFileCode, LuFileDown, LuImage, LuLink } from 'react-icons/lu';
+import { LuCheck, LuLink, LuX } from 'react-icons/lu';
+import { CopyIcon, DownloadIcon, ExportIcon, FileCodeIcon, PortraitIcon, ScrollIcon, SwordsIcon } from '../icons';
+import { DeckZone } from '../../types/enums';
 import { Deck } from '../../types/Deck';
 import { ShowToastFn } from '../../types/Toast';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useSwipeToClose } from '../../hooks/useSwipeToClose';
 import { buildDeckFileContent, buildShareUrl } from '../../services/deckShare';
-import { deckToArenaText } from '../../utils/deckText';
+import { deckExportFileName, deckToArenaText, deckToDecText, deckToListText } from '../../utils/deckText';
 import { downloadAsText, downloadBlob } from '../../services/fileDownload';
 import { renderDeckImage } from '../../utils/deckImage';
 
@@ -20,68 +22,120 @@ interface DeckExportDialogProps {
   showToast: ShowToastFn;
 }
 
-interface ExportOptionProps {
-  icon: ReactNode;
-  accent: string;
-  title: string;
-  description: string;
-  onClick: () => void;
+const FORMATS = [
+  { id: 'arena', icon: SwordsIcon },
+  { id: 'list', icon: ScrollIcon },
+  { id: 'link', icon: LuLink },
+  { id: 'image', icon: PortraitIcon },
+  { id: 'dec', icon: FileCodeIcon },
+  { id: 'deck', icon: ExportIcon },
+  { id: 'json', icon: FileCodeIcon }
+] as const;
+type Format = (typeof FORMATS)[number]['id'];
+/** These leave as a file; the others are copied. */
+const FILES: readonly Format[] = ['image', 'dec', 'deck', 'json'];
+const COPIED_MS = 2200;
+
+const asDataUrl = (blob: Blob): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error('Failed to read the deck image'));
+    reader.readAsDataURL(blob);
+  });
+
+/** The deck's picture, drawn only while its format is the one chosen. */
+function useDeckPicture(deck: Deck, isWanted: boolean) {
+  const [picture, setPicture] = useState<{ blob: Blob; url: string } | 'failed' | null>(null);
+  useEffect(() => {
+    if (!isWanted) return undefined;
+    let isGone = false;
+    renderDeckImage(deck)
+      .then(async (blob) => {
+        // A data address: the desktop app's security policy refuses blob: pictures.
+        const url = await asDataUrl(blob);
+        if (!isGone) setPicture({ blob, url });
+      })
+      .catch((error: unknown) => {
+        logger.error('Failed to export deck image:', error);
+        if (!isGone) setPicture('failed');
+      });
+    return () => {
+      isGone = true;
+      setPicture(null);
+    };
+  }, [deck, isWanted]);
+  return picture;
 }
 
-/** One consistent export/share choice: accent icon chip + title + description. */
-function ExportOption({ icon, accent, title, description, onClick }: ExportOptionProps) {
-  return (
-    <button type="button" onClick={onClick} className="export-option">
-      <span className={`export-option-icon ${accent}`}>{icon}</span>
-      <span className="min-w-0">
-        <span className="block text-sm font-semibold text-fg">{title}</span>
-        {description ? <span className="block text-xs text-fg-muted">{description}</span> : null}
-      </span>
-    </button>
-  );
-}
-
-/** Prompt offering every way to export/share a deck: link, text, files. */
+/** Every way out of the app for a deck: the formats on one side, what leaves on the other. */
 export function DeckExportDialog({ deck, onExportJson, onExportDec, onCancel, showToast }: DeckExportDialogProps) {
   const { t } = useTranslation();
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
   useEscapeKey(onCancel);
   const { onTouchStart, onTouchMove, onTouchEnd, panelStyle } = useSwipeToClose<HTMLDivElement>(onCancel);
+  const [format, setFormat] = useState<Format>('arena');
+  const [isCopied, setIsCopied] = useState(false);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const picture = useDeckPicture(deck, format === 'image');
 
-  const shareUrl = useMemo(() => buildShareUrl(deck), [deck]);
+  useEffect(() => {
+    if (!isCopied) return undefined;
+    const timer = setTimeout(() => setIsCopied(false), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [isCopied]);
 
-  const copyToClipboard = async (text: string, successKey: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast(t(successKey), 'success');
-    } catch (error) {
-      logger.error('Failed to copy to clipboard:', error);
-      showToast(t('common.unexpectedError'), 'error');
+  const text = useMemo(() => {
+    if (format === 'arena') return deckToArenaText(deck.cards);
+    if (format === 'list') return deckToListText(deck.cards);
+    if (format === 'link') return buildShareUrl(deck);
+    if (format === 'dec') return deckToDecText(deck);
+    return null;
+  }, [deck, format]);
+
+  const countIn = (zone: DeckZone) => deck.cards.filter((card) => (card.zone ?? DeckZone.MAIN) === zone).length;
+  const [main, side, maybe] = [DeckZone.MAIN, DeckZone.SIDEBOARD, DeckZone.MAYBEBOARD].map(countIn);
+  const isFile = FILES.includes(format);
+
+  const choose = (next: Format) => {
+    setFormat(next);
+    setIsCopied(false);
+  };
+  const handleTabKeys = (event: KeyboardEvent) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const index = FORMATS.findIndex(({ id }) => id === format);
+    const next = FORMATS[(index + step + FORMATS.length) % FORMATS.length].id;
+    choose(next);
+    tabsRef.current?.querySelector<HTMLButtonElement>(`#export-tab-${next}`)?.focus();
+  };
+
+  const run = async () => {
+    if (format === 'json') onExportJson(deck);
+    else if (format === 'dec') onExportDec(deck);
+    else if (format === 'deck') downloadAsText(buildDeckFileContent(deck), deckExportFileName(deck, 'deck'));
+    else if (format === 'image') {
+      if (picture && picture !== 'failed') downloadBlob(picture.blob, deckExportFileName(deck, 'png'));
+    } else {
+      try {
+        await navigator.clipboard.writeText(text ?? '');
+        setIsCopied(true);
+      } catch (error) {
+        logger.error('Failed to copy to clipboard:', error);
+        showToast(t('export.copyFailed'), 'error');
+      }
     }
   };
 
-  const handleCopyLink = () => copyToClipboard(shareUrl, 'export.linkCopied');
-  const handleCopyText = () => copyToClipboard(deckToArenaText(deck.cards), 'strategy.exportArenaCopied');
-  const handleDownloadDeckFile = () =>
-    downloadAsText(buildDeckFileContent(deck), `${deck.name.replace(/\s+/g, '_')}.deck`);
-
-  const handleExportImage = async () => {
-    try {
-      const blob = await renderDeckImage(deck);
-      downloadBlob(blob, `${deck.name.replace(/\s+/g, '_')}.png`);
-    } catch (error) {
-      logger.error('Failed to export deck image:', error);
-      showToast(t('common.unexpectedError'), 'error');
-    }
-  };
-
+  const actionLabel = isCopied ? t('export.copied') : t(isFile ? `export.save.${format}` : `export.copy.${format}`);
   return (
-    // Backdrop click is a mouse-only convenience; Escape and the cancel button provide the keyboard-equivalent action.
+    // Backdrop click is a mouse-only convenience; Escape and the close button cover the keyboard.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
     <div
       className="modal-overlay modal-overlay-sheet z-[var(--z-overlay)]"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onCancel();
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onCancel();
       }}
     >
       <div
@@ -89,88 +143,107 @@ export function DeckExportDialog({ deck, onExportJson, onExportDec, onCancel, sh
         role="dialog"
         aria-modal="true"
         aria-labelledby="deck-export-dialog-title"
-        className="modal-container modal-sheet-panel sm:max-w-md overflow-y-auto animate-fadeIn"
+        className="modal-container modal-sheet-panel export-window animate-fadeIn"
         style={panelStyle}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
-        {/* Grab handle: purely a visual affordance now — drag-to-close works
-            from anywhere on the sheet (see useSwipeToClose), not just here. */}
-        <div className="sm:hidden -mt-6 -mx-6 mb-4 flex justify-center pt-2.5 pb-1" aria-hidden="true">
+        <div className="export-grabber sm:hidden" aria-hidden="true">
           <div className="w-10 h-1.5 rounded-full bg-surface-3" />
         </div>
-        <h3 id="deck-export-dialog-title" className="text-xl font-semibold text-fg mb-1">
-          {t('deck.export')} {deck.name}
-        </h3>
-        <p className="text-sm text-fg-secondary mb-4">{t('export.exportFormatPrompt')}</p>
+        <div className="export-window-head">
+          <h3 id="deck-export-dialog-title" className="modal-title min-w-0">
+            <ExportIcon aria-hidden="true" />
+            <span className="truncate">
+              {t('deck.export')} {deck.name}
+            </span>
+          </h3>
+          <button type="button" className="close-button" onClick={onCancel} aria-label={t('common.close')}>
+            <LuX aria-hidden="true" />
+          </button>
+        </div>
 
-        {/* Share section: link to move the deck to another device, no backend. */}
-        <div className="rounded-xl border border-line bg-surface-2/60 p-3 mb-4">
-          <p className="text-[11px] font-semibold text-fg-muted mb-2">{t('export.shareTitle')}</p>
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
+        <div
+          ref={tabsRef}
+          role="tablist"
+          aria-label={t('export.formats')}
+          aria-orientation="vertical"
+          className="export-tabs"
+        >
+          {FORMATS.map(({ id, icon: Icon }) => (
+            <button
+              key={id}
+              id={`export-tab-${id}`}
+              type="button"
+              role="tab"
+              aria-selected={format === id}
+              aria-controls="export-panel"
+              tabIndex={format === id ? 0 : -1}
+              onClick={() => choose(id)}
+              onKeyDown={handleTabKeys}
+              className="export-tab"
+            >
+              <Icon aria-hidden="true" />
+              {t(`export.format.${id}`)}
+            </button>
+          ))}
+        </div>
+
+        <div id="export-panel" role="tabpanel" aria-labelledby={`export-tab-${format}`} className="export-panel">
+          <p className="text-sm text-fg-secondary">{t(`export.hint.${format}`)}</p>
+          {text === null ? (
+            <div className="export-preview export-preview-picture">
+              {format !== 'image' ? (
+                <span className="export-file">
+                  <FileCodeIcon aria-hidden="true" />
+                  {deckExportFileName(deck, format)}
+                </span>
+              ) : picture === 'failed' ? (
+                <p className="text-sm text-danger">{t('common.unexpectedError')}</p>
+              ) : picture ? (
+                <img src={picture.url} alt={t('export.imageAlt', { name: deck.name })} />
+              ) : (
+                <p className="text-sm text-fg-muted">{t('export.drawing')}</p>
+              )}
+            </div>
+          ) : (
+            <textarea
               readOnly
-              value={shareUrl}
-              aria-label={t('export.shareLink')}
-              onFocus={(e) => e.currentTarget.select()}
-              className="flex-1 min-w-0 rounded-lg bg-surface-1 border border-line px-3 py-2 text-xs text-fg-secondary font-mono"
+              value={text}
+              rows={format === 'link' ? 4 : 12}
+              aria-label={t(`export.format.${format}`)}
+              onFocus={(event) => event.currentTarget.select()}
+              className="export-preview custom-scrollbar"
+              data-wraps={format === 'link' || undefined}
             />
+          )}
+          <div className="export-foot">
+            <p className="text-sm text-fg-muted">
+              {t('export.countMain', { count: main })}
+              {side > 0 ? ` · ${t('export.countSide', { count: side })}` : ''}
+              {maybe > 0
+                ? ` · ${t(format === 'arena' || format === 'dec' ? 'export.maybeOut' : 'export.countMaybe', { count: maybe })}`
+                : ''}
+            </p>
             <button
               type="button"
-              onClick={handleCopyLink}
-              className="primary-button text-xs py-2 px-3 flex items-center gap-1.5 shrink-0"
-              title={t('export.copyLink')}
+              className="primary-button export-action"
+              data-copied={isCopied || undefined}
+              disabled={format === 'image' && (!picture || picture === 'failed')}
+              onClick={run}
             >
-              <LuLink className="text-xs" />
-              <span className="font-semibold">{t('common.copy')}</span>
+              {isCopied ? (
+                <LuCheck aria-hidden="true" />
+              ) : isFile ? (
+                <DownloadIcon aria-hidden="true" />
+              ) : (
+                <CopyIcon aria-hidden="true" />
+              )}
+              <span aria-live="polite">{actionLabel}</span>
             </button>
           </div>
         </div>
-
-        {/* Export / download options — one consistent visual language. */}
-        <div className="grid grid-cols-1 gap-2">
-          <ExportOption
-            icon={<LuCopy />}
-            accent="bg-slate-500/10 text-fg-secondary"
-            title={t('export.copyText')}
-            description=""
-            onClick={handleCopyText}
-          />
-          <ExportOption
-            icon={<LuFileDown />}
-            accent="bg-accent-soft text-accent"
-            title={t('export.downloadDeckFile')}
-            description=".deck"
-            onClick={handleDownloadDeckFile}
-          />
-          <ExportOption
-            icon={<LuFileCode />}
-            accent="bg-accent-soft text-accent"
-            title="JSON"
-            description={t('export.exportJsonDesc')}
-            onClick={() => onExportJson(deck)}
-          />
-          <ExportOption
-            icon={<LuFileCode />}
-            accent="bg-success-soft text-success"
-            title="DEC (MTGO)"
-            description={t('export.exportDecDesc')}
-            onClick={() => onExportDec(deck)}
-          />
-          <ExportOption
-            icon={<LuImage />}
-            accent="bg-accent-soft text-accent"
-            title={t('export.exportImage')}
-            description={t('export.exportImageDesc')}
-            onClick={handleExportImage}
-          />
-        </div>
-
-        <button type="button" className="w-full mt-4 secondary-button py-2.5" onClick={onCancel}>
-          {t('common.cancel')}
-        </button>
       </div>
     </div>
   );

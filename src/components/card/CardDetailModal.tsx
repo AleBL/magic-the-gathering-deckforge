@@ -32,15 +32,19 @@ interface CardDetailModalProps {
   deckRelatedTokens?: DeckRelatedToken[];
   defaultShowPrints?: boolean;
   zIndex?: number;
+  /** The cards beside this one where it was opened, in order; with `onStep`, the sheet walks them. */
+  siblings?: Card[];
+  onStep?: (card: Card) => void;
   /** Shows the own/wishlist collection panel (search results & collection view). */
   showCollectionControls?: boolean;
 }
 
-import { CardDetailActions } from './CardDetailActions';
+import { CardDetailActions, CardExternalLinks } from './CardDetailActions';
 import { CardDetailData } from './CardDetailData';
 import { CardDetailEditControls } from './CardDetailEditControls';
 import { CardDetailRelatedTokens } from './CardDetailRelatedTokens';
 import { CardDetailRulings } from './CardDetailRulings';
+import { CardDetailSteps } from './CardDetailSteps';
 
 /** Scryfall layouts whose faces are printed on one physical side (never flip). */
 const SAME_SIDE_LAYOUTS = new Set(['split', 'aftermath', 'flip', 'adventure']);
@@ -62,13 +66,16 @@ function CardDetailModal({
   deckRelatedTokens = [],
   defaultShowPrints,
   zIndex = 250,
+  siblings,
+  onStep,
   showCollectionControls = false
 }: CardDetailModalProps) {
   const { t } = useTranslation();
   const { motionEnabled } = useVisualEffects();
   const [card, setCard] = useState<Card>(initialCard);
   const [currentImageUrl, setCurrentImageUrl] = useState<string>(imageUrl);
-  const [isRotated, setIsRotated] = useState(false);
+  // A split card is printed lying down: its sheet opens on it that way.
+  const [isRotated, setIsRotated] = useState(initialCard.layout === 'split');
   const { prints, isLoading: isPrintsLoading, error: printsError } = useCardPrints(card, undefined, isToken);
   const [hoveredImageUrl, setHoveredImageUrl] = useState<string | null>(null);
   const [showPrintsSidebar, setShowPrintsSidebar] = useState(
@@ -82,7 +89,7 @@ function CardDetailModal({
   useEffect(() => {
     setCard(initialCard);
     setCurrentImageUrl(imageUrl);
-    setIsRotated(false);
+    setIsRotated(initialCard.layout === 'split');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialCard.id, imageUrl]);
 
@@ -119,7 +126,7 @@ function CardDetailModal({
   const isSameSideMultiFace = hasMultipleFaces && (isSameSideLayout || !faceImages);
   const canRotate = isSameSideMultiFace && (card.layout === 'split' || card.layout === 'aftermath');
 
-  // Holographic foil sheen that tracks the cursor on rare & mythic cards.
+  // A parchment-white sheen, no colour, that tracks the cursor on rare & mythic cards.
   // CSS custom props are written straight to the DOM node so the pointer move
   // never triggers a React re-render of the modal.
   const foilRef = useRef<HTMLDivElement>(null);
@@ -159,14 +166,16 @@ function CardDetailModal({
     return !!deckRelatedTokens?.some((t) => t.tokenCard.name === selectedToken.name);
   }, [selectedToken, deckRelatedTokens]);
 
+  const isLying = canRotate && isRotated;
   const displayImageUrl = useMemo(() => {
     if (hoveredImageUrl) return hoveredImageUrl;
+    if (isLying) return card.image_uris?.large ?? currentImageUrl;
     if (hasMultipleFaces) {
       const face = card.card_faces?.[showBackFace ? 1 : 0];
       return face?.image_uris?.normal || face?.image_uris?.large || currentImageUrl;
     }
     return currentImageUrl;
-  }, [card, showBackFace, hasMultipleFaces, currentImageUrl, hoveredImageUrl]);
+  }, [card, showBackFace, hasMultipleFaces, currentImageUrl, hoveredImageUrl, isLying]);
 
   const [visibleImageUrl, setVisibleImageUrl] = useState<string>(displayImageUrl);
   const [isPreloading, setIsPreloading] = useState(false);
@@ -248,6 +257,7 @@ function CardDetailModal({
   const { isClosing, requestClose } = useDismissTransition(onClose);
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
   useEscapeKey(requestClose);
+  const steps = { cardId: initialCard.id, siblings, onStep };
   const { onTouchStart, onTouchMove, onTouchEnd, panelStyle } = useSwipeToClose<HTMLDivElement>(requestClose);
 
   return createPortal(
@@ -264,7 +274,7 @@ function CardDetailModal({
       >
         <div
           ref={dialogRef}
-          className={`modal-container modal-container-large modal-sheet-panel relative flex flex-col overflow-hidden ${isClosing ? 'motion-dialog-closing' : 'animate-dialogEnter'}`}
+          className={`modal-container modal-container-large modal-sheet-panel relative flex flex-col overflow-hidden ${showPrintsSidebar && !hidePrintsSidebar ? 'card-detail-wide' : ''} ${isLying ? 'card-detail-lying' : ''} ${isClosing ? 'motion-dialog-closing' : 'animate-dialogEnter'}`}
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-card-title"
@@ -282,15 +292,16 @@ function CardDetailModal({
           <button
             type="button"
             onClick={requestClose}
-            className="absolute top-3 right-3 z-10 hidden sm:block text-fg-muted hover:text-fg-secondary transition-colors p-1.5 rounded-lg hover:bg-surface-2"
+            className="close-button absolute top-3 right-3 z-10 max-sm:hidden"
             aria-label={t('common.close')}
           >
-            <LuX className="text-base" />
+            <LuX aria-hidden="true" />
           </button>
           {/* One scroller on phones, two lanes from md up: reading a long rules text used to
               scroll the card art and the edition list along with it. Each side gets its own
               scroller so the image stays put while the text moves. */}
-          <div className="flex flex-col md:flex-row gap-6 flex-1 min-h-0 overflow-y-auto md:overflow-hidden custom-scrollbar pr-2 pb-2">
+          <div className="card-detail-body flex flex-col md:flex-row gap-6 relative flex-1 min-h-0 overflow-y-auto md:overflow-hidden custom-scrollbar pr-2 pb-2">
+            <CardDetailSteps {...steps} className="card-steps-sides" />
             <CardDetailImagePanel
               showPrintsSidebar={showPrintsSidebar}
               hidePrintsSidebar={hidePrintsSidebar}
@@ -334,6 +345,9 @@ function CardDetailModal({
 
               {!isToken ? <CardDetailRulings cardId={card.id} oracleId={card.oracle_id} /> : null}
 
+              {/* Phones: the card's pages close its text; the footer keeps only "Add to deck". */}
+              <CardExternalLinks card={card} className="sm:hidden pt-2" />
+
               {/* Edit and Copy controls for Deck Cards */}
               <div className="w-full mt-auto">
                 <CardDetailEditControls
@@ -362,6 +376,7 @@ function CardDetailModal({
             card={card}
             isDeckCard={isDeckCard}
             isToken={isToken}
+            steps={<CardDetailSteps {...steps} hasKeys className="card-steps-footer" />}
             onAddCardToDeck={
               (isToken && onAddTokenToDeck) || onAddToDeck
                 ? () => {

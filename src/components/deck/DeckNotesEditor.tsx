@@ -1,13 +1,22 @@
-import { useState, useEffect, ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPencil } from 'react-icons/lu';
+import { LuBold, LuHeading, LuItalic, LuList } from 'react-icons/lu';
+import { SegmentedControl } from '../ui/SegmentedControl';
+
+/** What each button writes: marks round the words chosen, or a sign at the start of their lines. */
+const MARKS = [
+  { id: 'bold', icon: LuBold, around: '**' },
+  { id: 'italic', icon: LuItalic, around: '*' },
+  { id: 'title', icon: LuHeading, before: '# ' },
+  { id: 'list', icon: LuList, before: '- ' }
+] as const;
+type Mark = (typeof MARKS)[number];
 
 interface DeckNotesEditorProps {
-  /** Notas iniciais (salvas ou em edição). */
   initialNotes: string;
-  /** Se false, apenas leitura (deck salvo sendo visualizado). */
-  isEditable?: boolean;
-  onSave?: (notes: string) => void;
+  onSave: (notes: string) => void;
+  /** How long the typing rests before it is saved; 0 where whoever receives it already waits. */
+  saveDelay?: number;
 }
 
 // Markdown -> ReactNode Renderer (NO dangerouslySetInnerHTML - zero XSS risk)
@@ -63,10 +72,7 @@ function parseMarkdownToJSX(md: string): ReactNode[] {
       );
     } else if (line.startsWith('# ')) {
       nodes.push(
-        <h2
-          key={k}
-          className="text-base font-semibold text-white mt-6 mb-3 border-b border-slate-700/60 pb-2 select-none"
-        >
+        <h2 key={k} className="text-base font-semibold text-fg mt-6 mb-3 border-b border-line-strong pb-2 select-none">
           {line.slice(2)}
         </h2>
       );
@@ -90,67 +96,115 @@ function parseMarkdownToJSX(md: string): ReactNode[] {
   return nodes;
 }
 
-function DeckNotesEditor({ initialNotes, isEditable = true, onSave }: DeckNotesEditorProps) {
+/**
+ * A deck's notes: a text field that saves by itself, as the cards do, and a reading view for the
+ * markdown. Give it the deck's id as `key`, so another deck starts from its own text.
+ */
+function DeckNotesEditor({ initialNotes, onSave, saveDelay = 0 }: DeckNotesEditorProps) {
   const { t } = useTranslation();
-  const [editMode, setEditMode] = useState(false);
-  const [notesInput, setNotesInput] = useState(initialNotes);
+  const [notes, setNotes] = useState(initialNotes);
+  const [isReading, setIsReading] = useState(false);
+  const unsaved = useRef<string | null>(null);
+  const latestSave = useRef(onSave);
+  latestSave.current = onSave;
+
+  const flush = useCallback(() => {
+    if (unsaved.current === null) return;
+    latestSave.current(unsaved.current);
+    unsaved.current = null;
+  }, []);
 
   useEffect(() => {
-    setNotesInput(initialNotes);
-    setEditMode(false);
-  }, [initialNotes]);
+    if (unsaved.current === null) return undefined;
+    const timer = setTimeout(flush, saveDelay);
+    return () => clearTimeout(timer);
+  }, [notes, flush, saveDelay]);
 
-  const handleToggleEdit = () => {
-    if (editMode && onSave) {
-      onSave(notesInput);
-    }
-    setEditMode((prev) => !prev);
+  // Leaving the page or the deck does not wait for the delay: the last words would be lost.
+  useEffect(() => flush, [flush]);
+
+  const change = (value: string) => {
+    setNotes(value);
+    unsaved.current = value;
+    if (saveDelay === 0) flush();
   };
 
-  const renderedNodes = parseMarkdownToJSX(notesInput);
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const applyMark = (mark: Mark) => {
+    const field = fieldRef.current;
+    if (!field) return;
+    let start = field.selectionStart;
+    const end = field.selectionEnd;
+    let marked: string;
+    if ('before' in mark) {
+      start = field.value.lastIndexOf('\n', start - 1) + 1;
+      const lines = field.value.slice(start, end).split('\n');
+      const isMarked = lines.every((line) => line.startsWith(mark.before));
+      marked = lines.map((line) => (isMarked ? line.slice(mark.before.length) : mark.before + line)).join('\n');
+    } else {
+      marked = mark.around + field.value.slice(start, end) + mark.around;
+    }
+    field.focus();
+    field.setSelectionRange(start, end);
+    // Deprecated with no replacement: the only way to write in a field and keep its own undo.
+    document.execCommand('insertText', false, marked);
+    if ('around' in mark && start === end)
+      field.setSelectionRange(start + mark.around.length, start + mark.around.length);
+  };
 
+  const showsText = isReading && notes.trim() !== '';
   return (
-    <div className="space-y-4 p-4 rounded-xl border border-line bg-surface-1/50 text-left animate-fadeIn">
-      <div className="flex justify-between items-center pb-2 border-b border-line">
-        <h4 className="text-sm font-semibold text-fg-secondary flex items-center gap-1.5 select-none">
-          <LuPencil className="text-accent shrink-0 text-xs" />
-          <span>{t('strategy.strategyGuide')}</span>
-        </h4>
-        {isEditable && (
-          <button type="button" onClick={handleToggleEdit} className="primary-button text-xs py-1 px-3 shadow-xs">
-            {editMode ? t('deck.save') : t('common.edit')}
-          </button>
-        )}
-      </div>
-
-      {editMode ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-96">
-          <textarea
-            value={notesInput}
-            onChange={(e) => setNotesInput(e.target.value)}
-            placeholder={t('strategy.strategyGuidePlaceholder')}
-            className="w-full h-full text-xs font-mono p-3 bg-surface-2 text-fg border border-line-strong rounded-lg outline-none resize-none focus:ring-1 focus:ring-focus"
-          />
-          <div className="w-full h-full overflow-y-auto p-4 bg-surface-1/80 border border-line rounded-lg max-h-96 text-xs">
-            {renderedNodes.length > 0 ? (
-              renderedNodes
-            ) : (
-              <p className="text-fg-muted text-center py-12 select-none">{t('strategy.preview')}</p>
-            )}
+    <section className="deck-notes" aria-label={t('strategy.strategyGuide')}>
+      <div className="deck-notes-bar">
+        {showsText ? (
+          <p>{t('strategy.notesSaved')}</p>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div role="toolbar" aria-label={t('strategy.notesFormat')} className="notes-toolbar">
+              {MARKS.map((mark) => (
+                <button
+                  key={mark.id}
+                  type="button"
+                  title={t(`strategy.notesMark.${mark.id}`)}
+                  aria-label={t(`strategy.notesMark.${mark.id}`)}
+                  // The press would take the focus from the field, and the words chosen with it.
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => applyMark(mark)}
+                >
+                  <mark.icon aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+            <p>{t('strategy.notesSaved')}</p>
           </div>
-        </div>
+        )}
+        {notes.trim() ? (
+          <SegmentedControl
+            ariaLabel={t('common.viewMode')}
+            value={showsText ? 'read' : 'write'}
+            onChange={(next) => setIsReading(next === 'read')}
+            options={[
+              { value: 'write', label: t('strategy.notesWrite') },
+              { value: 'read', label: t('strategy.notesRead') }
+            ]}
+          />
+        ) : null}
+      </div>
+      {showsText ? (
+        <div className="deck-notes-page">{parseMarkdownToJSX(notes)}</div>
       ) : (
-        <div className="min-h-48 p-4 bg-surface-1/40 rounded-lg border border-line max-h-96 overflow-y-auto text-xs">
-          {notesInput.trim() ? (
-            renderedNodes
-          ) : (
-            <p className="text-sm text-fg-muted text-center py-12 select-none">
-              {isEditable ? t('common.edit') + ' →  ' : ''} {t('strategy.noStrategyNotes')}
-            </p>
-          )}
-        </div>
+        <textarea
+          ref={fieldRef}
+          value={notes}
+          onChange={(event) => change(event.target.value)}
+          // Before the click that moved the focus acts: Edit copies the notes into the editor.
+          onBlur={flush}
+          aria-label={t('strategy.strategyGuide')}
+          placeholder={t('strategy.notesPlaceholder')}
+          className="deck-notes-page"
+        />
       )}
-    </div>
+    </section>
   );
 }
 

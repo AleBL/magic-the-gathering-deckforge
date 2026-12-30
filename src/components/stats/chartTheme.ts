@@ -1,3 +1,5 @@
+import { useVisualEffects } from '../../hooks/useVisualEffects';
+
 /**
  * Shared Recharts theme for the deck-statistics panels.
  *
@@ -41,9 +43,25 @@ export const CHART_TEXT_MUTED = 'var(--chart-text-muted)';
 /** Shared tick label style for XAxis/YAxis. */
 export const CHART_TICK_STYLE = {
   fill: CHART_TEXT_MUTED,
-  fontSize: 11,
+  fontSize: 14,
+  fontWeight: 500
+} as const;
+
+/** The figure at the end of a bar: a tooltip needs a pointer, and a touch has none. */
+export const CHART_VALUE_STYLE = {
+  offset: 6,
+  fill: 'var(--color-fg)',
+  fontSize: 14,
   fontWeight: 600
 } as const;
+
+/** Charts draw once in 400ms, like the app's other motion; recharts' own default takes 1.5s. */
+const CHART_MOTION = { animationBegin: 0, animationDuration: 400, animationEasing: 'ease-out' } as const;
+
+export function useChartMotion() {
+  const { motionEnabled } = useVisualEffects();
+  return { isAnimationActive: motionEnabled, ...CHART_MOTION };
+}
 
 /** Shared CartesianGrid props. */
 export const CHART_GRID_PROPS = {

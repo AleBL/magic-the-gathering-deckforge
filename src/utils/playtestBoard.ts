@@ -1,17 +1,18 @@
+import { localizedCardName } from './cardFaces';
 import { Card } from '../types/Card';
 import { PlaytestCard } from '../types/Playtest';
 import { PlaytestZone, LibraryPlacement } from '../types/enums';
 import { newId } from './id';
+import { libraryOf, mainDeckOf } from './sampleHand';
 
 export const OPENING_HAND_SIZE = 7;
 
-const COMMANDER_LIFE_TOTAL = 40;
+const LIFE_TOTALS: Record<string, number> = { commander: 40, brawl: 25 };
 const DEFAULT_LIFE_TOTAL = 20;
 
-export const playtestCardName = (item: PlaytestCard): string => item.card.printed_name || item.card.name;
+export const playtestCardName = (item: PlaytestCard): string => localizedCardName(item.card);
 
-export const startingLifeTotal = (deckFormat?: string): number =>
-  deckFormat === 'commander' ? COMMANDER_LIFE_TOTAL : DEFAULT_LIFE_TOTAL;
+export const startingLifeTotal = (deckFormat = ''): number => LIFE_TOTALS[deckFormat] ?? DEFAULT_LIFE_TOTAL;
 
 export function shufflePlaytestCards(cards: PlaytestCard[]): PlaytestCard[] {
   const shuffledCards = [...cards];
@@ -37,13 +38,18 @@ export function toPlaytestCards(cards: Card[]): PlaytestCard[] {
 export interface OpeningDeal {
   hand: PlaytestCard[];
   library: PlaytestCard[];
+  /** The commanders, which start outside the library. */
+  command: PlaytestCard[];
 }
 
+/** The deck's main zone shuffled and dealt: the sideboard and the maybes stay out of the game. */
 export function dealOpeningHand(deckCards: Card[]): OpeningDeal {
-  const shuffled = shufflePlaytestCards(toPlaytestCards(deckCards));
+  const shuffled = shufflePlaytestCards(toPlaytestCards(libraryOf(deckCards)));
+  const commanders = mainDeckOf(deckCards).filter((card) => card.isCommander);
   return {
     hand: shuffled.slice(0, OPENING_HAND_SIZE).map((item) => ({ ...item, isFaceDown: false })),
-    library: shuffled.slice(OPENING_HAND_SIZE)
+    library: shuffled.slice(OPENING_HAND_SIZE),
+    command: toPlaytestCards(commanders).map((item) => ({ ...item, isFaceDown: false }))
   };
 }
 

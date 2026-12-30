@@ -18,7 +18,8 @@ export const EMPTY_SEARCH_FILTERS: SearchFilters = {
   keyword: '',
   oracleTag: '',
   power: '',
-  toughness: ''
+  toughness: '',
+  format: ''
 };
 
 export const TOAST_DURATION_MS = 2500;
@@ -53,11 +54,13 @@ export const NESTED_CARD_DETAIL_Z_INDEX = 300;
 
 export const PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX = 10;
 
-export const PLAYTEST_CARD_SIZE_CLASSES = 'w-28 sm:w-32 md:w-36 lg:w-40 xl:w-48 aspect-[5/7]';
 // The hand is one row that scrolls sideways, so its cards stay smaller than the battlefield's
 // and the table keeps most of the height.
-export const PLAYTEST_HAND_CARD_SIZE_CLASSES = 'w-24 sm:w-28 xl:w-32 aspect-[5/7]';
+// From lg the hand has the room: 152px cards at xl instead of 128, where the text could not be read.
+// Sized in components.css (.playtest-hand-card-size): from lg by the window's height too.
+export const PLAYTEST_HAND_CARD_SIZE_CLASSES = 'playtest-hand-card-size';
 
 // lg+ piles stay small: library, graveyard and exile stack in a rail beside the battlefield
-// and must fit above the hand at 1280x720.
-export const PLAYTEST_PILE_SIZE_CLASSES = 'w-24 sm:w-28 md:w-32 lg:w-20 xl:w-24 aspect-[5/7]';
+// and fit above the hand from 1440x900; in a shorter window the rail scrolls.
+export const PLAYTEST_PILE_SIZE_CLASSES =
+  'w-24 sm:w-28 md:w-32 lg:w-20 lg:[@media(max-height:940px)]:w-18 aspect-[5/7]';

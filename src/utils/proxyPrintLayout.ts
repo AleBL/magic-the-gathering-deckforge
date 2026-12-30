@@ -29,12 +29,6 @@ export const SCREEN_SPACING_MAP: Record<SpacingOption, string> = {
   large: '14px'
 };
 
-export const PRINT_SPACING_MAP: Record<SpacingOption, string> = {
-  none: `${SPACING_MM.none}mm`,
-  small: `${SPACING_MM.small}mm`,
-  large: `${SPACING_MM.large}mm`
-};
-
 export const CSS_PAGE_SIZE_MAP: Record<PageSizeOption, string> = {
   a4: 'A4',
   a5: 'A5',
@@ -66,6 +60,24 @@ export function realSizeColumns(pageSize: PageSizeOption, orientation: Orientati
 
 export function realSizeRows(pageSize: PageSizeOption, orientation: OrientationOption): number {
   return Math.max(1, Math.floor(usableHeightMm(pageSize, orientation) / CARD_HEIGHT_MM));
+}
+
+/**
+ * The gap between life-sized cards, no wider than the paper leaves. A wide gap on Letter pushed the
+ * outer cards into the strip a home printer cannot reach.
+ */
+export function realSizeGapMm(
+  pageSize: PageSizeOption,
+  orientation: OrientationOption,
+  spacing: SpacingOption
+): number {
+  const room = (usable: number, cards: number, size: number) =>
+    cards > 1 ? (usable - cards * size) / (cards - 1) : Infinity;
+  return Math.min(
+    SPACING_MM[spacing],
+    room(usableWidthMm(pageSize, orientation), realSizeColumns(pageSize, orientation), CARD_WIDTH_MM),
+    room(usableHeightMm(pageSize, orientation), realSizeRows(pageSize, orientation), CARD_HEIGHT_MM)
+  );
 }
 
 /** Rows that fit once the requested columns have scaled the cards down to share the width. */

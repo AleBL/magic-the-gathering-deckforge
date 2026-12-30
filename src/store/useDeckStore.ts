@@ -1,13 +1,26 @@
+import { liveQuery, Subscription } from 'dexie';
 import { create } from 'zustand';
+import { db } from '../db/database';
 import { Card } from '../types/Card';
-import { DeckFormat, DeckRelatedToken } from '../types/Deck';
+import { Deck, DeckFormat, DeckRelatedToken } from '../types/Deck';
 import { DeckFormatType, DeckZone } from '../types/enums';
 import { deckEntryId, newDeckEntryId, withDeckEntryIds } from '../utils/deckEntry';
 import { newId } from '../utils/id';
+import { logger } from '../utils/logger';
 import { isTokenCard } from '../utils/tokenCards';
 import i18n from '../plugins/i18n';
 import { flushDraft, readDraft, StoredDraft, writeDraft } from './draftStorage';
-import { flushDeckWrite, scheduleDeckWrite, snapshotDeck, WorkingDeck } from './deckAutosave';
+import { localizedCardName } from '../utils/cardFaces';
+import {
+  baseRevision,
+  flushDeckWrite,
+  hasUnsavedChanges,
+  scheduleDeckWrite,
+  setBaseRevision,
+  snapshotDeck,
+  useAutosaveStatus,
+  WorkingDeck
+} from './deckAutosave';
 
 interface EditingDeckState {
   deckId: string | null;
@@ -70,6 +83,9 @@ interface DeckStoreState {
    * the tab consumes it once mounted, the same hand-off as `pendingSharedDeck`.
    */
   pendingOpenDeckId: string | null;
+  /** A search another tab asked for (a set's missing cards), run when the search tab opens. */
+  pendingSearch: { query: string; missingOnly: boolean } | null;
+  setPendingSearch: (search: { query: string; missingOnly: boolean } | null) => void;
   setPendingOpenDeckId: (deckId: string | null) => void;
   pendingSearchQuery: string | null;
   setPendingSearchQuery: (query: string | null) => void;
@@ -87,6 +103,7 @@ export interface SelectedDeckSummary {
  * to compile instead of silently no-opping.
  */
 export type PendingAction =
+  | 'open-page-menu'
   | 'focus-search'
   | 'open-search-filters'
   | 'save-deck'
@@ -104,7 +121,15 @@ export type PendingAction =
   | 'show-saved-decks'
   | 'open-history'
   | 'open-suggestions'
-  | 'toggle-deck-list';
+  | 'toggle-deck-list'
+  | 'show-collection-owned'
+  | 'show-collection-wishlist'
+  | 'duplicate-selected-deck'
+  | 'new-from-selected-deck'
+  | 'cover-selected-deck'
+  | 'tag-selected-deck'
+  | 'compare-selected-deck'
+  | 'delete-selected-deck';
 
 const INITIAL_EDITING_STATE: EditingDeckState = {
   deckId: null,
@@ -142,6 +167,8 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
   setPendingSharedDeck: (encoded) => set({ pendingSharedDeck: encoded }),
 
   pendingOpenDeckId: null,
+  pendingSearch: null,
+  setPendingSearch: (search) => set({ pendingSearch: search }),
   setPendingOpenDeckId: (deckId) => set({ pendingOpenDeckId: deckId }),
   pendingSearchQuery: null,
   setPendingSearchQuery: (query) => set({ pendingSearchQuery: query }),
@@ -176,7 +203,7 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
         let newTokens = state.currentDeckRelatedTokens;
         if (!remains) {
           const cardName = removedCard!.name;
-          const printedName = removedCard!.printed_name || removedCard!.name;
+          const printedName = localizedCardName(removedCard!);
           newTokens = state.currentDeckRelatedTokens.filter(
             (token) => token.generatorCardName !== cardName && token.generatorCardName !== printedName
           );
@@ -255,7 +282,18 @@ const sessionOf = (state: DeckStoreState): StoredDraft => {
   return {
     cards: state.currentDeck,
     relatedTokens: state.currentDeckRelatedTokens,
-    ...(deckId ? { deck: { id: deckId, name: deckName, format: deckFormat, notes: deckNotes } } : {})
+    ...(deckId
+      ? {
+          deck: {
+            id: deckId,
+            name: deckName,
+            format: deckFormat,
+            notes: deckNotes,
+            revision: baseRevision(deckId),
+            saved: !hasUnsavedChanges()
+          }
+        }
+      : {})
   };
 };
 
@@ -267,6 +305,48 @@ const workingDeckOf = (state: DeckStoreState, deckId: string): WorkingDeck => ({
   cards: state.currentDeck,
   relatedTokens: state.currentDeckRelatedTokens
 });
+
+let followed: { id: string; subscription: Subscription } | null = null;
+let adopting = false;
+
+const adopt = (stored: Deck) => {
+  adopting = true;
+  setBaseRevision(stored.id, stored.revision);
+  useDeckStore
+    .getState()
+    .loadDeckToEdit(stored.id, stored.name, stored.format, stored.cards, stored.notes, stored.relatedTokens);
+  adopting = false;
+};
+
+/**
+ * Keeps the open deck on its stored copy when something else writes it: a second window, or a
+ * restored backup. A window left behind on an old copy used to save that copy over the newer
+ * deck. Changes this window has not saved yet are never dropped: they are written, and the
+ * version they replace goes to the history (see deckAutosave).
+ */
+const followStoredDeck = (deckId: string | null) => {
+  if (followed?.id === (deckId ?? undefined)) return;
+  followed?.subscription.unsubscribe();
+  followed = null;
+  if (!deckId) return;
+
+  let wasStored = false;
+  const subscription = liveQuery(() => db.decks.get(deckId)).subscribe({
+    next: (stored) => {
+      const state = useDeckStore.getState();
+      if (stored) wasStored = true;
+      if (state.editingDeck.deckId !== deckId || hasUnsavedChanges()) return;
+      if (!stored) {
+        if (wasStored) state.cancelEdit();
+        else scheduleDeckWrite(workingDeckOf(state, deckId));
+      } else if (stored.revision !== baseRevision(deckId)) {
+        adopt(stored);
+      }
+    },
+    error: (error: unknown) => logger.error('Failed to follow the open deck:', error)
+  });
+  followed = { id: deckId, subscription };
+};
 
 /**
  * Persistence. The working deck is autosaved to IndexedDB (deckAutosave) and the session is
@@ -296,20 +376,32 @@ useDeckStore.subscribe((state, previous) => {
   // version of where the session ended. snapshotDeck flushes the waiting write first.
   if (previousId && previousId !== deckId) void snapshotDeck(previousId);
 
-  writeDraft(sessionOf(state));
-  if (!deckId) return;
-
   // Opening a stored deck: keep a version of it as it was before this session's edits. A deck
   // created a moment ago has nothing stored yet, and the snapshot is skipped.
-  if (deckId !== previousId) void snapshotDeck(deckId);
-  scheduleDeckWrite(workingDeckOf(state, deckId));
+  if (deckId && deckId !== previousId) void snapshotDeck(deckId);
+  if (deckId && !adopting) scheduleDeckWrite(workingDeckOf(state, deckId));
+  writeDraft(sessionOf(state));
+  followStoredDeck(deckId);
+});
+
+// The draft of an open deck is up to date with IndexedDB from here on, and says so.
+useAutosaveStatus.subscribe(({ status }) => {
+  const state = useDeckStore.getState();
+  if (status === 'saved' && state.editingDeck.deckId) writeDraft(sessionOf(state));
 });
 
 // The session restored on boot may hold changes that never reached IndexedDB (the window
 // closed inside the write delay), and a pre-autosave draft has never been written at all.
+// One that was fully saved writes nothing: the stored deck may be newer than it.
 {
   const state = useDeckStore.getState();
-  if (state.editingDeck.deckId) scheduleDeckWrite(workingDeckOf(state, state.editingDeck.deckId));
+  const { deckId } = state.editingDeck;
+  if (deckId) {
+    const { deck } = initialSession;
+    if (deck) setBaseRevision(deckId, deck.revision);
+    if (!deck?.saved) scheduleDeckWrite(workingDeckOf(state, deckId));
+    followStoredDeck(deckId);
+  }
 }
 
 if (typeof window !== 'undefined') {

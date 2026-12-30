@@ -20,10 +20,7 @@ export function ChartFrame({
   children: ReactNode;
 }) {
   return (
-    <div
-      className={`w-full ${height} rounded-xl border border-line bg-surface-1/50 shadow-inner p-2 relative ${className}`}
-      style={style}
-    >
+    <div className={`w-full ${height} rounded-lg border border-line p-2 relative ${className}`} style={style}>
       {children}
     </div>
   );
@@ -110,7 +107,8 @@ export function ChartTooltip({ active, title, rows }: ChartTooltipProps) {
 export interface ChartLegendItem {
   key: string;
   label: ReactNode;
-  swatch: string;
+  /** Several colours, a dot each, for a series drawn in more than one. */
+  swatch: string | string[];
   value?: ReactNode;
   active?: boolean;
   muted?: boolean;
@@ -120,29 +118,36 @@ export interface ChartLegendItem {
 /** Row of legend pills. Identity is always icon/label + swatch, never the swatch alone. */
 export function ChartLegend({ items }: { items: ChartLegendItem[] }) {
   return (
-    <div className="flex flex-wrap gap-2" role="list">
+    <ul className="flex flex-wrap gap-2">
       {items.map((item) => {
         const Tag = item.onClick ? 'button' : 'div';
         return (
-          <Tag
-            key={item.key}
-            role="listitem"
-            type={item.onClick ? 'button' : undefined}
-            onClick={item.onClick}
-            className={`px-3 py-1 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 ${
-              item.active
-                ? 'ring-2 ring-focus ring-offset-1 dark:ring-offset-surface-1 shadow-md border-transparent'
-                : 'border-line '
-            } ${item.muted ? 'opacity-40' : 'opacity-90 hover:opacity-100'} ${item.onClick ? 'cursor-pointer' : ''}`}
-          >
-            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: item.swatch }} />
-            <span className="flex items-center gap-1 text-fg-secondary">{item.label}</span>
-            {item.value !== undefined ? (
-              <span className="text-fg-muted font-normal tabular-nums">{item.value}</span>
-            ) : null}
-          </Tag>
+          <li key={item.key}>
+            <Tag
+              type={item.onClick ? 'button' : undefined}
+              aria-pressed={item.onClick ? Boolean(item.active) : undefined}
+              onClick={item.onClick}
+              className={`px-3 py-1 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 ${
+                item.active
+                  ? 'ring-2 ring-focus ring-offset-1 dark:ring-offset-surface-1 shadow-md border-transparent'
+                  : 'border-line '
+              } ${item.muted ? 'opacity-40' : 'opacity-90 hover:opacity-100'} ${item.onClick ? 'cursor-pointer' : ''}`}
+            >
+              {[item.swatch].flat().map((color) => (
+                <span
+                  key={color}
+                  className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+              <span className="flex items-center gap-1 text-fg-secondary">{item.label}</span>
+              {item.value !== undefined ? (
+                <span className="text-fg-muted font-normal tabular-nums">{item.value}</span>
+              ) : null}
+            </Tag>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

@@ -1,0 +1,432 @@
+/* Every control of the app: one look for each role, in every window. */
+
+/* ── Buttons: 40px, 36px where a row is tight, 44px under a finger ── */
+:is(.primary-button, .secondary-button, .ghost-button, .danger-button, .success-button, .deck-toolbar-btn) {
+  font-weight: 600;
+  border-radius: 0.5rem;
+}
+
+.secondary-button,
+.card-add-button {
+  @apply border-control;
+}
+
+@media (min-width: 640px) {
+  :is(.primary-button, .secondary-button, .danger-button, .success-button):not(
+    .h-9,
+    .h-8,
+    .min-h-11,
+    .card-add-button
+  ) {
+    min-height: 2.5rem;
+    padding-block: 0.25rem;
+  }
+
+  .button-compact.button-compact {
+    min-height: 2.25rem;
+    padding-inline: 0.75rem;
+  }
+}
+
+.deck-toolbar-btn {
+  @apply h-9 border-control px-3.5 py-0 shadow-none;
+}
+
+[data-open-deck] button.border,
+.panel-header-controls button.border {
+  @apply border-control;
+}
+
+[data-open-deck] button.bg-surface-1.border:hover {
+  @apply bg-surface-2;
+}
+
+/* ── The way out of any window ── */
+@layer components {
+  :is(.close-button, .icon-button) {
+    @apply inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-control bg-surface-1 text-fg transition-colors hover:border-gilt hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-40 max-sm:size-11;
+  }
+
+  :is(.close-button, .icon-button) > svg {
+    @apply size-[1.125rem];
+    stroke-width: 2.5;
+  }
+}
+
+.modal-sheet-panel .close-button {
+  margin-block: 0;
+}
+
+/* ── Fewer, the count, more ── */
+.stepper.stepper {
+  --step: 2rem;
+  @apply inline-flex w-auto shrink-0 items-center overflow-hidden rounded-lg border border-control bg-surface-1 p-0 text-fg;
+  height: calc(var(--step) + 2px);
+  gap: 0;
+}
+
+.stepper.stepper-large {
+  --step: 2.375rem;
+}
+
+.stepper.card-add-stepper {
+  @apply w-full border-select bg-select-soft;
+}
+
+@media (max-width: 639px) {
+  .stepper.stepper {
+    --step: 2.75rem;
+  }
+}
+
+.stepper.stepper > button {
+  @apply flex shrink-0 cursor-pointer items-center justify-center rounded-none border-0 text-fg-secondary transition-colors outline-offset-[-3px] hover:bg-gilt-fill hover:text-on-gilt active:scale-100 disabled:cursor-not-allowed disabled:opacity-40;
+  width: var(--step);
+  min-width: 0;
+  height: var(--step);
+  min-height: 0;
+}
+
+.stepper.stepper > button > svg {
+  @apply size-4;
+  stroke-width: 2.5;
+}
+
+.stepper.stepper > span {
+  @apply flex h-full min-w-8 items-center justify-center border-x border-line px-1.5 text-center font-display text-base leading-none text-fg tabular-nums;
+}
+
+.stepper.stepper > .stepper-label {
+  @apply border-x-0 pr-1 pl-2.5 font-sans text-sm font-medium text-fg-secondary;
+}
+
+.stepper.stepper > .stepper-label.hidden {
+  display: none;
+}
+
+@container (min-width: 14.5rem) {
+  .stepper.stepper > .stepper-label.hidden {
+    display: flex;
+  }
+}
+
+.stepper.stepper-wide > span {
+  @apply min-w-24 font-sans text-sm;
+}
+
+.stepper.card-add-stepper > span {
+  @apply block flex-1 border-select/40 font-sans leading-(--step);
+}
+
+.step-coin {
+  @apply flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-control bg-surface-1 text-fg-secondary transition-colors hover:bg-gilt-fill hover:text-on-gilt max-sm:size-11;
+}
+
+.step-coin > svg {
+  @apply size-5;
+}
+
+/* The tools over a card under the pointer: the same plate, not colored coins on black glass. */
+.card-tools {
+  @apply flex items-center overflow-hidden rounded-lg border border-gilt-line bg-surface-1 shadow-lg;
+}
+
+.card-tools button {
+  @apply pointer-events-auto flex size-9 cursor-pointer items-center justify-center text-sm font-semibold text-fg transition-colors outline-offset-[-3px] hover:bg-gilt-fill hover:text-on-gilt;
+}
+
+.card-tools button > svg {
+  @apply size-4;
+}
+
+.card-tools-zones {
+  @apply flex border-x border-line-strong;
+}
+
+.card-tools button[aria-pressed='true'] {
+  @apply bg-select-soft text-fg;
+  box-shadow: inset 0 -2px 0 var(--color-select);
+}
+
+.card-tools-small button {
+  @apply size-7 text-xs;
+}
+
+.card-tools-column {
+  @apply mt-1 flex-col;
+}
+
+/* ── Fields ── */
+:is(input, textarea):is(.border-line, .border-line-strong) {
+  @apply border-control;
+}
+
+.binder-pocket.binder-pocket:focus-visible {
+  @apply z-10 outline-2 outline-focus;
+  outline-offset: -2px;
+}
+
+[role='dialog'] div:has(> input.focus\:outline-none:focus-visible) {
+  box-shadow: inset 0 -2px 0 var(--color-focus);
+}
+
+/* ── One of a few, more or less, on or off: the app's own ── */
+input[type='radio']:not(.sr-only) {
+  @apply grid size-5 shrink-0 cursor-pointer appearance-none place-items-center rounded-full border-[1.5px] border-control bg-surface-1 transition-colors;
+}
+
+input[type='radio']:not(.sr-only)::before {
+  @apply size-2.5 rounded-full bg-select opacity-0 transition-transform;
+  content: '';
+  transform: scale(0.4);
+}
+
+input[type='radio']:not(.sr-only):checked {
+  @apply border-select;
+}
+
+input[type='radio']:not(.sr-only):checked::before {
+  opacity: 1;
+  transform: none;
+}
+
+input[type='range'] {
+  @apply relative h-6 cursor-pointer appearance-none bg-transparent;
+}
+
+/* The part already chosen. */
+input[type='range']::before {
+  @apply absolute left-0 h-1.5 rounded-full bg-select;
+  content: '';
+  top: calc(50% - 3px);
+  width: var(--at, 0);
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  @apply h-1.5 rounded-full bg-surface-3;
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  @apply relative z-10 size-5 appearance-none rounded-[3px] border-2 border-surface-1 bg-select;
+  margin-top: -7px;
+  rotate: 45deg;
+  box-shadow: 0 0 0 1.5px var(--color-select);
+}
+
+/* Firefox names the parts its own way, and a browser drops a whole rule over a name it does not know. */
+input[type='range']::-moz-range-track {
+  @apply h-1.5 rounded-full bg-surface-3;
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+
+input[type='range']::-moz-range-progress {
+  @apply h-1.5 rounded-full bg-select;
+}
+
+input[type='range']::-moz-range-thumb {
+  @apply size-4 rounded-[3px] border-2 border-surface-1 bg-select;
+  rotate: 45deg;
+  box-shadow: 0 0 0 1.5px var(--color-select);
+}
+
+.profile-toggle-on {
+  @apply border-select bg-select;
+}
+
+.external-link {
+  @apply inline-flex h-9 items-center gap-1.5 rounded-lg border border-control bg-surface-1 px-3 text-sm font-semibold text-fg transition-colors hover:bg-surface-2 max-sm:min-h-11;
+}
+
+/* A button's edge is seen in both themes. */
+button:is(.border-line, .border-line-strong) {
+  @apply border-control;
+}
+
+/* Every field shows where the keyboard is. */
+:is(input:not([type='radio'], [type='range']), textarea):is(.border-line, .border-line-strong):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -1px;
+}
+
+/* 44px under a finger. */
+@media (max-width: 639px) {
+  :is(.segmented-option, .display-settings-btn, .backup-later, .profile-back-btn, .life-player-name),
+  [aria-expanded].flex.w-full {
+    min-height: 2.75rem;
+  }
+}
+
+/* A hand card that can be cast already wears a gilt line: the keyboard's needs its own. */
+.playtest-hand-card-size:focus-visible {
+  outline: 3px solid var(--color-focus) !important;
+  outline-offset: 3px;
+}
+
+@media (max-width: 639px) {
+  .stepper.deck-row-stepper {
+    --step: 2.5rem;
+  }
+
+  .stepper.deck-row-stepper > button {
+    @apply w-9;
+  }
+
+  .stepper.deck-row-stepper > span {
+    @apply min-w-6 px-0.5;
+  }
+}
+
+/* Every name of a control, drawn by the app (ui/Tooltips). */
+.tip {
+  @apply pointer-events-none fixed inset-auto m-0 w-max max-w-72 overflow-visible rounded-md border border-gilt-line bg-surface-3 px-2.5 py-1.5 text-sm leading-snug font-medium text-fg shadow-lg;
+}
+
+.tip::after {
+  @apply absolute size-2 rotate-45 border-gilt-line bg-surface-3;
+  content: '';
+  left: calc(var(--tip-at, 50%) - 4px);
+  bottom: -5px;
+  border-width: 0 1px 1px 0;
+}
+
+.tip[data-below='true']::after {
+  top: -5px;
+  bottom: auto;
+  border-width: 1px 0 0 1px;
+}
+
+.tip kbd {
+  @apply ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded border border-line-strong bg-surface-1 px-1 text-xs;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-visual-effects='off']) .tip {
+    animation: tip-in 140ms var(--ease-out);
+  }
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scaleY(0.9);
+  }
+}
+
+/* Card sizes, drawn as the cards they give: they stand on one line and grow. */
+.card-size-mark {
+  @apply block shrink-0 self-end;
+  height: var(--card-h);
+  aspect-ratio: 5 / 7;
+  fill: color-mix(in srgb, currentColor 50%, transparent);
+}
+
+.card-size-mark > rect {
+  fill: var(--color-surface-1);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.card-size-mark > .card-size-art {
+  fill: var(--color-gilt);
+}
+
+.card-size-mark[data-size='small'] {
+  --card-h: 1rem;
+}
+
+.card-size-mark[data-size='medium'] {
+  --card-h: 1.25rem;
+}
+
+.card-size-mark[data-size='large'] {
+  --card-h: 1.625rem;
+}
+
+.card-size-mark[data-size='xlarge'] {
+  --card-h: 2rem;
+}
+
+/* The search field's own way to empty it, and the line under it on a phone. */
+.field-clear {
+  @apply absolute inset-y-0 right-1 my-auto flex size-9 cursor-pointer items-center justify-center rounded-md text-fg-muted hover:bg-surface-2 hover:text-fg max-sm:right-0 max-sm:size-11;
+}
+
+.search-result-phone .search-result-line {
+  @apply flex w-full items-center justify-between gap-2;
+}
+
+/* The deck's More menu, two columns under their names. */
+.deck-menu {
+  @apply absolute top-full right-0 z-50 mt-2 rounded-xl border border-gilt-line bg-surface-1 p-3 shadow-xl;
+  width: min(34rem, calc(100vw - 2rem));
+}
+
+.deck-menu-groups {
+  @apply grid grid-cols-2 gap-x-3 gap-y-3;
+}
+
+.deck-menu-groups > :first-child {
+  grid-row: span 2;
+}
+
+.deck-menu h4 {
+  @apply px-2 pb-1 text-sm font-semibold text-accent;
+}
+
+.deck-menu-item {
+  @apply flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-md px-2 text-left text-sm font-medium text-fg hover:bg-surface-2 focus-visible:bg-surface-2;
+}
+
+.deck-menu-item > svg {
+  @apply shrink-0 text-base text-gilt;
+}
+
+.deck-menu-danger {
+  @apply mt-2 border-t border-line pt-2;
+}
+
+.deck-menu-danger .deck-menu-item,
+.deck-menu-danger .deck-menu-item > svg {
+  @apply text-danger;
+}
+
+.deck-menu-danger .deck-menu-item:is(:hover, :focus-visible) {
+  @apply bg-danger-soft;
+}
+
+[data-open-deck] .deck-menu {
+  right: auto;
+  left: 0;
+}
+
+/* Pinned as the cards scroll, the actions stand at the right edge: the menu hangs from there. */
+[data-stuck] .deck-menu {
+  right: 0;
+  left: auto;
+}
+
+/* What the deck lacks: a button that says so. */
+.notice-action {
+  @apply inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-control bg-surface-1 px-3.5 text-sm font-semibold text-fg transition-colors hover:border-gilt hover:bg-surface-2 max-sm:min-h-11;
+}
+
+.notice-dismiss {
+  @apply flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-fg-muted hover:bg-surface-2 hover:text-fg;
+}
+
+@media (max-width: 639px) {
+  .notice-dismiss {
+    display: none;
+  }
+}
+
+/* The format's limit reached: the count says so, and "+" steps back. */
+.stepper[data-full] > span {
+  @apply text-gilt;
+}
+
+.stepper[data-full] > button:last-child:not(:hover) {
+  opacity: 0.45;
+}

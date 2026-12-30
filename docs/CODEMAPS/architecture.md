@@ -33,7 +33,7 @@
 - **Card**: CardSearch, CardGrid, VirtualizedCardGrid, CardDetailModal (+ ImagePanel, Data, Actions, EditControls, RelatedTokens, PrintsSidebar), CardItem (+ StatusBadges, HoverControls), FlipCard, SearchFilters, CollectionFilterSelector
 - **Collection**: CollectionManager — owned printings + wishlist, windowed grid
 - **Deck**: DeckManager, DeckEditWorkspace (two-pane editor), DeckList, SavedDecksPanel, AllDecksModal, DeckPreview, DeckCoverModal, DeckVersionHistoryModal, DeckSuggestionsModal, DeckValidationBadge
-- **Stats**: DeckStats + panels (ManaCurve, ColorDistribution, TypesBreakdown, ManaBaseOptimizer, ManaPipAnalysis, DeckDoctor, Playout, BudgetEstimator, Rarity)
+- **Stats**: DeckStats + panels (ManaCurve, ColorDistribution, TypesBreakdown, ManaBaseOptimizer, ManaSources, DeckDoctor, Playout, BudgetEstimator, RarityCost)
 - **Playtest**: PlaytestSimulator, Battlefield, Hand, TokenModal, Particles, PileExplorer, ScrySurveil
 - **Settings**: BackupPanel — storage usage, persistence request, export/restore
 - **UI**: Dialogs, Toasts, Command Palette, Shortcuts Overlay, BottomSheet, ErrorBoundary
@@ -65,7 +65,8 @@ import the orchestrator, never a file inside it.
 ### **Services Layer**
 - **deckImportService** → Parse MTG Arena / .DEC / JSON imports, normalize card names
 - **profileBackup** → Whole-profile export/restore (merge or replace) in one transaction
-- **deckVersionService** → Snapshot a deck on save; powers version history
+- **savedCardRefresh** → Once a day, brings the prices and legalities of saved cards up to date
+- **deckVersionService** → Snapshot a deck on save, or by hand with a name; powers version history
 - **suggestionService** → Card suggestions for the deck being edited
 - **storagePersistence** → `navigator.storage.persist()` / `estimate()`
 - **fileDownload** → JSON export, proxy print download
@@ -79,7 +80,7 @@ import the orchestrator, never a file inside it.
 - Full offline support; Dexie version bumps migrate and leave unlisted stores untouched
 
 ### **Utilities & Helpers**
-- **deckValidator** → Commander rules, format legality, partner validation
+- **deckValidator** → Commander and Brawl rules, format legality, partner validation
 - **deckEntry** → Per-copy identity (`instanceId`), so copies can differ by printing
 - **searchQuery** → Builds the Scryfall query; `hasActiveFilters` is derived from it
 - **playoutSimulation** → Turn-by-turn Monte Carlo (distinct from deckDoctor's opening-hand one)

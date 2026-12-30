@@ -1,11 +1,14 @@
-import React, { createContext, useContext, ReactNode, useState } from 'react';
+import React, { createContext, useContext, ReactNode, useMemo, useState } from 'react';
 import { usePlaytestSimulator } from '../../hooks/usePlaytestSimulator';
 import { Card } from '../../types/Card';
 import { PlaytestDragZone, PlaytestMenuZone, PlaytestPileZone, ScrySurveilType } from '../../types/Playtest';
+import { gatherHand, travel, travelAway, travelDraw, untapWave } from '../../utils/travel';
 
 type PlaytestState = ReturnType<typeof usePlaytestSimulator>;
 
 interface ExtendedPlaytestState extends PlaytestState {
+  /** The deck's cover art, for the playmat. */
+  matArt?: string;
   isLogOpen: boolean;
   setIsLogOpen: React.Dispatch<React.SetStateAction<boolean>>;
   isShortcutsOpen: boolean;
@@ -49,14 +52,17 @@ interface PlaytestProviderProps {
   children: ReactNode;
   deckCards: Card[];
   deckFormat?: string;
+  matArt?: string;
   isOpen: boolean;
 }
 
-export function PlaytestProvider({ children, deckCards, deckFormat, isOpen }: PlaytestProviderProps) {
+export function PlaytestProvider({ children, deckCards, deckFormat, matArt, isOpen }: PlaytestProviderProps) {
   const baseState = usePlaytestSimulator(deckCards, deckFormat, isOpen);
 
   // Start open on desktop, collapsed on small screens where it would overlay the board.
-  const [isLogOpen, setIsLogOpen] = useState(() => window.innerWidth >= 1024);
+  // Docked open from xl only: at 1024 its column left the battlefield about 90px tall and the
+  // bottom bar in three rows. Below xl it is a drawer over the board, opened from the top bar.
+  const [isLogOpen, setIsLogOpen] = useState(() => window.innerWidth >= 1280);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [dragOverZone, setDragOverZone] = useState<PlaytestDragZone | null>(null);
   const [contextMenu, setContextMenu] = useState<{
@@ -84,8 +90,34 @@ export function PlaytestProvider({ children, deckCards, deckFormat, isOpen }: Pl
     return imageUris.normal || imageUris.large || '';
   };
 
+  const { handlePlayCard, handleDrawCard, handleReturnToHand, handleSendToGraveyard, handleSendToExile } = baseState;
+  const { handleMulligan, handleUntapAll, handleReturnToCommand } = baseState;
+  // Kept between renders: the cards on the table are memoized on these.
+  const travellingMoves = useMemo(
+    () => ({
+      handlePlayCard: travel(handlePlayCard),
+      handleDrawCard: travelDraw(handleDrawCard),
+      handleReturnToHand: travel(handleReturnToHand),
+      handleReturnToCommand: travel(handleReturnToCommand),
+      handleSendToGraveyard: travelAway('graveyard', handleSendToGraveyard),
+      handleSendToExile: travelAway('exile', handleSendToExile)
+    }),
+    [
+      handlePlayCard,
+      handleDrawCard,
+      handleReturnToHand,
+      handleReturnToCommand,
+      handleSendToGraveyard,
+      handleSendToExile
+    ]
+  );
+
   const value: ExtendedPlaytestState = {
     ...baseState,
+    ...travellingMoves,
+    handleMulligan: gatherHand(handleMulligan),
+    handleUntapAll: untapWave(handleUntapAll),
+    matArt,
     isLogOpen,
     setIsLogOpen,
     isShortcutsOpen,

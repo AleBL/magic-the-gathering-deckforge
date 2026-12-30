@@ -1,9 +1,11 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { RefObject, useLayoutEffect, useRef, useState } from 'react';
 import { useCollectionSettings } from '../../store/useCollectionSettings';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuGrid3X3, LuLayers, LuList, LuSlidersHorizontal } from 'react-icons/lu';
+import { LuChevronDown } from 'react-icons/lu';
+import { GridIcon, GrimoireIcon, ListIcon, SlidersIcon } from '../icons';
 import { CardSize } from '../../types';
+import CardSizeSelector from '../card/CardSizeSelector';
 import { GroupCriteria, SortCriteria } from '../../types/enums';
 import { ViewMode } from '../../hooks/useDeckPreviewState';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -19,6 +21,11 @@ interface DeckDisplayOptionsProps {
   onCardSizeChange?: (size: CardSize) => void;
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
+  /**
+   * The deck's More menu opens these options: from sm up the own button hides and the panel
+   * hangs from this element instead. On a phone the own button stays.
+   */
+  anchorRef: RefObject<HTMLElement | null>;
 }
 
 /** Dropdown controlling deck view mode, grouping, sorting, and card size. */
@@ -32,7 +39,8 @@ export function DeckDisplayOptions({
   cardSize,
   onCardSizeChange,
   isOpen,
-  setIsOpen
+  setIsOpen,
+  anchorRef
 }: DeckDisplayOptionsProps) {
   const { t } = useTranslation();
   const showDeckGap = useCollectionSettings((state) => state.showDeckGap);
@@ -48,7 +56,9 @@ export function DeckDisplayOptions({
   useLayoutEffect(() => {
     if (!isOpen) return undefined;
     const update = () => {
-      const rect = buttonRef.current?.getBoundingClientRect();
+      const own = buttonRef.current;
+      const target = own && own.offsetParent !== null ? own : (anchorRef.current ?? own);
+      const rect = target?.getBoundingClientRect();
       if (rect) setAnchor({ top: rect.bottom + 8, right: window.innerWidth - rect.right });
     };
     update();
@@ -58,25 +68,25 @@ export function DeckDisplayOptions({
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
     };
-  }, [isOpen]);
+  }, [isOpen, anchorRef]);
 
   return (
-    <div className="relative inline-block text-left">
+    // The wrapper hides rather than the button: the button's own class sets its display.
+    <div className="relative inline-block text-left sm:hidden">
       <button
         ref={buttonRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={`display-settings-btn ${isOpen ? 'display-settings-btn-active' : ''}`}
         title={t('common.displaySettings')}
+        aria-label={t('common.viewMode')}
       >
-        <LuSlidersHorizontal className="text-xs shrink-0 text-accent" />
-        <span>{t('common.viewMode')}</span>
-        <span
-          className="text-[11px] opacity-60 transition-transform duration-200"
+        <SlidersIcon className="text-xs shrink-0 text-accent" />
+        <LuChevronDown
+          className="text-xs shrink-0 opacity-70 transition-transform duration-200"
           style={{ transform: isOpen ? 'rotate(180deg)' : 'none' }}
-        >
-          ▼
-        </span>
+          aria-hidden="true"
+        />
       </button>
       {isOpen && anchor
         ? createPortal(
@@ -96,19 +106,20 @@ export function DeckDisplayOptions({
                   <div className="grid grid-cols-3 gap-1.5">
                     {(
                       [
-                        { mode: 'list', label: t('common.listView'), icon: LuList },
-                        { mode: 'grid', label: t('common.gridView'), icon: LuGrid3X3 },
-                        { mode: 'stack', label: t('strategy.stackView'), icon: LuLayers }
+                        { mode: 'list', label: t('common.listView'), icon: ListIcon },
+                        { mode: 'grid', label: t('common.gridView'), icon: GridIcon },
+                        { mode: 'stack', label: t('strategy.stackView'), icon: GrimoireIcon }
                       ] as const
                     ).map(({ mode, label, icon: Icon }) => (
                       <button
                         key={mode}
                         type="button"
                         onClick={() => setViewMode(mode)}
+                        aria-pressed={viewMode === mode}
                         className={`option-toggle-btn ${viewMode === mode ? 'option-toggle-btn-active' : ''}`}
                       >
                         <Icon className="text-sm" />
-                        <span className="text-[11px] leading-none">{label}</span>
+                        <span className="text-xs leading-none">{label}</span>
                       </button>
                     ))}
                   </div>
@@ -129,6 +140,7 @@ export function DeckDisplayOptions({
                         key={key}
                         type="button"
                         onClick={() => setGroupBy(key)}
+                        aria-pressed={groupBy === key}
                         className={`option-toggle-btn-compact ${groupBy === key ? 'option-toggle-btn-compact-active' : ''}`}
                         title={label}
                       >
@@ -152,6 +164,7 @@ export function DeckDisplayOptions({
                         key={key}
                         type="button"
                         onClick={() => setSortBy(key)}
+                        aria-pressed={sortBy === key}
                         className={`option-toggle-btn-compact ${sortBy === key ? 'option-toggle-btn-compact-active' : ''}`}
                         title={label}
                       >
@@ -164,26 +177,7 @@ export function DeckDisplayOptions({
                 {viewMode !== 'list' && onCardSizeChange ? (
                   <div className="space-y-2">
                     <span className="display-settings-section-label">{t('search.cardSize')}</span>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {(
-                        [
-                          { key: 'small', label: t('search.smallInitial') },
-                          { key: 'medium', label: t('search.mediumInitial') },
-                          { key: 'large', label: t('search.largeInitial') },
-                          { key: 'xlarge', label: t('search.xlargeInitial') }
-                        ] as const
-                      ).map(({ key, label }) => (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => onCardSizeChange(key)}
-                          className={`option-toggle-btn-compact ${cardSize === key ? 'option-toggle-btn-compact-active' : ''}`}
-                          title={t(`search.${key}`)}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
+                    <CardSizeSelector selectedSize={cardSize} onSizeChange={onCardSizeChange} />
                   </div>
                 ) : null}
 

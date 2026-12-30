@@ -31,52 +31,69 @@ describe('useShortcuts', () => {
     expect(onEscape).toHaveBeenCalledTimes(1);
   });
 
-  it('routes each modifier shortcut to its own handler', () => {
+  it('routes each shortcut to its own handler', () => {
     const handlers = {
       onSearchFocus: vi.fn(),
-      onSaveDeck: vi.fn(),
-      onPlaytest: vi.fn()
+      onSaveDeck: vi.fn()
     };
     renderHook(() => useShortcuts(handlers));
 
-    press('f', { ctrlKey: true });
+    press('/');
     press('s', { ctrlKey: true });
-    press('p', { ctrlKey: true });
 
     expect(handlers.onSearchFocus).toHaveBeenCalledTimes(1);
     expect(handlers.onSaveDeck).toHaveBeenCalledTimes(1);
-    expect(handlers.onPlaytest).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores the letters without their modifier', () => {
-    const onSearchFocus = vi.fn();
+  it('ignores the save letter without its modifier', () => {
     const onSaveDeck = vi.fn();
-    renderHook(() => useShortcuts({ onSearchFocus, onSaveDeck }));
+    renderHook(() => useShortcuts({ onSaveDeck }));
 
-    press('f');
     press('s');
 
-    expect(onSearchFocus).not.toHaveBeenCalled();
     expect(onSaveDeck).not.toHaveBeenCalled();
+  });
+
+  // Find and print are the browser's: Ctrl+F once jumped to the search and Ctrl+P to the
+  // playtest, and nothing in the page could be found or printed with the usual keys.
+  it('leaves Ctrl+F and Ctrl+P to the browser', () => {
+    renderHook(() => useShortcuts({ onSearchFocus: vi.fn(), onSaveDeck: vi.fn() }));
+
+    expect(press('f', { ctrlKey: true }).defaultPrevented).toBe(false);
+    expect(press('p', { ctrlKey: true }).defaultPrevented).toBe(false);
+  });
+
+  it('types a slash into a field instead of jumping to the search', () => {
+    const onSearchFocus = vi.fn();
+    renderHook(() => useShortcuts({ onSearchFocus }));
+    const field = document.createElement('input');
+    document.body.appendChild(field);
+
+    const event = new KeyboardEvent('keydown', { key: '/', cancelable: true, bubbles: true });
+    field.dispatchEvent(event);
+
+    expect(onSearchFocus).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+    field.remove();
   });
 
   // Clear deck had Ctrl+Shift+N, which Chrome keeps for a private window. Autosave removed the
   // action, and the combination now belongs to the browser alone.
   it('leaves Ctrl+Shift+N to the browser', () => {
-    renderHook(() => useShortcuts({ onSearchFocus: vi.fn(), onSaveDeck: vi.fn(), onPlaytest: vi.fn() }));
+    renderHook(() => useShortcuts({ onSearchFocus: vi.fn(), onSaveDeck: vi.fn() }));
 
     expect(press('n', { ctrlKey: true, shiftKey: true }).defaultPrevented).toBe(false);
   });
 
-  // Suppressing the browser's own Ctrl+F when nothing handles it would leave the user with
-  // no find at all.
+  // Suppressing the browser's own Ctrl+S when nothing handles it would leave the user with
+  // no save at all.
   it('only prevents the browser default when the shortcut is handled', () => {
     const { unmount } = renderHook(() => useShortcuts({}));
-    expect(press('f', { ctrlKey: true }).defaultPrevented).toBe(false);
+    expect(press('s', { ctrlKey: true }).defaultPrevented).toBe(false);
     unmount();
 
-    renderHook(() => useShortcuts({ onSearchFocus: vi.fn() }));
-    expect(press('f', { ctrlKey: true }).defaultPrevented).toBe(true);
+    renderHook(() => useShortcuts({ onSaveDeck: vi.fn() }));
+    expect(press('s', { ctrlKey: true }).defaultPrevented).toBe(true);
   });
 
   it('leaves Escape unprevented, so dialogs further up can still act on it', () => {
@@ -88,21 +105,21 @@ describe('useShortcuts', () => {
   it('uses Cmd on a Mac and Ctrl elsewhere', () => {
     setUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)');
     const onMac = vi.fn();
-    const { unmount } = renderHook(() => useShortcuts({ onSearchFocus: onMac }));
+    const { unmount } = renderHook(() => useShortcuts({ onSaveDeck: onMac }));
 
-    press('f', { ctrlKey: true });
+    press('s', { ctrlKey: true });
     expect(onMac, 'Ctrl should not trigger the shortcut on a Mac').not.toHaveBeenCalled();
-    press('f', { metaKey: true });
+    press('s', { metaKey: true });
     expect(onMac).toHaveBeenCalledTimes(1);
     unmount();
 
     setUserAgent('Mozilla/5.0 (X11; Linux x86_64)');
     const onLinux = vi.fn();
-    renderHook(() => useShortcuts({ onSearchFocus: onLinux }));
+    renderHook(() => useShortcuts({ onSaveDeck: onLinux }));
 
-    press('f', { metaKey: true });
+    press('s', { metaKey: true });
     expect(onLinux, 'Meta should not trigger the shortcut off a Mac').not.toHaveBeenCalled();
-    press('f', { ctrlKey: true });
+    press('s', { ctrlKey: true });
     expect(onLinux).toHaveBeenCalledTimes(1);
   });
 

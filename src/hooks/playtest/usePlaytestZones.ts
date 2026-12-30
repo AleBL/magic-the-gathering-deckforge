@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useCallback, useState } from 'react';
+import { Dispatch, SetStateAction, useCallback, useRef, useState } from 'react';
 import { PlaytestCard } from '../../types/Playtest';
 import { LibraryPlacement, PlaytestZone } from '../../types/enums';
 import { applyZoneTransform, insertIntoZone, OpeningDeal } from '../../utils/playtestBoard';
@@ -9,6 +9,19 @@ export function usePlaytestZones() {
   const [battlefield, setBattlefield] = useState<PlaytestCard[]>([]);
   const [graveyard, setGraveyard] = useState<PlaytestCard[]>([]);
   const [exile, setExile] = useState<PlaytestCard[]>([]);
+  const [command, setCommand] = useState<PlaytestCard[]>([]);
+
+  // The zones as last rendered. A move can wait a frame for its slide (utils/travel.ts), and a
+  // second press in that frame would find the card where it no longer is and copy it.
+  const zones = useRef<Record<PlaytestZone, PlaytestCard[]>>(null!);
+  zones.current = {
+    [PlaytestZone.LIBRARY]: library,
+    [PlaytestZone.HAND]: hand,
+    [PlaytestZone.BATTLEFIELD]: battlefield,
+    [PlaytestZone.GRAVEYARD]: graveyard,
+    [PlaytestZone.EXILE]: exile,
+    [PlaytestZone.COMMAND]: command
+  };
 
   // Single source of truth for moving one card between zones. Every named handler
   // elsewhere is a thin wrapper that adds its specific log message.
@@ -19,22 +32,16 @@ export function usePlaytestZones() {
       to: PlaytestZone,
       placement: LibraryPlacement = 'top'
     ): PlaytestCard | undefined => {
-      const cardsByZone: Record<PlaytestZone, PlaytestCard[]> = {
-        [PlaytestZone.LIBRARY]: library,
-        [PlaytestZone.HAND]: hand,
-        [PlaytestZone.BATTLEFIELD]: battlefield,
-        [PlaytestZone.GRAVEYARD]: graveyard,
-        [PlaytestZone.EXILE]: exile
-      };
       const setters: Record<PlaytestZone, Dispatch<SetStateAction<PlaytestCard[]>>> = {
         [PlaytestZone.LIBRARY]: setLibrary,
         [PlaytestZone.HAND]: setHand,
         [PlaytestZone.BATTLEFIELD]: setBattlefield,
         [PlaytestZone.GRAVEYARD]: setGraveyard,
-        [PlaytestZone.EXILE]: setExile
+        [PlaytestZone.EXILE]: setExile,
+        [PlaytestZone.COMMAND]: setCommand
       };
 
-      const found = cardsByZone[from].find((item) => item.playtestId === playtestId);
+      const found = zones.current[from].find((item) => item.playtestId === playtestId);
       if (!found) return undefined;
 
       const entering = applyZoneTransform(found, to);
@@ -46,7 +53,7 @@ export function usePlaytestZones() {
 
       return found;
     },
-    [library, hand, battlefield, graveyard, exile]
+    []
   );
 
   const resetZones = useCallback((deal: OpeningDeal) => {
@@ -55,6 +62,7 @@ export function usePlaytestZones() {
     setBattlefield([]);
     setGraveyard([]);
     setExile([]);
+    setCommand(deal.command);
   }, []);
 
   return {
@@ -68,6 +76,8 @@ export function usePlaytestZones() {
     setGraveyard,
     exile,
     setExile,
+    command,
+    setCommand,
     moveCard,
     resetZones
   };

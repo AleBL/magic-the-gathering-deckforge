@@ -1,12 +1,14 @@
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuLoaderCircle, LuPalette, LuPlus, LuSearch, LuX } from 'react-icons/lu';
+import { LuPlus, LuX } from 'react-icons/lu';
+import { PaletteIcon, SearchIcon, WaitingIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { getCardImageUrl } from '../../utils/deckGrouping';
-import { TokenPreset } from '../playtest/PlaytestTokenModal';
+import { TokenPreset } from '../../constants/tokenPresets';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useSwipeToClose } from '../../hooks/useSwipeToClose';
+import { localizedCardName } from '../../utils/cardFaces';
 
 interface TokenSearchModalProps {
   onClose: () => void;
@@ -45,7 +47,7 @@ export function TokenSearchModal({
     // Backdrop click is a mouse-only convenience; Escape and the close button provide the keyboard-equivalent action.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
     <div
-      className="modal-overlay modal-overlay-sheet bg-slate-950/85 backdrop-blur-sm animate-fadeIn z-[var(--z-overlay)]"
+      className="modal-overlay modal-overlay-sheet animate-fadeIn z-[var(--z-overlay)]"
       style={{ zIndex: 'var(--z-overlay)' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -68,16 +70,12 @@ export function TokenSearchModal({
           <div className="w-10 h-1.5 rounded-full bg-surface-3" />
         </div>
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-surface-2">
-          <h3 id="token-search-modal-title" className="text-base font-semibold text-fg flex items-center gap-2">
-            <LuPalette className="text-accent" />
+        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-line">
+          <h3 id="token-search-modal-title" className="modal-title">
+            <PaletteIcon aria-hidden="true" />
             {t('tokens.searchTokensTitle')}
           </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-fg-muted hover:text-fg-secondary p-1.5 rounded-lg hover:bg-surface-2 transition cursor-pointer"
-          >
+          <button type="button" onClick={onClose} aria-label={t('common.close')} className="close-button">
             <LuX />
           </button>
         </div>
@@ -92,16 +90,16 @@ export function TokenSearchModal({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={t('tokens.searchTokenPlaceholder')}
-                className="w-full text-sm py-2 px-3 pl-9 bg-surface-2 text-fg border border-line-strong rounded-xl focus:ring-2 focus:ring-focus focus:border-transparent outline-none transition"
+                className="w-full text-sm py-2 px-3 pl-9 bg-surface-2 text-fg border border-line-strong rounded-lg focus:ring-2 focus:ring-focus focus:border-transparent outline-none transition"
               />
-              <LuSearch className="absolute left-3 top-3 text-xs text-fg-muted" />
+              <SearchIcon className="absolute left-3 top-3 text-xs text-fg-muted" />
             </div>
             <button
               type="submit"
               disabled={isSearching || !searchTerm.trim()}
               className="bg-surface-3 hover:bg-surface-3 disabled:bg-surface-3 text-fg font-semibold text-xs py-2 px-4 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer"
             >
-              {isSearching ? <LuLoaderCircle className="animate-spin text-xs" /> : <LuSearch className="text-xs" />}
+              {isSearching ? <WaitingIcon className="text-xs" /> : <SearchIcon className="text-xs" />}
               {t('search.searchButton')}
             </button>
           </form>
@@ -127,7 +125,7 @@ export function TokenSearchModal({
                   )}
                   <span>{t(`tokens.${preset.localeKey}`)}</span>
                   {preset.power && preset.toughness && (
-                    <span className="text-[11px] text-fg-muted font-semibold">
+                    <span className="text-xs text-fg-muted font-semibold">
                       {preset.power}/{preset.toughness}
                     </span>
                   )}
@@ -145,7 +143,7 @@ export function TokenSearchModal({
 
             {isSearching ? (
               <div className="h-48 flex flex-col items-center justify-center gap-2.5 text-fg-muted">
-                <LuLoaderCircle className="text-2xl text-accent animate-spin" />
+                <WaitingIcon className="text-2xl text-accent" />
                 <span className="text-xs font-semibold">{t('tokens.searching')}</span>
               </div>
             ) : searchError ? (
@@ -155,7 +153,7 @@ export function TokenSearchModal({
             ) : searchResults.length === 0 ? (
               <div className="h-48 flex flex-col items-center justify-center text-fg-muted gap-1">
                 <span className="text-xs font-semibold">{t('tokens.noTokensFoundSearch')}</span>
-                <span className="text-[11px] text-fg-muted">{t('tokens.searchInstructions')}</span>
+                <span className="text-xs text-fg-muted">{t('tokens.searchInstructions')}</span>
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -167,7 +165,7 @@ export function TokenSearchModal({
                       key={token.id}
                       role="button"
                       tabIndex={0}
-                      aria-label={token.name}
+                      aria-label={localizedCardName(token)}
                       onClick={() => onSelectToken(token)}
                       onKeyDown={(e) => {
                         if (e.target !== e.currentTarget) return;
@@ -182,20 +180,20 @@ export function TokenSearchModal({
                         {imgUrl ? (
                           <img
                             src={imgUrl}
-                            alt={token.name}
+                            alt={localizedCardName(token)}
                             className="w-full h-full object-cover transition-transform duration-300"
                             loading="lazy"
                           />
                         ) : (
                           <div className="flex flex-col items-center justify-center gap-1.5 p-1 text-center w-full h-full bg-surface-1 border border-line rounded-lg">
-                            <LuPalette className="text-accent text-xs shrink-0" />
-                            <span className="text-[11px] text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
-                              {token.name}
+                            <PaletteIcon className="text-accent text-xs shrink-0" />
+                            <span className="text-xs text-fg-muted font-semibold leading-tight break-words line-clamp-3 select-none">
+                              {localizedCardName(token)}
                             </span>
                           </div>
                         )}
                         {token.power && token.toughness && (
-                          <div className="absolute bottom-1 right-1 bg-slate-900/90 border border-slate-700/50 rounded px-1 text-[11px] font-semibold text-slate-350 shadow">
+                          <div className="absolute bottom-1 right-1 bg-slate-900/90 border border-slate-700/50 rounded px-1 text-xs font-semibold text-slate-350 shadow">
                             {token.power}/{token.toughness}
                           </div>
                         )}
@@ -203,9 +201,9 @@ export function TokenSearchModal({
 
                       <div className="w-full min-w-0">
                         <h5 className="text-xs font-semibold text-fg-secondary truncate leading-tight group-hover:text-accent transition-colors">
-                          {token.name}
+                          {localizedCardName(token)}
                         </h5>
-                        <p className="text-[11px] text-fg-muted truncate mt-0.5">{token.type_line}</p>
+                        <p className="text-xs text-fg-muted truncate mt-0.5">{token.type_line}</p>
                       </div>
 
                       <button
@@ -214,9 +212,9 @@ export function TokenSearchModal({
                           e.stopPropagation();
                           onConfirmAdd(token);
                         }}
-                        className="mt-3 w-full justify-center bg-accent-soft text-accent border border-line-strong hover:bg-surface-3 hover:text-fg rounded-lg py-1 text-[11px] font-semibold transition flex items-center gap-1 shadow-xs cursor-pointer"
+                        className="mt-3 w-full justify-center bg-accent-soft text-accent border border-line-strong hover:bg-surface-3 hover:text-fg rounded-lg py-1 text-xs font-semibold transition flex items-center gap-1 shadow-xs cursor-pointer"
                       >
-                        <LuPlus className="text-[11px]" />
+                        <LuPlus className="text-xs" />
                         {t('tokens.add')}
                       </button>
                     </div>
@@ -225,17 +223,6 @@ export function TokenSearchModal({
               </div>
             )}
           </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="px-6 py-3.5 border-t border-line bg-surface-2 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="bg-surface-3 hover:bg-surface-3 text-fg-secondary font-semibold text-xs py-2 px-4 rounded-xl transition cursor-pointer"
-          >
-            {t('common.close')}
-          </button>
         </div>
       </div>
     </div>,

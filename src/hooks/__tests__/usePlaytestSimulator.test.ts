@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
+import i18n from '../../plugins/i18n';
 import { usePlaytestSimulator } from '../usePlaytestSimulator';
 import { makeCard } from '../../test/factories';
 import { Card } from '../../types/Card';
-import { PlaytestZone } from '../../types/enums';
+import { DeckZone, PlaytestZone } from '../../types/enums';
 
 const deckOf = (n: number): Card[] =>
   Array.from({ length: n }, (_, i) => makeCard({ id: `deck-${i}`, name: `Card ${i}` }));
@@ -41,6 +42,35 @@ describe('usePlaytestSimulator', () => {
     expect(result.current.hand.some((c) => c.playtestId === topCardId)).toBe(true);
   });
 
+  it('keeps the commander outside the library and the sideboard out of the game', () => {
+    const commander = makeCard({ id: 'boss', name: 'Boss', isCommander: true });
+    const side = makeCard({ id: 'side', name: 'Side', zone: DeckZone.SIDEBOARD });
+    const { result } = renderHook(() => usePlaytestSimulator([...deckOf(10), commander, side]));
+    act(() => result.current.startSimulation());
+
+    expect(result.current.command.map((item) => item.card.name)).toEqual(['Boss']);
+    expect(result.current.hand.length + result.current.library.length).toBe(10);
+  });
+
+  it('casts the commander, takes it back from the graveyard and undoes it', () => {
+    const commander = makeCard({ id: 'boss', name: 'Boss', isCommander: true });
+    const { result } = renderHook(() => usePlaytestSimulator([...deckOf(10), commander]));
+    act(() => result.current.startSimulation());
+    act(() => result.current.handleKeepHand());
+    const id = result.current.command[0].playtestId;
+
+    act(() => result.current.handlePlayCard(id));
+    expect(result.current.command).toHaveLength(0);
+    expect(result.current.battlefield.map((item) => item.playtestId)).toEqual([id]);
+
+    act(() => void result.current.moveCard(id, PlaytestZone.BATTLEFIELD, PlaytestZone.GRAVEYARD));
+    act(() => void result.current.moveCard(id, PlaytestZone.GRAVEYARD, PlaytestZone.COMMAND));
+    expect(result.current.command.map((item) => item.playtestId)).toEqual([id]);
+
+    act(() => result.current.handleUndo());
+    expect(result.current.command).toHaveLength(0);
+  });
+
   it('shuffling reorders the library without losing or duplicating a card', () => {
     const { result } = renderHook(() => usePlaytestSimulator(deckOf(15)));
     act(() => result.current.startSimulation());
@@ -67,6 +97,33 @@ describe('usePlaytestSimulator', () => {
 
     expect(result.current.hand.some((c) => c.playtestId === cardId)).toBe(false);
     expect(result.current.battlefield.some((c) => c.playtestId === cardId)).toBe(true);
+  });
+
+  // A move waits for its slide, so a second press can reach the handler of an older render.
+  it('plays a card once when it is pressed again before the table is redrawn', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
+    act(() => result.current.startSimulation());
+
+    const cardId = result.current.hand[0].playtestId;
+    const { handlePlayCard } = result.current;
+    act(() => handlePlayCard(cardId));
+    act(() => handlePlayCard(cardId));
+
+    expect(result.current.battlefield.filter((c) => c.playtestId === cardId)).toHaveLength(1);
+  });
+
+  it('sends an instant or a sorcery to the graveyard instead of the battlefield', () => {
+    const spells = Array.from({ length: 10 }, (_, i) =>
+      makeCard({ id: `spell-${i}`, name: `Spell ${i}`, type_line: i % 2 ? 'Sorcery' : 'Instant' })
+    );
+    const { result } = renderHook(() => usePlaytestSimulator(spells));
+    act(() => result.current.startSimulation());
+
+    const cardId = result.current.hand[0].playtestId;
+    act(() => result.current.handlePlayCard(cardId));
+
+    expect(result.current.battlefield).toHaveLength(0);
+    expect(result.current.graveyard.some((c) => c.playtestId === cardId)).toBe(true);
   });
 
   it('advances the turn and draws for the turn', () => {
@@ -244,7 +301,23 @@ describe('usePlaytestSimulator — undo/redo', () => {
     // restore flag never reached the life effect.
     expect(result.current.gameLog.length).toBe(logAfterDamage + 1);
     // Matched on the numbers, which every locale renders the same way in this line.
-    expect(result.current.gameLog.filter((entry) => entry.text.includes('20 -> 17'))).toHaveLength(1);
+    expect(result.current.gameLog.filter((entry) => entry.text.includes('20 → 17'))).toHaveLength(1);
+  });
+
+  // A run of life changes is one line of the log, from its start to its end.
+  it('writes a run of life changes as one line, and none when it comes back to its start', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
+    act(() => result.current.startSimulation());
+    const before = result.current.gameLog.length;
+
+    act(() => result.current.setLifeTotal(19));
+    act(() => result.current.setLifeTotal(18));
+    act(() => result.current.setLifeTotal(15));
+    expect(result.current.gameLog.length).toBe(before + 1);
+    expect(result.current.gameLog.at(-1)?.text).toContain('20 → 15 (−5)');
+
+    act(() => result.current.setLifeTotal(20));
+    expect(result.current.gameLog.length).toBe(before);
   });
 
   it('drops the redone future once a new move is made after an undo', () => {
@@ -292,6 +365,69 @@ describe('usePlaytestSimulator — opening a game', () => {
 
     expect(result.current.hand.map((item) => item.playtestId).slice(0, 7)).toEqual(dealt);
     expect(result.current.hand).toHaveLength(8);
+  });
+});
+
+// The table opens already dealing, so the empty one before the deal was logged as a life change
+// and kept as a move: undo at the start took the hand and the library away.
+describe('usePlaytestSimulator — the first deal', () => {
+  it.each([
+    ['brawl', 25],
+    ['commander', 40]
+  ])('opens a %s game at %i life with nothing to undo', (format, life) => {
+    const deck = deckOf(20);
+    const { result } = renderHook(() => usePlaytestSimulator(deck, format, true));
+
+    expect(result.current.lifeTotal).toBe(life);
+    expect(result.current.gameLog.map(({ text }) => text)).toEqual([i18n.t('playtest.gameStartedLog')]);
+    expect(result.current.canUndo).toBe(false);
+
+    act(() => result.current.handleDrawCard());
+    act(() => result.current.handleUndo());
+    expect(result.current.hand).toHaveLength(7);
+    expect(result.current.canUndo).toBe(false);
+  });
+});
+
+describe('usePlaytestSimulator — the free mulligan of Brawl', () => {
+  const brawlGame = () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(20), 'brawl'));
+    act(() => result.current.startSimulation());
+    return result;
+  };
+
+  it('asks about the new seven instead of taking a card for the first mulligan', () => {
+    const result = brawlGame();
+    expect(result.current.isNextMulliganFree).toBe(true);
+
+    act(() => result.current.handleMulligan());
+
+    expect(result.current.isMulliganPhase).toBe(false);
+    expect(result.current.isHandOffered).toBe(true);
+    expect(result.current.isNextMulliganFree).toBe(false);
+    act(() => result.current.handleKeepHand());
+    expect(result.current.hand).toHaveLength(7);
+    expect(result.current.gameLog.map(({ text }) => text)).toContain(i18n.t('playtest.keptHandLog', { count: 7 }));
+  });
+
+  it('takes one card for the second mulligan', () => {
+    const result = brawlGame();
+    act(() => result.current.handleMulligan());
+    act(() => result.current.handleMulligan());
+
+    expect(result.current.isMulliganPhase).toBe(true);
+    expect(result.current.cardsToBottomCount).toBe(1);
+    act(() => result.current.handleToggleCardSelection(result.current.hand[0].playtestId));
+    act(() => result.current.handleToggleCardSelection(result.current.hand[1].playtestId));
+    expect(result.current.selectedToBottom.size).toBe(1);
+    act(() => result.current.handleConfirmMulligan());
+    expect(result.current.hand).toHaveLength(6);
+    expect(result.current.library).toHaveLength(14);
+  });
+
+  it('gives no free mulligan in another format', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(20), 'commander'));
+    expect(result.current.isNextMulliganFree).toBe(false);
   });
 });
 
@@ -363,6 +499,29 @@ describe('usePlaytestSimulator — the London mulligan', () => {
     expect(result.current.isMulliganPhase).toBe(true);
   });
 
+  it('offers the hand until it is kept, and again in a new game', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
+    act(() => result.current.startSimulation());
+    expect(result.current.isHandOffered).toBe(true);
+
+    act(() => result.current.handleKeepHand());
+    expect(result.current.isHandOffered).toBe(false);
+
+    act(() => result.current.startSimulation());
+    expect(result.current.isHandOffered).toBe(true);
+  });
+
+  it('takes a card played or drawn as the answer', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(10)));
+    act(() => result.current.startSimulation());
+    act(() => result.current.handleDrawCard());
+    expect(result.current.isHandOffered).toBe(false);
+
+    act(() => result.current.startSimulation());
+    act(() => result.current.handlePlayCard(result.current.hand[0].playtestId));
+    expect(result.current.isHandOffered).toBe(false);
+  });
+
   it('keeps the seven as dealt when the hand is kept outright', () => {
     const result = afterOneMulligan();
 
@@ -371,6 +530,44 @@ describe('usePlaytestSimulator — the London mulligan', () => {
     expect(result.current.isMulliganPhase).toBe(false);
     expect(result.current.hand).toHaveLength(7);
     expect(result.current.selectedToBottom.size).toBe(0);
+  });
+
+  it('goes back to the first seven, still to be decided on, when a mulligan is undone', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(20)));
+    act(() => result.current.startSimulation());
+    const first = result.current.hand;
+    act(() => result.current.handleMulligan());
+    act(() => result.current.handleUndo());
+
+    expect(result.current.hand).toEqual(first);
+    expect(result.current.mulligans).toBe(0);
+    expect(result.current.isMulliganPhase).toBe(false);
+
+    act(() => result.current.handleRedo());
+    expect(result.current.isMulliganPhase).toBe(true);
+  });
+
+  it('asks again for the card to put back when a confirmed mulligan is undone', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(20)));
+    act(() => result.current.startSimulation());
+    act(() => result.current.handleMulligan());
+    act(() => result.current.handleToggleCardSelection(result.current.hand[0].playtestId));
+    act(() => result.current.handleConfirmMulligan());
+    act(() => result.current.handleUndo());
+
+    expect(result.current.hand).toHaveLength(7);
+    expect(result.current.isMulliganPhase).toBe(true);
+  });
+
+  it('does not ask about the hand again when the first play after keeping it is undone', () => {
+    const { result } = renderHook(() => usePlaytestSimulator(deckOf(20)));
+    act(() => result.current.startSimulation());
+    act(() => result.current.handleKeepHand());
+    expect(result.current.canUndo).toBe(false);
+    act(() => result.current.handlePlayCard(result.current.hand[0].playtestId));
+    act(() => result.current.handleUndo());
+
+    expect(result.current.isHandOffered).toBe(false);
   });
 
   it('ignores card selection once the mulligan has been confirmed', () => {

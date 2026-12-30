@@ -1,13 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import {
-  buildDecklistLines,
-  buildManaCurve,
-  buildColorCounts,
-  buildTypeCounts,
-  pickHeroCard,
-  renderDeckImage
-} from '../deckImage';
+import { buildDecklistLines, buildManaCurve, buildColorCounts, buildTypeCounts, renderDeckImage } from '../deckImage';
 import { Card } from '../../types/Card';
+import { DeckZone } from '../../types/enums';
 
 const c = (name: string, extra: Partial<Card> = {}): Card => ({ name, ...extra }) as Card;
 
@@ -62,18 +56,6 @@ describe('buildTypeCounts', () => {
   });
 });
 
-describe('pickHeroCard', () => {
-  it('prefers the commander', () => {
-    const commander = c('Codie', { isCommander: true });
-    expect(pickHeroCard([c('Bolt'), commander])).toBe(commander);
-  });
-
-  it('falls back to a card with key art', () => {
-    const withArt = c('Bolt', { image_uris: { small: '', normal: '', large: '', png: '', art_crop: 'x' } });
-    expect(pickHeroCard([c('Plains'), withArt])).toBe(withArt);
-  });
-});
-
 /**
  * `renderDeckImage` is pure Canvas work, so jsdom needs a stand-in context. The point is not
  * to assert pixels — it is that the render walks its branches (hero art present or missing,
@@ -99,6 +81,7 @@ describe('renderDeckImage', () => {
       rect: vi.fn(),
       clip: vi.fn(),
       fill: vi.fn(),
+      stroke: vi.fn(),
       fillRect: vi.fn(() => {
         calls.fillRect += 1;
       }),
@@ -138,8 +121,10 @@ describe('renderDeckImage', () => {
       onerror: (() => void) | null = null;
       crossOrigin = '';
       width = 400;
-      height = 300;
-      set src(_value: string) {
+      height = 1200;
+      url = '';
+      set src(value: string) {
+        this.url = value;
         queueMicrotask(() => (outcome === 'load' ? this.onload?.() : this.onerror?.()));
       }
     }
@@ -169,6 +154,32 @@ describe('renderDeckImage', () => {
     expect(blob.type).toBe('image/png');
     expect(calls.drawImage, 'the hero art was never drawn').toBeGreaterThan(0);
     expect(calls.text.join(' ')).toContain('My Test Deck');
+  });
+
+  it('draws the chosen cover, framed as the deck frames it', async () => {
+    const { drawImage } = stubCanvas();
+    stubImage('load');
+    const art = (id: string, extra: Partial<Card> = {}) =>
+      c(id, { id, image_uris: { small: '', normal: '', large: '', png: '', art_crop: `${id}-art` }, ...extra });
+    const cards = [art('commander', { isCommander: true }), art('chosen')];
+
+    await renderDeckImage({ ...deckOf(cards), coverCardId: 'chosen', coverFocus: 100 });
+
+    // The stand-in art is 712 by 2136 in a band 278 tall: framed at its foot, the rest hangs above.
+    expect(drawImage).toHaveBeenCalledWith(expect.objectContaining({ url: 'chosen-art' }), 470, -1840, 712, 2136);
+  });
+
+  it('counts the main deck and lists the sideboard under its own heading', async () => {
+    stubCanvas();
+    stubImage('load');
+    const land = c('Forest', { type_line: 'Basic Land — Forest' });
+    const side = c('Negate', { type_line: 'Instant', zone: DeckZone.SIDEBOARD });
+
+    await renderDeckImage(deckOf([land, land, side, c('Maybe', { type_line: 'Instant', zone: DeckZone.MAYBEBOARD })]));
+
+    expect(calls.text.some((text) => text.includes(' · 2 '))).toBe(true);
+    expect(calls.text).toEqual(expect.arrayContaining(['Forest', 'Negate']));
+    expect(calls.text).not.toContain('Maybe');
   });
 
   it('still renders when the art fails to load', async () => {

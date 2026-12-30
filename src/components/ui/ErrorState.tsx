@@ -5,28 +5,40 @@ interface ErrorStateProps {
   message: string;
   onRetry?: () => void;
   retryLabel?: string;
+  /** A reassurance under the message, such as where the user's data still is. */
+  note?: string;
+  /** Further ways out beside the retry, quieter than it. */
+  actions?: { label: string; onClick: () => void }[];
 }
 
-function ErrorState({ title, message, onRetry, retryLabel }: ErrorStateProps) {
+/**
+ * Something that did not work, as a note on the page: what happened, why it matters, and the
+ * ways on. It used to be a pink box headed "Error" with "Try again" in the same pink.
+ */
+function ErrorState({ title, message, onRetry, retryLabel, note, actions }: ErrorStateProps) {
   const { t } = useTranslation();
 
   const displayTitle = title || t('common.somethingWentWrong');
   const displayRetryLabel = retryLabel || t('common.tryAgain');
 
   return (
-    <div className="flex flex-col items-center justify-center py-20 px-4 gap-4 animate-in fade-in duration-300">
-      <div className="bg-danger-soft text-danger px-6 py-4 rounded-2xl border border-danger/40 shadow-sm text-center">
-        <h3 className="font-semibold text-lg mb-2">{displayTitle}</h3>
-        <p className="font-medium text-sm opacity-90">{message}</p>
+    <div className="state-note animate-fadeIn" role="alert">
+      <h3 className="state-note-title">{displayTitle}</h3>
+      <span className="state-note-rule" aria-hidden="true" />
+      <p className="state-note-line">{message}</p>
+      {note ? <p className="state-note-line text-fg-muted">{note}</p> : null}
+      <div className="state-note-actions">
+        {onRetry ? (
+          <button type="button" onClick={onRetry} className="secondary-button">
+            {displayRetryLabel}
+          </button>
+        ) : null}
+        {actions?.map((action) => (
+          <button key={action.label} type="button" onClick={action.onClick} className="secondary-button">
+            {action.label}
+          </button>
+        ))}
       </div>
-      {onRetry && (
-        <button
-          onClick={onRetry}
-          className="px-6 py-2.5 bg-danger-soft text-danger rounded-xl font-semibold hover:bg-danger-soft transition-colors active:scale-95"
-        >
-          {displayRetryLabel}
-        </button>
-      )}
     </div>
   );
 }

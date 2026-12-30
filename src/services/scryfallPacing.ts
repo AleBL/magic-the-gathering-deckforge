@@ -2,8 +2,9 @@ const DEFAULT_RETRY_DELAY_MS = 1000;
 const MAX_RETRY_DELAY_MS = 5000;
 const MAX_RATE_LIMIT_RETRIES = 2;
 
-// Scryfall asks for 50 to 100 ms between requests. 150 leaves room for a slow hop.
-export const SCRYFALL_REQUEST_GAP_MS = 150;
+// Scryfall takes two a second of search, named, random and collection requests, and closes for
+// 30 seconds past that. The other endpoints take ten and do not stand in this line.
+const SEARCH_GAP_MS = 500;
 
 export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -19,16 +20,12 @@ export function retryDelayFor(header: string | null, fallbackMs: number = DEFAUL
   return Math.min(seconds * 1000, MAX_RETRY_DELAY_MS);
 }
 
-/**
- * Spaces out every Scryfall request one operation makes. Each loop that shares a pacer shares
- * one clock, so none of them has to remember to pace itself and the gaps hold across the
- * boundaries between them. Per operation rather than per module: a run never waits on the
- * previous one's clock, and tests stay independent of each other.
- */
+/** A line requests stand in: one at a time, `gapMs` apart. */
 export interface RequestPacer {
   gapMs: number;
   retryDelayMs: number;
   nextAllowedAt: number;
+  last: Promise<unknown>;
 }
 
 /** Pacing knobs. Tests set them to zero; nothing in the app overrides them. */
@@ -37,22 +34,44 @@ export interface PacingOptions {
   retryDelayMs?: number;
 }
 
-export const createPacer = ({
-  requestGapMs = SCRYFALL_REQUEST_GAP_MS,
+const newPacer = ({
+  requestGapMs = SEARCH_GAP_MS,
   retryDelayMs = DEFAULT_RETRY_DELAY_MS
 }: PacingOptions = {}): RequestPacer => ({
   gapMs: requestGapMs,
   retryDelayMs,
-  nextAllowedAt: 0
+  nextAllowedAt: 0,
+  last: Promise.resolve()
 });
 
-// The clock is stamped before the request, not after it: the calls are sequential, so a
-// request that itself took longer than the gap has already provided the spacing and adding
-// another pause on top of it would only make a slow operation slower.
+/** The one line every search in the app stands in: the limit is Scryfall's, not each screen's. */
+export const searchLine = newPacer();
+
+/** The shared line, or one of its own for a test that sets the knobs. */
+export const createPacer = (options?: PacingOptions): RequestPacer => (options ? newPacer(options) : searchLine);
+
+/**
+ * Waits for a turn in the line. False when `isAbandoned` says the request is no longer wanted: it
+ * gives the turn up and whoever is next does not wait for it.
+ *
+ * The clock is stamped as the turn is given, not when the answer lands: a request that took longer
+ * than the gap has already provided the spacing.
+ */
+export function takeTurn(pacer: RequestPacer, isAbandoned: () => boolean = () => false): Promise<boolean> {
+  const turn = pacer.last.then(async () => {
+    if (isAbandoned()) return false;
+    const waitMs = pacer.nextAllowedAt - Date.now();
+    if (waitMs > 0) await sleep(waitMs);
+    if (isAbandoned()) return false;
+    pacer.nextAllowedAt = Date.now() + pacer.gapMs;
+    return true;
+  });
+  pacer.last = turn;
+  return turn;
+}
+
 export const pacedFetch = async (pacer: RequestPacer, url: string, init?: RequestInit): Promise<Response> => {
-  const waitMs = pacer.nextAllowedAt - Date.now();
-  if (waitMs > 0) await sleep(waitMs);
-  pacer.nextAllowedAt = Date.now() + pacer.gapMs;
+  await takeTurn(pacer);
   return fetch(url, init);
 };
 

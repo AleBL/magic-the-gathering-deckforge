@@ -1,7 +1,9 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../types/Card';
-import { dealOpeningHand, startingLifeTotal } from '../utils/playtestBoard';
+import { DeckFormatType } from '../types/enums';
+import { dealOpeningHand, OPENING_HAND_SIZE, startingLifeTotal } from '../utils/playtestBoard';
+import { mainDeckOf } from '../utils/sampleHand';
 import { usePlaytestBattlefield } from './playtest/usePlaytestBattlefield';
 import { usePlaytestCardMoves } from './playtest/usePlaytestCardMoves';
 import { usePlaytestFaceChoice } from './playtest/usePlaytestFaceChoice';
@@ -18,22 +20,25 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
   const log = usePlaytestLog();
   const { logAction } = log;
   const zones = usePlaytestZones();
-  const life = usePlaytestLife(logAction);
+  const life = usePlaytestLife(log.logLife);
   const turnState = usePlaytestTurn(zones, logAction);
+  const mulligan = usePlaytestMulligan(deckCards, zones, logAction, deckFormat === DeckFormatType.BRAWL ? 1 : 0);
   const history = usePlaytestHistory({
     zones,
     lifeTotal: life.lifeTotal,
     restoreLifeTotal: life.restoreLifeTotal,
     turn: turnState.turn,
     setTurn: turnState.setTurn,
+    mulliganStage: mulligan.stage,
+    restoreMulliganStage: mulligan.restoreStage,
     logAction
   });
-  const mulligan = usePlaytestMulligan(deckCards, zones, logAction);
   const battlefieldActions = usePlaytestBattlefield(zones, logAction);
   const cardMoves = usePlaytestCardMoves(zones, logAction);
   const faceChoice = usePlaytestFaceChoice(zones, logAction);
   const libraryActions = usePlaytestLibrary(zones, logAction);
 
+  const commanderCount = mainDeckOf(deckCards).filter((card) => card.isCommander).length;
   const { resetZones } = zones;
   const { resetLife, logLifeChange } = life;
   const { resetLog } = log;
@@ -42,8 +47,13 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
   const { handleCancelFaceChoice } = faceChoice;
   const { setTurn } = turnState;
 
+  // The effects below also run for the empty table before the first deal, which is no move to undo
+  // and whose life total is no change to log.
+  const [isDealt, setIsDealt] = useState(false);
+
   const startSimulation = useCallback(() => {
     if (deckCards.length === 0) return;
+    setIsDealt(true);
     resetZones(dealOpeningHand(deckCards));
     resetLife(startingLifeTotal(deckFormat));
     resetMulligan();
@@ -74,12 +84,24 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
   }, [isOpen, startSimulation]);
 
   useEffect(() => {
-    logLifeChange();
-  }, [logLifeChange]);
+    if (isDealt) logLifeChange();
+  }, [isDealt, logLifeChange]);
 
   useEffect(() => {
-    captureSnapshot();
-  }, [captureSnapshot]);
+    if (isDealt) captureSnapshot();
+  }, [isDealt, captureSnapshot]);
+
+  // Untouched since the deal: the table asks whether the player keeps the hand. A card played or
+  // drawn answers it.
+  const isHandOffered =
+    zones.command.length === commanderCount &&
+    !mulligan.hasKeptHand &&
+    !mulligan.isMulliganPhase &&
+    turnState.turn === 1 &&
+    zones.battlefield.length === 0 &&
+    zones.graveyard.length === 0 &&
+    zones.hand.length > 0 &&
+    zones.hand.length <= OPENING_HAND_SIZE;
 
   return {
     library: zones.library,
@@ -87,10 +109,14 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
     battlefield: zones.battlefield,
     graveyard: zones.graveyard,
     exile: zones.exile,
+    command: zones.command,
     lifeTotal: life.lifeTotal,
     setLifeTotal: life.setLifeTotal,
     mulligans: mulligan.mulligans,
+    cardsToBottomCount: mulligan.cardsToBottomCount,
+    isNextMulliganFree: mulligan.isNextMulliganFree,
     isMulliganPhase: mulligan.isMulliganPhase,
+    isHandOffered,
     selectedToBottom: mulligan.selectedToBottom,
     turn: turnState.turn,
     gameLog: log.gameLog,
@@ -120,6 +146,7 @@ export function usePlaytestSimulator(deckCards: Card[], deckFormat?: string, isO
     handleDiscardFromHand: cardMoves.handleDiscardFromHand,
     handleSendToLibraryPosition: cardMoves.handleSendToLibraryPosition,
     handleReturnToHand: cardMoves.handleReturnToHand,
+    handleReturnToCommand: cardMoves.handleReturnToCommand,
     handleUntapAll: battlefieldActions.handleUntapAll,
     handleSummonToken: battlefieldActions.handleSummonToken,
     handleNextTurn: turnState.handleNextTurn,

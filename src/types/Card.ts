@@ -5,6 +5,7 @@ export interface CardFace {
   printed_name?: string;
   type_line: string;
   printed_type_line?: string;
+  colors?: string[];
   oracle_text?: string;
   printed_text?: string;
   mana_cost?: string;
@@ -76,11 +77,14 @@ export interface Card {
     pauper: string;
     vintage: string;
     pioneer: string;
+    brawl?: string;
   };
   card_faces?: CardFace[];
   /** Scryfall frame layout. Separates same-side multi-face cards (`split`, `aftermath`, read
    *  sideways) from genuine double-faced ones (`transform`, `modal_dfc`). */
   layout?: string;
+  /** The colors a permanent can tap for. */
+  produced_mana?: string[];
   colors?: string[];
   color_identity?: string[];
   isCommander?: boolean;

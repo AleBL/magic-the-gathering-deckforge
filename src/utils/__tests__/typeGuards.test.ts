@@ -171,7 +171,7 @@ describe('toImportedDeck', () => {
 
   // A format the app does not know would fail every legality check downstream, and it is
   // recoverable — freeform imposes no restrictions.
-  it.each([['pioneer'], [''], [null], [7]])('falls back to freeform for the format %s', (format) => {
+  it.each([['oathbreaker'], [''], [null], [7]])('falls back to freeform for the format %s', (format) => {
     expect(toImportedDeck(aDeck({ format }))?.format).toBe(DeckFormatType.FREEFORM);
   });
 
@@ -190,12 +190,18 @@ describe('toImportedDeck', () => {
       aDeck({
         notes: 'ramp heavy',
         coverCardId: 'cover-1',
+        coverFocus: 40,
         relatedTokens: [{ tokenCard, generatorCardName: 'Dockside', isActive: true }]
       })
     );
 
-    expect(deck).toMatchObject({ notes: 'ramp heavy', coverCardId: 'cover-1' });
+    expect(deck).toMatchObject({ notes: 'ramp heavy', coverCardId: 'cover-1', coverFocus: 40 });
     expect(deck?.relatedTokens).toEqual([{ tokenCard, generatorCardName: 'Dockside', isActive: true }]);
+  });
+
+  it('drops a cover framing outside the picture', () => {
+    expect(toImportedDeck(aDeck({ coverFocus: 400 }))?.coverFocus).toBeUndefined();
+    expect(toImportedDeck(aDeck({ coverFocus: '40' }))?.coverFocus).toBeUndefined();
   });
 
   it('drops malformed related tokens without refusing the deck', () => {

@@ -1,20 +1,25 @@
+import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LuChevronDown, LuGithub } from 'react-icons/lu';
 import {
-  LuChevronDown,
-  LuDownload,
-  LuEarth,
-  LuGithub,
-  LuInfo,
-  LuKeyboard,
-  LuMoon,
-  LuShield,
-  LuSun,
-  LuUser,
-  LuWandSparkles,
-  LuSwords
-} from 'react-icons/lu';
+  DownloadIcon,
+  GlobeIcon,
+  InfoIcon,
+  KeyboardIcon,
+  MoonIcon,
+  ShieldIcon,
+  SunIcon,
+  SwordsIcon,
+  WandIcon
+} from '../icons';
 import { APP_VERSION, APP_NAME } from '../../constants';
 import { ProfileMenuLanguageOption } from './profileMenuLanguages';
+import { BrandMark } from './BrandMark';
+import { useBackupRecord } from '../../store/useBackupRecord';
+import { formatDay } from '../../utils/numberFormat';
+import { applyTextSize, readTextSize, TEXT_SIZES, TextSize } from '../../utils/textSize';
+import { SegmentedControl } from '../ui/SegmentedControl';
+import { DeskColorChoice } from './DeskColorChoice';
 
 interface ProfileMenuMainSectionProps {
   readonly isDarkMode: boolean;
@@ -31,7 +36,19 @@ interface ProfileMenuMainSectionProps {
   readonly onOpenLifeCounter: () => void;
 }
 
-/** The profile menu's landing list: theme/effects toggles and links into the other sections. */
+const TEXT_SIZE_NAMES: Record<TextSize, string> = {
+  sm: 'common.textSizeSmaller',
+  md: 'common.textSizeNormal',
+  lg: 'common.textSizeLarge',
+  xl: 'common.textSizeLarger',
+  '2xl': 'common.textSizeLargest'
+};
+
+/**
+ * The menu's landing page: the app's mark and name at the top, then three named groups —
+ * appearance, your data and the table, about and help — instead of one long list split by
+ * hairlines.
+ */
 export function ProfileMenuMainSection({
   isDarkMode,
   setIsDarkMode,
@@ -47,16 +64,30 @@ export function ProfileMenuMainSection({
   onOpenLifeCounter
 }: ProfileMenuMainSectionProps) {
   const { t } = useTranslation();
+  const themeLabelId = useId();
+  const lastBackup = useBackupRecord((state) => state.last);
+  const [textSize, setTextSize] = useState(readTextSize);
+
+  // Left picks light and right picks dark, focus following the choice, as in any radio group.
+  const moveThemeChoice = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const dark = event.key === 'ArrowRight';
+    setIsDarkMode(dark);
+    const options = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+    options?.[dark ? 1 : 0]?.focus();
+  };
 
   return (
     <>
+      {/* The app has no account, so the menu opens on the app's own mark rather than a person. */}
       <div className="profile-menu-header">
         <div className="flex items-center gap-3">
-          <div className="profile-avatar-lg">
-            <LuUser className="text-sm" />
+          <div className="profile-menu-brand" aria-hidden="true">
+            <BrandMark className="w-7 h-7" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-fg">{APP_NAME}</p>
+            <p className="font-display text-[length:calc(1.0625rem*var(--text-k))] text-fg">{APP_NAME}</p>
             <p className="text-xs text-fg-muted">
               {t('strategy.version')} {APP_VERSION}
             </p>
@@ -64,38 +95,102 @@ export function ProfileMenuMainSection({
         </div>
       </div>
 
-      <div className="profile-menu-divider" />
+      <p className="profile-menu-group font-display">{t('common.menuAppearance')}</p>
 
-      {/* A switch is named for what it turns on and says whether it is on. The visible label
-          used to read "Light mode" while the control announced "Dark mode". */}
-      <div className="profile-menu-row">
-        <div className="flex items-center gap-2 text-fg-secondary">
-          {isDarkMode ? (
-            <LuMoon className="text-accent text-sm" aria-hidden="true" />
-          ) : (
-            <LuSun className="text-warning text-sm" aria-hidden="true" />
-          )}
-          <span className="text-sm font-medium">{t('common.darkMode')}</span>
+      {/* The theme as two small pages, light and dark, so it is seen before it is picked. */}
+      <div className="profile-menu-row profile-menu-row-stacked">
+        <span id={themeLabelId} className="text-sm font-medium text-fg-secondary">
+          {t('common.theme')}
+        </span>
+        <div className="theme-swatches" role="radiogroup" aria-labelledby={themeLabelId}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!isDarkMode}
+            tabIndex={isDarkMode ? -1 : 0}
+            onClick={() => setIsDarkMode(false)}
+            onKeyDown={moveThemeChoice}
+            className="theme-swatch"
+          >
+            <span className="theme-swatch-page theme-swatch-page-light" aria-hidden="true">
+              <svg viewBox="0 0 100 46" preserveAspectRatio="none" className="w-full h-full">
+                <rect x="10" y="11" width="46" height="2" fill="currentColor" />
+                <rect x="10" y="19" width="66" height="2" fill="currentColor" opacity="0.55" />
+                <rect x="10" y="27" width="38" height="2" fill="currentColor" opacity="0.35" />
+                <rect x="10" y="35" width="22" height="2" fill="var(--swatch-rubric)" />
+              </svg>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <SunIcon aria-hidden="true" />
+              {t('common.themeLight')}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={isDarkMode}
+            tabIndex={isDarkMode ? 0 : -1}
+            onClick={() => setIsDarkMode(true)}
+            onKeyDown={moveThemeChoice}
+            className="theme-swatch"
+          >
+            <span className="theme-swatch-page theme-swatch-page-dark" aria-hidden="true">
+              <svg viewBox="0 0 100 46" preserveAspectRatio="none" className="w-full h-full">
+                <rect x="10" y="11" width="46" height="2" fill="currentColor" />
+                <rect x="10" y="19" width="66" height="2" fill="currentColor" opacity="0.55" />
+                <rect x="10" y="27" width="38" height="2" fill="currentColor" opacity="0.35" />
+                <rect x="10" y="35" width="22" height="2" fill="var(--swatch-rubric)" />
+              </svg>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <MoonIcon aria-hidden="true" />
+              {t('common.themeDark')}
+            </span>
+          </button>
         </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={isDarkMode}
-          onClick={() => setIsDarkMode(!isDarkMode)}
-          className={`profile-toggle ${isDarkMode ? 'profile-toggle-on' : 'profile-toggle-off'}`}
-          aria-label={t('common.darkMode')}
-        >
-          <span className={`profile-toggle-thumb ${isDarkMode ? 'translate-x-5' : 'translate-x-0.5'}`} />
-        </button>
+      </div>
+
+      <DeskColorChoice />
+
+      <div className="profile-menu-row profile-menu-row-stacked">
+        <span className="flex justify-between gap-3 text-sm font-medium text-fg-secondary">
+          {t('common.textSize')}
+          <span className="font-normal text-fg-muted">{t(TEXT_SIZE_NAMES[textSize])}</span>
+        </span>
+        <SegmentedControl
+          ariaLabel={t('common.textSize')}
+          value={textSize}
+          onChange={(size) => {
+            setTextSize(size);
+            applyTextSize(size);
+          }}
+          options={TEXT_SIZES.map((size, index) => ({
+            value: size,
+            label: (
+              <span
+                aria-hidden="true"
+                className="font-book leading-none"
+                style={{ fontSize: `${0.875 + index * 0.1875}rem` }}
+              >
+                A
+              </span>
+            ),
+            ariaLabel: t(TEXT_SIZE_NAMES[size]),
+            title: t(TEXT_SIZE_NAMES[size])
+          }))}
+          className="w-full"
+          optionClassName="flex-1"
+        />
       </div>
 
       <div className="profile-menu-row">
         <div className="flex items-center gap-2 text-fg-secondary">
-          <LuWandSparkles
-            className={`text-sm ${effectsEnabled ? 'text-accent' : 'text-fg-muted'}`}
-            aria-hidden="true"
-          />
-          <span className="text-sm font-medium">{t('common.visualEffects')}</span>
+          <WandIcon className="text-sm text-fg-muted shrink-0" aria-hidden="true" />
+          {/* What the switch turns off, said: the name alone did not tell. */}
+          <span className="flex flex-col">
+            <span className="text-sm font-medium">{t('common.visualEffects')}</span>
+            <span className="text-xs text-fg-muted">{t('common.visualEffectsHint')}</span>
+          </span>
         </div>
         <button
           type="button"
@@ -109,9 +204,9 @@ export function ProfileMenuMainSection({
         </button>
       </div>
 
-      <button type="button" className="profile-menu-item" onClick={onOpenLanguage} role="menuitem">
+      <button type="button" className="profile-menu-item" onClick={onOpenLanguage}>
         <div className="flex items-center gap-2">
-          <LuEarth className="text-fg-muted text-sm shrink-0" />
+          <GlobeIcon className="text-fg-muted text-sm shrink-0" />
           <span>{t('common.language')}</span>
         </div>
         <div className="flex items-center gap-1.5">
@@ -122,44 +217,51 @@ export function ProfileMenuMainSection({
       </button>
 
       {canInstall ? (
-        <button type="button" className="profile-menu-item" onClick={onInstall} role="menuitem">
+        <button type="button" className="profile-menu-item" onClick={onInstall}>
           <div className="flex items-center gap-2">
-            <LuDownload className="text-fg-muted text-sm shrink-0" />
+            <DownloadIcon className="text-fg-muted text-sm shrink-0" />
             <span>{t('common.installApp')}</span>
           </div>
         </button>
       ) : null}
 
-      <div className="profile-menu-divider" />
+      <p className="profile-menu-group font-display">{t('common.menuDataTable')}</p>
 
-      <button type="button" className="profile-menu-item" onClick={onOpenBackup} role="menuitem">
+      <button type="button" className="profile-menu-item" onClick={onOpenBackup}>
         <div className="flex items-center gap-2">
-          <LuShield className="text-fg-muted text-sm shrink-0" />
-          <span>{t('backup.title')}</span>
+          <ShieldIcon className="text-fg-muted text-sm shrink-0" />
+          <span className="flex flex-col text-left">
+            <span>{t('backup.title')}</span>
+            <span className="text-xs text-fg-muted">
+              {lastBackup ? t('backup.lastOn', { date: formatDay(lastBackup) }) : t('backup.never')}
+            </span>
+          </span>
         </div>
         <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
       </button>
 
-      <button type="button" className="profile-menu-item" onClick={onOpenAbout} role="menuitem">
+      <button type="button" className="profile-menu-item" onClick={onOpenLifeCounter}>
         <div className="flex items-center gap-2">
-          <LuInfo className="text-fg-muted text-sm shrink-0" />
+          <SwordsIcon className="text-fg-muted text-sm shrink-0" />
+          <span>{t('lifeCounter.title')}</span>
+        </div>
+      </button>
+
+      <p className="profile-menu-group font-display">{t('common.menuAboutHelp')}</p>
+
+      <button type="button" className="profile-menu-item" onClick={onOpenAbout}>
+        <div className="flex items-center gap-2">
+          <InfoIcon className="text-fg-muted text-sm shrink-0" />
           <span>{t('strategy.aboutApp')}</span>
         </div>
         <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
       </button>
 
-      <button type="button" className="profile-menu-item" onClick={onOpenLifeCounter} role="menuitem">
-        <div className="flex items-center gap-2">
-          <LuSwords className="text-fg-muted text-sm shrink-0" />
-          <span>{t('lifeCounter.title')}</span>
-        </div>
-      </button>
-
       {/* Keyboard-shortcuts reference — hidden below sm: no physical
           keyboard on phone-width screens, so the shortcuts are unusable there. */}
-      <button type="button" className="profile-menu-item hidden sm:flex" onClick={onOpenHelp} role="menuitem">
+      <button type="button" className="profile-menu-item hidden sm:flex" onClick={onOpenHelp}>
         <div className="flex items-center gap-2">
-          <LuKeyboard className="text-fg-muted text-sm shrink-0" />
+          <KeyboardIcon className="text-fg-muted text-sm shrink-0" />
           <span>{t('common.help')}</span>
         </div>
         <LuChevronDown className="text-fg-muted text-xs -rotate-90" />
@@ -170,7 +272,6 @@ export function ProfileMenuMainSection({
         target="_blank"
         rel="noopener noreferrer"
         className="profile-menu-item"
-        role="menuitem"
       >
         <div className="flex items-center gap-2">
           <LuGithub className="text-fg-secondary text-sm shrink-0" />

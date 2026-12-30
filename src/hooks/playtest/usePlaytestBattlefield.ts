@@ -1,3 +1,4 @@
+import { localizedCardName } from '../../utils/cardFaces';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
@@ -83,7 +84,7 @@ export function usePlaytestBattlefield(zones: PlaytestZones, logAction: LogActio
   const handleUntapAll = useCallback(() => {
     setBattlefield((previousBattlefield) => {
       if (previousBattlefield.length === 0) return previousBattlefield;
-      logAction(t('playtest.untappedAllLog'));
+      logAction(t('playtest.untappedAllLog'), { kind: 'tap' });
       return previousBattlefield.map((item) => ({ ...item, isTapped: false }));
     });
   }, [setBattlefield, logAction, t]);
@@ -98,7 +99,7 @@ export function usePlaytestBattlefield(zones: PlaytestZones, logAction: LogActio
           isTapped: false
         }
       ]);
-      logAction(t('playtest.createdTokenLog', { name: tokenCard.printed_name || tokenCard.name }));
+      logAction(t('playtest.createdTokenLog', { name: localizedCardName(tokenCard) }));
     },
     [setBattlefield, logAction, t]
   );

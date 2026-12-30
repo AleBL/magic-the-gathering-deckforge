@@ -164,8 +164,21 @@ describe('useCardPrints', () => {
     const { rerender } = renderHook(({ card }: { card: typeof FIRST }) => useCardPrints(card), {
       initialProps: { card: FIRST }
     });
+    await waitFor(() => expect(emitters).toHaveLength(1));
     rerender({ card: SECOND });
 
     await waitFor(() => expect(emitters[0].cancel).toHaveBeenCalled());
+  });
+
+  it('asks nothing for a card that was left before its turn came', async () => {
+    search.mockImplementation(() => emitterOf(() => undefined));
+
+    const { rerender } = renderHook(({ card }: { card: typeof FIRST }) => useCardPrints(card), {
+      initialProps: { card: FIRST }
+    });
+    rerender({ card: SECOND });
+
+    await waitFor(() => expect(search).toHaveBeenCalledTimes(1));
+    expect(search.mock.calls[0][0]).toContain(SECOND.oracle_id);
   });
 });
