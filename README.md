@@ -136,7 +136,8 @@ drives Chrome locally; CI installs Playwright's own chromium.
 
 `test:e2e:electron` is the exception: it runs the built desktop app instead of a browser, so
 it needs `yarn build` first and a display. Without one (Linux with no `DISPLAY` nor
-`WAYLAND_DISPLAY`) the project skips itself, and a skip is not evidence.
+`WAYLAND_DISPLAY`) the project skips itself, and a skip is not evidence. After `yarn pack:app` on
+Linux it also boots the packaged app.
 
 ### Other scripts
 

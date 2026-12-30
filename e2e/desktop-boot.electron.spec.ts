@@ -60,8 +60,9 @@ test.beforeAll(async () => {
       `--user-data-dir=${profile}`,
       // Chromium refuses to start its sandbox as uid 0. Containers and WSL images that run
       // as root would otherwise fail at launch; this concerns the OS sandbox of the test
-      // run, not `webPreferences.sandbox`, which stays on.
-      ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])
+      // run, not `webPreferences.sandbox`, which stays on. GitHub's Ubuntu runners block the
+      // user namespaces it needs, so CI goes without it too.
+      ...(process.getuid?.() === 0 || process.env.CI ? ['--no-sandbox'] : [])
     ],
     cwd: projectRoot
   };
