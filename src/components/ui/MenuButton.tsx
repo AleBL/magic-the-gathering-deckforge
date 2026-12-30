@@ -1,6 +1,8 @@
-import { KeyboardEvent, ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { LuChevronDown } from 'react-icons/lu';
 import { keepOnScreen } from '../../utils/keepOnScreen';
+import { moveMenuFocus } from '../../utils/menuFocus';
+import { useClickOutside } from '../../hooks/useClickOutside';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 export interface MenuButtonItem {
@@ -53,29 +55,14 @@ export function MenuButton({
     triggerRef.current?.focus();
   };
   useEscapeKey(close, open);
+  useClickOutside(() => setOpen(false), open, rootRef);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open) return;
     const menu = menuRef.current;
     menu?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
     if (menu) keepOnScreen(menu);
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [open]);
-
-  const moveFocus = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
-    const enabled = Array.from(
-      menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? []
-    );
-    const current = enabled.indexOf(document.activeElement as HTMLButtonElement);
-    const step = event.key === 'ArrowDown' ? 1 : -1;
-    enabled[(current + step + enabled.length) % enabled.length]?.focus();
-  };
 
   return (
     <div ref={rootRef} className="relative">
@@ -98,7 +85,7 @@ export function MenuButton({
           role="menu"
           aria-label={label}
           tabIndex={-1}
-          onKeyDown={moveFocus}
+          onKeyDown={moveMenuFocus}
           className="app-menu absolute right-0 z-[var(--z-dropdown)] mt-1 min-w-52 rounded-xl border border-line bg-surface-1 p-1 shadow-lg"
         >
           {items.map((item) => (

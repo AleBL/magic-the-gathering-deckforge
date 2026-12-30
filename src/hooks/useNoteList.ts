@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useEscapeKey } from './useEscapeKey';
+import { useClickOutside } from './useClickOutside';
 
 /**
  * Whether a deck note shows its list. In the cover's header the list floats over the page, so a
@@ -15,16 +16,9 @@ export function useNoteList<T extends HTMLElement>() {
     setIsOpen(!isOpen);
   };
 
-  useEffect(() => {
-    if (!isOpen || !isFloating) return undefined;
-    const close = (event: PointerEvent) => {
-      if (!noteRef.current?.contains(event.target as Node)) setIsOpen(false);
-    };
-    document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
-  }, [isOpen, isFloating]);
-
-  useEscapeKey(() => setIsOpen(false), isOpen && isFloating);
+  const close = () => setIsOpen(false);
+  useEscapeKey(close, isOpen && isFloating);
+  useClickOutside(close, isOpen && isFloating, noteRef);
 
   // Afloat it scrolls on its own, so the keyboard has to be able to stop on it.
   return { noteRef, isOpen, toggle, listTabIndex: isFloating ? 0 : undefined };

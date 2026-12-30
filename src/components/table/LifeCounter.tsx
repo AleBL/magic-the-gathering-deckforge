@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { LuChevronRight, LuMinus, LuPlus, LuX } from 'react-icons/lu';
+import { LuChevronRight, LuMinus, LuPlus } from 'react-icons/lu';
 import { D20Icon, PencilIcon, RestartIcon } from '../icons';
 import { RollingDie } from '../icons/RollingDie';
 import { db } from '../../db/database';
@@ -31,6 +31,7 @@ import {
   TablePlayer,
   withLifeHistory
 } from '../../utils/lifeCounter';
+import { CloseButton } from '../ui/Dialog';
 
 interface LifeCounterProps {
   onClose: () => void;
@@ -422,9 +423,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
           </h2>
           {/* On a phone the close sits beside the title; from sm up it ends the controls row. */}
           <div className="sm:hidden">
-            <button type="button" className="close-button" onClick={onClose} aria-label={t('common.close')}>
-              <LuX aria-hidden="true" />
-            </button>
+            <CloseButton onClick={onClose} />
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -463,9 +462,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
             {starter ? t('lifeCounter.starterIs', { name: starter.name }) : ''}
           </span>
           <div className="hidden sm:block">
-            <button type="button" className="close-button" onClick={onClose} aria-label={t('common.close')}>
-              <LuX aria-hidden="true" />
-            </button>
+            <CloseButton onClick={onClose} />
           </div>
         </div>
       </div>

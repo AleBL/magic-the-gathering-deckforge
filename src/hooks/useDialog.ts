@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react';
-
-export type SupportedDialogVariant = 'danger' | 'warning' | 'info' | 'success';
+import type { AlertVariant } from '../types/enums';
 
 export interface DialogState {
   isOpen: boolean;
@@ -8,7 +7,7 @@ export interface DialogState {
   title: string;
   message: string;
   onConfirm: () => void;
-  variant: SupportedDialogVariant;
+  variant: AlertVariant;
   /** The confirm button's verb ("Delete 15 cards"); a bare "Confirm" says nothing about what happens. */
   confirmLabel?: string;
 }
@@ -30,7 +29,7 @@ export default function useDialog() {
   }, []);
 
   const showAlert = useCallback(
-    (title: string, message: string, variant: SupportedDialogVariant = 'info') => {
+    (title: string, message: string, variant: AlertVariant = 'info') => {
       setDialogState({
         isOpen: true,
         type: 'alert',
@@ -48,7 +47,7 @@ export default function useDialog() {
       title: string,
       message: string,
       onConfirmAction: () => void,
-      variant: SupportedDialogVariant = 'warning',
+      variant: AlertVariant = 'warning',
       confirmLabel?: string
     ) => {
       setDialogState({
