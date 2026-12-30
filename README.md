@@ -109,6 +109,10 @@ publishes. Every one of them runs `yarn clean` first, so a desktop package and a
 coexist there, and building one discards the other's output rather than half-overwriting it.
 See [Electron Builder CLI docs](https://www.electron.build/cli.html) for additional options.
 
+Add packages with `yarn add -D`. Vite already bundles everything the interface imports, and Electron
+Builder copies whatever is in `dependencies` into the installer a second time: that list is only for
+a package the main process (`electron/`) loads at run time, and today there is none.
+
 The script is `pack:app`, not `pack`, because `yarn pack` is Yarn's own tarball command: it shadows
 any script of that name and would silently produce a source tarball instead of the app.
 
@@ -132,7 +136,8 @@ drives Chrome locally; CI installs Playwright's own chromium.
 
 `test:e2e:electron` is the exception: it runs the built desktop app instead of a browser, so
 it needs `yarn build` first and a display. Without one (Linux with no `DISPLAY` nor
-`WAYLAND_DISPLAY`) the project skips itself, and a skip is not evidence.
+`WAYLAND_DISPLAY`) the project skips itself, and a skip is not evidence. After `yarn pack:app` on
+Linux it also boots the packaged app.
 
 ### Other scripts
 

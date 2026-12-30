@@ -53,27 +53,15 @@
     "seed:profile": "node scripts/seed-profile.mjs",
     "collection:csv": "node scripts/generate-collection-csv.mjs"
   },
-  "dependencies": {
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@fontsource-variable/alegreya": "^5.3.0",
     "@fontsource-variable/cinzel": "^5.3.0",
     "@fontsource/alegreya-sans": "^5.3.0",
     "@fontsource/cinzel-decorative": "^5.3.0",
-    "@tanstack/react-virtual": "^3.14.10",
-    "dexie": "^4.4.5",
-    "dexie-react-hooks": "^4.4.0",
-    "i18next": "^26.4.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-i18next": "^17.0.12",
-    "react-icons": "^5.7.0",
-    "recharts": "^3.10.1",
-    "scryfall-sdk": "^5.0.3",
-    "zustand": "^5.0.15"
-  },
-  "devDependencies": {
-    "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.62.1",
     "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/react-virtual": "^3.14.10",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.2",
@@ -83,7 +71,9 @@
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.1.0",
     "@vitest/coverage-v8": "^4.1.11",
-    "electron": "^43.10.1",
+    "dexie": "^4.4.5",
+    "dexie-react-hooks": "^4.4.0",
+    "electron": "^45.8.3",
     "electron-builder": "^26.15.3",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
@@ -92,10 +82,17 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.11.0",
+    "i18next": "^26.4.0",
     "jsdom": "^30.0.1",
     "knip": "^6.32.2",
     "prettier": "^3.9.6",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-i18next": "^17.0.12",
+    "react-icons": "^5.7.0",
+    "recharts": "^3.10.1",
     "rimraf": "^6.1.3",
+    "scryfall-sdk": "^5.0.3",
     "tailwindcss": "^4.3.3",
     "taze": "^21.1.0",
     "typescript": "^5.9.3",
@@ -104,7 +101,8 @@
     "vite-plugin-electron": "^1.1.1",
     "vite-plugin-electron-renderer": "^1.0.0",
     "vite-plugin-pwa": "^1.3.0",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "zustand": "^5.0.15"
   },
   "taze": {
     "packageMode": {
@@ -117,6 +115,22 @@
     "appId": "com.alessandro.mtgdeckforge",
     "productName": "MTG Deck Forge",
     "asar": true,
+    "electronLanguages": [
+      "en",
+      "es",
+      "pt"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "resetAdHocDarwinSignature": true
+    },
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
     "directories": {
       "output": "dist",
       "buildResources": "resources"
@@ -145,10 +159,9 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": "always",
+      "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "MTG Deck Forge",
-      "license": "LICENSE.md",
       "runAfterFinish": true
     },
     "mac": {
