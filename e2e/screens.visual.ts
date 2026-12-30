@@ -73,13 +73,11 @@ async function capture(page: Page, mode: string, name: string) {
 
 async function restoreSeed(page: Page) {
   await page.getByRole('button', { name: 'Profile & settings' }).click();
-  await page.getByRole('menuitem', { name: 'Backup' }).click();
-  await page.getByRole('menu').locator('input[type="file"]').setInputFiles(SEED);
+  await page.getByRole('button', { name: /^Backup/ }).click();
+  await page.getByRole('dialog', { name: 'Settings' }).locator('input[type="file"]').setInputFiles(SEED);
   await page.getByRole('button', { name: 'Replace everything' }).click();
   await page.getByRole('button', { name: 'Yes, delete and replace' }).click();
   await page.getByText(/Restored \d+ decks/).waitFor();
-  await page.keyboard.press('Escape');
-  await page.reload();
 }
 
 /** On a phone the tabs live behind the page menu, on desktop in the header. */
@@ -215,7 +213,7 @@ test.describe('visual baseline', () => {
 
       await step(page, 'life counter', async () => {
         await page.getByRole('button', { name: 'Profile & settings' }).click();
-        await page.getByRole('menuitem', { name: 'Life counter' }).click();
+        await page.getByRole('button', { name: 'Life counter' }).click();
         await capture(page, mode.name, '13-life-counter');
         await page.keyboard.press('Escape');
       });
