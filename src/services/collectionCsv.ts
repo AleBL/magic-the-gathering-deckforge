@@ -2,7 +2,16 @@ import { Card } from '../types/Card';
 import { CollectionEntry } from '../types/Collection';
 import { ScryfallCollectionResponse } from '../types/Scryfall';
 import { SCRYFALL_API } from '../constants/urls';
-import { pacedFetch, searchLine, sleep } from './scryfallPacing';
+import { chunksOf } from '../utils/chunksOf';
+import {
+  COLLECTION_BATCH_SIZE,
+  CollectionIdentifier,
+  collectionRequest,
+  pacedFetch,
+  scryfallError,
+  searchLine,
+  sleep
+} from './scryfallPacing';
 
 export interface CollectionCsvRow {
   name: string;
@@ -138,7 +147,6 @@ export function parseCollectionCsv(text: string): CollectionCsvRow[] {
   return rows;
 }
 
-const CHUNK_SIZE = 75;
 const RETRY_BASE_MS = 1000;
 const MAX_ATTEMPTS = 3;
 
@@ -147,21 +155,14 @@ interface ChunkError extends Error {
   retryAfterMs?: number;
 }
 
-const fetchChunk = async (identifiers: Array<Record<string, string>>): Promise<ScryfallCollectionResponse> => {
-  const response = await pacedFetch(searchLine, SCRYFALL_API.cardsCollection, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ identifiers })
-  });
+const fetchChunk = async (identifiers: CollectionIdentifier[]): Promise<ScryfallCollectionResponse> => {
+  const response = await pacedFetch(searchLine, SCRYFALL_API.cardsCollection, collectionRequest(identifiers));
   if (!response.ok) {
-    if (response.status === 503 || response.status === 504) throw new Error('ScryfallOffline');
-    if (response.status === 429) {
-      const error: ChunkError = new Error('ScryfallRateLimited');
-      const header = Number(response.headers?.get?.('Retry-After'));
-      if (Number.isFinite(header) && header > 0) error.retryAfterMs = header * 1000;
-      throw error;
-    }
-    throw new Error('Scryfall API error');
+    const error: ChunkError = scryfallError(response.status);
+    const retryAfter = Number(response.headers?.get?.('Retry-After'));
+    if (response.status === 429 && Number.isFinite(retryAfter) && retryAfter > 0)
+      error.retryAfterMs = retryAfter * 1000;
+    throw error;
   }
   return (await response.json()) as ScryfallCollectionResponse;
 };
@@ -202,7 +203,7 @@ const classifyFailure = (error: unknown): 'offline' | 'rateLimited' | 'error' =>
  * answer about the identifiers and retrying it just doubles the load.
  */
 const fetchChunkWithRetry = async (
-  identifiers: Array<Record<string, string>>,
+  identifiers: CollectionIdentifier[],
   maxAttempts: number,
   retryBaseMs: number
 ): Promise<ScryfallCollectionResponse> => {
@@ -230,7 +231,7 @@ const isAlreadyOwned = (row: CollectionCsvRow, known: KnownPrintings): boolean =
   return false;
 };
 
-const buildIdentifier = (row: CollectionCsvRow): Record<string, string> => {
+const buildIdentifier = (row: CollectionCsvRow): CollectionIdentifier => {
   if (row.scryfallId) return { id: row.scryfallId };
   if (row.set && row.collectorNumber) return { set: row.set.toLowerCase(), collector_number: row.collectorNumber };
   if (row.set) return { name: row.name, set: row.set.toLowerCase() };
@@ -265,8 +266,7 @@ export async function resolveCollectionCsvRows(
   let done = skipped;
   onProgress?.({ done, total: rows.length });
 
-  for (let start = 0; start < pending.length; start += CHUNK_SIZE) {
-    const chunk = pending.slice(start, start + CHUNK_SIZE);
+  for (const chunk of chunksOf(pending, COLLECTION_BATCH_SIZE)) {
     try {
       const json = await fetchChunkWithRetry(chunk.map(buildIdentifier), maxAttempts, retryBaseMs);
       if (Array.isArray(json.data)) resolved.push(...json.data);
@@ -275,7 +275,7 @@ export async function resolveCollectionCsvRows(
       // attempts turns one failure into hundreds of requests, and the user waits for all of
       // them to fail. What resolved so far is kept and reported.
       failure = classifyFailure(error);
-      unreached = pending.length - start;
+      unreached = rows.length - done;
       break;
     }
 

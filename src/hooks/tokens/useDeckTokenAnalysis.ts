@@ -1,4 +1,5 @@
 import { localizedCardName } from '../../utils/cardFaces';
+import { chunksOf } from '../../utils/chunksOf';
 import { logger } from '../../utils/logger';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,30 +10,30 @@ import { translateCards } from '../../utils/translationHelper';
 import { dispatchToast } from '../../utils/toastHelper';
 import { findTokenGenerators, isTokenPart, withImageFallback, withoutKnownTokens } from '../../utils/tokenCards';
 import { isBrowserOffline } from '../../utils/scryfallSearch';
-import { RequestPacer, createPacer, fetchWithRateLimitRetry } from '../../services/scryfallPacing';
+import {
+  COLLECTION_BATCH_SIZE,
+  CollectionIdentifier,
+  RequestPacer,
+  collectionRequest,
+  createPacer,
+  fetchWithRateLimitRetry
+} from '../../services/scryfallPacing';
 import { SCRYFALL_API } from '../../constants/urls';
-
-const COLLECTION_BATCH_SIZE = 75;
 
 /** Token printing id to the name of the deck card that makes it. */
 type GeneratorByPartId = Map<string, string>;
 
 /** One paced POST per 75 identifiers, the collection endpoint's limit. */
 async function postCollection(
-  identifiers: Array<Record<string, string>>,
+  identifiers: CollectionIdentifier[],
   pacer: RequestPacer
 ): Promise<{ data: unknown[]; failed: boolean }> {
   const collected: unknown[] = [];
   let failed = false;
 
-  for (let start = 0; start < identifiers.length; start += COLLECTION_BATCH_SIZE) {
-    const batch = identifiers.slice(start, start + COLLECTION_BATCH_SIZE);
+  for (const batch of chunksOf(identifiers, COLLECTION_BATCH_SIZE)) {
     try {
-      const response = await fetchWithRateLimitRetry(pacer, SCRYFALL_API.cardsCollection, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifiers: batch })
-      });
+      const response = await fetchWithRateLimitRetry(pacer, SCRYFALL_API.cardsCollection, collectionRequest(batch));
 
       // Identifiers Scryfall cannot resolve come back under `not_found`, which is an
       // answer and not a failure. Any bad status is Scryfall not answering at all.

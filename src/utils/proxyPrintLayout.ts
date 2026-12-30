@@ -1,6 +1,6 @@
 import { Card } from '../types/Card';
 import { PrintZoneFilter } from '../types/enums';
-import { getCardImageUrl } from './deckGrouping';
+import { getCardImageUrl } from './cardImage';
 
 export type SpacingOption = 'none' | 'small' | 'large';
 export type CuttingGuide = 'none' | 'solid' | 'dotted';
@@ -119,14 +119,6 @@ export function cardFacesToPrint(cards: Card[]): PrintableFace[] {
     }
   });
   return faces;
-}
-
-export function chunkFaces(faces: PrintableFace[], perPage: number): PrintableFace[][] {
-  const pages: PrintableFace[][] = [];
-  for (let index = 0; index < faces.length; index += perPage) {
-    pages.push(faces.slice(index, index + perPage));
-  }
-  return pages;
 }
 
 export interface PrintableZones {

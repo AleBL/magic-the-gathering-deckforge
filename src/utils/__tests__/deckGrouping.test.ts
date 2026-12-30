@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupCards, groupCardsByUnique, translateGroupTitle, sortCards, getCardImageUrl } from '../deckGrouping';
+import { groupCards, groupCardsByUnique, translateGroupTitle, sortCards } from '../deckGrouping';
 import { GroupCriteria, SortCriteria } from '../../types/enums';
 import { makeCard } from '../../test/factories';
 import { Card } from '../../types/Card';
@@ -183,55 +183,6 @@ describe('groupCardsByUnique', () => {
 
   it('returns an empty list for an empty deck', () => {
     expect(groupCardsByUnique([])).toEqual([]);
-  });
-});
-
-describe('getCardImageUrl', () => {
-  it('prefers an explicitly selected print image', () => {
-    const card = makeCard({
-      selectedPrintImageUri: 'https://example.test/selected.png',
-      image_uris: { small: '', normal: 'https://example.test/normal.png', large: '', png: '' }
-    });
-    expect(getCardImageUrl(card)).toBe('https://example.test/selected.png');
-  });
-
-  it('falls back to the normal image when no gatherer image exists', () => {
-    const card = makeCard({
-      image_uris: { small: '', normal: 'https://example.test/normal.png', large: '', png: '' }
-    });
-    expect(getCardImageUrl(card)).toBe('https://example.test/normal.png');
-  });
-
-  it("uses the English scan when a localized printing only has Scryfall's stand-in image", () => {
-    const card = makeCard({
-      lang: 'pt',
-      set: 'm10',
-      collector_number: '125',
-      image_status: 'placeholder',
-      image_uris: { small: '', normal: 'https://example.test/stand-in.png', large: '', png: '' }
-    });
-    expect(getCardImageUrl(card)).toBe('https://api.scryfall.com/cards/m10/125/en?format=image&version=normal');
-  });
-
-  it('keeps a localized scan Scryfall does have', () => {
-    const card = makeCard({
-      lang: 'pt',
-      set: 'm10',
-      collector_number: '125',
-      image_status: 'highres_scan',
-      image_uris: { small: '', normal: 'https://example.test/pt.png', large: '', png: '' }
-    });
-    expect(getCardImageUrl(card)).toBe('https://example.test/pt.png');
-  });
-
-  it('builds a Scryfall named endpoint for basic lands with no image', () => {
-    const card = makeCard({ name: 'Forest', image_uris: undefined, card_faces: undefined });
-    expect(getCardImageUrl(card)).toBe('https://api.scryfall.com/cards/named?exact=forest&format=image');
-  });
-
-  it('returns an empty string when no image and not a basic land', () => {
-    const card = makeCard({ name: 'Nonbasic Thing', image_uris: undefined, card_faces: undefined });
-    expect(getCardImageUrl(card)).toBe('');
   });
 });
 

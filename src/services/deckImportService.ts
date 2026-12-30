@@ -3,10 +3,21 @@ import { Deck, DeckFormat } from '../types/Deck';
 import { DeckFormatType, DeckZone } from '../types/enums';
 import { ScryfallNotFoundIdentifier } from '../types/Scryfall';
 import { localizePrintings, translateCards } from '../utils/translationHelper';
+import { chunksOf } from '../utils/chunksOf';
 import { newId } from '../utils/id';
 import { newDeckEntryId } from '../utils/deckEntry';
 import { readField, toCardList, toImportedDeck, toNotFoundIdentifiers } from '../utils/typeGuards';
-import { PacingOptions, RequestPacer, createPacer, fetchWithRateLimitRetry, pacedFetch } from './scryfallPacing';
+import {
+  COLLECTION_BATCH_SIZE,
+  CollectionIdentifier,
+  PacingOptions,
+  RequestPacer,
+  collectionRequest,
+  createPacer,
+  fetchWithRateLimitRetry,
+  pacedFetch,
+  scryfallError
+} from './scryfallPacing';
 import { SCRYFALL_API, scryfallSearchUrl } from '../constants/urls';
 import { plainText } from '../utils/plainText';
 
@@ -16,17 +27,6 @@ export { retryDelayFor } from './scryfallPacing';
 
 /** Pacing knobs. Tests set them to zero; nothing in the app overrides them. */
 export type ImportPacingOptions = PacingOptions;
-
-/** POSTs to Scryfall's collection endpoint, retrying lightly on 429 (rate limit) before giving up. */
-const fetchCollectionWithRetry = async (
-  identifiers: Array<{ name?: string; set?: string; collector_number?: string }>,
-  pacer: RequestPacer
-): Promise<Response> =>
-  fetchWithRateLimitRetry(pacer, SCRYFALL_API.cardsCollection, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ identifiers })
-  });
 
 /**
  * Reads an exported `.json` deck file. Accepts both shapes the app writes: a single deck,
@@ -219,6 +219,53 @@ const resolveLocalizedName = async (name: string, lang: string, pacer: RequestPa
   return null;
 };
 
+const printingKey = (set: string, collectorNumber: string) => `${set}|${collectorNumber}`.toLowerCase();
+
+const frontFaceOf = (name: string) => name.split(/\s+\/?\/?\s+/)[0].trim();
+
+const toIdentifier = ({ name, set, collector_number }: ParseResult): CollectionIdentifier => {
+  if (set && collector_number) return { set, collector_number };
+  return set ? { name, set } : { name };
+};
+
+/**
+ * The cards to ask for again by name alone: a printing the list asks for by set and collector
+ * number may simply not exist, while the card does.
+ */
+const namesToRetry = (notFound: ScryfallNotFoundIdentifier[], asked: ParseResult[]): string[] => {
+  const names = notFound.map(({ name, set, collector_number }) => {
+    const item =
+      set && collector_number
+        ? asked.find((entry) => entry.set === set && entry.collector_number === collector_number)
+        : undefined;
+    // A double-faced card resolves by its front face far more often than by "Front // Back".
+    return frontFaceOf(item?.name || name || '')
+      .replace(/\s*[([].*$/, '')
+      .trim();
+  });
+  return [...new Set(names.filter(Boolean))];
+};
+
+/** Finds the card a line of the list asks for, by its printing or else by its name. */
+const cardFinder = (originals: Card[], translated: Card[]) => {
+  const byPrinting = new Map<string, Card>();
+  const byName = new Map<string, Card>();
+
+  originals.forEach(({ name, printed_name, set, collector_number }, index) => {
+    const card = translated[index] || originals[index];
+    if (set && collector_number) byPrinting.set(printingKey(set, collector_number), card);
+    // Lists write a double-faced card as "Front // Back", as "Front / Back" or by its front alone.
+    [name, name?.split('//')[0].trim(), name?.replace('//', '/'), printed_name].forEach((spelling) => {
+      if (spelling) byName.set(spelling.toLowerCase(), card);
+    });
+  });
+
+  return ({ name, set, collector_number }: ParseResult): Card | undefined =>
+    (set && collector_number ? byPrinting.get(printingKey(set, collector_number)) : undefined) ??
+    byName.get(name.toLowerCase()) ??
+    (name.includes('/') ? byName.get(frontFaceOf(name.toLowerCase())) : undefined);
+};
+
 export const fetchCardsFromParsedList = async (
   parsed: ParseResult[],
   currentLang: string = 'en',
@@ -227,202 +274,87 @@ export const fetchCardsFromParsedList = async (
   pacing?: ImportPacingOptions
 ): Promise<{ cards: Card[]; missing: string[] }> => {
   const pacer = createPacer(pacing);
+  const askFor = (identifiers: CollectionIdentifier[]) =>
+    fetchWithRateLimitRetry(pacer, SCRYFALL_API.cardsCollection, collectionRequest(identifiers));
+
   const uniqueParsed = Array.from(
     new Map(parsed.map((p) => [`${p.name}|${p.set || ''}|${p.collector_number || ''}`, p])).values()
   );
+  const total = uniqueParsed.length;
+  const report = (current: number, messageKey: string, params?: Record<string, unknown>) =>
+    onProgress?.({ isImporting: true, current, total, message: t?.(messageKey, params) ?? '' });
 
-  const allResolvedCards: Card[] = [];
-  const initialNotFound: ScryfallNotFoundIdentifier[] = [];
-  const CHUNK_SIZE = 75;
+  const resolvedCards: Card[] = [];
+  const notFound: ScryfallNotFoundIdentifier[] = [];
 
-  for (let chunkStartIndex = 0; chunkStartIndex < uniqueParsed.length; chunkStartIndex += CHUNK_SIZE) {
-    const chunk = uniqueParsed.slice(chunkStartIndex, chunkStartIndex + CHUNK_SIZE);
+  for (const [index, batch] of chunksOf(uniqueParsed, COLLECTION_BATCH_SIZE).entries()) {
+    const current = index * COLLECTION_BATCH_SIZE;
+    report(current, 'deck.importingCardsProgress', { current, total });
 
-    if (onProgress) {
-      onProgress({
-        isImporting: true,
-        current: chunkStartIndex,
-        total: uniqueParsed.length,
-        message: t ? t('deck.importingCardsProgress', { current: chunkStartIndex, total: uniqueParsed.length }) : ''
-      });
-    }
-
-    const identifiers = chunk.map((item) => {
-      if (item.set && item.collector_number) {
-        return { set: item.set, collector_number: item.collector_number };
-      }
-      if (item.set) {
-        return { name: item.name, set: item.set };
-      }
-      return { name: item.name };
-    });
-
-    const response = await fetchCollectionWithRetry(identifiers, pacer);
-
-    if (!response.ok) {
-      if (response.status === 503 || response.status === 504) {
-        throw new Error('ScryfallOffline');
-      }
-      if (response.status === 429) {
-        throw new Error('ScryfallRateLimited');
-      }
-      throw new Error('Scryfall API error');
-    }
+    const response = await askFor(batch.map(toIdentifier));
+    if (!response.ok) throw scryfallError(response.status);
 
     const json: unknown = await response.json();
-    allResolvedCards.push(...toCardList(readField(json, 'data')));
-    initialNotFound.push(...toNotFoundIdentifiers(readField(json, 'not_found')));
+    resolvedCards.push(...toCardList(readField(json, 'data')));
+    notFound.push(...toNotFoundIdentifiers(readField(json, 'not_found')));
   }
 
-  // Second pass on name alone: a printing this profile asked for by set and collector number
-  // may simply not exist, while the card does.
-  if (initialNotFound.length > 0) {
-    if (onProgress) {
-      onProgress({
-        isImporting: true,
-        current: uniqueParsed.length,
-        total: uniqueParsed.length,
-        message: t ? t('deck.importingAlternativesProgress', { count: initialNotFound.length }) : ''
-      });
-    }
-
-    const retryIdentifiers = initialNotFound
-      .map((nf: ScryfallNotFoundIdentifier) => {
-        let originalName = '';
-        if (nf.set && nf.collector_number) {
-          const found = uniqueParsed.find((p) => p.set == nf.set && p.collector_number == nf.collector_number);
-          if (found) originalName = found.name;
-        }
-        if (!originalName && nf.set && nf.name) {
-          const found = uniqueParsed.find((p) => p.set == nf.set && p.name == nf.name);
-          if (found) originalName = found.name;
-        }
-        if (!originalName && nf.name) {
-          originalName = nf.name;
-        }
-
-        if (!originalName) return null;
-
-        // A double-faced card resolves by its front face far more often than by "Front // Back".
-        let frontFace = originalName.split(/\s+\/?\/?\s+/)[0].trim();
-
-        frontFace = frontFace.replace(/\s*[([].*$/, '').trim();
-
-        return { name: frontFace };
-      })
-      .filter(Boolean) as { name: string }[];
-
-    const uniqueRetries = Array.from(new Map(retryIdentifiers.map((r) => [r.name, r])).values());
-
-    for (let chunkStartIndex = 0; chunkStartIndex < uniqueRetries.length; chunkStartIndex += CHUNK_SIZE) {
-      const chunk = uniqueRetries.slice(chunkStartIndex, chunkStartIndex + CHUNK_SIZE);
-
-      const response = await fetchCollectionWithRetry(chunk, pacer);
-
-      if (response.ok) {
-        allResolvedCards.push(...toCardList(readField(await response.json(), 'data')));
-      }
+  if (notFound.length > 0) {
+    report(total, 'deck.importingAlternativesProgress', { count: notFound.length });
+    for (const batch of chunksOf(namesToRetry(notFound, uniqueParsed), COLLECTION_BATCH_SIZE)) {
+      const response = await askFor(batch.map((name) => ({ name })));
+      if (response.ok) resolvedCards.push(...toCardList(readField(await response.json(), 'data')));
     }
   }
 
   // Whatever /cards/collection still could not resolve is usually a localized name.
   const resolvedNames = new Set<string>();
-  for (const card of allResolvedCards) {
+  for (const card of resolvedCards) {
     // The front face too: most lists name a double-faced card by it alone.
     if (card.name) resolvedNames.add(card.name.toLowerCase()).add(card.name.split(' // ')[0].toLowerCase());
     if (card.printed_name) resolvedNames.add(card.printed_name.toLowerCase());
   }
-
   const unresolved = uniqueParsed.filter((item) => !resolvedNames.has(item.name.toLowerCase()));
-  if (unresolved.length > 0) {
-    const lang = (currentLang || 'en').split('-')[0].toLowerCase();
-    for (const item of unresolved.slice(0, LOCALIZED_LOOKUP_LIMIT)) {
-      const localized = await resolveLocalizedName(item.name, lang, pacer);
-      if (localized) allResolvedCards.push(localized);
-    }
+  const lang = (currentLang || 'en').split('-')[0].toLowerCase();
+  for (const item of unresolved.slice(0, LOCALIZED_LOOKUP_LIMIT)) {
+    const localized = await resolveLocalizedName(item.name, lang, pacer);
+    if (localized) resolvedCards.push(localized);
   }
 
-  if (allResolvedCards.length === 0) {
-    throw new Error('No cards found');
-  }
+  if (resolvedCards.length === 0) throw new Error('No cards found');
 
-  let translatedCardsList = allResolvedCards;
+  let translatedCards = resolvedCards;
   if (currentLang !== 'en') {
-    if (onProgress) {
-      onProgress({
-        isImporting: true,
-        current: uniqueParsed.length,
-        total: uniqueParsed.length,
-        message: t ? t('deck.translatingCards') : 'Traduzindo cartas...'
-      });
-    }
+    report(total, 'deck.translatingCards');
     const asked = new Set(parsed.map((item) => `${item.set}|${item.collector_number}`.toLowerCase()));
     const isAskedPrinting = (card: Card) => asked.has(`${card.set}|${card.collector_number}`.toLowerCase());
-    translatedCardsList = await localizePrintings(
-      allResolvedCards,
-      await translateCards(allResolvedCards, currentLang),
+    translatedCards = await localizePrintings(
+      resolvedCards,
+      await translateCards(resolvedCards, currentLang),
       isAskedPrinting,
       currentLang
     );
   }
 
-  const exactLookup = new Map<string, Card>();
-  const nameLookup = new Map<string, Card>();
-
-  allResolvedCards.forEach((originalCard, index) => {
-    const translatedCard = translatedCardsList[index] || originalCard;
-    if (originalCard.set && originalCard.collector_number) {
-      exactLookup.set(
-        `${originalCard.set.toLowerCase()}|${originalCard.collector_number.toLowerCase()}`,
-        translatedCard
-      );
-    }
-    if (originalCard.name) {
-      nameLookup.set(originalCard.name.toLowerCase(), translatedCard);
-      const namePart = originalCard.name.split('//')[0].trim().toLowerCase();
-      nameLookup.set(namePart, translatedCard);
-      // Some exports write a double-faced card as "Front / Back" instead of "Front // Back".
-      if (originalCard.name.includes('//')) {
-        const singleSlashName = originalCard.name.replace('//', '/').toLowerCase();
-        nameLookup.set(singleSlashName, translatedCard);
-      }
-    }
-    if (originalCard.printed_name) nameLookup.set(originalCard.printed_name.toLowerCase(), translatedCard);
-  });
-
-  const finalCards: Card[] = [];
-  const missingNames: string[] = [];
+  const findCard = cardFinder(resolvedCards, translatedCards);
+  const cards: Card[] = [];
+  const missing = new Set<string>();
 
   parsed.forEach((item) => {
-    const normalizedName = item.name.toLowerCase();
-    let foundCard: Card | undefined;
-
-    if (item.set && item.collector_number) {
-      foundCard = exactLookup.get(`${item.set.toLowerCase()}|${item.collector_number.toLowerCase()}`);
+    const card = findCard(item);
+    if (!card) {
+      missing.add(item.name);
+      return;
     }
-
-    if (!foundCard) {
-      foundCard = nameLookup.get(normalizedName);
-    }
-
-    if (!foundCard && normalizedName.includes('/')) {
-      const frontFace = normalizedName.split(/\s+\/?\/?\s+/)[0].trim();
-      foundCard = nameLookup.get(frontFace);
-    }
-
-    if (foundCard) {
-      for (let copyIndex = 0; copyIndex < item.quantity; copyIndex++) {
-        // Each copy is its own deck entry with its own `instanceId`. `id` stays the printing's:
-        // a suffixed id made the list show an imported playset as four rows of one.
-        const copy: Card = { ...foundCard, instanceId: newDeckEntryId() };
-        if (item.zone) copy.zone = item.zone;
-        if (item.isCommander) copy.isCommander = true;
-        finalCards.push(copy);
-      }
-    } else {
-      missingNames.push(item.name);
+    for (let copyIndex = 0; copyIndex < item.quantity; copyIndex++) {
+      // Each copy is its own deck entry with its own `instanceId`. `id` stays the printing's:
+      // a suffixed id made the list show an imported playset as four rows of one.
+      const copy: Card = { ...card, instanceId: newDeckEntryId() };
+      if (item.zone) copy.zone = item.zone;
+      if (item.isCommander) copy.isCommander = true;
+      cards.push(copy);
     }
   });
 
-  return { cards: finalCards, missing: Array.from(new Set(missingNames)) };
+  return { cards, missing: [...missing] };
 };

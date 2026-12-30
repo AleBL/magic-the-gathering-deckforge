@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Card } from '../types/Card';
 import { DeckRelatedToken } from '../types/Deck';
 import { DeckZone, PrintZoneFilter } from '../types/enums';
+import { chunksOf } from '../utils/chunksOf';
 import {
   borderStyleFor,
   cardFacesToPrint,
-  chunkFaces,
   CuttingGuide,
   OrientationOption,
   PAPER_DIMENSIONS_MM,
@@ -83,7 +83,7 @@ export function useProxyPrint({ cards, deckRelatedTokens, defaultZone }: UseProx
 
   const borderStyle = useMemo(() => borderStyleFor(cuttingGuide), [cuttingGuide]);
   const facesToPrint = useMemo(() => cardFacesToPrint(filteredCards), [filteredCards]);
-  const chunkedCards = useMemo(() => chunkFaces(facesToPrint, cardsPerPage), [facesToPrint, cardsPerPage]);
+  const chunkedCards = useMemo(() => chunksOf(facesToPrint, cardsPerPage), [facesToPrint, cardsPerPage]);
   const estimatedPages = useMemo(
     () => Math.ceil(facesToPrint.length / cardsPerPage),
     [facesToPrint.length, cardsPerPage]
