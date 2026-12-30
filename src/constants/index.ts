@@ -5,6 +5,7 @@ export const APP_VERSION = packageVersion;
 export const APP_NAME = appName;
 export const AUTHOR_NAME = author.name;
 export const GITHUB_REPO_URL = repository.url;
+export const LATEST_RELEASE_PAGE = `${GITHUB_REPO_URL}/releases/latest`;
 
 export const CARD_SIZES: readonly CardSize[] = ['small', 'medium', 'large', 'xlarge'] as const;
 

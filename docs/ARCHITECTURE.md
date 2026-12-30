@@ -323,6 +323,13 @@ migrating them means reading the legacy key as a fallback, not editing a literal
   Changing fuses breaks the macOS signature, and builds are not signed after it, so
   `resetAdHocDarwinSignature` signs the app again; without it Apple Silicon refuses to open it
 - `grantFileProtocolExtraPrivileges` must stay on while the window loads `dist-vite` from `file://`
+- The window keeps its size, place and maximized state through Electron's own
+  `windowStatePersistence` (experimental), saved under the window's `name` in the profile's
+  `Local State` file
+- Nothing updates the app by itself. At each start `useAppUpdate` asks GitHub for the newest release;
+  a newer one is announced once in a toast and stays in the settings menu as a link to the download page.
+  The production CSP allows that one GitHub address, so moving the repository means changing it in
+  `electron/index.ts` and in `constants/urls.ts`
 
 ### **Web (Browser)**
 - Single-page app (SPA) served by Vite
