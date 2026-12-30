@@ -12,7 +12,8 @@ import {
   SwordsIcon,
   WandIcon
 } from '../icons';
-import { APP_VERSION, APP_NAME } from '../../constants';
+import { APP_VERSION, APP_NAME, LATEST_RELEASE_PAGE } from '../../constants';
+import { useAppUpdate } from '../../store/useAppUpdate';
 import { ProfileMenuLanguageOption } from './profileMenuLanguages';
 import { BrandMark } from './BrandMark';
 import { useBackupRecord } from '../../store/useBackupRecord';
@@ -64,6 +65,7 @@ export function ProfileMenuMainSection({
   onOpenLifeCounter
 }: ProfileMenuMainSectionProps) {
   const { t } = useTranslation();
+  const newer = useAppUpdate((state) => state.newer);
   const themeLabelId = useId();
   const lastBackup = useBackupRecord((state) => state.last);
   const [textSize, setTextSize] = useState(readTextSize);
@@ -94,6 +96,15 @@ export function ProfileMenuMainSection({
           </div>
         </div>
       </div>
+
+      {newer ? (
+        <a href={LATEST_RELEASE_PAGE} target="_blank" rel="noopener noreferrer" className="profile-menu-item">
+          <span className="flex items-center gap-2">
+            <DownloadIcon className="text-accent text-sm shrink-0" aria-hidden="true" />
+            {t('common.downloadVersion', { version: newer })}
+          </span>
+        </a>
+      ) : null}
 
       <p className="profile-menu-group font-display">{t('common.menuAppearance')}</p>
 

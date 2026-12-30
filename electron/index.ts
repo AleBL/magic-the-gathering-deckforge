@@ -20,10 +20,10 @@ app.commandLine.appendSwitch('log-level', '3');
 //
 // Production (static bundle loaded from file://): `yarn build` emits only external
 // <script type="module"> and <link rel="stylesheet"> tags, so scripts need nothing beyond
-// 'self' and eval stays blocked. Network access is narrowed to Scryfall, the only host the
-// renderer ever calls. Trade-off: style-src still keeps 'unsafe-inline', now for a single
-// reason — useProxyPrint appends a <style id="proxy-print-override"> whose @page rule is
-// built from the chosen paper size, and Chromium refuses to apply it without the keyword.
+// 'self' and eval stays blocked. Network access is narrowed to Scryfall and to the one GitHub
+// address that names the newest version. Trade-off: style-src still keeps 'unsafe-inline', now
+// for a single reason — useProxyPrint appends a <style id="proxy-print-override"> whose @page
+// rule is built from the chosen paper size, and Chromium refuses to apply it without the keyword.
 // The boot spinner no longer needs it (its CSS is bundled in src/style/loader.css). The fonts
 // are bundled too (@fontsource-variable), so no font origin is allowed.
 const CSP_DEV = [
@@ -41,7 +41,7 @@ const CSP_PROD = [
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "img-src 'self' data: https:",
-  "connect-src 'self' https://api.scryfall.com",
+  "connect-src 'self' https://api.scryfall.com https://api.github.com/repos/AleBL/magic-the-gathering-deckforge/releases/latest",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",

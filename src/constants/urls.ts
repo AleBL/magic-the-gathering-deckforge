@@ -18,6 +18,9 @@ export const SCRYFALL_API = {
   sets: `${SCRYFALL_API_BASE}/sets`
 } as const;
 
+/** The newest published desktop version. The production CSP in electron/index.ts allows this one path. */
+export const LATEST_RELEASE_API = 'https://api.github.com/repos/AleBL/magic-the-gathering-deckforge/releases/latest';
+
 /** The printing identified by set and collector number, in one language. */
 export const scryfallPrintingUrl = (set: string, collectorNumber: string, lang = 'en'): string =>
   `${SCRYFALL_API_BASE}/cards/${set}/${collectorNumber}/${lang}`;
