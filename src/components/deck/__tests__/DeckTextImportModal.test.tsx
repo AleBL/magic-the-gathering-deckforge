@@ -61,11 +61,11 @@ describe('DeckTextImportModal', () => {
   });
 
   it('keeps the format already chosen for the deck', () => {
-    const { editingDeck, setEditingDeck } = useDeckStore.getState();
-    act(() => setEditingDeck({ ...editingDeck, deckFormat: DeckFormatType.PAUPER }));
+    const { editingDeck } = useDeckStore.getState();
+    act(() => useDeckStore.getState().updateDeckFormat(DeckFormatType.PAUPER));
     open();
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Commander\n1 Atraxa' } });
     expect(screen.getByText('Pauper')).toBeInTheDocument();
-    act(() => setEditingDeck(editingDeck));
+    act(() => useDeckStore.setState({ editingDeck }));
   });
 });

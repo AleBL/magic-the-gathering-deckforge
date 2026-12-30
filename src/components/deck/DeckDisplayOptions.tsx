@@ -28,6 +28,36 @@ interface DeckDisplayOptionsProps {
   anchorRef: RefObject<HTMLElement | null>;
 }
 
+interface OptionGroupProps<T extends string> {
+  label: string;
+  columns: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: [T, string][];
+}
+
+function OptionGroup<T extends string>({ label, columns, value, onChange, options }: OptionGroupProps<T>) {
+  return (
+    <div className="space-y-2">
+      <span className="display-settings-section-label">{label}</span>
+      <div className={`grid ${columns} gap-1.5`}>
+        {options.map(([key, name]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => onChange(key)}
+            aria-pressed={value === key}
+            className={`option-toggle-btn-compact ${value === key ? 'option-toggle-btn-compact-active' : ''}`}
+            title={name}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Dropdown controlling deck view mode, grouping, sorting, and card size. */
 export function DeckDisplayOptions({
   viewMode,
@@ -125,54 +155,29 @@ export function DeckDisplayOptions({
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <span className="display-settings-section-label">{t('deck.groupBy')}</span>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {(
-                      [
-                        { key: 'none', label: t('deck.groupNone') },
-                        { key: 'type', label: t('deck.groupType') },
-                        { key: 'cmc', label: t('deck.groupCmc') },
-                        { key: 'color', label: t('deck.groupColor') }
-                      ] as const
-                    ).map(({ key, label }) => (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setGroupBy(key)}
-                        aria-pressed={groupBy === key}
-                        className={`option-toggle-btn-compact ${groupBy === key ? 'option-toggle-btn-compact-active' : ''}`}
-                        title={label}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <span className="display-settings-section-label">{t('deck.sortBy')}</span>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {(
-                      [
-                        { key: 'name', label: t('deck.sortName') },
-                        { key: 'cmc', label: t('deck.sortCmc') },
-                        { key: 'rarity', label: t('deck.sortRarity') }
-                      ] as const
-                    ).map(({ key, label }) => (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setSortBy(key)}
-                        aria-pressed={sortBy === key}
-                        className={`option-toggle-btn-compact ${sortBy === key ? 'option-toggle-btn-compact-active' : ''}`}
-                        title={label}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <OptionGroup
+                  label={t('deck.groupBy')}
+                  columns="grid-cols-2"
+                  value={groupBy}
+                  onChange={setGroupBy}
+                  options={[
+                    ['none', t('deck.groupNone')],
+                    ['type', t('deck.groupType')],
+                    ['cmc', t('deck.groupCmc')],
+                    ['color', t('deck.groupColor')]
+                  ]}
+                />
+                <OptionGroup
+                  label={t('deck.sortBy')}
+                  columns="grid-cols-3"
+                  value={sortBy}
+                  onChange={setSortBy}
+                  options={[
+                    ['name', t('deck.sortName')],
+                    ['cmc', t('deck.sortCmc')],
+                    ['rarity', t('deck.sortRarity')]
+                  ]}
+                />
 
                 {viewMode !== 'list' && onCardSizeChange ? (
                   <div className="space-y-2">

@@ -25,21 +25,11 @@ const { useDeckTextImport } = await import('../useDeckTextImport');
 
 const onLoadDeckToEdit = vi.fn();
 const showToast = vi.fn();
-const showAlert = vi.fn();
 const setIsTextImportOpen = vi.fn();
 
 const renderImport = (deckId: string | null = 'deck-1') =>
   renderHook(() =>
-    useDeckTextImport(
-      i18n,
-      deckId,
-      'My Deck',
-      DeckFormatType.FREEFORM,
-      onLoadDeckToEdit,
-      showToast,
-      showAlert,
-      setIsTextImportOpen
-    )
+    useDeckTextImport(deckId, 'My Deck', DeckFormatType.FREEFORM, onLoadDeckToEdit, showToast, setIsTextImportOpen)
   );
 
 const setOnline = (value: boolean) =>
@@ -127,7 +117,12 @@ describe('useDeckTextImport', () => {
 
     act(() => result.current.finishImport());
 
-    expect(onLoadDeckToEdit).toHaveBeenCalledWith('deck-1', 'My Deck', DeckFormatType.FREEFORM, [card]);
+    expect(onLoadDeckToEdit).toHaveBeenCalledWith({
+      id: 'deck-1',
+      name: 'My Deck',
+      format: DeckFormatType.FREEFORM,
+      cards: [card]
+    });
     expect(setIsTextImportOpen).toHaveBeenCalledWith(false);
   });
 
@@ -165,6 +160,11 @@ describe('useDeckTextImport', () => {
     });
     act(() => result.current.finishImport());
 
-    expect(onLoadDeckToEdit).toHaveBeenCalledWith('', 'My Deck', DeckFormatType.COMMANDER, [card]);
+    expect(onLoadDeckToEdit).toHaveBeenCalledWith({
+      id: '',
+      name: 'My Deck',
+      format: DeckFormatType.COMMANDER,
+      cards: [card]
+    });
   });
 });

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
 import { RelatedToken } from '../useCardRelatedTokens';
-import { getCardImageUrl } from '../../utils/deckGrouping';
+import { getCardImageUrl } from '../../utils/cardImage';
 import { translateCards } from '../../utils/translationHelper';
 import { dispatchToast } from '../../utils/toastHelper';
 import { dedupeTokensByIdentity, uniqueTokenId, withImageFallback } from '../../utils/tokenCards';

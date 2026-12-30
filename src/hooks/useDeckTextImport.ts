@@ -2,9 +2,9 @@ import { logger } from '../utils/logger';
 import { isBrowserOffline } from '../utils/scryfallSearch';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { i18n as I18nInstance } from 'i18next';
 import { Card } from '../types/Card';
 import { DeckFormat } from '../types/Deck';
+import type { EditableDeck } from '../store/useDeckStore';
 import {
   parseDeckText,
   fetchCardsFromParsedList,
@@ -13,16 +13,14 @@ import {
 } from '../services/deckImportService';
 
 export function useDeckTextImport(
-  i18n: I18nInstance,
   editingDeckId: string | null,
   editingDeckName: string,
   editingDeckFormat: DeckFormat,
-  onLoadDeckToEdit: (id: string, name: string, format: DeckFormat, cards: Card[]) => void,
+  onLoadDeckToEdit: (deck: EditableDeck) => void,
   showToast: (text: string) => void,
-  showAlert: (title: string, message: string, variant: 'info' | 'warning' | 'danger' | 'success') => void,
   setIsTextImportOpen: (isOpen: boolean) => void
 ) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [importProgress, setImportProgress] = useState<ImportProgressData>({
     isImporting: false,
     current: 0,
@@ -50,14 +48,10 @@ export function useDeckTextImport(
     setImportedCardsCache([]);
 
     try {
-      const currentLang = i18n.language || 'en';
-
       const { cards: finalCards, missing } = await fetchCardsFromParsedList(
         parsed,
-        currentLang,
-        (progress: ImportProgressData) => {
-          setImportProgress(progress);
-        },
+        i18n.language || 'en',
+        setImportProgress,
         t
       );
 
@@ -65,13 +59,13 @@ export function useDeckTextImport(
 
       if (finalCards.length > 0) {
         setImportedCardsCache(finalCards);
-        setImportProgress((prev: ImportProgressData) => ({ ...prev, isImporting: false, current: prev.total }));
+        setImportProgress((prev) => ({ ...prev, isImporting: false, current: prev.total }));
       } else {
         // `fetchCardsFromParsedList` swallows per-card network failures and returns an
         // empty list, which is indistinguishable from every name being wrong. Offline, the
         // lookups never happened — blaming the user's spelling sends them to fix nothing.
         setErrorMsg(isBrowserOffline() ? t('search.noConnection') : t('deck.importError'));
-        setImportProgress((prev: ImportProgressData) => ({ ...prev, isImporting: false }));
+        setImportProgress((prev) => ({ ...prev, isImporting: false }));
       }
     } catch (err: unknown) {
       logger.error('Failed to import deck from text:', err);
@@ -82,18 +76,19 @@ export function useDeckTextImport(
       } else {
         setErrorMsg(isBrowserOffline() ? t('search.noConnection') : t('deck.importError'));
       }
-      setImportProgress((prev: ImportProgressData) => ({ ...prev, isImporting: false }));
+      setImportProgress((prev) => ({ ...prev, isImporting: false }));
     }
   };
 
   const finishImport = () => {
     setIsProgressModalOpen(false);
     if (importedCardsCache.length > 0) {
-      const deckIdToLoad = editingDeckId || '';
-      const deckNameToLoad = editingDeckName || t('deck.importedDeckName');
-      const deckFormatToLoad = formatForImport(importedCardsCache, editingDeckId, editingDeckFormat);
-
-      onLoadDeckToEdit(deckIdToLoad, deckNameToLoad, deckFormatToLoad, importedCardsCache);
+      onLoadDeckToEdit({
+        id: editingDeckId || '',
+        name: editingDeckName || t('deck.importedDeckName'),
+        format: formatForImport(importedCardsCache, editingDeckId, editingDeckFormat),
+        cards: importedCardsCache
+      });
       showToast(t('deck.deckImported'));
       setIsTextImportOpen(false);
     }

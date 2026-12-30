@@ -4,22 +4,17 @@ import { GridIcon } from '../icons';
 import DeckList, { DeckListProps } from './DeckList';
 import AllDecksModal from './AllDecksModal';
 
-interface SavedDecksPanelProps extends DeckListProps {
-  // Total saved decks. Distinct from `decks.length`, which may include the in-progress (unsaved)
-  // editing deck: with none saved, a phone shows only the ways to start one.
-  savedDeckCount: number;
-}
-
-function SavedDecksPanel({ savedDeckCount, ...deckListProps }: SavedDecksPanelProps) {
+function SavedDecksPanel(deckListProps: DeckListProps) {
   const { t } = useTranslation();
   const [isAllDecksOpen, setIsAllDecksOpen] = useState(false);
 
   return (
     // Below lg the contents are a page of their own: shown while no deck is open, put away while
-    // one is (it opens with "‹ My decks" to come back). From lg they are the spread's left page.
+    // one is (it opens with "‹ My decks" to come back) and while there is none, when a phone shows
+    // only the ways to start one. From lg they are the spread's left page.
     <div
       className={`col-span-1 lg:flex lg:flex-col lg:min-h-0 ${
-        deckListProps.selectedDeckId || savedDeckCount === 0 ? 'max-lg:hidden' : ''
+        deckListProps.selectedDeckId || deckListProps.decks.length === 0 ? 'max-lg:hidden' : ''
       }`}
     >
       <div id="saved-decks-panel" className="lg:flex lg:flex-col lg:min-h-0 lg:flex-1">

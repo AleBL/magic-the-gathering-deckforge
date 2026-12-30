@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCheck, LuPlus, LuX } from 'react-icons/lu';
+import { LuCheck, LuPlus } from 'react-icons/lu';
 import { ChestIcon, WandIcon } from '../icons';
 import { Card } from '../../types/Card';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { fetchDeckSuggestions } from '../../services/suggestionService';
-import { getCardImageUrl } from '../../utils/deckGrouping';
+import { getCardImageUrl } from '../../utils/cardImage';
 import { localizedCardName } from '../../utils/cardFaces';
 import { NESTED_CARD_DETAIL_Z_INDEX } from '../../constants';
 import CardDetailModal from '../card/CardDetailModal';
@@ -15,6 +13,7 @@ import { SegmentedControl } from '../ui/SegmentedControl';
 import { useCollectionOwnership } from '../../hooks/useCollectionOwnership';
 import { useCollectionSettings } from '../../store/useCollectionSettings';
 import { formatCurrency } from '../../utils/collectionMath';
+import { CloseButton, Dialog } from '../ui/Dialog';
 
 /** What "cheap" means in the filter, in the collection's currency. */
 const CHEAP = 2;
@@ -29,12 +28,7 @@ interface DeckSuggestionsModalProps {
 /** Suggests cards from Scryfall that fit the current deck's colors, with quick-add. */
 export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClose }: DeckSuggestionsModalProps) {
   const { t } = useTranslation();
-  const dialogRef = useFocusTrap<HTMLDivElement>(true);
   const [detailCard, setDetailCard] = useState<Card | null>(null);
-
-  // Escape belongs to the card detail while it is open, so the suggestion list does not
-  // close out from under it.
-  useEscapeKey(onClose, !detailCard);
 
   const [suggestions, setSuggestions] = useState<Card[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -107,21 +101,14 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
   };
 
   return (
-    // Backdrop click is a mouse-only convenience; Escape and the close button cover keyboard users.
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-    <div
-      className="modal-overlay z-[var(--z-overlay)]"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
+    <>
       {/* The height cap and the scroll container below are what keep a long suggestion
           list inside the viewport: the grid used to grow past the bottom of the screen
           with no way to reach the cards under the fold. */}
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
+      <Dialog
+        onClose={onClose}
+        // Escape belongs to the card detail while it is open.
+        dismissible={!detailCard}
         aria-labelledby="deck-suggestions-title"
         className="modal-container sm:max-w-5xl w-full max-h-[85vh] flex flex-col animate-fadeIn"
       >
@@ -130,9 +117,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
             <WandIcon aria-hidden="true" />
             {t('deck.suggestionsTitle')}
           </h3>
-          <button type="button" onClick={onClose} className="close-button" aria-label={t('common.close')}>
-            <LuX />
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
 
         <p className="mb-3 shrink-0 text-sm text-fg-secondary">{t('deck.suggestionsHint')}</p>
@@ -191,7 +176,7 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
             </div>
           </>
         )}
-      </div>
+      </Dialog>
 
       {detailCard ? (
         <CardDetailModal
@@ -202,6 +187,6 @@ export default function DeckSuggestionsModal({ cards, format, onAddToDeck, onClo
           zIndex={NESTED_CARD_DETAIL_Z_INDEX}
         />
       ) : null}
-    </div>
+    </>
   );
 }

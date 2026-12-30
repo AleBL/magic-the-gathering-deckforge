@@ -49,7 +49,7 @@ describe('useDeckStore', () => {
 
   it('back fills entry ids for decks saved before they existed', () => {
     const legacy = [makeCard({ id: 'island-unf', name: 'Island' }), makeCard({ id: 'island-unf', name: 'Island' })];
-    useDeckStore.getState().setCurrentDeck(legacy);
+    useDeckStore.getState().loadDeckToEdit({ id: 'old', name: 'Old', format: DeckFormatType.FREEFORM, cards: legacy });
 
     const ids = useDeckStore.getState().currentDeck.map((entry) => entry.instanceId);
     expect(ids.every(Boolean)).toBe(true);
@@ -147,13 +147,13 @@ describe('useDeckStore', () => {
     expect(commanders).toHaveLength(2);
   });
 
-  it('clears the deck and its related tokens', () => {
+  it('empties the deck and its related tokens when the editor closes', () => {
     useDeckStore.setState({
       currentDeck: [makeCard()],
       currentDeckRelatedTokens: [{ tokenCard: makeCard(), generatorCardName: 'X' }]
     });
 
-    useDeckStore.getState().clearDeck();
+    useDeckStore.getState().cancelEdit();
 
     expect(useDeckStore.getState().currentDeck).toEqual([]);
     expect(useDeckStore.getState().currentDeckRelatedTokens).toEqual([]);
@@ -166,9 +166,13 @@ describe('useDeckStore', () => {
     const preset = { tokenCard: makeCard({ id: 'token-treasure-1', layout: undefined }), generatorCardName: 'Manual' };
     const comboPiece = { tokenCard: makeCard({ id: 'alchemist', layout: 'normal' }), generatorCardName: 'Elves' };
 
-    useDeckStore
-      .getState()
-      .loadDeckToEdit('deck-1', 'Elves', DeckFormatType.MODERN, [], '', [soldier, comboPiece, emblem, preset]);
+    useDeckStore.getState().loadDeckToEdit({
+      id: 'deck-1',
+      name: 'Elves',
+      format: DeckFormatType.MODERN,
+      cards: [],
+      relatedTokens: [soldier, comboPiece, emblem, preset]
+    });
 
     expect(useDeckStore.getState().currentDeckRelatedTokens).toEqual([soldier, emblem, preset]);
   });

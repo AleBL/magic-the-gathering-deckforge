@@ -7,9 +7,11 @@ import { Deck, DeckFormat, DeckRelatedToken } from '../../types/Deck';
 import { CardSize } from '../../types';
 import type { AnalysisChapter } from '../stats/analysisChapters';
 import { mainDeckOf } from '../../utils/sampleHand';
+import { getCardImageUrl } from '../../utils/cardImage';
 import { validateDeck } from '../../utils/deckValidator';
 import { useDeckPreviewState } from '../../hooks/useDeckPreviewState';
 import { DeckFormatType, DeckZone } from '../../types/enums';
+import { groupCards } from '../../utils/deckGrouping';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useTokenHandlers } from '../../hooks/useTokenHandlers';
 import { dispatchPendingAction, usePendingAction } from '../../hooks/usePendingAction';
@@ -22,12 +24,12 @@ import { DeckPreviewShell } from '../deck/DeckPreviewShell';
 import { SavedDeckHeader, WorkingDeckHeader } from '../deck/DeckPreviewHeaders';
 import { DeckDisplayOptions } from '../deck/DeckDisplayOptions';
 import { DeckViewSwitch } from '../deck/DeckViewSwitch';
-import { DeckStatsFilteredCards } from '../deck/DeckStatsFilteredCards';
 import CardDetailModal from '../card/CardDetailModal';
 import DeckPreviewOverlays from './DeckPreviewOverlays';
 import { createPortal } from 'react-dom';
 import { useEditorPane } from './editorPaneContext';
 import { DeckPreviewNoteTabs, noteTabId } from './DeckPreviewNoteTabs';
+import { DeckCards } from './DeckCards';
 import { DeckPreviewZoneCards } from './DeckPreviewZoneCards';
 import { useDeckStore } from '../../store/useDeckStore';
 import { DeckCurveStrip } from './DeckCurveStrip';
@@ -49,14 +51,6 @@ interface DeckPreviewProps {
   editingCover?: Pick<Deck, 'coverCardId' | 'coverFocus'>;
   onUpdateNotes?: (notes: string) => void;
   onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
-  onLoadDeckToEdit: (
-    id: string,
-    name: string,
-    format: DeckFormat,
-    cards: Card[],
-    notes?: string,
-    relatedTokens?: DeckRelatedToken[]
-  ) => void;
   onDeselectDeck: () => void;
   onAddToDeck: (card: Card) => void;
   onRemoveFromDeck: (card: Card) => void;
@@ -68,10 +62,8 @@ interface DeckPreviewProps {
   onUpdateCard?: (updatedCard: Card) => void;
   onSaveTokens?: (deckId: string, tokens: DeckRelatedToken[]) => void;
   deckRelatedTokens?: DeckRelatedToken[];
-  /** A saved deck's version history and the contents-page toggle, shown in its action row. */
-  onOpenHistory?: () => void;
-  onToggleDeckList?: () => void;
-  isDeckListShown?: boolean;
+  /** Whether the contents page is open beside the deck. */
+  isDeckListShown: boolean;
 }
 
 /** The editor's analysis, rendered into the left pane when that pane shows it. */
@@ -120,7 +112,6 @@ function DeckPreview({
   editingCover,
   onUpdateNotes,
   onUpdateCardZone,
-  onLoadDeckToEdit,
   onDeselectDeck,
   onAddToDeck,
   onRemoveFromDeck,
@@ -132,15 +123,10 @@ function DeckPreview({
   onUpdateCard,
   onSaveTokens,
   deckRelatedTokens,
-  onOpenHistory,
-  onToggleDeckList,
   isDeckListShown
 }: DeckPreviewProps) {
   const { t } = useTranslation();
   const editingDeckName = useDeckStore((state) => state.editingDeck.deckName);
-  // While editing, the deck lives in a narrow pane, so stats open in a wide
-  // modal instead of the cramped inline tab.
-
   const {
     viewMode,
     setViewMode,
@@ -172,11 +158,9 @@ function DeckPreview({
     handleHoverLeave
   } = useDeckPreviewState({ selectedDeck, currentDeck, activeFormat, deckRelatedTokens });
 
-  // Passed to two memoised CardGrids. Built inline it was a fresh array on every
-  // render, which fails memo's shallow compare and re-rendered both grids — and every
-  // memoised CardItem inside them — on any unrelated DeckPreview state change.
   // What a hand is drawn from and a curve is about: the sideboard and the maybes are not.
   const mainCards = useMemo(() => mainDeckOf(activeCards), [activeCards]);
+  // Memoised, as the memoised card grids it goes to would re-render whole on a fresh array.
   const activeTokenCards = useMemo(() => activeTokens.map((token) => token.tokenCard), [activeTokens]);
 
   const { handleDeleteTokenCard, handleAddTokenCardCopy, handleUpdateTokenCard } = useTokenHandlers({
@@ -194,60 +178,44 @@ function DeckPreview({
   const hasZoneSlot = useMediaQuery('(min-width: 640px)');
 
   const handleTokensLoaded = useCallback(
-    (tokens: DeckRelatedToken[]) => {
-      if (selectedDeck && onSaveTokens) {
-        onSaveTokens(selectedDeck.id, tokens);
-      } else if (onSaveTokens) {
-        onSaveTokens(editingDeckId || '', tokens);
-      }
-    },
+    (tokens: DeckRelatedToken[]) => onSaveTokens?.(selectedDeck?.id ?? editingDeckId ?? '', tokens),
     [selectedDeck, onSaveTokens, editingDeckId]
   );
 
   const handleClosePlaytest = useCallback(() => setIsPlaytestOpen(false), [setIsPlaytestOpen]);
   const handleCloseProxyPrint = useCallback(() => setIsProxyPrintOpen(false), [setIsProxyPrintOpen]);
   const handleCloseTokenModal = useCallback(() => setSelectedTokenForView(null), [setSelectedTokenForView]);
-  const handleOpenPlaytest = useCallback(() => setIsPlaytestOpen(true), [setIsPlaytestOpen]);
-  const handleOpenProxyPrint = useCallback(() => setIsProxyPrintOpen(true), [setIsProxyPrintOpen]);
 
   usePendingAction({
-    'playtest-deck': handleOpenPlaytest,
-    'print-proxies': handleOpenProxyPrint
+    'playtest-deck': () => setIsPlaytestOpen(true),
+    'print-proxies': () => setIsProxyPrintOpen(true)
   });
 
-  const handleLoadSelectedDeckToEdit = useCallback(() => {
-    if (selectedDeck) {
-      onLoadDeckToEdit(
-        selectedDeck.id,
-        selectedDeck.name,
-        selectedDeck.format || DeckFormatType.FREEFORM,
-        selectedDeck.cards,
-        selectedDeck.notes,
-        selectedDeck.relatedTokens
-      );
-    }
-  }, [selectedDeck, onLoadDeckToEdit]);
+  const isTokenZone = activeZone === DeckZone.TOKENS;
+  const cardsProps = {
+    viewMode,
+    cardSize,
+    activeFormat: selectedDeck ? selectedDeck.format : activeFormat,
+    onHoverEnter: handleHoverEnter,
+    onHoverMove: handleHoverMove,
+    onHoverLeave: handleHoverLeave,
+    onAddTokenToDeck: handleAddTokenCardCopy,
+    onToggleCommander,
+    onUpdateCardZone
+  };
 
   const renderStatsFilteredCards = (filteredCards: Card[]) => (
-    <DeckStatsFilteredCards
-      filteredCards={filteredCards}
-      selectedDeck={selectedDeck}
-      activeFormat={activeFormat}
-      viewMode={viewMode}
-      groupBy={groupBy}
-      sortBy={sortBy}
-      cardSize={cardSize}
-      commanders={commanders}
-      onHoverEnter={handleHoverEnter}
-      onHoverMove={handleHoverMove}
-      onHoverLeave={handleHoverLeave}
-      onRemoveFromDeck={onRemoveFromDeck}
-      onAddToDeck={onAddToDeck}
-      onAddTokenToDeck={handleAddTokenCardCopy}
-      onToggleCommander={onToggleCommander}
-      onUpdateCard={onUpdateCard}
-      onUpdateCardZone={onUpdateCardZone}
-    />
+    <div className="mt-4">
+      <DeckCards
+        {...cardsProps}
+        groups={groupCards(filteredCards, groupBy, sortBy)}
+        commanders={commanders.filter((commander) => filteredCards.some((card) => card.id === commander.id))}
+        isRemovable={false}
+        onRemoveFromDeck={onRemoveFromDeck}
+        onAddToDeck={onAddToDeck}
+        onUpdateCard={onUpdateCard}
+      />
+    </div>
   );
 
   const renderCards = (
@@ -256,6 +224,7 @@ function DeckPreview({
   ) => (
     <DeckPreviewZoneCards
       {...editor}
+      {...cardsProps}
       zoneSlot={hasZoneSlot ? zoneSlot : null}
       zoneCounts={zoneCounts}
       activeZone={activeZone}
@@ -263,26 +232,17 @@ function DeckPreview({
         setActiveNoteTab('cards');
         setActiveZone(zone);
       }}
-      onUpdateCardZone={onUpdateCardZone}
       activeCards={activeCards}
       deckRelatedTokens={deckRelatedTokens}
       selectedDeckRelatedTokens={selectedDeck?.relatedTokens}
       onTokensLoaded={handleTokensLoaded}
       onTokenClick={setSelectedTokenForView}
       isRemovable={isRemovable}
-      viewMode={viewMode}
-      groupedCards={groupedCards}
-      cardSize={cardSize}
-      deckFormat={selectedDeck ? selectedDeck.format : activeFormat}
+      groups={groupedCards}
       commanders={commanders}
-      onHoverEnter={handleHoverEnter}
-      onHoverMove={handleHoverMove}
-      onHoverLeave={handleHoverLeave}
-      onRemoveFromDeckTokenAware={activeZone === 'tokens' ? handleDeleteTokenCard : onRemoveFromDeck}
-      onAddToDeckTokenAware={activeZone === 'tokens' ? handleAddTokenCardCopy : onAddToDeck}
-      onAddTokenToDeck={handleAddTokenCardCopy}
-      onUpdateCardTokenAware={activeZone === 'tokens' ? handleUpdateTokenCard : onUpdateCard}
-      onToggleCommander={onToggleCommander}
+      onRemoveFromDeck={isTokenZone ? handleDeleteTokenCard : onRemoveFromDeck}
+      onAddToDeck={isTokenZone ? handleAddTokenCardCopy : onAddToDeck}
+      onUpdateCard={isTokenZone ? handleUpdateTokenCard : onUpdateCard}
     />
   );
 
@@ -395,19 +355,10 @@ function DeckPreview({
             />
             <DeckActionBar
               cards={activeCards}
-              onPlaytest={handleOpenPlaytest}
-              onPrintProxies={handleOpenProxyPrint}
-              onOpenHistory={onOpenHistory}
+              selectedDeck={selectedDeck}
+              isDeckListShown={isDeckListShown}
               onOpenDisplaySettings={() => setIsDisplaySettingsOpen(true)}
               moreButtonRef={moreButtonRef}
-              {...(selectedDeck
-                ? {
-                    selectedDeck,
-                    onLoadDeckToEdit: handleLoadSelectedDeckToEdit,
-                    onToggleDeckList,
-                    isDeckListShown
-                  }
-                : {})}
             />
             {views}
           </>
@@ -502,9 +453,7 @@ function DeckPreview({
       {selectedTokenForView ? (
         <CardDetailModal
           card={selectedTokenForView}
-          imageUrl={
-            selectedTokenForView.image_uris?.normal || selectedTokenForView.card_faces?.[0]?.image_uris?.normal || ''
-          }
+          imageUrl={getCardImageUrl(selectedTokenForView)}
           onClose={handleCloseTokenModal}
           isDeckCard={true}
           isToken={true}

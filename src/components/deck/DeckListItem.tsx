@@ -1,8 +1,10 @@
-import { memo, useState, useRef, useEffect, useMemo, type MouseEvent as ReactMouseEvent } from 'react';
+import { memo, useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useMenuPosition } from '../../hooks/useMenuPosition';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useClickOutside } from '../../hooks/useClickOutside';
 import { useTranslation } from 'react-i18next';
+import type { IconType } from 'react-icons';
 import { LuEllipsis, LuPlus } from 'react-icons/lu';
 import {
   CopyPlusIcon,
@@ -16,7 +18,7 @@ import {
   TagIcon,
   TrashIcon
 } from '../icons';
-import { Deck, DeckFormat } from '../../types/Deck';
+import { Deck } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { validateDeck } from '../../utils/deckValidator';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
@@ -44,25 +46,17 @@ const MENU_ITEM_DANGER = `${MENU_ITEM_BASE} text-danger hover:bg-danger-soft foc
 interface DeckListItemProps {
   deck: Deck;
   isSelected: boolean;
-  isEditing: boolean;
   onSelect: (deck: Deck) => void;
   /** Double-click: select and commit — the modal uses it to pick a deck and close. */
   onActivate?: (deck: Deck) => void;
-  onEdit: (
-    id: string,
-    name: string,
-    format: DeckFormat,
-    cards: Deck['cards'],
-    notes?: string,
-    relatedTokens?: Deck['relatedTokens']
-  ) => void;
+  onEdit: (deck: Deck) => void;
   onExport: (deck: Deck) => void;
   onDuplicate: (deck: Deck) => void;
   onNewFrom: (deck: Deck) => void;
   onDelete: (deck: Deck) => void;
   onChangeCover: (deck: Deck) => void;
   onCompare?: (deck: Deck) => void;
-  onEditTags?: (deck: Deck) => void;
+  onEditTags: (deck: Deck) => void;
   /**
    * `entry` for the contents page beside the open deck: the cover takes the right of the row.
    * `cover` for the all-decks shelf: a book bound in the deck's color, its cover art set into
@@ -74,7 +68,6 @@ interface DeckListItemProps {
 export const DeckListItem = memo(function DeckListItem({
   deck,
   isSelected,
-  isEditing,
   onSelect,
   onActivate,
   onEdit,
@@ -102,6 +95,7 @@ export const DeckListItem = memo(function DeckListItem({
     if (restoreFocus) menuTriggerRef.current?.focus();
   };
   useEscapeKey(() => closeMenu(true), showExportMenu);
+  useClickOutside(() => closeMenu(false), showExportMenu, exportMenuRef, menuRef);
 
   // Opening from the keyboard puts focus on the first item, as a menu does. A click made by
   // Enter or Space reports `detail` 0; a pointer click counts its presses. Only once the menu
@@ -138,31 +132,44 @@ export const DeckListItem = memo(function DeckListItem({
     node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [isSelected]);
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      const target = event.target as Node;
-      if (exportMenuRef.current?.contains(target) || menuRef.current?.contains(target)) return;
-      setShowExportMenu(false);
-    }
-    if (showExportMenu) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showExportMenu]);
-
   const isCover = variant === 'cover';
   const validation = validateDeck(deck.cards, deck.format || DeckFormatType.FREEFORM);
   const coverArt = resolveDeckCoverArt(deck);
   const colors = useMemo(() => deckColorIdentity(deck.cards), [deck.cards]);
 
-  const editDeck = () =>
-    onEdit(deck.id, deck.name, deck.format || DeckFormatType.FREEFORM, deck.cards, deck.notes, deck.relatedTokens);
+  const actions: [IconType, string, () => void][] = [
+    [PencilIcon, t('common.edit'), () => onEdit(deck)],
+    [ExportIcon, t('deck.export'), () => onExport(deck)],
+    [
+      ScrollIcon,
+      t('deck.versionHistory'),
+      () => {
+        onSelect(deck);
+        dispatchPendingAction('open-history');
+      }
+    ],
+    [CopyPlusIcon, t('deck.duplicateDeck'), () => onDuplicate(deck)],
+    [LuPlus, t('deck.newDeckFromThis'), () => onNewFrom(deck)],
+    [PortraitIcon, t('deck.setCover'), () => onChangeCover(deck)],
+    [TagIcon, t('deckTags.edit'), () => onEditTags(deck)]
+  ];
+  if (onCompare) actions.push([ScalesIcon, t('deckCompare.compareWith'), () => onCompare(deck)]);
 
-  const runFromMenu = (action: () => void) => (event: ReactMouseEvent) => {
-    event.stopPropagation();
-    setShowExportMenu(false);
-    action();
-  };
+  const menuItem = ([Icon, label, run]: (typeof actions)[number], className: string) => (
+    <button
+      key={label}
+      type="button"
+      role="menuitem"
+      onClick={() => {
+        setShowExportMenu(false);
+        run();
+      }}
+      className={className}
+    >
+      <Icon className="shrink-0" />
+      {label}
+    </button>
+  );
 
   return (
     // The entry is not itself a button: the deck's name is, stretched over the whole entry
@@ -203,7 +210,6 @@ export const DeckListItem = memo(function DeckListItem({
           >
             {deck.name}
           </button>
-          {isEditing && <span className="deck-list-item-editing-badge" title={t('deck.editingDeck')} />}
         </div>
         <div className="deck-list-item-meta pointer-events-none">
           <ColorPips colors={colors} />
@@ -222,7 +228,7 @@ export const DeckListItem = memo(function DeckListItem({
           <span className="deck-box-quick max-sm:hidden!">
             <button
               type="button"
-              onClick={editDeck}
+              onClick={() => onEdit(deck)}
               title={t('common.edit')}
               aria-label={`${t('common.edit')} ${deck.name}`}
             >
@@ -276,87 +282,10 @@ export const DeckListItem = memo(function DeckListItem({
                 }}
                 className="z-(--z-dialog) w-64 overflow-y-auto overscroll-contain rounded-xl border border-line-strong bg-surface-1 py-1.5 shadow-xl animate-fadeIn"
               >
-                <button type="button" role="menuitem" onClick={runFromMenu(editDeck)} className={MENU_ITEM}>
-                  <PencilIcon className="shrink-0" />
-                  {t('common.edit')}
-                </button>
-                <button type="button" role="menuitem" onClick={runFromMenu(() => onExport(deck))} className={MENU_ITEM}>
-                  <ExportIcon className="shrink-0" />
-                  {t('deck.export')}
-                </button>
-                {/* The version history, as in the open deck's More menu: open the deck, then it. */}
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={runFromMenu(() => {
-                    onSelect(deck);
-                    dispatchPendingAction('open-history');
-                  })}
-                  className={MENU_ITEM}
-                >
-                  <ScrollIcon className="shrink-0" />
-                  {t('deck.versionHistory')}
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={runFromMenu(() => onDuplicate(deck))}
-                  className={MENU_ITEM}
-                >
-                  <CopyPlusIcon className="shrink-0" />
-                  {t('deck.duplicateDeck')}
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={runFromMenu(() => onNewFrom(deck))}
-                  className={MENU_ITEM}
-                >
-                  <LuPlus className="shrink-0" />
-                  {t('deck.newDeckFromThis')}
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={runFromMenu(() => onChangeCover(deck))}
-                  className={MENU_ITEM}
-                >
-                  <PortraitIcon className="shrink-0" />
-                  {t('deck.setCover')}
-                </button>
-                {onEditTags ? (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={runFromMenu(() => onEditTags(deck))}
-                    className={MENU_ITEM}
-                  >
-                    <TagIcon className="shrink-0" />
-                    {t('deckTags.edit')}
-                  </button>
-                ) : null}
-                {onCompare ? (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={runFromMenu(() => onCompare(deck))}
-                    className={MENU_ITEM}
-                  >
-                    <ScalesIcon className="shrink-0" />
-                    {t('deckCompare.compareWith')}
-                  </button>
-                ) : null}
+                {actions.map((action) => menuItem(action, MENU_ITEM))}
                 {/* Destructive, so it sits apart at the end and asks for confirmation upstream. */}
                 <div className="my-1 h-px bg-line" role="separator" />
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={runFromMenu(() => onDelete(deck))}
-                  className={MENU_ITEM_DANGER}
-                >
-                  <TrashIcon className="shrink-0" />
-                  {t('deck.delete')}
-                </button>
+                {menuItem([TrashIcon, t('deck.delete'), () => onDelete(deck)], MENU_ITEM_DANGER)}
               </div>,
               document.body
             )

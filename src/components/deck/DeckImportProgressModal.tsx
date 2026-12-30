@@ -1,10 +1,7 @@
-import { LuX } from 'react-icons/lu';
 import { SuccessIcon, WaitingIcon, WarningIcon } from '../icons';
 import { useTranslation } from 'react-i18next';
 import { ImportProgressData } from '../../services/deckImportService';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
-import { useSwipeToClose } from '../../hooks/useSwipeToClose';
+import { CloseButton, Dialog, GrabHandle } from '../ui/Dialog';
 
 interface DeckImportProgressModalProps {
   isOpen: boolean;
@@ -25,9 +22,6 @@ export default function DeckImportProgressModal({
 }: DeckImportProgressModalProps) {
   const { t } = useTranslation();
   const dismissible = !progress.isImporting;
-  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
-  useEscapeKey(onClose, isOpen && dismissible);
-  const { onTouchStart, onTouchMove, onTouchEnd, panelStyle } = useSwipeToClose<HTMLDivElement>(onClose);
 
   if (!isOpen) return null;
 
@@ -42,113 +36,93 @@ export default function DeckImportProgressModal({
       : progress.message || t('common.loading');
 
   return (
-    // Backdrop click is a mouse-only convenience; the close button provides the keyboard-equivalent action (when dismissible).
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-    <div
-      className="modal-overlay modal-overlay-sheet z-[var(--z-overlay)]"
-      onClick={(e) => {
-        if (dismissible && e.target === e.currentTarget) onClose();
-      }}
+    <Dialog
+      onClose={onClose}
+      overlayClassName="modal-overlay modal-overlay-sheet"
+      sheet
+      dismissible={dismissible}
+      aria-labelledby="deck-import-progress-title"
+      className="modal-container modal-container-small modal-sheet-panel sm:max-w-md overflow-y-auto p-6 animate-fadeIn"
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="deck-import-progress-title"
-        className="modal-container modal-container-small modal-sheet-panel sm:max-w-md overflow-y-auto p-6 animate-fadeIn"
-        style={dismissible ? panelStyle : undefined}
-        onTouchStart={dismissible ? onTouchStart : undefined}
-        onTouchMove={dismissible ? onTouchMove : undefined}
-        onTouchEnd={dismissible ? onTouchEnd : undefined}
-      >
-        {/* Grab handle: purely a visual affordance now — drag-to-close works
+      {/* Grab handle: purely a visual affordance now — drag-to-close works
             from anywhere on the sheet (see useSwipeToClose), only while dismissible. */}
-        {dismissible && (
-          <div className="sm:hidden -mt-6 -mx-6 mb-4 flex justify-center pt-2.5 pb-1" aria-hidden="true">
-            <div className="w-10 h-1.5 rounded-full bg-surface-3" />
-          </div>
-        )}
-        <div className="flex justify-between items-center mb-6">
-          <h2 id="deck-import-progress-title" className="modal-title">
-            {progress.isImporting ? (
-              <WaitingIcon className="text-accent" />
-            ) : errorMsg ? (
-              <WarningIcon className="text-danger" />
-            ) : (
-              <SuccessIcon className="text-success" />
-            )}
-            {progress.isImporting
-              ? t('deck.importingDeck')
-              : errorMsg
-                ? t('common.errorTitle')
-                : t('deck.importComplete')}
-          </h2>
-          {!progress.isImporting && (
-            <button type="button" onClick={onClose} className="close-button" aria-label={t('common.close')}>
-              <LuX aria-hidden="true" />
-            </button>
+      {dismissible && <GrabHandle className="-mt-6 -mx-6 mb-4 pt-2.5 pb-1" />}
+      <div className="flex justify-between items-center mb-6">
+        <h2 id="deck-import-progress-title" className="modal-title">
+          {progress.isImporting ? (
+            <WaitingIcon className="text-accent" />
+          ) : errorMsg ? (
+            <WarningIcon className="text-danger" />
+          ) : (
+            <SuccessIcon className="text-success" />
           )}
-        </div>
+          {progress.isImporting
+            ? t('deck.importingDeck')
+            : errorMsg
+              ? t('common.errorTitle')
+              : t('deck.importComplete')}
+        </h2>
+        {!progress.isImporting && <CloseButton onClick={onClose} />}
+      </div>
 
-        {errorMsg ? (
-          <div className="p-4 bg-danger-soft text-danger rounded-xl mb-6">
-            <p className="font-medium">{errorMsg}</p>
+      {errorMsg ? (
+        <div className="p-4 bg-danger-soft text-danger rounded-xl mb-6">
+          <p className="font-medium">{errorMsg}</p>
+        </div>
+      ) : (
+        <>
+          <div className="mb-6">
+            <div className="flex justify-between text-sm mb-2 font-medium text-fg-secondary">
+              <span>{statusLabel}</span>
+              <span>{percentage}%</span>
+            </div>
+            <div className="w-full bg-surface-3 rounded-full h-3 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-[width,background-color] duration-300 ${isComplete ? 'bg-success' : 'bg-accent'}`}
+                style={{ width: `${percentage}%` }}
+              />
+            </div>
           </div>
-        ) : (
-          <>
-            <div className="mb-6">
-              <div className="flex justify-between text-sm mb-2 font-medium text-fg-secondary">
-                <span>{statusLabel}</span>
-                <span>{percentage}%</span>
-              </div>
-              <div className="w-full bg-surface-3 rounded-full h-3 overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-[width,background-color] duration-300 ${isComplete ? 'bg-success' : 'bg-accent'}`}
-                  style={{ width: `${percentage}%` }}
-                />
+
+          {isComplete && hasMissing && (
+            <div className="mb-6 animate-fadeIn">
+              <div className="p-4 bg-warning-soft border border-warning/40 rounded-xl">
+                <h3 className="font-semibold text-warning flex items-center gap-2 mb-2">
+                  <WarningIcon />
+                  {t('deck.importMissingCards')}
+                </h3>
+                <div className="max-h-40 overflow-y-auto custom-scrollbar pr-2">
+                  <ul className="list-disc list-inside text-sm text-warning space-y-1">
+                    {missingCards.map((name, i) => (
+                      <li key={i}>{name}</li>
+                    ))}
+                  </ul>
+                </div>
+                <p className="text-xs text-warning dark:text-warning mt-3 font-medium">
+                  {t('deck.importMissingExplanation')}
+                </p>
               </div>
             </div>
+          )}
+        </>
+      )}
 
-            {isComplete && hasMissing && (
-              <div className="mb-6 animate-fadeIn">
-                <div className="p-4 bg-warning-soft border border-warning/40 rounded-xl">
-                  <h3 className="font-semibold text-warning flex items-center gap-2 mb-2">
-                    <WarningIcon />
-                    {t('deck.importMissingCards')}
-                  </h3>
-                  <div className="max-h-40 overflow-y-auto custom-scrollbar pr-2">
-                    <ul className="list-disc list-inside text-sm text-warning space-y-1">
-                      {missingCards.map((name, i) => (
-                        <li key={i}>{name}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <p className="text-xs text-warning dark:text-warning mt-3 font-medium">
-                    {t('deck.importMissingExplanation')}
-                  </p>
-                </div>
-              </div>
-            )}
-          </>
-        )}
-
-        {!progress.isImporting && (
-          <div className="flex justify-end mt-4">
-            {/* The ordinary primary action: green is the status colour, and the check beside the
+      {!progress.isImporting && (
+        <div className="flex justify-end mt-4">
+          {/* The ordinary primary action: green is the status colour, and the check beside the
                 title already says the import worked. */}
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                if (onFinish && !errorMsg) onFinish();
-              }}
-              className={errorMsg ? 'secondary-button' : 'primary-button'}
-            >
-              {errorMsg ? t('common.close') : t('common.continue')}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              if (onFinish && !errorMsg) onFinish();
+            }}
+            className={errorMsg ? 'secondary-button' : 'primary-button'}
+          >
+            {errorMsg ? t('common.close') : t('common.continue')}
+          </button>
+        </div>
+      )}
+    </Dialog>
   );
 }

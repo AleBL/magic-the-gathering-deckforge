@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Card } from '../../types/Card';
-import { getCardImageUrl } from '../../utils/deckGrouping';
+import { getCardImageUrl } from '../../utils/cardImage';
 
 // A Magic card is 5:7, so the height follows from the width alone.
 const CARD_ASPECT = 7 / 5;

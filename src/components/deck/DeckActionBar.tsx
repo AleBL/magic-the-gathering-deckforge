@@ -20,6 +20,7 @@ import {
 import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useClickOutside } from '../../hooks/useClickOutside';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import type { PendingAction } from '../../store/useDeckStore';
@@ -110,15 +111,8 @@ function DeckMoreMenuPanel({
 interface DeckActionBarProps {
   cards: Card[];
   selectedDeck?: Deck | null;
-  onPlaytest: () => void;
-  onPrintProxies?: () => void;
-  /** Mostrado apenas quando há deck selecionado */
-  onLoadDeckToEdit?: () => void;
-  /** The open deck's version history; it used to sit in the band above the panes. */
-  onOpenHistory?: () => void;
-  /** Hides or shows the contents page (the saved decks list) beside the open deck. */
-  onToggleDeckList?: () => void;
-  isDeckListShown?: boolean;
+  /** Whether the contents page (the saved decks list) is open beside the deck. */
+  isDeckListShown: boolean;
   /** Opens the view options (list, grid, stack, grouping) from the More menu. */
   onOpenDisplaySettings: () => void;
   /** The More button, which the view options panel hangs from. */
@@ -128,12 +122,7 @@ interface DeckActionBarProps {
 function DeckActionBar({
   cards,
   selectedDeck,
-  onPlaytest,
-  onPrintProxies,
-  onLoadDeckToEdit,
-  onOpenHistory,
-  onToggleDeckList,
-  isDeckListShown = true,
+  isDeckListShown,
   onOpenDisplaySettings,
   moreButtonRef
 }: DeckActionBarProps) {
@@ -141,18 +130,7 @@ function DeckActionBar({
   const [showExportMenu, setShowExportMenu] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   useEscapeKey(() => setShowExportMenu(false), showExportMenu);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowExportMenu(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
+  useClickOutside(() => setShowExportMenu(false), showExportMenu, dropdownRef);
 
   const ask = (key: PendingAction, icon: IconType, label: string): DeckAction => ({
     key,
@@ -176,17 +154,17 @@ function DeckActionBar({
               ask('compare-selected-deck', ScalesIcon, t('deckCompare.compareWith'))
             ]
           : []),
-        ...(onOpenHistory
-          ? [{ key: 'history', icon: ScrollIcon, label: t('deck.versionHistory'), run: onOpenHistory }]
-          : [])
+        ask('open-history', ScrollIcon, t('deck.versionHistory'))
       ]
     },
     {
       labelKey: 'deck.menuPlayShare',
       actions: [
-        ...(hasCards ? [ask('export-deck', ExportIcon, t('deck.export'))] : []),
-        ...(hasCards && onPrintProxies
-          ? [{ key: 'print', icon: PrinterIcon, label: t('print.printProxies'), run: onPrintProxies }]
+        ...(hasCards
+          ? [
+              ask('export-deck', ExportIcon, t('deck.export')),
+              ask('print-proxies', PrinterIcon, t('print.printProxies'))
+            ]
           : []),
         {
           key: 'life',
@@ -200,30 +178,27 @@ function DeckActionBar({
       labelKey: 'deck.menuScreen',
       actions: [
         { key: 'view', icon: SlidersIcon, label: t('common.viewMode'), run: onOpenDisplaySettings },
-        ...(onToggleDeckList
+        ...(selectedDeck
           ? [
-              {
-                key: 'list',
-                icon: isDeckListShown ? PanelCloseIcon : PanelIcon,
-                label: isDeckListShown ? t('deck.hideDeckList') : t('deck.showDeckList'),
-                run: onToggleDeckList
-              }
+              isDeckListShown
+                ? ask('toggle-deck-list', PanelCloseIcon, t('deck.hideDeckList'))
+                : ask('toggle-deck-list', PanelIcon, t('deck.showDeckList'))
             ]
           : [])
       ]
     }
-  ].filter(({ actions }) => actions.length > 0);
+  ];
 
   return (
     // Hidden below `sm`: the navbar's MobilePageMenu (visible at the same
     // breakpoint) owns every action here — playtest/print/export plus
     // edit/back-to-decks when a saved deck is selected.
     <div className="hidden sm:flex flex-wrap gap-2 items-center" data-open-deck={selectedDeck ? '' : undefined}>
-      {selectedDeck && onLoadDeckToEdit ? (
+      {selectedDeck ? (
         <div className="relative group/tooltip inline-flex items-center">
           <button
             type="button"
-            onClick={onLoadDeckToEdit}
+            onClick={() => dispatchPendingAction('edit-selected-deck')}
             className={`${BAR_BUTTON} ${BAR_PRIMARY}`}
             aria-label={t('common.edit')}
           >
@@ -235,12 +210,12 @@ function DeckActionBar({
 
       {/* Playtest button — hidden below sm: the multi-zone simulator isn't
           usable on phone-width screens, so we don't expose an entry point there. */}
-      {cards.length > 0 ? (
+      {hasCards ? (
         <div className="hidden sm:inline-flex relative group/tooltip items-center">
           <button
             id="playtest-btn"
             type="button"
-            onClick={onPlaytest}
+            onClick={() => dispatchPendingAction('playtest-deck')}
             // One primary per screen: Edit on a saved deck, Done in the editor. Playtest is
             // secondary in both, beside them.
             className={`${BAR_BUTTON} ${BAR_SECONDARY}`}

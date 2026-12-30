@@ -71,7 +71,12 @@ describe('the deck store draft', () => {
     expect(started.deck?.id).toBe(useDeckStore.getState().editingDeck.deckId);
     expect(started.deck?.id).toBeTruthy();
 
-    useDeckStore.getState().loadDeckToEdit('deck-1', 'Burn', 'modern', [bolt, { ...bolt, id: 'bolt-2' } as Card]);
+    useDeckStore.getState().loadDeckToEdit({
+      id: 'deck-1',
+      name: 'Burn',
+      format: 'modern',
+      cards: [bolt, { ...bolt, id: 'bolt-2' } as Card]
+    });
     vi.runAllTimers();
     expect(readDraft()).toMatchObject({ deck: { id: 'deck-1', name: 'Burn', format: 'modern' } });
     expect(readDraft().cards).toHaveLength(2);
