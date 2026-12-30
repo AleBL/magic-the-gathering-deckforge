@@ -1,23 +1,5 @@
 /* Reusable elements, badges, alerts, and animation wrappers */
 
-/* Badges */
-.status-badge {
-  @apply px-2.5 py-0.5 rounded-full text-xs font-semibold transition duration-150;
-}
-
-.status-badge-success {
-  @apply bg-success-soft text-success;
-}
-
-.status-badge-danger {
-  @apply bg-danger-soft text-danger;
-}
-
-/* A count is information, not an alert: ink on paper, no pulse. Widens for two digits. */
-.count-badge {
-  @apply absolute -top-1.5 -right-1.5 bg-gilt-fill text-on-gilt text-xs leading-none font-medium rounded-full min-w-4.5 h-4.5 px-1 flex items-center justify-center;
-}
-
 /* Alerts and Banners */
 .alert-banner {
   @apply p-3 rounded-lg border text-sm transition duration-300;
@@ -40,10 +22,6 @@
   @apply bg-select-soft;
 }
 
-.text-muted {
-  @apply text-xs text-fg-secondary transition-colors duration-200;
-}
-
 /* Badge list styles */
 .validation-badge-header {
   @apply flex items-center justify-between mb-1.5;
@@ -57,7 +35,6 @@
   @apply text-xs;
 }
 
-.deck-card-status-chip,
 .deck-card-status-chip-commander,
 .deck-card-status-chip-banned,
 .deck-card-status-chip-invalid,

@@ -1008,10 +1008,6 @@ html[data-visual-effects='off'] .deck-box-art-image {
   @apply relative z-10 shrink-0 pl-2;
 }
 
-.art-row-open {
-  @apply max-w-full cursor-pointer truncate text-left outline-none;
-}
-
 .value-rows > .art-row .value-row-name {
   max-width: 58%;
   text-shadow:

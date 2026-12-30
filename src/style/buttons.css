@@ -60,11 +60,6 @@
   .finish-editing-button {
     @apply border-[1.5px] border-gilt-line;
   }
-
-  /* Modifiers using class composition */
-  .button-small {
-    @apply px-2 py-1 text-xs rounded;
-  }
 }
 
 /* Navigation as the book's tabs: they rise from the desk to the book's top edge, and the

@@ -326,10 +326,8 @@ html.dark {
      rest of the app in both themes. */
   --chart-surface: var(--color-surface-1);
   --chart-text-primary: var(--color-fg);
-  --chart-text-secondary: var(--color-fg-secondary);
   --chart-text-muted: var(--color-fg-muted);
   --chart-grid: var(--color-line);
-  --chart-axis: var(--color-line-strong);
 
   /* Sequential/ordinal ramp, low -> high magnitude, in parchment and ink: blue means mana here. */
   --chart-sequential-1: color-mix(in srgb, var(--color-gilt) 30%, var(--color-surface-1));

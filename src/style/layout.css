@@ -225,10 +225,6 @@ html.dark .panel-header-sticky {
   @apply lg:col-span-2 order-1 lg:order-2 rounded-xl p-4 min-w-0 bg-surface-1 border border-line shadow-xs dark:shadow-none;
 }
 
-.deck-list-item {
-  @apply p-3 rounded-lg transition duration-300 border bg-surface-3 text-fg border-transparent hover:bg-surface-3;
-}
-
 /* Card layout details */
 .card-item-wrapper {
   @apply relative;
@@ -420,10 +416,6 @@ html.dark .panel-header-sticky {
 /* Compact Deck List View Styles */
 .deck-list-compact {
   @apply flex flex-col mt-2;
-}
-
-.quantity-badge {
-  @apply font-mono bg-accent-soft text-accent dark:bg-accent-soft border border-accent/20 dark:border-line-strong px-2 py-0.5 rounded text-xs font-semibold mr-2.5 inline-block shrink-0 shadow-sm;
 }
 
 .floating-card-preview {
@@ -672,14 +664,6 @@ html.dark .panel-header-sticky {
 
 .proxy-setting-label {
   @apply text-sm text-fg-secondary whitespace-nowrap;
-}
-
-.proxy-option-btn {
-  @apply px-2.5 py-1 text-xs font-semibold rounded-lg border border-line bg-surface-1 text-fg-secondary hover:bg-surface-2 transition cursor-pointer;
-}
-
-.proxy-option-btn-active {
-  @apply bg-primary text-on-primary border-accent hover:bg-primary-hover;
 }
 
 .proxy-preview-scroll {
