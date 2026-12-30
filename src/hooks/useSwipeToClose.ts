@@ -59,6 +59,5 @@ export function useSwipeToClose<T extends HTMLElement>(onClose: () => void) {
     touchAction: 'pan-y'
   };
 
-  // `panelStyle` goes once every sheet spreads the result.
-  return { onTouchStart, onTouchMove, onTouchEnd, style, panelStyle: style };
+  return { onTouchStart, onTouchMove, onTouchEnd, style };
 }

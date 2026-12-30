@@ -79,11 +79,11 @@ export function CardDetailEditControls({
         </div>
       </div>
 
-      {!isToken && !hidePrintsSidebar && (
+      {!hidePrintsSidebar && (prints.length > 1 || !isToken) ? (
         <div className="flex flex-wrap gap-2.5">
           {/* Said here rather than in a toast: with the lookup failed there is no editions
               button, and an absent control looks like a card with a single printing. */}
-          {printsError ? (
+          {printsError && !isToken ? (
             <p className="w-full text-xs font-semibold text-warning">{t('common.printsLoadError')}</p>
           ) : null}
           {prints.length > 1 && (
@@ -95,7 +95,7 @@ export function CardDetailEditControls({
               }`}
             >
               <PaletteIcon className="text-xs shrink-0" />
-              {t('cardDetails.showEditions')}
+              {t(isToken ? 'cardDetails.changeArt' : 'cardDetails.showEditions')}
             </button>
           )}
 
@@ -110,33 +110,7 @@ export function CardDetailEditControls({
             </button>
           )}
         </div>
-      )}
-
-      {isToken && prints.length > 1 && !hidePrintsSidebar && (
-        <div className="flex flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={() => setShowPrintsSidebar((prev) => !prev)}
-            className={`secondary-button text-xs py-2 px-3.5 flex-1 flex items-center justify-center gap-1.5 shadow-sm border border-line transition ${
-              showPrintsSidebar ? 'bg-accent-soft text-accent border-line-strong' : ''
-            }`}
-          >
-            <PaletteIcon className="text-xs shrink-0" />
-            {t('cardDetails.changeArt')}
-          </button>
-
-          {hasArtChanged && (
-            <button
-              type="button"
-              onClick={handleConfirmArtChange}
-              className="success-button text-xs py-2 px-3.5 flex-1 flex items-center justify-center gap-1.5 shadow-md transition"
-            >
-              <RefreshIcon className="text-xs shrink-0 animate-spin-slow" />
-              {t('cardDetails.updateArt')}
-            </button>
-          )}
-        </div>
-      )}
+      ) : null}
     </div>
   );
 }

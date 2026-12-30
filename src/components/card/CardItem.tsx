@@ -14,10 +14,10 @@ import { CardItemHoverControls } from './CardItemHoverControls';
 import { getCardFaceImages, localizedCardName } from '../../utils/cardFaces';
 import { useVisualEffects } from '../../hooks/useVisualEffects';
 import { cardFormatStatus } from '../../utils/deckValidator';
-import { getCardItemImageUrl } from './cardItemImage';
+import { getCardItemImageUrl } from '../../utils/cardImage';
 import { growInto } from '../../utils/travel';
 
-interface CardItemProps {
+export interface CardItemProps {
   card: Card;
   size: CardSize;
   onAddToDeck?: (card: Card) => void;

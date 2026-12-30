@@ -9,7 +9,7 @@ import { SearchFilters } from '../../types';
 function renderFilters(initial: Partial<SearchFilters> = {}) {
   return renderHook(() => {
     const [filters, setFilters] = useState<SearchFilters>({ ...EMPTY_SEARCH_FILTERS, ...initial });
-    return { filters, ...useSearchFilters(filters, setFilters) };
+    return { filters, ...useSearchFilters(setFilters) };
   });
 }
 
