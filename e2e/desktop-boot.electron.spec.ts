@@ -137,3 +137,14 @@ test('opening the app again leaves one window, on the same profile', async () =>
   expect(code).toBe(0);
   expect(app.windows()).toHaveLength(1);
 });
+
+test('the window opens again at the size it was left', async () => {
+  const size = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize());
+  expect(await size()).not.toEqual([1000, 700]);
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1000, 700));
+  await app.close();
+
+  app = await electron.launch(launch);
+  await app.firstWindow();
+  await expect.poll(size).toEqual([1000, 700]);
+});

@@ -55,6 +55,9 @@ function createWindow() {
   // Create the browser window.
   const window = new BrowserWindow({
     title: 'MTG Deck Forge',
+    // The size, place and maximized state it was left in; the size below is for the first start.
+    name: 'main',
+    windowStatePersistence: true,
     width: 1600,
     height: 900,
     minWidth: 400,

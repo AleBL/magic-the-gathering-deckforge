@@ -323,6 +323,9 @@ migrating them means reading the legacy key as a fallback, not editing a literal
   Changing fuses breaks the macOS signature, and builds are not signed after it, so
   `resetAdHocDarwinSignature` signs the app again; without it Apple Silicon refuses to open it
 - `grantFileProtocolExtraPrivileges` must stay on while the window loads `dist-vite` from `file://`
+- The window keeps its size, place and maximized state through Electron's own
+  `windowStatePersistence` (experimental), saved under the window's `name` in the profile's
+  `Local State` file
 
 ### **Web (Browser)**
 - Single-page app (SPA) served by Vite
