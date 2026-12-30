@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import i18n from '../../plugins/i18n';
 import { DeckFormatType } from '../../types/enums';
 import { makeCard } from '../../test/factories';
+import type { EditableDeck } from '../../store/useDeckStore';
 
 /**
  * Phase 3 found this reporting "check the names" while offline — blaming the user's spelling
@@ -27,10 +28,17 @@ const onLoadDeckToEdit = vi.fn();
 const showToast = vi.fn();
 const setIsTextImportOpen = vi.fn();
 
-const renderImport = (deckId: string | null = 'deck-1') =>
-  renderHook(() =>
-    useDeckTextImport(deckId, 'My Deck', DeckFormatType.FREEFORM, onLoadDeckToEdit, showToast, setIsTextImportOpen)
-  );
+const openDeck: EditableDeck = {
+  id: 'deck-1',
+  name: 'My Deck',
+  format: DeckFormatType.FREEFORM,
+  cards: [],
+  notes: 'Needs a one-drop',
+  relatedTokens: [{ tokenCard: makeCard({ id: 'treasure' }), generatorCardName: 'Manual' }]
+};
+
+const renderImport = (deck = openDeck) =>
+  renderHook(() => useDeckTextImport(deck, onLoadDeckToEdit, showToast, setIsTextImportOpen));
 
 const setOnline = (value: boolean) =>
   Object.defineProperty(navigator, 'onLine', { value, configurable: true, writable: true });
@@ -117,12 +125,8 @@ describe('useDeckTextImport', () => {
 
     act(() => result.current.finishImport());
 
-    expect(onLoadDeckToEdit).toHaveBeenCalledWith({
-      id: 'deck-1',
-      name: 'My Deck',
-      format: DeckFormatType.FREEFORM,
-      cards: [card]
-    });
+    // The notes and tokens of the open deck stay: they used to be saved over as empty.
+    expect(onLoadDeckToEdit).toHaveBeenCalledWith({ ...openDeck, cards: [card] });
     expect(setIsTextImportOpen).toHaveBeenCalledWith(false);
   });
 
@@ -153,7 +157,7 @@ describe('useDeckTextImport', () => {
   it('makes a new deck a Commander deck when the list names a commander', async () => {
     const card = makeCard({ isCommander: true });
     fetchCardsFromParsedList.mockResolvedValue({ cards: [card], missing: [] });
-    const { result } = renderImport(null);
+    const { result } = renderImport({ ...openDeck, id: '' });
 
     await act(async () => {
       await result.current.importTextDeck('Commander\n1 Atraxa');
@@ -161,8 +165,8 @@ describe('useDeckTextImport', () => {
     act(() => result.current.finishImport());
 
     expect(onLoadDeckToEdit).toHaveBeenCalledWith({
+      ...openDeck,
       id: '',
-      name: 'My Deck',
       format: DeckFormatType.COMMANDER,
       cards: [card]
     });

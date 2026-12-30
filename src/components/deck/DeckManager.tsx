@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, ChangeEvent } from 'react';
+import { useState, useCallback, useRef, useEffect, useMemo, ChangeEvent } from 'react';
 import { tagsInUse } from '../../utils/deckTags';
 import DeckTagsDialog from './DeckTagsDialog';
 import DeckCompareModal from './DeckCompareModal';
@@ -133,18 +133,26 @@ function DeckManager({ showToast }: DeckManagerProps) {
     importSharedDeckString(pendingSharedDeck);
   }, [pendingSharedDeck, setPendingSharedDeck, importSharedDeckString]);
 
-  /** The in-editor deck as a `Deck` — it has no saved counterpart until saved. */
-  const buildEditingDeckSnapshot = useCallback(
-    (): Deck => ({
+  const openDeck = useMemo(
+    (): EditableDeck => ({
       id: editingDeckId ?? '',
-      name: editingDeckName || t('deck.unnamedDeck'),
+      name: editingDeckName,
       format: editingDeckFormat,
       cards: currentDeck,
       notes: editingDeckNotes,
-      relatedTokens: deckRelatedTokens,
+      relatedTokens: deckRelatedTokens
+    }),
+    [editingDeckId, editingDeckName, editingDeckFormat, currentDeck, editingDeckNotes, deckRelatedTokens]
+  );
+
+  /** The in-editor deck as a `Deck` — it has no saved counterpart until saved. */
+  const buildEditingDeckSnapshot = useCallback(
+    (): Deck => ({
+      ...openDeck,
+      name: openDeck.name || t('deck.unnamedDeck'),
       createdAt: new Date().toISOString()
     }),
-    [editingDeckId, editingDeckName, editingDeckFormat, currentDeck, editingDeckNotes, deckRelatedTokens, t]
+    [openDeck, t]
   );
 
   const {
@@ -157,23 +165,10 @@ function DeckManager({ showToast }: DeckManagerProps) {
     importProgress: textImportProgress,
     missingCards: textMissingCards,
     finishImport: finishTextImport
-  } = useDeckTextImport(
-    editingDeckId,
-    editingDeckName,
-    editingDeckFormat,
-    onLoadDeckToEdit,
-    showToast,
-    setIsTextImportOpen
-  );
+  } = useDeckTextImport(openDeck, onLoadDeckToEdit, showToast, setIsTextImportOpen);
 
   const handleApplySuggestedLands = (landCounts: Record<string, number>) => {
-    onLoadDeckToEdit({
-      id: editingDeckId ?? '',
-      name: editingDeckName,
-      format: editingDeckFormat,
-      cards: [...currentDeck, ...basicLandCards(landCounts)],
-      notes: editingDeckNotes
-    });
+    onLoadDeckToEdit({ ...openDeck, cards: [...currentDeck, ...basicLandCards(landCounts)] });
     showToast(t('deck.deckSaved'));
   };
 

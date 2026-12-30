@@ -3,7 +3,6 @@ import { isBrowserOffline } from '../utils/scryfallSearch';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../types/Card';
-import { DeckFormat } from '../types/Deck';
 import type { EditableDeck } from '../store/useDeckStore';
 import {
   parseDeckText,
@@ -13,9 +12,7 @@ import {
 } from '../services/deckImportService';
 
 export function useDeckTextImport(
-  editingDeckId: string | null,
-  editingDeckName: string,
-  editingDeckFormat: DeckFormat,
+  openDeck: EditableDeck,
   onLoadDeckToEdit: (deck: EditableDeck) => void,
   showToast: (text: string) => void,
   setIsTextImportOpen: (isOpen: boolean) => void
@@ -84,9 +81,9 @@ export function useDeckTextImport(
     setIsProgressModalOpen(false);
     if (importedCardsCache.length > 0) {
       onLoadDeckToEdit({
-        id: editingDeckId || '',
-        name: editingDeckName || t('deck.importedDeckName'),
-        format: formatForImport(importedCardsCache, editingDeckId, editingDeckFormat),
+        ...openDeck,
+        name: openDeck.name || t('deck.importedDeckName'),
+        format: formatForImport(importedCardsCache, openDeck.id, openDeck.format),
         cards: importedCardsCache
       });
       showToast(t('deck.deckImported'));
