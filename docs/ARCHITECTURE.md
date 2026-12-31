@@ -78,13 +78,15 @@ Rules that hold the channel together:
   arrives*, not when unrelated state changes.
 
 Current owners: `CardSearch` (`focus-search`), `SearchFilters` (`open-search-filters`),
-`DeckPreview` (`playtest-deck`, `print-proxies`), `DeckManager` (the other ten).
+`DeckPreview` (`playtest-deck`, `print-proxies`), `DeckImports` (the three `import-…` ones),
+`CollectionManager` (`show-collection-…`), `DeckManager` (the rest).
 
 **Key Mutations**:
 - `addCard(card)` → Add card to currentDeck
-- `removeCard(cardId)` → Remove and auto-cleanup related tokens
+- `removeCard(card)` → Remove one copy of the card's row and auto-cleanup related tokens
+- `updateCardZone(entryId, zone)` → Move the entry's row: its printing's copies in the same zone
 - `updateCard(updatedCard)` → Swap printing, foiling, etc.
-- `toggleCommander(cardId)` → Mark/unmark commander (enforces 1 or 2 max)
+- `toggleCommander(entryId)` → Mark/unmark commander (enforces 1 or 2 max)
 - `loadDeckToEdit(deck)` → Populate edit state
 
 **Why Zustand?**:
@@ -216,20 +218,22 @@ i18n.changeLanguage('es');                      // Switch to Spanish
 | `src/services/deckImportService.ts` | Parse deck formats | ~385 |
 | `src/utils/deckValidator.ts` | Format legality rules | ~300 |
 | `src/utils/symbolHelper.tsx` | Render mana symbols | ~95 |
-| `src/components/deck/DeckManager.tsx` | Deck editor UI | ~620 |
+| `src/components/deck/DeckManager.tsx` | Deck editor UI | ~480 |
 | `src/components/playtest/PlaytestSimulator.tsx` | Playtest UI | ~210 |
 | `src/components/card/VirtualizedCardGrid.tsx` | Windowed grid for the collection | ~180 |
 | `src/services/profileBackup.ts` | Full profile export/restore | ~185 |
 | `src/utils/searchQuery.ts` | Builds the Scryfall query from the filters | ~70 |
 | `src/utils/deckDoctor.ts` | Consistency score and opening-hand goldfish | ~390 |
 | `src/utils/playoutSimulation.ts` | Turn-by-turn Monte Carlo playout | ~250 |
-| `src/utils/deckEntry.ts` | Per-copy identity (`instanceId`) for deck cards | ~22 |
+| `src/utils/deckEntry.ts` | Per-copy identity (`instanceId`) and zone rules for deck cards | ~50 |
 
 ### Invariants worth knowing before editing
 
 - **A deck entry is a copy, not a name.** Every card added to a deck gets its own
   `instanceId` (`utils/deckEntry.ts`), so four copies of one card can hold four different
   printings. Anything keying deck cards by `card.id` will merge copies that must stay apart.
+  A row on screen is a printing *in a zone* (`isSameRow`): acting on `card.id` alone reaches
+  the copies in the other zones. An unset zone is the main deck, read through `zoneOf`.
 - **"Owned" means two things on purpose.** The collection counts *printings*; the search
   filter matches *cards* by `oracle_id`. Both are correct for their surface — the badge
   reconciles them rather than picking a winner.
@@ -260,7 +264,7 @@ named slices behind an orchestrator with the original name and the original retu
 
 | Orchestrator | Folder | Slices |
 |---|---|---|
-| `useDeckManager` | `hooks/deck/` | export, file import, records, saving, validation, import-progress modal |
+| `useDeckManager` | `hooks/deck/` | export, records |
 | `usePlaytestSimulator` | `hooks/playtest/` | zones, library, battlefield, card moves, mulligan, turn, life, log, history, face choice |
 | `useDeckTokens` | `hooks/tokens/` | token analysis, token list, presets, search |
 | `useCardSearch` | `hooks/search/` | paging, Scryfall emitters |
@@ -270,7 +274,8 @@ What was pure calculation left React entirely and became testable without a rend
 `utils/playtestBoard.ts`, `utils/cardPrints.ts`, `utils/proxyPrintLayout.ts`,
 `utils/tokenCards.ts` and `utils/scryfallSearch.ts`. That last one also owns
 `isBrowserOffline()`, the single definition of "the browser says there is no connection",
-which used to be copied inline in six places.
+which used to be copied inline in six places, and `lookupErrorKey()`, the one rule for what a
+failed import or token search says.
 
 ## Code Splitting
 
@@ -300,8 +305,9 @@ Two separate stores, with different rules:
 
 - **Dexie / IndexedDB** — the decks and collection themselves (see schema above).
 - **localStorage** — UI preferences only, never deck data and never anything
-  sensitive. Every key lives in `src/constants/storage.ts`; nothing else in the
-  codebase should write a raw key string.
+  sensitive. Every key lives in `src/constants/storage.ts`, and every read and write goes
+  through its `readStored` and `writeStored`: a browser may block storage, and one unguarded
+  read used to put the whole app on its error screen.
 
 The key *values* in that file are frozen: they are already in users' browsers, so
 renaming one discards the preference it holds. `darkMode` and `visualEffects`

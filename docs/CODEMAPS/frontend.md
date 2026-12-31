@@ -20,20 +20,22 @@ App.tsx (root)
 │   ├── Tab: Search
 │   │   └── CardSearch
 │   │       ├── SearchFilters
-│   │       ├── CardGrid
-│   │       └── CardDetailModal
-│   │           ├── CardDetailImagePanel
-│   │           ├── CardDetailData
-│   │           ├── CardDetailActions
-│   │           ├── CardDetailEditControls
-│   │           ├── CardDetailRelatedTokens
-│   │           ├── CardDetailPrintsSidebar   (printing/language picker)
-│   │           └── FlipCard                  (double-faced card flip)
+│   │       └── SearchResults
+│   │           └── CardGrid
+│   │               └── CardDetailModal
+│   │                   ├── CardDetailImagePanel
+│   │                   ├── CardDetailData
+│   │                   ├── CardDetailActions
+│   │                   ├── CardDetailEditControls
+│   │                   ├── CardDetailRelatedTokens
+│   │                   ├── CardDetailPrintsSidebar   (printing/language picker)
+│   │                   └── FlipCard                  (double-faced card flip)
 │   │
 │   └── Tab: Deck
 │       ├── EditingDeckBanner (conditional)
 │       ├── DeckManager
 │       │   ├── DeckManagerDeckListLayout
+│       │   ├── DeckImports               (list, file and share link)
 │       │   ├── DeckList
 │       │   ├── DeckPreview
 │       │   │   ├── DeckPreviewNoteTabs
@@ -102,13 +104,12 @@ CardSearch Component
 
 DeckManager Component
 ├── useDeckManager() → Load/save/export operations
-│   └── hooks/deck/: useDeckExport, useDeckFileImport, useDeckRecords,
-│                    useDeckSaving, useImportProgressModal
+│   └── hooks/deck/: useDeckExport, useDeckRecords
 ├── useDeckActions() → Add/remove card handlers
 ├── useDeckTokens() → Populate related tokens
 │   └── hooks/tokens/: useDeckTokenAnalysis, useDeckTokenList,
 │                      useTokenPresets, useTokenSearch
-├── useDeckTextImport() → Parse MTG Arena format
+├── DeckImports: useDeckTextImport() (a pasted list), useDeckFileImport() (file, share link)
 ├── useDeckInfoEditor() → Name/format/notes editing
 └── usePendingAction() → Command channel
 
@@ -193,6 +194,6 @@ CardSearch Component
 
 - **Tailwind CSS v4** (utility-first)
 - **Dark mode**: Toggle via useDarkMode hook, persisted under `STORAGE_KEYS.darkMode`. `src/assets/icons/theme-boot.js` applies it, and the table colour, before the first paint: change its keys with theirs
-  (`src/constants/storage.ts` — the single registry for every localStorage key)
+  (`src/constants/storage.ts` — the single registry for every localStorage key, with the guarded `readStored` and `writeStored`)
 - **Custom CSS**: src/style/ for global variables and components
 - **Responsive**: Mobile-first breakpoints (sm, md, lg, xl)

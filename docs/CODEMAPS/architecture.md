@@ -30,9 +30,9 @@
 ## Core Layers
 
 ### **Presentation Layer (React Components)**
-- **Card**: CardSearch, CardGrid, VirtualizedCardGrid, CardDetailModal (+ ImagePanel, Data, Actions, EditControls, RelatedTokens, PrintsSidebar), CardItem (+ StatusBadges, HoverControls), FlipCard, SearchFilters, CollectionFilterSelector
-- **Collection**: CollectionManager — owned printings + wishlist, windowed grid
-- **Deck**: DeckManager, DeckEditWorkspace (two-pane editor), DeckList, SavedDecksPanel, AllDecksModal, DeckPreview, DeckCoverModal, DeckVersionHistoryModal, DeckSuggestionsModal, DeckValidationBadge
+- **Card**: CardSearch (toolbar and search state), SearchResults, CardGrid, VirtualizedCardGrid, CardDetailModal (+ ImagePanel, Data, Actions, EditControls, RelatedTokens, PrintsSidebar), CardItem (+ StatusBadges, HoverControls), FlipCard, SearchFilters, CollectionFilterSelector
+- **Collection**: CollectionManager (+ CollectionHeader, CollectionFilters, CollectionCards) — owned printings + wishlist, windowed grid
+- **Deck**: DeckManager, DeckImports (list, file and share link), DeckEditWorkspace (two-pane editor), DeckList, SavedDecksPanel, AllDecksModal, DeckPreview, DeckCoverModal, DeckVersionHistoryModal, DeckSuggestionsModal, DeckValidationBadge
 - **Stats**: DeckStats + panels (ManaCurve, ColorDistribution, TypesBreakdown, ManaBaseOptimizer, ManaSources, DeckDoctor, Playout, BudgetEstimator, RarityCost)
 - **Playtest**: PlaytestSimulator, Battlefield, Hand, TokenModal, Particles, PileExplorer, ScrySurveil
 - **Settings**: BackupPanel — storage usage, persistence request, export/restore
@@ -44,9 +44,9 @@
 - Immutable updates: addCard, removeCard, updateCard, toggleCommander
 
 ### **Custom Hooks Layer**
-- **Deck ops**: useDeckManager, useDeckActions, useDeckTokens, useDeckTextImport, useDeckInfoEditor, useSelectedDeckSync
+- **Deck ops**: useDeckManager, useDeckActions, useDeckTokens, useDeckTextImport, useDeckFileImport, useDeckInfoEditor, useSelectedDeckSync
 - **Search/Cards**: useCardSearch, useCardPrints, useCardRelatedTokens, useSearchFilters, useCardSizePreference
-- **Collection**: useCollection, useCardCollection (printing + all-printings totals), useCollectionOwnership, useCollectionImportExport
+- **Collection**: useCollection, useCollectionFilters, useCardCollection (printing + all-printings totals), useCollectionOwnership, useCollectionImportExport
 - **Playtest**: usePlaytestSimulator, useProxyPrint, useTokenHandlers
 - **Cross-cutting**: usePendingAction (command channel), useProfileBackup, useEscapeKey, useFocusTrap, useAnimatedList, useOnlineStatus
 - **UI**: useShortcuts, useDialog, useToast, useDarkMode, useSwipeToClose, useDismissTransition, useMountTransition
@@ -56,7 +56,7 @@ import the orchestrator, never a file inside it.
 
 | Orchestrator | Folder | Slices |
 |---|---|---|
-| useDeckManager | `hooks/deck/` | useDeckExport, useDeckFileImport, useDeckRecords, useDeckSaving, useImportProgressModal |
+| useDeckManager | `hooks/deck/` | useDeckExport, useDeckRecords |
 | usePlaytestSimulator | `hooks/playtest/` | Zones, Library, Battlefield, CardMoves, Mulligan, Turn, Life, Log, History, FaceChoice |
 | useDeckTokens | `hooks/tokens/` | useDeckTokenAnalysis, useDeckTokenList, useTokenPresets, useTokenSearch, presetTokenCard |
 | useCardSearch | `hooks/search/` | useCardSearchPaging, useScryfallEmitters |
@@ -81,7 +81,7 @@ import the orchestrator, never a file inside it.
 
 ### **Utilities & Helpers**
 - **deckValidator** → Commander and Brawl rules, format legality, partner validation
-- **deckEntry** → Per-copy identity (`instanceId`), so copies can differ by printing
+- **deckEntry** → Per-copy identity (`instanceId`), so copies can differ by printing; `zoneOf` and `isSameRow` for zones
 - **searchQuery** → Builds the Scryfall query; `hasActiveFilters` is derived from it
 - **playoutSimulation** → Turn-by-turn Monte Carlo (distinct from deckDoctor's opening-hand one)
 - **deckDoctor** → Consistency score, opening-hand goldfish, color-source diagnosis
@@ -96,7 +96,7 @@ import the orchestrator, never a file inside it.
 - **cardPrints** → Printing list building, Gatherer fallback art, token identity
 - **proxyPrintLayout** → Page/grid math for the proxy sheet
 - **tokenCards** → Token card shaping for the deck's related tokens
-- **scryfallSearch** → Query dispatch, language fallback, error classification, `isBrowserOffline()`
+- **scryfallSearch** → Query dispatch, language fallback, error classification, `isBrowserOffline()`, `lookupErrorKey()`
 - **typeGuards** → Narrows unknown API/JSON payloads; never asserts
 - **cardTypePredicates / deckGrouping / deckText** → Type tests, pile grouping, deck text I/O
 
