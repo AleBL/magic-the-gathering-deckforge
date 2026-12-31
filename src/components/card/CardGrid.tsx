@@ -1,10 +1,8 @@
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, type PointerEvent } from 'react';
 import { handleCardGridKeys, keepOneTabStop } from './gridKeys';
-import CardItem from './CardItem';
-import { DeckZone } from '../../types/enums';
+import CardItem, { type CardItemProps } from './CardItem';
 import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
-import { DeckFormat } from '../../types/Deck';
 import { groupCardsByUnique } from '../../utils/deckGrouping';
 import { CardAddBar } from './CardAddBar';
 import { CardCollectionControls } from './CardCollectionControls';
@@ -14,29 +12,14 @@ import { EnglishPrices } from '../../services/printingPrices';
 /** Where the pointer rests on a card, for a preview beside it; `null` when it leaves. */
 export type CardHoverHandler = (hover: { card: Card; x: number; y: number; over?: DOMRect } | null) => void;
 
-interface CardGridProps {
+interface CardGridProps extends Omit<CardItemProps, 'card' | 'siblings' | 'hideHoverAdd'> {
   cards: Card[];
-  size: CardSize;
-  onAddToDeck?: (card: Card) => void;
-  onAddTokenToDeck?: (token: Card) => void;
-  onRemoveFromDeck?: (card: Card) => void;
-  showRemoveButton?: boolean;
-  activeFormat?: DeckFormat;
-  isDeckCard?: boolean;
-  deckCards?: Card[];
-  onSelectPrint?: (updatedCard: Card) => void;
-  isToken?: boolean;
-  isEditMode?: boolean;
-  onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
   stackDuplicates?: boolean;
-  showCollectionControls?: boolean;
-  collectionReadOnly?: boolean;
   /** Search results: the labelled add bar under each card (see CardItem). */
   showAddBar?: boolean;
   /** Copies per card name in the open deck. */
   inDeckCounts?: ReadonlyMap<string, number>;
   addTargetName?: string | null;
-  isAddDraggable?: boolean;
   /** Search results: the printing and its price on a line under the card. */
   showPrintCaption?: boolean;
   /** English prices, by card id, for printings that have none of their own. */
@@ -54,29 +37,16 @@ const GRID_CLASSES: Record<CardSize, string> = {
 
 function CardGrid({
   cards,
-  size,
-  onAddToDeck,
-  onAddTokenToDeck,
-  onRemoveFromDeck,
-  showRemoveButton = false,
-  activeFormat,
-  isDeckCard,
-  deckCards,
-  onSelectPrint,
-  isToken,
-  isEditMode,
-  onUpdateCardZone,
   stackDuplicates = false,
-  showCollectionControls = false,
-  collectionReadOnly = false,
   showAddBar = false,
   inDeckCounts,
   addTargetName = null,
-  isAddDraggable = false,
   showPrintCaption = false,
   englishPrices,
-  onCardHover
+  onCardHover,
+  ...itemProps
 }: CardGridProps) {
+  const { size, onAddToDeck, isToken, showCollectionControls, collectionReadOnly } = itemProps;
   const entries = useMemo(
     () =>
       stackDuplicates
@@ -91,6 +61,14 @@ function CardGrid({
   useEffect(() => {
     if (showAddBar) keepOneTabStop(gridRef.current, document.activeElement);
   });
+
+  // Mouse only: a touch has no hover, and its synthetic enter would leave a preview standing over the
+  // grid. Only from the cell's own DOM: the card's detail sheet is this cell's React child through a
+  // portal, and its moves would bubble here and raise the zoom over it.
+  const showHover = (event: PointerEvent, card: Card) => {
+    if (event.pointerType === 'mouse' && event.currentTarget.contains(event.target as Node))
+      onCardHover?.({ card, x: event.clientX, y: event.clientY });
+  };
 
   return (
     // The keys act for the card button in focus; the grid itself is not a control.
@@ -110,51 +88,15 @@ function CardGrid({
         >
           {count > 2 ? <div className="card-grid-stack-shadow card-grid-stack-shadow-two" /> : null}
           {count > 1 ? <div className="card-grid-stack-shadow card-grid-stack-shadow-one" /> : null}
-          {/* Pointer events, mouse only: a touch has no hover, and its synthetic enter would
-              leave a preview standing over the grid. A press hides it before the detail opens.
-              Only from the cell's own DOM: the card's detail sheet is this cell's React child
-              through a portal, and its moves would bubble here and raise the zoom over it. */}
+          {/* A press hides the preview before the detail opens. */}
           <div
             className={count > 1 ? 'card-grid-stack-top' : undefined}
-            onPointerEnter={
-              onCardHover
-                ? (event) => {
-                    if (event.pointerType === 'mouse' && event.currentTarget.contains(event.target as Node))
-                      onCardHover({ card, x: event.clientX, y: event.clientY });
-                  }
-                : undefined
-            }
-            onPointerMove={
-              onCardHover
-                ? (event) => {
-                    if (event.pointerType === 'mouse' && event.currentTarget.contains(event.target as Node))
-                      onCardHover({ card, x: event.clientX, y: event.clientY });
-                  }
-                : undefined
-            }
+            onPointerEnter={onCardHover && ((event) => showHover(event, card))}
+            onPointerMove={onCardHover && ((event) => showHover(event, card))}
             onPointerLeave={onCardHover ? () => onCardHover(null) : undefined}
             onPointerDown={onCardHover ? () => onCardHover(null) : undefined}
           >
-            <CardItem
-              card={card}
-              size={size}
-              onAddToDeck={onAddToDeck}
-              onAddTokenToDeck={onAddTokenToDeck}
-              onRemoveFromDeck={onRemoveFromDeck}
-              showRemoveButton={showRemoveButton}
-              activeFormat={activeFormat}
-              isDeckCard={isDeckCard}
-              deckCards={deckCards}
-              onSelectPrint={onSelectPrint}
-              isToken={isToken}
-              isEditMode={isEditMode}
-              onUpdateCardZone={onUpdateCardZone}
-              showCollectionControls={showCollectionControls}
-              collectionReadOnly={collectionReadOnly}
-              hideHoverAdd={showAddBar}
-              isAddDraggable={isAddDraggable}
-              siblings={siblings}
-            />
+            <CardItem {...itemProps} card={card} hideHoverAdd={showAddBar} siblings={siblings} />
             {count > 1 ? <span className="deck-stack-count-badge">{count}x</span> : null}
           </div>
           {showPrintCaption ? <CardPrintCaption card={card} englishPrices={englishPrices?.get(card.id)} /> : null}

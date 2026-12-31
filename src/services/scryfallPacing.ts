@@ -75,6 +75,24 @@ export const pacedFetch = async (pacer: RequestPacer, url: string, init?: Reques
   return fetch(url, init);
 };
 
+/** The most identifiers `/cards/collection` takes in one request. */
+export const COLLECTION_BATCH_SIZE = 75;
+
+export type CollectionIdentifier = { id?: string; name?: string; set?: string; collector_number?: string };
+
+export const collectionRequest = (identifiers: CollectionIdentifier[]): RequestInit => ({
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ identifiers })
+});
+
+/** A failed answer as the error whose message the import screens tell apart. */
+export const scryfallError = (status: number): Error => {
+  if (status === 503 || status === 504) return new Error('ScryfallOffline');
+  if (status === 429) return new Error('ScryfallRateLimited');
+  return new Error('Scryfall API error');
+};
+
 /** A paced request that also retries lightly on 429 (rate limit) before giving up. */
 export const fetchWithRateLimitRetry = async (
   pacer: RequestPacer,

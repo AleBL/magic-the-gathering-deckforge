@@ -1,8 +1,6 @@
 import { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
-import { useSwipeToClose } from '../../hooks/useSwipeToClose';
+import { Dialog, GrabHandle } from './Dialog';
 
 interface BottomSheetProps {
   isOpen: boolean;
@@ -21,43 +19,22 @@ interface BottomSheetProps {
  * header) can't hijack its fixed positioning. Handles focus trap and Escape.
  */
 export default function BottomSheet({ isOpen, onClose, labelledBy, className = '', children }: BottomSheetProps) {
-  const sheetRef = useFocusTrap<HTMLDivElement>(isOpen);
-  useEscapeKey(onClose, isOpen);
-  const { onTouchStart, onTouchMove, onTouchEnd, panelStyle } = useSwipeToClose<HTMLDivElement>(onClose);
-
   if (!isOpen) return null;
 
   return createPortal(
-    // Backdrop click is a pointer-only convenience; Escape and the sheet's own buttons cover keyboard users.
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-    <div
-      className="modal-overlay modal-overlay-sheet z-[var(--z-overlay)]"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    // The panel itself never scrolls: its body does. That keeps the grab handle in place as the
+    // affordance saying the sheet can be dragged shut, and `overscroll-contain` stops a scroll
+    // that reaches the end from carrying on into the page behind.
+    <Dialog
+      onClose={onClose}
+      sheet
+      overlayClassName="modal-overlay modal-overlay-sheet"
+      aria-labelledby={labelledBy}
+      className="modal-container modal-sheet-panel sm:max-w-md flex flex-col overflow-hidden animate-fadeIn"
     >
-      {/* The panel itself never scrolls: its body does. That keeps the grab handle in place
-          as the affordance saying the sheet can be dragged shut, and `overscroll-contain`
-          stops a scroll that reaches the end from carrying on into the page behind. */}
-      <div
-        ref={sheetRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={labelledBy}
-        className="modal-container modal-sheet-panel sm:max-w-md flex flex-col overflow-hidden animate-fadeIn"
-        style={panelStyle}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
-      >
-        {/* Grab handle: purely a visual affordance now — drag-to-close works
-            from anywhere on the sheet (see useSwipeToClose), not just here. */}
-        <div className="sm:hidden -mt-6 -mx-6 mb-3 flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
-          <div className="w-10 h-1.5 rounded-full bg-surface-3" />
-        </div>
-        <div className={`flex-1 min-h-0 overflow-y-auto overscroll-contain ${className}`}>{children}</div>
-      </div>
-    </div>,
+      <GrabHandle className="-mt-6 -mx-6 mb-3 pt-2.5 pb-1" />
+      <div className={`flex-1 min-h-0 overflow-y-auto overscroll-contain ${className}`}>{children}</div>
+    </Dialog>,
     document.body
   );
 }

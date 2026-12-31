@@ -6,7 +6,7 @@ import { LuPlus } from 'react-icons/lu';
 import { ExportIcon, GrimoireIcon, ImportIcon, SearchIcon } from '../icons';
 import { MenuButton } from '../ui/MenuButton';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
-import { Deck, DeckFormat } from '../../types/Deck';
+import { Deck } from '../../types/Deck';
 import { DeckListItem } from '../deck/DeckListItem';
 
 type DeckSort = 'recent' | 'name' | 'format';
@@ -25,25 +25,17 @@ function sortDecks(decks: Deck[], sort: DeckSort): Deck[] {
 export interface DeckListProps {
   decks: Deck[];
   selectedDeckId: string | null;
-  editingDeckId: string | null;
   onSelectDeck: (deck: Deck) => void;
   /** Double-click / Enter: select and commit. The all-decks modal closes itself with it. */
   onActivateDeck?: (deck: Deck) => void;
-  onEditDeck: (
-    id: string,
-    name: string,
-    format: DeckFormat,
-    cards: Deck['cards'],
-    notes?: string,
-    relatedTokens?: Deck['relatedTokens']
-  ) => void;
+  onEditDeck: (deck: Deck) => void;
   onExportDeck: (deck: Deck) => void;
   onDuplicateDeck: (deck: Deck) => void;
   onNewFromDeck: (deck: Deck) => void;
   onDeleteDeck: (deck: Deck) => void;
   onChangeCover: (deck: Deck) => void;
   onCompareDeck?: (deck: Deck) => void;
-  onEditDeckTags?: (deck: Deck) => void;
+  onEditDeckTags: (deck: Deck) => void;
   /** `column` for the 300px sidebar lane; `grid` for the all-decks modal. */
   layout?: 'column' | 'grid';
   /** The modal supplies its own dialog title, so the list's heading would repeat it. */
@@ -53,7 +45,6 @@ export interface DeckListProps {
 function DeckList({
   decks,
   selectedDeckId,
-  editingDeckId,
   onSelectDeck,
   onActivateDeck,
   onEditDeck,
@@ -226,7 +217,6 @@ function DeckList({
                 key={deck.id}
                 deck={deck}
                 isSelected={selectedDeckId === deck.id}
-                isEditing={editingDeckId === deck.id}
                 onSelect={onSelectDeck}
                 onActivate={onActivateDeck}
                 onEdit={onEditDeck}

@@ -5,16 +5,16 @@ import { WarningIcon } from '../icons';
 
 import { Card } from '../../types/Card';
 import { DeckRelatedToken } from '../../types/Deck';
-import { PlaytestProvider, usePlaytestContext } from '../playtest/PlaytestContext';
-import { PlaytestControlBarTop } from '../playtest/PlaytestControlBarTop';
-import { PlaytestControlBarBottom } from '../playtest/PlaytestControlBarBottom';
-import { PlaytestLibraryGraveyard } from '../playtest/PlaytestLibraryGraveyard';
-import { PlaytestBattlefield } from '../playtest/PlaytestBattlefield';
-import { PlaytestHand } from '../playtest/PlaytestHand';
-import { PlaytestLog } from '../playtest/PlaytestLog';
-import { PlaytestModals } from '../playtest/PlaytestModals';
-import { PlaytestFaceChoiceModal } from '../playtest/PlaytestFaceChoiceModal';
-import { PlaytestShortcutsOverlay } from '../playtest/PlaytestShortcutsOverlay';
+import { PlaytestProvider, usePlaytestContext } from './PlaytestContext';
+import { PlaytestControlBarTop } from './PlaytestControlBarTop';
+import { PlaytestControlBarBottom } from './PlaytestControlBarBottom';
+import { PlaytestLibraryGraveyard } from './PlaytestLibraryGraveyard';
+import { PlaytestBattlefield } from './PlaytestBattlefield';
+import { PlaytestHand } from './PlaytestHand';
+import { PlaytestLog } from './PlaytestLog';
+import { PlaytestModals } from './PlaytestModals';
+import { PlaytestFaceChoiceModal } from './PlaytestFaceChoiceModal';
+import { PlaytestShortcutsOverlay } from './PlaytestShortcutsOverlay';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useShortcutHandler } from '../../hooks/useShortcutHandler';
 import useDialog from '../../hooks/useDialog';
@@ -56,15 +56,11 @@ function PlaytestSimulatorContent({
     handleUndo,
     handleRedo,
     setIsShortcutsOpen,
-    turn,
-    battlefield,
-    graveyard,
-    exile
+    hasProgress
   } = usePlaytestContext();
   const { dialogState, showConfirm, closeDialog } = useDialog();
 
   // Closing discards the game; once there is something to lose, ask first.
-  const hasProgress = turn > 1 || battlefield.length > 0 || graveyard.length > 0 || exile.length > 0;
   const requestClose = () => {
     if (!hasProgress) {
       onClose();
@@ -81,6 +77,21 @@ function PlaytestSimulatorContent({
 
   const remainingToSelect = cardsToBottomCount - selectedToBottom.size;
 
+  const keyActions: Record<string, () => void> = {
+    '?': () => setIsShortcutsOpen((isOpen) => !isOpen),
+    d: handleDrawCard,
+    s: handleShuffleLibrary,
+    t: handleNextTurn,
+    u: handleUntapAll,
+    f: () => setIsTokenModalOpen(true),
+    // Last in line: a menu, prompt or panel open inside the simulator takes Escape first on
+    // the layer above, so only a bare board closes, the same as the close button.
+    escape: requestClose
+  };
+
+  // With Ctrl or Cmd, where a bare key's action must not fire. Shift+Z counts as Y.
+  const modifiedKeyActions: Record<string, () => void> = { z: handleUndo, y: handleRedo };
+
   // `blocksLowerLayers` is what used to be a `data-playtest-open` flag read by RootLayout:
   // this is a fullscreen mode, so app shortcuts must not fire on the UI hidden behind it —
   // including the keys the simulator itself ignores. Dialogs opened from here register on
@@ -92,61 +103,13 @@ function PlaytestSimulatorContent({
         return false;
       }
 
-      // Last in line: a menu, prompt or panel open inside the simulator takes Escape first on
-      // the layer above, so only a bare board closes, the same as the close button.
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        requestClose();
-        return true;
-      }
-
-      const ctrl = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
-
-      if (ctrl && key === 'z') {
-        e.preventDefault();
-        if (e.shiftKey) handleRedo();
-        else handleUndo();
-        return true;
-      }
-      if (ctrl && key === 'y') {
-        e.preventDefault();
-        handleRedo();
-        return true;
-      }
-      if (ctrl) return false; // don't fire single-key shortcuts alongside modifiers
-
-      if (e.key === '?') {
-        e.preventDefault();
-        setIsShortcutsOpen((prev) => !prev);
-        return true;
-      }
-      if (key === 'd') {
-        e.preventDefault();
-        handleDrawCard();
-        return true;
-      }
-      if (key === 's') {
-        e.preventDefault();
-        handleShuffleLibrary();
-        return true;
-      }
-      if (key === 't') {
-        e.preventDefault();
-        handleNextTurn();
-        return true;
-      }
-      if (key === 'u') {
-        e.preventDefault();
-        handleUntapAll();
-        return true;
-      }
-      if (key === 'f') {
-        e.preventDefault();
-        setIsTokenModalOpen(true);
-        return true;
-      }
-      return false;
+      const hasModifier = (e.ctrlKey || e.metaKey) && key !== 'escape';
+      const action = (hasModifier ? modifiedKeyActions : keyActions)[e.shiftKey && key === 'z' ? 'y' : key];
+      if (!action) return false;
+      e.preventDefault();
+      action();
+      return true;
     },
     { layer: 'playtest', blocksLowerLayers: true }
   );
@@ -181,7 +144,7 @@ function PlaytestSimulatorContent({
               {mulligans > 0 && remainingToSelect === 0 ? (
                 <button
                   type="button"
-                  onClick={() => handleConfirmMulligan()}
+                  onClick={handleConfirmMulligan}
                   className="bg-warning-fill hover:bg-warning-fill-hover text-on-warning text-xs font-medium px-4 py-1.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   <LuCheck />
@@ -190,7 +153,7 @@ function PlaytestSimulatorContent({
               ) : null}
               <button
                 type="button"
-                onClick={() => handleKeepHand()}
+                onClick={handleKeepHand}
                 className="bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
               >
                 {t('playtest.keepHand')}
@@ -224,19 +187,7 @@ function PlaytestSimulatorContent({
       </div>
 
       <PlaytestModals deckRelatedTokens={deckRelatedTokens} />
-      {dialogState.isOpen ? (
-        <CustomDialog
-          isOpen={dialogState.isOpen}
-          type={dialogState.type}
-          title={dialogState.title}
-          message={dialogState.message}
-          onConfirm={dialogState.onConfirm}
-          onCancel={closeDialog}
-          variant={dialogState.variant}
-          confirmLabel={dialogState.confirmLabel}
-          overPlaytest
-        />
-      ) : null}
+      <CustomDialog {...dialogState} onCancel={closeDialog} overPlaytest />
       <PlaytestFaceChoiceModal />
       <PlaytestShortcutsOverlay />
     </div>

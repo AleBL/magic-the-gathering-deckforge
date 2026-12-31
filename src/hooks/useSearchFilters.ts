@@ -3,10 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { SearchFilters as SearchFiltersType } from '../types';
 import { EMPTY_SEARCH_FILTERS } from '../constants';
 
-export function useSearchFilters(
-  filters: SearchFiltersType,
-  setFilters: React.Dispatch<React.SetStateAction<SearchFiltersType>>
-) {
+export function useSearchFilters(setFilters: React.Dispatch<React.SetStateAction<SearchFiltersType>>) {
   const { t } = useTranslation();
 
   const colors = useMemo(
@@ -80,21 +77,6 @@ export function useSearchFilters(
     setFilters(EMPTY_SEARCH_FILTERS);
   }, [setFilters]);
 
-  const setRarity = useCallback(
-    (rarity: string) => {
-      setFilters((prev) => ({ ...prev, rarity }));
-    },
-    [setFilters]
-  );
-
-  const setCmc = useCallback(
-    (cmc: string) => {
-      setFilters((prev) => ({ ...prev, cmc }));
-    },
-    [setFilters]
-  );
-
-  /** One setter for the seven text/select fields, so each does not need its own callback. */
   const setField = useCallback(
     <K extends keyof SearchFiltersType>(field: K, value: SearchFiltersType[K]) => {
       setFilters((prev) => ({ ...prev, [field]: value }));
@@ -109,8 +91,6 @@ export function useSearchFilters(
     toggleColor,
     toggleType,
     clearFilters,
-    setRarity,
-    setCmc,
     setField
   };
 }

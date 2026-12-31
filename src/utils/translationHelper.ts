@@ -2,6 +2,7 @@ import { logger } from './logger';
 import { pacedFetch, searchLine } from '../services/scryfallPacing';
 import { Card } from '../types/Card';
 import i18n from '../plugins/i18n';
+import { chunksOf } from './chunksOf';
 import { dispatchToast } from './toastHelper';
 import { gathererImageUrl, scryfallSearchUrl } from '../constants/urls';
 
@@ -17,12 +18,12 @@ async function searchInLanguage(terms: string[], targetLang: string): Promise<Ca
   const lang = (targetLang || 'en').split('-')[0].toLowerCase();
   const found: Card[] = [];
 
-  for (let start = 0; start < terms.length; start += BATCH_SIZE) {
+  for (const batch of chunksOf(terms, BATCH_SIZE)) {
     // The parentheses are load-bearing: Scryfall binds adjacency tighter than OR, so without
     // them `lang:` constrains only the last term and every other card comes back in English.
     // `include:extras` is what makes tokens and emblems, hidden from default search, resolve
     // to their localized printing instead of their English name.
-    const query = `(${terms.slice(start, start + BATCH_SIZE).join(' OR ')}) lang:${lang} include:extras`;
+    const query = `(${batch.join(' OR ')}) lang:${lang} include:extras`;
 
     try {
       const response = await pacedFetch(searchLine, scryfallSearchUrl(query));

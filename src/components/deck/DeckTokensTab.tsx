@@ -6,7 +6,8 @@ import { Card } from '../../types/Card';
 import { DeckRelatedToken } from '../../types/Deck';
 import { RelatedToken } from '../../hooks/useCardRelatedTokens';
 import { useDeckTokens } from '../../hooks/useDeckTokens';
-import { getCardImageUrl } from '../../utils/deckGrouping';
+import { getCardImageUrl } from '../../utils/cardImage';
+import { pressable } from '../../utils/pressable';
 import CardDetailModal from '../card/CardDetailModal';
 import { TokenSearchModal } from './TokenSearchModal';
 import EmptyState from '../ui/EmptyState';
@@ -141,16 +142,8 @@ function DeckTokensTab({
 
                   {/* Token Miniature Image */}
                   <div
-                    role="button"
-                    tabIndex={0}
+                    {...pressable(() => onTokenClick?.(tokenCard))}
                     aria-label={localizedCardName(tokenCard)}
-                    onClick={() => onTokenClick?.(tokenCard)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onTokenClick?.(tokenCard);
-                      }
-                    }}
                     className="relative w-full h-34 rounded-lg overflow-hidden border border-line bg-slate-950 flex items-center justify-center mb-2 cursor-pointer group/img shrink-0"
                   >
                     {imgUrl ? (

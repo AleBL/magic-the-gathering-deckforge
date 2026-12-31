@@ -401,13 +401,13 @@ chart re-themes with the dark-mode toggle automatically, no JS branching needed.
 Palette derived from the dataviz skill's reference instance; run
 `validate_palette.js` again before changing any hue.
 
-| Token group                                         | Purpose                                                                                                                              |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `--chart-surface` / `--chart-grid` / `--chart-axis` | Chart chrome (frame bg, gridlines, axis line)                                                                                        |
-| `--chart-text-primary` / `-secondary` / `-muted`    | Tick labels, tooltip/legend ink                                                                                                      |
-| `--chart-sequential-1..4`                           | Neutral parchment-and-ink ramp, low→high magnitude (`ManaCurvePanel`, `TypesBreakdownPanel`, `DeckDoctorPanel`)                      |
-| `--chart-status-good/-warning/-serious/-critical`   | Reserved status meaning (the odds in `DeckDoctorPanel`) — never reused as a generic series                                           |
-| `--chart-mana-w/-u/-b/-r/-g/-c`                     | Fixed MTG mana-color identity, always paired with the mana-symbol icon (`parseTextWithSymbols`) so identity never rests on hue alone |
+| Token group                                       | Purpose                                                                                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `--chart-surface` / `--chart-grid`                | Chart chrome (frame bg, bar tracks and hover band)                                                                                   |
+| `--chart-text-primary` / `-muted`                 | Tick labels, tooltip/legend ink                                                                                                      |
+| `--chart-sequential-1..4`                         | Neutral parchment-and-ink ramp, low→high magnitude (`ManaCurvePanel`, `TypesBreakdownPanel`, `DeckDoctorPanel`)                      |
+| `--chart-status-good/-warning/-serious/-critical` | Reserved status meaning (the odds in `DeckDoctorPanel`) — never reused as a generic series                                           |
+| `--chart-mana-w/-u/-b/-r/-g/-c`                   | Fixed MTG mana-color identity, always paired with the mana-symbol icon (`parseTextWithSymbols`) so identity never rests on hue alone |
 
 **Mana-color mapping** (`MANA_CHART_COLOR` in `chartTheme.ts`): six fixed hues with their own
 values per theme (round 17), checked with `validate_palette.js` for the pairs that sit side by side

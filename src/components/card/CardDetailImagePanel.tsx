@@ -2,7 +2,7 @@ import { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RedoIcon, RefreshIcon } from '../icons';
 import { Card, CardFace } from '../../types/Card';
-import { getCardImageUrl } from '../../utils/deckGrouping';
+import { getCardImageUrl } from '../../utils/cardImage';
 import { CardFaceImages } from '../../utils/cardFaces';
 import FlipCard from './FlipCard';
 import { CardDetailPrintsSidebar } from './CardDetailPrintsSidebar';

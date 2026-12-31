@@ -1,63 +1,24 @@
-import React, { createContext, useContext, ReactNode, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { usePlaytestSimulator } from '../../hooks/usePlaytestSimulator';
 import { Card } from '../../types/Card';
 import { PlaytestDragZone, PlaytestMenuZone, PlaytestPileZone, ScrySurveilType } from '../../types/Playtest';
+import { clampMenuYToViewport } from '../../utils/contextMenuPosition';
 import { gatherHand, travel, travelAway, travelDraw, untapWave } from '../../utils/travel';
 
-type PlaytestState = ReturnType<typeof usePlaytestSimulator>;
+/** About how tall each card menu is, to open it inside the window. */
+const CARD_MENU_HEIGHT: Record<PlaytestMenuZone, number> = { battlefield: 250, hand: 220 };
 
-interface ExtendedPlaytestState extends PlaytestState {
-  /** The deck's cover art, for the playmat. */
-  matArt?: string;
-  isLogOpen: boolean;
-  setIsLogOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  isShortcutsOpen: boolean;
-  setIsShortcutsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  dragOverZone: PlaytestDragZone | null;
-  setDragOverZone: React.Dispatch<React.SetStateAction<PlaytestDragZone | null>>;
-  contextMenu: {
-    playtestId: string;
-    x: number;
-    y: number;
-    zone: PlaytestMenuZone;
-  } | null;
-  setContextMenu: React.Dispatch<
-    React.SetStateAction<{
-      playtestId: string;
-      x: number;
-      y: number;
-      zone: PlaytestMenuZone;
-    } | null>
-  >;
-  libraryContextMenu: { x: number; y: number } | null;
-  setLibraryContextMenu: React.Dispatch<React.SetStateAction<{ x: number; y: number } | null>>;
-  positionPrompt: { playtestId: string } | null;
-  setPositionPrompt: React.Dispatch<React.SetStateAction<{ playtestId: string } | null>>;
-  pileExplorerConfig: { title: string; pile: PlaytestPileZone } | null;
-  setPileExplorerConfig: React.Dispatch<React.SetStateAction<{ title: string; pile: PlaytestPileZone } | null>>;
-  scrySurveilPrompt: { type: ScrySurveilType } | null;
-  setScrySurveilPrompt: React.Dispatch<React.SetStateAction<{ type: ScrySurveilType } | null>>;
-  scrySurveilConfig: { type: ScrySurveilType; amount: number } | null;
-  setScrySurveilConfig: React.Dispatch<React.SetStateAction<{ type: ScrySurveilType; amount: number } | null>>;
-  isTokenModalOpen: boolean;
-  setIsTokenModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  selectedDetailCard: Card | null;
-  setSelectedDetailCard: React.Dispatch<React.SetStateAction<Card | null>>;
-  getCardImageUrl: (card: Card) => string;
-}
-
-const PlaytestContext = createContext<ExtendedPlaytestState | null>(null);
-
-interface PlaytestProviderProps {
-  children: ReactNode;
+interface PlaytestTableOptions {
   deckCards: Card[];
   deckFormat?: string;
+  /** The deck's cover art, for the playmat. */
   matArt?: string;
   isOpen: boolean;
 }
 
-export function PlaytestProvider({ children, deckCards, deckFormat, matArt, isOpen }: PlaytestProviderProps) {
-  const baseState = usePlaytestSimulator(deckCards, deckFormat, isOpen);
+/** The game, plus what is open over its table. */
+function usePlaytestTable({ deckCards, deckFormat, matArt, isOpen }: PlaytestTableOptions) {
+  const game = usePlaytestSimulator(deckCards, deckFormat, isOpen);
 
   // Start open on desktop, collapsed on small screens where it would overlay the board.
   // Docked open from xl only: at 1024 its column left the battlefield about 90px tall and the
@@ -72,26 +33,23 @@ export function PlaytestProvider({ children, deckCards, deckFormat, matArt, isOp
     zone: PlaytestMenuZone;
   } | null>(null);
   const [libraryContextMenu, setLibraryContextMenu] = useState<{ x: number; y: number } | null>(null);
-  const [positionPrompt, setPositionPrompt] = useState<{ playtestId: string } | null>(null);
-  const [scrySurveilPrompt, setScrySurveilPrompt] = useState<{ type: ScrySurveilType } | null>(null);
-  const [pileExplorerConfig, setPileExplorerConfig] = useState<{
-    title: string;
-    pile: PlaytestPileZone;
-  } | null>(null);
+  /** The card whose place in the library is being asked for. */
+  const [positionPrompt, setPositionPrompt] = useState<string | null>(null);
+  const [openPile, setOpenPile] = useState<PlaytestPileZone | null>(null);
+  const [scrySurveilPrompt, setScrySurveilPrompt] = useState<ScrySurveilType | null>(null);
   const [scrySurveilConfig, setScrySurveilConfig] = useState<{ type: ScrySurveilType; amount: number } | null>(null);
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
   const [selectedDetailCard, setSelectedDetailCard] = useState<Card | null>(null);
 
-  const getCardImageUrl = (card: Card): string => {
-    if (card.selectedPrintImageUri) return card.selectedPrintImageUri;
-    if (card.image_uris?.gatherer) return card.image_uris.gatherer;
-    const imageUris = card.image_uris ?? card.card_faces?.[0]?.image_uris;
-    if (!imageUris) return '';
-    return imageUris.normal || imageUris.large || '';
-  };
+  const openCardMenu = useCallback((event: MouseEvent, playtestId: string, zone: PlaytestMenuZone) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const y = clampMenuYToViewport(event.clientY, CARD_MENU_HEIGHT[zone]);
+    setContextMenu({ playtestId, x: event.clientX, y, zone });
+  }, []);
 
-  const { handlePlayCard, handleDrawCard, handleReturnToHand, handleSendToGraveyard, handleSendToExile } = baseState;
-  const { handleMulligan, handleUntapAll, handleReturnToCommand } = baseState;
+  const { handlePlayCard, handleDrawCard, handleReturnToHand, handleSendToGraveyard, handleSendToExile } = game;
+  const { handleMulligan, handleUntapAll, handleReturnToCommand } = game;
   // Kept between renders: the cards on the table are memoized on these.
   const travellingMoves = useMemo(
     () => ({
@@ -112,11 +70,13 @@ export function PlaytestProvider({ children, deckCards, deckFormat, matArt, isOp
     ]
   );
 
-  const value: ExtendedPlaytestState = {
-    ...baseState,
+  return {
+    ...game,
     ...travellingMoves,
     handleMulligan: gatherHand(handleMulligan),
     handleUntapAll: untapWave(handleUntapAll),
+    /** Something would be lost by wiping the table. */
+    hasProgress: game.turn > 1 || [game.battlefield, game.graveyard, game.exile].some((zone) => zone.length > 0),
     matArt,
     isLogOpen,
     setIsLogOpen,
@@ -126,24 +86,28 @@ export function PlaytestProvider({ children, deckCards, deckFormat, matArt, isOp
     setDragOverZone,
     contextMenu,
     setContextMenu,
+    openCardMenu,
     libraryContextMenu,
     setLibraryContextMenu,
     positionPrompt,
     setPositionPrompt,
+    openPile,
+    setOpenPile,
     scrySurveilPrompt,
     setScrySurveilPrompt,
-    pileExplorerConfig,
-    setPileExplorerConfig,
     scrySurveilConfig,
     setScrySurveilConfig,
     isTokenModalOpen,
     setIsTokenModalOpen,
     selectedDetailCard,
-    setSelectedDetailCard,
-    getCardImageUrl
+    setSelectedDetailCard
   };
+}
 
-  return <PlaytestContext.Provider value={value}>{children}</PlaytestContext.Provider>;
+const PlaytestContext = createContext<ReturnType<typeof usePlaytestTable> | null>(null);
+
+export function PlaytestProvider({ children, ...options }: PlaytestTableOptions & { children: ReactNode }) {
+  return <PlaytestContext.Provider value={usePlaytestTable(options)}>{children}</PlaytestContext.Provider>;
 }
 
 export const usePlaytestContext = () => {

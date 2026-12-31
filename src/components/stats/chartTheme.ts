@@ -36,8 +36,6 @@ export const CHART_STATUS = {
   critical: 'var(--chart-status-critical)'
 } as const;
 
-export const CHART_SURFACE = 'var(--chart-surface)';
-export const CHART_GRID = 'var(--chart-grid)';
 export const CHART_TEXT_MUTED = 'var(--chart-text-muted)';
 
 /** Shared tick label style for XAxis/YAxis. */
@@ -63,13 +61,6 @@ export function useChartMotion() {
   return { isAnimationActive: motionEnabled, ...CHART_MOTION };
 }
 
-/** Shared CartesianGrid props. */
-export const CHART_GRID_PROPS = {
-  stroke: CHART_GRID,
-  strokeDasharray: '3 3',
-  vertical: false
-} as const;
-
 /** 4px rounded data-ends, anchored to the baseline (top corners for vertical bars). */
 export const CHART_BAR_RADIUS_VERTICAL: [number, number, number, number] = [4, 4, 0, 0];
 /** Right corners for horizontal bars. */
@@ -77,6 +68,6 @@ export const CHART_BAR_RADIUS_HORIZONTAL: [number, number, number, number] = [0,
 
 /** 2px surface-colored gap between adjacent/stacked fills (bars, pie/donut segments). */
 export const CHART_SEGMENT_GAP = {
-  stroke: CHART_SURFACE,
+  stroke: 'var(--chart-surface)',
   strokeWidth: 2
 } as const;

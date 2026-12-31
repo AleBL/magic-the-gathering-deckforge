@@ -3,30 +3,34 @@ import { seedDecks } from './seed';
 import type { Page } from '@playwright/test';
 
 /** What IndexedDB holds, whatever the screen says. */
-const storedDeck = (page: Page, name: string) =>
+const readDeck = (page: Page, name: string) =>
   page.evaluate(async (deckName) => {
     const database: IDBDatabase = await new Promise((resolve, reject) => {
       const request = indexedDB.open('MagicDecksDB');
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
-    const decks: { name: string; cards: unknown[] }[] = await new Promise((resolve, reject) => {
-      const request = database.transaction('decks').objectStore('decks').getAll();
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
+    const decks: { name: string; cards: unknown[]; notes?: string; relatedTokens?: unknown[] }[] = await new Promise(
+      (resolve, reject) => {
+        const request = database.transaction('decks').objectStore('decks').getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      }
+    );
     database.close();
-    return decks.find((deck) => deck.name === deckName)?.cards.length ?? null;
+    return decks.find((deck) => deck.name === deckName) ?? null;
   }, name);
+
+const storedDeck = async (page: Page, name: string) => (await readDeck(page, name))?.cards.length ?? null;
 
 const search = (page: Page) => page.getByRole('region', { name: 'Search' });
 const deckPane = (page: Page) => page.getByRole('region', { name: 'Current deck' });
 
-async function editSeededDeck(page: Page) {
+async function editSeededDeck(page: Page, extra?: object) {
   await page.goto('/');
   await page.getByRole('button', { name: 'My Decks' }).click();
   await expect(page.getByRole('heading', { name: /Saved decks/ })).toBeVisible();
-  await seedDecks(page, ['Burn']);
+  await seedDecks(page, ['Burn'], undefined, extra);
   await page.reload();
   await page.getByRole('button', { name: 'My Decks' }).click();
   await page.getByRole('button', { name: /Burn/ }).first().click();
@@ -119,6 +123,43 @@ test.describe('a deck open in two windows', () => {
     await appPage.waitForTimeout(1200);
     expect(await storedDeck(appPage, 'Burn')).toBe(1);
   });
+});
+
+// Both used to rebuild the open deck from its cards alone, and autosave wrote the loss down.
+test('an imported list and the suggested lands keep the notes and tokens of the open deck', async ({ appPage }) => {
+  const notes = 'Mulligan hands without a one-drop.';
+  const treasure = { ...stubCard({ name: 'Treasure', typeLine: 'Token Artifact — Treasure' }), layout: 'token' };
+  const expectKept = async () => {
+    const deck = await readDeck(appPage, 'Burn');
+    expect(deck?.notes).toBe(notes);
+    expect(deck?.relatedTokens).toHaveLength(1);
+  };
+  await appPage.route('**/api.scryfall.com/cards/collection', (route) =>
+    route.fulfill({ json: { data: [stubCard()], not_found: [] } })
+  );
+  await appPage.setViewportSize({ width: 1440, height: 900 });
+  await editSeededDeck(appPage, {
+    cards: [],
+    notes,
+    relatedTokens: [{ tokenCard: treasure, generatorCardName: 'Manual' }]
+  });
+
+  await deckPane(appPage).getByRole('button', { name: 'Import deck' }).click();
+  const dialog = appPage.getByRole('dialog', { name: 'Import deck from text' });
+  await dialog.getByRole('textbox').fill('4 Lightning Bolt');
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+  await appPage.getByRole('button', { name: 'Continue' }).click();
+  await expect.poll(() => storedDeck(appPage, 'Burn')).toBe(4);
+  await expectKept();
+
+  await appPage.getByRole('radio', { name: 'Analysis' }).click();
+  await appPage
+    .getByRole('navigation', { name: 'Parts of the analysis' })
+    .getByRole('button', { name: 'Mana base', exact: true })
+    .click();
+  await appPage.getByRole('button', { name: 'Apply suggested basic lands' }).click();
+  await expect.poll(() => storedDeck(appPage, 'Burn')).toBeGreaterThan(4);
+  await expectKept();
 });
 
 test.describe('the collection counts every tap', () => {

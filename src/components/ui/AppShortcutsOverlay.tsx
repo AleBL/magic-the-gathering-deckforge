@@ -1,10 +1,9 @@
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuX } from 'react-icons/lu';
 import { KeyboardIcon } from '../icons';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { SHORTCUT_GROUPS } from '../../constants/appShortcuts';
+import { CloseButton, Dialog } from './Dialog';
+import { ShortcutRows } from './ShortcutRows';
 
 interface AppShortcutsOverlayProps {
   isOpen: boolean;
@@ -14,59 +13,32 @@ interface AppShortcutsOverlayProps {
 /** Global keyboard-shortcut reference, toggled with the "?" key. */
 export default function AppShortcutsOverlay({ isOpen, onClose }: AppShortcutsOverlayProps) {
   const { t } = useTranslation();
-  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
-  useEscapeKey(onClose, isOpen);
 
   if (!isOpen) return null;
 
   return createPortal(
-    // Backdrop click is a mouse-only convenience; Escape and the close button provide the keyboard-equivalent action.
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-    <div
-      className="fixed inset-0 z-[var(--z-toast)] flex items-center justify-center p-4 bg-gray-950/60 animate-fadeIn"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <Dialog
+      onClose={onClose}
+      overlayClassName="fixed inset-0 z-[var(--z-toast)] flex items-center justify-center p-4 bg-gray-950/60 animate-fadeIn"
+      aria-labelledby="app-shortcuts-title"
+      className="bg-surface-1 border border-line rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto animate-dropdownEnter"
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="app-shortcuts-title"
-        className="bg-surface-1 border border-line rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto animate-dropdownEnter"
-      >
-        <div className="flex items-center justify-between px-5 py-3 border-b border-line">
-          <h3 id="app-shortcuts-title" className="modal-title">
-            <KeyboardIcon aria-hidden="true" />
-            {t('commandPalette.shortcutsTitle')}
-          </h3>
-          <button type="button" onClick={onClose} aria-label={t('common.close')} className="close-button">
-            <LuX />
-          </button>
-        </div>
-        <div className="shortcut-groups">
-          {SHORTCUT_GROUPS.map((group) => (
-            <section key={group.titleKey}>
-              <h4 className="rule-heading mb-1 font-display">{t(group.titleKey)}</h4>
-              <dl>
-                {group.shortcuts.map((row) => (
-                  <div key={row.labelKey} className="shortcut-row">
-                    <dt>{t(row.labelKey)}</dt>
-                    <dd>
-                      {row.keys.map((key) => (
-                        <kbd key={key} className="shortcut-key">
-                          {key.includes('.') ? t(key) : key}
-                        </kbd>
-                      ))}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
-        </div>
+      <div className="flex items-center justify-between px-5 py-3 border-b border-line">
+        <h3 id="app-shortcuts-title" className="modal-title">
+          <KeyboardIcon aria-hidden="true" />
+          {t('commandPalette.shortcutsTitle')}
+        </h3>
+        <CloseButton onClick={onClose} />
       </div>
-    </div>,
+      <div className="shortcut-groups">
+        {SHORTCUT_GROUPS.map((group) => (
+          <section key={group.titleKey}>
+            <h4 className="rule-heading mb-1 font-display">{t(group.titleKey)}</h4>
+            <ShortcutRows shortcuts={group.shortcuts} />
+          </section>
+        ))}
+      </div>
+    </Dialog>,
     document.body
   );
 }

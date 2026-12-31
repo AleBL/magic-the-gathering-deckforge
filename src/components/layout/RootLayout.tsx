@@ -119,16 +119,7 @@ export default function RootLayout({
 
       <Tooltips />
       <ToastStack toasts={toasts} onDismiss={onDismissToast} />
-      <CustomDialog
-        isOpen={dialogState.isOpen}
-        type={dialogState.type}
-        title={dialogState.title}
-        message={dialogState.message}
-        onConfirm={dialogState.onConfirm}
-        onCancel={closeDialog}
-        variant={dialogState.variant}
-        confirmLabel={dialogState.confirmLabel}
-      />
+      <CustomDialog {...dialogState} onCancel={closeDialog} />
 
       <CommandPalette
         isOpen={isCommandOpen}

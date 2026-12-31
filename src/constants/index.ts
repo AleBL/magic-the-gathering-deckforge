@@ -53,8 +53,6 @@ export const PLAYTEST_CARD_DETAIL_Z_INDEX = 100000;
 // detail opened from inside a modal has to render above the modal that opened it.
 export const NESTED_CARD_DETAIL_Z_INDEX = 300;
 
-export const PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX = 10;
-
 // The hand is one row that scrolls sideways, so its cards stay smaller than the battlefield's
 // and the table keeps most of the height.
 // From lg the hand has the room: 152px cards at xl instead of 128, where the text could not be read.

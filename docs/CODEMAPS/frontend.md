@@ -10,10 +10,8 @@ App.tsx (root)
 │   ├── Header
 │   │   ├── SearchBar (part of CardSearch)
 │   │   ├── ProfileMenu
-│   │   │   ├── ProfileMenuBackHeader
 │   │   │   ├── ProfileMenuMainSection
 │   │   │   ├── ProfileMenuLanguageSection
-│   │   │   ├── ProfileMenuBackupSection
 │   │   │   ├── ProfileMenuAboutSection
 │   │   │   └── ProfileMenuHelpSection
 │   │   ├── CommandPalette
@@ -36,11 +34,11 @@ App.tsx (root)
 │       ├── EditingDeckBanner (conditional)
 │       ├── DeckManager
 │       │   ├── DeckManagerDeckListLayout
-│       │   ├── DeckManagerModals
 │       │   ├── DeckList
 │       │   ├── DeckPreview
 │       │   │   ├── DeckPreviewNoteTabs
 │       │   │   └── DeckPreviewZoneCards
+│       │   │       └── DeckCards             (DeckStackView or DeckCardList)
 │       │   ├── DeckStats
 │       │   │   └── ManaCurveChart (Recharts)
 │       │   ├── DeckValidationBadge
@@ -48,7 +46,7 @@ App.tsx (root)
 │       │   ├── DeckProxyPrint
 │       │   └── PlaytestSimulator
 │       │       ├── PlaytestModals
-│       │       │   └── PlaytestBattlefieldContextMenu
+│       │       │   └── PlaytestCardMenu      (on PlaytestContextMenu)
 │       │       ├── PlaytestTokenModal
 │       │       ├── PlaytestParticles
 │       │       └── ScrySurveilModal
@@ -71,7 +69,6 @@ DeckStoreState {
   pendingAction: PendingAction | null  // 'save-deck' | 'finish-editing' | 'playtest-deck' | … (union in useDeckStore.ts)
   
   // Mutations
-  setCurrentDeck()
   addCard()
   removeCard()
   updateCard()
@@ -106,14 +103,13 @@ CardSearch Component
 DeckManager Component
 ├── useDeckManager() → Load/save/export operations
 │   └── hooks/deck/: useDeckExport, useDeckFileImport, useDeckRecords,
-│                    useDeckSaving, useDeckValidation, useImportProgressModal
+│                    useDeckSaving, useImportProgressModal
 ├── useDeckActions() → Add/remove card handlers
 ├── useDeckTokens() → Populate related tokens
 │   └── hooks/tokens/: useDeckTokenAnalysis, useDeckTokenList,
 │                      useTokenPresets, useTokenSearch
 ├── useDeckTextImport() → Parse MTG Arena format
 ├── useDeckInfoEditor() → Name/format/notes editing
-├── useSuggestedLands() → Mana base suggestions
 └── usePendingAction() → Command channel
 
 PlaytestSimulator Component
@@ -147,6 +143,9 @@ DeckStats Component
 | AllDecksModal | "View all decks" | Grid of every saved deck |
 | DeckTextImportModal | Import / Export → text | Paste an Arena/.DEC list |
 | BottomSheet | Filters on a phone | Drag-to-close sheet; body scrolls, handle stays |
+
+Dialogs are built on `ui/Dialog` (overlay, focus trap, Escape, close button, phone grab handle);
+`usePlaytestDrop` and `PlaytestContextMenu` do the same for the playtest's drop zones and menus.
 
 Every modal traps focus (`useFocusTrap`), is dismissed by Escape (`useEscapeKey`) and carries
 `role="dialog"` + `aria-modal`. Escape is read from a ref so one dialog's re-render cannot

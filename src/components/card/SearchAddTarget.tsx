@@ -6,7 +6,6 @@ import { GrimoireIcon } from '../icons';
 import { db } from '../../db/database';
 import { useDeckStore } from '../../store/useDeckStore';
 import { flushDeckWrite } from '../../store/deckAutosave';
-import { DeckFormatType } from '../../types/enums';
 import { MenuButton, MenuButtonItem } from '../ui/MenuButton';
 
 const RECENT_TARGETS = 6;
@@ -35,16 +34,7 @@ export function SearchAddTarget() {
       icon: <GrimoireIcon aria-hidden="true" />,
       onSelect: () => {
         // The deck being edited is written first, so switching never loses its last change.
-        void flushDeckWrite().then(() =>
-          loadDeckToEdit(
-            deck.id,
-            deck.name,
-            deck.format || DeckFormatType.FREEFORM,
-            deck.cards,
-            deck.notes,
-            deck.relatedTokens
-          )
-        );
+        void flushDeckWrite().then(() => loadDeckToEdit(deck));
       }
     }));
     const startNew: MenuButtonItem[] = targetId

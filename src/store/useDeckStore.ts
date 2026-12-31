@@ -22,6 +22,9 @@ import {
   WorkingDeck
 } from './deckAutosave';
 
+/** What the editor opens. A deck with a blank id is a new one, given its id once it holds a card. */
+export type EditableDeck = Pick<Deck, 'id' | 'name' | 'format' | 'cards' | 'notes' | 'relatedTokens'>;
+
 interface EditingDeckState {
   deckId: string | null;
   deckName: string;
@@ -34,30 +37,20 @@ interface DeckStoreState {
   currentDeckRelatedTokens: DeckRelatedToken[];
   editingDeck: EditingDeckState;
 
-  setCurrentDeck: (cards: Card[]) => void;
   setCurrentDeckRelatedTokens: (
     tokens: DeckRelatedToken[] | ((prev: DeckRelatedToken[]) => DeckRelatedToken[])
   ) => void;
-  setEditingDeck: (state: EditingDeckState) => void;
 
   addCard: (card: Card) => void;
   removeCard: (cardId: string) => Card | null;
   updateCard: (updatedCard: Card) => void;
   updateCardZone: (cardId: string, zone: DeckZone) => void;
   toggleCommander: (cardId: string) => void;
-  clearDeck: () => void;
   updateNotes: (notes: string) => void;
   updateDeckName: (name: string) => void;
   updateDeckFormat: (format: DeckFormat) => void;
   cancelEdit: () => void;
-  loadDeckToEdit: (
-    id: string,
-    name: string,
-    format: DeckFormat,
-    cards: Card[],
-    notes?: string,
-    relatedTokens?: DeckRelatedToken[]
-  ) => void;
+  loadDeckToEdit: (deck: EditableDeck) => void;
 
   pendingAction: PendingAction | null;
   setPendingAction: (action: PendingAction | null) => void;
@@ -177,14 +170,10 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
 
   setSavedDeckCount: (count) => set({ savedDeckCount: count }),
 
-  setCurrentDeck: (cards) => set({ currentDeck: withDeckEntryIds(cards) }),
-
   setCurrentDeckRelatedTokens: (tokens) =>
     set((state) => ({
       currentDeckRelatedTokens: typeof tokens === 'function' ? tokens(state.currentDeckRelatedTokens) : tokens
     })),
-
-  setEditingDeck: (editingState) => set({ editingDeck: editingState }),
 
   // Always a fresh entry id, even when the card came from another entry in this deck
   // ("add another copy" hands back the card it was called with).
@@ -253,8 +242,6 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
       };
     }),
 
-  clearDeck: () => set({ currentDeck: [], currentDeckRelatedTokens: [] }),
-
   updateNotes: (notes) => set((state) => ({ editingDeck: { ...state.editingDeck, deckNotes: notes } })),
   updateDeckName: (name) => set((state) => ({ editingDeck: { ...state.editingDeck, deckName: name } })),
   updateDeckFormat: (format) => set((state) => ({ editingDeck: { ...state.editingDeck, deckFormat: format } })),
@@ -266,9 +253,14 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
       currentDeckRelatedTokens: []
     }),
 
-  loadDeckToEdit: (id, name, format, cards, notes, relatedTokens) =>
+  loadDeckToEdit: ({ id, name, format, cards, notes, relatedTokens }) =>
     set({
-      editingDeck: { deckId: id, deckName: name, deckFormat: format, deckNotes: notes || '' },
+      editingDeck: {
+        deckId: id,
+        deckName: name,
+        deckFormat: format || DeckFormatType.FREEFORM,
+        deckNotes: notes || ''
+      },
       currentDeck: withDeckEntryIds(cards),
       // Decks saved before the token lookup checked `component` hold meld halves and combo
       // pieces as tokens. They drop out here, and autosave writes the cleaned list back.
@@ -312,9 +304,7 @@ let adopting = false;
 const adopt = (stored: Deck) => {
   adopting = true;
   setBaseRevision(stored.id, stored.revision);
-  useDeckStore
-    .getState()
-    .loadDeckToEdit(stored.id, stored.name, stored.format, stored.cards, stored.notes, stored.relatedTokens);
+  useDeckStore.getState().loadDeckToEdit(stored);
   adopting = false;
 };
 

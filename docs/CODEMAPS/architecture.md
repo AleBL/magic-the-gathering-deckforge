@@ -36,15 +36,15 @@
 - **Stats**: DeckStats + panels (ManaCurve, ColorDistribution, TypesBreakdown, ManaBaseOptimizer, ManaSources, DeckDoctor, Playout, BudgetEstimator, RarityCost)
 - **Playtest**: PlaytestSimulator, Battlefield, Hand, TokenModal, Particles, PileExplorer, ScrySurveil
 - **Settings**: BackupPanel — storage usage, persistence request, export/restore
-- **UI**: Dialogs, Toasts, Command Palette, Shortcuts Overlay, BottomSheet, ErrorBoundary
+- **UI**: Dialog (base of every modal), Toasts, Command Palette, Shortcuts Overlay, BottomSheet, ErrorBoundary
 - **Layout**: RootLayout, Header, ProfileMenu
 
 ### **State Management Layer (Zustand)**
 - **useDeckStore** → Deck state (currentDeck, editingDeck, tokens, format, name, notes)
-- Immutable updates: addCard, removeCard, updateCard, toggleCommander, clearDeck
+- Immutable updates: addCard, removeCard, updateCard, toggleCommander
 
 ### **Custom Hooks Layer**
-- **Deck ops**: useDeckManager, useDeckActions, useDeckTokens, useDeckTextImport, useDeckInfoEditor, useSelectedDeckSync, useSuggestedLands
+- **Deck ops**: useDeckManager, useDeckActions, useDeckTokens, useDeckTextImport, useDeckInfoEditor, useSelectedDeckSync
 - **Search/Cards**: useCardSearch, useCardPrints, useCardRelatedTokens, useSearchFilters, useCardSizePreference
 - **Collection**: useCollection, useCardCollection (printing + all-printings totals), useCollectionOwnership, useCollectionImportExport
 - **Playtest**: usePlaytestSimulator, useProxyPrint, useTokenHandlers
@@ -56,7 +56,7 @@ import the orchestrator, never a file inside it.
 
 | Orchestrator | Folder | Slices |
 |---|---|---|
-| useDeckManager | `hooks/deck/` | useDeckExport, useDeckFileImport, useDeckRecords, useDeckSaving, useDeckValidation, useImportProgressModal |
+| useDeckManager | `hooks/deck/` | useDeckExport, useDeckFileImport, useDeckRecords, useDeckSaving, useImportProgressModal |
 | usePlaytestSimulator | `hooks/playtest/` | Zones, Library, Battlefield, CardMoves, Mulligan, Turn, Life, Log, History, FaceChoice |
 | useDeckTokens | `hooks/tokens/` | useDeckTokenAnalysis, useDeckTokenList, useTokenPresets, useTokenSearch, presetTokenCard |
 | useCardSearch | `hooks/search/` | useCardSearchPaging, useScryfallEmitters |
@@ -113,7 +113,7 @@ User Input
    ├─→ DeckManager
    │   ├─→ useDeckManager (load/save/export)
    │   │   └─→ Dexie (IndexedDB persist)
-   │   └─→ hooks/deck/useDeckValidation
+   │   └─→ DeckPreview → utils/deckValidator
    │       └─→ Legality check vs Scryfall
    │
    └─→ PlaytestSimulator

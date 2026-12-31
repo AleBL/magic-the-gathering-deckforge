@@ -1,6 +1,5 @@
 import { ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuX } from 'react-icons/lu';
 import { ScalesIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
@@ -12,8 +11,7 @@ import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { formatNumber, formatPrice } from '../../utils/numberFormat';
 import { ArtRow } from '../card/ArtRow';
 import { ColorPips } from './ColorPips';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { CloseButton, Dialog } from '../ui/Dialog';
 
 interface DeckCompareModalProps {
   /** The deck the comparison was opened from; null keeps the modal closed. */
@@ -160,9 +158,6 @@ function CompareLists({ names, comparison, cardOf, heading: Heading }: CompareLi
 /** Two decks side by side by card name: what each runs alone and where the counts differ. */
 function DeckCompareModal({ baseDeck, decks, onClose }: DeckCompareModalProps) {
   const { t } = useTranslation();
-  const isOpen = baseDeck !== null;
-  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
-  useEscapeKey(onClose, isOpen);
   const others = useMemo(() => decks.filter((deck) => deck.id !== baseDeck?.id), [decks, baseDeck]);
   const [otherId, setOtherId] = useState<string | null>(null);
   const other = others.find((deck) => deck.id === otherId) ?? others[0] ?? null;
@@ -177,63 +172,58 @@ function DeckCompareModal({ baseDeck, decks, onClose }: DeckCompareModalProps) {
   const names = [baseDeck.name, other?.name ?? ''] as const;
 
   return (
-    <div className="modal-overlay animate-fadeIn" role="presentation">
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="deck-compare-title"
-        className="modal-container w-full max-w-4xl max-h-[85vh] overflow-y-auto"
-      >
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <h3 id="deck-compare-title" className="modal-title">
-            <ScalesIcon className="text-fg-muted" aria-hidden="true" />
-            {t('deckCompare.title')}
-          </h3>
-          <button type="button" onClick={onClose} className="close-button" aria-label={t('common.close')}>
-            <LuX aria-hidden="true" />
-          </button>
-        </div>
-
-        {others.length === 0 || !other || !comparison ? (
-          <p className="text-sm text-fg-muted">{t('deckCompare.needTwo')}</p>
-        ) : (
-          <>
-            <div className="compare-head">
-              <CompareCover deck={baseDeck} />
-              <CompareCover deck={other}>
-                <label className="min-w-0">
-                  <span className="sr-only">{t('deckCompare.compareWith')}</span>
-                  <select
-                    data-pick="deck"
-                    value={other.id}
-                    onChange={(event) => setOtherId(event.target.value)}
-                    className="compare-select"
-                  >
-                    {others.map((deck) => (
-                      <option key={deck.id} value={deck.id}>
-                        {deck.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </CompareCover>
-            </div>
-            <CompareFacts left={baseDeck} right={other} />
-
-            <CompareLists names={names} comparison={comparison.main} cardOf={cardOf} heading="h4" />
-            {comparison.side ? (
-              <section className="mt-8" aria-labelledby="deck-compare-side">
-                <h4 id="deck-compare-side" className="font-display text-xl text-fg">
-                  {t('deck.printFilters.sideboard')}
-                </h4>
-                <CompareLists names={names} comparison={comparison.side} cardOf={cardOf} heading="h5" />
-              </section>
-            ) : null}
-          </>
-        )}
+    <Dialog
+      onClose={onClose}
+      closeOnBackdrop={false}
+      aria-labelledby="deck-compare-title"
+      className="modal-container w-full max-w-4xl max-h-[85vh] overflow-y-auto"
+    >
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <h3 id="deck-compare-title" className="modal-title">
+          <ScalesIcon className="text-fg-muted" aria-hidden="true" />
+          {t('deckCompare.title')}
+        </h3>
+        <CloseButton onClick={onClose} />
       </div>
-    </div>
+
+      {others.length === 0 || !other || !comparison ? (
+        <p className="text-sm text-fg-muted">{t('deckCompare.needTwo')}</p>
+      ) : (
+        <>
+          <div className="compare-head">
+            <CompareCover deck={baseDeck} />
+            <CompareCover deck={other}>
+              <label className="min-w-0">
+                <span className="sr-only">{t('deckCompare.compareWith')}</span>
+                <select
+                  data-pick="deck"
+                  value={other.id}
+                  onChange={(event) => setOtherId(event.target.value)}
+                  className="compare-select"
+                >
+                  {others.map((deck) => (
+                    <option key={deck.id} value={deck.id}>
+                      {deck.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </CompareCover>
+          </div>
+          <CompareFacts left={baseDeck} right={other} />
+
+          <CompareLists names={names} comparison={comparison.main} cardOf={cardOf} heading="h4" />
+          {comparison.side ? (
+            <section className="mt-8" aria-labelledby="deck-compare-side">
+              <h4 id="deck-compare-side" className="font-display text-xl text-fg">
+                {t('deck.printFilters.sideboard')}
+              </h4>
+              <CompareLists names={names} comparison={comparison.side} cardOf={cardOf} heading="h5" />
+            </section>
+          ) : null}
+        </>
+      )}
+    </Dialog>
   );
 }
 

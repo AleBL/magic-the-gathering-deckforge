@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Card } from '../types/Card';
 import { Deck, DeckFormat, DeckRelatedToken } from '../types/Deck';
-import { groupCards, getCardImageUrl } from '../utils/deckGrouping';
+import { groupCards } from '../utils/deckGrouping';
+import { getCardImageUrl } from '../utils/cardImage';
 import { usesCommander } from '../utils/deckValidator';
 
 import { DeckZone, GroupCriteria, SortCriteria } from '../types/enums';

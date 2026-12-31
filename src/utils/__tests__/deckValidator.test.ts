@@ -265,6 +265,17 @@ describe('validateDeck — Commander colour identity', () => {
     );
     expect(identity?.params?.list).toBe('A (U), B (U), C (U)...');
   });
+
+  it('names a repeated card once', () => {
+    const deck = [
+      legendaryCreature('Mono White Cmd', { color_identity: ['W'] }),
+      ...copies(4, { name: 'Island', color_identity: ['U'] })
+    ];
+    const identity = validateDeck(deck, DeckFormatType.COMMANDER).errors.find(
+      (e) => e.key === 'validationCommanderColorIdentity'
+    );
+    expect(identity?.params?.list).toBe('Island (U)');
+  });
 });
 
 describe('validateDeck — Vintage restricted list', () => {

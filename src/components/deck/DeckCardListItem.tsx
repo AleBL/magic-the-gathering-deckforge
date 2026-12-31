@@ -4,7 +4,7 @@ import { LuEllipsis, LuMinus, LuPlus } from 'react-icons/lu';
 import { CrownIcon, PaletteIcon, TrashIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckFormat } from '../../types/Deck';
-import { getCardArtCropUrl } from '../../utils/deckGrouping';
+import { getCardArtCropUrl } from '../../utils/cardImage';
 import { artView } from '../../utils/deckCover';
 import { copyLimit } from '../../utils/deckValidator';
 import { localizedCardName } from '../../utils/cardFaces';
@@ -13,7 +13,7 @@ import { cardFormatStatus, usesCommander } from '../../utils/deckValidator';
 import { MenuButton } from '../ui/MenuButton';
 import { CardStatusChip } from './CardStatusChip';
 
-interface DeckCardListItemProps {
+export interface DeckCardListItemProps {
   card: Card;
   count: number;
   activeFormat?: DeckFormat;

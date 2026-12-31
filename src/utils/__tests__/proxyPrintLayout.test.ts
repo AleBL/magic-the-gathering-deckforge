@@ -6,8 +6,6 @@ import { PrintZoneFilter } from '../../types/enums';
 import {
   borderStyleFor,
   cardFacesToPrint,
-  chunkFaces,
-  PrintableFace,
   realSizeColumns,
   realSizeGapMm,
   realSizeRows,
@@ -101,18 +99,6 @@ describe('cardFacesToPrint', () => {
     });
 
     expect(cardFacesToPrint([card]).map((face) => face.id)).toEqual(['split-front']);
-  });
-});
-
-describe('chunkFaces', () => {
-  const faces = Array.from({ length: 7 }, (_, i) => ({ faceIndex: 0, id: `f-${i}` }) as PrintableFace);
-
-  it('splits the faces into pages of the given size', () => {
-    expect(chunkFaces(faces, 3).map((page) => page.length)).toEqual([3, 3, 1]);
-  });
-
-  it('returns no pages at all for an empty deck', () => {
-    expect(chunkFaces([], 9)).toEqual([]);
   });
 });
 

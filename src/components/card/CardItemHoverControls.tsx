@@ -4,6 +4,12 @@ import { ListPlusIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckZone } from '../../types/enums';
 
+const ZONES = [
+  [DeckZone.MAIN, 'M'],
+  [DeckZone.SIDEBOARD, 'S'],
+  [DeckZone.MAYBEBOARD, '?']
+] as const;
+
 interface CardItemHoverControlsProps {
   readonly card: Card;
   readonly showRemoveButton: boolean;
@@ -40,69 +46,31 @@ export function CardItemHoverControls({
   return (
     <div className="absolute bottom-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity z-30 pointer-events-none card-tools">
       {showRemoveButton && onRemoveFromDeck && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemoveFromDeck(card);
-          }}
-
-          title={t('cardDetails.remove')}
-        >
+        <button type="button" onClick={() => onRemoveFromDeck(card)} title={t('cardDetails.remove')}>
           <LuMinus />
         </button>
       )}
       {onUpdateCardZone && card.zone && (
         <div className="card-tools-zones">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onUpdateCardZone(card.id, DeckZone.MAIN);
-            }}
-            aria-pressed={card.zone === DeckZone.MAIN}
-            title={t('deck.printFilters.main')}
-            aria-label={t('deck.printFilters.main')}
-          >
-            M
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onUpdateCardZone(card.id, DeckZone.SIDEBOARD);
-            }}
-            aria-pressed={card.zone === DeckZone.SIDEBOARD}
-            title={t('deck.printFilters.sideboard')}
-            aria-label={t('deck.printFilters.sideboard')}
-          >
-            S
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onUpdateCardZone(card.id, DeckZone.MAYBEBOARD);
-            }}
-            aria-pressed={card.zone === DeckZone.MAYBEBOARD}
-            title={t('deck.printFilters.maybeboard')}
-            aria-label={t('deck.printFilters.maybeboard')}
-          >
-            ?
-          </button>
+          {ZONES.map(([zone, letter]) => {
+            const name = t(`deck.printFilters.${zone}`);
+            return (
+              <button
+                key={zone}
+                type="button"
+                onClick={() => onUpdateCardZone(card.id, zone)}
+                aria-pressed={card.zone === zone}
+                title={name}
+                aria-label={name}
+              >
+                {letter}
+              </button>
+            );
+          })}
         </div>
       )}
       {onAddToDeck && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onAddToDeck(card);
-          }}
-
-          title={addLabel}
-          aria-label={addLabel}
-        >
+        <button type="button" onClick={() => onAddToDeck(card)} title={addLabel} aria-label={addLabel}>
           <AddIcon />
         </button>
       )}

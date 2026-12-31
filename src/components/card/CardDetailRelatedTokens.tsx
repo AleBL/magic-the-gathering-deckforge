@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
-import { getCardImageUrl } from '../../utils/deckGrouping';
+import { getCardImageUrl } from '../../utils/cardImage';
 import { localizedCardName } from '../../utils/cardFaces';
 
 interface CardDetailRelatedTokensProps {
