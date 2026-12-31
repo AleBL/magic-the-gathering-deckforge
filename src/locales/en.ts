@@ -88,6 +88,8 @@ const en = {
       viewMode: 'View mode',
       visualEffects: 'Visual effects',
       visualEffectsHint: 'Page turns, gilt rules drawing in, the rare cards’ sheen',
+      off: 'Off',
+      on: 'On',
       continue: 'Continue'
     },
     search: {

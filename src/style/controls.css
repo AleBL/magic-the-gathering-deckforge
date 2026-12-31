@@ -230,10 +230,6 @@ input[type='range']::-moz-range-thumb {
   box-shadow: 0 0 0 1.5px var(--color-select);
 }
 
-.profile-toggle-on {
-  @apply border-select bg-select;
-}
-
 .external-link {
   @apply inline-flex h-9 items-center gap-1.5 rounded-lg border border-control bg-surface-1 px-3 text-sm font-semibold text-fg transition-colors hover:bg-surface-2 max-sm:min-h-11;
 }

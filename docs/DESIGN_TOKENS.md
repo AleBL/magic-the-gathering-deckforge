@@ -104,7 +104,6 @@ printed on them. Not utilities: `deck-art.css` reads the one in use as `--cloth`
 | `--color-accent-soft`                  | rubric at 12%         | rubric at 15%         | Hovered contents entries, text selection, the command palette's cursor           |
 | `--color-focus`                        | `#7d5a12`             | `#f2c75c`             | Keyboard focus ring in gilt (parchment on the desk, rubric in the profile panel) |
 | `--color-secondary` / `-hover`         | `surface-2` / `-3`    | `surface-2` / `-3`    | Aliases of the raised and pressed surfaces                                       |
-| `--color-switch-on`                    | `#8c6a3a`             | `#8f6b3a`             | Worn-gilt "on" track of the effects switch                                       |
 | `--color-success` / `-hover` / `-soft` | `#2f6b1f` / `#255617` | `#a6dc8f` / `#bce5aa` | Valid (format tag check), owned, positive change                                 |
 | `--color-danger` / `-hover` / `-soft`  | `#a3231b` / `#861c16` | `#ffab9a` / `#ffc2b5` | Invalid (format tag cross), errors, destructive confirmation                     |
 | `--color-warning` / `-hover` / `-soft` | `#7a4a08` / `#643d07` | `#efbf6c` / `#f3cc8a` | Editing, unsaved, missing cards, commander tags                                  |

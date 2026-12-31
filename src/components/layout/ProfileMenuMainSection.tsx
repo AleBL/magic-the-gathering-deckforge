@@ -201,25 +201,25 @@ export function ProfileMenuMainSection({
         />
       </div>
 
-      <div className="profile-menu-row">
-        <div className="flex items-center gap-2 text-fg-secondary">
+      <div className="profile-menu-row flex-wrap">
+        <div className="flex flex-[1_1_9rem] items-center gap-2 text-fg-secondary">
           <WandIcon className="text-sm text-fg-muted shrink-0" aria-hidden="true" />
-          {/* What the switch turns off, said: the name alone did not tell. */}
+          {/* What the choice turns off, said: the name alone did not tell. */}
           <span className="flex flex-col">
             <span className="text-sm font-medium">{t('common.visualEffects')}</span>
             <span className="text-xs text-fg-muted">{t('common.visualEffectsHint')}</span>
           </span>
         </div>
-        <button
-          type="button"
-          onClick={() => setEffectsEnabled(!effectsEnabled)}
-          className={`profile-toggle ${effectsEnabled ? 'profile-toggle-on' : 'profile-toggle-off'}`}
-          role="switch"
-          aria-checked={effectsEnabled}
-          aria-label={t('common.visualEffects')}
-        >
-          <span className={`profile-toggle-thumb ${effectsEnabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
-        </button>
+        <SegmentedControl
+          ariaLabel={t('common.visualEffects')}
+          value={effectsEnabled ? 'on' : 'off'}
+          onChange={(choice) => setEffectsEnabled(choice === 'on')}
+          options={[
+            { value: 'off', label: t('common.off') },
+            { value: 'on', label: t('common.on') }
+          ]}
+          className="ml-auto shrink-0"
+        />
       </div>
 
       <MenuEntry icon={GlobeIcon} label={t('common.language')} onClick={() => onOpenSection('language')}>

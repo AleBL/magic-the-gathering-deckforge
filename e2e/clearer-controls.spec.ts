@@ -214,3 +214,14 @@ test('the commander waits outside the library, is cast, and comes back from the 
   await appPage.keyboard.press('f');
   await expect(appPage.getByRole('dialog', { name: /token/i })).toBeVisible();
 });
+
+test('the visual effects are turned off from the settings, and stay off', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+  const choice = appPage.getByRole('radiogroup', { name: 'Visual effects' });
+  await expect(choice.getByRole('radio', { name: 'On' })).toBeChecked();
+  await choice.getByRole('radio', { name: 'Off' }).click();
+  await expect(appPage.locator('html')).toHaveAttribute('data-visual-effects', 'off');
+  await appPage.reload();
+  await expect(appPage.locator('html')).toHaveAttribute('data-visual-effects', 'off');
+});

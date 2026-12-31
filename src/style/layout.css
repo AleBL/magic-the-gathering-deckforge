@@ -596,24 +596,6 @@ html.dark .panel-header-sticky {
   @apply flex items-center gap-2 text-fg-secondary hover:text-fg transition-colors cursor-pointer;
 }
 
-/* On/off switch (visual effects). The "on" track is worn gilt and the thumb parchment, so a
-   setting never outshines the work; "off" is a recessed surface with a hairline. */
-.profile-toggle {
-  @apply relative inline-flex w-11 h-6 rounded-full border transition-colors duration-200 cursor-pointer flex-shrink-0;
-}
-
-.profile-toggle-on {
-  @apply bg-switch-on border-switch-on;
-}
-
-.profile-toggle-off {
-  @apply bg-surface-3 border-line-strong;
-}
-
-.profile-toggle-thumb {
-  @apply inline-block w-[18px] h-[18px] bg-surface-1 rounded-full shadow-sm transform transition-transform duration-200 mt-px;
-}
-
 /* Theme: two small pages, light and dark, so the theme is seen before it is picked; the chosen
    one takes the selection's sea green. Each page is drawn the same in both themes. */
 .theme-swatches {
