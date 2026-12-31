@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Card } from '../../types/Card';
 import { useCardPrints } from '../../hooks/useCardPrints';
@@ -6,7 +6,6 @@ import { useCardRelatedTokensForCard } from '../../hooks/useCardRelatedTokens';
 import { getCardImageUrl } from '../../utils/cardImage';
 import { DeckRelatedToken } from '../../types/Deck';
 import { useDismissTransition } from '../../hooks/useDismissTransition';
-import { useVisualEffects } from '../../hooks/useVisualEffects';
 import { getCardFaceImages } from '../../utils/cardFaces';
 import { CardDetailImagePanel } from './CardDetailImagePanel';
 
@@ -66,13 +65,11 @@ function CardDetailModal({
   onStep,
   showCollectionControls = false
 }: CardDetailModalProps) {
-  const { motionEnabled } = useVisualEffects();
   const [card, setCard] = useState<Card>(initialCard);
   const [currentImageUrl, setCurrentImageUrl] = useState<string>(imageUrl);
   // A split card is printed lying down: its sheet opens on it that way.
   const [isRotated, setIsRotated] = useState(initialCard.layout === 'split');
   const { prints, isLoading: isPrintsLoading, error: printsError } = useCardPrints(card, undefined, isToken);
-  const [hoveredImageUrl, setHoveredImageUrl] = useState<string | null>(null);
   const [showPrintsSidebar, setShowPrintsSidebar] = useState(
     defaultShowPrints !== undefined ? defaultShowPrints : !isDeckCard && !hidePrintsSidebar
   );
@@ -121,87 +118,12 @@ function CardDetailModal({
   const isSameSideMultiFace = hasMultipleFaces && (isSameSideLayout || !faceImages);
   const canRotate = isSameSideMultiFace && (card.layout === 'split' || card.layout === 'aftermath');
 
-  // A parchment-white sheen, no colour, that tracks the cursor on rare & mythic cards.
-  // CSS custom props are written straight to the DOM node so the pointer move
-  // never triggers a React re-render of the modal.
-  const foilRef = useRef<HTMLDivElement>(null);
-  const isFoil = ['rare', 'mythic'].includes((card.rarity || '').toLowerCase());
-  const foilEnabled = isFoil && motionEnabled;
-
-  const handleFoilMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = foilRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--holo-x', `${((e.clientX - rect.left) / rect.width) * 100}%`);
-    el.style.setProperty('--holo-y', `${((e.clientY - rect.top) / rect.height) * 100}%`);
-    el.style.setProperty('--holo-opacity', '0.5');
-  };
-
-  const handleFoilLeave = () => {
-    foilRef.current?.style.setProperty('--holo-opacity', '0');
-  };
-
   // Only genuine double-faced cards adopt a single face; split cards show all.
   const currentFace = faceImages && hasMultipleFaces ? card.card_faces?.[showBackFace ? 1 : 0] : null;
 
-  const recursiveCard = useMemo(() => {
-    if (!selectedToken) return null;
-    const matchingDeckToken = deckRelatedTokens?.find((t) => t.tokenCard.name === selectedToken.name);
-    if (matchingDeckToken) {
-      return {
-        ...selectedToken,
-        id: matchingDeckToken.tokenCard.id
-      };
-    }
-    return selectedToken;
-  }, [selectedToken, deckRelatedTokens]);
-
-  const isRecursiveDeckCard = useMemo(() => {
-    if (!selectedToken) return false;
-    return !!deckRelatedTokens?.some((t) => t.tokenCard.name === selectedToken.name);
-  }, [selectedToken, deckRelatedTokens]);
-
-  const isLying = canRotate && isRotated;
-  const displayImageUrl = useMemo(() => {
-    if (hoveredImageUrl) return hoveredImageUrl;
-    if (isLying) return card.image_uris?.large ?? currentImageUrl;
-    if (hasMultipleFaces) {
-      const face = card.card_faces?.[showBackFace ? 1 : 0];
-      return face?.image_uris?.normal || face?.image_uris?.large || currentImageUrl;
-    }
-    return currentImageUrl;
-  }, [card, showBackFace, hasMultipleFaces, currentImageUrl, hoveredImageUrl, isLying]);
-
-  const [visibleImageUrl, setVisibleImageUrl] = useState<string>(displayImageUrl);
-  const [isPreloading, setIsPreloading] = useState(false);
-
-  useEffect(() => {
-    if (visibleImageUrl === displayImageUrl) {
-      setIsPreloading(false);
-      return;
-    }
-
-    setIsPreloading(true);
-    let isMounted = true;
-    const img = new Image();
-
-    const show = () => {
-      if (!isMounted) return;
-      setVisibleImageUrl(displayImageUrl);
-      setIsPreloading(false);
-    };
-
-    // Handlers before `src`: a cached image can finish loading during the assignment, and a
-    // handler attached afterwards never runs, leaving the previous art on screen.
-    img.onload = show;
-    img.onerror = show;
-    img.src = displayImageUrl;
-    if (img.complete) show();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [displayImageUrl, visibleImageUrl]);
+  // A related token the deck already holds opens as the deck's own copy of it.
+  const deckToken = selectedToken && deckRelatedTokens.find((t) => t.tokenCard.name === selectedToken.name)?.tokenCard;
+  const addToDeck = (isToken && onAddTokenToDeck) || onAddToDeck;
 
   const handleSelectPrint = (printCard: Card) => {
     const imgUrl = getCardImageUrl(printCard);
@@ -260,7 +182,7 @@ function CardDetailModal({
         overlayClassName={`modal-overlay modal-overlay-sheet ${isClosing ? 'motion-overlay-closing' : ''}`}
         overlayStyle={{ zIndex }}
         sheet
-        className={`modal-container modal-container-large modal-sheet-panel relative flex flex-col overflow-hidden ${showPrintsSidebar && !hidePrintsSidebar ? 'card-detail-wide' : ''} ${isLying ? 'card-detail-lying' : ''} ${isClosing ? 'motion-dialog-closing' : 'animate-dialogEnter'}`}
+        className={`modal-container modal-container-large modal-sheet-panel relative flex flex-col overflow-hidden ${showPrintsSidebar && !hidePrintsSidebar ? 'card-detail-wide' : ''} ${canRotate && isRotated ? 'card-detail-lying' : ''} ${isClosing ? 'motion-dialog-closing' : 'animate-dialogEnter'}`}
 
         aria-labelledby="modal-card-title"
       >
@@ -273,31 +195,19 @@ function CardDetailModal({
         <div className="card-detail-body flex flex-col md:flex-row gap-6 relative flex-1 min-h-0 overflow-y-auto md:overflow-hidden custom-scrollbar pr-2 pb-2">
           <CardDetailSteps {...steps} className="card-steps-sides" />
           <CardDetailImagePanel
-            showPrintsSidebar={showPrintsSidebar}
-            hidePrintsSidebar={hidePrintsSidebar}
-            isPrintsLoading={isPrintsLoading}
-            prints={prints}
             card={card}
-            onHoverImageUrl={setHoveredImageUrl}
+            imageUrl={currentImageUrl}
+            prints={showPrintsSidebar && !hidePrintsSidebar ? prints : null}
+            isPrintsLoading={isPrintsLoading}
             onSelectPrint={handleSelectPrint}
-            foilRef={foilRef}
-            foilEnabled={foilEnabled}
-            onFoilMove={handleFoilMove}
-            onFoilLeave={handleFoilLeave}
             faceImages={faceImages}
-            hoveredImageUrl={hoveredImageUrl}
             currentFace={currentFace}
-            motionEnabled={motionEnabled}
-            visibleImageUrl={visibleImageUrl}
-            isPreloading={isPreloading}
-            isRotated={isRotated}
-            hasMultipleFaces={hasMultipleFaces}
             showBackFace={showBackFace}
             onToggleBackFace={() => setShowBackFace((prev) => !prev)}
             canRotate={canRotate}
+            isRotated={isRotated}
             onToggleRotated={() => setIsRotated((prev) => !prev)}
-            showCollectionControls={showCollectionControls}
-            isToken={isToken}
+            showCollectionControls={showCollectionControls && !isToken}
           />
 
           {/* ── Right: card info ── */}
@@ -348,13 +258,9 @@ function CardDetailModal({
           isToken={isToken}
           steps={<CardDetailSteps {...steps} hasKeys className="card-steps-footer" />}
           onAddCardToDeck={
-            (isToken && onAddTokenToDeck) || onAddToDeck
+            addToDeck
               ? () => {
-                  if (isToken && onAddTokenToDeck) {
-                    onAddTokenToDeck(card);
-                  } else if (onAddToDeck) {
-                    onAddToDeck(card);
-                  }
+                  addToDeck(card);
                   requestClose();
                 }
               : undefined
@@ -365,19 +271,19 @@ function CardDetailModal({
       {/* Token details modal */}
       {selectedToken && (
         <CardDetailModal
-          card={recursiveCard || selectedToken}
+          card={deckToken ? { ...selectedToken, id: deckToken.id } : selectedToken}
           imageUrl={getCardImageUrl(selectedToken)}
-          onAddToDeck={isToken ? onAddTokenToDeck || onAddToDeck : onAddToDeck}
+          onAddToDeck={addToDeck}
           onAddTokenToDeck={onAddTokenToDeck}
           onClose={() => setSelectedToken(null)}
           isToken={true}
-          isDeckCard={isRecursiveDeckCard}
+          isDeckCard={Boolean(deckToken)}
           hidePrintsSidebar={true}
           hidePriceAndLegality={hidePriceAndLegality}
           deckRelatedTokens={deckRelatedTokens}
           onRemoveFromDeck={onRemoveFromDeck}
           isEditMode={isEditMode}
-          deckCards={isToken ? deckRelatedTokens?.map((t) => t.tokenCard) || [] : deckCards}
+          deckCards={isToken ? deckRelatedTokens.map((t) => t.tokenCard) : deckCards}
           zIndex={zIndex + 10}
         />
       )}

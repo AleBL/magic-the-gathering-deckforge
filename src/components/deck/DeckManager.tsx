@@ -59,10 +59,9 @@ function DeckManager({ showToast }: DeckManagerProps) {
   const closeDeckDialog = () => setDialog(null);
   const dialogDeck = (kind: DeckDialog['kind']) => (dialog?.kind === kind && 'deck' in dialog ? dialog.deck : null);
 
-  const currentDeck = useDeckStore((state) => state.currentDeck);
   const editingDeckId = useDeckStore((state) => state.editingDeck.deckId);
-  const editingDeckFormat = useDeckStore((state) => state.editingDeck.deckFormat);
   const openDeck = useOpenDeck();
+  const { cards: currentDeck, format: editingDeckFormat } = openDeck;
 
   const onLoadDeckToEdit = useDeckStore((state) => state.loadDeckToEdit);
   const onCancelEdit = useDeckStore((state) => state.cancelEdit);
