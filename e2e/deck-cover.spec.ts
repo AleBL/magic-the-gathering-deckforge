@@ -262,6 +262,8 @@ test('a wide header shows the commanders alone, each opening its card, and the c
   await expect(details).toBeVisible();
   await appPage.keyboard.press('Escape');
   await expect(details).toBeHidden();
+  // The closed sheet takes its history entry back a moment later, which would cancel the next page load.
+  await expect.poll(() => appPage.evaluate(() => window.history.state?.surface ?? 0)).toBe(0);
 
   await openBurn(appPage);
   await expect(panels).toHaveCount(1);
