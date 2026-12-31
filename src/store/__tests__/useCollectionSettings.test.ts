@@ -68,10 +68,10 @@ describe('useCollectionSettings', () => {
       expect(store.getState().showDeckGap).toBe(false);
     });
 
-    it('is off when localStorage is unreadable', async () => {
+    it('is on when localStorage is unreadable, like one that was never set', async () => {
       denyStorage();
       const store = await loadStore();
-      expect(store.getState().showDeckGap).toBe(false);
+      expect(store.getState().showDeckGap).toBe(true);
     });
   });
 

@@ -7,7 +7,7 @@ import { RollingDie } from '../icons/RollingDie';
 import { db } from '../../db/database';
 import { Deck } from '../../types/Deck';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
-import { STORAGE_KEYS } from '../../constants/storage';
+import { STORAGE_KEYS, readStored, writeStored } from '../../constants/storage';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -39,7 +39,7 @@ interface LifeCounterProps {
 
 function readStoredGame(): TableGame | null {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEYS.tableGame) ?? 'null');
+    const parsed: unknown = JSON.parse(readStored(STORAGE_KEYS.tableGame) ?? 'null');
     return isTableGame(parsed) ? parsed : null;
   } catch {
     return null;
@@ -369,11 +369,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
   const [game, setGame] = useState<TableGame>(() => readStoredGame() ?? newGame(2, 20, playerName));
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.tableGame, JSON.stringify(game));
-    } catch {
-      // Private mode: the game lives in memory only.
-    }
+    writeStored(STORAGE_KEYS.tableGame, JSON.stringify(game));
   }, [game]);
 
   // Changing the player count or starting life starts a new game. Mid-game that wipes every

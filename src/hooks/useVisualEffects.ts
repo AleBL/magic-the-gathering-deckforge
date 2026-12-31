@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
-import { STORAGE_KEYS, readStoredPreference } from '../constants/storage';
+import { STORAGE_KEYS, readStored, writeStored } from '../constants/storage';
 
 const STORAGE_KEY = STORAGE_KEYS.visualEffects;
 const CHANGE_EVENT = 'visual-effects-change';
 
-function readStored(): boolean {
-  const saved = readStoredPreference(STORAGE_KEY);
+function readEffectsEnabled(): boolean {
+  const saved = readStored(STORAGE_KEY);
   return saved !== null ? saved === 'true' : true;
 }
 
@@ -24,14 +24,14 @@ function syncDomFlag(enabled: boolean) {
  */
 export function useVisualEffects() {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const [effectsEnabled, setEffectsEnabledState] = useState<boolean>(readStored);
+  const [effectsEnabled, setEffectsEnabledState] = useState<boolean>(readEffectsEnabled);
 
   useEffect(() => {
     syncDomFlag(effectsEnabled);
   }, [effectsEnabled]);
 
   useEffect(() => {
-    const handleChange = () => setEffectsEnabledState(readStored());
+    const handleChange = () => setEffectsEnabledState(readEffectsEnabled());
     window.addEventListener(CHANGE_EVENT, handleChange);
     window.addEventListener('storage', handleChange);
     return () => {
@@ -41,7 +41,7 @@ export function useVisualEffects() {
   }, []);
 
   const setEffectsEnabled = useCallback((value: boolean) => {
-    localStorage.setItem(STORAGE_KEY, String(value));
+    writeStored(STORAGE_KEY, String(value));
     syncDomFlag(value);
     setEffectsEnabledState(value);
     window.dispatchEvent(new CustomEvent(CHANGE_EVENT));

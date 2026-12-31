@@ -1,10 +1,9 @@
+import { STORAGE_KEYS, readStored, writeStored } from '../constants/storage';
 import { logger } from '../utils/logger';
 
 // IndexedDB is best-effort storage by default: under disk pressure the browser may discard
 // the whole origin without asking. `navigator.storage.persist()` is the documented way out,
 // and nothing grants it automatically.
-
-const ASKED_KEY = 'deckforge_storage_persist_asked';
 
 export interface StorageStatus {
   /** null when the browser does not implement the Storage API. */
@@ -40,7 +39,7 @@ export async function requestPersistence(): Promise<boolean | null> {
 
   try {
     const granted = await storage.persist();
-    window.localStorage.setItem(ASKED_KEY, 'true');
+    writeStored(STORAGE_KEYS.persistAsked, 'true');
     return granted;
   } catch (error) {
     logger.error('Failed to request persistent storage:', error);
@@ -53,7 +52,7 @@ export async function requestPersistence(): Promise<boolean | null> {
 export async function requestPersistenceOnce(): Promise<void> {
   const storage = storageApi();
   if (!storage?.persist || !storage.persisted) return;
-  if (window.localStorage.getItem(ASKED_KEY) === 'true') return;
+  if (readStored(STORAGE_KEYS.persistAsked) === 'true') return;
 
   try {
     if (await storage.persisted()) return;

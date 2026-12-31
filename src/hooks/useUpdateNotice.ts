@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LATEST_RELEASE_PAGE } from '../constants';
-import { STORAGE_KEYS } from '../constants/storage';
+import { STORAGE_KEYS, readStored, writeStored } from '../constants/storage';
 import { useAppUpdate } from '../store/useAppUpdate';
 import { ShowToastFn } from '../types/Toast';
 
@@ -15,8 +15,8 @@ export function useUpdateNotice(showToast: ShowToastFn) {
   }, [check]);
 
   useEffect(() => {
-    if (!newer || localStorage.getItem(STORAGE_KEYS.updateAnnounced) === newer) return;
-    localStorage.setItem(STORAGE_KEYS.updateAnnounced, newer);
+    if (!newer || readStored(STORAGE_KEYS.updateAnnounced) === newer) return;
+    writeStored(STORAGE_KEYS.updateAnnounced, newer);
     showToast(t('common.newVersion', { version: newer }), 'info', {
       label: t('common.download'),
       onClick: () => window.open(LATEST_RELEASE_PAGE, '_blank', 'noopener')

@@ -2,7 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import translations from '../locales';
-import { STORAGE_KEYS } from '../constants/storage';
+import { STORAGE_KEYS, readStored, writeStored } from '../constants/storage';
 
 const SUPPORTED_LANGUAGES = ['en', 'es', 'pt'] as const;
 
@@ -20,18 +20,10 @@ export function initialLanguage(saved: string | null, browserLanguages: readonly
   return 'en';
 }
 
-const readSavedLanguage = (): string | null => {
-  try {
-    return localStorage.getItem(STORAGE_KEYS.language);
-  } catch {
-    return null;
-  }
-};
-
 const browserLanguages =
   typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language];
 
-const savedLanguage = initialLanguage(readSavedLanguage(), browserLanguages);
+const savedLanguage = initialLanguage(readStored(STORAGE_KEYS.language), browserLanguages);
 
 i18n
   .use(initReactI18next)
@@ -50,7 +42,7 @@ i18n
   });
 
 i18n.on('languageChanged', (lng) => {
-  localStorage.setItem(STORAGE_KEYS.language, lng);
+  writeStored(STORAGE_KEYS.language, lng);
 });
 
 export default i18n;

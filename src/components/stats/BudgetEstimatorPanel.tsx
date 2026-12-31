@@ -4,7 +4,7 @@ import { StarIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckStatistics } from '../../utils/deckStatistics';
 import { planBudgetCuts } from '../../utils/budgetPlanner';
-import { STORAGE_KEYS } from '../../constants/storage';
+import { STORAGE_KEYS, readStored, writeStored } from '../../constants/storage';
 import { getCardArtCropUrl } from '../../utils/cardImage';
 import { artView } from '../../utils/deckCover';
 import { localizedCardName } from '../../utils/cardFaces';
@@ -33,7 +33,7 @@ export function BudgetEstimatorPanel({ stats, cards }: BudgetEstimatorPanelProps
     [cards]
   );
 
-  const [budgetTarget, setBudgetTarget] = useState<string>(() => localStorage.getItem(BUDGET_TARGET_KEY) || '');
+  const [budgetTarget, setBudgetTarget] = useState<string>(() => readStored(BUDGET_TARGET_KEY) || '');
   const targetNum = parseFloat(budgetTarget) || 0;
   const plan = useMemo(
     () => planBudgetCuts(copies, stats.totalUsdPrice, targetNum),
@@ -42,8 +42,7 @@ export function BudgetEstimatorPanel({ stats, cards }: BudgetEstimatorPanelProps
 
   const handleTargetChange = (value: string) => {
     setBudgetTarget(value);
-    if (value) localStorage.setItem(BUDGET_TARGET_KEY, value);
-    else localStorage.removeItem(BUDGET_TARGET_KEY);
+    writeStored(BUDGET_TARGET_KEY, value || null);
   };
 
   return (

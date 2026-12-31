@@ -1,10 +1,10 @@
-import { STORAGE_KEYS } from '../constants/storage';
+import { STORAGE_KEYS, readStored, writeStored } from '../constants/storage';
 
 const MAX_RECENT = 6;
 
 export function readRecentSearches(): string[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEYS.recentSearches) ?? '[]');
+    const parsed: unknown = JSON.parse(readStored(STORAGE_KEYS.recentSearches) ?? '[]');
     return Array.isArray(parsed) ? parsed.filter((entry): entry is string => typeof entry === 'string') : [];
   } catch {
     return [];
@@ -19,18 +19,10 @@ export function rememberSearch(query: string): string[] {
     trimmed,
     ...readRecentSearches().filter((entry) => entry.toLowerCase() !== trimmed.toLowerCase())
   ].slice(0, MAX_RECENT);
-  try {
-    localStorage.setItem(STORAGE_KEYS.recentSearches, JSON.stringify(next));
-  } catch {
-    // Private mode or quota: the list just does not persist.
-  }
+  writeStored(STORAGE_KEYS.recentSearches, JSON.stringify(next));
   return next;
 }
 
 export function clearRecentSearches() {
-  try {
-    localStorage.removeItem(STORAGE_KEYS.recentSearches);
-  } catch {
-    // Nothing to clear.
-  }
+  writeStored(STORAGE_KEYS.recentSearches, null);
 }

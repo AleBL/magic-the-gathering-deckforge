@@ -25,7 +25,7 @@ import { CollectionChecklistView } from './CollectionChecklistView';
 import { CollectionBySetView } from './CollectionBySetView';
 import { CollectionBinderView, type BinderLayout } from './CollectionBinderView';
 import { CollectionViewOptions, type CollectionViewMode } from './CollectionViewOptions';
-import { STORAGE_KEYS } from '../../constants/storage';
+import { STORAGE_KEYS, readStored, writeStored } from '../../constants/storage';
 import type { Card } from '../../types/Card';
 import VirtualizedCardGrid from '../card/VirtualizedCardGrid';
 import EmptyState from '../ui/EmptyState';
@@ -67,27 +67,15 @@ function CollectionManager() {
    * the height. The choice is remembered, not asked for once per visit.
    */
   const [areToolsOpen, setAreToolsOpen] = useState(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEYS.collectionToolsOpen);
-      if (stored !== null) return stored !== 'false';
-      // First visit on a phone: the summary, quick add and filters filled the first screen and
-      // no card showed above the fold. They start folded there; one tap opens them.
-      return !window.matchMedia('(max-width: 639px)').matches;
-    } catch {
-      return true;
-    }
+    const stored = readStored(STORAGE_KEYS.collectionToolsOpen);
+    // First visit on a phone: the summary, quick add and filters filled the first screen and
+    // no card showed above the fold. They start folded there; one tap opens them.
+    return stored ? stored !== 'false' : !window.matchMedia?.('(max-width: 639px)').matches;
   });
 
   const toggleTools = () => {
-    setAreToolsOpen((open) => {
-      const next = !open;
-      try {
-        localStorage.setItem(STORAGE_KEYS.collectionToolsOpen, String(next));
-      } catch {
-        // Ignore persistence failures (private mode); the session still honours the choice.
-      }
-      return next;
-    });
+    setAreToolsOpen(!areToolsOpen);
+    writeStored(STORAGE_KEYS.collectionToolsOpen, String(!areToolsOpen));
   };
   // The grid's CardItem owns its own modal; the list and stack views do not, so the tab holds
   // the selection for them.
