@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Card } from '../../types/Card';
 import { DeckFormat, DeckRelatedToken } from '../../types/Deck';
-import { resolveDeckCoverArt } from '../../utils/deckCover';
+import { cardArtCrop, largeCardArt, resolveDeckCoverCard } from '../../utils/deckCover';
 
 const PlaytestSimulator = lazy(() => import('../playtest/PlaytestSimulator'));
 const DeckProxyPrint = lazy(() => import('./DeckProxyPrint'));
@@ -30,6 +30,11 @@ function DeckPreviewOverlays({
   deckName,
   deckRelatedTokens
 }: DeckPreviewOverlaysProps) {
+  const cover = resolveDeckCoverCard({ cards, coverCardId });
+  const ownArt = cardArtCrop(cover);
+  // The sharp scan over the card's own, which stays when the other does not load.
+  const matArt = ownArt && [...new Set([largeCardArt(cover), ownArt])].map((art) => `url(${art})`).join(', ');
+
   return (
     <>
       <Suspense fallback={null}>
@@ -38,7 +43,7 @@ function DeckPreviewOverlays({
           onClose={onClosePlaytest}
           deckCards={cards}
           deckFormat={deckFormat}
-          matArt={resolveDeckCoverArt({ cards, coverCardId })}
+          matArt={matArt}
           deckRelatedTokens={deckRelatedTokens}
         />
       </Suspense>

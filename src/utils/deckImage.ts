@@ -4,7 +4,7 @@ import i18n from '../plugins/i18n';
 import { DeckZone, GroupCriteria, SortCriteria } from '../types/enums';
 import { formatLabelKey } from './formatLabel';
 import { frontTypeLine, localizedCardName } from './cardFaces';
-import { DEFAULT_COVER_FOCUS, resolveDeckCoverArt } from './deckCover';
+import { cardArtCrop, DEFAULT_COVER_FOCUS, largeCardArt, resolveDeckCoverCard } from './deckCover';
 import { groupCards, translateGroupTitle } from './deckGrouping';
 import { inZone } from './deckText';
 import { getSymbolUrl } from './symbolHelper';
@@ -88,6 +88,13 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
     img.onerror = () => resolve(null);
     img.src = url;
   });
+}
+
+/** The cover at its sharpest scan, or the card's own when that one does not load. */
+async function loadCoverArt(deck: Deck): Promise<HTMLImageElement | null> {
+  const cover = resolveDeckCoverCard(deck);
+  const own = cardArtCrop(cover);
+  return own ? ((await loadImage(largeCardArt(cover) ?? own)) ?? loadImage(own)) : null;
 }
 
 function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
@@ -184,9 +191,8 @@ export async function renderDeckImage(deck: Deck): Promise<Blob> {
   const colors = COLOR_ORDER.filter((color) => buildColorCounts(played)[color] > 0).map((color) => `{${color}}`);
   const symbols = new Map<string, HTMLImageElement | null>();
   const wanted = new Set([...colors, ...columns.flat().flatMap((row) => row.cost ?? [])]);
-  const artUrl = resolveDeckCoverArt(deck);
   const [art] = await Promise.all([
-    artUrl ? loadImage(artUrl) : null,
+    loadCoverArt(deck),
     ...[...wanted].map(async (symbol) => symbols.set(symbol, await loadImage(getSymbolUrl(symbol)))),
     ...[`600 20px ${DISPLAY}`, `500 20px ${BOOK}`, `400 20px ${SANS}`, `700 20px ${SANS}`].map((font) =>
       document.fonts?.load(font)

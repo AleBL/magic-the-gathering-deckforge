@@ -3673,7 +3673,9 @@ svg[stroke-linecap='round'] {
 
 /* ─── The playtest's table: the deck's cover art under a veil of page ─────── */
 .playmat {
-  background: var(--mat-art) center 28% / cover;
+  background-image: var(--mat-art);
+  background-position: center 28%;
+  background-size: cover;
   /* From the top: the gilt fillet, the faded edges and the veil. The art itself cannot be made
      lighter, and a layer over it would scroll away with the cards. */
   box-shadow:

@@ -3,16 +3,9 @@ import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { localizedCardName } from '../../utils/cardFaces';
-import {
-  artView,
-  cardArtCrop,
-  coverCrop,
-  coverStyle,
-  deckCloth,
-  headerCards,
-  resolveDeckCoverCard
-} from '../../utils/deckCover';
+import { artView, coverCrop, coverStyle, deckCloth, headerCards, resolveDeckCoverCard } from '../../utils/deckCover';
 import { getCardImageUrl } from '../../utils/cardImage';
+import { CardArt } from '../card/CardArt';
 import CardDetailModal from '../card/CardDetailModal';
 import { CoverAir } from './CoverAir';
 
@@ -32,7 +25,7 @@ export function DeckHeaderArt({ deck }: { readonly deck: Deck }) {
   if (!isWide) {
     return (
       <div className="deck-header-art" aria-hidden="true">
-        <img src={cardArtCrop(cover)} alt="" style={coverStyle(deck)} />
+        <CardArt card={cover} style={coverStyle(deck)} />
         {air}
       </div>
     );
@@ -48,7 +41,7 @@ export function DeckHeaderArt({ deck }: { readonly deck: Deck }) {
       <div className="deck-header-art deck-header-panels">
         {cards.map((card) => (
           <button key={card.id} type="button" onClick={() => setOpen(card)} aria-label={localizedCardName(card)}>
-            <img src={cardArtCrop(card)} alt="" style={framed(card)} />
+            <CardArt card={card} style={framed(card)} />
             <span aria-hidden="true">{localizedCardName(card)}</span>
           </button>
         ))}

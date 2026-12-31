@@ -86,7 +86,7 @@ import the orchestrator, never a file inside it.
 - **playoutSimulation** → Turn-by-turn Monte Carlo (distinct from deckDoctor's opening-hand one)
 - **deckDoctor** → Consistency score, opening-hand goldfish, color-source diagnosis
 - **deckVersions / deckVersionDiff** → Snapshot storage and change summaries
-- **deckImage / deckCover** → Shareable PNG render and deck-box art selection
+- **deckImage / deckCover** → Shareable PNG render and deck-box art selection; `largeCardArt` (drawn by `CardArt`) is the sharpest scan, for art shown large
 - **budgetPlanner / deckSuggestions** → Budget cut planning and card suggestions
 - **symbolHelper** → Scryfall symbol rendering (mana, loyalty, icons)
 - **deckStatistics** → Mana curve, color distribution, card type breakdown

@@ -1,11 +1,22 @@
 import type { CSSProperties } from 'react';
 import { Card } from '../types/Card';
 import { Deck } from '../types/Deck';
+import { englishPrintingImage } from './cardImage';
 import { deckColorIdentity } from './deckSuggestions';
 import { MAX_COMMANDERS } from './deckValidator';
 
 export function cardArtCrop(card?: Card): string | undefined {
   return card?.image_uris?.art_crop ?? card?.card_faces?.[0]?.image_uris?.art_crop;
+}
+
+/**
+ * The same art for where it is shown large. A localized printing is mostly a low resolution scan,
+ * and the English one under its number carries the same picture, sharp.
+ */
+export function largeCardArt(card?: Card): string | undefined {
+  const own = cardArtCrop(card);
+  if (!card || !own || card.image_status === 'highres_scan') return own;
+  return englishPrintingImage(card, 'art_crop') || own;
 }
 
 /** The deck's commander, else the card most likely to carry good key art. */

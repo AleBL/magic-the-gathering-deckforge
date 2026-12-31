@@ -25,7 +25,7 @@ interface PlaytestSimulatorProps {
   onClose: () => void;
   deckCards: Card[];
   deckFormat?: string;
-  /** The deck's cover art, laid under the cards. */
+  /** The deck's cover art, laid under the cards: a CSS image, or a list of them. */
   matArt?: string;
   deckRelatedTokens?: DeckRelatedToken[];
 }

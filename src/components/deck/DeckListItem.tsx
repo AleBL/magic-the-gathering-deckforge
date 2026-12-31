@@ -21,8 +21,9 @@ import {
 import { Deck } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { validateDeck } from '../../utils/deckValidator';
-import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
+import { cardArtCrop, coverStyle, deckCloth, resolveDeckCoverCard } from '../../utils/deckCover';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
+import { CardArt } from '../card/CardArt';
 import { ColorPips } from './ColorPips';
 import { deckCount } from './deckCount';
 import { FormatChip } from './FormatChip';
@@ -134,7 +135,8 @@ export const DeckListItem = memo(function DeckListItem({
 
   const isCover = variant === 'cover';
   const validation = validateDeck(deck.cards, deck.format || DeckFormatType.FREEFORM);
-  const coverArt = resolveDeckCoverArt(deck);
+  const cover = resolveDeckCoverCard(deck);
+  const hasArt = Boolean(cardArtCrop(cover));
   const colors = useMemo(() => deckColorIdentity(deck.cards), [deck.cards]);
 
   const actions: [IconType, string, () => void][] = [
@@ -180,10 +182,10 @@ export const DeckListItem = memo(function DeckListItem({
       data-cloth={deckCloth(deck.cards)}
       className={`deck-box ${isCover ? 'deck-box-cover' : 'deck-box-entry'} cursor-pointer ${isSelected ? 'deck-box-active' : 'deck-box-inactive'}`}
     >
-      {coverArt || isCover ? (
+      {hasArt || isCover ? (
         <div className="deck-box-art">
-          {coverArt ? (
-            <img src={coverArt} alt="" loading="lazy" className="deck-box-art-image" style={coverStyle(deck)} />
+          {hasArt ? (
+            <CardArt card={cover} loading="lazy" className="deck-box-art-image" style={coverStyle(deck)} />
           ) : (
             <div className="deck-box-art-placeholder">
               <GrimoireIcon />
