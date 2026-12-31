@@ -1,19 +1,19 @@
-import { logger } from '../../utils/logger';
-import { lookupErrorKey } from '../../utils/scryfallSearch';
+import { logger } from '../utils/logger';
+import { lookupErrorKey } from '../utils/scryfallSearch';
 import { useTranslation } from 'react-i18next';
-import { Deck, DeckFormat } from '../../types/Deck';
-import { DeckFormatType } from '../../types/enums';
-import { db } from '../../db/database';
-import { dispatchToast } from '../../utils/toastHelper';
-import { newId } from '../../utils/id';
+import { Deck, DeckFormat } from '../types/Deck';
+import { DeckFormatType } from '../types/enums';
+import { db } from '../db/database';
+import { dispatchToast } from '../utils/toastHelper';
+import { newId } from '../utils/id';
 import {
   fetchCardsFromParsedList,
   importedFormat,
   ParseResult,
   parseDeckJson,
   parseDeckText
-} from '../../services/deckImportService';
-import { DecodedShareDeck, decodeShareString, parseDeckFileContent } from '../../services/deckShare';
+} from '../services/deckImportService';
+import { DecodedShareDeck, decodeShareString, parseDeckFileContent } from '../services/deckShare';
 import { useImportProgressModal } from './useImportProgressModal';
 
 /** Reads a file as text, resolving to null when the browser cannot read it at all. */

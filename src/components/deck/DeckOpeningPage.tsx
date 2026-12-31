@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuPlus } from 'react-icons/lu';
 import { ImportIcon, SparkleIcon } from '../icons';
+import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { Deck } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
@@ -16,11 +17,8 @@ interface DeckOpeningPageProps {
   decks: Deck[];
   onSelectDeck: (deck: Deck) => void;
   onNewDeck: () => void;
-  onImport: () => void;
-  onSample: () => void;
 }
 
-/** What making a deck takes, for someone who has none yet. */
 /** The fourth shows only where the row has room for it (`.deck-opening-recent`). */
 const RECENT_COUNT = 4;
 
@@ -29,7 +27,7 @@ const RECENT_COUNT = 4;
  * with Cards, Analysis and Notes tabs that led nowhere, while the decks were listed beside it.
  * Now it offers the latest decks by their covers and the three ways to start one.
  */
-export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSample }: DeckOpeningPageProps) {
+export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck }: DeckOpeningPageProps) {
   const { t } = useTranslation();
   const recent = useMemo(
     () => [...decks].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, RECENT_COUNT),
@@ -43,14 +41,14 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
       icon: <ImportIcon />,
       title: t('deck.openingImport'),
       note: t('deck.openingImportNote'),
-      onClick: onImport
+      onClick: () => dispatchPendingAction('import-deck-text')
     },
     {
       key: 'sample',
       icon: <SparkleIcon />,
       title: t('deck.trySampleDeck'),
       note: t('deck.openingSampleNote'),
-      onClick: onSample
+      onClick: () => dispatchPendingAction('import-sample-deck')
     }
   ];
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ImportProgressData } from '../../services/deckImportService';
+import { ImportProgressData } from '../services/deckImportService';
 
 const IDLE_PROGRESS: ImportProgressData = { isImporting: false, current: 0, total: 0, message: '' };
 

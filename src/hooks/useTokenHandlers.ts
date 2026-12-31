@@ -3,13 +3,11 @@ import { Card } from '../types/Card';
 import { DeckRelatedToken } from '../types/Deck';
 import { uniqueTokenId } from '../utils/tokenCards';
 
-type SaveTokensFn = ((deckId: string, tokens: DeckRelatedToken[]) => void) | undefined;
-
 interface UseTokenHandlersParams {
   activeTokens: DeckRelatedToken[];
   selectedDeckId: string | null | undefined;
   editingDeckId: string | null | undefined;
-  onSaveTokens: SaveTokensFn;
+  onSaveTokens: (deckId: string, tokens: DeckRelatedToken[]) => void;
   manualAdditionLabel: string;
   setSelectedTokenForView: (card: Card | null) => void;
 }
@@ -24,7 +22,7 @@ export function useTokenHandlers({
   setSelectedTokenForView
 }: UseTokenHandlersParams) {
   const persistTokens = useCallback(
-    (updated: DeckRelatedToken[]) => onSaveTokens?.(selectedDeckId || editingDeckId || '', updated),
+    (updated: DeckRelatedToken[]) => onSaveTokens(selectedDeckId || editingDeckId || '', updated),
     [onSaveTokens, selectedDeckId, editingDeckId]
   );
 

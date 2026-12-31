@@ -1,4 +1,5 @@
 import { liveQuery, Subscription } from 'dexie';
+import { useMemo } from 'react';
 import { create } from 'zustand';
 import { db } from '../db/database';
 import { Card } from '../types/Card';
@@ -269,6 +270,17 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
       currentDeckRelatedTokens: (relatedTokens || []).filter((token) => isTokenCard(token.tokenCard))
     })
 }));
+
+/** The deck in the editor, whole: replacing part of it spreads this, so nothing is left behind. */
+export function useOpenDeck(): EditableDeck {
+  const { deckId, deckName, deckFormat, deckNotes } = useDeckStore((state) => state.editingDeck);
+  const cards = useDeckStore((state) => state.currentDeck);
+  const relatedTokens = useDeckStore((state) => state.currentDeckRelatedTokens);
+  return useMemo(
+    () => ({ id: deckId ?? '', name: deckName, format: deckFormat, cards, notes: deckNotes, relatedTokens }),
+    [deckId, deckName, deckFormat, cards, deckNotes, relatedTokens]
+  );
+}
 
 /** The editing session as stored in localStorage (see draftStorage). */
 const sessionOf = (state: DeckStoreState): StoredDraft => {

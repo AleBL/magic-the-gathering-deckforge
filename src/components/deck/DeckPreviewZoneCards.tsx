@@ -13,7 +13,6 @@ interface DeckPreviewZoneCardsProps extends Omit<DeckCardsProps, 'isTokenZone'> 
   readonly onZoneChange: (zone: DeckZone) => void;
   readonly activeCards: Card[];
   readonly deckRelatedTokens?: DeckRelatedToken[];
-  readonly selectedDeckRelatedTokens?: DeckRelatedToken[];
   readonly onTokensLoaded: (tokens: DeckRelatedToken[]) => void;
   readonly onTokenClick: (card: Card | null) => void;
   /** In the editor the deck's notes are the last tab of the zones' row. */
@@ -32,7 +31,6 @@ export function DeckPreviewZoneCards({
   onUpdateCardZone,
   activeCards,
   deckRelatedTokens,
-  selectedDeckRelatedTokens,
   onTokensLoaded,
   onTokenClick,
   isRemovable,
@@ -78,7 +76,7 @@ export function DeckPreviewZoneCards({
             {isTokenZone ? (
               <DeckTokensTab
                 cards={activeCards}
-                cachedTokens={deckRelatedTokens || selectedDeckRelatedTokens}
+                cachedTokens={deckRelatedTokens}
                 onTokensLoaded={onTokensLoaded}
                 onTokenClick={onTokenClick}
                 onlyHeader={true}
