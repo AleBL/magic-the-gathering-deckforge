@@ -1468,12 +1468,14 @@ body {
 }
 
 /* The one language the list of a card's printings is in. */
+/* The name takes a line of its own where the list is a narrow column, and a large text size may fold
+   it in two: the arrow stood over the end of "Chinese (simplified)", with its count. */
 .print-language-pick {
-  @apply mb-2 flex items-center gap-2 px-2.5 text-sm text-fg-secondary;
+  @apply mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-secondary;
 }
 
-.print-language-pick select {
-  @apply min-w-0 flex-1;
+:root .print-language-pick select {
+  @apply h-auto min-h-10 min-w-0 flex-[1_1_13rem] py-1 whitespace-normal max-sm:min-h-11;
 }
 
 /* A new deck's format, each with its own rule beside it. */
