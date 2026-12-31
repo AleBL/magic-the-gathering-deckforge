@@ -9,6 +9,7 @@ import { validateDeck } from '../../utils/deckValidator';
 import { growCover, shelveCover } from '../../utils/travel';
 import { formatLabelKey } from '../../utils/formatLabel';
 import { Card } from '../../types/Card';
+import { deckEntryId } from '../../utils/deckEntry';
 import { Deck, DeckFormat, DeckRelatedToken, DeckVersion } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { ShowToastFn } from '../../types/Toast';
@@ -409,7 +410,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
 
   const handleToggleCommander = useCallback(
     (card: Card) => {
-      onToggleCommander(card.id);
+      onToggleCommander(deckEntryId(card));
     },
     [onToggleCommander]
   );

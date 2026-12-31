@@ -24,7 +24,7 @@ interface DeckStackViewProps {
   activeFormat?: DeckFormat;
   onUpdateCard?: (updatedCard: Card) => void;
   isTokenZone?: boolean;
-  onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
+  onUpdateCardZone?: (entryId: string, zone: DeckZone) => void;
 }
 
 interface Pile {

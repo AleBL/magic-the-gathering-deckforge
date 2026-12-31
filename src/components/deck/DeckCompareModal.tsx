@@ -4,6 +4,7 @@ import { ScalesIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
 import { DeckZone } from '../../types/enums';
+import { zoneOf } from '../../utils/deckEntry';
 import { compareDecks, DeckComparison } from '../../utils/deckCompare';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
 import { computeDeckStatistics, DeckStatistics } from '../../utils/deckStatistics';
@@ -20,7 +21,7 @@ interface DeckCompareModalProps {
   onClose: () => void;
 }
 
-const mainOf = (deck: Deck) => deck.cards.filter((card) => (card.zone ?? DeckZone.MAIN) === DeckZone.MAIN);
+const mainOf = (deck: Deck) => deck.cards.filter((card) => zoneOf(card) === DeckZone.MAIN);
 
 function CompareCover({ deck, children }: { readonly deck: Deck; readonly children?: ReactNode }) {
   const art = resolveDeckCoverArt(deck);

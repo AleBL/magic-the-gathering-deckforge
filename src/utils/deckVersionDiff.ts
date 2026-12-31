@@ -1,6 +1,7 @@
 import { Card } from '../types/Card';
 import { DeckVersion } from '../types/Deck';
 import { DeckZone } from '../types/enums';
+import { zoneOf } from './deckEntry';
 
 export type DeckVersionChangeType =
   'added' | 'removed' | 'increased' | 'decreased' | 'printing' | 'moved' | 'commander' | 'renamed' | 'format';
@@ -25,7 +26,7 @@ function groupByName(cards: Card[]): Map<string, CardEntry> {
   const map = new Map<string, CardEntry>();
   for (const card of cards) {
     const printing = `${card.set ?? ''}|${card.collector_number ?? ''}`;
-    const zone = card.zone ?? DeckZone.MAIN;
+    const zone = zoneOf(card);
     const existing = map.get(card.name);
     if (existing) {
       existing.count += 1;

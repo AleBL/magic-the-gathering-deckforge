@@ -26,11 +26,11 @@ const storedDeck = async (page: Page, name: string) => (await readDeck(page, nam
 const search = (page: Page) => page.getByRole('region', { name: 'Search' });
 const deckPane = (page: Page) => page.getByRole('region', { name: 'Current deck' });
 
-async function editSeededDeck(page: Page, extra?: object) {
+async function editSeededDeck(page: Page, extra?: object, cards?: Parameters<typeof seedDecks>[2]) {
   await page.goto('/');
   await page.getByRole('button', { name: 'My Decks' }).click();
   await expect(page.getByRole('heading', { name: /Saved decks/ })).toBeVisible();
-  await seedDecks(page, ['Burn'], undefined, extra);
+  await seedDecks(page, ['Burn'], cards, extra);
   await page.reload();
   await page.getByRole('button', { name: 'My Decks' }).click();
   await page.getByRole('button', { name: /Burn/ }).first().click();
@@ -195,6 +195,29 @@ test.describe('the collection counts every tap', () => {
     await expect(appPage.getByText(/Could not save to your collection/)).toBeVisible();
     await expect(appPage.getByText(/added to your collection/i)).toHaveCount(0);
   });
+});
+
+// The same printing in the main deck and the sideboard: each action reached the main deck's copies.
+test('a sideboard copy is removed, put back and moved without touching the main deck', async ({ appPage }) => {
+  const bolt = stubCard();
+  const inZone = (zone: string) => ({ ...bolt, zone });
+  await editSeededDeck(appPage, undefined, [inZone('main'), inZone('main'), inZone('main'), inZone('sideboard')]);
+  const zones = async () =>
+    ((await readDeck(appPage, 'Burn'))?.cards as { zone?: string }[]).map((card) => card.zone).join(' ');
+
+  const pane = deckPane(appPage);
+  await pane.getByRole('tab', { name: /^Sideboard/ }).click();
+  await pane.getByRole('button', { name: /^Remove a copy of/ }).click();
+  await expect.poll(zones).toBe('main main main');
+
+  await appPage.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(zones).toBe('main main main sideboard');
+
+  await pane
+    .locator('[draggable="true"]')
+    .first()
+    .dragTo(pane.getByRole('tab', { name: /^Maybeboard/ }));
+  await expect.poll(zones).toBe('main main main maybeboard');
 });
 
 // Prices and legality were kept as on the day a card was saved: a ban never reached the deck.

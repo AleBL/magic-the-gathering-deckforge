@@ -6,6 +6,7 @@ import { getCardImageUrl } from '../utils/cardImage';
 import { usesCommander } from '../utils/deckValidator';
 
 import { DeckZone, GroupCriteria, SortCriteria } from '../types/enums';
+import { zoneOf } from '../utils/deckEntry';
 
 export type ViewMode = 'list' | 'grid' | 'stack';
 export type NoteTab = 'cards' | 'notes' | 'stats';
@@ -59,7 +60,7 @@ export function useDeckPreviewState({
     if (activeZone === DeckZone.TOKENS) {
       return activeTokens.map((token) => ({ ...token.tokenCard, isActive: token.isActive !== false }));
     }
-    return activeCards.filter((card) => (card.zone || DeckZone.MAIN) === activeZone);
+    return activeCards.filter((card) => zoneOf(card) === activeZone);
   }, [activeCards, activeZone, activeTokens]);
 
   const deckCards = useMemo(
@@ -72,7 +73,7 @@ export function useDeckPreviewState({
 
   const zoneCounts = useMemo(
     () => ({
-      main: activeCards.filter((card) => !card.zone || card.zone === DeckZone.MAIN).length,
+      main: activeCards.filter((card) => zoneOf(card) === DeckZone.MAIN).length,
       sideboard: activeCards.filter((card) => card.zone === DeckZone.SIDEBOARD).length,
       maybeboard: activeCards.filter((card) => card.zone === DeckZone.MAYBEBOARD).length,
       tokens: activeTokens.length

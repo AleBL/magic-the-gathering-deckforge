@@ -3,6 +3,7 @@ import { frontTypeLine, oracleTextOf } from './cardFaces';
 import { isTokenCard } from './tokenCards';
 import { DeckFormat } from '../types/Deck';
 import { DeckFormatType, DeckZone } from '../types/enums';
+import { zoneOf } from './deckEntry';
 import i18n from '../plugins/i18n';
 import { BASIC_LAND_NAMES, MIN_DECK_SIZE, COMMANDER_DECK_SIZE } from '../constants';
 
@@ -203,7 +204,6 @@ function commanderErrors(mainDeck: Card[], playableCards: Card[], format: DeckFo
 
 export function validateDeck(cards: Card[], format: DeckFormat): ValidationResult {
   // A card carries no zone until one is assigned, so an unset zone is the main deck.
-  const zoneOf = (card: Card): DeckZone => card.zone ?? DeckZone.MAIN;
 
   // Size counts the main deck only, while copy limits, rarity and ban lists cover the
   // sideboard too. Maybeboard and tokens are not validated at all.

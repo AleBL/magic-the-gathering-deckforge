@@ -50,7 +50,7 @@ interface DeckPreviewProps {
   /** The edited deck's chosen cover, as last stored. */
   editingCover?: Pick<Deck, 'coverCardId' | 'coverFocus'>;
   onUpdateNotes?: (notes: string) => void;
-  onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
+  onUpdateCardZone?: (entryId: string, zone: DeckZone) => void;
   onDeselectDeck: () => void;
   onAddToDeck: (card: Card) => void;
   onRemoveFromDeck: (card: Card) => void;

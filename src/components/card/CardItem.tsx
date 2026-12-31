@@ -2,6 +2,7 @@ import { useState, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshIcon } from '../icons';
 import { Card } from '../../types/Card';
+import { deckEntryId } from '../../utils/deckEntry';
 import { CardSize } from '../../types';
 import { DeckFormat } from '../../types/Deck';
 import { DeckZone } from '../../types/enums';
@@ -29,7 +30,7 @@ export interface CardItemProps {
   deckCards?: Card[];
   onSelectPrint?: (updatedCard: Card) => void;
   isToken?: boolean;
-  onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
+  onUpdateCardZone?: (entryId: string, zone: DeckZone) => void;
   isEditMode?: boolean;
   /** Shows the own/wishlist overlay controls (search results & collection view). */
   showCollectionControls?: boolean;
@@ -118,7 +119,7 @@ function CardItem({
       onDragStart={
         isDraggable
           ? (e) => {
-              e.dataTransfer.setData('text/plain', card.id);
+              e.dataTransfer.setData('text/plain', deckEntryId(card));
               e.dataTransfer.effectAllowed = 'move';
               (e.currentTarget as HTMLElement).style.opacity = '0.5';
             }

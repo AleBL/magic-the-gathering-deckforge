@@ -4,7 +4,7 @@ import { db } from '../db/database';
 import { Card } from '../types/Card';
 import { Deck, DeckFormat, DeckRelatedToken } from '../types/Deck';
 import { DeckFormatType, DeckZone } from '../types/enums';
-import { deckEntryId, newDeckEntryId, withDeckEntryIds } from '../utils/deckEntry';
+import { deckEntryId, isSameRow, newDeckEntryId, withDeckEntryIds } from '../utils/deckEntry';
 import { newId } from '../utils/id';
 import { logger } from '../utils/logger';
 import { isTokenCard } from '../utils/tokenCards';
@@ -42,10 +42,11 @@ interface DeckStoreState {
   ) => void;
 
   addCard: (card: Card) => void;
-  removeCard: (cardId: string) => Card | null;
+  removeCard: (card: Card) => Card | null;
   updateCard: (updatedCard: Card) => void;
-  updateCardZone: (cardId: string, zone: DeckZone) => void;
-  toggleCommander: (cardId: string) => void;
+  /** Moves every copy in the entry's row, and leaves the printing's copies in other zones. */
+  updateCardZone: (entryId: string, zone: DeckZone) => void;
+  toggleCommander: (entryId: string) => void;
   updateNotes: (notes: string) => void;
   updateDeckName: (name: string) => void;
   updateDeckFormat: (format: DeckFormat) => void;
@@ -180,10 +181,10 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
   addCard: (card) =>
     set((state) => ({ currentDeck: [...state.currentDeck, { ...card, instanceId: newDeckEntryId() }] })),
 
-  removeCard: (cardId) => {
+  removeCard: (cardToRemove) => {
     let removedCard: Card | null = null;
     set((state) => {
-      const index = state.currentDeck.findIndex((card) => card.id === cardId);
+      const index = state.currentDeck.findIndex((card) => isSameRow(card, cardToRemove));
       if (index > -1) {
         const newDeck = [...state.currentDeck];
         removedCard = newDeck.splice(index, 1)[0];
@@ -212,14 +213,16 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
       return { currentDeck: state.currentDeck.map((card) => (deckEntryId(card) === target ? updatedCard : card)) };
     }),
 
-  updateCardZone: (cardId, zone) =>
-    set((state) => ({
-      currentDeck: state.currentDeck.map((card) => (card.id === cardId ? { ...card, zone } : card))
-    })),
-
-  toggleCommander: (cardId) =>
+  updateCardZone: (entryId, zone) =>
     set((state) => {
-      const index = state.currentDeck.findIndex((card) => card.id === cardId);
+      const moved = state.currentDeck.find((card) => deckEntryId(card) === entryId);
+      if (!moved) return state;
+      return { currentDeck: state.currentDeck.map((card) => (isSameRow(card, moved) ? { ...card, zone } : card)) };
+    }),
+
+  toggleCommander: (entryId) =>
+    set((state) => {
+      const index = state.currentDeck.findIndex((card) => deckEntryId(card) === entryId);
       if (index === -1) return state;
 
       if (state.currentDeck[index].isCommander) {
@@ -231,13 +234,12 @@ export const useDeckStore = create<DeckStoreState>((set) => ({
       // Two commanders are legal (partners), so promoting a third demotes every earlier one
       // except the most recently marked, rather than refusing the click with no explanation.
       const commanders = state.currentDeck.filter((card) => card.isCommander);
-      const keptCommanderId = commanders.length >= 2 ? commanders[commanders.length - 1].id : null;
+      const keptCommander = commanders.length >= 2 ? commanders[commanders.length - 1] : null;
 
       return {
         currentDeck: state.currentDeck.map((card, idx) => {
           if (idx === index) return { ...card, isCommander: true };
-          if (keptCommanderId === null) return card;
-          return { ...card, isCommander: card.id === keptCommanderId };
+          return keptCommander ? { ...card, isCommander: card === keptCommander } : card;
         })
       };
     }),

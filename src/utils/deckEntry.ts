@@ -1,8 +1,9 @@
 import { Card } from '../types/Card';
+import { DeckZone } from '../types/enums';
 
-// `Card.id` is the printing, shared by all four copies of an edition. Group operations (add
-// a copy, remove one, move a zone) address a printing and rightly use it; changing one copy's
-// art has to address a single entry, which is what `instanceId` is for.
+// `Card.id` is the printing, shared by all four copies of an edition. Changing one copy's art has
+// to address a single entry, which is what `instanceId` is for; removing a copy or moving copies
+// between zones addresses a row of the deck, the copies `isSameRow` calls interchangeable.
 
 let counter = 0;
 
@@ -13,6 +14,11 @@ export function newDeckEntryId(): string {
 }
 
 export const deckEntryId = (card: Card): string => card.instanceId ?? card.id;
+
+/** A card carries no zone until one is assigned, so an unset zone is the main deck. */
+export const zoneOf = (card: Card): DeckZone => card.zone ?? DeckZone.MAIN;
+
+export const isSameRow = (a: Card, b: Card): boolean => a.id === b.id && zoneOf(a) === zoneOf(b);
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const SUFFIXED_PRINTING_ID = new RegExp(`^(${UUID})-${UUID}$`, 'i');

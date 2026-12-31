@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LuCheck, LuLink } from 'react-icons/lu';
 import { CopyIcon, DownloadIcon, ExportIcon, FileCodeIcon, PortraitIcon, ScrollIcon, SwordsIcon } from '../icons';
 import { DeckZone } from '../../types/enums';
+import { zoneOf } from '../../utils/deckEntry';
 import { Deck } from '../../types/Deck';
 import { ShowToastFn } from '../../types/Toast';
 import { buildDeckFileContent, buildShareUrl } from '../../services/deckShare';
@@ -88,7 +89,7 @@ export function DeckExportDialog({ deck, onExportJson, onExportDec, onCancel, sh
     return null;
   }, [deck, format]);
 
-  const countIn = (zone: DeckZone) => deck.cards.filter((card) => (card.zone ?? DeckZone.MAIN) === zone).length;
+  const countIn = (zone: DeckZone) => deck.cards.filter((card) => zoneOf(card) === zone).length;
   const [main, side, maybe] = [DeckZone.MAIN, DeckZone.SIDEBOARD, DeckZone.MAYBEBOARD].map(countIn);
   const isFile = FILES.includes(format);
 

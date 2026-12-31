@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuEllipsis, LuMinus, LuPlus } from 'react-icons/lu';
 import { CrownIcon, PaletteIcon, TrashIcon } from '../icons';
 import { Card } from '../../types/Card';
+import { deckEntryId } from '../../utils/deckEntry';
 import { DeckFormat } from '../../types/Deck';
 import { getCardArtCropUrl } from '../../utils/cardImage';
 import { artView } from '../../utils/deckCover';
@@ -99,7 +100,7 @@ export const DeckCardListItem = memo(function DeckCardListItem({
         draggable={hasStepper}
         onDragStart={(e) => {
           if (hasStepper) {
-            e.dataTransfer.setData('text/plain', card.id);
+            e.dataTransfer.setData('text/plain', deckEntryId(card));
             e.dataTransfer.effectAllowed = 'move';
             // Hide the floating card preview so it doesn't cover the zone tabs
             // you're dragging onto.

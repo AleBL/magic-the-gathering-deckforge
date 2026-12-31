@@ -55,7 +55,7 @@ interface DeckCardListProps {
   viewMode: 'list' | 'grid';
   isRemovable: boolean;
   activeFormat?: DeckFormat;
-  onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
+  onUpdateCardZone?: (entryId: string, zone: DeckZone) => void;
   onAddToDeck: (card: Card) => void;
   onAddTokenToDeck?: (token: Card) => void;
   onRemoveFromDeck: (card: Card) => void;

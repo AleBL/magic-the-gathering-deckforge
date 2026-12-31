@@ -93,7 +93,7 @@ export function useDeckActions(showToast: ShowToastFn) {
         {
           label: t('common.undo'),
           onClick: () => {
-            if (removeCard(card.id)) showToast(`${name}: ${t('cardDetails.cardRemoved')}`, 'info');
+            if (removeCard(card)) showToast(`${name}: ${t('cardDetails.cardRemoved')}`, 'info');
           }
         },
         // Adds update one toast ("…(37)", "…(38)") rather than stacking a copy per click.
@@ -127,12 +127,12 @@ export function useDeckActions(showToast: ShowToastFn) {
 
   const handleRemoveFromDeckWithToast = useCallback(
     (cardToRemove: Card) => {
-      const removedCard = removeCard(cardToRemove.id);
+      const removedCard = removeCard(cardToRemove);
       if (!removedCard) return;
 
       const current = pendingRemoval.current;
       const batch = current?.id === cardToRemove.id ? current : { id: cardToRemove.id, cards: [] as Card[] };
-      batch.cards.push(cardToRemove);
+      batch.cards.push(removedCard);
       if (batch !== current) {
         pendingRemoval.current = batch;
         queueMicrotask(() => {

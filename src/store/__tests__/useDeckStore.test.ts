@@ -56,20 +56,20 @@ describe('useDeckStore', () => {
     expect(new Set(ids).size).toBe(2);
   });
 
-  it('removes a card by id and returns the removed card', () => {
+  it('removes a card and returns it', () => {
     const a = makeCard({ id: 'a', name: 'A' });
     const b = makeCard({ id: 'b', name: 'B' });
     useDeckStore.setState({ currentDeck: [a, b] });
 
-    const removed = useDeckStore.getState().removeCard('a');
+    const removed = useDeckStore.getState().removeCard(a);
 
     expect(removed).toBe(a);
     expect(useDeckStore.getState().currentDeck).toEqual([b]);
   });
 
-  it('returns null when removing an id not in the deck', () => {
+  it('returns null when removing a card not in the deck', () => {
     useDeckStore.setState({ currentDeck: [makeCard({ id: 'a' })] });
-    expect(useDeckStore.getState().removeCard('missing')).toBeNull();
+    expect(useDeckStore.getState().removeCard(makeCard({ id: 'missing' }))).toBeNull();
   });
 
   it('keeps related tokens while another copy of the generator remains', () => {
@@ -78,7 +78,7 @@ describe('useDeckStore', () => {
     const token: DeckRelatedToken = { tokenCard: makeCard({ name: 'Goblin Token' }), generatorCardName: 'Krenko' };
     useDeckStore.setState({ currentDeck: [first, second], currentDeckRelatedTokens: [token] });
 
-    useDeckStore.getState().removeCard('1');
+    useDeckStore.getState().removeCard(first);
 
     expect(useDeckStore.getState().currentDeckRelatedTokens).toEqual([token]);
   });
@@ -88,7 +88,7 @@ describe('useDeckStore', () => {
     const token: DeckRelatedToken = { tokenCard: makeCard({ name: 'Goblin Token' }), generatorCardName: 'Krenko' };
     useDeckStore.setState({ currentDeck: [only], currentDeckRelatedTokens: [token] });
 
-    useDeckStore.getState().removeCard('1');
+    useDeckStore.getState().removeCard(only);
 
     expect(useDeckStore.getState().currentDeckRelatedTokens).toEqual([]);
   });
@@ -109,7 +109,7 @@ describe('useDeckStore', () => {
     };
     useDeckStore.setState({ currentDeck: [only], currentDeckRelatedTokens: [token] });
 
-    useDeckStore.getState().removeCard('1');
+    useDeckStore.getState().removeCard(only);
 
     expect(useDeckStore.getState().currentDeckRelatedTokens).toEqual([]);
   });
@@ -121,6 +121,48 @@ describe('useDeckStore', () => {
     useDeckStore.getState().updateCardZone('z', DeckZone.SIDEBOARD);
 
     expect(useDeckStore.getState().currentDeck[0].zone).toBe(DeckZone.SIDEBOARD);
+  });
+
+  // A 3 + 1 split is one printing in two zones: every action took the first copy it met, or all of them.
+  describe('with one printing in the main deck and the sideboard', () => {
+    const zones = () => useDeckStore.getState().currentDeck.map((card) => card.zone ?? DeckZone.MAIN);
+    const sideCopy = () => useDeckStore.getState().currentDeck.find((card) => card.zone === DeckZone.SIDEBOARD)!;
+
+    beforeEach(() => {
+      const bolt = makeCard({ id: 'bolt', name: 'Lightning Bolt' });
+      const { addCard } = useDeckStore.getState();
+      // No zone is the main deck too: cards added from the search carry none.
+      [undefined, DeckZone.MAIN, DeckZone.SIDEBOARD].forEach((zone) => addCard({ ...bolt, zone }));
+    });
+
+    it('removes the copy from the zone it was removed in', () => {
+      const removed = useDeckStore.getState().removeCard(sideCopy());
+
+      expect(removed?.zone).toBe(DeckZone.SIDEBOARD);
+      expect(zones()).toEqual([DeckZone.MAIN, DeckZone.MAIN]);
+    });
+
+    it('moves only the copies of the zone they were moved from', () => {
+      useDeckStore.getState().updateCardZone(sideCopy().instanceId!, DeckZone.MAYBEBOARD);
+      expect(zones()).toEqual([DeckZone.MAIN, DeckZone.MAIN, DeckZone.MAYBEBOARD]);
+
+      const [mainCopy] = useDeckStore.getState().currentDeck;
+      useDeckStore.getState().updateCardZone(mainCopy.instanceId!, DeckZone.SIDEBOARD);
+      expect(zones()).toEqual([DeckZone.SIDEBOARD, DeckZone.SIDEBOARD, DeckZone.MAYBEBOARD]);
+    });
+
+    it('keeps one copy as a commander when a third commander is marked', () => {
+      const { addCard, toggleCommander } = useDeckStore.getState();
+      addCard(makeCard({ id: 'third' }));
+      const [first, second, , third] = useDeckStore.getState().currentDeck.map((card) => card.instanceId!);
+
+      toggleCommander(first);
+      toggleCommander(second);
+      toggleCommander(third);
+
+      const commanders = useDeckStore.getState().currentDeck.filter((card) => card.isCommander);
+      expect(commanders.map((card) => card.instanceId)).toEqual([second, third]);
+    });
   });
 
   it('toggles a commander flag on and back off', () => {
