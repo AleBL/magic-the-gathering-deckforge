@@ -85,8 +85,7 @@ Current owners: `CardSearch` (`focus-search`), `SearchFilters` (`open-search-fil
 - `removeCard(cardId)` → Remove and auto-cleanup related tokens
 - `updateCard(updatedCard)` → Swap printing, foiling, etc.
 - `toggleCommander(cardId)` → Mark/unmark commander (enforces 1 or 2 max)
-- `loadDeckToEdit(id, name, format, cards, notes, tokens)` → Populate edit state
-- `clearDeck()` → Reset all state
+- `loadDeckToEdit(deck)` → Populate edit state
 
 **Why Zustand?**:
 - Minimal boilerplate, no providers needed in most cases
@@ -315,6 +314,21 @@ migrating them means reading the legacy key as a fallback, not editing a literal
 - Built with `electron-builder`
 - Targets: Windows (NSIS + zip), macOS (DMG + zip), Linux (AppImage + deb + zip)
 - Build: `yarn build:win` / `yarn build:mac` / `yarn build:linux`
+- Needs macOS 13 or later (Electron 44 dropped macOS 12)
+- `dependencies` in `package.json` stays empty: Vite bundles the renderer, and `electron-builder`
+  would copy every package listed there into `app.asar` again
+- `electronFuses` locks the packaged binary: it does not run as plain Node, ignores `NODE_OPTIONS`
+  and `--inspect`, and loads only an `app.asar` that passes the integrity check (Windows and macOS).
+  Changing fuses breaks the macOS signature, and builds are not signed after it, so
+  `resetAdHocDarwinSignature` signs the app again; without it Apple Silicon refuses to open it
+- `grantFileProtocolExtraPrivileges` must stay on while the window loads `dist-vite` from `file://`
+- The window keeps its size, place and maximized state through Electron's own
+  `windowStatePersistence` (experimental), saved under the window's `name` in the profile's
+  `Local State` file
+- Nothing updates the app by itself. At each start `useAppUpdate` asks GitHub for the newest release;
+  a newer one is announced once in a toast and stays in the settings menu as a link to the download page.
+  The production CSP allows that one GitHub address, so moving the repository means changing it in
+  `electron/index.ts` and in `constants/urls.ts`
 
 ### **Web (Browser)**
 - Single-page app (SPA) served by Vite

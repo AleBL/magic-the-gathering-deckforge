@@ -5,6 +5,7 @@ import EditingDeckBanner from './components/deck/EditingDeckBanner';
 import { AppTab } from './types';
 import { fetchSymbols } from './utils/symbolHelper';
 import useToast from './hooks/useToast';
+import { useUpdateNotice } from './hooks/useUpdateNotice';
 import { useShortcuts } from './hooks/useShortcuts';
 import RootLayout from './components/layout/RootLayout';
 import { useDeckStore } from './store/useDeckStore';
@@ -71,6 +72,7 @@ function App() {
     });
   }
   const { toasts, showToast, dismissToast } = useToast();
+  useUpdateNotice(showToast);
   const isOnline = useOnlineStatus();
 
   const editingDeck = useDeckStore((state) => state.editingDeck);

@@ -306,7 +306,7 @@ export function computeDeckStatistics(currentDeck: Card[]): DeckStatistics {
   const existingNonBasicLandCount = currentDeck.filter((card) => isLandCard(card) && !isBasicLandCard(card)).length;
   const existingBasicLandCount = currentDeck.filter(isBasicLandCard).length;
 
-  // Applying the suggestion adds to the deck instead of replacing it (see useSuggestedLands),
+  // Applying the suggestion adds to the deck instead of replacing it (see DeckManager),
   // so discounting the basics already there is what makes a second apply a no-op and flips
   // the panel to "lands already sufficient" instead of offering the same +N again.
   const neededBasicLands = Math.max(0, targetTotalLands - existingNonBasicLandCount - existingBasicLandCount);

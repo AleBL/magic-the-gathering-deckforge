@@ -5,7 +5,6 @@ import { Deck } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { makeCard } from '../../test/factories';
 import { buildDeckFileContent, encodeDeckToShareString } from '../../services/deckShare';
-import { Card } from '../../types/Card';
 
 /**
  * The deck store is IndexedDB. These tests stand a fake table in its place so the
@@ -61,10 +60,8 @@ const { default: useDeckManager } = await import('../useDeckManager');
 // Stable identity matters here too: the hook validates the deck in an effect keyed on
 // `currentDeck`, so passing a literal [] would hand it a new array every render and spin
 // effect -> setState -> render forever. In the app this comes from the store and is stable.
-const NO_CARDS: Card[] = [];
 
-const setup = (onCancelEdit = vi.fn()) =>
-  renderHook(() => useDeckManager(NO_CARDS, null, DeckFormatType.FREEFORM, onCancelEdit));
+const setup = (onCancelEdit = vi.fn()) => renderHook(() => useDeckManager(null, onCancelEdit));
 
 const aDeck = (id: string, name = `Deck ${id}`): Deck => ({
   id,
@@ -122,7 +119,7 @@ describe('useDeckManager', () => {
     it('cancels the edit session when the deck being edited is deleted', async () => {
       decks.set('a', aDeck('a'));
       const onCancelEdit = vi.fn();
-      const { result } = renderHook(() => useDeckManager(NO_CARDS, 'a', DeckFormatType.FREEFORM, onCancelEdit));
+      const { result } = renderHook(() => useDeckManager('a', onCancelEdit));
 
       await act(async () => {
         await result.current.deleteDeck('a');

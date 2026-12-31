@@ -2,14 +2,20 @@ import { SCRYFALL_API } from '../constants/urls';
 import { STORAGE_KEYS } from '../constants/storage';
 import { db } from '../db/database';
 import { Card } from '../types/Card';
+import { chunksOf } from '../utils/chunksOf';
 import { newId } from '../utils/id';
 import { logger } from '../utils/logger';
 import { knownEnglishPrices, loadEnglishPrices, needsEnglishPrice } from './printingPrices';
-import { createPacer, fetchWithRateLimitRetry, PacingOptions } from './scryfallPacing';
+import {
+  COLLECTION_BATCH_SIZE,
+  collectionRequest,
+  createPacer,
+  fetchWithRateLimitRetry,
+  PacingOptions
+} from './scryfallPacing';
 
 /** Scryfall works its prices out once a day. */
 const DAY_MS = 24 * 60 * 60 * 1000;
-const BATCH_SIZE = 75;
 /** One id of another shape and Scryfall refuses the whole batch. */
 const SCRYFALL_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -23,12 +29,9 @@ export const lastCardRefresh = (): string | null => window.localStorage.getItem(
 async function fetchCurrentData(ids: string[], pacing?: PacingOptions): Promise<Map<string, CurrentData> | null> {
   const current = new Map<string, CurrentData>();
   const pacer = createPacer(pacing);
-  for (let start = 0; start < ids.length; start += BATCH_SIZE) {
-    const response = await fetchWithRateLimitRetry(pacer, SCRYFALL_API.cardsCollection, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifiers: ids.slice(start, start + BATCH_SIZE).map((id) => ({ id })) })
-    });
+  for (const batch of chunksOf(ids, COLLECTION_BATCH_SIZE)) {
+    const identifiers = batch.map((id) => ({ id }));
+    const response = await fetchWithRateLimitRetry(pacer, SCRYFALL_API.cardsCollection, collectionRequest(identifiers));
     if (!response.ok) return null;
     const { data } = (await response.json()) as { data?: Card[] };
     for (const { id, prices, legalities } of data ?? []) current.set(id, { prices, legalities });

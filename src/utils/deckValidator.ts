@@ -156,9 +156,52 @@ export function requiredDeckSize(format?: DeckFormat): number {
   return usesCommander(format) ? COMMANDER_DECK_SIZE : MIN_DECK_SIZE;
 }
 
-export function validateDeck(cards: Card[], format: DeckFormat): ValidationResult {
-  const errors: ValidationError[] = [];
+const usualCopies = (format?: string) => (usesCommander(format) ? 1 : MAX_COPIES_PER_CARD);
 
+/** The first names, each once, and "..." for the rest. */
+const nameList = (names: string[], limit = 5): string => {
+  const unique = [...new Set(names)];
+  return unique.slice(0, limit).join(', ') + (unique.length > limit ? '...' : '');
+};
+
+/** What stops the deck's commanders from leading it, or its other cards from following them. */
+function commanderErrors(mainDeck: Card[], playableCards: Card[], format: DeckFormat): ValidationError[] {
+  const commanders = mainDeck.filter((card) => card.isCommander);
+  if (commanders.length === 0) return [{ key: 'validationCommanderNoCommander' }];
+
+  const errors: ValidationError[] = [];
+  if (commanders.length > MAX_COMMANDERS) errors.push({ key: 'validationCommanderMaxTwo' });
+  else if (commanders.length === MAX_COMMANDERS && !canShareCommand(commanders[0], commanders[1]))
+    errors.push({ key: 'validationCommanderInvalidPartnership' });
+
+  commanders.forEach((commander) => {
+    const isPairedBackground = commanders.length > 1 && isBackground(commander);
+    if (!isPairedBackground && !canBeCommander(commander, format))
+      errors.push({ key: 'validationCommanderInvalidCommander', params: { name: commander.name } });
+  });
+
+  const colors = new Set(commanders.flatMap((commander) => commander.color_identity ?? []));
+  // Brawl lets a colorless commander run basic lands of one type (rule 903.12e).
+  const freeBasic =
+    format === DeckFormatType.BRAWL && colors.size === 0
+      ? playableCards.find((card) => isBasicLand(card) && card.color_identity?.length)?.color_identity?.[0]
+      : undefined;
+  const offColorCards = playableCards.filter((card) => {
+    if (card.isCommander) return false;
+    if (freeBasic && isBasicLand(card) && card.color_identity?.[0] === freeBasic) return false;
+    return card.color_identity?.some((color) => !colors.has(color));
+  });
+  if (offColorCards.length > 0) {
+    const names = offColorCards.map((card) => `${card.name} (${card.color_identity?.join('')})`);
+    errors.push({
+      key: 'validationCommanderColorIdentity',
+      params: { list: nameList(names, 3), cmdColors: [...colors].join('') || 'C' }
+    });
+  }
+  return errors;
+}
+
+export function validateDeck(cards: Card[], format: DeckFormat): ValidationResult {
   // A card carries no zone until one is assigned, so an unset zone is the main deck.
   const zoneOf = (card: Card): DeckZone => card.zone ?? DeckZone.MAIN;
 
@@ -166,223 +209,75 @@ export function validateDeck(cards: Card[], format: DeckFormat): ValidationResul
   // sideboard too. Maybeboard and tokens are not validated at all.
   const mainDeck = cards.filter((card) => zoneOf(card) === DeckZone.MAIN);
   const playableCards = cards.filter((card) => zoneOf(card) === DeckZone.MAIN || zoneOf(card) === DeckZone.SIDEBOARD);
+  const sideboardSize = playableCards.length - mainDeck.length;
 
-  if (mainDeck.length === 0) {
-    return {
-      isValid: false,
-      errors: [{ key: 'validationEmptyDeck' }]
-    };
-  }
+  if (mainDeck.length === 0) return { isValid: false, errors: [{ key: 'validationEmptyDeck' }] };
+  if (format === DeckFormatType.FREEFORM) return { isValid: true, errors: [] };
 
-  if (format === DeckFormatType.FREEFORM) {
-    return { isValid: true, errors: [] };
-  }
+  const errors: ValidationError[] = [];
+  const hasCommander = usesCommander(format);
 
-  const nonBasicCopiesByName: { [name: string]: number } = {};
-  const usualCopies = usesCommander(format) ? 1 : MAX_COPIES_PER_CARD;
-  const allowedCopies: { [name: string]: number } = {};
-
-  playableCards.forEach((card) => {
-    const { name } = card;
-    if (!isBasicLand(card)) {
-      nonBasicCopiesByName[name] = (nonBasicCopiesByName[name] || 0) + 1;
-      allowedCopies[name] ??= maxCopies(card, usualCopies);
-    }
-  });
-
-  if (!usesCommander(format)) {
-    if (mainDeck.length < MIN_DECK_SIZE) {
-      errors.push({
-        key: 'validationMinCards',
-        params: { count: mainDeck.length, size: MIN_DECK_SIZE }
-      });
-    }
-
-    const sideboardSize = playableCards.length - mainDeck.length;
-    if (sideboardSize > MAX_SIDEBOARD) {
-      errors.push({ key: 'validationSideboardSize', params: { count: sideboardSize, size: MAX_SIDEBOARD } });
-    }
-
-    Object.entries(nonBasicCopiesByName).forEach(([name, count]) => {
-      if (count > allowedCopies[name]) {
-        errors.push({
-          key: 'validationMaxCopies',
-          params: { name, count, max: allowedCopies[name] }
-        });
-      }
-    });
-  }
-
-  if (usesCommander(format)) {
-    if (mainDeck.length !== COMMANDER_DECK_SIZE) {
+  if (hasCommander) {
+    if (mainDeck.length !== COMMANDER_DECK_SIZE)
       errors.push({
         key: 'validationCommanderExactCards',
         params: { count: mainDeck.length, size: COMMANDER_DECK_SIZE }
       });
-    }
-
-    Object.entries(nonBasicCopiesByName).forEach(([name, count]) => {
-      if (count > allowedCopies[name]) {
-        errors.push({
-          key: 'validationCommanderSingleton',
-          params: { name, count }
-        });
-      }
-    });
-
-    const commanders = mainDeck.filter((card) => card.isCommander);
-    if (commanders.length === 0) {
-      errors.push({
-        key: 'validationCommanderNoCommander'
-      });
-    } else {
-      if (commanders.length > MAX_COMMANDERS) {
-        errors.push({
-          key: 'validationCommanderMaxTwo'
-        });
-      } else if (commanders.length === MAX_COMMANDERS) {
-        const isValidPartnership = canShareCommand(commanders[0], commanders[1]);
-
-        if (!isValidPartnership) {
-          errors.push({
-            key: 'validationCommanderInvalidPartnership'
-          });
-        }
-      }
-
-      commanders.forEach((commander) => {
-        const isValidCommander =
-          canBeCommander(commander, format) || (commanders.length > 1 && isBackground(commander));
-
-        if (!isValidCommander) {
-          errors.push({
-            key: 'validationCommanderInvalidCommander',
-            params: { name: commander.name }
-          });
-        }
-      });
-
-      const commanderColors = new Set<string>();
-      commanders.forEach((commander) => {
-        if (commander.color_identity) {
-          commander.color_identity.forEach((color) => commanderColors.add(color));
-        }
-      });
-
-      // Brawl lets a colorless commander run basic lands of one type (rule 903.12e).
-      const freeBasic =
-        format === DeckFormatType.BRAWL && commanderColors.size === 0
-          ? playableCards.find((card) => isBasicLand(card) && card.color_identity?.length)?.color_identity?.[0]
-          : undefined;
-
-      const invalidCards: { name: string; colors: string[] }[] = [];
-      playableCards.forEach((card) => {
-        if (card.isCommander) return;
-        if (freeBasic && isBasicLand(card) && card.color_identity?.[0] === freeBasic) return;
-
-        if (card.color_identity) {
-          const hasInvalidColor = card.color_identity.some((color) => !commanderColors.has(color));
-          if (hasInvalidColor) {
-            invalidCards.push({ name: card.name, colors: card.color_identity });
-          }
-        }
-      });
-
-      if (invalidCards.length > 0) {
-        const invalidList =
-          invalidCards
-            .slice(0, 3)
-            .map((card) => `${card.name} (${card.colors.join('')})`)
-            .join(', ') + (invalidCards.length > 3 ? '...' : '');
-
-        const cmdColorsString = Array.from(commanderColors).join('') || 'C';
-
-        errors.push({
-          key: 'validationCommanderColorIdentity',
-          params: {
-            list: invalidList,
-            cmdColors: cmdColorsString
-          }
-        });
-      }
-    }
+  } else {
+    if (mainDeck.length < MIN_DECK_SIZE)
+      errors.push({ key: 'validationMinCards', params: { count: mainDeck.length, size: MIN_DECK_SIZE } });
+    if (sideboardSize > MAX_SIDEBOARD)
+      errors.push({ key: 'validationSideboardSize', params: { count: sideboardSize, size: MAX_SIDEBOARD } });
   }
 
+  const copies = new Map<string, { count: number; max: number }>();
+  playableCards.forEach((card) => {
+    if (isBasicLand(card)) return;
+    const { count, max } = copies.get(card.name) ?? { count: 0, max: maxCopies(card, usualCopies(format)) };
+    copies.set(card.name, { count: count + 1, max });
+  });
+  copies.forEach(({ count, max }, name) => {
+    if (count <= max) return;
+    errors.push(
+      hasCommander
+        ? { key: 'validationCommanderSingleton', params: { name, count } }
+        : { key: 'validationMaxCopies', params: { name, count, max } }
+    );
+  });
+
+  if (hasCommander) errors.push(...commanderErrors(mainDeck, playableCards, format));
+
+  const report = (key: string, faulty: Card[], params?: Record<string, unknown>) => {
+    if (faulty.length > 0) errors.push({ key, params: { ...params, list: nameList(faulty.map(({ name }) => name)) } });
+  };
+
   if (format === DeckFormatType.PAUPER) {
-    const nonCommonCards = playableCards.filter((card) => !card.legalities?.pauper && card.rarity !== 'common');
-    if (nonCommonCards.length > 0) {
-      const uniqueNonCommons = Array.from(new Set(nonCommonCards.map((c) => c.name)));
-      const list = uniqueNonCommons.slice(0, 5).join(', ') + (uniqueNonCommons.length > 5 ? '...' : '');
-      errors.push({
-        key: 'validationPauperCommonsOnly',
-        params: { list }
-      });
-    }
+    report(
+      'validationPauperCommonsOnly',
+      playableCards.filter((card) => !card.legalities?.pauper && card.rarity !== 'common')
+    );
   }
 
   // Ban and restriction status comes from Scryfall's `legalities`, never from a list kept here.
   // "not_legal" is a card the format never allowed (Sulfuric Vortex in Modern): it fails the deck
   // as surely as a ban, and the card's own row already said "Invalid" while the deck read valid.
-  const bannedMatches: string[] = [];
-  const notLegalMatches: string[] = [];
-  const restrictedMatches: string[] = [];
-
-  playableCards.forEach((card) => {
-    const cardName = card.name;
-
-    if (card.legalities) {
-      const status = card.legalities[format as keyof typeof card.legalities];
-      if (status === 'banned') {
-        bannedMatches.push(cardName);
-      } else if (status === 'not_legal') {
-        notLegalMatches.push(cardName);
-      }
-    }
-
-    // Restricted means one copy allowed, which only Vintage uses.
-    if (format === DeckFormatType.VINTAGE && card.legalities?.vintage === 'restricted') {
-      const count = nonBasicCopiesByName[cardName] || 0;
-      if (count > 1) {
-        restrictedMatches.push(cardName);
-      }
-    }
-  });
-
-  if (bannedMatches.length > 0) {
-    const uniqueBanned = Array.from(new Set(bannedMatches));
-    const list = uniqueBanned.slice(0, 5).join(', ') + (uniqueBanned.length > 5 ? '...' : '');
-    errors.push({
-      key: 'validationBanlist',
-      params: { format, list }
-    });
+  const withStatus = (status: string) =>
+    playableCards.filter((card) => card.legalities?.[format as keyof typeof card.legalities] === status);
+  report('validationBanlist', withStatus('banned'), { format });
+  report('validationNotLegal', withStatus('not_legal'), { format });
+  // Restricted means one copy allowed, which only Vintage uses.
+  if (format === DeckFormatType.VINTAGE) {
+    report(
+      'validationRestrictedList',
+      withStatus('restricted').filter(({ name }) => (copies.get(name)?.count ?? 0) > 1)
+    );
   }
 
-  if (notLegalMatches.length > 0) {
-    const uniqueNotLegal = Array.from(new Set(notLegalMatches));
-    const list = uniqueNotLegal.slice(0, 5).join(', ') + (uniqueNotLegal.length > 5 ? '...' : '');
-    errors.push({
-      key: 'validationNotLegal',
-      params: { format, list }
-    });
-  }
-
-  if (restrictedMatches.length > 0) {
-    const uniqueRestricted = Array.from(new Set(restrictedMatches));
-    const list = uniqueRestricted.slice(0, 5).join(', ') + (uniqueRestricted.length > 5 ? '...' : '');
-    errors.push({
-      key: 'validationRestrictedList',
-      params: { list }
-    });
-  }
-
-  return {
-    isValid: errors.length === 0,
-    errors
-  };
+  return { isValid: errors.length === 0, errors };
 }
 
 /** How many copies of a card a deck of this format takes; Infinity where nothing limits it. */
 export function copyLimit(card: Card, format?: string): number {
   if (!format || format === DeckFormatType.FREEFORM || isBasicLand(card)) return Infinity;
-  return maxCopies(card, usesCommander(format) ? 1 : MAX_COPIES_PER_CARD);
+  return maxCopies(card, usualCopies(format));
 }

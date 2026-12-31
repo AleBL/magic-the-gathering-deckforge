@@ -1,25 +1,22 @@
-import { ReactNode, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { LuX } from 'react-icons/lu';
 import { InfoIcon, SuccessIcon, WarningIcon } from '../icons';
 import { AlertVariant } from '../../types';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
+import type { DialogState } from '../../hooks/useDialog';
+import { CloseButton, Dialog } from './Dialog';
 
-interface CustomDialogProps {
-  isOpen: boolean;
-  type: 'alert' | 'confirm';
-  title: string;
-  message: string;
-  onConfirm: () => void;
+interface CustomDialogProps extends DialogState {
   onCancel: () => void;
-  variant?: AlertVariant;
-  /** The confirm button's verb; falls back to "Confirm". */
-  confirmLabel?: string;
   /** Asked from inside the fullscreen playtest, which sits above every other layer. */
   overPlaytest?: boolean;
 }
+
+const LOOK = {
+  [AlertVariant.DANGER]: { icon: WarningIcon, tint: 'text-danger', button: 'danger-button' },
+  [AlertVariant.WARNING]: { icon: WarningIcon, tint: 'text-warning', button: 'warning-button' },
+  [AlertVariant.SUCCESS]: { icon: SuccessIcon, tint: 'text-success', button: 'success-button' },
+  [AlertVariant.INFO]: { icon: InfoIcon, tint: 'text-accent', button: 'primary-button' }
+};
 
 function CustomDialog({
   isOpen,
@@ -28,113 +25,55 @@ function CustomDialog({
   message,
   onConfirm,
   onCancel,
-  variant = AlertVariant.INFO,
+  variant,
   confirmLabel,
   overPlaytest = false
 }: CustomDialogProps) {
   const { t } = useTranslation();
-
-  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
-  const confirmBtnRef = useRef<HTMLButtonElement>(null);
-  const alertBtnRef = useRef<HTMLButtonElement>(null);
-  useEscapeKey(onCancel, isOpen);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    // Focus the primary button (overrides useFocusTrap's default first-element focus)
-    if (type === 'confirm') {
-      confirmBtnRef.current?.focus();
-    } else {
-      alertBtnRef.current?.focus();
-    }
-  }, [isOpen, type]);
-
   if (!isOpen) return null;
 
-  const iconMap = {
-    [AlertVariant.DANGER]: <WarningIcon className="text-danger text-3xl shrink-0" />,
-    [AlertVariant.WARNING]: <WarningIcon className="text-warning text-3xl shrink-0" />,
-    [AlertVariant.SUCCESS]: <SuccessIcon className="text-success text-3xl shrink-0" />,
-    [AlertVariant.INFO]: <InfoIcon className="text-accent text-3xl shrink-0" />
-  };
+  const { icon: Icon, tint, button } = LOOK[variant];
+  const isConfirm = type === 'confirm';
 
   return createPortal(
-    // Backdrop click is a mouse-only convenience; Escape and the close button provide the keyboard-equivalent action.
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-    <div
-      className="modal-overlay animate-fadeIn"
-      style={overPlaytest ? { zIndex: 'calc(var(--z-playtest) + 1)' } : undefined}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onCancel();
-      }}
+    <Dialog
+      onClose={onCancel}
+      overlayStyle={overPlaytest ? { zIndex: 'calc(var(--z-playtest) + 1)' } : undefined}
+      className="modal-container modal-container-small animate-slide-in relative overflow-hidden"
+      aria-labelledby="dialog-title"
     >
-      <div
-        ref={dialogRef}
-        className="modal-container modal-container-small animate-slide-in relative overflow-hidden"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="dialog-title"
-      >
-        <button
-          type="button"
-          onClick={onCancel}
-          className="close-button absolute top-3 right-3"
-          aria-label={t('common.close')}
-        >
-          <LuX />
-        </button>
+      <CloseButton onClick={onCancel} className="absolute top-3 right-3" />
 
-        <div className="flex gap-4 pr-6">
-          {iconMap[variant]}
-          <div className="flex-1 space-y-2">
-            <h3 id="dialog-title" className="modal-title">
-              {title}
-            </h3>
-            <p className="text-sm text-fg-secondary transition-colors duration-300 whitespace-pre-line leading-relaxed">
-              {message}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-2 mt-6">
-          {type === 'confirm' ? (
-            <>
-              <button type="button" onClick={onCancel} className="secondary-button py-2 px-4 text-sm font-medium">
-                {t('common.cancel')}
-              </button>
-              <button
-                ref={confirmBtnRef}
-                type="button"
-                onClick={onConfirm}
-                className={`${
-                  variant === AlertVariant.DANGER
-                    ? 'danger-button'
-                    : variant === AlertVariant.WARNING
-                      ? 'warning-button'
-                      : variant === AlertVariant.SUCCESS
-                        ? 'success-button'
-                        : 'primary-button'
-                } py-2 px-4 text-sm font-medium`}
-              >
-                {confirmLabel ?? t('common.confirm')}
-              </button>
-            </>
-          ) : (
-            <button
-              ref={alertBtnRef}
-              type="button"
-              onClick={onConfirm}
-              className="primary-button py-2 px-4 text-sm font-medium"
-            >
-              {t('common.ok')}
-            </button>
-          )}
+      <div className="flex gap-4 pr-6">
+        <Icon className={`${tint} text-3xl shrink-0`} />
+        <div className="flex-1 space-y-2">
+          <h3 id="dialog-title" className="modal-title">
+            {title}
+          </h3>
+          <p className="text-sm text-fg-secondary transition-colors duration-300 whitespace-pre-line leading-relaxed">
+            {message}
+          </p>
         </div>
       </div>
-    </div>,
+
+      <div className="flex justify-end gap-2 mt-6">
+        {isConfirm ? (
+          <button type="button" onClick={onCancel} className="secondary-button py-2 px-4 text-sm font-medium">
+            {t('common.cancel')}
+          </button>
+        ) : null}
+        <button
+          type="button"
+          data-autofocus
+          onClick={onConfirm}
+          className={`${isConfirm ? button : 'primary-button'} py-2 px-4 text-sm font-medium`}
+        >
+          {isConfirm ? (confirmLabel ?? t('common.confirm')) : t('common.ok')}
+        </button>
+      </div>
+    </Dialog>,
     document.body
-  ) as unknown as ReactNode;
+  );
 }
 
 export default CustomDialog;

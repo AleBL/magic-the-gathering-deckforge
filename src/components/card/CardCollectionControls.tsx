@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { memo, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck, LuMinus, LuPlus } from 'react-icons/lu';
 import { RibbonIcon, RibbonOutlineIcon, ShelfIcon } from '../icons';
@@ -23,7 +23,11 @@ interface CardCollectionControlsProps {
   readOnly?: boolean;
 }
 
-export function CardCollectionControls({ card, variant = 'overlay', readOnly = false }: CardCollectionControlsProps) {
+export const CardCollectionControls = memo(function CardCollectionControls({
+  card,
+  variant = 'overlay',
+  readOnly = false
+}: CardCollectionControlsProps) {
   const { t } = useTranslation();
   const { acquire, quantity, totalOwned, wishlist, increment, decrement, toggleWishlist } = useCardCollection(card);
   const wishlistLabelId = useId();
@@ -179,4 +183,4 @@ export function CardCollectionControls({ card, variant = 'overlay', readOnly = f
       {quantity > 0 ? null : <span aria-hidden="true">*</span>}
     </span>
   );
-}
+});

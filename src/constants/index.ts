@@ -5,6 +5,7 @@ export const APP_VERSION = packageVersion;
 export const APP_NAME = appName;
 export const AUTHOR_NAME = author.name;
 export const GITHUB_REPO_URL = repository.url;
+export const LATEST_RELEASE_PAGE = `${GITHUB_REPO_URL}/releases/latest`;
 
 export const CARD_SIZES: readonly CardSize[] = ['small', 'medium', 'large', 'xlarge'] as const;
 
@@ -51,8 +52,6 @@ export const PLAYTEST_CARD_DETAIL_Z_INDEX = 100000;
 // Matches the --z-dialog CSS variable (300), one layer above --z-overlay (250): a card
 // detail opened from inside a modal has to render above the modal that opened it.
 export const NESTED_CARD_DETAIL_Z_INDEX = 300;
-
-export const PLAYTEST_CONTEXT_MENU_EDGE_MARGIN_PX = 10;
 
 // The hand is one row that scrolls sideways, so its cards stay smaller than the battlefield's
 // and the table keeps most of the height.

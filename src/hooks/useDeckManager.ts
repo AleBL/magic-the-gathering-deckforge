@@ -1,13 +1,10 @@
 import { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Card } from '../types/Card';
-import { Deck, DeckFormat } from '../types/Deck';
-import { DeckFormatType } from '../types/enums';
+import { Deck } from '../types/Deck';
 import { db } from '../db/database';
 import { useDeckExport } from './deck/useDeckExport';
 import { useDeckFileImport } from './deck/useDeckFileImport';
 import { useDeckRecords } from './deck/useDeckRecords';
-import { useDeckValidation } from './deck/useDeckValidation';
 
 /**
  * The deck open on "My decks" outlives the tab. DeckManager unmounts while another tab shows and
@@ -16,12 +13,7 @@ import { useDeckValidation } from './deck/useDeckValidation';
  */
 let rememberedDeckId: string | null = null;
 
-export default function useDeckManager(
-  currentDeck: Card[],
-  editingDeckId: string | null,
-  editingDeckFormat: DeckFormat,
-  onCancelEdit: () => void
-) {
+export default function useDeckManager(editingDeckId: string | null, onCancelEdit: () => void) {
   const liveDecks = useLiveQuery(() => db.decks.toArray());
   const savedDecks = useMemo(() => liveDecks ?? [], [liveDecks]);
   const [selectedDeck, setSelectedDeckState] = useState<Deck | null>(null);
@@ -39,45 +31,19 @@ export default function useDeckManager(
     if (remembered) setSelectedDeckState(remembered);
   }, [savedDecks, selectedDeck]);
 
-  // Autosave gives every non-empty working deck an id, so the fallback format only applies
-  // to an empty workspace.
-  const deckValidation = useDeckValidation(currentDeck, editingDeckId, editingDeckFormat, DeckFormatType.FREEFORM);
-
   const records = useDeckRecords({
     onDeckDeleted: (deckId) => {
-      if (selectedDeck?.id === deckId) {
-        setSelectedDeck(null);
-      }
-      if (editingDeckId === deckId) {
-        onCancelEdit();
-      }
+      if (selectedDeck?.id === deckId) setSelectedDeck(null);
+      if (editingDeckId === deckId) onCancelEdit();
     }
   });
-
-  const deckExport = useDeckExport(savedDecks);
-  const fileImport = useDeckFileImport();
 
   return {
     savedDecks,
     selectedDeck,
     setSelectedDeck,
-    deckValidation,
-    importProgress: fileImport.importProgress,
-    deleteDeck: records.deleteDeck,
-    exportDeck: deckExport.exportDeck,
-    exportDeckAsDec: deckExport.exportDeckAsDec,
-    exportAllDecks: deckExport.exportAllDecks,
-    importDeckFile: fileImport.importDeckFile,
-    importSharedDeckString: fileImport.importSharedDeckString,
-    duplicateDeck: records.duplicateDeck,
-    saveTokensToDeck: records.saveTokensToDeck,
-    setDeckCover: records.setDeckCover,
-    setDeckTags: records.setDeckTags,
-    setDeckNotes: records.setDeckNotes,
-    restoreDeck: records.restoreDeck,
-    fileMissingCards: fileImport.fileMissingCards,
-    fileImportError: fileImport.fileImportError,
-    isFileImportModalOpen: fileImport.isFileImportModalOpen,
-    closeFileImportModal: fileImport.closeFileImportModal
+    ...records,
+    ...useDeckExport(savedDecks),
+    ...useDeckFileImport()
   };
 }

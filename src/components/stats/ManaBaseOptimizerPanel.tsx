@@ -1,26 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Bar,
-  BarChart,
-  Cell,
-  LabelList,
-  ResponsiveContainer,
-  Tooltip as RechartsTooltip,
-  XAxis,
-  YAxis
-} from 'recharts';
 import { DropIcon, WarningIcon } from '../icons';
 import { DeckStatistics, MANA_COLOR_TO_BASIC_LAND } from '../../utils/deckStatistics';
-import {
-  CHART_BAR_RADIUS_HORIZONTAL,
-  CHART_TICK_STYLE,
-  CHART_VALUE_STYLE,
-  MANA_CHART_COLOR,
-  ManaColorKey,
-  useChartMotion
-} from './chartTheme';
-import { ChartFrame, ChartTooltip } from './ChartPrimitives';
+import { MANA_CHART_COLOR, ManaColorKey } from './chartTheme';
+import { CountBarChart } from './CountBarChart';
 import { formatNumber } from '../../utils/numberFormat';
 
 interface ManaBaseOptimizerPanelProps {
@@ -36,21 +19,19 @@ const LAND_TO_MANA_COLOR: Record<string, ManaColorKey> = Object.fromEntries(
 
 export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBaseOptimizerPanelProps) {
   const { t } = useTranslation();
-  const motion = useChartMotion();
 
   const chartData = useMemo(
     () =>
       Object.entries(stats.suggestedBasicLandCounts)
         .filter(([, count]) => count > 0)
         .map(([landName, count]) => ({
-          landName,
+          key: landName,
           label: t(`land.${landName.toLowerCase()}`),
           count,
           color: MANA_CHART_COLOR[LAND_TO_MANA_COLOR[landName] ?? 'C']
         })),
     [stats.suggestedBasicLandCounts, t]
   );
-  const rowHeight = Math.max(chartData.length, 1) * 32 + 16;
 
   return (
     <div className="space-y-4">
@@ -96,51 +77,7 @@ export function ManaBaseOptimizerPanel({ stats, onApplySuggestedLands }: ManaBas
           {chartData.length > 0 ? (
             <>
               <span className="stat-tile-label">{t('stats.suggestedDistribution')}</span>
-              <ChartFrame style={{ height: rowHeight }} className="mt-1">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={chartData}
-                    layout="vertical"
-                    margin={{ top: 4, right: 40, left: 4, bottom: 4 }}
-                    barCategoryGap="24%"
-                  >
-                    <XAxis type="number" hide allowDecimals={false} />
-                    <YAxis
-                      type="category"
-                      dataKey="label"
-                      tick={CHART_TICK_STYLE}
-                      tickLine={false}
-                      axisLine={false}
-                      width="auto"
-                    />
-                    <RechartsTooltip
-                      cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
-                      content={({ active, payload }) => {
-                        const d = payload?.[0]?.payload as { label: string; count: number; color: string } | undefined;
-                        if (!d) return null;
-                        return (
-                          <ChartTooltip
-                            active={active}
-                            title={d.label}
-                            rows={[{ key: 'count', label: t('common.cards'), value: d.count, swatch: d.color }]}
-                          />
-                        );
-                      }}
-                    />
-                    <Bar {...motion} dataKey="count" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={20}>
-                      {chartData.map((entry) => (
-                        <Cell key={entry.landName} fill={entry.color} />
-                      ))}
-                      <LabelList
-                        dataKey="count"
-                        position="right"
-                        {...CHART_VALUE_STYLE}
-                        formatter={(value) => `+${value}`}
-                      />
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </ChartFrame>
+              <CountBarChart bars={chartData} countPrefix="+" className="mt-1" />
             </>
           ) : null}
 

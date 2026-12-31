@@ -15,7 +15,7 @@ import { countAllFilters } from '../../utils/searchQuery';
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
 import CardFilterBar from './CardFilterBar';
 import { ActiveFilterChips } from './ActiveFilterChips';
-import CardSkeleton from './CardSkeleton';
+import { CardSkeletonGrid } from './CardSkeleton';
 import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
 import { DeckFormat } from '../../types/Deck';
@@ -153,9 +153,7 @@ function CardSearch({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) {
-          loadNextPage();
-        }
+        if (entries[0].isIntersecting) loadNextPage();
       },
       { threshold: 0.1 }
     );
@@ -164,6 +162,7 @@ function CardSearch({
     return () => observer.disconnect();
   }, [loadNextPage]);
 
+  const filterCount = countAllFilters(filters);
   const ownershipFilter = (
     <div>
       <h3 className="rule-heading font-display mb-3">{t('search.ownership')}</h3>
@@ -273,13 +272,13 @@ function CardSearch({
                 title={t('search.advancedFilters')}
               >
                 <FilterIcon />
-                {countAllFilters(filters) > 0 ? (
+                {filterCount > 0 ? (
                   <span
-                    key={countAllFilters(filters)}
+                    key={filterCount}
                     className="filter-count count-roll absolute -right-1.5 -top-1.5"
                     aria-hidden="true"
                   >
-                    {countAllFilters(filters)}
+                    {filterCount}
                   </span>
                 ) : null}
               </button>
@@ -330,13 +329,7 @@ function CardSearch({
 
         <div ref={resultsRef} className="flex-1 overflow-auto bg-surface-0 p-4 sm:p-6">
           <div className="w-full">
-            {isLoadingInitial && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-4">
-                {Array.from({ length: 21 }).map((_, i) => (
-                  <CardSkeleton key={i} />
-                ))}
-              </div>
-            )}
+            {isLoadingInitial && <CardSkeletonGrid count={21} />}
 
             {!isLoadingInitial && !error && visibleCards.length === 0 && (
               <EmptyState
@@ -346,7 +339,7 @@ function CardSearch({
                 }
                 description={t('search.tryAdjustingFilters')}
                 action={
-                  countAllFilters(filters) > 0
+                  filterCount > 0
                     ? { label: t('search.withoutFilters'), onClick: () => setFilters(EMPTY_SEARCH_FILTERS) }
                     : undefined
                 }
@@ -408,13 +401,7 @@ function CardSearch({
                 {isLoadingMore && ownership !== 'all' ? (
                   <p className="text-center text-xs font-semibold text-fg-muted">{t('search.loadingMoreFiltered')}</p>
                 ) : null}
-                {isLoadingMore && ownership === 'all' ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-4 opacity-50">
-                    {Array.from({ length: 7 }).map((_, i) => (
-                      <CardSkeleton key={i} />
-                    ))}
-                  </div>
-                ) : null}
+                {isLoadingMore && ownership === 'all' ? <CardSkeletonGrid count={7} className="opacity-50" /> : null}
               </div>
             )}
           </div>

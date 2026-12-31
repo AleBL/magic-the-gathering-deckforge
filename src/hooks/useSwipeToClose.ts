@@ -1,4 +1,4 @@
-import { CSSProperties, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 const DISMISS_THRESHOLD_PX = 150;
 
@@ -19,8 +19,8 @@ function isAtScrollTop(target: EventTarget | null): boolean {
 }
 
 /**
- * Drag-to-dismiss for a bottom sheet: attach the handlers and `panelStyle` to the
- * `role="dialog"` panel. Two settings in `panelStyle` are load-bearing:
+ * Drag-to-dismiss for a bottom sheet: spread the result on the `role="dialog"` panel. Two
+ * settings in `style` are load-bearing:
  * - `touch-action: pan-y`, since `none` kills scrolling and `auto` lets the browser's
  *   pull-to-refresh race these handlers for the same touch.
  * - `translate`, not `transform`: the panel's enter animation animates `transform`, and a
@@ -53,11 +53,11 @@ export function useSwipeToClose<T extends HTMLElement>(onClose: () => void) {
     if (shouldClose) onClose();
   };
 
-  const panelStyle: CSSProperties = {
+  const style = {
     translate: dragY ? `0 ${dragY}px` : undefined,
     transition: isDragging ? 'none' : 'translate 200ms ease-out',
     touchAction: 'pan-y'
   };
 
-  return { onTouchStart, onTouchMove, onTouchEnd, panelStyle };
+  return { onTouchStart, onTouchMove, onTouchEnd, style };
 }

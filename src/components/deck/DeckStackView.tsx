@@ -4,16 +4,12 @@ import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
 import { DeckZone } from '../../types/enums';
 import { DeckFormat } from '../../types/Deck';
-import {
-  DeckCardGrouped,
-  GroupedCards,
-  getCardImageUrl,
-  groupCardsByUnique,
-  translateGroupTitle
-} from '../../utils/deckGrouping';
+import { DeckCardGrouped, GroupedCards, groupCardsByUnique, translateGroupTitle } from '../../utils/deckGrouping';
+import { chunksOf } from '../../utils/chunksOf';
+import { getCardImageUrl } from '../../utils/cardImage';
 import CardDetailModal from '../card/CardDetailModal';
 import { DeckStackPlaymatCard } from './DeckStackPlaymatCard';
-import { TypeEmblem } from '../icons';
+import { DeckGroupHeading } from './DeckGroupHeading';
 
 interface DeckStackViewProps {
   groups: GroupedCards[];
@@ -79,6 +75,7 @@ const DeckStackView = memo(function DeckStackView({
 
   const piles = useMemo<Pile[]>(() => {
     if (isTokenZone) {
+      if (allCardsInDeck.length === 0) return [];
       return [
         {
           key: 'tokens',
@@ -86,30 +83,22 @@ const DeckStackView = memo(function DeckStackView({
           count: allCardsInDeck.length,
           items: groupCardsByUnique(allCardsInDeck)
         }
-      ].filter((pile) => pile.count > 0);
+      ];
     }
     if (groups.length === 1 && groups[0].title === '') {
-      const items = groupCardsByUnique(groups[0].cards);
-      const chunks: Pile[] = [];
-      for (let start = 0; start < items.length; start += UNGROUPED_PILE_SIZE) {
-        const slice = items.slice(start, start + UNGROUPED_PILE_SIZE);
-        chunks.push({
-          key: `pile-${start}`,
-          title: '',
-          count: slice.reduce((sum, item) => sum + item.count, 0),
-          items: slice
-        });
-      }
-      return chunks;
+      return chunksOf(groupCardsByUnique(groups[0].cards), UNGROUPED_PILE_SIZE).map((items, index) => ({
+        key: `pile-${index}`,
+        title: '',
+        count: items.reduce((sum, item) => sum + item.count, 0),
+        items
+      }));
     }
-    return groups.map((group) => {
-      return {
-        key: group.title,
-        title: translateGroupTitle(group.title, t),
-        count: group.cards.length,
-        items: groupCardsByUnique(group.cards)
-      };
-    });
+    return groups.map(({ title, cards }) => ({
+      key: title,
+      title,
+      count: cards.length,
+      items: groupCardsByUnique(cards)
+    }));
   }, [groups, allCardsInDeck, isTokenZone, t]);
 
   const handleUpdateCard = (updatedCard: Card) => {
@@ -127,14 +116,12 @@ const DeckStackView = memo(function DeckStackView({
       {piles.length === 0 ? <p className="text-sm text-fg-muted py-4">{t('strategy.emptyZone')}</p> : null}
 
       {piles.map((pile) => (
-        <section key={pile.key} className="deck-stack-column" aria-label={pile.title || undefined}>
-          {pile.title ? (
-            <h4 className="deck-group-heading">
-              <TypeEmblem type={pile.key} />
-              <span className="section-label">{pile.title}</span>
-              <span className="section-count">{pile.count}</span>
-            </h4>
-          ) : null}
+        <section
+          key={pile.key}
+          className="deck-stack-column"
+          aria-label={translateGroupTitle(pile.title, t) || undefined}
+        >
+          {pile.title ? <DeckGroupHeading title={pile.title} count={pile.count} /> : null}
           <div className="deck-stack-pile">
             {pile.items.map((item) => (
               <DeckStackPlaymatCard

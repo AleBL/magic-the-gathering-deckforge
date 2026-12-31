@@ -1,6 +1,5 @@
 import { useState, Dispatch, SetStateAction, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuX } from 'react-icons/lu';
 import { FilterIcon, UndoIcon } from '../icons';
 import { SearchFilters as SearchFiltersType } from '../../types';
 import { KEYWORD_OPTIONS, ORACLE_TAG_OPTIONS, toLabelKey } from '../../constants/searchOptions';
@@ -13,6 +12,7 @@ import BottomSheet from '../ui/BottomSheet';
 import { useDeckStore } from '../../store/useDeckStore';
 import { DECK_FORMATS, DeckFormatType } from '../../types/enums';
 import { formatLabelKey } from '../../utils/formatLabel';
+import { CloseButton } from '../ui/Dialog';
 
 interface SearchFiltersProps {
   filters: SearchFiltersType;
@@ -45,6 +45,103 @@ const FIELD_CLASS =
 /** Mana values offered as one-click choices; the last one means "this much or more". */
 const CMC_CHOICES = ['0', '1', '2', '3', '4', '5', '6', '7+'];
 
+interface FieldProps {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  hint?: string;
+}
+
+function TextField({ id, label, value, onChange, hint, placeholder }: FieldProps & { placeholder: string }) {
+  return (
+    <div>
+      <label htmlFor={id} className="form-label">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="text"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        className={FIELD_CLASS}
+      />
+      {hint ? <p className="mt-1 text-xs leading-snug text-fg-muted">{hint}</p> : null}
+    </div>
+  );
+}
+
+function SelectField({ id, label, value, onChange, hint, options }: FieldProps & { options: [string, string][] }) {
+  const { t } = useTranslation();
+  return (
+    <div>
+      <label htmlFor={id} className="form-label">
+        {label}
+      </label>
+      <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className={FIELD_CLASS}>
+        <option value="">{t('search.any')}</option>
+        {options.map(([option, name]) => (
+          <option key={option} value={option}>
+            {name}
+          </option>
+        ))}
+      </select>
+      {hint ? <p className="mt-1 text-xs leading-snug text-fg-muted">{hint}</p> : null}
+    </div>
+  );
+}
+
+interface ChoiceGroupProps {
+  id: string;
+  label: string;
+  value: string;
+  onChoose: (value: string) => void;
+  /** A choice with a rarity shows that rarity's gem. */
+  choices: { value: string; label: string; rarity?: string }[];
+  className?: string;
+  choiceClassName?: string;
+}
+
+/** One click instead of a select or a number field. A radiogroup: the choices exclude each other. */
+function ChoiceGroup({
+  id,
+  label,
+  value,
+  onChoose,
+  choices,
+  className = '',
+  choiceClassName = 'px-3 font-medium'
+}: ChoiceGroupProps) {
+  return (
+    <div>
+      <span id={id} className="form-label">
+        {label}
+      </span>
+      <div role="radiogroup" aria-labelledby={id} className={`flex flex-wrap gap-1.5 ${className}`}>
+        {choices.map((choice) => (
+          <button
+            key={choice.value}
+            type="button"
+            role="radio"
+            aria-checked={choice.value === value}
+            onClick={() => onChoose(choice.value)}
+            data-rarity={choice.rarity}
+            className={`inline-flex items-center justify-center gap-2 min-h-11 sm:min-h-9 rounded-lg border text-sm transition-colors cursor-pointer ${choiceClassName} ${
+              choice.value === value
+                ? 'bg-select-soft border-select text-fg'
+                : 'bg-surface-1 border-line-strong text-fg-secondary hover:bg-surface-2 hover:text-fg'
+            }`}
+          >
+            {choice.rarity ? <span className="rarity-gem" aria-hidden="true" /> : null}
+            {choice.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function SearchFilters({
   filters,
   setFilters,
@@ -56,7 +153,7 @@ function SearchFilters({
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const isMobile = useMediaQuery(MOBILE_QUERY);
-  const { rarities, clearFilters, setRarity, setCmc, setField } = useSearchFilters(filters, setFilters);
+  const { rarities, clearFilters, setField } = useSearchFilters(setFilters);
   useEscapeKey(() => setIsExpanded(false), isExpanded && !isMobile);
 
   // The navbar's mobile page menu asks us to open via the shared pendingAction
@@ -80,91 +177,47 @@ function SearchFilters({
   const hasActiveFilters = activeFilterCount > 0;
   const clearable = countAllFilters(filters);
 
-  const fieldLabel = (htmlFor: string, label: string) => (
-    <label htmlFor={htmlFor} className="form-label">
-      {label}
-    </label>
-  );
-
   // A group's name in the book's capitals with a gilt rule, like a section of a deck.
   // On the search page the groups come right under the page's name; in the window they have its title above.
   const GroupHeading = inline ? 'h2' : 'h3';
   const groupTitle = (label: string) => <GroupHeading className="rule-heading font-display mb-3">{label}</GroupHeading>;
 
-  // One click instead of a select or a number field. A radiogroup: the choices exclude each
-  // other, and picking the chosen one again clears it.
-  const choiceClass = (selected: boolean, numeral = false) =>
-    `min-h-11 sm:min-h-9 rounded-lg border text-sm transition-colors cursor-pointer ${
-      numeral ? 'min-w-11 sm:min-w-9 px-2 font-display' : 'px-3 font-medium'
-    } ${
-      selected
-        ? 'bg-select-soft border-select text-fg'
-        : 'bg-surface-1 border-line-strong text-fg-secondary hover:bg-surface-2 hover:text-fg'
-    }`;
-
   // Two columns only in the desktop dropdown, which is wide enough for them; the mobile
   // sheet stays a single column.
   const renderTextFields = (wide: boolean) => (
     <div className={wide ? 'grid grid-cols-2 gap-x-5 gap-y-4 items-start' : 'space-y-4'}>
-      <div>
-        {fieldLabel('filter-text', t('search.containsText'))}
-        <input
-          id="filter-text"
-          type="text"
-          value={filters.text}
-          onChange={(e) => setField('text', e.target.value)}
-          placeholder={t('search.containsTextPlaceholder')}
-          className={FIELD_CLASS}
-        />
-        <p className="mt-1 text-xs leading-snug text-fg-muted">{t('search.textLanguageHint')}</p>
-      </div>
-
-      <div>
-        {fieldLabel('filter-exclude-text', t('search.excludesText'))}
-        <input
-          id="filter-exclude-text"
-          type="text"
-          value={filters.excludeText}
-          onChange={(e) => setField('excludeText', e.target.value)}
-          placeholder={t('search.excludesTextPlaceholder')}
-          className={FIELD_CLASS}
-        />
-      </div>
-
-      <div>
-        {fieldLabel('filter-keyword', t('search.keyword'))}
-        <select
-          id="filter-keyword"
-          value={filters.keyword}
-          onChange={(e) => setField('keyword', e.target.value)}
-          className={FIELD_CLASS}
-        >
-          <option value="">{t('search.any')}</option>
-          {KEYWORD_OPTIONS.map((keyword) => (
-            <option key={keyword} value={keyword}>
-              {t(`search.keywords.${toLabelKey(keyword)}`)}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className={hideOracleTag ? 'hidden' : undefined}>
-        {fieldLabel('filter-oracle-tag', t('search.oracleTag'))}
-        <select
+      <TextField
+        id="filter-text"
+        label={t('search.containsText')}
+        value={filters.text}
+        onChange={(value) => setField('text', value)}
+        placeholder={t('search.containsTextPlaceholder')}
+        hint={t('search.textLanguageHint')}
+      />
+      <TextField
+        id="filter-exclude-text"
+        label={t('search.excludesText')}
+        value={filters.excludeText}
+        onChange={(value) => setField('excludeText', value)}
+        placeholder={t('search.excludesTextPlaceholder')}
+      />
+      <SelectField
+        id="filter-keyword"
+        label={t('search.keyword')}
+        value={filters.keyword}
+        onChange={(value) => setField('keyword', value)}
+        options={KEYWORD_OPTIONS.map((keyword) => [keyword, t(`search.keywords.${toLabelKey(keyword)}`)])}
+      />
+      {hideOracleTag ? null : (
+        <SelectField
           id="filter-oracle-tag"
+          label={t('search.oracleTag')}
           value={filters.oracleTag}
-          onChange={(e) => setField('oracleTag', e.target.value)}
-          className={FIELD_CLASS}
-        >
-          <option value="">{t('search.any')}</option>
-          {ORACLE_TAG_OPTIONS.map((tag) => (
-            <option key={tag} value={tag}>
-              {t(`search.oracleTags.${toLabelKey(tag)}`)}
-            </option>
-          ))}
-        </select>
-        <p className="mt-1 text-xs leading-snug text-fg-muted">{t('search.oracleTagHint')}</p>
-      </div>
+          onChange={(value) => setField('oracleTag', value)}
+          options={ORACLE_TAG_OPTIONS.map((tag) => [tag, t(`search.oracleTags.${toLabelKey(tag)}`)])}
+          hint={t('search.oracleTagHint')}
+        />
+      )}
     </div>
   );
 
@@ -184,67 +237,35 @@ function SearchFilters({
         <div>
           {groupTitle(t('search.groupCard'))}
           <div className="space-y-4">
-            <div>
-              <span id="filter-rarity-label" className="form-label">
-                {t('search.rarity')}
-              </span>
-              <div role="radiogroup" aria-labelledby="filter-rarity-label" className="flex flex-wrap gap-1.5">
-                {rarities.map((rarity) => (
-                  <button
-                    key={rarity.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={filters.rarity === rarity.value}
-                    onClick={() => setRarity(rarity.value)}
-                    data-rarity={rarity.value || undefined}
-                    className={`${choiceClass(filters.rarity === rarity.value)} inline-flex items-center gap-2`}
-                  >
-                    {rarity.value ? <span className="rarity-gem" aria-hidden="true" /> : null}
-                    {rarity.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <span id="filter-format-label" className="form-label">
-                {t('search.formatFilter')}
-              </span>
-              <div role="radiogroup" aria-labelledby="filter-format-label" className="flex flex-wrap gap-1.5">
-                {formatChoices.map((format) => (
-                  <button
-                    key={format}
-                    type="button"
-                    role="radio"
-                    aria-checked={filters.format === format}
-                    onClick={() => setField('format', filters.format === format ? '' : format)}
-                    className={choiceClass(filters.format === format)}
-                  >
-                    {format === deckFormat
-                      ? t('search.formatOfDeck', { format: t(formatLabelKey(format)) })
-                      : t(formatLabelKey(format))}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <span id="filter-cmc-label" className="form-label">
-                {t('search.cmc')}
-              </span>
-              <div role="radiogroup" aria-labelledby="filter-cmc-label" className="filter-cmc flex flex-wrap gap-1.5">
-                {CMC_CHOICES.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="radio"
-                    aria-checked={filters.cmc === value}
-                    onClick={() => setCmc(filters.cmc === value ? '' : value)}
-                    className={choiceClass(filters.cmc === value, true)}
-                  >
-                    {value}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <ChoiceGroup
+              id="filter-rarity-label"
+              label={t('search.rarity')}
+              value={filters.rarity}
+              onChoose={(value) => setField('rarity', value)}
+              choices={rarities.map(({ value, label }) => ({ value, label, rarity: value || undefined }))}
+            />
+            <ChoiceGroup
+              id="filter-format-label"
+              label={t('search.formatFilter')}
+              value={filters.format}
+              onChoose={(value) => setField('format', filters.format === value ? '' : value)}
+              choices={formatChoices.map((format) => ({
+                value: format,
+                label:
+                  format === deckFormat
+                    ? t('search.formatOfDeck', { format: t(formatLabelKey(format)) })
+                    : t(formatLabelKey(format))
+              }))}
+            />
+            <ChoiceGroup
+              id="filter-cmc-label"
+              label={t('search.cmc')}
+              value={filters.cmc}
+              onChoose={(value) => setField('cmc', filters.cmc === value ? '' : value)}
+              choices={CMC_CHOICES.map((value) => ({ value, label: value }))}
+              className="filter-cmc"
+              choiceClassName="min-w-11 sm:min-w-9 px-2 font-display"
+            />
           </div>
         </div>
       </>
@@ -259,30 +280,20 @@ function SearchFilters({
         <div>
           {groupTitle(t('search.groupStats'))}
           <div className={wide ? 'grid grid-cols-4 gap-3' : 'grid grid-cols-2 gap-3'}>
-            <div>
-              {fieldLabel('filter-power', t('search.power'))}
-              <input
-                id="filter-power"
-                type="text"
-                inputMode="text"
-                value={filters.power}
-                onChange={(e) => setField('power', e.target.value)}
-                placeholder={t('search.statPlaceholder')}
-                className={FIELD_CLASS}
-              />
-            </div>
-            <div>
-              {fieldLabel('filter-toughness', t('search.toughness'))}
-              <input
-                id="filter-toughness"
-                type="text"
-                inputMode="text"
-                value={filters.toughness}
-                onChange={(e) => setField('toughness', e.target.value)}
-                placeholder={t('search.statPlaceholder')}
-                className={FIELD_CLASS}
-              />
-            </div>
+            <TextField
+              id="filter-power"
+              label={t('search.power')}
+              value={filters.power}
+              onChange={(value) => setField('power', value)}
+              placeholder={t('search.statPlaceholder')}
+            />
+            <TextField
+              id="filter-toughness"
+              label={t('search.toughness')}
+              value={filters.toughness}
+              onChange={(value) => setField('toughness', value)}
+              placeholder={t('search.statPlaceholder')}
+            />
           </div>
         </div>
       </>
@@ -380,9 +391,7 @@ function SearchFilters({
               <span className="font-display text-[length:calc(1.0625rem*var(--text-k))] font-semibold text-fg block">
                 {t('search.advancedFilters')}
               </span>
-              <button onClick={() => setIsExpanded(false)} className="close-button" aria-label={t('common.close')}>
-                <LuX />
-              </button>
+              <CloseButton onClick={() => setIsExpanded(false)} />
             </div>
             {renderFilterFields(true)}
           </div>
@@ -404,16 +413,7 @@ function SearchFilters({
           >
             {t('search.advancedFilters')}
           </span>
-          <button
-            onClick={() => setIsExpanded(false)}
-            // `-mr-2` is deliberately absent: it pushed the button 8px past the sheet's right
-            // edge, which is the horizontal scroll. The other three keep the 44px tap target
-            // from changing the row's layout.
-            className="close-button -my-2"
-            aria-label={t('common.close')}
-          >
-            <LuX />
-          </button>
+          <CloseButton onClick={() => setIsExpanded(false)} className="-my-2" />
         </div>
         {mobileExtras}
         {renderFilterFields(false)}

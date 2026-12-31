@@ -1,16 +1,11 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslation } from 'react-i18next';
-import { LuX } from 'react-icons/lu';
 import { Card } from '../../types/Card';
 import { useCardPrints } from '../../hooks/useCardPrints';
 import { useCardRelatedTokensForCard } from '../../hooks/useCardRelatedTokens';
-import { getCardImageUrl } from '../../utils/deckGrouping';
+import { getCardImageUrl } from '../../utils/cardImage';
 import { DeckRelatedToken } from '../../types/Deck';
 import { useDismissTransition } from '../../hooks/useDismissTransition';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
-import { useSwipeToClose } from '../../hooks/useSwipeToClose';
 import { useVisualEffects } from '../../hooks/useVisualEffects';
 import { getCardFaceImages } from '../../utils/cardFaces';
 import { CardDetailImagePanel } from './CardDetailImagePanel';
@@ -45,6 +40,7 @@ import { CardDetailEditControls } from './CardDetailEditControls';
 import { CardDetailRelatedTokens } from './CardDetailRelatedTokens';
 import { CardDetailRulings } from './CardDetailRulings';
 import { CardDetailSteps } from './CardDetailSteps';
+import { CloseButton, Dialog, GrabHandle } from '../ui/Dialog';
 
 /** Scryfall layouts whose faces are printed on one physical side (never flip). */
 const SAME_SIDE_LAYOUTS = new Set(['split', 'aftermath', 'flip', 'adventure']);
@@ -70,7 +66,6 @@ function CardDetailModal({
   onStep,
   showCollectionControls = false
 }: CardDetailModalProps) {
-  const { t } = useTranslation();
   const { motionEnabled } = useVisualEffects();
   const [card, setCard] = useState<Card>(initialCard);
   const [currentImageUrl, setCurrentImageUrl] = useState<string>(imageUrl);
@@ -255,143 +250,117 @@ function CardDetailModal({
   };
 
   const { isClosing, requestClose } = useDismissTransition(onClose);
-  const dialogRef = useFocusTrap<HTMLDivElement>(true);
-  useEscapeKey(requestClose);
   const steps = { cardId: initialCard.id, siblings, onStep };
-  const { onTouchStart, onTouchMove, onTouchEnd, panelStyle } = useSwipeToClose<HTMLDivElement>(requestClose);
 
   return createPortal(
     <>
       {/* Main modal */}
-      {/* Backdrop click is a mouse-only convenience; Escape and the close button provide the keyboard-equivalent action. */}
-      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
-      <div
-        className={`modal-overlay modal-overlay-sheet z-[var(--z-overlay)] ${isClosing ? 'motion-overlay-closing' : ''}`}
-        style={{ zIndex }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) requestClose();
-        }}
+      <Dialog
+        onClose={requestClose}
+        overlayClassName={`modal-overlay modal-overlay-sheet ${isClosing ? 'motion-overlay-closing' : ''}`}
+        overlayStyle={{ zIndex }}
+        sheet
+        className={`modal-container modal-container-large modal-sheet-panel relative flex flex-col overflow-hidden ${showPrintsSidebar && !hidePrintsSidebar ? 'card-detail-wide' : ''} ${isLying ? 'card-detail-lying' : ''} ${isClosing ? 'motion-dialog-closing' : 'animate-dialogEnter'}`}
+
+        aria-labelledby="modal-card-title"
       >
-        <div
-          ref={dialogRef}
-          className={`modal-container modal-container-large modal-sheet-panel relative flex flex-col overflow-hidden ${showPrintsSidebar && !hidePrintsSidebar ? 'card-detail-wide' : ''} ${isLying ? 'card-detail-lying' : ''} ${isClosing ? 'motion-dialog-closing' : 'animate-dialogEnter'}`}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-card-title"
-          style={panelStyle}
-          onTouchStart={onTouchStart}
-          onTouchMove={onTouchMove}
-          onTouchEnd={onTouchEnd}
-        >
-          {/* Grab handle: purely a visual affordance now — drag-to-close works
-              from anywhere on the sheet (see useSwipeToClose), not just here. */}
-          <div className="sm:hidden -mt-6 -mx-6 flex justify-center pt-2.5 pb-1" aria-hidden="true">
-            <div className="w-10 h-1.5 rounded-full bg-surface-3" />
-          </div>
-          {/* Desktop only: the phone sheet has a drag handle and closes on a tap outside. */}
-          <button
-            type="button"
-            onClick={requestClose}
-            className="close-button absolute top-3 right-3 z-10 max-sm:hidden"
-            aria-label={t('common.close')}
-          >
-            <LuX aria-hidden="true" />
-          </button>
-          {/* One scroller on phones, two lanes from md up: reading a long rules text used to
+        <GrabHandle className="-mt-6 -mx-6 pt-2.5 pb-1" />
+        {/* Desktop only: the phone sheet has a drag handle and closes on a tap outside. */}
+        <CloseButton onClick={requestClose} className="absolute top-3 right-3 z-10 max-sm:hidden" />
+        {/* One scroller on phones, two lanes from md up: reading a long rules text used to
               scroll the card art and the edition list along with it. Each side gets its own
               scroller so the image stays put while the text moves. */}
-          <div className="card-detail-body flex flex-col md:flex-row gap-6 relative flex-1 min-h-0 overflow-y-auto md:overflow-hidden custom-scrollbar pr-2 pb-2">
-            <CardDetailSteps {...steps} className="card-steps-sides" />
-            <CardDetailImagePanel
-              showPrintsSidebar={showPrintsSidebar}
-              hidePrintsSidebar={hidePrintsSidebar}
-              isPrintsLoading={isPrintsLoading}
-              prints={prints}
+        <div className="card-detail-body flex flex-col md:flex-row gap-6 relative flex-1 min-h-0 overflow-y-auto md:overflow-hidden custom-scrollbar pr-2 pb-2">
+          <CardDetailSteps {...steps} className="card-steps-sides" />
+          <CardDetailImagePanel
+            showPrintsSidebar={showPrintsSidebar}
+            hidePrintsSidebar={hidePrintsSidebar}
+            isPrintsLoading={isPrintsLoading}
+            prints={prints}
+            card={card}
+            onHoverImageUrl={setHoveredImageUrl}
+            onSelectPrint={handleSelectPrint}
+            foilRef={foilRef}
+            foilEnabled={foilEnabled}
+            onFoilMove={handleFoilMove}
+            onFoilLeave={handleFoilLeave}
+            faceImages={faceImages}
+            hoveredImageUrl={hoveredImageUrl}
+            currentFace={currentFace}
+            motionEnabled={motionEnabled}
+            visibleImageUrl={visibleImageUrl}
+            isPreloading={isPreloading}
+            isRotated={isRotated}
+            hasMultipleFaces={hasMultipleFaces}
+            showBackFace={showBackFace}
+            onToggleBackFace={() => setShowBackFace((prev) => !prev)}
+            canRotate={canRotate}
+            onToggleRotated={() => setIsRotated((prev) => !prev)}
+            showCollectionControls={showCollectionControls}
+            isToken={isToken}
+          />
+
+          {/* ── Right: card info ── */}
+          <div className="card-detail-info md:min-h-0 md:overflow-y-auto md:overscroll-contain custom-scrollbar md:pr-1">
+            <CardDetailData
               card={card}
-              onHoverImageUrl={setHoveredImageUrl}
-              onSelectPrint={handleSelectPrint}
-              foilRef={foilRef}
-              foilEnabled={foilEnabled}
-              onFoilMove={handleFoilMove}
-              onFoilLeave={handleFoilLeave}
-              faceImages={faceImages}
-              hoveredImageUrl={hoveredImageUrl}
               currentFace={currentFace}
-              motionEnabled={motionEnabled}
-              visibleImageUrl={visibleImageUrl}
-              isPreloading={isPreloading}
-              isRotated={isRotated}
-              hasMultipleFaces={hasMultipleFaces}
-              showBackFace={showBackFace}
-              onToggleBackFace={() => setShowBackFace((prev) => !prev)}
-              canRotate={canRotate}
-              onToggleRotated={() => setIsRotated((prev) => !prev)}
-              showCollectionControls={showCollectionControls}
+              hidePriceAndLegality={hidePriceAndLegality}
               isToken={isToken}
+              allFaces={isSameSideMultiFace ? card.card_faces : null}
             />
 
-            {/* ── Right: card info ── */}
-            <div className="card-detail-info md:min-h-0 md:overflow-y-auto md:overscroll-contain custom-scrollbar md:pr-1">
-              <CardDetailData
-                card={card}
-                currentFace={currentFace}
-                hidePriceAndLegality={hidePriceAndLegality}
+            {/* Related tokens section */}
+            <CardDetailRelatedTokens relatedTokens={relatedTokens} onCardClick={setSelectedToken} />
+
+            {!isToken ? <CardDetailRulings cardId={card.id} oracleId={card.oracle_id} /> : null}
+
+            {/* Phones: the card's pages close its text; the footer keeps only "Add to deck". */}
+            <CardExternalLinks card={card} className="sm:hidden pt-2" />
+
+            {/* Edit and Copy controls for Deck Cards */}
+            <div className="w-full mt-auto">
+              <CardDetailEditControls
+                isDeckCard={isDeckCard}
+                isEditMode={isEditMode}
                 isToken={isToken}
-                allFaces={isSameSideMultiFace ? card.card_faces : null}
+                hidePrintsSidebar={hidePrintsSidebar}
+                copiesCount={copiesCount}
+                hasArtChanged={hasArtChanged}
+                prints={prints}
+                printsError={printsError}
+                showPrintsSidebar={showPrintsSidebar}
+                setShowPrintsSidebar={setShowPrintsSidebar}
+                handleDecrementCopies={handleDecrementCopies}
+                handleIncrementCopies={handleIncrementCopies}
+                handleConfirmArtChange={handleConfirmArtChange}
               />
-
-              {/* Related tokens section */}
-              <CardDetailRelatedTokens relatedTokens={relatedTokens} onCardClick={setSelectedToken} />
-
-              {!isToken ? <CardDetailRulings cardId={card.id} oracleId={card.oracle_id} /> : null}
-
-              {/* Phones: the card's pages close its text; the footer keeps only "Add to deck". */}
-              <CardExternalLinks card={card} className="sm:hidden pt-2" />
-
-              {/* Edit and Copy controls for Deck Cards */}
-              <div className="w-full mt-auto">
-                <CardDetailEditControls
-                  isDeckCard={isDeckCard}
-                  isEditMode={isEditMode}
-                  isToken={isToken}
-                  hidePrintsSidebar={hidePrintsSidebar}
-                  copiesCount={copiesCount}
-                  hasArtChanged={hasArtChanged}
-                  prints={prints}
-                  printsError={printsError}
-                  showPrintsSidebar={showPrintsSidebar}
-                  setShowPrintsSidebar={setShowPrintsSidebar}
-                  handleDecrementCopies={handleDecrementCopies}
-                  handleIncrementCopies={handleIncrementCopies}
-                  handleConfirmArtChange={handleConfirmArtChange}
-                />
-              </div>
             </div>
           </div>
+        </div>
 
-          {/* Outside the scroller, so "Add to deck" stays on screen however long the card's text
+        {/* Outside the scroller, so "Add to deck" stays on screen however long the card's text
               is. As a sticky footer inside it, it only held within its own short wrapper and
               ended up below the fold on a phone. */}
-          <CardDetailActions
-            card={card}
-            isDeckCard={isDeckCard}
-            isToken={isToken}
-            steps={<CardDetailSteps {...steps} hasKeys className="card-steps-footer" />}
-            onAddCardToDeck={
-              (isToken && onAddTokenToDeck) || onAddToDeck
-                ? () => {
-                    if (isToken && onAddTokenToDeck) {
-                      onAddTokenToDeck(card);
-                    } else if (onAddToDeck) {
-                      onAddToDeck(card);
-                    }
-                    requestClose();
+        <CardDetailActions
+          card={card}
+          isDeckCard={isDeckCard}
+          isToken={isToken}
+          steps={<CardDetailSteps {...steps} hasKeys className="card-steps-footer" />}
+          onAddCardToDeck={
+            (isToken && onAddTokenToDeck) || onAddToDeck
+              ? () => {
+                  if (isToken && onAddTokenToDeck) {
+                    onAddTokenToDeck(card);
+                  } else if (onAddToDeck) {
+                    onAddToDeck(card);
                   }
-                : undefined
-            }
-          />
-        </div>
-      </div>
+                  requestClose();
+                }
+              : undefined
+          }
+        />
+      </Dialog>
 
       {/* Token details modal */}
       {selectedToken && (

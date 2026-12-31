@@ -180,10 +180,6 @@
     animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
-  .animate-pop {
-    animation: pop 0.3s var(--ease-out) both;
-  }
-
   .animate-toast-enter {
     animation: toastEnter 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
   }
@@ -330,18 +326,6 @@
   }
 }
 
-@keyframes pop {
-  0% {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
 @keyframes toastEnter {
   from {
     opacity: 0;
@@ -351,18 +335,6 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes toastLeave {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  to {
-    opacity: 0;
-    transform: scale(0.95);
   }
 }
 

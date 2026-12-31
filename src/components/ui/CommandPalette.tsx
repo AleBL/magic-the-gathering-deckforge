@@ -1,4 +1,4 @@
-import React, { Fragment, useState, useMemo, useEffect } from 'react';
+import React, { Fragment, useCallback, useState, useMemo, useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { createPortal } from 'react-dom';
@@ -22,13 +22,13 @@ import {
 } from '../icons';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
+import { plainText } from '../../utils/plainText';
 import { db } from '../../db/database';
 import { useDeckStore } from '../../store/useDeckStore';
 import { SUPPORTED_LANGUAGES } from '../../constants';
 import { AppTab } from '../../types';
 import { useMountTransition } from '../../hooks/useMountTransition';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { Dialog } from './Dialog';
 
 interface Command {
   id: string;
@@ -227,6 +227,22 @@ export default function CommandPalette({
       : [];
   }, [openDeck, setActiveTab, t]);
 
+  const deckCommand = useCallback(
+    (deck: NonNullable<typeof deckNames>[number], idPrefix: string, group: string): Command => ({
+      id: `${idPrefix}-${deck.id}`,
+      group,
+      label: deck.name,
+      icon: deck.cover,
+      note: t('commandPalette.deckMeta', { count: deck.count }),
+      keywords: deck.name,
+      run: () => {
+        setActiveTab('deck');
+        setPendingOpenDeckId(deck.id);
+      }
+    }),
+    [setActiveTab, setPendingOpenDeckId, t]
+  );
+
   // With nothing typed, the latest decks lead: reopening one is the commonest reason to come here.
   const recentDecks = useMemo<Command[]>(
     () =>
@@ -234,45 +250,23 @@ export default function CommandPalette({
         .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
         .filter((deck) => deck.id !== openDeck?.id)
         .slice(0, 3)
-        .map((deck) => ({
-          id: `recent-${deck.id}`,
-          group: t('commandPalette.groupRecent'),
-          label: deck.name,
-          icon: deck.cover,
-          note: t('commandPalette.deckMeta', { count: deck.count }),
-          keywords: deck.name,
-          run: () => {
-            setActiveTab('deck');
-            setPendingOpenDeckId(deck.id);
-          }
-        })),
-    [deckNames, openDeck, setActiveTab, setPendingOpenDeckId, t]
+        .map((deck) => deckCommand(deck, 'recent', t('commandPalette.groupRecent'))),
+    [deckNames, openDeck, deckCommand, t]
   );
 
   // Beyond its commands the palette finds a saved deck by name and hands anything typed to card
   // search, so it is one place to go for all three instead of only for commands.
   const filtered = useMemo(() => {
     const raw = query.trim();
-    const q = raw.toLowerCase();
+    const q = plainText(raw);
     if (!q) return [...deckCommands, ...recentDecks, ...commands];
     const matchingCommands = [...deckCommands, ...commands].filter((c) =>
-      `${c.label} ${c.keywords}`.toLowerCase().includes(q)
+      plainText(`${c.label} ${c.keywords}`).includes(q)
     );
     const matchingDecks: Command[] = (deckNames ?? [])
-      .filter((deck) => deck.name.toLowerCase().includes(q))
+      .filter((deck) => plainText(deck.name).includes(q))
       .slice(0, 6)
-      .map((deck) => ({
-        id: `deck-${deck.id}`,
-        group: t('commandPalette.groupDecks'),
-        label: deck.name,
-        icon: deck.cover,
-        note: t('commandPalette.deckMeta', { count: deck.count }),
-        keywords: deck.name,
-        run: () => {
-          setActiveTab('deck');
-          setPendingOpenDeckId(deck.id);
-        }
-      }));
+      .map((deck) => deckCommand(deck, 'deck', t('commandPalette.groupDecks')));
     const searchCards: Command = {
       id: 'search-cards-for',
       group: t('commandPalette.groupSearch'),
@@ -285,17 +279,7 @@ export default function CommandPalette({
       }
     };
     return [...matchingCommands, ...matchingDecks, searchCards];
-  }, [
-    commands,
-    deckCommands,
-    recentDecks,
-    deckNames,
-    query,
-    setActiveTab,
-    setPendingOpenDeckId,
-    setPendingSearchQuery,
-    t
-  ]);
+  }, [commands, deckCommands, recentDecks, deckNames, query, setActiveTab, deckCommand, setPendingSearchQuery, t]);
 
   useEffect(() => {
     if (isOpen) {
@@ -309,8 +293,6 @@ export default function CommandPalette({
   }, [query]);
 
   const { shouldRender, isClosing } = useMountTransition(isOpen);
-  const dialogRef = useFocusTrap<HTMLDivElement>(shouldRender);
-  useEscapeKey(onClose, shouldRender);
 
   if (!shouldRender) return null;
 
@@ -329,69 +311,57 @@ export default function CommandPalette({
   };
 
   return createPortal(
-    // Backdrop click is a mouse-only convenience; Escape provides the keyboard-equivalent action.
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-    <div
-      className={`fixed inset-0 z-[var(--z-toast)] flex items-start justify-center pt-[15vh] px-4 bg-gray-950/60 ${isClosing ? 'motion-overlay-closing' : 'animate-fadeIn'}`}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <Dialog
+      onClose={onClose}
+      overlayClassName={`fixed inset-0 z-[var(--z-toast)] flex items-start justify-center pt-[15vh] px-4 bg-gray-950/60 ${isClosing ? 'motion-overlay-closing' : 'animate-fadeIn'}`}
+      aria-label={t('commandPalette.title')}
+      className={`w-full max-w-lg bg-surface-1 border border-gilt-line rounded-2xl shadow-2xl overflow-hidden ${isClosing ? 'motion-dialog-closing' : 'animate-dropdownEnter'}`}
+      onKeyDown={handleKeyDown}
     >
-      {/* Arrow-key navigation over the command list within this already keyboard-accessible dialog. */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('commandPalette.title')}
-        className={`w-full max-w-lg bg-surface-1 border border-gilt-line rounded-2xl shadow-2xl overflow-hidden ${isClosing ? 'motion-dialog-closing' : 'animate-dropdownEnter'}`}
-        onKeyDown={handleKeyDown}
-      >
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
-          <SearchIcon className="text-fg-muted shrink-0 text-sm" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('commandPalette.placeholder')}
-            className="flex-1 bg-transparent text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
-          />
-          <kbd className="text-xs font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
-            ESC
-          </kbd>
-        </div>
-
-        <div className="max-h-[50vh] overflow-y-auto p-2">
-          {filtered.length === 0 ? (
-            <p className="text-sm text-fg-muted text-center py-8">{t('commandPalette.noResults')}</p>
-          ) : (
-            filtered.map((command, index) => (
-              <Fragment key={command.id}>
-                {command.group !== filtered[index - 1]?.group ? <p className="palette-group">{command.group}</p> : null}
-                <button
-                  type="button"
-                  onMouseEnter={() => setSelectedIndex(index)}
-                  onClick={() => run(command.run)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
-                    // The keyboard's cursor: a slip of parchment raised on a gilt thread.
-                    index === selectedIndex ? 'palette-cursor text-fg' : 'text-fg-secondary hover:bg-surface-2 '
-                  }`}
-                >
-                  <span className="text-sm shrink-0 opacity-80">{command.icon}</span>
-                  <span className="flex-1 text-sm font-medium">{command.label}</span>
-                  {command.note ? <span className="text-sm text-fg-muted">{command.note}</span> : null}
-                  {command.hint && (
-                    <kbd className="text-xs font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
-                      {command.hint}
-                    </kbd>
-                  )}
-                </button>
-              </Fragment>
-            ))
-          )}
-        </div>
+      <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
+        <SearchIcon className="text-fg-muted shrink-0 text-sm" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('commandPalette.placeholder')}
+          className="flex-1 bg-transparent text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
+        />
+        <kbd className="text-xs font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
+          ESC
+        </kbd>
       </div>
-    </div>,
+
+      <div className="max-h-[50vh] overflow-y-auto p-2">
+        {filtered.length === 0 ? (
+          <p className="text-sm text-fg-muted text-center py-8">{t('commandPalette.noResults')}</p>
+        ) : (
+          filtered.map((command, index) => (
+            <Fragment key={command.id}>
+              {command.group !== filtered[index - 1]?.group ? <p className="palette-group">{command.group}</p> : null}
+              <button
+                type="button"
+                onMouseEnter={() => setSelectedIndex(index)}
+                onClick={() => run(command.run)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
+                  // The keyboard's cursor: a slip of parchment raised on a gilt thread.
+                  index === selectedIndex ? 'palette-cursor text-fg' : 'text-fg-secondary hover:bg-surface-2 '
+                }`}
+              >
+                <span className="text-sm shrink-0 opacity-80">{command.icon}</span>
+                <span className="flex-1 text-sm font-medium">{command.label}</span>
+                {command.note ? <span className="text-sm text-fg-muted">{command.note}</span> : null}
+                {command.hint && (
+                  <kbd className="text-xs font-mono font-semibold text-fg-muted bg-surface-2 border border-line rounded px-1.5 py-0.5">
+                    {command.hint}
+                  </kbd>
+                )}
+              </button>
+            </Fragment>
+          ))
+        )}
+      </div>
+    </Dialog>,
     document.body
   );
 }

@@ -1,42 +1,27 @@
 import { useTranslation } from 'react-i18next';
 import { LuCheck } from 'react-icons/lu';
-import { ProfileMenuBackHeader } from './ProfileMenuBackHeader';
-import { PROFILE_MENU_LANGUAGES, ProfileMenuLanguageOption } from './profileMenuLanguages';
+import { currentMenuLanguage, PROFILE_MENU_LANGUAGES } from './profileMenuLanguages';
 
-interface ProfileMenuLanguageSectionProps {
-  readonly currentLang: ProfileMenuLanguageOption;
-  readonly onSelectLanguage: (key: string) => void;
-  readonly onBack: () => void;
-  readonly onClose: () => void;
-}
+/** `onDone` runs once a language is picked. */
+export function ProfileMenuLanguageSection({ onDone }: { onDone: () => void }) {
+  const { i18n } = useTranslation();
+  const current = currentMenuLanguage(i18n.language);
 
-export function ProfileMenuLanguageSection({
-  currentLang,
-  onSelectLanguage,
-  onBack,
-  onClose
-}: ProfileMenuLanguageSectionProps) {
-  const { t } = useTranslation();
-
-  return (
-    <>
-      <ProfileMenuBackHeader title={t('common.language')} onBack={onBack} onClose={onClose} />
-      <div className="profile-menu-divider" />
-      {PROFILE_MENU_LANGUAGES.map((lang) => (
-        <button
-          key={lang.key}
-          type="button"
-          onClick={() => onSelectLanguage(lang.key)}
-          className="profile-menu-item"
-          role="menuitem"
-        >
-          <div className="flex items-center gap-2.5">
-            <img src={lang.iconPath} alt={lang.label} className="w-5 h-5 rounded-full object-cover shadow-sm" />
-            <span className="font-medium text-fg">{lang.label}</span>
-          </div>
-          {currentLang.key === lang.key ? <LuCheck className="text-accent text-xs" /> : null}
-        </button>
-      ))}
-    </>
-  );
+  return PROFILE_MENU_LANGUAGES.map((lang) => (
+    <button
+      key={lang.key}
+      type="button"
+      onClick={() => {
+        i18n.changeLanguage(lang.key);
+        onDone();
+      }}
+      className="profile-menu-item"
+    >
+      <div className="flex items-center gap-2.5">
+        <img src={lang.iconPath} alt="" className="w-5 h-5 rounded-full object-cover shadow-sm" />
+        <span className="font-medium text-fg">{lang.label}</span>
+      </div>
+      {current === lang ? <LuCheck className="text-accent text-xs" /> : null}
+    </button>
+  ));
 }

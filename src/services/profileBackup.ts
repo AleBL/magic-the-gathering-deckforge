@@ -46,6 +46,7 @@ const DEVICE_KEYS: StorageKey[] = [
   STORAGE_KEYS.lastBackup,
   STORAGE_KEYS.backupSnooze,
   STORAGE_KEYS.cardsRefreshed,
+  STORAGE_KEYS.updateAnnounced,
   STORAGE_KEYS.draftDeck
 ];
 const PROFILE_KEYS = Object.values(STORAGE_KEYS).filter((key) => !DEVICE_KEYS.includes(key));

@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { CrownIcon } from '../icons';
 import { usePlaytestContext } from './PlaytestContext';
-import { PlaytestDragData } from '../../types/Playtest';
+import { usePlaytestDrop } from './usePlaytestDrop';
 import { PLAYTEST_PILE_SIZE_CLASSES } from '../../constants';
+import { getCardImageUrl } from '../../utils/cardImage';
 import { playtestCardName } from '../../utils/playtestBoard';
 import { travelName } from '../../utils/travel';
 
@@ -10,7 +11,11 @@ import { travelName } from '../../utils/travel';
 export function PlaytestCommandZone() {
   const { t } = useTranslation();
   const table = usePlaytestContext();
-  const { command, battlefield, handlePlayCard, handleReturnToCommand, getCardImageUrl, isMulliganPhase } = table;
+  const { command, battlefield, handlePlayCard, handleReturnToCommand, isMulliganPhase } = table;
+  const { dropProps } = usePlaytestDrop('command', ({ id }) => {
+    const dropped = battlefield.find((item) => item.playtestId === id);
+    if ((dropped?.baseCard ?? dropped?.card)?.isCommander) handleReturnToCommand(id);
+  });
   // Wherever the commander went, its place stays on the table to come back to.
   const isCommanderGame = [command, battlefield, table.graveyard, table.exile, table.hand, table.library].some((zone) =>
     zone.some((item) => (item.baseCard ?? item.card).isCommander)
@@ -18,22 +23,7 @@ export function PlaytestCommandZone() {
   if (!isCommanderGame) return null;
 
   return (
-    <div
-      className="playtest-command"
-      role="group"
-      aria-label={t('playtest.command')}
-      onDragOver={(event) => event.preventDefault()}
-      onDrop={(event) => {
-        event.preventDefault();
-        try {
-          const data = JSON.parse(event.dataTransfer.getData('text/plain')) as PlaytestDragData;
-          const dropped = battlefield.find((item) => item.playtestId === data.id);
-          if ((dropped?.baseCard ?? dropped?.card)?.isCommander) handleReturnToCommand(data.id);
-        } catch {
-          // Not a card of this table.
-        }
-      }}
-    >
+    <div className="playtest-command" role="group" aria-label={t('playtest.command')} {...dropProps}>
       {command.length === 0 ? (
         <div className={`playtest-pile playtest-command-empty ${PLAYTEST_PILE_SIZE_CLASSES}`}>
           <CrownIcon aria-hidden="true" />

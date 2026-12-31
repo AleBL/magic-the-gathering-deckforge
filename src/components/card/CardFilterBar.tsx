@@ -1,10 +1,12 @@
-import { Dispatch, KeyboardEvent, SetStateAction, useEffect, useId, useRef, useState } from 'react';
+import { Dispatch, SetStateAction, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck, LuChevronDown } from 'react-icons/lu';
 import { SearchFilters as SearchFiltersType } from '../../types';
 import { useSearchFilters } from '../../hooks/useSearchFilters';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useClickOutside } from '../../hooks/useClickOutside';
 import { getSymbolUrl } from '../../utils/symbolHelper';
+import { moveMenuFocus } from '../../utils/menuFocus';
 import { TypeEmblem } from '../icons';
 
 interface CardFilterBarProps {
@@ -43,25 +45,11 @@ function TypeFilterMenu({ types, selected, onToggle }: TypeFilterMenuProps) {
     triggerRef.current?.focus();
   };
   useEscapeKey(close, open);
+  useClickOutside(() => setOpen(false), open, rootRef);
 
   useEffect(() => {
-    if (!open) return undefined;
-    listRef.current?.querySelector<HTMLButtonElement>('[role="menuitemcheckbox"]')?.focus();
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+    if (open) listRef.current?.querySelector<HTMLButtonElement>('[role="menuitemcheckbox"]')?.focus();
   }, [open]);
-
-  const moveFocus = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
-    const items = Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemcheckbox"]') ?? []);
-    const current = items.indexOf(document.activeElement as HTMLButtonElement);
-    const step = event.key === 'ArrowDown' ? 1 : -1;
-    items[(current + step + items.length) % items.length]?.focus();
-  };
 
   const first = types.find((type) => selected.includes(type.code));
   const label =
@@ -99,7 +87,7 @@ function TypeFilterMenu({ types, selected, onToggle }: TypeFilterMenuProps) {
           role="menu"
           aria-label={t('search.typeMenu')}
           tabIndex={-1}
-          onKeyDown={moveFocus}
+          onKeyDown={moveMenuFocus}
           className="animate-dropdownEnter absolute left-0 z-[var(--z-dropdown)] mt-1.5 grid w-max grid-cols-[repeat(2,minmax(9rem,auto))] gap-1 rounded-xl border border-line bg-surface-1 p-1.5 shadow-lg"
         >
           {types.map((type) => {
@@ -130,7 +118,7 @@ function TypeFilterMenu({ types, selected, onToggle }: TypeFilterMenuProps) {
 }
 
 export default function CardFilterBar({ filters, setFilters, mobileLayout = false }: CardFilterBarProps) {
-  const { colors, types, toggleColor, toggleType } = useSearchFilters(filters, setFilters);
+  const { colors, types, toggleColor, toggleType } = useSearchFilters(setFilters);
 
   // Mana symbols are the only coloured iconography in the app, and every pip shows its colour,
   // so each reads at a glance. Selection is the sea-green ring (desktop) or tint (sheet), which
@@ -143,7 +131,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
     return (
       <div className="flex flex-col gap-3 py-2 w-full">
         <div className="filter-colors grid grid-cols-3 gap-1.5">
-          {colors.map((color: { code: string; name: string }) => {
+          {colors.map((color) => {
             const isActive = filters.colors.includes(color.code);
             return (
               <button
@@ -166,7 +154,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
         </div>
 
         <div className="flex flex-wrap gap-1.5">
-          {types.map((type: { code: string; name: string }) => {
+          {types.map((type) => {
             const isActive = filters.types.includes(type.code);
             return (
               <button
@@ -196,7 +184,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 @5xl:flex-nowrap @5xl:items-start py-1 sm:py-1.5 w-full">
       {/* Colors */}
       <div className="flex flex-wrap items-center gap-2 shrink-0">
-        {colors.map((color: { code: string; name: string }) => {
+        {colors.map((color) => {
           const isActive = filters.colors.includes(color.code);
           return (
             <button
@@ -225,7 +213,7 @@ export default function CardFilterBar({ filters, setFilters, mobileLayout = fals
           pane, a tablet, a small laptop) one "Type" menu, since eight chips wrapped into two to
           five rows ahead of the first result. */}
       <div className="hidden @5xl:flex flex-wrap items-center gap-2 @5xl:flex-1">
-        {types.map((type: { code: string; name: string }) => {
+        {types.map((type) => {
           const isActive = filters.types.includes(type.code);
           return (
             <button

@@ -15,10 +15,12 @@ export const STORAGE_KEYS = {
   tableGame: 'deckforge_table_game',
   textSize: 'deckforge_text_size',
   deskColor: 'deckforge_desk_color',
-  /** About this device, so a backup file never carries these three. */
+  /** About this device, so a backup file never carries these four. */
   cardsRefreshed: 'deckforge_cards_refreshed',
   lastBackup: 'deckforge_last_backup',
-  backupSnooze: 'deckforge_backup_snooze'
+  backupSnooze: 'deckforge_backup_snooze',
+  /** The last newer version the desktop app told about. */
+  updateAnnounced: 'deckforge_update_announced'
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

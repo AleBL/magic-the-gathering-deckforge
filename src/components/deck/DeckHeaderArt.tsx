@@ -12,7 +12,7 @@ import {
   headerCards,
   resolveDeckCoverCard
 } from '../../utils/deckCover';
-import { getCardImageUrl } from '../../utils/deckGrouping';
+import { getCardImageUrl } from '../../utils/cardImage';
 import CardDetailModal from '../card/CardDetailModal';
 import { CoverAir } from './CoverAir';
 

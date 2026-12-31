@@ -2,8 +2,8 @@ import { useCallback, useMemo, useRef, useState, ChangeEvent } from 'react';
 import { useDeckUses } from '../../hooks/useDeckUses';
 import CollectionQuickAdd from './CollectionQuickAdd';
 import { useTranslation } from 'react-i18next';
-import { LuChevronUp, LuEllipsis, LuPlus, LuX } from 'react-icons/lu';
-import { Engraving, ExportIcon, ImportIcon, RibbonIcon, SearchIcon, ShelfIcon, TrashIcon, WaitingIcon } from '../icons';
+import { LuChevronUp, LuEllipsis, LuPlus } from 'react-icons/lu';
+import { Engraving, ExportIcon, ImportIcon, RibbonIcon, SearchIcon, ShelfIcon, TrashIcon } from '../icons';
 import { SearchFilters } from '../../types';
 import { EMPTY_SEARCH_FILTERS } from '../../constants';
 import { useCardSizePreference } from '../../hooks/useCardSizePreference';
@@ -11,7 +11,9 @@ import { useCollection, CollectionView } from '../../hooks/useCollection';
 import { useCollectionImportExport } from '../../hooks/useCollectionImportExport';
 import { useCollectionSettings } from '../../store/useCollectionSettings';
 import { localizedCardName } from '../../utils/cardFaces';
+import { getCardImageUrl } from '../../utils/cardImage';
 import { matchesFilters } from '../../utils/collectionFilter';
+import { plainText } from '../../utils/plainText';
 import { clearCollection } from '../../services/collectionService';
 import { MenuButton } from '../ui/MenuButton';
 import CardFilterBar from '../card/CardFilterBar';
@@ -21,15 +23,13 @@ import CardDetailModal from '../card/CardDetailModal';
 import { CollectionListView } from './CollectionListView';
 import { CollectionChecklistView } from './CollectionChecklistView';
 import { CollectionBySetView } from './CollectionBySetView';
-import { CollectionBinderView } from './CollectionBinderView';
+import { CollectionBinderView, type BinderLayout } from './CollectionBinderView';
 import { CollectionViewOptions, type CollectionViewMode } from './CollectionViewOptions';
-import type { BinderLayout } from './CollectionBinderView';
 import { STORAGE_KEYS } from '../../constants/storage';
-/** The collection has one mode the deck tab does not: a tick-list for stocktaking. */
 import type { Card } from '../../types/Card';
 import VirtualizedCardGrid from '../card/VirtualizedCardGrid';
 import EmptyState from '../ui/EmptyState';
-import CardSkeleton from '../card/CardSkeleton';
+import { CardSkeletonGrid } from '../card/CardSkeleton';
 import CustomDialog from '../ui/CustomDialog';
 import BottomSheet from '../ui/BottomSheet';
 import useDialog from '../../hooks/useDialog';
@@ -38,6 +38,8 @@ import { CollectionSummaryBar, CurrencyChoice } from './CollectionSummaryBar';
 import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { usePendingAction } from '../../hooks/usePendingAction';
 import { CollectionHighlights } from './CollectionHighlights';
+import { CollectionImportProgress } from './CollectionImportProgress';
+import { CloseButton } from '../ui/Dialog';
 
 /** Not over the binder, whose leaves are sized to fit the window whole. */
 const showsHighlights = (view: CollectionView, viewMode: CollectionViewMode, worth: number) =>
@@ -91,7 +93,7 @@ function CollectionManager() {
   // the selection for them.
   const [detailCard, setDetailCard] = useState<Card | null>(null);
 
-  const { entries, visibleEntries, summary, isLoading } = useCollection(view, filters);
+  const { entries, visibleEntries, summary, isLoading } = useCollection(view);
   // Nothing owned yet: totals, filters and views of nothing only stood before the way to start.
   const isFirstVisit = view === 'owned' && !isLoading && summary.uniquePrintings === 0;
   const currency = useCollectionSettings((state) => state.currency);
@@ -117,8 +119,8 @@ function CollectionManager() {
       // hand, so the same predicates are applied locally and the tab keeps working offline.
       if (!matchesFilters(card, filters)) return false;
       // Printed name too, so a localised collection is searched by what is on the card.
-      const term = nameQuery.trim().toLowerCase();
-      return [card.name, localizedCardName(card)].some((name) => name.toLowerCase().includes(term));
+      const term = plainText(nameQuery);
+      return !term || [card.name, localizedCardName(card)].some((name) => plainText(name).includes(term));
     },
     [filters, nameQuery]
   );
@@ -311,14 +313,7 @@ function CollectionManager() {
               <h2 id="collection-quick-add-title" className="rule-heading font-display flex-1">
                 {t('collection.addCards')}
               </h2>
-              <button
-                type="button"
-                onClick={() => setIsQuickAddOpen(false)}
-                className="close-button -my-2"
-                aria-label={t('common.close')}
-              >
-                <LuX />
-              </button>
+              <CloseButton onClick={() => setIsQuickAddOpen(false)} className="-my-2" />
             </div>
             <CollectionQuickAdd />
           </BottomSheet>
@@ -333,38 +328,7 @@ function CollectionManager() {
             aria-hidden="true"
           />
 
-          {/* A real collection file is thousands of rows and the requests are deliberately
-              paced, so the import takes tens of seconds. Without this the app looked frozen:
-              one disabled button and no sign that anything was happening. */}
-          {isImporting && (
-            <div className="modal-overlay" role="status" aria-live="polite">
-              <div className="bg-surface-1 border border-line rounded-2xl shadow-2xl w-full max-w-sm p-6 flex flex-col items-center gap-3 text-center">
-                <WaitingIcon className="text-3xl text-accent" />
-                <h3 className="text-sm font-semibold text-fg">{t('collection.importingTitle')}</h3>
-                {importProgress && importProgress.total > 0 ? (
-                  <>
-                    <p className="text-xs font-semibold text-fg-secondary tabular-nums">
-                      {t('collection.importingProgress', {
-                        done: importProgress.done,
-                        total: importProgress.total
-                      })}
-                    </p>
-                    <div className="w-full h-2 rounded-full bg-surface-3 overflow-hidden">
-                      <div
-                        className="h-full bg-accent transition-[width] duration-300"
-                        style={{
-                          width: `${Math.round((importProgress.done / importProgress.total) * 100)}%`
-                        }}
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <p className="text-xs font-semibold text-fg-secondary">{t('collection.importing')}</p>
-                )}
-                <p className="text-xs text-fg-muted leading-snug">{t('collection.importingHint')}</p>
-              </div>
-            </div>
-          )}
+          {isImporting && <CollectionImportProgress progress={importProgress} />}
 
           {hasHighlights ? (
             <CollectionHighlights entries={entries} currency={currency} onSelectCard={setDetailCard} totals={totals} />
@@ -400,69 +364,63 @@ function CollectionManager() {
                   className="w-full pl-11 pr-4 py-2.5 bg-surface-1 border border-line-strong rounded-lg text-base text-fg placeholder:text-fg-muted focus:outline-none focus:border-fg-muted focus-visible:outline-2 focus-visible:outline-focus transition-colors duration-150"
                 />
               </label>
-              <div className="contents">
-                <SearchFiltersPanel
-                  filters={filters}
-                  setFilters={setFilters}
-                  hideOracleTag
-                  extraFilters={
-                    <div className="max-sm:hidden">
-                      <h3 className="rule-heading font-display mb-3">{t('collection.colorsTypes')}</h3>
-                      <CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />
-                    </div>
-                  }
-                  mobileExtras={
-                    <div className="space-y-3">
-                      <CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />
-                      {viewMode === 'grid' ? (
-                        <div className="pt-2 border-t border-line">
-                          <span className="form-label">{t('search.cardSize')}</span>
-                          <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
-                        </div>
-                      ) : null}
-                    </div>
-                  }
-                />
-                <label className="sm:order-3 flex items-center justify-between sm:justify-start gap-2 text-sm font-medium text-fg-secondary">
-                  {t('collection.set')}
-                  <select
-                    data-pick="edition"
-                    value={setFilter}
-                    onChange={(e) => setSetFilter(e.target.value)}
-                    className="flex-1 sm:flex-none max-w-[60%] sm:max-w-[190px]"
-                  >
-                    <option value="">{t('search.all')}</option>
-                    {availableSets.map((set) => (
-                      <option key={set.code} value={set.code}>
-                        {set.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {/* Card size only means anything where cards are drawn at a chosen size. */}
-                {viewMode === 'grid' ? (
-                  <div className="hidden sm:order-4 sm:block">
-                    <CardSizeSelector hasLabel selectedSize={cardSize} onSizeChange={setCardSize} />
+              <SearchFiltersPanel
+                filters={filters}
+                setFilters={setFilters}
+                hideOracleTag
+                extraFilters={
+                  <div className="max-sm:hidden">
+                    <h3 className="rule-heading font-display mb-3">{t('collection.colorsTypes')}</h3>
+                    <CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />
                   </div>
-                ) : null}
-                <div className="sm:order-5 sm:ml-auto">
-                  {hasHighlights ? (
-                    <CurrencyChoice currency={currency} onChange={setCurrency} className="lg:hidden" />
-                  ) : (
-                    totals
-                  )}
+                }
+                mobileExtras={
+                  <div className="space-y-3">
+                    <CardFilterBar filters={filters} setFilters={setFilters} mobileLayout />
+                    {viewMode === 'grid' ? (
+                      <div className="pt-2 border-t border-line">
+                        <span className="form-label">{t('search.cardSize')}</span>
+                        <CardSizeSelector selectedSize={cardSize} onSizeChange={setCardSize} />
+                      </div>
+                    ) : null}
+                  </div>
+                }
+              />
+              <label className="sm:order-3 flex items-center justify-between sm:justify-start gap-2 text-sm font-medium text-fg-secondary">
+                {t('collection.set')}
+                <select
+                  data-pick="edition"
+                  value={setFilter}
+                  onChange={(e) => setSetFilter(e.target.value)}
+                  className="flex-1 sm:flex-none max-w-[60%] sm:max-w-[190px]"
+                >
+                  <option value="">{t('search.all')}</option>
+                  {availableSets.map((set) => (
+                    <option key={set.code} value={set.code}>
+                      {set.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {/* Card size only means anything where cards are drawn at a chosen size. */}
+              {viewMode === 'grid' ? (
+                <div className="hidden sm:order-4 sm:block">
+                  <CardSizeSelector hasLabel selectedSize={cardSize} onSizeChange={setCardSize} />
                 </div>
+              ) : null}
+              <div className="sm:order-5 sm:ml-auto">
+                {hasHighlights ? (
+                  <CurrencyChoice currency={currency} onChange={setCurrency} className="lg:hidden" />
+                ) : (
+                  totals
+                )}
               </div>
             </div>
           </div>
 
           {/* Skeletons while IndexedDB answers, or a full collection reads as empty. */}
           {isLoading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-4">
-              {Array.from({ length: 14 }).map((_, index) => (
-                <CardSkeleton key={index} />
-              ))}
-            </div>
+            <CardSkeletonGrid count={14} />
           ) : cards.length > 0 || (viewMode === 'checklist' && setFilter) ? (
             <>
               {viewMode === 'grid' ? (
@@ -524,7 +482,7 @@ function CollectionManager() {
       {detailCard ? (
         <CardDetailModal
           card={detailCard}
-          imageUrl={detailCard.image_uris?.normal ?? detailCard.card_faces?.[0]?.image_uris?.normal ?? ''}
+          imageUrl={getCardImageUrl(detailCard)}
           onClose={() => setDetailCard(null)}
           siblings={cards}
           onStep={setDetailCard}
@@ -532,18 +490,7 @@ function CollectionManager() {
         />
       ) : null}
 
-      {dialogState.isOpen ? (
-        <CustomDialog
-          isOpen={dialogState.isOpen}
-          type={dialogState.type}
-          title={dialogState.title}
-          message={dialogState.message}
-          onConfirm={dialogState.onConfirm}
-          onCancel={closeDialog}
-          variant={dialogState.variant}
-          confirmLabel={dialogState.confirmLabel}
-        />
-      ) : null}
+      <CustomDialog {...dialogState} onCancel={closeDialog} />
     </div>
   );
 }

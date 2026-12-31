@@ -60,8 +60,9 @@ test.beforeAll(async () => {
       `--user-data-dir=${profile}`,
       // Chromium refuses to start its sandbox as uid 0. Containers and WSL images that run
       // as root would otherwise fail at launch; this concerns the OS sandbox of the test
-      // run, not `webPreferences.sandbox`, which stays on.
-      ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])
+      // run, not `webPreferences.sandbox`, which stays on. GitHub's Ubuntu runners block the
+      // user namespaces it needs, so CI goes without it too.
+      ...(process.getuid?.() === 0 || process.env.CI ? ['--no-sandbox'] : [])
     ],
     cwd: projectRoot
   };
@@ -135,4 +136,46 @@ test('opening the app again leaves one window, on the same profile', async () =>
 
   expect(code).toBe(0);
   expect(app.windows()).toHaveLength(1);
+});
+
+test('a newer version is announced once, and stays in the menu', async () => {
+  await app
+    .context()
+    .route('https://api.github.com/**', (route) =>
+      route.fulfill({ contentType: 'application/json', body: JSON.stringify({ tag_name: 'v99.0.0' }) })
+    );
+  // Pinned to English, and as if the first boot above had found nothing.
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('deckforge_language', 'en');
+  });
+  await app.evaluate(({ shell }) => {
+    shell.openExternal = async (url) => {
+      (globalThis as { opened?: string }).opened = url;
+    };
+  });
+
+  await page.reload();
+  await expect(page.getByText('Version 99.0.0 is out')).toBeVisible();
+  await page.getByRole('button', { name: 'Download', exact: true }).click();
+  await expect
+    .poll(() => app.evaluate(() => (globalThis as { opened?: string }).opened))
+    .toMatch(/^https:\/\/github\.com\/.+\/releases\/latest$/);
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Profile & settings' }).click();
+  await expect(page.getByRole('link', { name: 'Download version 99.0.0' })).toBeVisible();
+  await expect(page.getByText('Version 99.0.0 is out')).toBeHidden();
+  expect(cspViolations).toEqual([]);
+});
+
+test('the window opens again at the size it was left', async () => {
+  const size = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize());
+  expect(await size()).not.toEqual([1000, 700]);
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1000, 700));
+  await app.close();
+
+  app = await electron.launch(launch);
+  await app.firstWindow();
+  await expect.poll(size).toEqual([1000, 700]);
 });

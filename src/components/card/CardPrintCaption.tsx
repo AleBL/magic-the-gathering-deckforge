@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
 import { EnglishPrices, needsEnglishPrice } from '../../services/printingPrices';
@@ -18,7 +19,11 @@ interface CardPrintCaptionProps {
  * on the left, the price in gilt on the right, in the collection's currency. Building to a budget
  * or choosing between printings no longer means opening each card.
  */
-export function CardPrintCaption({ card, englishPrices, showLanguage = false }: CardPrintCaptionProps) {
+export const CardPrintCaption = memo(function CardPrintCaption({
+  card,
+  englishPrices,
+  showLanguage = false
+}: CardPrintCaptionProps) {
   const { t } = useTranslation();
   const currency = useCollectionSettings((state) => state.currency);
 
@@ -63,4 +68,4 @@ export function CardPrintCaption({ card, englishPrices, showLanguage = false }: 
       </p>
     </>
   );
-}
+});

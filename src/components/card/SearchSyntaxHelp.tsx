@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HelpIcon } from '../icons';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useClickOutside } from '../../hooks/useClickOutside';
 
 /** The Scryfall terms people use most, each with what it finds; a click puts it in the box. */
 const EXAMPLES = [
@@ -29,15 +30,7 @@ export function SearchSyntaxHelp({ onPick }: SearchSyntaxHelpProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
   useEscapeKey(() => setIsOpen(false), isOpen);
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [isOpen]);
+  useClickOutside(() => setIsOpen(false), isOpen, rootRef);
 
   return (
     <div ref={rootRef} className="search-syntax">

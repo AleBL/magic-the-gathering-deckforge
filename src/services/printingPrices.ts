@@ -1,16 +1,14 @@
 import { SCRYFALL_API } from '../constants/urls';
 import { Card } from '../types/Card';
+import { chunksOf } from '../utils/chunksOf';
 import { logger } from '../utils/logger';
-import { createPacer, pacedFetch, PacingOptions } from './scryfallPacing';
+import { COLLECTION_BATCH_SIZE, collectionRequest, createPacer, pacedFetch, PacingOptions } from './scryfallPacing';
 
 /** What the English printing of the same set and collector number costs. */
 export interface EnglishPrices {
   usd: string | null;
   eur: string | null;
 }
-
-/** `/cards/collection` takes at most this many identifiers per request. */
-const BATCH_SIZE = 75;
 
 /** Printings already asked about this session; `null` when Scryfall has no English printing. */
 const cache = new Map<string, EnglishPrices | null>();
@@ -47,16 +45,10 @@ export async function loadEnglishPrices(cards: Card[], pacing?: PacingOptions): 
     if (!cache.has(key)) wanted.set(key, { set: card.set, collector_number: card.collector_number });
   }
 
-  const identifiers = [...wanted.values()];
   const pacer = createPacer(pacing);
-  for (let start = 0; start < identifiers.length; start += BATCH_SIZE) {
-    const batch = identifiers.slice(start, start + BATCH_SIZE);
+  for (const batch of chunksOf([...wanted.values()], COLLECTION_BATCH_SIZE)) {
     try {
-      const response = await pacedFetch(pacer, SCRYFALL_API.cardsCollection, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifiers: batch })
-      });
+      const response = await pacedFetch(pacer, SCRYFALL_API.cardsCollection, collectionRequest(batch));
       if (!response.ok) return;
       const json = (await response.json()) as CollectionResponse;
       for (const printing of json.data ?? []) {

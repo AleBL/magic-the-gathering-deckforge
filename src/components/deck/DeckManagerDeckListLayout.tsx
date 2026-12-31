@@ -1,33 +1,16 @@
 import { ReactNode } from 'react';
 import { Deck } from '../../types/Deck';
+import type { DeckListProps } from './DeckList';
 import SavedDecksPanel from './SavedDecksPanel';
 import { useTranslation } from 'react-i18next';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { dispatchPendingAction } from '../../hooks/usePendingAction';
 
-interface DeckManagerDeckListLayoutProps {
-  readonly showDeckList: boolean;
-  readonly displayDecks: Deck[];
-  readonly savedDeckCount: number;
-  readonly selectedDeckId: string | null;
-  readonly editingDeckId: string | null;
-  readonly onSelectDeck: (deck: Deck | null) => void;
-  readonly onEditDeck: (
-    id: string,
-    name: string,
-    format: Deck['format'],
-    cards: Deck['cards'],
-    notes?: string,
-    relatedTokens?: Deck['relatedTokens']
-  ) => void;
-  readonly onExportDeck: (deck: Deck) => void;
-  readonly onDuplicateDeck: (deck: Deck) => void;
-  readonly onNewFromDeck: (deck: Deck) => void;
-  readonly onDeleteDeck: (deck: Deck) => void;
-  readonly onChangeCover: (deck: Deck) => void;
-  readonly onCompareDeck: (deck: Deck) => void;
-  readonly onEditDeckTags: (deck: Deck) => void;
-  readonly deckPreview: ReactNode;
+interface DeckManagerDeckListLayoutProps extends DeckListProps {
+  /** With null, back to the contents. */
+  onSelectDeck: (deck: Deck | null) => void;
+  showDeckList: boolean;
+  deckPreview: ReactNode;
 }
 
 /**
@@ -41,44 +24,17 @@ interface DeckManagerDeckListLayoutProps {
  */
 export function DeckManagerDeckListLayout({
   showDeckList,
-  displayDecks,
-  savedDeckCount,
-  selectedDeckId,
-  editingDeckId,
-  onSelectDeck,
-  onEditDeck,
-  onExportDeck,
-  onDuplicateDeck,
-  onNewFromDeck,
-  onDeleteDeck,
-  onChangeCover,
-  onCompareDeck,
-  onEditDeckTags,
-  deckPreview
+  deckPreview,
+  ...deckListProps
 }: DeckManagerDeckListLayoutProps) {
+  const { selectedDeckId, onSelectDeck } = deckListProps;
   const { t } = useTranslation();
   return (
     // `book-spread`: from lg up the two panes are facing pages of the open book (components.css).
     <div
       className={`relative grid grid-cols-1 ${showDeckList ? 'book-spread lg:grid-cols-[var(--contents-page)_1fr]' : 'lg:grid-cols-1'} gap-4 p-4 lg:h-full lg:overflow-hidden`}
     >
-      {showDeckList ? (
-        <SavedDecksPanel
-          decks={displayDecks}
-          savedDeckCount={savedDeckCount}
-          selectedDeckId={selectedDeckId}
-          editingDeckId={editingDeckId}
-          onSelectDeck={onSelectDeck}
-          onEditDeck={onEditDeck}
-          onExportDeck={onExportDeck}
-          onDuplicateDeck={onDuplicateDeck}
-          onNewFromDeck={onNewFromDeck}
-          onDeleteDeck={onDeleteDeck}
-          onChangeCover={onChangeCover}
-          onCompareDeck={onCompareDeck}
-          onEditDeckTags={onEditDeckTags}
-        />
-      ) : null}
+      {showDeckList ? <SavedDecksPanel {...deckListProps} /> : null}
       {/* A tab on the book's spine folds the contents page away, so the open deck and its
           analysis take the whole spread; folded, it waits at the left edge to bring it back.
           Between the pages in the DOM, so the spread's first- and last-child rules keep theirs. */}

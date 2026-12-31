@@ -6,7 +6,8 @@ import { BanIcon, ErrorIcon, WarningIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { DeckZone } from '../../types/enums';
 import { DeckFormat } from '../../types/Deck';
-import { getCardImageUrl } from '../../utils/deckGrouping';
+import { getCardImageUrl } from '../../utils/cardImage';
+import { pressable } from '../../utils/pressable';
 import { cardFormatStatus } from '../../utils/deckValidator';
 
 interface DeckStackPlaymatCardProps {
@@ -62,20 +63,11 @@ export function DeckStackPlaymatCard({
       ) : null}
 
       <div
-        role="button"
-        tabIndex={0}
+        {...pressable(() => onSelectCard(card))}
         aria-label={count > 1 ? `${count} × ${localizedCardName(card)}` : localizedCardName(card)}
         className={`deck-stack-main-card ${
           isBanned ? 'border-danger' : isRestricted ? 'border-warning' : 'border-line-strong hover:border-accent/50'
         }`}
-        onClick={() => onSelectCard(card)}
-        onKeyDown={(e) => {
-          if (e.target !== e.currentTarget) return;
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onSelectCard(card);
-          }
-        }}
         onMouseEnter={(e) => onHoverEnter(card, e)}
         onMouseMove={onHoverMove}
         onMouseLeave={onHoverLeave}

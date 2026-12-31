@@ -8,7 +8,8 @@ import { useDeckStore } from '../../../store/useDeckStore';
 vi.mock('dexie-react-hooks', () => ({
   useLiveQuery: () => [
     { id: 'd1', name: 'Burn', count: 60 },
-    { id: 'd2', name: 'Elves', count: 2 }
+    { id: 'd2', name: 'Elves', count: 2 },
+    { id: 'd3', name: 'Dragões', count: 60 }
   ]
 }));
 
@@ -39,6 +40,18 @@ describe('CommandPalette', () => {
     expect(setActiveTab).toHaveBeenCalledWith('deck');
     expect(useDeckStore.getState().pendingOpenDeckId).toBe('d1');
     expect(screen.queryByText('Elves')).toBeNull();
+  });
+
+  it('finds decks and commands typed without their accents', async () => {
+    const user = userEvent.setup();
+    renderPalette();
+
+    await user.type(screen.getByRole('textbox'), 'dragoes');
+    expect(screen.getByRole('button', { name: /^Dragões/ })).toBeVisible();
+
+    await user.clear(screen.getByRole('textbox'));
+    await user.type(screen.getByRole('textbox'), 'colecao');
+    expect(screen.getByRole('button', { name: i18n.t('commandPalette.goToCollection') })).toBeVisible();
   });
 
   // With nothing typed: the open deck's own actions first, then the latest decks to reopen, and

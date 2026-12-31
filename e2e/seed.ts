@@ -73,10 +73,10 @@ export async function seedCollection(page: Page, count: number) {
   }, count);
 }
 
-/** `cards` fills every seeded deck; without it each holds a single card with art. */
-export async function seedDecks(page: Page, names: string[], cards?: object[]) {
+/** `cards` fills every seeded deck; without it each holds a single card with art. `extra` is merged into each deck. */
+export async function seedDecks(page: Page, names: string[], cards?: object[], extra: object = {}) {
   await page.evaluate(
-    async ({ deckNames, deckCards }) => {
+    async ({ deckNames, deckCards, deckExtra }) => {
       const database: IDBDatabase = await new Promise((resolve, reject) => {
         const request = indexedDB.open('MagicDecksDB');
         request.onsuccess = () => resolve(request.result);
@@ -101,14 +101,15 @@ export async function seedDecks(page: Page, names: string[], cards?: object[]) {
                 image_uris: { art_crop: 'https://cards.scryfall.io/art_crop/stub.jpg' }
               }
             ],
-            createdAt: new Date(2026, 0, index + 1).toISOString()
+            createdAt: new Date(2026, 0, index + 1).toISOString(),
+            ...deckExtra
           });
         });
         transaction.oncomplete = () => resolve();
         transaction.onerror = () => reject(transaction.error);
       });
     },
-    { deckNames: names, deckCards: cards }
+    { deckNames: names, deckCards: cards, deckExtra: extra }
   );
 }
 
