@@ -11,6 +11,7 @@ import {
 } from '../services/collectionCsv';
 import { mergeEntries } from '../services/collectionService';
 import { lookupErrorKey } from '../utils/scryfallSearch';
+import { printingKey } from '../utils/printingKey';
 import { dispatchToast } from '../utils/toastHelper';
 
 export interface ImportProgress {
@@ -35,7 +36,7 @@ export function useCollectionImportExport(entries: CollectionEntry[]) {
       setNumbers: new Set(
         entries
           .filter((entry) => entry.card.set && entry.card.collector_number)
-          .map((entry) => `${entry.card.set!.toLowerCase()}|${entry.card.collector_number!.toLowerCase()}`)
+          .map((entry) => printingKey(entry.card.set, entry.card.collector_number))
       )
     }),
     [entries]

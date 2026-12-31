@@ -1,3 +1,4 @@
+import { printingKey } from '../utils/printingKey';
 import { Card } from '../types/Card';
 import { Deck, DeckFormat } from '../types/Deck';
 import { DeckFormatType, DeckZone } from '../types/enums';
@@ -219,8 +220,6 @@ const resolveLocalizedName = async (name: string, lang: string, pacer: RequestPa
   return null;
 };
 
-const printingKey = (set: string, collectorNumber: string) => `${set}|${collectorNumber}`.toLowerCase();
-
 const frontFaceOf = (name: string) => name.split(/\s+\/?\/?\s+/)[0].trim();
 
 const toIdentifier = ({ name, set, collector_number }: ParseResult): CollectionIdentifier => {
@@ -326,8 +325,8 @@ export const fetchCardsFromParsedList = async (
   let translatedCards = resolvedCards;
   if (currentLang !== 'en') {
     report(total, 'deck.translatingCards');
-    const asked = new Set(parsed.map((item) => `${item.set}|${item.collector_number}`.toLowerCase()));
-    const isAskedPrinting = (card: Card) => asked.has(`${card.set}|${card.collector_number}`.toLowerCase());
+    const asked = new Set(parsed.map((item) => printingKey(item.set, item.collector_number)));
+    const isAskedPrinting = (card: Card) => asked.has(printingKey(card.set, card.collector_number));
     translatedCards = await localizePrintings(
       resolvedCards,
       await translateCards(resolvedCards, currentLang),

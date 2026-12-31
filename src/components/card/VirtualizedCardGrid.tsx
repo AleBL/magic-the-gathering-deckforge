@@ -5,6 +5,7 @@ import { RibbonIcon } from '../icons';
 import { CardCollectionControls } from './CardCollectionControls';
 import { Card } from '../../types/Card';
 import { CardSize } from '../../types';
+import { CARD_GRID_CLASSES } from '../../constants';
 import { CardPrintCaption } from './CardPrintCaption';
 import { EnglishPrices } from '../../services/printingPrices';
 
@@ -26,13 +27,6 @@ interface VirtualizedCardGridProps {
   /** A line of its own under a card: the decks a wanted card is for. */
   noteOf?: (card: Card) => string;
 }
-
-const GRID_CLASSES: Record<CardSize, string> = {
-  small: 'card-grid-small',
-  medium: 'card-grid-medium',
-  large: 'card-grid-large',
-  xlarge: 'card-grid-xlarge'
-};
 
 /** Rough card height as a multiple of its width, until a real row is measured. */
 const CARD_ASPECT = 1.45;
@@ -144,7 +138,7 @@ export default function VirtualizedCardGrid({
   return (
     <div
       ref={gridRef}
-      className={GRID_CLASSES[size]}
+      className={CARD_GRID_CLASSES[size]}
       // Rows are positioned out of flow, so this element contributes only its resolved
       // track list (read above) and the total scroll height.
       style={{ position: 'relative', height: `${virtualizer.getTotalSize()}px` }}
@@ -156,7 +150,7 @@ export default function VirtualizedCardGrid({
             key={row.key}
             data-index={row.index}
             ref={row.index === 0 ? measureRow : undefined}
-            className={GRID_CLASSES[size]}
+            className={CARD_GRID_CLASSES[size]}
             style={{
               position: 'absolute',
               top: 0,

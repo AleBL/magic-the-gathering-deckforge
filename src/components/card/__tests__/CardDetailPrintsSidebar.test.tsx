@@ -20,7 +20,6 @@ const renderSidebar = (currentCard = m10) => {
       currentCard={currentCard}
       onHoverImageUrl={() => {}}
       onSelectPrint={onSelectPrint}
-      getCardFaceImageUrl={() => ''}
     />
   );
   return onSelectPrint;

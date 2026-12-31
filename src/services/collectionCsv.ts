@@ -1,3 +1,4 @@
+import { printingKey } from '../utils/printingKey';
 import { Card } from '../types/Card';
 import { CollectionEntry } from '../types/Collection';
 import { ScryfallCollectionResponse } from '../types/Scryfall';
@@ -170,7 +171,7 @@ const fetchChunk = async (identifiers: CollectionIdentifier[]): Promise<Scryfall
 /** Printings the collection already holds, so their rows never reach the network. */
 export interface KnownPrintings {
   ids: Set<string>;
-  /** `set|collector_number`, lowercased, for rows that carry no id. */
+  /** `printingKey`s, for rows that carry no id. */
   setNumbers: Set<string>;
 }
 
@@ -223,7 +224,7 @@ const fetchChunkWithRetry = async (
 const isAlreadyOwned = (row: CollectionCsvRow, known: KnownPrintings): boolean => {
   if (row.scryfallId && known.ids.has(row.scryfallId)) return true;
   if (row.set && row.collectorNumber) {
-    return known.setNumbers.has(`${row.set.toLowerCase()}|${row.collectorNumber.toLowerCase()}`);
+    return known.setNumbers.has(printingKey(row.set, row.collectorNumber));
   }
   return false;
 };
@@ -286,7 +287,7 @@ export async function resolveCollectionCsvRows(
   for (const card of resolved) {
     byId.set(card.id, card);
     if (card.set && card.collector_number) {
-      bySetNumber.set(`${card.set.toLowerCase()}|${card.collector_number.toLowerCase()}`, card);
+      bySetNumber.set(printingKey(card.set, card.collector_number), card);
     }
     if (card.name) byName.set(card.name.toLowerCase(), card);
   }
@@ -301,7 +302,7 @@ export async function resolveCollectionCsvRows(
     let card: Card | undefined;
     if (row.scryfallId) card = byId.get(row.scryfallId);
     if (!card && row.set && row.collectorNumber) {
-      card = bySetNumber.get(`${row.set.toLowerCase()}|${row.collectorNumber.toLowerCase()}`);
+      card = bySetNumber.get(printingKey(row.set, row.collectorNumber));
     }
     if (!card) card = byName.get(row.name.toLowerCase());
 

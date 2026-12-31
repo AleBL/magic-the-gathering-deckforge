@@ -2,6 +2,7 @@ import { SCRYFALL_API } from '../constants/urls';
 import { Card } from '../types/Card';
 import { chunksOf } from '../utils/chunksOf';
 import { logger } from '../utils/logger';
+import { printingKey } from '../utils/printingKey';
 import { COLLECTION_BATCH_SIZE, collectionRequest, createPacer, pacedFetch, PacingOptions } from './scryfallPacing';
 
 /** What the English printing of the same set and collector number costs. */
@@ -12,8 +13,6 @@ export interface EnglishPrices {
 
 /** Printings already asked about this session; `null` when Scryfall has no English printing. */
 const cache = new Map<string, EnglishPrices | null>();
-
-const printingKey = (set: string, collectorNumber: string) => `${set.toLowerCase()}|${collectorNumber}`;
 
 /**
  * Non-English printings usually carry no Scryfall price at all, so a Portuguese result would

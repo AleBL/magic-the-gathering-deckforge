@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useRef, type PointerEvent } from 'react';
 import { handleCardGridKeys, keepOneTabStop } from './gridKeys';
 import CardItem, { type CardItemProps } from './CardItem';
 import { Card } from '../../types/Card';
-import { CardSize } from '../../types';
+import { CARD_GRID_CLASSES } from '../../constants';
 import { groupCardsByUnique } from '../../utils/deckGrouping';
 import { CardAddBar } from './CardAddBar';
 import { CardCollectionControls } from './CardCollectionControls';
@@ -27,13 +27,6 @@ interface CardGridProps extends Omit<CardItemProps, 'card' | 'siblings' | 'hideH
   /** Called as a mouse pointer enters, moves over and leaves a card's image. */
   onCardHover?: CardHoverHandler;
 }
-
-const GRID_CLASSES: Record<CardSize, string> = {
-  small: 'card-grid-small',
-  medium: 'card-grid-medium',
-  large: 'card-grid-large',
-  xlarge: 'card-grid-xlarge'
-};
 
 function CardGrid({
   cards,
@@ -75,7 +68,7 @@ function CardGrid({
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       ref={gridRef}
-      className={`${GRID_CLASSES[size]} ${showAddBar ? 'card-grid-adds' : ''}`}
+      className={`${CARD_GRID_CLASSES[size]} ${showAddBar ? 'card-grid-adds' : ''}`}
       onKeyDown={showAddBar ? handleCardGridKeys : undefined}
       onFocus={showAddBar ? (event) => keepOneTabStop(gridRef.current, event.target) : undefined}
     >
