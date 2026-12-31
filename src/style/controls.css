@@ -114,6 +114,11 @@
   @apply min-w-24 font-sans text-sm;
 }
 
+/* On the smallest cards they give a little width, or the last one is cut by the edge. */
+.stepper.card-add-stepper > button {
+  flex-shrink: 1;
+}
+
 .stepper.card-add-stepper > span {
   @apply block flex-1 border-select/40 font-sans leading-(--step);
 }
@@ -401,6 +406,16 @@ button:is(.border-line, .border-line-strong) {
 [data-stuck] .deck-menu {
   right: 0;
   left: auto;
+}
+
+/* The editor's pane is narrower than the menu and cut it: there it hangs from the whole header. */
+.panel-header-editing :has(> .deck-menu) {
+  position: static;
+}
+
+.panel-header-editing .deck-menu {
+  right: 1rem;
+  width: min(34rem, 100% - 2rem);
 }
 
 /* What the deck lacks: a button that says so. */

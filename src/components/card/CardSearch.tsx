@@ -116,7 +116,7 @@ function CardSearch({
             : t('search.resultCount', { count: visibleCards.length })}
         </span>
       ) : null}
-      <div className="ml-auto flex items-center gap-3">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
         <label className="flex items-center gap-2 text-sm text-fg-secondary">
           <span className="whitespace-nowrap">{t('search.sortBy')}</span>
           <select

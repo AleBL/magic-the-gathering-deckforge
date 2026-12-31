@@ -38,6 +38,12 @@
   @apply rounded-xl p-6 mx-4 bg-surface-1 border border-line shadow-2xl;
 }
 
+@media (max-width: 359px) {
+  .modal-container {
+    @apply p-4;
+  }
+}
+
 /* Every window's title: the book's display face, its icon in gilt. */
 .modal-title {
   @apply flex min-w-0 items-center gap-2.5 font-display text-xl leading-tight text-fg;
@@ -157,7 +163,7 @@
 }
 
 .panel-header-editing .deck-edit-meta {
-  grid-row: 2;
+  grid-area: 2 / 1;
 }
 
 /* On a phone the one control there is sits beside the name instead. */
@@ -440,7 +446,7 @@ html.dark .panel-header-sticky {
 /* Custom Refactored Layouts to minimize TSX Tailwind clutter */
 
 .header-toolbar {
-  @apply grid gap-3 sm:gap-6 px-4 sm:px-6 py-2 w-full items-center;
+  @apply grid gap-3 sm:gap-2 px-4 sm:px-6 py-2 w-full items-center;
   grid-template-columns: 1fr auto;
   grid-template-areas: 'brand actions';
 }
@@ -506,6 +512,26 @@ html.dark .panel-header-sticky {
    Below that it stays for screen readers, as the page's one h1. */
 .app-brand-title {
   @apply text-[length:calc(1.3125rem*var(--text-k))] leading-none tracking-[0.03em] text-on-chrome sr-only lg:not-sr-only select-none;
+}
+
+/* The tabs need the row: larger letters take the wordmark's place, and on the narrowest row the
+   tabs' icons. */
+@media (max-width: 1099px) {
+  html[data-text='lg'] .app-brand-title {
+    @apply sr-only;
+  }
+}
+
+@media (max-width: 1279px) {
+  html:is([data-text='xl'], [data-text='2xl']) .app-brand-title {
+    @apply sr-only;
+  }
+}
+
+@media (max-width: 767px) {
+  html:is([data-text='xl'], [data-text='2xl']) .tab-button-icon {
+    display: none;
+  }
 }
 
 .tab-button-icon {
@@ -650,6 +676,29 @@ html.dark .panel-header-sticky {
 
 .proxy-preview-scroll {
   @apply flex-1 overflow-auto p-6 bg-surface-2;
+}
+
+/* On a phone the choices leave the preview no height: the window scrolls whole, over its buttons. */
+@media (max-width: 639px) {
+  .proxy-modal-container {
+    overflow-y: auto;
+  }
+
+  .proxy-modal-container > * {
+    flex: none;
+  }
+
+  .proxy-modal-container > .modal-footer-container {
+    @apply sticky bottom-0 z-10 flex-wrap bg-surface-1;
+
+    > span {
+      flex-basis: 100%;
+    }
+  }
+
+  .proxy-setting-group .segmented-option {
+    @apply px-2;
+  }
 }
 
 .proxy-card-cell {

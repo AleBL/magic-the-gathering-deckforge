@@ -104,7 +104,6 @@ function DeckStats({
           data-pick="deck"
           value={chapter}
           onChange={(event) => setChapter(event.target.value as AnalysisChapter)}
-          className="min-w-0 flex-1"
         >
           {chapterItems.map(({ id, label }) => (
             <option key={id} value={id}>

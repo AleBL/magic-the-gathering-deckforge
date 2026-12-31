@@ -11,7 +11,7 @@ function OfflineIndicator() {
   return (
     <span className="offline-seal" role="status" aria-live="polite" title={t('common.offlineSealHint')}>
       <SnuffedIcon className="shrink-0" aria-hidden="true" />
-      <span className="max-sm:sr-only">{t('common.offlineIndicator')}</span>
+      <span className="offline-seal-words">{t('common.offlineIndicator')}</span>
     </span>
   );
 }

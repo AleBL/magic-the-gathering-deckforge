@@ -993,15 +993,15 @@ body {
   display: none;
 }
 
-/* Five tabs in the editor's row, Notes the last: narrower from sm, and on two rows from lg to xl,
-   where a mouse has no way to scroll the row sideways. */
+/* Five tabs in the editor's row, Notes the last: narrower from sm, and from lg on two rows when
+   they do not fit: a mouse has no way to scroll the row sideways. */
 @media (min-width: 640px) {
   .deck-edit-pane-deck .zone-divider {
     padding-inline: 0.625rem;
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1279px) {
+@media (min-width: 1024px) {
   .deck-edit-pane-deck .zone-tabs-scroller {
     flex-wrap: wrap;
   }
@@ -1274,11 +1274,7 @@ body {
   }
 
   .analysis-chapter-select > select {
-    flex-basis: 9.5rem;
-
-    @media (max-width: 639px) {
-      flex: 1 1 100%;
-    }
+    flex: 1 1 100%;
   }
 }
 
@@ -1288,8 +1284,12 @@ body {
   @apply flex min-w-0 items-center gap-2 text-sm;
 }
 
+.search-add-target > div {
+  @apply min-w-0;
+}
+
 .search-add-target-deck {
-  @apply inline-flex min-w-0 max-w-[22rem] items-center gap-1.5 rounded-full border border-select bg-select-soft px-2.5 py-0.5 text-[length:calc(1rem*var(--text-k))] text-fg;
+  @apply inline-flex min-w-0 max-w-[min(22rem,100%)] items-center gap-1.5 rounded-full border border-select bg-select-soft px-2.5 py-0.5 text-[length:calc(1rem*var(--text-k))] text-fg;
   font-family: var(--font-book);
 }
 
@@ -1518,7 +1518,7 @@ body {
 
 @container (min-width: 22rem) {
   .legality-line {
-    grid-template-columns: 9rem 1fr;
+    grid-template-columns: calc(9rem * var(--text-k)) 1fr;
   }
 }
 
@@ -1537,6 +1537,13 @@ body {
 .legality-line-banned .legality-line-formats,
 .legality-line-restricted .legality-line-formats {
   @apply font-medium;
+}
+
+/* The list's columns do not grow with the letters: a narrow one keeps the arrow of its order only. */
+@media (max-width: 1023px) {
+  html[data-text='2xl'] .sort-idle {
+    display: none;
+  }
 }
 
 /* The quick add's examples, a click from the field, and the list of what this session added. */
@@ -2388,6 +2395,17 @@ html[data-travel='leaf-previous']:has(.binder-leaf:only-child)::view-transition-
 /* Offline (OfflineIndicator): a small seal on the felt beside the settings, not a band. */
 .offline-seal {
   @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-chrome-accent/40 px-2.5 text-xs font-medium text-on-chrome;
+}
+
+/* Its words stand where the page tabs leave them room; the icon has them as its hint. */
+.offline-seal-words {
+  @apply max-xl:sr-only;
+}
+
+@media (max-width: 1535px) {
+  html:is([data-text='xl'], [data-text='2xl']) .offline-seal-words {
+    @apply sr-only;
+  }
 }
 
 /* The command palette's keyboard cursor: a slip of parchment raised on a gilt thread. It is a

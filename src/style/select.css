@@ -113,6 +113,10 @@ html.dark {
     }
   }
 
+  html:is([data-text='lg'], [data-text='xl'], [data-text='2xl']) .deck-edit-meta select[data-pick]::before {
+    display: none;
+  }
+
   ::picker(select) {
     @apply rounded-lg border border-gilt-line bg-surface-2 p-1 font-sans text-sm font-medium text-fg shadow-2xl;
     margin-block: 0.375rem;

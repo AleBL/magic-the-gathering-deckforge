@@ -234,8 +234,9 @@ export function WorkingDeckHeader({ isEditing, cardCount, deckName, cover }: Wor
         </div>
         <div className="deck-edit-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted leading-snug">
           <DeckFormatPicker />
-          {/* The point travels with its text, so a wrapped line never ends on a lone "•". */}
-          <span>
+          {/* The point travels with its text, so a wrapped line never ends on a lone "•". From lg the
+              zone tabs under it give the same count, and the format needs the width. */}
+          <span className={cardCount > 0 ? 'lg:hidden' : undefined}>
             <span aria-hidden="true">• </span>
             {cardCount > 0 ? t('deck.cardCount', { count: cardCount }) : t('deck.emptyEditingHint')}
           </span>

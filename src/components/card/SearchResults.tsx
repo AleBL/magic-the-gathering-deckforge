@@ -148,8 +148,8 @@ export function SearchResults({
       {search.isBrowsing ? (
         <>
           <SearchStartShelf onSearch={(query, order) => void search.runPreset(query, order)} />
-          <div className={`mb-3 flex items-center gap-4 ${error ? 'hidden' : ''}`}>
-            <h2 className="deck-group-heading min-w-0 flex-1">
+          <div className={`mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 ${error ? 'hidden' : ''}`}>
+            <h2 className="deck-group-heading min-w-0 flex-[1_1_14rem]">
               <span className="section-label">
                 {browseFormat === 'commander'
                   ? t('search.browseTitle')
@@ -157,7 +157,7 @@ export function SearchResults({
               </span>
             </h2>
             {/* A phone has it in the filters sheet. */}
-            <div className="max-sm:hidden">
+            <div className="ml-auto max-sm:hidden">
               <CardSizeSelector hasLabel selectedSize={cardSize} onSizeChange={onCardSizeChange} />
             </div>
           </div>

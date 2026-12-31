@@ -76,14 +76,11 @@
 
 @media (min-width: 640px) {
   .tab-group {
-    position: absolute;
-    /* The book's top margin and frame are 8px: the current tab reaches down through them. */
-    bottom: -8px;
-    left: 50%;
-    /* Its own width: from the middle it could only take half the window, and at 720 (a 1440 window
-       at 200%) the labels broke in two and ran over the top edge. */
-    width: max-content;
-    transform: translateX(-50%);
+    /* In the row, so that they stay in its middle only while what stands beside them leaves it free. */
+    position: relative;
+    align-self: end;
+    /* The current tab reaches down through the row's padding and the book's top margin and frame. */
+    margin-bottom: calc(-0.5rem - 8px);
     z-index: 1;
   }
 }

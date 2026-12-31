@@ -86,7 +86,7 @@ export function CardDetailActions({ card, isDeckCard, isToken, onAddCardToDeck, 
         <button
           type="button"
           onClick={onAddCardToDeck}
-          className="primary-button text-sm py-2 px-5 shadow-md flex items-center justify-center gap-2 font-semibold min-w-0 max-w-[60%] max-sm:flex-1 max-sm:max-w-none max-sm:min-h-11"
+          className="primary-button text-sm py-2 px-5 shadow-md flex items-center justify-center gap-2 font-semibold min-w-0 max-w-[60%] sm:shrink-0 max-sm:flex-1 max-sm:max-w-none max-sm:min-h-11"
           title={addLabel}
         >
           <span className="truncate">{addLabel}</span>

@@ -51,8 +51,8 @@ export function CollectionHeader({
   );
 
   return (
-    <div className="panel-header panel-header-tabs relative z-10 flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-center lg:flex-nowrap lg:items-end">
-      <h2 className="text-fg text-xl font-display flex items-center gap-2 shrink-0 max-md:min-h-11 lg:pb-2.5">
+    <div className="panel-header panel-header-tabs relative z-10 flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-center lg:items-end">
+      <h2 className="text-fg text-xl font-display flex items-center gap-2 md:shrink-0 max-md:min-h-11 max-md:pr-34 lg:pb-2.5">
         <ShelfIcon className="text-accent shrink-0" />
         {t('collection.title')}
       </h2>
@@ -78,14 +78,14 @@ export function CollectionHeader({
         {viewTab('wishlist', <RibbonIcon className="text-xs" />, t('collection.wishlist'), wishlistCount)}
       </div>
 
-      {/* Below lg: three equal compact buttons filling the row. The view picker lives
-          here rather than in the filter panel, so collapsing the panel cannot strand
+      {/* Below lg: compact buttons filling the row, on two where they do not fit. The view picker
+          lives here rather than in the filter panel, so collapsing the panel cannot strand
           someone inside the binder with no way back to the grid. */}
       <div
         className={
           isFirstVisit
             ? 'hidden'
-            : `grid grid-cols-[1fr_auto_1fr] gap-2 w-full md:flex md:w-auto md:ml-auto md:items-center lg:ml-0 lg:pb-2 ${isLoading ? 'invisible' : ''}`
+            : `flex flex-wrap gap-2 w-full max-md:*:flex-auto md:w-auto md:ml-auto md:items-center lg:ml-0 lg:pb-2 ${isLoading ? 'invisible' : ''}`
         }
       >
         {view === 'owned' ? (
