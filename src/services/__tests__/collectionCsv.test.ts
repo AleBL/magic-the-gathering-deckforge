@@ -295,16 +295,16 @@ describe('resolveCollectionCsvRows', () => {
   // Failure is reported, not thrown: a throw here discarded every chunk that had already
   // come back, which for a 10k-row file meant losing thousands of resolved cards to one 429.
   it.each([
-    [503, 'offline'],
-    [504, 'offline'],
-    [429, 'rateLimited'],
-    [500, 'error']
+    [503, 'ScryfallOffline'],
+    [504, 'ScryfallOffline'],
+    [429, 'ScryfallRateLimited'],
+    [500, 'Scryfall API error']
   ])('reports HTTP %i as %s without throwing', async (status, failure) => {
     stubFetch(() => reply(status));
 
     const result = await resolve([row()], { maxAttempts: 1 });
 
-    expect(result.failure).toBe(failure);
+    expect(result.failure).toEqual(new Error(failure));
     expect(result.entries).toEqual([]);
     expect(result.unreached).toBe(1);
     expect(result.missing).toEqual([]);
@@ -325,7 +325,7 @@ describe('resolveCollectionCsvRows', () => {
 
     expect(result.entries).toHaveLength(75);
     expect(result.unreached).toBe(85);
-    expect(result.failure).toBe('rateLimited');
+    expect(result.failure).toEqual(new Error('ScryfallRateLimited'));
     // Two attempts on the failing chunk, then stop: the third chunk is never requested.
     expect(call).toBe(3);
   });

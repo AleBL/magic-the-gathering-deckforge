@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeCard } from '../../test/factories';
 import { Card } from '../../types/Card';
-import { deduplicateCards, mergeLanguageResults, scryfallSearchErrorKey } from '../scryfallSearch';
+import { deduplicateCards, lookupErrorKey, mergeLanguageResults, scryfallSearchErrorKey } from '../scryfallSearch';
 
 const printing = (overrides: Partial<Card>) => makeCard({ oracle_id: 'bolt', name: 'Lightning Bolt', ...overrides });
 
@@ -109,5 +109,28 @@ describe('scryfallSearchErrorKey', () => {
 
   it('prefers the rate limit when a message mentions both', () => {
     expect(scryfallSearchErrorKey(new Error('429 after 503'))).toBe('search.rateLimited');
+  });
+});
+
+// Every import and the token search ask this one. By file, a dropped connection blamed the file.
+describe('lookupErrorKey', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    ['ScryfallOffline', 'search.scryfallUnavailable'],
+    ['ScryfallRateLimited', 'search.rateLimited'],
+    ['Scryfall API error', 'deck.importError']
+  ])('names %s', (message, key) => {
+    expect(lookupErrorKey('deck.importError', new Error(message))).toBe(key);
+  });
+
+  it('falls back when the lookup ran and found nothing', () => {
+    expect(lookupErrorKey('deck.importError')).toBe('deck.importError');
+  });
+
+  it('blames the connection before anything else', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    expect(lookupErrorKey('deck.importError')).toBe('search.noConnection');
+    expect(lookupErrorKey('deck.importError', new Error('ScryfallOffline'))).toBe('search.noConnection');
   });
 });

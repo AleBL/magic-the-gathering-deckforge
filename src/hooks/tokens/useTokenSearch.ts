@@ -1,5 +1,5 @@
 import { logger } from '../../utils/logger';
-import { pacedFetch, searchLine } from '../../services/scryfallPacing';
+import { pacedFetch, scryfallError, searchLine } from '../../services/scryfallPacing';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
@@ -8,7 +8,7 @@ import { getCardImageUrl } from '../../utils/cardImage';
 import { translateCards } from '../../utils/translationHelper';
 import { dispatchToast } from '../../utils/toastHelper';
 import { dedupeTokensByIdentity, uniqueTokenId, withImageFallback } from '../../utils/tokenCards';
-import { isBrowserOffline } from '../../utils/scryfallSearch';
+import { lookupErrorKey } from '../../utils/scryfallSearch';
 import { scryfallSearchUrl } from '../../constants/urls';
 
 /** Searching Scryfall for a token and adding the chosen printing to the deck. */
@@ -53,25 +53,14 @@ export function useTokenSearch(addTokens: (tokens: RelatedToken[]) => void) {
           setIsSearching(false);
           return;
         }
-        if (response.status === 503 || response.status === 504) {
-          throw new Error('ScryfallOffline');
-        }
-        throw new Error('SearchError');
+        throw scryfallError(response.status);
       }
 
       const json = await response.json();
       setSearchResults(json.data && Array.isArray(json.data) ? dedupeTokensByIdentity(json.data as Card[]) : []);
     } catch (error: unknown) {
       logger.error('Failed to search tokens:', error);
-      // A dropped connection rejects the fetch with a generic network error, and "Error
-      // searching tokens." next to an empty result list reads as a problem with the name.
-      if (isBrowserOffline()) {
-        setSearchError(t('search.noConnection'));
-      } else if (error instanceof Error && error.message === 'ScryfallOffline') {
-        setSearchError(t('search.scryfallUnavailable'));
-      } else {
-        setSearchError(t('tokens.searchError'));
-      }
+      setSearchError(t(lookupErrorKey('tokens.searchError', error)));
     } finally {
       setIsSearching(false);
     }

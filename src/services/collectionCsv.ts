@@ -189,14 +189,12 @@ export interface ResolvedCollectionCsv {
   skipped: number;
   /** Rows never asked about, because the run stopped at a failing chunk. */
   unreached: number;
-  failure: 'offline' | 'rateLimited' | 'error' | null;
+  /** The error that stopped the run, or null when it reached the end. */
+  failure: unknown;
 }
 
-const classifyFailure = (error: unknown): 'offline' | 'rateLimited' | 'error' => {
-  if (error instanceof Error && error.message === 'ScryfallOffline') return 'offline';
-  if (error instanceof Error && error.message === 'ScryfallRateLimited') return 'rateLimited';
-  return 'error';
-};
+const isWorthRetrying = (error: unknown): boolean =>
+  error instanceof Error && ['ScryfallOffline', 'ScryfallRateLimited'].includes(error.message);
 
 /**
  * One chunk, retried on the two statuses that mean "ask again later". A 400 or a 404 is an
@@ -211,8 +209,7 @@ const fetchChunkWithRetry = async (
     try {
       return await fetchChunk(identifiers);
     } catch (error) {
-      const kind = classifyFailure(error);
-      if (kind === 'error' || attempt >= maxAttempts) throw error;
+      if (!isWorthRetrying(error) || attempt >= maxAttempts) throw error;
       const suggested = (error as ChunkError).retryAfterMs;
       await sleep(suggested ?? retryBaseMs * 2 ** (attempt - 1));
     }
@@ -261,7 +258,7 @@ export async function resolveCollectionCsvRows(
   const skipped = rows.length - pending.length;
 
   const resolved: Card[] = [];
-  let failure: ResolvedCollectionCsv['failure'] = null;
+  let failure: unknown = null;
   let unreached = 0;
   let done = skipped;
   onProgress?.({ done, total: rows.length });
@@ -274,7 +271,7 @@ export async function resolveCollectionCsvRows(
       // Stop here. Retrying the remaining chunks against a wall that just refused three
       // attempts turns one failure into hundreds of requests, and the user waits for all of
       // them to fail. What resolved so far is kept and reported.
-      failure = classifyFailure(error);
+      failure = error;
       unreached = rows.length - done;
       break;
     }

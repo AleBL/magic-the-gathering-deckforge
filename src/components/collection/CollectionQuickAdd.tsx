@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuPlus } from 'react-icons/lu';
 import { UndoIcon } from '../icons';
 import { resolveCollectionCsvRows } from '../../services/collectionCsv';
+import { lookupErrorKey } from '../../utils/scryfallSearch';
 import { incrementOwned, mergeEntries } from '../../services/collectionService';
 import { CollectionEntry } from '../../types/Collection';
 import { parseQuickAdd } from '../../utils/quickAddParse';
@@ -60,7 +61,7 @@ function CollectionQuickAdd() {
       if (unreached > 0 && entries.length === 0) {
         setReport({
           tone: 'error',
-          message: failure === 'rateLimited' ? t('search.rateLimited') : t('search.scryfallUnavailable')
+          message: t(lookupErrorKey('search.scryfallUnavailable', failure))
         });
       } else if (notFound.length > 0) {
         setReport({

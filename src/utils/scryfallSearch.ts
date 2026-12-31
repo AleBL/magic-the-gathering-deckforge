@@ -50,7 +50,7 @@ export function scryfallSearchErrorKey(error: unknown): ScryfallSearchErrorKey |
   const { status, message } = readRequestError(error);
   const lowerMessage = message.toLowerCase();
 
-  if (status === 429 || message.includes('429')) return 'search.rateLimited';
+  if (status === 429 || message.includes('429') || message === 'ScryfallRateLimited') return 'search.rateLimited';
   if (status === 504 || message.includes('504') || lowerMessage.includes('timed out')) return 'search.scryfallSlow';
   if (
     status === 503 ||
@@ -65,6 +65,13 @@ export function scryfallSearchErrorKey(error: unknown): ScryfallSearchErrorKey |
 
 /** True when the browser itself reports no connection, which explains an empty result list. */
 export const isBrowserOffline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
+
+/**
+ * The message for a lookup that failed or came back empty, else `fallback`. No connection comes
+ * first: nothing was asked, so neither the names, the file nor Scryfall is to blame.
+ */
+export const lookupErrorKey = (fallback: string, error?: unknown): string =>
+  isBrowserOffline() ? 'search.noConnection' : (scryfallSearchErrorKey(error) ?? fallback);
 
 const EXPLAIN_TIMEOUT_MS = 6000;
 

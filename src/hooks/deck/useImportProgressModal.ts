@@ -31,18 +31,6 @@ export function useImportProgressModal() {
     setImportProgress((previous) => ({ ...previous, isImporting: false }));
   };
 
-  // Scryfall's own failures have to reach the modal as themselves: "deck could not be
-  // imported" over a rate limit sends the user back to a file that was never the problem.
-  const failFromScryfall = (error: unknown) => {
-    if (error instanceof Error && error.message === 'ScryfallOffline') {
-      failImport('search.scryfallUnavailable');
-    } else if (error instanceof Error && error.message === 'ScryfallRateLimited') {
-      failImport('search.rateLimited');
-    } else {
-      failImport('deck.importError');
-    }
-  };
-
   const closeFileImportModal = () => {
     setIsFileImportModalOpen(false);
   };
@@ -58,7 +46,6 @@ export function useImportProgressModal() {
     beginImport,
     completeImport,
     failImport,
-    failFromScryfall,
     closeFileImportModal
   };
 }

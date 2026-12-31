@@ -10,6 +10,7 @@ import {
   serializeCollectionCsv
 } from '../services/collectionCsv';
 import { mergeEntries } from '../services/collectionService';
+import { lookupErrorKey } from '../utils/scryfallSearch';
 import { dispatchToast } from '../utils/toastHelper';
 
 export interface ImportProgress {
@@ -71,13 +72,7 @@ export function useCollectionImportExport(entries: CollectionEntry[]) {
 
         if (unreached > 0 && resolved.length === 0) {
           // Nothing landed, so the cause is the whole story.
-          const reason =
-            failure === 'offline'
-              ? t('search.scryfallUnavailable')
-              : failure === 'rateLimited'
-                ? t('search.rateLimited')
-                : t('collection.importError');
-          dispatchToast(reason + skippedNote, 'error');
+          dispatchToast(t(lookupErrorKey('collection.importError', failure)) + skippedNote, 'error');
         } else if (unreached > 0) {
           // Partial: say what landed, what did not, and that running it again resumes.
           dispatchToast(
@@ -97,13 +92,8 @@ export function useCollectionImportExport(entries: CollectionEntry[]) {
         }
       } catch (error) {
         logger.error('Failed to import collection:', error);
-        if (error instanceof Error && error.message === 'ScryfallOffline') {
-          dispatchToast(t('search.scryfallUnavailable'), 'error');
-        } else if (error instanceof Error && error.message === 'ScryfallRateLimited') {
-          dispatchToast(t('search.rateLimited'), 'error');
-        } else {
-          dispatchToast(t('collection.importError'), 'error');
-        }
+        // Only the file or the database fails here: a failed lookup comes back as `failure`.
+        dispatchToast(t('collection.importError'), 'error');
       } finally {
         setIsImporting(false);
         setImportProgress(null);

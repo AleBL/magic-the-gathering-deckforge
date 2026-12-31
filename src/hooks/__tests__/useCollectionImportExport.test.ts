@@ -98,10 +98,30 @@ describe('useCollectionImportExport import', () => {
       undefined
     ],
     ['no name was found', { missing: ['Bolt'] }, 'Failed to import the collection', 'error'],
-    ['the run stopped half way', { entries: [anEntry('a')], unreached: 75, failure: 'offline' }, '75', 'warning'],
-    ['it never reached Scryfall', { unreached: 4, failure: 'offline' }, 'Scryfall is unavailable', 'error'],
-    ['Scryfall asked to slow down', { unreached: 4, failure: 'rateLimited' }, 'Scryfall asked for fewer', 'error'],
-    ['the lookup failed', { unreached: 4, failure: 'error' }, 'Failed to import the collection', 'error']
+    [
+      'the run stopped half way',
+      { entries: [anEntry('a')], unreached: 75, failure: new Error('ScryfallOffline') },
+      '75',
+      'warning'
+    ],
+    [
+      'it never reached Scryfall',
+      { unreached: 4, failure: new Error('ScryfallOffline') },
+      'Scryfall is unavailable',
+      'error'
+    ],
+    [
+      'Scryfall asked to slow down',
+      { unreached: 4, failure: new Error('ScryfallRateLimited') },
+      'Scryfall asked for fewer',
+      'error'
+    ],
+    [
+      'the lookup failed',
+      { unreached: 4, failure: new Error('Scryfall API error') },
+      'Failed to import the collection',
+      'error'
+    ]
   ])('tells when %s', async (_label, result, message, variant) => {
     outcome(result);
     await importFile();
