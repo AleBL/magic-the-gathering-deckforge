@@ -40,6 +40,18 @@ test.describe('where a search starts', () => {
     await expect(appPage.getByRole('combobox', { name: 'Sort by' })).toHaveValue('edhrec');
   });
 
+  test('clearing the search empties the box and goes back to the starting points', async ({ appPage }) => {
+    await appPage.goto('/');
+    await appPage.getByRole('button', { name: 'Up to $1' }).click();
+    const box = appPage.getByRole('combobox', { name: 'Search cards...' });
+    await expect(box).toHaveValue('usd<=1');
+
+    await appPage.getByRole('button', { name: 'Clear the search' }).click();
+
+    await expect(box).toHaveValue('');
+    await expect(appPage.getByRole('heading', { name: 'Where to start' })).toBeVisible();
+  });
+
   test('the wishlist starting point opens the collection on the wishlist', async ({ appPage }) => {
     await appPage.goto('/');
     await appPage.getByRole('button', { name: 'My wishlist' }).click();
