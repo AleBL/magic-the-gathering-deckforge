@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { LuMinus, LuPlus } from 'react-icons/lu';
 import { ListPlusIcon } from '../icons';
 import { Card } from '../../types/Card';
+import { deckEntryId } from '../../utils/deckEntry';
 import { DeckZone } from '../../types/enums';
 
 const ZONES = [
@@ -17,7 +18,7 @@ interface CardItemHoverControlsProps {
   /** A search result with the add bar under it: the bar is the add, not a hover "+". */
   readonly hideAdd?: boolean;
   readonly onRemoveFromDeck?: (card: Card) => void;
-  readonly onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
+  readonly onUpdateCardZone?: (entryId: string, zone: DeckZone) => void;
 }
 
 /**
@@ -58,7 +59,7 @@ export function CardItemHoverControls({
               <button
                 key={zone}
                 type="button"
-                onClick={() => onUpdateCardZone(card.id, zone)}
+                onClick={() => onUpdateCardZone(deckEntryId(card), zone)}
                 aria-pressed={card.zone === zone}
                 title={name}
                 aria-label={name}

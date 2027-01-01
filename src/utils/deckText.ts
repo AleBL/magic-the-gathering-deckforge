@@ -1,6 +1,7 @@
 import { Card } from '../types/Card';
 import { Deck } from '../types/Deck';
 import { DeckZone } from '../types/enums';
+import { zoneOf } from './deckEntry';
 
 // `<count> <name> (<SET>) <collector_number>`, the line MTG Arena and MTGO read. The set needs the
 // collector number: half of that tail makes the line invalid for them.
@@ -19,7 +20,7 @@ const cardLines = (cards: Card[], prefix = ''): string[] => {
 };
 
 export const inZone = (cards: Card[], zone: DeckZone): Card[] =>
-  cards.filter((card) => !card.isCommander && (card.zone ?? DeckZone.MAIN) === zone);
+  cards.filter((card) => !card.isCommander && zoneOf(card) === zone);
 
 const underHeadings = (sections: [heading: string, cards: Card[]][]): string => {
   const filled = sections.filter(([, cards]) => cards.length > 0);

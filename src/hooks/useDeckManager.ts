@@ -3,7 +3,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Deck } from '../types/Deck';
 import { db } from '../db/database';
 import { useDeckExport } from './deck/useDeckExport';
-import { useDeckFileImport } from './deck/useDeckFileImport';
 import { useDeckRecords } from './deck/useDeckRecords';
 
 /**
@@ -43,7 +42,6 @@ export default function useDeckManager(editingDeckId: string | null, onCancelEdi
     selectedDeck,
     setSelectedDeck,
     ...records,
-    ...useDeckExport(savedDecks),
-    ...useDeckFileImport()
+    ...useDeckExport(savedDecks)
   };
 }

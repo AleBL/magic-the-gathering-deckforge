@@ -150,7 +150,9 @@ function DeckList({
                 className="h-10 w-full rounded-lg border border-line-strong bg-surface-1 pl-8 pr-2 text-sm text-fg placeholder:text-fg-muted"
               />
             </label>
-            <label className={`shrink-0 ${layout === 'column' ? 'max-sm:min-w-[9rem] max-sm:flex-1 lg:flex-1' : ''}`}>
+            <label
+              className={`shrink-0 ${layout === 'column' ? 'max-sm:min-w-[9rem] max-sm:flex-auto lg:flex-[1_1_calc(8rem*var(--text-k))]' : ''}`}
+            >
               <span className="sr-only">{t('deck.sortDecks')}</span>
               <select
                 data-pick="sort"

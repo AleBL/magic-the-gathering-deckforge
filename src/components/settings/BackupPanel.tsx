@@ -58,7 +58,7 @@ export default function BackupPanel() {
 
         <div className="flex items-center gap-2 text-sm text-fg-secondary">
           <LockIcon className="text-accent shrink-0 text-xs" />
-          <span className="font-semibold">{t('backup.persistence')}</span>
+          <span className="min-w-0 font-semibold break-words hyphens-auto">{t('backup.persistence')}</span>
           <span className="ml-auto">
             {status.persisted === null
               ? t('backup.unavailable')

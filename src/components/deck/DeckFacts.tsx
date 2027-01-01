@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
 import { DeckZone } from '../../types/enums';
+import { zoneOf } from '../../utils/deckEntry';
 import { computeDeckStatistics } from '../../utils/deckStatistics';
 import { ANALYSIS_CHAPTER_LABEL, type AnalysisChapter } from '../stats/analysisChapters';
 import { formatNumber, formatPrice } from '../../utils/numberFormat';
@@ -9,7 +10,7 @@ import { formatNumber, formatPrice } from '../../utils/numberFormat';
 const CURVE_STEPS = ['0', '1', '2', '3', '4', '5', '6', '7+'] as const;
 
 const useMainStatistics = (cards: Card[]) =>
-  useMemo(() => computeDeckStatistics(cards.filter((card) => (card.zone ?? DeckZone.MAIN) === DeckZone.MAIN)), [cards]);
+  useMemo(() => computeDeckStatistics(cards.filter((card) => zoneOf(card) === DeckZone.MAIN)), [cards]);
 
 /**
  * An open deck in one look: its curve and the figures asked of any list. They were two presses

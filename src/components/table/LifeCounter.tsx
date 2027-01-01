@@ -6,12 +6,13 @@ import { D20Icon, PencilIcon, RestartIcon } from '../icons';
 import { RollingDie } from '../icons/RollingDie';
 import { db } from '../../db/database';
 import { Deck } from '../../types/Deck';
-import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
-import { STORAGE_KEYS } from '../../constants/storage';
+import { cardArtCrop, coverStyle, deckCloth, resolveDeckCoverCard } from '../../utils/deckCover';
+import { STORAGE_KEYS, readStored, writeStored } from '../../constants/storage';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useWakeLock } from '../../hooks/useWakeLock';
+import { CardArt } from '../card/CardArt';
 import { GameResultBar } from './GameResultBar';
 import { LifeDrama } from './LifeDrama';
 import { LifeFigure } from '../ui/LifeFigure';
@@ -39,7 +40,7 @@ interface LifeCounterProps {
 
 function readStoredGame(): TableGame | null {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEYS.tableGame) ?? 'null');
+    const parsed: unknown = JSON.parse(readStored(STORAGE_KEYS.tableGame) ?? 'null');
     return isTableGame(parsed) ? parsed : null;
   } catch {
     return null;
@@ -171,7 +172,7 @@ function PlayerPanel({
   const { t } = useTranslation();
   const out = isOut(player);
   const deck = decks.find(({ id }) => id === player.deckId);
-  const art = deck && resolveDeckCoverArt(deck);
+  const cover = deck && resolveDeckCoverCard(deck);
   const chooseDeck = (deckId: string) =>
     onChange({
       ...game,
@@ -200,9 +201,9 @@ function PlayerPanel({
       data-winner={isWinner || undefined}
       className={`life-player ${flipped ? 'max-sm:rotate-180' : ''}`}
     >
-      {deck && art ? (
+      {deck && cardArtCrop(cover) ? (
         <div className="life-art" aria-hidden="true">
-          <img src={art} alt="" style={coverStyle(deck)} />
+          <CardArt card={cover} style={coverStyle(deck)} />
         </div>
       ) : null}
       <LifeWash life={player.life} />
@@ -369,11 +370,7 @@ function LifeCounter({ onClose }: LifeCounterProps) {
   const [game, setGame] = useState<TableGame>(() => readStoredGame() ?? newGame(2, 20, playerName));
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.tableGame, JSON.stringify(game));
-    } catch {
-      // Private mode: the game lives in memory only.
-    }
+    writeStored(STORAGE_KEYS.tableGame, JSON.stringify(game));
   }, [game]);
 
   // Changing the player count or starting life starts a new game. Mid-game that wipes every

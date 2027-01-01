@@ -262,6 +262,8 @@ test('a wide header shows the commanders alone, each opening its card, and the c
   await expect(details).toBeVisible();
   await appPage.keyboard.press('Escape');
   await expect(details).toBeHidden();
+  // The closed sheet takes its history entry back a moment later, which would cancel the next page load.
+  await expect.poll(() => appPage.evaluate(() => window.history.state?.surface ?? 0)).toBe(0);
 
   await openBurn(appPage);
   await expect(panels).toHaveCount(1);
@@ -270,4 +272,29 @@ test('a wide header shows the commanders alone, each opening its card, and the c
   await appPage.setViewportSize({ width: 1440, height: 900 });
   await expect(panels).toHaveCount(0);
   await expect(appPage.locator(HEADER)).toHaveAttribute('src', artOf('bolt'));
+});
+
+// A localized printing is mostly a low resolution scan; not every one has an English twin.
+test('a localized cover is drawn from the English scan, or from its own without one', async ({ appPage }) => {
+  const scan = 'https://api.scryfall.com/cards/dmr/45/en?format=image&version=art_crop';
+  let hasTwin = true;
+  await appPage.route(scan, (route) =>
+    hasTwin
+      ? route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' })
+      : route.fallback()
+  );
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'My Decks' }).click();
+  await seedDecks(
+    appPage,
+    ['Raio'],
+    [{ ...card('raio', 'Lightning Bolt'), lang: 'pt', set: 'dmr', collector_number: '45', image_status: 'lowres' }]
+  );
+  await appPage.reload();
+  await appPage.getByRole('button', { name: /Raio/ }).first().click();
+  await expect(appPage.locator(HEADER)).toHaveAttribute('src', scan);
+
+  hasTwin = false;
+  await appPage.reload();
+  await expect(appPage.locator(HEADER)).toHaveAttribute('src', artOf('raio'));
 });

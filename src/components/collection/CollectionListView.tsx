@@ -91,7 +91,7 @@ export function CollectionListView({ entries, currency, onSelectCard, scrollRef 
       >
         {label}
         {sort.key !== key ? (
-          <LuArrowUpDown className="text-xs opacity-40" />
+          <LuArrowUpDown className="sort-idle text-xs opacity-40" />
         ) : sort.asc ? (
           <LuArrowUp className="text-xs" />
         ) : (

@@ -12,7 +12,7 @@ interface DeckZoneTabsProps {
   tokensCount: number;
   activeZone: DeckZone;
   onZoneChange: (zone: DeckZone) => void;
-  onUpdateCardZone?: (cardId: string, zone: 'main' | 'sideboard' | 'maybeboard') => void;
+  onUpdateCardZone?: (entryId: string, zone: 'main' | 'sideboard' | 'maybeboard') => void;
   /** The editor's notes, as the row's last tab; while they are open no zone is. */
   notes?: { isOpen: boolean; onOpen: () => void };
   /** A saved deck only reads its zones, so an empty one has nothing to offer; the editor drops cards there. */
@@ -82,9 +82,9 @@ function DeckZoneTabs({
   const handleDrop = (e: React.DragEvent<HTMLButtonElement>, zone: DropZone) => {
     e.preventDefault();
     setDragOverZone(null);
-    const cardId = e.dataTransfer.getData('text/plain');
-    if (cardId && onUpdateCardZone) {
-      onUpdateCardZone(cardId, zone);
+    const entryId = e.dataTransfer.getData('text/plain');
+    if (entryId && onUpdateCardZone) {
+      onUpdateCardZone(entryId, zone);
     }
   };
 

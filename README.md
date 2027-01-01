@@ -171,7 +171,7 @@ src/
 ├── constants/    # Storage keys, search options, mana colors
 ├── db/           # Local database configuration (IndexedDB)
 ├── hooks/        # Custom React hooks (useDeckManager, usePlaytestSimulator, ...)
-│   ├── deck/     # Slices of useDeckManager (export, import, saving, validation)
+│   ├── deck/     # Slices of useDeckManager (export, records)
 │   ├── playtest/ # Slices of usePlaytestSimulator (zones, turn, life, history, ...)
 │   ├── print/    # Slices of useProxyPrint
 │   ├── search/   # Slices of useCardSearch (paging, Scryfall emitters)

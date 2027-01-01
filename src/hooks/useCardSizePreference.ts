@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
 import { CARD_SIZES } from '../constants';
-import { STORAGE_KEYS } from '../constants/storage';
+import { STORAGE_KEYS, readStored, writeStored } from '../constants/storage';
 import { CardSize } from '../types';
 
 const readStoredCardSize = (): CardSize => {
-  const saved = localStorage.getItem(STORAGE_KEYS.cardSize);
+  const saved = readStored(STORAGE_KEYS.cardSize);
   return saved && (CARD_SIZES as readonly string[]).includes(saved) ? (saved as CardSize) : 'small';
 };
 
@@ -18,7 +18,7 @@ export function useCardSizePreference() {
   const [cardSize, setCardSize] = useState<CardSize>(readStoredCardSize);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.cardSize, cardSize);
+    writeStored(STORAGE_KEYS.cardSize, cardSize);
   }, [cardSize]);
 
   return [cardSize, setCardSize] as const;

@@ -66,6 +66,17 @@ describe('getCardImageUrl', () => {
     expect(getCardImageUrl(card)).toBe('https://api.scryfall.com/cards/m10/125/en?format=image&version=normal');
   });
 
+  it.each([
+    ['4bb', '4ed'],
+    ['fbb', '3ed'],
+    ['bchr', 'chr']
+  ])('uses the English set of %s, a reprint with no English printing', (set, englishSet) => {
+    const card = makeCard({ lang: 'pt', set, collector_number: '219', image_status: 'placeholder' });
+    expect(getCardImageUrl(card)).toBe(
+      `https://api.scryfall.com/cards/${englishSet}/219/en?format=image&version=normal`
+    );
+  });
+
   it('keeps a localized scan Scryfall does have', () => {
     const card = makeCard({
       lang: 'pt',

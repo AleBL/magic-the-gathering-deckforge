@@ -1,70 +1,101 @@
-import { RefObject } from 'react';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RedoIcon, RefreshIcon } from '../icons';
 import { Card, CardFace } from '../../types/Card';
-import { getCardImageUrl } from '../../utils/cardImage';
+import { useVisualEffects } from '../../hooks/useVisualEffects';
 import { CardFaceImages } from '../../utils/cardFaces';
 import FlipCard from './FlipCard';
 import { CardDetailPrintsSidebar } from './CardDetailPrintsSidebar';
 import { CardCollectionControls } from './CardCollectionControls';
 
 interface CardDetailImagePanelProps {
-  readonly showPrintsSidebar: boolean;
-  readonly hidePrintsSidebar: boolean;
-  readonly isPrintsLoading: boolean;
-  readonly prints: Card[];
   readonly card: Card;
-  readonly onHoverImageUrl: (url: string | null) => void;
+  /** The chosen printing's image. */
+  readonly imageUrl: string;
+  /** The editions beside the art; null while that list is closed. */
+  readonly prints: Card[] | null;
+  readonly isPrintsLoading: boolean;
   readonly onSelectPrint: (printCard: Card) => void;
-  readonly foilRef: RefObject<HTMLDivElement | null>;
-  readonly foilEnabled: boolean;
-  readonly onFoilMove: (e: React.MouseEvent<HTMLDivElement>) => void;
-  readonly onFoilLeave: () => void;
+  /** Both sides of a card that flips. */
   readonly faceImages: CardFaceImages | null;
-  readonly hoveredImageUrl: string | null;
   readonly currentFace: CardFace | null | undefined;
-  readonly motionEnabled: boolean;
-  readonly visibleImageUrl: string;
-  readonly isPreloading: boolean;
-  readonly isRotated: boolean;
-  readonly hasMultipleFaces: boolean;
   readonly showBackFace: boolean;
   readonly onToggleBackFace: () => void;
   readonly canRotate: boolean;
+  readonly isRotated: boolean;
   readonly onToggleRotated: () => void;
   readonly showCollectionControls: boolean;
-  readonly isToken: boolean;
+}
+
+/** The image last loaded: the art on screen stays, dimmed, until the next one is ready. */
+function useLoadedImage(url: string) {
+  const [loadedUrl, setLoadedUrl] = useState(url);
+
+  useEffect(() => {
+    if (loadedUrl === url) return undefined;
+    let isMounted = true;
+    const show = () => {
+      if (isMounted) setLoadedUrl(url);
+    };
+    // Handlers before `src`: a cached image can finish loading during the assignment, and a
+    // handler attached afterwards never runs, leaving the previous art on screen.
+    const img = new Image();
+    img.onload = show;
+    img.onerror = show;
+    img.src = url;
+    if (img.complete) show();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [url, loadedUrl]);
+
+  return { loadedUrl, isLoading: loadedUrl !== url };
 }
 
 /** Edition sidebar + card art + flip/rotate/ownership controls, the modal's left column. */
 export function CardDetailImagePanel({
-  showPrintsSidebar,
-  hidePrintsSidebar,
-  isPrintsLoading,
-  prints,
   card,
-  onHoverImageUrl,
+  imageUrl,
+  prints,
+  isPrintsLoading,
   onSelectPrint,
-  foilRef,
-  foilEnabled,
-  onFoilMove,
-  onFoilLeave,
   faceImages,
-  hoveredImageUrl,
   currentFace,
-  motionEnabled,
-  visibleImageUrl,
-  isPreloading,
-  isRotated,
-  hasMultipleFaces,
   showBackFace,
   onToggleBackFace,
   canRotate,
+  isRotated,
   onToggleRotated,
-  showCollectionControls,
-  isToken
+  showCollectionControls
 }: CardDetailImagePanelProps) {
   const { t } = useTranslation();
+  const { motionEnabled } = useVisualEffects();
+  const [hoveredImageUrl, setHoveredImageUrl] = useState<string | null>(null);
+
+  const face = card.card_faces && card.card_faces.length > 1 ? card.card_faces[showBackFace ? 1 : 0] : null;
+  const ownImageUrl =
+    canRotate && isRotated ? card.image_uris?.large : face?.image_uris?.normal || face?.image_uris?.large;
+  const { loadedUrl, isLoading } = useLoadedImage(hoveredImageUrl || ownImageUrl || imageUrl);
+
+  // A parchment-white sheen, no colour, that tracks the cursor on rare & mythic cards.
+  // CSS custom props are written straight to the DOM node so the pointer move
+  // never triggers a React re-render of the modal.
+  const foilRef = useRef<HTMLDivElement>(null);
+  const foilEnabled = motionEnabled && ['rare', 'mythic'].includes((card.rarity || '').toLowerCase());
+
+  const handleFoilMove = (e: MouseEvent<HTMLDivElement>) => {
+    const el = foilRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--holo-x', `${((e.clientX - rect.left) / rect.width) * 100}%`);
+    el.style.setProperty('--holo-y', `${((e.clientY - rect.top) / rect.height) * 100}%`);
+    el.style.setProperty('--holo-opacity', '0.5');
+  };
+
+  const handleFoilLeave = () => {
+    foilRef.current?.style.setProperty('--holo-opacity', '0');
+  };
 
   return (
     // Phones: `contents`, so the art, the card's text and the editions order themselves in the
@@ -77,14 +108,13 @@ export function CardDetailImagePanel({
         isRotated ? 'card-detail-turned' : ''
       }`}
     >
-      {showPrintsSidebar && !hidePrintsSidebar && (
+      {prints && (
         <CardDetailPrintsSidebar
           isLoading={isPrintsLoading}
           prints={prints}
           currentCard={card}
-          onHoverImageUrl={onHoverImageUrl}
+          onHoverImageUrl={setHoveredImageUrl}
           onSelectPrint={onSelectPrint}
-          getCardFaceImageUrl={getCardImageUrl}
         />
       )}
 
@@ -92,8 +122,8 @@ export function CardDetailImagePanel({
         <div
           ref={foilRef}
           className="card-detail-art relative rounded-[4.5%]"
-          onMouseMove={foilEnabled ? onFoilMove : undefined}
-          onMouseLeave={foilEnabled ? onFoilLeave : undefined}
+          onMouseMove={foilEnabled ? handleFoilMove : undefined}
+          onMouseLeave={foilEnabled ? handleFoilLeave : undefined}
         >
           {faceImages && !hoveredImageUrl ? (
             <FlipCard
@@ -107,16 +137,16 @@ export function CardDetailImagePanel({
             />
           ) : (
             <img
-              src={visibleImageUrl}
+              src={loadedUrl}
               alt={currentFace ? currentFace.name : card.name}
               className={`card-detail-image transition duration-300 ${
-                isPreloading ? 'opacity-70 scale-[0.98] brightness-90' : 'opacity-100 scale-100'
+                isLoading ? 'opacity-70 scale-[0.98] brightness-90' : 'opacity-100 scale-100'
               }`}
             />
           )}
           {foilEnabled && <div className="holo-foil" aria-hidden="true" />}
         </div>
-        {faceImages && hasMultipleFaces && (
+        {faceImages && (
           <button
             type="button"
             onClick={onToggleBackFace}
@@ -140,7 +170,7 @@ export function CardDetailImagePanel({
           </button>
         )}
 
-        {showCollectionControls && !isToken ? (
+        {showCollectionControls ? (
           <div className="w-full max-w-[300px]">
             <CardCollectionControls card={card} variant="panel" />
           </div>

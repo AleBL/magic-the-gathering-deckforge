@@ -1,11 +1,11 @@
 import { Card } from '../types/Card';
 import { DeckZone } from '../types/enums';
+import { zoneOf } from './deckEntry';
 
 export const OPENING_HAND_SIZE = 7;
 
 /** The deck itself, commanders included: neither the sideboard nor the maybes. */
-export const mainDeckOf = (deck: Card[]): Card[] =>
-  deck.filter((card) => (card.zone ?? DeckZone.MAIN) === DeckZone.MAIN);
+export const mainDeckOf = (deck: Card[]): Card[] => deck.filter((card) => zoneOf(card) === DeckZone.MAIN);
 
 /** The cards a hand is drawn from: the main deck, without commanders (they start in the command zone). */
 export function libraryOf(deck: Card[]): Card[] {

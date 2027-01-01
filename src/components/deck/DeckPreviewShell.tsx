@@ -39,16 +39,23 @@ export function DeckPreviewShell({
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const sentinel = sentinelRef.current;
-    if (!sentinel || typeof IntersectionObserver === 'undefined') return undefined;
+    const header = headerRef.current;
+    if (!sentinel || !header || typeof IntersectionObserver === 'undefined') return undefined;
+    // The height its words take, unpinned: the CSS pins it by that, and the list keeps its place.
+    const measure = new ResizeObserver(([entry]) => {
+      if (header.dataset.stuck) return;
+      header.parentElement?.style.setProperty('--header-h', `${entry.borderBoxSize[0].blockSize}px`);
+    });
+    measure.observe(header, { box: 'border-box' });
     const observer = new IntersectionObserver(([entry]) => {
-      // The height before it folds, so the list under it can keep its place.
-      const header = headerRef.current;
-      if (header && !header.dataset.stuck) header.style.setProperty('--header-h', `${header.offsetHeight}px`);
       // Out of view above, not below (the section can start under the fold).
       setStuck(!entry.isIntersecting && entry.boundingClientRect.top < window.innerHeight / 2);
     });
     observer.observe(sentinel);
-    return () => observer.disconnect();
+    return () => {
+      measure.disconnect();
+      observer.disconnect();
+    };
   }, []);
 
   // No rail down the edge while editing: the editing badge and the banner above already say

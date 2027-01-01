@@ -1,11 +1,11 @@
 import { SetStateAction, useCallback, useLayoutEffect, useState } from 'react';
 
 import { revealFrom } from '../utils/travel';
-import { STORAGE_KEYS, readStoredPreference } from '../constants/storage';
+import { STORAGE_KEYS, readStored, writeStored } from '../constants/storage';
 
 export default function useDarkMode() {
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    const savedDarkMode = readStoredPreference(STORAGE_KEYS.darkMode);
+    const savedDarkMode = readStored(STORAGE_KEYS.darkMode);
     if (savedDarkMode !== null) return savedDarkMode === 'true';
     // No saved preference yet — respect the OS-level prefers-color-scheme instead of forcing dark.
     // `matchMedia` is the part that can genuinely be missing (jsdom has no implementation),
@@ -19,7 +19,7 @@ export default function useDarkMode() {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem(STORAGE_KEYS.darkMode, isDarkMode.toString());
+    writeStored(STORAGE_KEYS.darkMode, isDarkMode.toString());
   }, [isDarkMode]);
 
   const change = useCallback((next: SetStateAction<boolean>) => revealFrom(() => setIsDarkMode(next)), []);

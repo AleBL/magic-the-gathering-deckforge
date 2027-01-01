@@ -93,7 +93,7 @@ export function SearchSuggestInput({ value, onChange, onSubmit, inputRef }: Sear
           className="field-clear"
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
-            submit('');
+            pick('');
             inputRef.current?.focus();
           }}
           title={t('search.clearSearch')}

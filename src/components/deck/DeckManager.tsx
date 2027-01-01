@@ -1,27 +1,23 @@
-import { useState, useCallback, useRef, useEffect, useMemo, ChangeEvent } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { tagsInUse } from '../../utils/deckTags';
 import DeckTagsDialog from './DeckTagsDialog';
 import DeckCompareModal from './DeckCompareModal';
-import { SAMPLE_DECK_TEXT } from '../../constants/sampleDeck';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { validateDeck } from '../../utils/deckValidator';
 import { growCover, shelveCover } from '../../utils/travel';
 import { formatLabelKey } from '../../utils/formatLabel';
-import { Card } from '../../types/Card';
 import { Deck, DeckFormat, DeckRelatedToken, DeckVersion } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
 import { ShowToastFn } from '../../types/Toast';
 import DeckPreview from './DeckPreview';
 import DeckEditWorkspace from './DeckEditWorkspace';
 import CardSearch from '../card/CardSearch';
-import { useDeckStore, type EditableDeck } from '../../store/useDeckStore';
+import { useDeckStore, useOpenDeck, type EditableDeck } from '../../store/useDeckStore';
 import { useDeckActions } from '../../hooks/useDeckActions';
 import useDeckManager from '../../hooks/useDeckManager';
 import useDialog from '../../hooks/useDialog';
 import { DeckManagerDeckListLayout } from '../deck/DeckManagerDeckListLayout';
-import { useDeckTextImport } from '../../hooks/useDeckTextImport';
-import { useCardSizePreference } from '../../hooks/useCardSizePreference';
 import { useDeckRoute } from '../../hooks/useDeckRoute';
 import { useSelectedDeckSync } from '../../hooks/useSelectedDeckSync';
 import { usePendingAction } from '../../hooks/usePendingAction';
@@ -30,10 +26,9 @@ import { basicLandCards } from '../../utils/basicLands';
 import { newId } from '../../utils/id';
 import DeckCoverModal from './DeckCoverModal';
 import { DeckExportDialog } from './DeckExportDialog';
-import DeckImportProgressModal from './DeckImportProgressModal';
+import { DeckImports } from './DeckImports';
 import DeckSaveDialog from './DeckSaveDialog';
 import DeckSuggestionsModal from './DeckSuggestionsModal';
-import DeckTextImportModal from './DeckTextImportModal';
 import DeckVersionHistoryModal from './DeckVersionHistoryModal';
 import CustomDialog from '../ui/CustomDialog';
 import { DeckOpeningPage } from './DeckOpeningPage';
@@ -42,6 +37,11 @@ import { DeckPhoneActions } from './DeckPhoneActions';
 interface DeckManagerProps {
   readonly showToast: ShowToastFn;
 }
+
+/** The one dialog open over the decks, and the deck it is about. */
+type DeckDialog =
+  | { readonly kind: 'export' | 'cover' | 'compare' | 'tags'; readonly deck: Deck }
+  | { readonly kind: 'history' | 'suggestions' };
 
 /** "Deck saved · legal in Modern", or "· not yet legal in Modern"; freeform has no verdict. */
 function finishedDeckMessage(t: TFunction, deck: Deck): string {
@@ -54,36 +54,23 @@ function finishedDeckMessage(t: TFunction, deck: Deck): string {
 
 function DeckManager({ showToast }: DeckManagerProps) {
   const { t } = useTranslation();
-  const [cardSize, setCardSize] = useCardSizePreference();
   const [showDeckList, setShowDeckList] = useState(true);
-  // Below lg the saved-decks list is collapsed by default so the main deck
-  // area gets the whole viewport; the toggle (or the navbar page menu) opens it.
-  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
+  const [dialog, setDialog] = useState<DeckDialog | null>(null);
+  const closeDeckDialog = () => setDialog(null);
+  const dialogDeck = (kind: DeckDialog['kind']) => (dialog?.kind === kind && 'deck' in dialog ? dialog.deck : null);
 
-  const currentDeck = useDeckStore((state) => state.currentDeck);
-  const deckRelatedTokens = useDeckStore((state) => state.currentDeckRelatedTokens);
-  const {
-    deckId: editingDeckId,
-    deckName: editingDeckName,
-    deckFormat: editingDeckFormat,
-    deckNotes: editingDeckNotes
-  } = useDeckStore((state) => state.editingDeck);
+  const editingDeckId = useDeckStore((state) => state.editingDeck.deckId);
+  const openDeck = useOpenDeck();
+  const { cards: currentDeck, format: editingDeckFormat } = openDeck;
 
-  const onUpdateCardZone = useDeckStore((state) => state.updateCardZone);
   const onLoadDeckToEdit = useDeckStore((state) => state.loadDeckToEdit);
   const onCancelEdit = useDeckStore((state) => state.cancelEdit);
-  const onUpdateCard = useDeckStore((state) => state.updateCard);
-  const onUpdateNotes = useDeckStore((state) => state.updateNotes);
-  const onToggleCommander = useDeckStore((state) => state.toggleCommander);
   const onUpdateTokens = useDeckStore((state) => state.setCurrentDeckRelatedTokens);
 
   const { handleAddToDeck, handleAddTokenToDeck, handleRemoveFromDeckWithToast } = useDeckActions(showToast);
 
-  const [isTextImportOpen, setIsTextImportOpen] = useState(false);
   // "New deck": name and format first, then the same editor every other deck opens in.
   const [newDeckDraft, setNewDeckDraft] = useState<{ name: string; format: DeckFormat } | null>(null);
-  const [textImportInitial, setTextImportInitial] = useState('');
 
   const { dialogState, showConfirm, closeDialog } = useDialog();
 
@@ -91,59 +78,20 @@ function DeckManager({ showToast }: DeckManagerProps) {
     savedDecks,
     selectedDeck,
     setSelectedDeck,
-    importProgress: fileImportProgress,
     deleteDeck,
     exportDeck,
     exportDeckAsDec,
     exportAllDecks,
-    importDeckFile,
-    importSharedDeckString,
     duplicateDeck,
     saveTokensToDeck,
     setDeckCover,
     setDeckTags,
     setDeckNotes,
-    restoreDeck,
-    fileMissingCards,
-    fileImportError,
-    isFileImportModalOpen,
-    closeFileImportModal
+    restoreDeck
   } = useDeckManager(editingDeckId, onCancelEdit);
-
-  const pendingSharedDeck = useDeckStore((state) => state.pendingSharedDeck);
-  const setPendingSharedDeck = useDeckStore((state) => state.setPendingSharedDeck);
-
-  const [deckToExport, setDeckToExport] = useState<Deck | null>(null);
-  const [deckForCover, setDeckForCover] = useState<Deck | null>(null);
-  const [deckToCompare, setDeckToCompare] = useState<Deck | null>(null);
-  const [deckForTags, setDeckForTags] = useState<Deck | null>(null);
-
-  // Always-mounted file input for the mobile page menu's "import deck" item:
-  // the toolbar's own input lives inside a dropdown that is hidden below `sm`.
-  const menuImportFileInputRef = useRef<HTMLInputElement>(null);
 
   const editedDeck = savedDecks.find((deck) => deck.id === editingDeckId);
   const forgetEditedDeck = useSelectedDeckSync({ selectedDeck, setSelectedDeck, savedDecks, editingDeckId });
-
-  // Import a deck handed over from a `?deck=` share link (see App). Consume the
-  // payload exactly once so re-renders don't re-trigger the network import.
-  useEffect(() => {
-    if (!pendingSharedDeck) return;
-    setPendingSharedDeck(null);
-    importSharedDeckString(pendingSharedDeck);
-  }, [pendingSharedDeck, setPendingSharedDeck, importSharedDeckString]);
-
-  const openDeck = useMemo(
-    (): EditableDeck => ({
-      id: editingDeckId ?? '',
-      name: editingDeckName,
-      format: editingDeckFormat,
-      cards: currentDeck,
-      notes: editingDeckNotes,
-      relatedTokens: deckRelatedTokens
-    }),
-    [editingDeckId, editingDeckName, editingDeckFormat, currentDeck, editingDeckNotes, deckRelatedTokens]
-  );
 
   /** The in-editor deck as a `Deck` — it has no saved counterpart until saved. */
   const buildEditingDeckSnapshot = useCallback(
@@ -155,30 +103,10 @@ function DeckManager({ showToast }: DeckManagerProps) {
     [openDeck, t]
   );
 
-  const {
-    isImporting: isTextImporting,
-    errorMsg: textImportErrorMsg,
-    setErrorMsg: setTextErrorMsg,
-    importTextDeck,
-    isProgressModalOpen,
-    setIsProgressModalOpen,
-    importProgress: textImportProgress,
-    missingCards: textMissingCards,
-    finishImport: finishTextImport
-  } = useDeckTextImport(openDeck, onLoadDeckToEdit, showToast, setIsTextImportOpen);
-
   const handleApplySuggestedLands = (landCounts: Record<string, number>) => {
     onLoadDeckToEdit({ ...openDeck, cards: [...currentDeck, ...basicLandCards(landCounts)] });
     showToast(t('deck.deckSaved'));
   };
-
-  const openTextImport = (initialText = '') => {
-    setTextErrorMsg(null);
-    setTextImportInitial(initialText);
-    setIsTextImportOpen(true);
-  };
-  // First run: the same import, already filled with a small real list to explore the app with.
-  const openSampleImport = () => openTextImport(SAMPLE_DECK_TEXT);
 
   const confirmDeleteDeck = (deck: Deck) => {
     showConfirm(
@@ -201,15 +129,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
   const handleSaveDeckNotesDirectly = (deckId: string, notes: string) => {
     setSelectedDeck((shown: Deck | null) => (shown?.id === deckId ? { ...shown, notes } : shown));
     void setDeckNotes(deckId, notes);
-  };
-
-  const handleImportDeck = async (event: ChangeEvent<HTMLInputElement>) => {
-    const { target } = event;
-    const file = target.files?.[0];
-    if (!file) return;
-
-    await importDeckFile(file);
-    target.value = '';
   };
 
   const handleEditDeck = useCallback(
@@ -355,19 +274,15 @@ function DeckManager({ showToast }: DeckManagerProps) {
     'export-deck': () => {
       // Export the deck on screen: the saved deck being viewed, else the
       // deck being worked on (saved deck when editing / temporary snapshot).
-      if (selectedDeck) {
-        setDeckToExport(selectedDeck);
-      } else if (currentDeck.length > 0) {
-        setDeckToExport({ ...editedDeck, ...buildEditingDeckSnapshot() });
+      if (selectedDeck) setDialog({ kind: 'export', deck: selectedDeck });
+      else if (currentDeck.length > 0) {
+        setDialog({ kind: 'export', deck: { ...editedDeck, ...buildEditingDeckSnapshot() } });
       }
     },
     'export-all-decks': exportAllDecks,
     'open-suggestions': () => {
-      if (editingDeckId && currentDeck.length > 0) setIsSuggestionsOpen(true);
+      if (editingDeckId && currentDeck.length > 0) setDialog({ kind: 'suggestions' });
     },
-    'import-deck-text': () => openTextImport(),
-    'import-sample-deck': openSampleImport,
-    'import-deck-file': () => menuImportFileInputRef.current?.click(),
     'edit-selected-deck': () => {
       if (selectedDeck) handleEditDeck(selectedDeck);
     },
@@ -375,7 +290,7 @@ function DeckManager({ showToast }: DeckManagerProps) {
       setShowDeckList(true);
       handleSelectDeck(null);
     },
-    'open-history': () => setIsHistoryOpen(true),
+    'open-history': () => setDialog({ kind: 'history' }),
     // The open deck's More menu carries the same deck actions as its entry in the contents.
     'duplicate-selected-deck': () => {
       if (selectedDeck) void handleDuplicateDeck(selectedDeck);
@@ -384,14 +299,14 @@ function DeckManager({ showToast }: DeckManagerProps) {
       if (selectedDeck) handleNewDeckFromThis(selectedDeck);
     },
     'cover-selected-deck': () => {
-      if (selectedDeck) setDeckForCover(selectedDeck);
-      else if (editedDeck) setDeckForCover({ ...editedDeck, cards: currentDeck });
+      const deck = selectedDeck ?? (editedDeck && { ...editedDeck, cards: currentDeck });
+      if (deck) setDialog({ kind: 'cover', deck });
     },
     'tag-selected-deck': () => {
-      if (selectedDeck) setDeckForTags(selectedDeck);
+      if (selectedDeck) setDialog({ kind: 'tags', deck: selectedDeck });
     },
     'compare-selected-deck': () => {
-      if (selectedDeck) setDeckToCompare(selectedDeck);
+      if (selectedDeck) setDialog({ kind: 'compare', deck: selectedDeck });
     },
     'delete-selected-deck': () => {
       if (selectedDeck) confirmDeleteDeck(selectedDeck);
@@ -407,20 +322,15 @@ function DeckManager({ showToast }: DeckManagerProps) {
     [onUpdateTokens, saveTokensToDeck]
   );
 
-  const handleToggleCommander = useCallback(
-    (card: Card) => {
-      onToggleCommander(card.id);
-    },
-    [onToggleCommander]
-  );
-
+  const deckForCover = dialogDeck('cover');
+  const deckToExport = dialogDeck('export');
   // The deck whose history opens: the one being viewed, or the one being edited.
   const historyDeck = selectedDeck ?? (editingDeckId ? buildEditingDeckSnapshot() : null);
   const handleRestoreVersion = async ({ deckId, ...version }: DeckVersion) => {
     // Restoring replaces the working deck, so what it held goes into the history first.
     await snapshotDeck(deckId);
     // A version holds no notes: the deck keeps the ones it has.
-    handleEditDeck({ ...version, id: deckId, notes: selectedDeck ? selectedDeck.notes : editingDeckNotes });
+    handleEditDeck({ ...version, id: deckId, notes: (selectedDeck ?? openDeck).notes });
     showToast(t('deck.versionRestored'));
   };
 
@@ -428,34 +338,17 @@ function DeckManager({ showToast }: DeckManagerProps) {
   // With no deck open, the right page offers the recent decks and the ways to start one.
   const showOpeningPage = !selectedDeck && !editingDeckId && currentDeck.length === 0;
   const deckPreviewElement = showOpeningPage ? (
-    <DeckOpeningPage
-      decks={savedDecks}
-      onSelectDeck={handleSelectDeck}
-      onNewDeck={openNewDeckDialog}
-      onImport={() => openTextImport()}
-      onSample={openSampleImport}
-    />
+    <DeckOpeningPage decks={savedDecks} onSelectDeck={handleSelectDeck} onNewDeck={openNewDeckDialog} />
   ) : (
     <DeckPreview
       selectedDeck={selectedDeck}
-      currentDeck={currentDeck}
-      cardSize={cardSize}
-      editingDeckId={editingDeckId}
-      editingDeckNotes={editingDeckNotes}
       editingCover={editedDeck}
-      onUpdateNotes={onUpdateNotes}
-      onUpdateCardZone={onUpdateCardZone}
       onDeselectDeck={handleDeselectDeck}
       onAddToDeck={handleAddToDeck}
       onRemoveFromDeck={handleRemoveFromDeckWithToast}
-      onToggleCommander={handleToggleCommander}
-      activeFormat={editingDeckFormat}
-      onCardSizeChange={setCardSize}
       onSaveNotesDirectly={handleSaveDeckNotesDirectly}
       onApplySuggestedLands={handleApplySuggestedLands}
-      onUpdateCard={onUpdateCard}
       onSaveTokens={handleSaveTokens}
-      deckRelatedTokens={selectedDeck ? selectedDeck.relatedTokens : deckRelatedTokens}
       isDeckListShown={showDeckList}
     />
   );
@@ -464,17 +357,6 @@ function DeckManager({ showToast }: DeckManagerProps) {
     <div className="workspace-container">
       {/* No visible title: the current tab already names the section. */}
       <h2 className="sr-only">{t('deck.deckManager')}</h2>
-
-      {/* Always mounted: the "import deck" actions click it programmatically. */}
-      <input
-        ref={menuImportFileInputRef}
-        type="file"
-        accept=".json,.dec,.txt,.deck"
-        onChange={handleImportDeck}
-        className="hidden"
-        tabIndex={-1}
-        aria-hidden="true"
-      />
 
       <div className="workspace-body">
         {editingDeckId ? (
@@ -500,13 +382,13 @@ function DeckManager({ showToast }: DeckManagerProps) {
             selectedDeckId={selectedDeck?.id ?? null}
             onSelectDeck={handleSelectDeck}
             onEditDeck={handleEditDeck}
-            onExportDeck={setDeckToExport}
+            onExportDeck={(deck) => setDialog({ kind: 'export', deck })}
             onDuplicateDeck={handleDuplicateDeck}
             onNewFromDeck={handleNewDeckFromThis}
             onDeleteDeck={confirmDeleteDeck}
-            onChangeCover={setDeckForCover}
-            onCompareDeck={setDeckToCompare}
-            onEditDeckTags={setDeckForTags}
+            onChangeCover={(deck) => setDialog({ kind: 'cover', deck })}
+            onCompareDeck={(deck) => setDialog({ kind: 'compare', deck })}
+            onEditDeckTags={(deck) => setDialog({ kind: 'tags', deck })}
             deckPreview={deckPreviewElement}
           />
         )}
@@ -529,23 +411,23 @@ function DeckManager({ showToast }: DeckManagerProps) {
 
       <CustomDialog {...dialogState} onCancel={closeDialog} />
 
-      {isHistoryOpen && historyDeck ? (
+      {dialog?.kind === 'history' && historyDeck ? (
         <DeckVersionHistoryModal
           deck={historyDeck}
           onRestore={(version) => {
             void handleRestoreVersion(version);
-            setIsHistoryOpen(false);
+            closeDeckDialog();
           }}
-          onClose={() => setIsHistoryOpen(false)}
+          onClose={closeDeckDialog}
         />
       ) : null}
 
-      {isSuggestionsOpen ? (
+      {dialog?.kind === 'suggestions' ? (
         <DeckSuggestionsModal
-          cards={selectedDeck ? selectedDeck.cards : currentDeck}
-          format={selectedDeck ? selectedDeck.format : editingDeckFormat}
+          cards={(selectedDeck ?? openDeck).cards}
+          format={(selectedDeck ?? openDeck).format}
           onAddToDeck={handleAddToDeck}
-          onClose={() => setIsSuggestionsOpen(false)}
+          onClose={closeDeckDialog}
         />
       ) : null}
 
@@ -554,10 +436,10 @@ function DeckManager({ showToast }: DeckManagerProps) {
           deck={deckForCover}
           onSelect={async (cardId, focus) => {
             await setDeckCover(deckForCover.id, cardId, focus);
-            setDeckForCover(null);
+            closeDeckDialog();
             showToast(t('deck.coverUpdated'));
           }}
-          onClose={() => setDeckForCover(null)}
+          onClose={closeDeckDialog}
         />
       ) : null}
 
@@ -566,50 +448,28 @@ function DeckManager({ showToast }: DeckManagerProps) {
           deck={deckToExport}
           onExportJson={(deck) => {
             exportDeck(deck);
-            setDeckToExport(null);
+            closeDeckDialog();
           }}
           onExportDec={(deck) => {
             exportDeckAsDec(deck);
-            setDeckToExport(null);
+            closeDeckDialog();
           }}
-          onCancel={() => setDeckToExport(null)}
+          onCancel={closeDeckDialog}
           showToast={showToast}
         />
       ) : null}
 
-      <DeckTextImportModal
-        isOpen={isTextImportOpen}
-        initialText={textImportInitial}
-        onClose={() => setIsTextImportOpen(false)}
-        onImport={importTextDeck}
-        isImporting={isTextImporting}
-        errorMsg={textImportErrorMsg}
-      />
-      <DeckImportProgressModal
-        isOpen={isProgressModalOpen}
-        progress={textImportProgress}
-        missingCards={textMissingCards}
-        errorMsg={textImportErrorMsg}
-        onClose={() => setIsProgressModalOpen(false)}
-        onFinish={finishTextImport}
-      />
-      <DeckImportProgressModal
-        isOpen={isFileImportModalOpen}
-        progress={fileImportProgress}
-        missingCards={fileMissingCards}
-        errorMsg={fileImportError}
-        onClose={closeFileImportModal}
-      />
-      <DeckCompareModal baseDeck={deckToCompare} decks={savedDecks} onClose={() => setDeckToCompare(null)} />
+      <DeckCompareModal baseDeck={dialogDeck('compare')} decks={savedDecks} onClose={closeDeckDialog} />
       <DeckTagsDialog
-        deck={deckForTags}
+        deck={dialogDeck('tags')}
         suggestions={tagsInUse(savedDecks)}
         onSave={async (deck, tags) => {
           await setDeckTags(deck.id, tags);
-          setDeckForTags(null);
+          closeDeckDialog();
         }}
-        onClose={() => setDeckForTags(null)}
+        onClose={closeDeckDialog}
       />
+      <DeckImports showToast={showToast} />
     </div>
   );
 }

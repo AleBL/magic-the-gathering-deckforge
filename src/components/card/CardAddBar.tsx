@@ -63,7 +63,7 @@ export function CardAddBar({ card, onAdd, inDeckCount, targetName }: CardAddBarP
     const { currentDeck } = useDeckStore.getState();
     const copy =
       currentDeck.find((entry) => entry.id === card.id) ?? currentDeck.findLast((entry) => entry.name === card.name);
-    if (copy) removeCard(copy.id);
+    if (copy) removeCard(copy);
   };
 
   // Touch has no Shift: holding the button adds the playset.

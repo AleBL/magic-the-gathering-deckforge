@@ -4,12 +4,14 @@ import { ScalesIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
 import { DeckZone } from '../../types/enums';
+import { zoneOf } from '../../utils/deckEntry';
 import { compareDecks, DeckComparison } from '../../utils/deckCompare';
-import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
+import { cardArtCrop, coverStyle, deckCloth, resolveDeckCoverCard } from '../../utils/deckCover';
 import { computeDeckStatistics, DeckStatistics } from '../../utils/deckStatistics';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { formatNumber, formatPrice } from '../../utils/numberFormat';
 import { ArtRow } from '../card/ArtRow';
+import { CardArt } from '../card/CardArt';
 import { ColorPips } from './ColorPips';
 import { CloseButton, Dialog } from '../ui/Dialog';
 
@@ -20,13 +22,13 @@ interface DeckCompareModalProps {
   onClose: () => void;
 }
 
-const mainOf = (deck: Deck) => deck.cards.filter((card) => (card.zone ?? DeckZone.MAIN) === DeckZone.MAIN);
+const mainOf = (deck: Deck) => deck.cards.filter((card) => zoneOf(card) === DeckZone.MAIN);
 
 function CompareCover({ deck, children }: { readonly deck: Deck; readonly children?: ReactNode }) {
-  const art = resolveDeckCoverArt(deck);
+  const cover = resolveDeckCoverCard(deck);
   return (
     <div className="compare-cover" data-cloth={deckCloth(deck.cards)}>
-      {art ? <img src={art} alt="" style={coverStyle(deck)} /> : null}
+      {cardArtCrop(cover) ? <CardArt card={cover} style={coverStyle(deck)} /> : null}
       <div className="compare-cover-name">
         <ColorPips colors={deckColorIdentity(deck.cards)} />
         {children ?? <span className="compare-deck-name">{deck.name}</span>}

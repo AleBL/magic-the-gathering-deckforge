@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LuMinus, LuPlus } from 'react-icons/lu';
 import { BanIcon, ErrorIcon, WarningIcon } from '../icons';
 import { Card } from '../../types/Card';
+import { deckEntryId } from '../../utils/deckEntry';
 import { DeckZone } from '../../types/enums';
 import { DeckFormat } from '../../types/Deck';
 import { getCardImageUrl } from '../../utils/cardImage';
@@ -21,7 +22,7 @@ interface DeckStackPlaymatCardProps {
   readonly onHoverLeave: () => void;
   readonly onAddToDeck: (card: Card) => void;
   readonly onRemoveFromDeck: (card: Card) => void;
-  readonly onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
+  readonly onUpdateCardZone?: (entryId: string, zone: DeckZone) => void;
 }
 
 /**
@@ -152,7 +153,7 @@ export function DeckStackPlaymatCard({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onUpdateCardZone(card.id, DeckZone.MAIN);
+                    onUpdateCardZone(deckEntryId(card), DeckZone.MAIN);
                   }}
                   aria-pressed={card.zone === DeckZone.MAIN}
                   title={t('deck.printFilters.main')}
@@ -163,7 +164,7 @@ export function DeckStackPlaymatCard({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onUpdateCardZone(card.id, DeckZone.SIDEBOARD);
+                    onUpdateCardZone(deckEntryId(card), DeckZone.SIDEBOARD);
                   }}
                   aria-pressed={card.zone === DeckZone.SIDEBOARD}
                   title={t('deck.printFilters.sideboard')}
@@ -174,7 +175,7 @@ export function DeckStackPlaymatCard({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onUpdateCardZone(card.id, DeckZone.MAYBEBOARD);
+                    onUpdateCardZone(deckEntryId(card), DeckZone.MAYBEBOARD);
                   }}
                   aria-pressed={card.zone === DeckZone.MAYBEBOARD}
                   title={t('deck.printFilters.maybeboard')}

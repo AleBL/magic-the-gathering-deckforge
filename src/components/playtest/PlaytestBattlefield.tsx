@@ -190,7 +190,7 @@ export function PlaytestBattlefield() {
   return (
     <>
       <div
-        style={{ '--mat-art': matArt ? `url(${matArt})` : undefined } as CSSProperties}
+        style={{ '--mat-art': matArt } as CSSProperties}
         className={`battlefield playmat relative flex-1 rounded-2xl p-3 sm:p-4 min-h-[200px] sm:min-h-[240px] lg:min-h-0 lg:overflow-y-auto flex flex-col transition duration-300 ${
           isOver ? 'border-2 border-dashed border-accent outline-2 outline-focus' : 'border-2 border-gilt-line'
         }`}

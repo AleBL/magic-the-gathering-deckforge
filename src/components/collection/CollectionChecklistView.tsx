@@ -1,3 +1,4 @@
+import { printingKey } from '../../utils/printingKey';
 import { localizedCardName } from '../../utils/cardFaces';
 import { RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,9 +31,6 @@ interface ChecklistRow {
   readonly quantity: number;
   readonly wishlist: boolean;
 }
-
-const printingKey = (set: string | undefined, collectorNumber: string | undefined) =>
-  `${set ?? ''}#${collectorNumber ?? ''}`;
 
 /**
  * The densest view: one thin row per card, for working through a box and ticking things off, or

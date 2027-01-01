@@ -1,5 +1,6 @@
 import { Card } from '../types/Card';
 import { DeckZone } from '../types/enums';
+import { zoneOf } from './deckEntry';
 import { diffDeckVersions } from './deckVersionDiff';
 
 export interface CompareEntry {
@@ -21,7 +22,7 @@ export interface DeckComparison {
   shared: number;
 }
 
-const inZone = (cards: Card[], zone: DeckZone) => cards.filter((card) => (card.zone ?? DeckZone.MAIN) === zone);
+const inZone = (cards: Card[], zone: DeckZone) => cards.filter((card) => zoneOf(card) === zone);
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 

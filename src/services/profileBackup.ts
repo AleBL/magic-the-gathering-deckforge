@@ -1,9 +1,8 @@
 import { db } from '../db/database';
-import { STORAGE_KEYS, StorageKey } from '../constants/storage';
+import { STORAGE_KEYS, StorageKey, readStored, writeStored } from '../constants/storage';
 import { Deck, DeckVersion, MatchRecord } from '../types/Deck';
 import { CollectionEntry } from '../types/Collection';
 import { newId } from '../utils/id';
-import { logger } from '../utils/logger';
 import { withPrintingIds } from '../utils/deckEntry';
 
 // There is no backend: decks, collection and version history live in one IndexedDB on one
@@ -47,6 +46,7 @@ const DEVICE_KEYS: StorageKey[] = [
   STORAGE_KEYS.backupSnooze,
   STORAGE_KEYS.cardsRefreshed,
   STORAGE_KEYS.updateAnnounced,
+  STORAGE_KEYS.persistAsked,
   STORAGE_KEYS.draftDeck
 ];
 const PROFILE_KEYS = Object.values(STORAGE_KEYS).filter((key) => !DEVICE_KEYS.includes(key));
@@ -54,7 +54,7 @@ const PROFILE_KEYS = Object.values(STORAGE_KEYS).filter((key) => !DEVICE_KEYS.in
 function readSettings(): Partial<Record<StorageKey, string>> {
   const settings: Partial<Record<StorageKey, string>> = {};
   for (const key of PROFILE_KEYS) {
-    const value = window.localStorage.getItem(key);
+    const value = readStored(key);
     if (value !== null) settings[key] = value;
   }
   return settings;
@@ -133,19 +133,11 @@ export function serializeProfileBackup(backup: ProfileBackup): string {
 
 /** Returns how many could not be written. */
 function applySettings(settings: Partial<Record<StorageKey, string>>): number {
-  const owned = new Set<string>(PROFILE_KEYS);
-  let lost = 0;
-  for (const [key, value] of Object.entries(settings)) {
-    // Only keys this build owns: a backup is not a channel for writing arbitrary storage.
-    if (!owned.has(key) || typeof value !== 'string') continue;
-    try {
-      window.localStorage.setItem(key, value);
-    } catch (error) {
-      logger.error('Failed to restore a preference:', error);
-      lost += 1;
-    }
-  }
-  return lost;
+  // Only keys this build owns: a backup is not a channel for writing arbitrary storage.
+  return PROFILE_KEYS.filter((key) => {
+    const value: unknown = settings[key];
+    return typeof value === 'string' && !writeStored(key, value);
+  }).length;
 }
 
 // One Dexie transaction across all three tables, so a failure part-way rolls back instead of
@@ -221,7 +213,7 @@ export async function restoreProfileBackup(backup: ProfileBackup, mode: RestoreM
   });
 
   // The cards that came back are as old as the file.
-  window.localStorage.removeItem(STORAGE_KEYS.cardsRefreshed);
+  writeStored(STORAGE_KEYS.cardsRefreshed, null);
 
   // Outside the transaction: localStorage is not part of it, and a failed Dexie write
   // must not leave settings from a backup that was rolled back.

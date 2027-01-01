@@ -214,3 +214,42 @@ test('the commander waits outside the library, is cast, and comes back from the 
   await appPage.keyboard.press('f');
   await expect(appPage.getByRole('dialog', { name: /token/i })).toBeVisible();
 });
+
+test('the visual effects are turned off from the settings, and stay off', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+  const effects = appPage.getByRole('switch', { name: 'Visual effects' });
+  await expect(effects).toBeChecked();
+  await effects.click();
+  await expect(effects).not.toBeChecked();
+  await expect(appPage.locator('html')).toHaveAttribute('data-visual-effects', 'off');
+  await appPage.reload();
+  await expect(appPage.locator('html')).toHaveAttribute('data-visual-effects', 'off');
+});
+
+test('the switch keeps its mark centred at every window size, on and off', async ({ appPage }) => {
+  await appPage.goto('/');
+  await appPage.getByRole('button', { name: 'Profile & settings' }).click();
+  const effects = appPage.getByRole('switch', { name: 'Visual effects' });
+  // Off first: without the effects the mark jumps, so there is no slide to wait for.
+  for (const on of [false, true]) {
+    await effects.click();
+    await expect(effects).toBeChecked({ checked: on });
+    for (const width of [390, 1366, 1536, 1920, 2560]) {
+      await appPage.setViewportSize({ width, height: 900 });
+      // The gaps over, under and at the end it rests on are one and the same.
+      const spread = () =>
+        effects.evaluate((row, isOn) => {
+          const track = row.querySelector('.switch')!.getBoundingClientRect();
+          const mark = row.querySelector('.switch-thumb')!.getBoundingClientRect();
+          const gaps = [
+            mark.top - track.top,
+            track.bottom - mark.bottom,
+            isOn ? track.right - mark.right : mark.left - track.left
+          ];
+          return Math.max(...gaps) - Math.min(...gaps);
+        }, on);
+      await expect.poll(spread, { message: `${width}px, ${on ? 'on' : 'off'}` }).toBeLessThan(0.5);
+    }
+  }
+});

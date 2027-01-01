@@ -1,5 +1,5 @@
 import { SCRYFALL_API } from '../constants/urls';
-import { STORAGE_KEYS } from '../constants/storage';
+import { STORAGE_KEYS, readStored, writeStored } from '../constants/storage';
 import { db } from '../db/database';
 import { Card } from '../types/Card';
 import { chunksOf } from '../utils/chunksOf';
@@ -23,7 +23,7 @@ const SCRYFALL_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 type CurrentData = Pick<Card, 'prices' | 'legalities'>;
 
 /** When every saved card was last brought up to date, or null when it never was. */
-export const lastCardRefresh = (): string | null => window.localStorage.getItem(STORAGE_KEYS.cardsRefreshed);
+export const lastCardRefresh = (): string | null => readStored(STORAGE_KEYS.cardsRefreshed);
 
 /** Null when Scryfall did not answer for all of them. */
 async function fetchCurrentData(ids: string[], pacing?: PacingOptions): Promise<Map<string, CurrentData> | null> {
@@ -88,7 +88,7 @@ export async function refreshSavedCards(pacing?: PacingOptions): Promise<void> {
         return true;
       });
     });
-    window.localStorage.setItem(STORAGE_KEYS.cardsRefreshed, new Date().toISOString());
+    writeStored(STORAGE_KEYS.cardsRefreshed, new Date().toISOString());
   } catch (error) {
     logger.error('Failed to refresh the saved cards:', error);
   }

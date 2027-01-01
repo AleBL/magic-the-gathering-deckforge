@@ -5,6 +5,7 @@ import {
   coverStyle,
   deckCloth,
   headerCards,
+  largeCardArt,
   pickHeroCard,
   resolveDeckCoverCard,
   resolveDeckCoverArt
@@ -27,6 +28,21 @@ describe('cardArtCrop', () => {
 
   it('returns undefined for a card with no art', () => {
     expect(cardArtCrop(c('x'))).toBeUndefined();
+  });
+});
+
+describe('largeCardArt', () => {
+  const localized = (extra: Partial<Card> = {}) =>
+    withArt('Raio', 'own', { lang: 'pt', set: 'dmr', collector_number: '45', image_status: 'lowres', ...extra });
+
+  it('asks for the English scan of a localized printing', () => {
+    expect(largeCardArt(localized())).toBe('https://api.scryfall.com/cards/dmr/45/en?format=image&version=art_crop');
+  });
+
+  it("keeps the card's own art when it is in English or already sharp", () => {
+    expect(largeCardArt(localized({ lang: 'en' }))).toBe('own');
+    expect(largeCardArt(localized({ image_status: 'highres_scan' }))).toBe('own');
+    expect(largeCardArt(c('x', { lang: 'pt', set: 'dmr', collector_number: '45' }))).toBeUndefined();
   });
 });
 

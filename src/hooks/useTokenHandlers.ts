@@ -1,22 +1,18 @@
 import { useCallback } from 'react';
 import { Card } from '../types/Card';
 import { DeckRelatedToken } from '../types/Deck';
-
-type SaveTokensFn = ((deckId: string, tokens: DeckRelatedToken[]) => void) | undefined;
+import { uniqueTokenId } from '../utils/tokenCards';
 
 interface UseTokenHandlersParams {
   activeTokens: DeckRelatedToken[];
   selectedDeckId: string | null | undefined;
   editingDeckId: string | null | undefined;
-  onSaveTokens: SaveTokensFn;
+  onSaveTokens: (deckId: string, tokens: DeckRelatedToken[]) => void;
   manualAdditionLabel: string;
   setSelectedTokenForView: (card: Card | null) => void;
 }
 
-/**
- * Centralizes the three token-mutation handlers that were previously
- * defined inline inside DeckPreview, keeping the component leaner.
- */
+/** Removing, copying and updating the tokens of the deck on screen. */
 export function useTokenHandlers({
   activeTokens,
   selectedDeckId,
@@ -26,16 +22,7 @@ export function useTokenHandlers({
   setSelectedTokenForView
 }: UseTokenHandlersParams) {
   const persistTokens = useCallback(
-    (updated: DeckRelatedToken[]) => {
-      if (!onSaveTokens) return;
-      if (selectedDeckId) {
-        onSaveTokens(selectedDeckId, updated);
-      } else if (editingDeckId) {
-        onSaveTokens(editingDeckId, updated);
-      } else {
-        onSaveTokens('', updated);
-      }
-    },
+    (updated: DeckRelatedToken[]) => onSaveTokens(selectedDeckId || editingDeckId || '', updated),
     [onSaveTokens, selectedDeckId, editingDeckId]
   );
 
@@ -49,12 +36,8 @@ export function useTokenHandlers({
 
   const handleAddTokenCardCopy = useCallback(
     (tokenCard: Card) => {
-      const uniqueTokenCard = {
-        ...tokenCard,
-        id: `token-${tokenCard.id.split('-')[1] || tokenCard.id}-${Math.random().toString(36).substring(2, 9)}`
-      };
       const newToken: DeckRelatedToken = {
-        tokenCard: uniqueTokenCard,
+        tokenCard: { ...tokenCard, id: uniqueTokenId(tokenCard.id.split('-')[1] || tokenCard.id) },
         generatorCardName: manualAdditionLabel,
         isActive: true
       };

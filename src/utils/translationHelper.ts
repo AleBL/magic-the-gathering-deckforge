@@ -1,3 +1,4 @@
+import { printingKey } from './printingKey';
 import { logger } from './logger';
 import { pacedFetch, searchLine } from '../services/scryfallPacing';
 import { Card } from '../types/Card';
@@ -44,7 +45,7 @@ async function searchInLanguage(terms: string[], targetLang: string): Promise<Ca
   return found;
 }
 
-const printingOf = (card: Card) => `${card.set}|${card.collector_number}`.toLowerCase();
+const printingOf = (card: Card) => printingKey(card.set, card.collector_number);
 
 /**
  * Keeps the edition a list asked for. `translated` holds another printing of each card, whichever

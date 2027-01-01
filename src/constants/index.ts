@@ -9,6 +9,13 @@ export const LATEST_RELEASE_PAGE = `${GITHUB_REPO_URL}/releases/latest`;
 
 export const CARD_SIZES: readonly CardSize[] = ['small', 'medium', 'large', 'xlarge'] as const;
 
+export const CARD_GRID_CLASSES: Record<CardSize, string> = {
+  small: 'card-grid-small',
+  medium: 'card-grid-medium',
+  large: 'card-grid-large',
+  xlarge: 'card-grid-xlarge'
+};
+
 export const EMPTY_SEARCH_FILTERS: SearchFilters = {
   colors: [],
   types: [],

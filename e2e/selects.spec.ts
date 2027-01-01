@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, stubCard, test } from './fixtures';
+import { expect, mockScryfall, stubCard, test } from './fixtures';
 import { seedDecks } from './seed';
 
 async function editBurn(page: Page) {
@@ -49,4 +49,27 @@ test('an open dropdown is drawn by the app, and the keyboard chooses in it', asy
   await appPage.keyboard.press('ArrowUp');
   await appPage.keyboard.press('Enter');
   await expect(format).not.toHaveValue('freeform');
+});
+
+// In the card sheet's narrow column the arrow stood over "Simplified Chinese (10)" from its middle on.
+test('the language of the printings is read whole, with its count', async ({ appPage }) => {
+  const print = (lang: string) => ({ ...stubCard({ id: `bolt-${lang}` }), oracle_id: 'oracle-bolt', lang });
+  await mockScryfall(appPage, ['en', 'pt', 'zhs', 'zht'].map(print));
+  await appPage.setViewportSize({ width: 1440, height: 900 });
+  await appPage.goto('/');
+  await appPage.locator('.card-image-button').first().click();
+
+  const language = appPage.getByRole('dialog').getByRole('combobox', { name: 'Language' });
+  await expect(language).toBeVisible();
+  const { room, names } = await language.evaluate((select: HTMLSelectElement) => {
+    const style = getComputedStyle(select);
+    const pen = document.createElement('canvas').getContext('2d')!;
+    pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return {
+      room: select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+      names: [...select.options].map(({ text }) => ({ text, width: pen.measureText(text).width }))
+    };
+  });
+  expect(names.map(({ text }) => text)).toContain('Simplified Chinese (1)');
+  expect(names.filter(({ width }) => width > room)).toEqual([]);
 });

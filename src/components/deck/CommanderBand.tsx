@@ -5,6 +5,7 @@ import { localizedCardName } from '../../utils/cardFaces';
 import { cardArtCrop } from '../../utils/deckCover';
 import { cardFormatStatus } from '../../utils/deckValidator';
 import { parseTextWithSymbols } from '../../utils/symbolHelper';
+import { CardArt } from '../card/CardArt';
 import { CardStatusChip } from './CardStatusChip';
 
 interface CommanderBandProps {
@@ -25,7 +26,6 @@ export function CommanderBand({
   onHoverMove,
   onHoverLeave
 }: CommanderBandProps) {
-  const art = cardArtCrop(card);
   const cost = card.mana_cost || card.card_faces?.[0]?.mana_cost;
   return (
     // The name is the button, stretched over the band; the pointer only shows the card's preview.
@@ -36,9 +36,9 @@ export function CommanderBand({
       onMouseMove={onHoverMove}
       onMouseLeave={onHoverLeave}
     >
-      {art ? (
+      {cardArtCrop(card) ? (
         <span className="commander-band-art" aria-hidden="true">
-          <img src={art} alt="" />
+          <CardArt card={card} />
         </span>
       ) : null}
       <div className="commander-band-text">

@@ -23,15 +23,22 @@ const basicLandImage = (card: Card): string => {
   return land ? scryfallNamedImageUrl(land) : '';
 };
 
+/** Reprints never printed in English, and the English set with their cards under the same numbers. */
+const ENGLISH_SETS: Record<string, string> = { '4bb': '4ed', fbb: '3ed', bchr: 'chr' };
+
+/** The English picture of a localized card's own printing, '' for a card that is in English. */
+export const englishPrintingImage = (card: Card, version: ImageVersion | 'art_crop'): string => {
+  if (!card.lang || card.lang === 'en' || !card.set || !card.collector_number) return '';
+  const set = ENGLISH_SETS[card.set] ?? card.set;
+  return `${scryfallPrintingUrl(set, card.collector_number, 'en')}?format=image&version=${version}`;
+};
+
 /**
  * A localized printing whose scan Scryfall does not have shows the "Localized image not
  * available" stand-in. The English scan of the same printing is a better picture of the card.
  */
-const englishScan = (card: Card, version: ImageVersion): string => {
-  const isStandIn = card.image_status === 'placeholder' || card.image_status === 'missing';
-  if (!isStandIn || !card.lang || card.lang === 'en' || !card.set || !card.collector_number) return '';
-  return `${scryfallPrintingUrl(card.set, card.collector_number, 'en')}?format=image&version=${version}`;
-};
+const englishScan = (card: Card, version: ImageVersion): string =>
+  card.image_status === 'placeholder' || card.image_status === 'missing' ? englishPrintingImage(card, version) : '';
 
 /** URL of the best available image for the card. */
 export const getCardImageUrl = (card: Card): string =>

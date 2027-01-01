@@ -161,9 +161,6 @@
   --color-on-warning: #ffffff;
   --color-warning-soft: rgb(122 74 8 / 0.13);
 
-  /* A switch's "on" track: worn gilt, so a setting never outshines the work. */
-  --color-switch-on: #8c6a3a;
-
   /* ── Z-Index Scale ─────────────────────────────────────
      Use these named layers to prevent stacking conflicts.
      Always reference a variable instead of a raw number.
@@ -291,8 +288,6 @@ html.dark {
   --color-warning-fill: #85570f;
   --color-warning-fill-hover: #976618;
   --color-warning-soft: rgb(239 191 108 / 0.13);
-
-  --color-switch-on: #8f6b3a;
 }
 
 /* ── Motion tokens ──────────────────────────────────────────

@@ -2,11 +2,13 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuPlus } from 'react-icons/lu';
 import { ImportIcon, SparkleIcon } from '../icons';
+import { dispatchPendingAction } from '../../hooks/usePendingAction';
 import { Deck } from '../../types/Deck';
 import { DeckFormatType } from '../../types/enums';
-import { coverStyle, deckCloth, resolveDeckCoverArt } from '../../utils/deckCover';
+import { cardArtCrop, coverStyle, deckCloth, resolveDeckCoverCard } from '../../utils/deckCover';
 import { deckColorIdentity } from '../../utils/deckSuggestions';
 import { validateDeck } from '../../utils/deckValidator';
+import { CardArt } from '../card/CardArt';
 import { ColorPips } from './ColorPips';
 import { deckCount } from './deckCount';
 import { FormatChip } from './FormatChip';
@@ -16,11 +18,8 @@ interface DeckOpeningPageProps {
   decks: Deck[];
   onSelectDeck: (deck: Deck) => void;
   onNewDeck: () => void;
-  onImport: () => void;
-  onSample: () => void;
 }
 
-/** What making a deck takes, for someone who has none yet. */
 /** The fourth shows only where the row has room for it (`.deck-opening-recent`). */
 const RECENT_COUNT = 4;
 
@@ -29,7 +28,7 @@ const RECENT_COUNT = 4;
  * with Cards, Analysis and Notes tabs that led nowhere, while the decks were listed beside it.
  * Now it offers the latest decks by their covers and the three ways to start one.
  */
-export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSample }: DeckOpeningPageProps) {
+export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck }: DeckOpeningPageProps) {
   const { t } = useTranslation();
   const recent = useMemo(
     () => [...decks].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, RECENT_COUNT),
@@ -43,14 +42,14 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
       icon: <ImportIcon />,
       title: t('deck.openingImport'),
       note: t('deck.openingImportNote'),
-      onClick: onImport
+      onClick: () => dispatchPendingAction('import-deck-text')
     },
     {
       key: 'sample',
       icon: <SparkleIcon />,
       title: t('deck.trySampleDeck'),
       note: t('deck.openingSampleNote'),
-      onClick: onSample
+      onClick: () => dispatchPendingAction('import-sample-deck')
     }
   ];
 
@@ -72,7 +71,7 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
           </h4>
           <ul className="deck-opening-recent max-lg:hidden!">
             {recent.map((deck) => {
-              const art = resolveDeckCoverArt(deck);
+              const cover = resolveDeckCoverCard(deck);
               const format = deck.format || DeckFormatType.FREEFORM;
               return (
                 <li key={deck.id} className="deck-book">
@@ -84,7 +83,9 @@ export function DeckOpeningPage({ decks, onSelectDeck, onNewDeck, onImport, onSa
                     onClick={() => onSelectDeck(deck)}
                   >
                     <span className="deck-box-art" aria-hidden="true">
-                      {art ? <img src={art} alt="" className="deck-box-art-image" style={coverStyle(deck)} /> : null}
+                      {cardArtCrop(cover) ? (
+                        <CardArt card={cover} className="deck-box-art-image" style={coverStyle(deck)} />
+                      ) : null}
                     </span>
                     <span className="deck-box-body">
                       <span className="deck-box-title-compact">{deck.name}</span>

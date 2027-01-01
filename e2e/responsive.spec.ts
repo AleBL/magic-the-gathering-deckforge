@@ -602,3 +602,75 @@ test('the deck comparison stays in its window on a narrow phone at the largest t
   });
   expect(past).toBeLessThanOrEqual(0);
 });
+
+/** Portuguese has the longest labels, and the letters are set as the settings menu does. */
+async function openPortugueseDeck(page: import('@playwright/test').Page) {
+  await page.addInitScript(() => window.localStorage.setItem('deckforge_language', 'pt'));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Meus Decks' }).click();
+  await seedDecks(page, ['07 · Pauper (only commons)'], [stubCard()], { format: 'modern' });
+  await page.reload();
+  await page
+    .getByRole('button', { name: /Pauper/ })
+    .first()
+    .click();
+}
+
+const setText = (page: import('@playwright/test').Page, size: string) =>
+  page.evaluate((text) => (document.documentElement.dataset.text = text), size);
+
+// The header was as tall as its letters asked for, whatever stood in it: with the smaller ones the
+// buttons were over the tabs.
+test("the open deck's buttons stay above its tabs at every text size", async ({ appPage }) => {
+  await openPortugueseDeck(appPage);
+  for (const width of [640, 853, 1024, 1280, 1536]) {
+    await appPage.setViewportSize({ width, height: 900 });
+    for (const text of ['sm', 'md', '2xl']) {
+      await setText(appPage, text);
+      const room = () =>
+        appPage.evaluate(() => {
+          const buttons = [...document.querySelectorAll('.panel-header-controls button')];
+          const tabs = document.querySelector('.deck-preview-section [role="tablist"]')!;
+          return tabs.getBoundingClientRect().top - Math.max(...buttons.map((el) => el.getBoundingClientRect().bottom));
+        });
+      await expect.poll(room, `${width}px, ${text}`).toBeGreaterThanOrEqual(0);
+    }
+  }
+});
+
+test('the editor menu is whole beside a narrow search', async ({ appPage }) => {
+  await appPage.setViewportSize({ width: 1024, height: 768 });
+  await openPortugueseDeck(appPage);
+  await appPage.getByRole('button', { name: 'Editar', exact: true }).first().click();
+  const pane = appPage.locator('.deck-edit-pane-deck');
+  await pane.getByRole('button', { name: 'Mais ações', exact: true }).click();
+  const menu = (await appPage.getByRole('menu').boundingBox())!;
+  const page = (await pane.boundingBox())!;
+  expect(menu.x).toBeGreaterThanOrEqual(page.x);
+  expect(menu.x + menu.width).toBeLessThanOrEqual(page.x + page.width);
+});
+
+// The offline seal joins the row: the tabs were in its middle whatever stood beside them.
+for (const offline of [false, true]) {
+  test(`the page tabs stand clear of what is beside them ${offline ? 'offline' : 'online'}`, async ({ appPage }) => {
+    await openPortugueseDeck(appPage);
+    await appPage.context().setOffline(offline);
+    await expect(appPage.locator('.offline-seal')).toHaveCount(offline ? 1 : 0);
+    for (const width of [640, 768, 1024, 1100, 1280, 1536]) {
+      await appPage.setViewportSize({ width, height: 900 });
+      for (const text of ['sm', 'md', 'lg', 'xl', '2xl']) {
+        await setText(appPage, text);
+        const room = () =>
+          appPage.evaluate(() => {
+            const edge = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+            return Math.min(
+              edge('.tab-group').left - edge('.app-brand').right,
+              edge('.header-actions').left - edge('.tab-group').right,
+              window.innerWidth - edge('.header-actions').right
+            );
+          });
+        await expect.poll(room, `${width}px, ${text}`).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+}

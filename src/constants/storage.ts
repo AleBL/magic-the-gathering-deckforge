@@ -15,12 +15,13 @@ export const STORAGE_KEYS = {
   tableGame: 'deckforge_table_game',
   textSize: 'deckforge_text_size',
   deskColor: 'deckforge_desk_color',
-  /** About this device, so a backup file never carries these four. */
+  /** About this device, so a backup file never carries the rest. */
   cardsRefreshed: 'deckforge_cards_refreshed',
   lastBackup: 'deckforge_last_backup',
   backupSnooze: 'deckforge_backup_snooze',
   /** The last newer version the desktop app told about. */
-  updateAnnounced: 'deckforge_update_announced'
+  updateAnnounced: 'deckforge_update_announced',
+  persistAsked: 'deckforge_storage_persist_asked'
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
@@ -30,20 +31,32 @@ const LEGACY_STORAGE_KEYS: Partial<Record<StorageKey, string>> = {
   [STORAGE_KEYS.visualEffects]: 'visualEffects'
 };
 
-// Null when neither key is set, so a caller can tell "never chosen" from "chosen and off":
-// the distinction that decides whether dark mode follows the OS.
-export function readStoredPreference(key: StorageKey): string | null {
-  const current = window.localStorage.getItem(key);
-  if (current !== null) return current;
+// A browser may block storage or run out of room, and `window.localStorage` itself may throw. An
+// app that forgets a choice is worth more than one that does not open, so neither of these throws.
 
-  const legacyKey = LEGACY_STORAGE_KEYS[key];
-  if (!legacyKey) return null;
+/** Null forgets the key. False when the browser did not keep the change. */
+export function writeStored(key: StorageKey, value: string | null): boolean {
+  try {
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
-  const legacyValue = window.localStorage.getItem(legacyKey);
-  if (legacyValue === null) return null;
+/** Null when never set, so a caller can tell "never chosen" from "chosen and off". */
+export function readStored(key: StorageKey): string | null {
+  try {
+    const current = window.localStorage.getItem(key);
+    const legacyKey = LEGACY_STORAGE_KEYS[key];
+    if (current !== null || !legacyKey) return current;
 
-  // Move it over once, so the fallback stops being needed for this browser.
-  window.localStorage.setItem(key, legacyValue);
-  window.localStorage.removeItem(legacyKey);
-  return legacyValue;
+    const legacyValue = window.localStorage.getItem(legacyKey);
+    // Move it over once, so the fallback stops being needed for this browser.
+    if (legacyValue !== null && writeStored(key, legacyValue)) window.localStorage.removeItem(legacyKey);
+    return legacyValue;
+  } catch {
+    return null;
+  }
 }

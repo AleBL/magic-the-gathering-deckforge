@@ -6,6 +6,7 @@ import { PortraitIcon } from '../icons';
 import { Card } from '../../types/Card';
 import { Deck } from '../../types/Deck';
 import { cardArtCrop, coverCrop, deckCloth, DEFAULT_COVER_FOCUS, resolveDeckCoverCard } from '../../utils/deckCover';
+import { CardArt } from '../card/CardArt';
 import { CloseButton, Dialog } from '../ui/Dialog';
 
 interface DeckCoverModalProps {
@@ -34,9 +35,7 @@ export default function DeckCoverModal({ deck, onSelect, onClose }: DeckCoverMod
   const [tryingId, setTryingId] = useState(current?.id);
   const [focus, setFocus] = useState(deck.coverFocus ?? DEFAULT_COVER_FOCUS);
   const trying = options.find((card) => card.id === tryingId) ?? options[0];
-  const art = trying && (
-    <img src={cardArtCrop(trying)} alt="" className="deck-box-art-image" style={coverCrop(focus)} />
-  );
+  const art = trying && <CardArt card={trying} className="deck-box-art-image" style={coverCrop(focus)} />;
 
   return (
     <Dialog

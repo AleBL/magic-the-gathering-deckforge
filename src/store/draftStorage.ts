@@ -1,6 +1,6 @@
 import { Card } from '../types/Card';
 import { DeckFormat, DeckRelatedToken } from '../types/Deck';
-import { STORAGE_KEYS } from '../constants/storage';
+import { STORAGE_KEYS, readStored, writeStored } from '../constants/storage';
 
 /** Which deck the working copy belongs to. */
 export interface StoredDeckIdentity {
@@ -42,7 +42,7 @@ let pendingWrite: ReturnType<typeof setTimeout> | null = null;
 
 export function readDraft(): StoredDraft {
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.draftDeck);
+    const raw = readStored(STORAGE_KEYS.draftDeck);
     if (!raw) return EMPTY_DRAFT;
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return EMPTY_DRAFT;
@@ -53,21 +53,14 @@ export function readDraft(): StoredDraft {
       ...(isDeckIdentity(deck) ? { deck } : {})
     };
   } catch {
-    // Unreadable or blocked storage: start empty rather than fail to boot.
+    // Unreadable: start empty rather than fail to boot.
     return EMPTY_DRAFT;
   }
 }
 
 function writeNow(draft: StoredDraft) {
-  try {
-    if (draft.cards.length === 0 && draft.relatedTokens.length === 0 && !draft.deck) {
-      localStorage.removeItem(STORAGE_KEYS.draftDeck);
-    } else {
-      localStorage.setItem(STORAGE_KEYS.draftDeck, JSON.stringify(draft));
-    }
-  } catch {
-    // Quota or private mode: the draft still lives in memory for this session.
-  }
+  const isEmpty = draft.cards.length === 0 && draft.relatedTokens.length === 0 && !draft.deck;
+  writeStored(STORAGE_KEYS.draftDeck, isEmpty ? null : JSON.stringify(draft));
 }
 
 export function writeDraft(draft: StoredDraft) {

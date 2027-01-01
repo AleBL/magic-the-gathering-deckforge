@@ -227,7 +227,8 @@
 }
 
 .deck-box-cover .deck-box-art {
-  @apply block h-auto min-h-0 w-full flex-1 rounded-[2px];
+  /* Never lower than the more-actions button on it, which would cover the name. */
+  @apply block h-auto min-h-10 w-full flex-1 rounded-[2px];
   outline: 1px solid var(--color-chrome-accent);
   outline-offset: 2px;
 }
@@ -421,6 +422,10 @@
     inset: 6px 5px 6px 16px;
   }
 
+  .deck-box-cover .deck-box-art {
+    @apply min-h-[34px];
+  }
+
   .deck-box-cover .deck-box-body {
     @apply pt-2;
   }
@@ -467,10 +472,12 @@
   transform: scale(1.05);
 }
 
-/* The header keeps its height as the cards scroll: only its last strip (--pin) stays, so nothing
+/* The header is as tall as its words, --head-min at least for the art (DeckPreviewShell measures
+   it). It keeps that height as the cards scroll: only its last strip (--pin) stays, so nothing
    jumps when it pins. The sentinel reports the pin when that strip is all that is left. */
 .deck-preview-section:has(.deck-header-art) {
-  --head-h: calc(5.75rem + 10rem * var(--text-k));
+  --head-min: calc(5.75rem + 10rem * var(--text-k));
+  --head-h: var(--header-h, var(--head-min));
   --pin: 4.125rem;
 
   > .deck-header-sentinel {
@@ -480,7 +487,7 @@
   > .panel-header-sticky {
     @apply mb-3.5 flex-col items-start justify-between border-b-0 px-4 pt-[18px] pb-4;
     top: calc(var(--pin) - var(--head-h));
-    height: var(--head-h);
+    min-height: var(--head-min);
   }
 
   /* The strip of paper over a pinned header (.book-spread) would only cover the art. */
@@ -526,7 +533,7 @@
   }
 
   > .panel-header-sticky[data-stuck] {
-    @apply flex-row items-center border-b border-line-strong px-4 pb-0;
+    @apply h-[var(--head-h)] min-h-0 flex-row items-center border-b border-line-strong px-4 pb-0;
     padding-top: calc(var(--head-h) - var(--pin));
   }
 
@@ -562,7 +569,7 @@
   /* On a phone the picture is across the top and the words are under it. */
   @media (max-width: 639px) {
     & {
-      --head-h: 14.75rem;
+      --head-min: 14.75rem;
       --pin: 3.5rem;
     }
 
@@ -689,11 +696,11 @@
 
 @media (min-width: 640px) {
   .deck-preview-section:has(.deck-header-art) {
-    --head-h: calc(5.75rem + 10.625rem * var(--text-k));
+    --head-min: calc(5.75rem + 10.625rem * var(--text-k));
 
     /* The way back to the decks stands over the title. */
     @media (min-width: 1024px) {
-      --head-h: calc(5.75rem + 12.125rem * var(--text-k));
+      --head-min: calc(5.75rem + 12.125rem * var(--text-k));
     }
 
     .deck-header-id .deck-notices {
@@ -809,6 +816,39 @@
 
 .deck-edit-name [role='status'] {
   @apply shrink-0 text-sm;
+}
+
+/* The narrowest spread: the format takes the cover's place. More › Set cover changes it too. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .panel-header-editing:has(.deck-edit-cover) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .deck-edit-cover {
+    display: none;
+  }
+
+  .panel-header-editing .deck-edit-cover ~ .deck-edit-name {
+    grid-column-start: 1;
+  }
+
+  .panel-header-editing .deck-edit-cover ~ .deck-edit-meta {
+    grid-column-start: 1;
+  }
+}
+
+/* In the largest letters the format has the line, and the actions the next. */
+@media (min-width: 1024px) and (max-width: 1799px) {
+  html:is([data-text='xl'], [data-text='2xl']) .panel-header-editing {
+    .deck-edit-meta {
+      grid-column-end: -1;
+    }
+
+    .panel-header-controls {
+      grid-area: 3 / 1 / auto / -1;
+      justify-self: end;
+    }
+  }
 }
 
 @media (max-width: 639px) {
@@ -1130,7 +1170,7 @@ html[data-visual-effects='off'] .deck-box-art-image {
    (DeckHeaderArt). The header grows for them, and is back to its strip as the cards scroll. */
 @media (min-width: 1800px) {
   .deck-preview-section:has(.deck-header-panels) {
-    --head-h: calc(5.75rem + 18.5rem * var(--text-k));
+    --head-min: calc(5.75rem + 18.5rem * var(--text-k));
 
     .deck-header-panels {
       @apply pointer-events-auto flex;
@@ -1197,7 +1237,26 @@ html[data-visual-effects='off'] .deck-box-art-image {
   }
 }
 
-/* The larger texts leave the plate fewer figures before it meets the actions. */
+/* The larger texts leave the plate fewer figures before it meets the actions, and beside the
+   contents of a narrow window none: Analysis has them. */
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .deck-facts {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  html[data-text='lg'] .deck-facts {
+    display: none;
+  }
+}
+
+@media (max-width: 1279px) {
+  html:is([data-text='xl'], [data-text='2xl']) .deck-facts {
+    display: none;
+  }
+}
+
 @media (max-width: 1819px) {
   html[data-text='2xl'] .deck-facts-figures > :nth-child(n + 3) {
     display: none;

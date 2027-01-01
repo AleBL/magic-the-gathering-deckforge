@@ -1,3 +1,4 @@
+import { printingKey } from '../utils/printingKey';
 import { Card } from '../types/Card';
 import { CollectionEntry } from '../types/Collection';
 import { ScryfallCollectionResponse } from '../types/Scryfall';
@@ -170,7 +171,7 @@ const fetchChunk = async (identifiers: CollectionIdentifier[]): Promise<Scryfall
 /** Printings the collection already holds, so their rows never reach the network. */
 export interface KnownPrintings {
   ids: Set<string>;
-  /** `set|collector_number`, lowercased, for rows that carry no id. */
+  /** `printingKey`s, for rows that carry no id. */
   setNumbers: Set<string>;
 }
 
@@ -189,14 +190,12 @@ export interface ResolvedCollectionCsv {
   skipped: number;
   /** Rows never asked about, because the run stopped at a failing chunk. */
   unreached: number;
-  failure: 'offline' | 'rateLimited' | 'error' | null;
+  /** The error that stopped the run, or null when it reached the end. */
+  failure: unknown;
 }
 
-const classifyFailure = (error: unknown): 'offline' | 'rateLimited' | 'error' => {
-  if (error instanceof Error && error.message === 'ScryfallOffline') return 'offline';
-  if (error instanceof Error && error.message === 'ScryfallRateLimited') return 'rateLimited';
-  return 'error';
-};
+const isWorthRetrying = (error: unknown): boolean =>
+  error instanceof Error && ['ScryfallOffline', 'ScryfallRateLimited'].includes(error.message);
 
 /**
  * One chunk, retried on the two statuses that mean "ask again later". A 400 or a 404 is an
@@ -211,8 +210,7 @@ const fetchChunkWithRetry = async (
     try {
       return await fetchChunk(identifiers);
     } catch (error) {
-      const kind = classifyFailure(error);
-      if (kind === 'error' || attempt >= maxAttempts) throw error;
+      if (!isWorthRetrying(error) || attempt >= maxAttempts) throw error;
       const suggested = (error as ChunkError).retryAfterMs;
       await sleep(suggested ?? retryBaseMs * 2 ** (attempt - 1));
     }
@@ -226,7 +224,7 @@ const fetchChunkWithRetry = async (
 const isAlreadyOwned = (row: CollectionCsvRow, known: KnownPrintings): boolean => {
   if (row.scryfallId && known.ids.has(row.scryfallId)) return true;
   if (row.set && row.collectorNumber) {
-    return known.setNumbers.has(`${row.set.toLowerCase()}|${row.collectorNumber.toLowerCase()}`);
+    return known.setNumbers.has(printingKey(row.set, row.collectorNumber));
   }
   return false;
 };
@@ -261,7 +259,7 @@ export async function resolveCollectionCsvRows(
   const skipped = rows.length - pending.length;
 
   const resolved: Card[] = [];
-  let failure: ResolvedCollectionCsv['failure'] = null;
+  let failure: unknown = null;
   let unreached = 0;
   let done = skipped;
   onProgress?.({ done, total: rows.length });
@@ -274,7 +272,7 @@ export async function resolveCollectionCsvRows(
       // Stop here. Retrying the remaining chunks against a wall that just refused three
       // attempts turns one failure into hundreds of requests, and the user waits for all of
       // them to fail. What resolved so far is kept and reported.
-      failure = classifyFailure(error);
+      failure = error;
       unreached = rows.length - done;
       break;
     }
@@ -289,7 +287,7 @@ export async function resolveCollectionCsvRows(
   for (const card of resolved) {
     byId.set(card.id, card);
     if (card.set && card.collector_number) {
-      bySetNumber.set(`${card.set.toLowerCase()}|${card.collector_number.toLowerCase()}`, card);
+      bySetNumber.set(printingKey(card.set, card.collector_number), card);
     }
     if (card.name) byName.set(card.name.toLowerCase(), card);
   }
@@ -304,7 +302,7 @@ export async function resolveCollectionCsvRows(
     let card: Card | undefined;
     if (row.scryfallId) card = byId.get(row.scryfallId);
     if (!card && row.set && row.collectorNumber) {
-      card = bySetNumber.get(`${row.set.toLowerCase()}|${row.collectorNumber.toLowerCase()}`);
+      card = bySetNumber.get(printingKey(row.set, row.collectorNumber));
     }
     if (!card) card = byName.get(row.name.toLowerCase());
 

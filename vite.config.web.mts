@@ -60,8 +60,9 @@ export default defineConfig({
         runtimeCaching: [
           {
             // Card artwork never changes for a given print, so cache it aggressively
-            // and let it fall back to the cache offline instead of re-hitting Scryfall.
-            urlPattern: /^https:\/\/cards\.scryfall\.io\//,
+            // and let it fall back to the cache offline instead of re-hitting Scryfall. The English
+            // picture of a localized print comes from an API address (utils/cardImage).
+            urlPattern: /^https:\/\/(cards\.scryfall\.io\/|api\.scryfall\.com\/cards\/[^?]+\?format=image)/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'scryfall-card-images',

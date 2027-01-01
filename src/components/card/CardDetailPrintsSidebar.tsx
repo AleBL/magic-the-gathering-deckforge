@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../types/Card';
+import { getCardImageUrl } from '../../utils/cardImage';
 import { artView, cardArtCrop } from '../../utils/deckCover';
 import { formatPrice } from '../../utils/numberFormat';
+import { printingKey } from '../../utils/printingKey';
 
 const langOf = (print: Card) => print.lang ?? 'en';
 
@@ -21,7 +23,6 @@ interface CardDetailPrintsSidebarProps {
   currentCard: Card;
   onHoverImageUrl: (url: string | null) => void;
   onSelectPrint: (print: Card) => void;
-  getCardFaceImageUrl: (print: Card) => string;
 }
 
 export function CardDetailPrintsSidebar({
@@ -29,8 +30,7 @@ export function CardDetailPrintsSidebar({
   prints,
   currentCard,
   onHoverImageUrl,
-  onSelectPrint,
-  getCardFaceImageUrl
+  onSelectPrint
 }: CardDetailPrintsSidebarProps) {
   const { t, i18n } = useTranslation();
   const [chosenLanguage, setChosenLanguage] = useState(langOf(currentCard));
@@ -89,7 +89,7 @@ export function CardDetailPrintsSidebar({
   const groups: Card[][] = [];
   const byKey = new Map<string, Card[]>();
   for (const print of prints) {
-    const key = `${print.set}#${print.collector_number}`;
+    const key = printingKey(print.set, print.collector_number);
     const group = byKey.get(key);
     if (group) group.push(print);
     else {
@@ -127,8 +127,8 @@ export function CardDetailPrintsSidebar({
       </p>
       {languages.length > 1 ? (
         <label className="print-language-pick">
-          {t('cardDetails.printLanguage')}
-          <select data-pick="language" value={language} onChange={(event) => changeLanguage(event.target.value)}>
+          <span className="pl-2.5">{t('cardDetails.printLanguage')}</span>
+          <select value={language} onChange={(event) => changeLanguage(event.target.value)}>
             {languages.map((code) => (
               <option key={code} value={code}>
                 {`${languageName(code, i18n.language)} (${groups.filter((group) => inLanguage(group, code)).length})`}
@@ -144,7 +144,7 @@ export function CardDetailPrintsSidebar({
           const priceValue = priceOf(group);
           return (
             <div
-              key={`${shown.set}#${shown.collector_number}`}
+              key={printingKey(shown.set, shown.collector_number)}
               className={`card-detail-print rounded-md border px-2.5 py-1.5 transition-colors ${
                 isSelected ? 'border-select bg-select-soft' : 'border-transparent hover:bg-surface-2'
               }`}
@@ -152,7 +152,7 @@ export function CardDetailPrintsSidebar({
               <button
                 type="button"
                 ref={isSelected ? selectedRef : undefined}
-                onMouseEnter={() => onHoverImageUrl(getCardFaceImageUrl(shown))}
+                onMouseEnter={() => onHoverImageUrl(getCardImageUrl(shown))}
                 onMouseLeave={() => onHoverImageUrl(null)}
                 onClick={() => onSelectPrint(shown)}
                 title={`${shown.set_name} · ${shown.set?.toUpperCase()} #${shown.collector_number || ''}`}

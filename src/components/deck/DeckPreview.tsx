@@ -3,12 +3,13 @@ import { APP_EVENTS, emitAppEvent } from '../../constants/appEvents';
 import { useTranslation } from 'react-i18next';
 import { Engraving } from '../icons';
 import { Card } from '../../types/Card';
-import { Deck, DeckFormat, DeckRelatedToken } from '../../types/Deck';
-import { CardSize } from '../../types';
+import { Deck, DeckRelatedToken } from '../../types/Deck';
 import type { AnalysisChapter } from '../stats/analysisChapters';
 import { mainDeckOf } from '../../utils/sampleHand';
 import { getCardImageUrl } from '../../utils/cardImage';
 import { validateDeck } from '../../utils/deckValidator';
+import { deckEntryId } from '../../utils/deckEntry';
+import { useCardSizePreference } from '../../hooks/useCardSizePreference';
 import { useDeckPreviewState } from '../../hooks/useDeckPreviewState';
 import { DeckFormatType, DeckZone } from '../../types/enums';
 import { groupCards } from '../../utils/deckGrouping';
@@ -42,26 +43,16 @@ const NOTES_SAVE_DELAY_MS = 500;
 const DeckStats = lazy(() => import('../stats/DeckStats'));
 
 interface DeckPreviewProps {
+  /** A saved deck being read; without one, the deck in the editor. */
   selectedDeck: Deck | null;
-  currentDeck: Card[];
-  cardSize: CardSize;
-  editingDeckId: string | null;
-  editingDeckNotes?: string;
   /** The edited deck's chosen cover, as last stored. */
   editingCover?: Pick<Deck, 'coverCardId' | 'coverFocus'>;
-  onUpdateNotes?: (notes: string) => void;
-  onUpdateCardZone?: (cardId: string, zone: DeckZone) => void;
   onDeselectDeck: () => void;
   onAddToDeck: (card: Card) => void;
   onRemoveFromDeck: (card: Card) => void;
-  onToggleCommander: (card: Card) => void;
-  activeFormat?: DeckFormat;
-  onCardSizeChange?: (size: CardSize) => void;
-  onSaveNotesDirectly?: (deckId: string, notes: string) => void;
-  onApplySuggestedLands?: (landCounts: Record<string, number>) => void;
-  onUpdateCard?: (updatedCard: Card) => void;
-  onSaveTokens?: (deckId: string, tokens: DeckRelatedToken[]) => void;
-  deckRelatedTokens?: DeckRelatedToken[];
+  onSaveNotesDirectly: (deckId: string, notes: string) => void;
+  onApplySuggestedLands: (landCounts: Record<string, number>) => void;
+  onSaveTokens: (deckId: string, tokens: DeckRelatedToken[]) => void;
   /** Whether the contents page is open beside the deck. */
   isDeckListShown: boolean;
 }
@@ -73,7 +64,7 @@ function EditorPaneAnalysis({
   renderFilteredCards
 }: {
   cards: Card[];
-  onApplySuggestedLands?: (landCounts: Record<string, number>) => void;
+  onApplySuggestedLands: (landCounts: Record<string, number>) => void;
   renderFilteredCards: (cards: Card[]) => ReactNode;
 }) {
   const { t } = useTranslation();
@@ -103,30 +94,61 @@ function EditorPaneAnalysis({
   );
 }
 
+/** What the editor's deck shows before its first card. */
+function EmptyDeckNote() {
+  const { t } = useTranslation();
+  const editorPane = useEditorPane();
+  return (
+    <EmptyState
+      icon={<Engraving name="grimoire" />}
+      title={t('deck.emptyDeck')}
+      description={t('deck.emptyDeckHint')}
+      action={{
+        label: t('search.searchForCards'),
+        onClick: () => {
+          // The editor has its own search: show it and put the cursor there.
+          // Outside it there is no search pane to focus: go to the search tab instead.
+          if (editorPane) {
+            editorPane.openSearch();
+            dispatchPendingAction('focus-search');
+          } else emitAppEvent(APP_EVENTS.navigateTab, 'search');
+        }
+      }}
+      secondaryActions={[
+        { label: t('deck.importDeck'), onClick: () => dispatchPendingAction('import-deck-text') },
+        { label: t('deck.trySampleDeck'), onClick: () => dispatchPendingAction('import-sample-deck') }
+      ]}
+    />
+  );
+}
+
 function DeckPreview({
   selectedDeck,
-  currentDeck,
-  cardSize,
-  editingDeckId,
-  editingDeckNotes = '',
   editingCover,
-  onUpdateNotes,
-  onUpdateCardZone,
   onDeselectDeck,
   onAddToDeck,
   onRemoveFromDeck,
-  onToggleCommander,
-  activeFormat,
-  onCardSizeChange,
   onSaveNotesDirectly,
   onApplySuggestedLands,
-  onUpdateCard,
   onSaveTokens,
-  deckRelatedTokens,
   isDeckListShown
 }: DeckPreviewProps) {
   const { t } = useTranslation();
-  const editingDeckName = useDeckStore((state) => state.editingDeck.deckName);
+  const [cardSize, setCardSize] = useCardSizePreference();
+  const currentDeck = useDeckStore((state) => state.currentDeck);
+  const workingTokens = useDeckStore((state) => state.currentDeckRelatedTokens);
+  const {
+    deckId: editingDeckId,
+    deckName: editingDeckName,
+    deckFormat: activeFormat,
+    deckNotes: editingDeckNotes = ''
+  } = useDeckStore((state) => state.editingDeck);
+  const onUpdateCard = useDeckStore((state) => state.updateCard);
+  const onUpdateCardZone = useDeckStore((state) => state.updateCardZone);
+  const onUpdateNotes = useDeckStore((state) => state.updateNotes);
+  const toggleCommander = useDeckStore((state) => state.toggleCommander);
+  const onToggleCommander = useCallback((card: Card) => toggleCommander(deckEntryId(card)), [toggleCommander]);
+  const deckRelatedTokens = selectedDeck ? selectedDeck.relatedTokens : workingTokens;
   const {
     viewMode,
     setViewMode,
@@ -178,7 +200,7 @@ function DeckPreview({
   const hasZoneSlot = useMediaQuery('(min-width: 640px)');
 
   const handleTokensLoaded = useCallback(
-    (tokens: DeckRelatedToken[]) => onSaveTokens?.(selectedDeck?.id ?? editingDeckId ?? '', tokens),
+    (tokens: DeckRelatedToken[]) => onSaveTokens(selectedDeck?.id ?? editingDeckId ?? '', tokens),
     [selectedDeck, onSaveTokens, editingDeckId]
   );
 
@@ -234,7 +256,6 @@ function DeckPreview({
       }}
       activeCards={activeCards}
       deckRelatedTokens={deckRelatedTokens}
-      selectedDeckRelatedTokens={selectedDeck?.relatedTokens}
       onTokensLoaded={handleTokensLoaded}
       onTokenClick={setSelectedTokenForView}
       isRemovable={isRemovable}
@@ -272,32 +293,7 @@ function DeckPreview({
   const notePanelId = `${noteTabsId}-panel`;
   const validation = validateDeck(deckCards, deckFormat);
 
-  const editingNotes = (
-    <DeckNotesEditor key={editingDeckId} initialNotes={editingDeckNotes} onSave={(notes) => onUpdateNotes?.(notes)} />
-  );
-  const emptyDeckNote = (
-    <EmptyState
-      icon={<Engraving name="grimoire" />}
-      title={t('deck.emptyDeck')}
-      description={t('deck.emptyDeckHint')}
-      action={{
-        label: t('search.searchForCards'),
-        onClick: () => {
-          // The editor has its own search: show it and put the cursor there.
-          // Outside it there is no search pane to focus: go to the search tab instead.
-          if (editorPane) {
-            editorPane.openSearch();
-            dispatchPendingAction('focus-search');
-          } else emitAppEvent(APP_EVENTS.navigateTab, 'search');
-        }
-      }}
-      secondaryActions={[
-        { label: t('deck.importDeck'), onClick: () => dispatchPendingAction('import-deck-text') },
-        { label: t('deck.trySampleDeck'), onClick: () => dispatchPendingAction('import-sample-deck') }
-      ]}
-    />
-  );
-
+  const editingNotes = <DeckNotesEditor key={editingDeckId} initialNotes={editingDeckNotes} onSave={onUpdateNotes} />;
   // A saved deck's views, in reach from xl; below, in More › View.
   const views = (
     <DeckViewSwitch viewMode={viewMode} setViewMode={setViewMode} isShown={selectedDeck !== null && !isFolded} />
@@ -348,7 +344,7 @@ function DeckPreview({
               sortBy={sortBy}
               setSortBy={setSortBy}
               cardSize={cardSize}
-              onCardSizeChange={onCardSizeChange}
+              onCardSizeChange={setCardSize}
               isOpen={isDisplaySettingsOpen}
               setIsOpen={setIsDisplaySettingsOpen}
               anchorRef={moreButtonRef}
@@ -379,7 +375,7 @@ function DeckPreview({
             onOpen: () => setActiveNoteTab('notes'),
             content: editingNotes
           },
-          emptyState: currentDeck.length === 0 ? emptyDeckNote : undefined
+          emptyState: currentDeck.length === 0 ? <EmptyDeckNote /> : undefined
         })
       ) : (
         <>
@@ -402,7 +398,7 @@ function DeckPreview({
                 <DeckNotesEditor
                   key={selectedDeck.id}
                   initialNotes={selectedDeck.notes || ''}
-                  onSave={(notes) => onSaveNotesDirectly?.(selectedDeck.id, notes)}
+                  onSave={(notes) => onSaveNotesDirectly(selectedDeck.id, notes)}
                   saveDelay={NOTES_SAVE_DELAY_MS}
                 />
               ) : (
@@ -418,7 +414,7 @@ function DeckPreview({
                 />
               </Suspense>
             ) : !selectedDeck && currentDeck.length === 0 ? (
-              emptyDeckNote
+              <EmptyDeckNote />
             ) : (
               // Only the working deck's cards can be removed from here.
               renderCards(!selectedDeck)
@@ -447,7 +443,7 @@ function DeckPreview({
         onCloseProxyPrint={handleCloseProxyPrint}
         deckFormat={deckFormat}
         deckName={selectedDeck?.name}
-        deckRelatedTokens={selectedDeck ? deckRelatedTokens || selectedDeck.relatedTokens : deckRelatedTokens}
+        deckRelatedTokens={deckRelatedTokens}
       />
 
       {selectedTokenForView ? (

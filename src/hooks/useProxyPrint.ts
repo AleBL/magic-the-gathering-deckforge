@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Card } from '../types/Card';
 import { DeckRelatedToken } from '../types/Deck';
 import { DeckZone, PrintZoneFilter } from '../types/enums';
+import { zoneOf } from '../utils/deckEntry';
 import { chunksOf } from '../utils/chunksOf';
 import {
   borderStyleFor,
@@ -47,7 +48,7 @@ export function useProxyPrint({ cards, deckRelatedTokens, defaultZone }: UseProx
     () => deckRelatedTokens.map((relatedToken) => relatedToken.tokenCard),
     [deckRelatedTokens]
   );
-  const mainCards = useMemo(() => cards.filter((card) => !card.zone || card.zone === DeckZone.MAIN), [cards]);
+  const mainCards = useMemo(() => cards.filter((card) => zoneOf(card) === DeckZone.MAIN), [cards]);
   const sideboardCards = useMemo(() => cards.filter((card) => card.zone === DeckZone.SIDEBOARD), [cards]);
   const maybeboardCards = useMemo(() => cards.filter((card) => card.zone === DeckZone.MAYBEBOARD), [cards]);
 

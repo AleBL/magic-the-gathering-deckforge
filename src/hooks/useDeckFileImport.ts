@@ -1,18 +1,19 @@
-import { logger } from '../../utils/logger';
+import { logger } from '../utils/logger';
+import { lookupErrorKey } from '../utils/scryfallSearch';
 import { useTranslation } from 'react-i18next';
-import { Deck, DeckFormat } from '../../types/Deck';
-import { DeckFormatType } from '../../types/enums';
-import { db } from '../../db/database';
-import { dispatchToast } from '../../utils/toastHelper';
-import { newId } from '../../utils/id';
+import { Deck, DeckFormat } from '../types/Deck';
+import { DeckFormatType } from '../types/enums';
+import { db } from '../db/database';
+import { dispatchToast } from '../utils/toastHelper';
+import { newId } from '../utils/id';
 import {
   fetchCardsFromParsedList,
   importedFormat,
   ParseResult,
   parseDeckJson,
   parseDeckText
-} from '../../services/deckImportService';
-import { DecodedShareDeck, decodeShareString, parseDeckFileContent } from '../../services/deckShare';
+} from '../services/deckImportService';
+import { DecodedShareDeck, decodeShareString, parseDeckFileContent } from '../services/deckShare';
 import { useImportProgressModal } from './useImportProgressModal';
 
 /** Reads a file as text, resolving to null when the browser cannot read it at all. */
@@ -38,7 +39,7 @@ interface ParsedListImport {
 export function useDeckFileImport() {
   const { t, i18n } = useTranslation();
   const modal = useImportProgressModal();
-  const { beginImport, completeImport, failImport, failFromScryfall, setImportProgress, setFileMissingCards } = modal;
+  const { beginImport, completeImport, failImport, setImportProgress, setFileMissingCards } = modal;
 
   /** Resolves a parsed card list against Scryfall and stores the deck it produces. */
   const importParsedList = async ({ entries, name, format, logLabel }: ParsedListImport): Promise<void> => {
@@ -50,7 +51,7 @@ export function useDeckFileImport() {
       setFileMissingCards(missing);
 
       if (cards.length === 0) {
-        failImport('deck.importError');
+        failImport(lookupErrorKey('deck.importError'));
         return;
       }
 
@@ -60,7 +61,9 @@ export function useDeckFileImport() {
       dispatchToast(t('deck.deckImported'));
     } catch (error) {
       logger.error(logLabel, error);
-      failFromScryfall(error);
+      // Scryfall's own failures reach the modal as themselves: "deck could not be imported" over a
+      // rate limit sends the user back to a file that was never the problem.
+      failImport(lookupErrorKey('deck.importError', error));
     }
   };
 
