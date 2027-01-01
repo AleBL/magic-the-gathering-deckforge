@@ -88,8 +88,6 @@ const pt = {
       viewMode: 'Visualização',
       visualEffects: 'Efeitos visuais',
       visualEffectsHint: 'Páginas virando, réguas douradas, o reflexo das raras',
-      off: 'Não',
-      on: 'Sim',
       continue: 'Continuar'
     },
     search: {

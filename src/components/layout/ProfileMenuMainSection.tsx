@@ -52,15 +52,23 @@ interface MenuEntryProps {
   label: string;
   /** A second, muted line under the label. */
   note?: string;
+  /** Given, the row is a switch, on or off. */
+  checked?: boolean;
   onClick: () => void;
   className?: string;
   /** What ends the row, usually the arrow into another page of the menu. */
   children?: ReactNode;
 }
 
-function MenuEntry({ icon: Icon, label, note, onClick, className = '', children }: MenuEntryProps) {
+function MenuEntry({ icon: Icon, label, note, checked, onClick, className = '', children }: MenuEntryProps) {
   return (
-    <button type="button" className={`profile-menu-item ${className}`} onClick={onClick}>
+    <button
+      type="button"
+      role={checked === undefined ? undefined : 'switch'}
+      aria-checked={checked}
+      className={`profile-menu-item ${className}`}
+      onClick={onClick}
+    >
       <div className="flex items-center gap-2">
         <Icon className="text-fg-muted text-sm shrink-0" />
         <span className="flex flex-col text-left">
@@ -201,26 +209,18 @@ export function ProfileMenuMainSection({
         />
       </div>
 
-      <div className="profile-menu-row flex-wrap">
-        <div className="flex flex-[1_1_9rem] items-center gap-2 text-fg-secondary">
-          <WandIcon className="text-sm text-fg-muted shrink-0" aria-hidden="true" />
-          {/* What the choice turns off, said: the name alone did not tell. */}
-          <span className="flex flex-col">
-            <span className="text-sm font-medium">{t('common.visualEffects')}</span>
-            <span className="text-xs text-fg-muted">{t('common.visualEffectsHint')}</span>
-          </span>
-        </div>
-        <SegmentedControl
-          ariaLabel={t('common.visualEffects')}
-          value={effectsEnabled ? 'on' : 'off'}
-          onChange={(choice) => setEffectsEnabled(choice === 'on')}
-          options={[
-            { value: 'off', label: t('common.off') },
-            { value: 'on', label: t('common.on') }
-          ]}
-          className="ml-auto shrink-0"
-        />
-      </div>
+      {/* The note says what the switch turns off: the name alone did not tell. */}
+      <MenuEntry
+        icon={WandIcon}
+        label={t('common.visualEffects')}
+        note={t('common.visualEffectsHint')}
+        checked={effectsEnabled}
+        onClick={() => setEffectsEnabled(!effectsEnabled)}
+      >
+        <span className="switch" aria-hidden="true">
+          <span className="switch-thumb" />
+        </span>
+      </MenuEntry>
 
       <MenuEntry icon={GlobeIcon} label={t('common.language')} onClick={() => onOpenSection('language')}>
         <div className="flex items-center gap-1.5">

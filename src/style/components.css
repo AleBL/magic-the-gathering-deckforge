@@ -2007,7 +2007,27 @@ body {
   }
 }
 
-html[data-visual-effects='off'] .segmented-mark {
+/* On or off, drawn at the end of a row that is the button. The mark takes its size and its place
+   from the track's padding, so it stays centred whatever the window makes of a rem. */
+.switch {
+  @apply flex h-6 w-11 shrink-0 rounded-full border border-control bg-surface-3 p-[0.1875rem] transition-colors duration-150;
+}
+
+.switch-thumb {
+  @apply aspect-square h-full rounded-full bg-fg-muted;
+  transition: translate 200ms var(--ease-out);
+}
+
+[aria-checked='true'] > .switch {
+  @apply border-select bg-select;
+
+  > .switch-thumb {
+    @apply bg-surface-1;
+    translate: 1.25rem;
+  }
+}
+
+html[data-visual-effects='off'] :is(.segmented-mark, .switch-thumb) {
   transition: none;
 }
 
